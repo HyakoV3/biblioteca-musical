@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { guardarLugar, limparLugar, lugarDoHino, pedirRetomada, retomarLugar, type AbaDoHino } from "../src/lib/lugarDoHino.svelte";
-import { saidaParaAGravacao } from "../src/lib/saidaDoGravador";
+import { avisoDepoisDeMudar, passoDoChip, saidaParaAGravacao } from "../src/lib/saidaDoGravador";
 
 const TODAS: AbaDoHino[] = ["ouvir", "letra", "partitura"];
 
@@ -63,5 +63,26 @@ describe("sair do Gravador com gravação em curso", () => {
     expect(saidaParaAGravacao({ gravando: true, protegida: false })).toBe(true);
     expect(saidaParaAGravacao({ gravando: true, protegida: true })).toBe(false);
     expect(saidaParaAGravacao({ gravando: false, protegida: false })).toBe(false);
+  });
+});
+
+describe("chip Voltar ao hino: aviso e passo", () => {
+  const sem = { gravando: true, protegida: false };
+  it("toque com gravação sem serviço avisa primeiro; com o aviso aberto, navega", () => {
+    expect(passoDoChip(sem, false)).toBe("avisar");
+    expect(passoDoChip(sem, true)).toBe("navegar");
+    expect(passoDoChip({ gravando: true, protegida: true }, false)).toBe("navegar");
+    expect(passoDoChip({ gravando: false, protegida: false }, false)).toBe("navegar");
+  });
+
+  it("aviso aberto, a gravação termina, nova gravação sem serviço: o toque NÃO pula a confirmação", () => {
+    let avisando = true; // aviso aberto
+    avisando = avisoDepoisDeMudar(avisando, sem); // segue valendo
+    expect(avisando).toBe(true);
+    avisando = avisoDepoisDeMudar(avisando, { gravando: false, protegida: false }); // a gravação termina: fecha
+    expect(avisando).toBe(false);
+    avisando = avisoDepoisDeMudar(avisando, sem); // nova gravação: não reabre sozinho
+    expect(avisando).toBe(false);
+    expect(passoDoChip(sem, avisando)).toBe("avisar");
   });
 });

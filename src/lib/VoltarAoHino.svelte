@@ -6,7 +6,7 @@
   import { i18n } from "./i18n/index.svelte";
   import Icone from "./Icone.svelte";
   import { lugarDoHino, pedirRetomada } from "./lugarDoHino.svelte";
-  import { saidaParaAGravacao } from "./saidaDoGravador";
+  import { avisoDepoisDeMudar, passoDoChip } from "./saidaDoGravador";
   import { tituloDoHino } from "./titulo";
 
   // O chip "Voltar ao hino N" no alto do Gravador (I-49, fase 1): reabre o último hino que a pessoa deixou, na mesma aba e na mesma rolagem. Só existe com
@@ -14,18 +14,24 @@
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const hino = $derived(lugarDoHino.numero === null ? undefined : biblioteca.hino(lugarDoHino.numero));
   let avisando = $state(false);
-  // Se a gravação acabou enquanto o aviso estava aberto, ele não tem mais o que dizer.
-  const aviso = $derived(avisando && saidaParaAGravacao(emCurso));
+  // Se a gravação acabou enquanto o aviso estava aberto, ele não tem mais o que dizer: zera o estado (senão uma gravação nova o reabriria sozinha e o toque pularia a confirmação).
+  const aviso = $derived(avisoDepoisDeMudar(avisando, emCurso));
+  $effect(() => {
+    if (avisando && !aviso) avisando = false;
+  });
 
   function ir() {
     if (!hino) return;
-    if (saidaParaAGravacao(emCurso) && !avisando) {
+    if (passoDoChip(emCurso, aviso) === "avisar") {
       avisando = true;
       return;
     }
     avisando = false;
     pedirRetomada();
-    void goto(`/hino/${hino.numero}`);
+    // Se a navegação falhar, o pedido de retomada não pode ficar armado (abrir pela lista começa do zero).
+    goto(`/hino/${hino.numero}`).catch(() => {
+      lugarDoHino.retomar = false;
+    });
   }
 </script>
 

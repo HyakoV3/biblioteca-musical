@@ -27,7 +27,8 @@
   import { lerKaraoke, lerLeitura, salvarKaraoke, salvarLeitura } from "#lib/preferencias";
   import { reproducao } from "#lib/reproducao.svelte";
   import { ultimoHino } from "#lib/ultimoHino.svelte";
-  import { tick, untrack } from "svelte";
+  import { onDestroy, tick, untrack } from "svelte";
+  import { criarRetomada } from "#lib/retomadaDoHino";
   import { afterNavigate, beforeNavigate } from "$app/navigation";
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
@@ -207,6 +208,7 @@
     const nova = id as Aba;
     if (nova === aba) return;
     rolagemDasAbas[aba] = window.scrollY;
+    retomada.largarPartitura(); // a pessoa mudou de aba: a rolagem lembrada da Partitura já não vale
     aba = nova;
     await tick();
     // Instantâneo: o `scroll-behavior: smooth` global faria a página correr do topo até o ponto, em vez de já estar nele.
@@ -218,20 +220,18 @@
     const retomado = hino ? untrack(() => retomarLugar(hino.numero, abas)) : null;
     aba = retomado?.aba ?? (hino && hino.vozes.length > 0 ? "ouvir" : "letra");
     rolagemDasAbas = retomado?.rolagem ?? {}; // outro hino: as rolagens guardadas eram do anterior
-    retomadaPendente = !!retomado;
+    retomada.armar(!!retomado, retomado?.aba === "partitura");
     if (retomado) void tick().then(rolarParaALembrada);
   });
-  let retomadaPendente = false;
-  function rolarParaALembrada() {
-    window.scrollTo({ top: rolagemDasAbas[aba] ?? 0, behavior: "instant" });
-  }
+  const rolarParaALembrada = () => window.scrollTo({ top: rolagemDasAbas[aba] ?? 0, behavior: "instant" });
+  const retomada = criarRetomada(rolarParaALembrada);
+  onDestroy(retomada.cancelar);
   // Ao sair do hino (ao Gravador ou a qualquer lugar), lembra a aba e a rolagem. O SvelteKit rola ao topo ao terminar a navegação; por isso a retomada rola de novo depois dela.
   beforeNavigate(() => {
+    retomada.cancelar(); // uma rolagem tardia cairia na página seguinte
     if (hino) guardarLugar(hino.numero, aba, { ...rolagemDasAbas, [aba]: window.scrollY });
   });
-  afterNavigate(() => {
-    if (retomadaPendente) void tick().then(() => requestAnimationFrame(rolarParaALembrada));
-  });
+  afterNavigate(retomada.aoNavegar);
 
   // Avisa o miniplayer quando o painel Ouvir deste hino está na tela (ele some para não duplicar controles).
   $effect(() => {
@@ -364,7 +364,7 @@
     {#if temPartitura}
       <div role="tabpanel" id="painel-partitura" aria-labelledby="aba-partitura" hidden={aba !== "partitura"}>
         {#key hino.numero}
-          <Partitura numero={hino.numero} estado={estadoPartitura} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} />
+          <Partitura numero={hino.numero} estado={estadoPartitura} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} aoCarregar={retomada.aoPartituraCarregada} />
         {/key}
       </div>
     {/if}

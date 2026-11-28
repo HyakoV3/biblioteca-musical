@@ -3,3 +3,13 @@
 export function saidaParaAGravacao(s: { gravando: boolean; protegida: boolean }): boolean {
   return s.gravando && !s.protegida;
 }
+
+/** O que o toque no chip faz: navega, ou primeiro mostra o aviso (só se sair pararia a gravação e o aviso ainda não está aberto). */
+export function passoDoChip(s: { gravando: boolean; protegida: boolean }, avisoAberto: boolean): "navegar" | "avisar" {
+  return saidaParaAGravacao(s) && !avisoAberto ? "avisar" : "navegar";
+}
+
+/** O aviso aberto só vale enquanto sair ainda pararia a gravação: terminou (ou ganhou o serviço), fecha, e uma gravação nova não o reabre sozinha. */
+export function avisoDepoisDeMudar(avisando: boolean, s: { gravando: boolean; protegida: boolean }): boolean {
+  return avisando && saidaParaAGravacao(s);
+}

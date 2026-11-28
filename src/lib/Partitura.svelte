@@ -1,6 +1,6 @@
 <script lang="ts">
   import "./partitura.css";
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import Aviso from "./Aviso.svelte";
   import { biblioteca, type Compassos } from "./biblioteca.svelte";
   import { compassoDoPonto } from "./compassos";
@@ -19,7 +19,7 @@
   // O painel da aba Partitura (I-08). Com a partitura do hino instalada, mostra o SVG que o Rust entrega (já conferido na
   // importação e de novo na leitura) embutido na página, para seguir o tema; sem nenhuma partitura instalada, avisa e leva a Ajustes.
   // `compassos` e `karaoke` (I-12, fase B): com o karaokê ligado e o hino tocando, o compasso que toca fica destacado e a partitura rola até ele.
-  let { numero, estado, ativa, compassos = null, karaoke = false }: { numero: number; estado: EstadoPartitura; ativa: boolean; compassos?: Compassos | null; karaoke?: boolean } = $props();
+  let { numero, estado, ativa, compassos = null, karaoke = false, aoCarregar }: { numero: number; estado: EstadoPartitura; ativa: boolean; compassos?: Compassos | null; karaoke?: boolean; aoCarregar?: () => void } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   /** Só o pacote de exemplo está instalado (nenhum hinário baixado). */
@@ -66,6 +66,8 @@
     cargas[v] = null; // volta ao "Carregando..."
     try {
       cargas[v] = await lerCarga(v);
+      await tick();
+      aoCarregar?.(); // a página reaplica a rolagem lembrada, que só cabe depois de a partitura ocupar a altura dela
     } finally {
       lendo[v] = false;
     }

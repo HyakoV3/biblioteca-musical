@@ -7,8 +7,12 @@
   // O botão "Gravador" na tela do hino (I-49, fase 1): leva à tela inicial já na aba Gravador. Chegar ao Gravador nunca para uma gravação, então não avisa nada.
   const t = (c: Parameters<typeof i18n.t>[0]) => i18n.t(c);
   function ir() {
+    const anterior = inicio.aba;
     inicio.aba = "gravador";
-    void goto("/");
+    // Se a navegação falhar, a pessoa continua no hino: a aba da tela inicial volta ao que era.
+    goto("/").catch(() => {
+      inicio.aba = anterior;
+    });
   }
 </script>
 
