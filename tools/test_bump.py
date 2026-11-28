@@ -112,3 +112,30 @@ class TesteTezcat(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TesteTituloDoChangelog(unittest.TestCase):
+    """O tzt só escreve o título `## [versão]` num CHANGELOG novo; o bump o garante num que já existe."""
+
+    def com_changelog(self, texto: str, nova: str = "0.3.11") -> str:
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(bump, "RAIZ", Path(t)):
+            (Path(t) / "CHANGELOG.md").write_bytes(texto.encode("utf-8"))
+            bump.garantir_titulo_no_changelog(nova, "2026-11-28")
+            return (Path(t) / "CHANGELOG.md").read_bytes().decode("utf-8")
+
+    def test_acrescenta_o_titulo_abaixo_do_cabecalho(self):
+        novo = self.com_changelog("# Changelog\n\n## [0.3.10] (2026-11-27)\n\ntexto\n")
+        self.assertEqual(novo, "# Changelog\n\n## [0.3.11] (2026-11-28)\n\n## [0.3.10] (2026-11-27)\n\ntexto\n")
+
+    def test_nao_repete_um_titulo_que_ja_existe(self):
+        texto = "# Changelog\n\n## [0.3.11] (2026-11-20)\n\ntexto\n"
+        self.assertEqual(self.com_changelog(texto), texto)
+
+    def test_mantem_crlf(self):
+        novo = self.com_changelog("# Changelog\r\n\r\n## [0.3.10] (x)\r\n")
+        self.assertTrue(novo.startswith("# Changelog\r\n\r\n## [0.3.11] (2026-11-28)\n\n"))
+
+    def test_sem_changelog_nao_faz_nada(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(bump, "RAIZ", Path(t)):
+            bump.garantir_titulo_no_changelog("0.3.11")
+            self.assertFalse((Path(t) / "CHANGELOG.md").exists())

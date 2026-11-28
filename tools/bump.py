@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -113,8 +114,23 @@ def comando_do_tezcat(antiga: str, nova: str) -> list[str]:
     return ["tzt", ".", "--profile", "strict", "--no-baseline", "--changelog-inject", "--version", nova, "--prev-version", antiga, "--changelog-file", "CHANGELOG.md"]
 
 
+def garantir_titulo_no_changelog(nova: str, hoje: str | None = None) -> None:
+    """O `tzt --changelog-inject` só escreve o título `## [X.Y.Z] (data)` quando CHANGELOG.md não existe; num arquivo que já existe ele cola o
+    bloco sem título. Por isso o título entra aqui, logo abaixo de `# Changelog`, se ainda não houver o desta versão."""
+    caminho = RAIZ / "CHANGELOG.md"
+    if not caminho.exists():
+        return
+    texto = caminho.read_bytes().decode("utf-8")
+    if re.search(rf"^## \[{re.escape(nova)}\]", texto, flags=re.MULTILINE):
+        return
+    titulo = f"## [{nova}] ({hoje or date.today().isoformat()})"
+    novo = re.sub(rf"(^# Changelog{QL}{QL})", lambda m: f"{m[1]}{titulo}\n\n", texto, count=1, flags=re.MULTILINE)
+    caminho.write_bytes(novo.encode("utf-8"))
+
+
 def resumo_do_tezcat(antiga: str, nova: str) -> int:
     """Injeta o bloco "Code Quality" do tzt em CHANGELOG.md (cria o arquivo se não existir). Devolve 0 se deu certo."""
+    garantir_titulo_no_changelog(nova)
     try:
         return subprocess.run(comando_do_tezcat(antiga, nova), cwd=RAIZ, check=False, timeout=TEMPO_DO_TZT).returncode
     except subprocess.TimeoutExpired:
