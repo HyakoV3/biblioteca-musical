@@ -16,6 +16,8 @@
   import { marcaEm, marcasDaVez, sincroniaCombina, type Marca } from "#lib/karaoke";
   import { usarVoltar } from "#lib/navegacao";
   import AtalhoGravador from "#lib/AtalhoGravador.svelte";
+  import GravarComHino from "#lib/GravarComHino.svelte";
+  import RetornoDaGravacao from "#lib/RetornoDaGravacao.svelte";
   import { guardarLugar, retomarLugar, type AbaDoHino } from "#lib/lugarDoHino.svelte";
   import Partitura from "#lib/Partitura.svelte";
   import { estadoDaPartitura, temAbaPartitura } from "#lib/partitura"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
@@ -311,6 +313,7 @@
   <main class="coluna conteudo" class:partitura-larga={aba === "partitura"}>
     <!-- A gravação do Gravador segue com o hino aberto (o serviço do Android a mantém): o aviso "Gravando · Parar" fica à vista. -->
     <AvisoGravando />
+    <RetornoDaGravacao />
     <AtalhoGravador />
     <!-- Os dois painéis ficam montados (só um visível): o som não para ao trocar de aba. -->
     <div role="tabpanel" id="painel-letra" aria-labelledby={abas.length > 1 ? "aba-letra" : undefined} hidden={aba !== "letra"}>
@@ -356,7 +359,9 @@
     {#if temAudio}
       <div role="tabpanel" id="painel-ouvir" aria-labelledby="aba-ouvir" hidden={aba !== "ouvir"}>
         {#key hino.numero}
-          <Player {hino} />
+          <Player {hino}>
+            {#snippet extra()}<GravarComHino {hino} />{/snippet}
+          </Player>
         {/key}
       </div>
     {/if}

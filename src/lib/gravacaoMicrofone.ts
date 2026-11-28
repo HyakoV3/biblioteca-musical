@@ -12,6 +12,9 @@ export type DonoDosOuvintes = {
 
 /** Liga os ouvintes da gravação em curso e devolve o que os desfaz, na mesma ordem de antes. */
 export function ligarOuvintes(d: Dependencias, dono: DonoDosOuvintes): (() => void)[] {
+  // O app já estava em segundo plano quando o microfone chegou (a permissão já estava dada e a pessoa saiu antes): o evento de esconder já passou.
+  // Espera um instante antes de parar, porque o diálogo de permissão do Android também esconde a página por um momento.
+  if (d.pagina.escondida() && !dono.protegida) setTimeout(() => (dono.gravando && d.pagina.escondida() ? void dono.parar() : undefined), 1000);
   return [
     // O botão "Parar" da notificação do Android.
     d.servico.aoParar(() => {
