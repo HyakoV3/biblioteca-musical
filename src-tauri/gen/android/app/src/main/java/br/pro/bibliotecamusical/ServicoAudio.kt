@@ -168,7 +168,18 @@ class ServicoAudio : Service() {
             stopSelf()
             return
         }
-        if (!gravando) aoAlternar?.invoke()
+        if (gravando) return
+        val aviso = aoAlternar
+        if (aviso == null) {
+            // A ponte foi solta (Activity destruída): ninguém responderia ao botão. Derruba a notificação em vez de deixar um "Tocar" morto.
+            android.util.Log.w("bm", "Tocar ou Pausar sem a ponte do JavaScript; encerrando o serviço")
+            hinoPausado = false
+            metronomoPausado = false
+            tituloAtual = ""
+            encerrar()
+            return
+        }
+        aviso.invoke()
     }
 
     /** O play ou o pause do fone: só vale se muda o estado (play com o som saindo, ou pause sem som, não faz nada). */

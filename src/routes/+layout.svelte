@@ -8,6 +8,7 @@
   import Miniplayer from "#lib/Miniplayer.svelte";
   import { reproducao } from "#lib/reproducao.svelte";
   import { alternarPelaNotificacao } from "#lib/alternarMidia";
+  import { hinoPausadoDeveParar } from "#lib/alvoDoAlternar";
   import { aoAlternarPelaNotificacao, aoPararPelaNotificacao, foneConectado, manterTelaLigada, sincronizarServico } from "#lib/servico";
   import { emCurso } from "#lib/gravacaoEmCurso.svelte";
   import { limparEscolhaAntigaDoFormato } from "#lib/preferencias";
@@ -35,6 +36,11 @@
   // Com "manter a tela ligada" escolhido, a tela não apaga enquanto o hino toca; ao parar (ou ao desligar a opção) volta ao tempo do sistema.
   $effect(() => {
     manterTelaLigada(telaLigada.manter && reproducao.estado === "tocando");
+  });
+
+  // O metrônomo que liga com um hino pausado esquece o hino: o botão Tocar da notificação passa a valer para o metrônomo (I-47).
+  $effect(() => {
+    if (hinoPausadoDeveParar(reproducao.estado, metronomo.ligado)) reproducao.parar();
   });
 
   // Um hino que começa a tocar cala o metrônomo (um som de cada vez).
