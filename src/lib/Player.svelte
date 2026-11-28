@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import Aviso from "./Aviso.svelte";
   import Busca from "./Busca.svelte";
   import type { Hino } from "./biblioteca.svelte";
@@ -17,7 +18,8 @@
   import { formatarTempo, fracao } from "./tempo";
   import { PAUSA_ENTRE_PARTES_S, partesDoTudo, temFinal, temIntroducao } from "./vezes";
 
-  let { hino }: { hino: Hino } = $props();
+  // `extra`: um bloco logo abaixo do botão de tocar (o "Gravar com este hino", I-49), para ficar junto do controle sem inchar este componente.
+  let { hino, extra }: { hino: Hino; extra?: Snippet } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
   // O pai recria este componente a cada hino com {#key}; os ajustes vivem no módulo de reprodução.
@@ -187,6 +189,7 @@
           <button class="botao parar" onclick={() => reproducao.parar()}><Icone nome="stop" tamanho={22} /> {t("audio.parar")}</button>
         {/if}
       </div>
+      {@render extra?.()}
 
       {#if comPartes}
         <!-- Cada botão toca só aquela parte, direto. Em "hino todo" o dourado acompanha a parte que está soando, e o botão

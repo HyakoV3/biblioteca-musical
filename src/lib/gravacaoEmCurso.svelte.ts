@@ -7,10 +7,10 @@ import { Gravador } from "./gravador";
 import { SessoesDeRecuperacao, guardarGravacao } from "./gravacaoSessoes";
 import { ligarOuvintes, pedirMicrofone } from "./gravacaoMicrofone";
 import { Medicao } from "./gravacaoMedicao";
-import { dependenciasReais, entregarResultado, type Dependencias, type Resultado, type ResultadoDeIniciar } from "./gravacaoEmCursoDeps";
+import { dependenciasReais, entregarResultado, servicoRecusado, type Dependencias, type OpcoesDeIniciar, type Resultado, type ResultadoDeIniciar } from "./gravacaoEmCursoDeps";
 
 // A API pública continua aqui: os componentes e os testes importam tudo de `gravacaoEmCurso.svelte`.
-export { guardarComPrazo, type Dependencias, type Resultado, type ResultadoDeIniciar, type ResultadoDoGuardar } from "./gravacaoEmCursoDeps";
+export { guardarComPrazo, type Dependencias, type OpcoesDeIniciar, type Resultado, type ResultadoDeIniciar, type ResultadoDoGuardar } from "./gravacaoEmCursoDeps";
 
 export class GravacaoEmCurso {
   gravando = $state(false);
@@ -27,6 +27,12 @@ export class GravacaoEmCurso {
    * Vive aqui, fora do componente, para a tela inicial mostrar o aviso quando a pessoa voltar a ela; some ao começar outra gravação.
    */
   perdida = $state<"falhou" | "incerta" | null>(null);
+  /** Uma gravação foi guardada sem a tela do Gravador por perto (parada na tela do hino, I-49): a tela do hino mostra "Guardada · Ver no Gravador" e quem a mostra apaga este aviso. */
+  guardada = $state(false);
+  /** O Android recusou o serviço DEPOIS de a gravação ter começado, e ela exigia a proteção (saiu do hino): a gravação foi parada. Quem a pediu mostra o aviso, desfaz o hino e apaga este sinal. */
+  servicoRecusou = $state(false);
+  /** A gravação em curso exige o serviço do Android (só as que saem do hino). */
+  exigirServico = false;
   /** No Android o serviço em primeiro plano (microfone) assumiu a gravação: ela segue com a tela bloqueada, em outra aba e com a tela do hino aberta. */
   protegida = false;
   /** Quem mostra a lista de gravações (a tela do Gravador, quando existe) recebe aqui o resultado de cada gravação. */
@@ -63,7 +69,7 @@ export class GravacaoEmCurso {
   }
 
   /** Os toques em "Gravar" e "Parar": ignorados enquanto um pedido ou uma parada está em andamento. Devolve o resultado do início, ou nulo se parou ou se ignorou o toque. */
-  async alternar(filtro: FiltroDeRuido): Promise<ResultadoDeIniciar | null> {
+  async alternar(filtro: FiltroDeRuido, opcoes: OpcoesDeIniciar = {}): Promise<ResultadoDeIniciar | null> {
     if (this.ocupadoAgora) return null;
     this.ocupadoAgora = true;
     try {
@@ -71,16 +77,18 @@ export class GravacaoEmCurso {
         await this.parar();
         return null;
       }
-      return await this.iniciar(filtro);
+      return await this.iniciar(filtro, opcoes);
     } finally {
       this.ocupadoAgora = false;
     }
   }
 
-  async iniciar(filtro: FiltroDeRuido): Promise<ResultadoDeIniciar> {
+  async iniciar(filtro: FiltroDeRuido, opcoes: OpcoesDeIniciar = {}): Promise<ResultadoDeIniciar> {
     const d = this.d;
     const minha = ++this.tentativa;
     this.perdida = null;
+    this.guardada = false;
+    this.servicoRecusou = false;
     if (!d.foneConectado()) d.calarSons();
     const pedido = await pedirMicrofone(this.gravador, filtro, () => minha === this.tentativa);
     if ("erro" in pedido) return pedido.erro;
@@ -88,16 +96,19 @@ export class GravacaoEmCurso {
       this.gravador.soltar(); // a pessoa já saiu ou mandou parar enquanto o aparelho liberava o microfone
       return { cancelada: true, erro: null, filtroFalhou: null };
     }
-    // O microfone chegou e a pessoa ainda quer gravar: liga o estado, o serviço, a medição, a sessão de recuperação e os ouvintes.
+    const protegida = d.servico.ligar();
+    if (servicoRecusado(d, opcoes, protegida)) {
+      this.gravador.soltar(); // sem a proteção do Android a gravação pararia sozinha ao trocar de aba: devolve o microfone e não começa
+      return { cancelada: false, erro: null, filtroFalhou: null, servicoRecusou: true };
+    }
+    // O microfone chegou e a pessoa ainda quer gravar: liga o estado, a medição, a sessão de recuperação e os ouvintes.
     this.contextoDoInicio = d.lerContexto();
     this.gravando = true;
-    this.protegida = d.servico.ligar();
+    this.protegida = protegida;
+    this.exigirServico = opcoes.exigirServico === true;
     this.medicao.iniciar();
     this.sessoes.abrir(this.gravador, this.contextoDoInicio);
     this.ouvintes.push(...ligarOuvintes(d, this));
-    // O app já estava em segundo plano quando o microfone chegou (a permissão já estava dada e a pessoa saiu antes): o evento de esconder já passou.
-    // Espera um instante antes de parar, porque o diálogo de permissão do Android também esconde a página por um momento.
-    if (d.pagina.escondida() && !this.protegida) setTimeout(() => (this.gravando && d.pagina.escondida() ? void this.parar() : undefined), 1000);
     return { cancelada: false, erro: null, filtroFalhou: pedido.filtroFalhou };
   }
 
@@ -110,6 +121,7 @@ export class GravacaoEmCurso {
     this.medicao.parar();
     this.gravando = false;
     this.protegida = false;
+    this.exigirServico = false;
     this.d.servico.desligar();
     for (const desfazer of this.ouvintes.splice(0)) desfazer();
     const nova = await this.gravador.parar();

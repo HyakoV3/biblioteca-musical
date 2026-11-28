@@ -51,7 +51,12 @@ export type ResultadoDeIniciar = {
   cancelada: boolean;
   erro: MotivoDoErro | null;
   filtroFalhou: FiltroDeRuido | null;
+  /** O Android recusou o serviço de gravação e quem pediu exigia a proteção: a gravação NÃO começou (só vem com `exigirServico`). */
+  servicoRecusou?: boolean;
 };
+
+/** Como começar: `exigirServico` só quando a gravação sai de uma tela que não é a do Gravador (o hino): sem o serviço do Android ela pararia sozinha ao trocar de aba. */
+export type OpcoesDeIniciar = { exigirServico?: boolean };
 
 /** O que a gravação precisa do resto do app; os testes trocam por falsos. */
 export type Dependencias = {
@@ -66,6 +71,8 @@ export type Dependencias = {
     desligar: () => void;
     aoParar: (quando: () => void) => () => void;
     aoFalhar: (quando: () => void) => () => void;
+    /** Este aparelho tem o serviço de gravação (a ponte do Android com o método novo)? Sem ele (navegador, desktop, APK antigo) não há o que recusar. Ausente nos falsos dos testes: vale `false`. */
+    existe?: () => boolean;
   };
   agora: () => number;
   pagina: {
@@ -73,6 +80,9 @@ export type Dependencias = {
     aoMudar: (quando: () => void) => () => void;
   };
 };
+
+/** Este aparelho tem o serviço de gravação do Android (a ponte `window.BmServico` com `iniciarGravacao`)? Sem ele (navegador, desktop, APK antigo) a gravação nunca é "protegida", e isso não é recusa. */
+export const servicoDeGravacaoExiste = (): boolean => typeof (globalThis as { BmServico?: { iniciarGravacao?: unknown } }).BmServico?.iniciarGravacao === "function";
 
 /** O hino que toca agora (com a configuração dele), para o contexto da gravação. Nulo se nada toca. */
 function hinoTocandoParaContexto(): Entrada["hino"] {
@@ -132,23 +142,33 @@ export const dependenciasReais = (): Dependencias => ({
     desligar: desligarServicoDeGravacao,
     aoParar: aoPararGravacaoPelaNotificacao,
     aoFalhar: aoFalharServicoDeGravacao,
+    existe: servicoDeGravacaoExiste,
   },
   agora: () => performance.now(),
   pagina: { escondida: paginaEscondida, aoMudar: aoMudarAPagina },
 });
 
+/** `exigirServico` (gravar a partir do hino): no Android o serviço TEM de ter assumido a gravação. Recusado = a exigência existe, o serviço existe neste aparelho e não assumiu (solta o que ligou). */
+export function servicoRecusado(d: Dependencias, opcoes: OpcoesDeIniciar, protegida: boolean): boolean {
+  if (!opcoes.exigirServico || protegida || !d.servico.existe?.()) return false;
+  d.servico.desligar();
+  return true;
+}
+
 /** Quem recebe o resultado de uma gravação: a tela do Gravador (`aoTerminar`) ou, sem ela, o aviso `perdida`. */
 export type DestinoDoResultado = {
   aoTerminar: ((resultado: Resultado) => void) | null;
   perdida: "falhou" | "incerta" | null;
+  guardada: boolean;
 };
 
-/** Entrega o resultado à tela do Gravador. Sem ela (a pessoa está em outra tela), o que não foi guardado vira o aviso `perdida`, que a tela inicial mostra. */
+/** Entrega o resultado à tela do Gravador. Sem ela (a pessoa está em outra tela, como a do hino), o que foi guardado vira `guardada` e o que não foi vira o aviso `perdida`. */
 export function entregarResultado(destino: DestinoDoResultado, resultado: Resultado): void {
   if (destino.aoTerminar) {
     destino.aoTerminar(resultado);
     return;
   }
+  if (resultado.tipo === "guardada") destino.guardada = true;
   if (resultado.tipo !== "nao-guardada") return;
   URL.revokeObjectURL(resultado.gravacao.url); // ninguém vai ouvir esta gravação na tela
   destino.perdida = resultado.demorou ? "incerta" : "falhou";

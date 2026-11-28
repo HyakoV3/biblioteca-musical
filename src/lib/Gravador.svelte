@@ -14,6 +14,7 @@
   import { reproducao } from "./reproducao.svelte";
   import { type FiltroDeRuido } from "./filtroDeRuido";
   import { lerFiltroDeRuido, salvarFiltroDeRuido } from "./preferencias";
+  import { textoDoErroDeGravar } from "./textoDoErroDeGravar";
   import { criarChaveDe } from "./gravadorChave";
   import { focarItem } from "./gravadorFoco";
   import { ListaDeGravacoes } from "./gravadorLista.svelte";
@@ -48,12 +49,6 @@
   /** O "agora" dos grupos por dia (Hoje, Ontem...): renovado ao voltar à aba e a cada minuto, para "Hoje" não ficar errado depois da meia-noite. */
   let agora = $state(Date.now());
 
-  const textoErro: Record<MotivoDoErro, Parameters<typeof i18n.t>[0]> = {
-    negada: "gravador.erro_negada",
-    sem_microfone: "gravador.erro_sem_microfone",
-    indisponivel: "gravador.erro_indisponivel",
-    falhou: "gravador.erro_falhou",
-  };
 
   // ---- achar, filtrar e paginar (I-39) ----
   // O estado e as ações da lista moram em `gravadorLista.svelte.ts`; a ordem da tela (para o foco) vem das linhas derivadas abaixo.
@@ -197,6 +192,7 @@
   });
   onMount(() => {
     emCurso.aoTerminar = aoTerminar;
+    emCurso.guardada = false; // a lista (lida do armazenamento logo abaixo) já mostra a gravação que foi guardada na tela do hino
     // As gravações que ficaram pela metade (o app caiu no meio) viram gravações guardadas ANTES de a lista ser lida.
     void emCurso
       .recuperar()
@@ -228,7 +224,7 @@
   <RuidoGravador {filtro} {gravando} aoEscolher={escolherRuido} />
   {#if filtroFalhou}<Aviso tipo="info">{t("gravador.erro_filtro", { filtro: t(`gravador.ruido_tec_${filtroFalhou}`) })}</Aviso>{/if}
 
-  {#if erro}<Aviso tipo="erro">{t(textoErro[erro])}</Aviso>{/if}
+  {#if erro}<Aviso tipo="erro">{t(textoDoErroDeGravar[erro])}</Aviso>{/if}
   {#if erroGuardar}<Aviso tipo="erro">{t("gravador.erro_guardar")}</Aviso>{/if}
 
   <!-- Só para o leitor de tela: começou e terminou (não anuncia o tempo segundo a segundo). -->

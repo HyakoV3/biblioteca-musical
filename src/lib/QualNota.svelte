@@ -10,6 +10,7 @@
   import { SuavizadorDeCents, type Suave } from "./suavizador";
   import { Escuta } from "./escuta";
   import { emCurso } from "./gravacaoEmCurso.svelte";
+  import { escutaDoMicrofone } from "./escutaDoMicrofone.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { nomeDaNota, nomeDaNotaPorExtenso, oitavaDe } from "./notacao";
   import { notacao } from "./notacao.svelte";
@@ -103,6 +104,11 @@
     }
   }
 
+  // Avisa o resto do app (o botão "Gravar com este hino") enquanto o microfone está aberto aqui.
+  $effect(() => {
+    escutaDoMicrofone.ouvindo = ouvindo;
+    return () => (escutaDoMicrofone.ouvindo = false);
+  });
   // O microfone fecha ao sair da aba, ao ir para segundo plano, quando um hino começa e quando o Gravador começa.
   $effect(() => {
     if (!ativa && ouvindo) parar();
