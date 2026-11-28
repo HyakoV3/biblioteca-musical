@@ -110,5 +110,51 @@ class TesteTezcat(unittest.TestCase):
             roda.assert_not_called()
 
 
+
+class TesteTituloDoChangelog(unittest.TestCase):
+    """O tzt só escreve o título `## [versão]` num CHANGELOG novo; o bump o garante num que já existe."""
+
+    def com_changelog(self, texto: str, nova: str = "0.3.11") -> str:
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(bump, "RAIZ", Path(t)):
+            (Path(t) / "CHANGELOG.md").write_bytes(texto.encode("utf-8"))
+            bump.garantir_titulo_no_changelog(nova, "2026-11-28")
+            return (Path(t) / "CHANGELOG.md").read_bytes().decode("utf-8")
+
+    def test_acrescenta_o_titulo_abaixo_do_cabecalho(self):
+        novo = self.com_changelog("# Changelog\n\n## [0.3.10] (2026-11-27)\n\ntexto\n")
+        self.assertEqual(novo, "# Changelog\n\n## [0.3.11] (2026-11-28)\n\n## [0.3.10] (2026-11-27)\n\ntexto\n")
+
+    def test_nao_repete_um_titulo_que_ja_existe(self):
+        texto = "# Changelog\n\n## [0.3.11] (2026-11-20)\n\ntexto\n"
+        self.assertEqual(self.com_changelog(texto), texto)
+
+    def test_mantem_crlf(self):
+        novo = self.com_changelog("# Changelog\r\n\r\n## [0.3.10] (x)\r\n")
+        self.assertEqual(novo, "# Changelog\r\n\r\n## [0.3.11] (2026-11-28)\r\n\r\n## [0.3.10] (x)\r\n")
+        self.assertNotIn("\n", novo.replace("\r\n", ""))  # nenhuma quebra solta: o arquivo continua todo em CRLF
+
+    def test_aceita_uma_so_quebra_depois_do_cabecalho(self):
+        novo = self.com_changelog("# Changelog\n## [0.3.10] (x)\n")
+        self.assertEqual(novo, "# Changelog\n\n## [0.3.11] (2026-11-28)\n\n## [0.3.10] (x)\n")
+
+    def test_sem_o_cabecalho_falha_em_vez_de_calar(self):
+        with self.assertRaises(ValueError):
+            self.com_changelog("## [0.3.10] (x)\n")
+        with self.assertRaises(ValueError):
+            self.com_changelog("# Changelog")
+
+    def test_falha_ao_preparar_o_changelog_vira_codigo_2_sem_traceback(self):
+        """Um CHANGELOG ilegível (fora de UTF-8) ou sem cabeçalho cai no aviso e no código 2, como a falha do próprio tzt."""
+        with mock.patch.object(bump, "garantir_titulo_no_changelog", side_effect=UnicodeDecodeError("utf-8", b"\xff", 0, 1, "x")):
+            self.assertEqual(bump.resumo_do_tezcat("0.3.10", "0.3.11"), 2)
+        with mock.patch.object(bump, "garantir_titulo_no_changelog", side_effect=ValueError("sem cabeçalho")):
+            self.assertEqual(bump.resumo_do_tezcat("0.3.10", "0.3.11"), 2)
+
+    def test_sem_changelog_nao_faz_nada(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(bump, "RAIZ", Path(t)):
+            bump.garantir_titulo_no_changelog("0.3.11")
+            self.assertFalse((Path(t) / "CHANGELOG.md").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
