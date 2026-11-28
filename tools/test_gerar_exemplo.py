@@ -188,6 +188,7 @@ def test_sem_aplicar_simula_e_nao_grava_nada(copia, capsys, extra):
     assert not (copia / "partituras").exists()
 
 
+@pytest.mark.skipif(shutil.which("cargo") is None, reason="precisa do cargo (tools/mscx2json)")
 def test_conferir_continua_sem_gravar(copia, capsys):
     (copia / "fontes" / "mscx" / "hino-1.mscx").write_text("velho", encoding="utf-8")
     antes = _arvore(copia.parent)

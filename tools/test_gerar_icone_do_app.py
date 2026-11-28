@@ -183,7 +183,7 @@ class Simulacao(unittest.TestCase):
         if not fonte.exists():
             self.skipTest("sem o SVG-fonte")
         saida = io.StringIO()
-        with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(fonte), *args]), mock.patch.object(g.subprocess, "run") as roda, \
+        with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(fonte), *args]), mock.patch.object(g.shutil, "which", return_value="/x"), mock.patch.object(g.subprocess, "run") as roda, \
                 mock.patch.object(g, "desenhar", side_effect=g.ErroIcone("parou aqui")) as desenhar, mock.patch.object(Image.Image, "save") as salvar, contextlib.redirect_stdout(saida):
             codigo = g.principal()
         return codigo, saida.getvalue(), roda, desenhar, salvar
@@ -207,8 +207,7 @@ class Simulacao(unittest.TestCase):
 
     def test_com_aplicar_e_com_apply_vai_ate_o_fim(self):
         for flag in ("--aplicar", "--apply"):
-            with mock.patch.object(g.shutil, "which", return_value="/x"):
-                codigo, saida, roda, desenhar, _ = self.roda(flag)
+            codigo, saida, roda, desenhar, _ = self.roda(flag)
             self.assertEqual(codigo, 1)  # o Inkscape falso falha: prova que passou da simulação
             self.assertNotIn("simulação", saida)
             self.assertTrue(desenhar.called, flag)
