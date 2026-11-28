@@ -1267,6 +1267,24 @@ O responsável pediu rascunhar a **B** e, depois, a **D**, para fechar o problem
 
 **Depende de:** Fase 1 (memória do lugar) e, para a parte da notificação, da I-47 testada no aparelho.
 
+### Ajuste (2026-11-28): botão flutuante
+
+A pedido do responsável, a faixa **Gravador** do hino e o chip **Voltar ao hino** do Gravador (Fases 1 e 2 acima) foram trocados por **um botão flutuante de troca rápida** (`BotaoTroca.svelte`, montado no layout). Motivo: a faixa gastava uma linha de tela em 20 rem, e o chip só aparecia depois de abrir um hino.
+
+- Redondo, pequeno, no canto direito, acima da barra de abas e do miniplayer; ícone de duas setas (⇄) com um selo minúsculo do destino (microfone no hino, nota no Gravador); sem texto visível, com o destino no nome acessível.
+- Esconde ao rolar para baixo e volta ao rolar para cima (sempre visível no topo). A regra (`trocaRapida.ts`) é pura e testada.
+- No hino aparece sempre (leva ao Gravador). Na tela inicial só na aba Gravador e só com hino lembrado presente no hinário instalado (reabre no mesmo lugar).
+- Mantido o aviso de "sair para a gravação" (sem o serviço do Android): um balão junto ao botão, com "Parar e voltar ao hino" e "Ficar no Gravador".
+- A posição fica em duas variáveis CSS (`--troca-direita`, `--troca-baixo`), para a Fase 3 trocar só isso.
+
+### Fase 3: botão arrastável (plano, não feito)
+
+- **Encaixe em até 6 posições** (2 lados × 3 alturas); o botão sempre para numa delas.
+- **Arrastar por toque longo**: o toque curto troca de tela e não disputa com a rolagem.
+- **Alternativa sem arrastar** em Ajustes (lado e altura), para quem não consegue o gesto.
+- **Celular deitado**: com a barra de abas lateral à esquerda, o lado esquerdo precisa se afastar dela; e as **colisões** com o miniplayer e a faixa "Gravando" (as posições de baixo sobem acima deles).
+- **Posição livre** só se as 6 posições não servirem.
+
 ### Perguntas em aberto
 
 1. O caminho "pelo miniplayer" é o descrito acima (miniplayer sobre a aba Gravador)? O responsável confirma?

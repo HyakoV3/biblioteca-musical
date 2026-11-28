@@ -4,7 +4,7 @@ export function saidaParaAGravacao(s: { gravando: boolean; protegida: boolean })
   return s.gravando && !s.protegida;
 }
 
-/** O que o toque no chip faz: navega, ou primeiro mostra o aviso (só se sair pararia a gravação e o aviso ainda não está aberto). */
+/** O que o toque no botão de troca faz: navega, ou primeiro mostra o aviso (só se sair pararia a gravação e o aviso ainda não está aberto). */
 export function passoDoChip(s: { gravando: boolean; protegida: boolean }, avisoAberto: boolean): "navegar" | "avisar" {
   return saidaParaAGravacao(s) && !avisoAberto ? "avisar" : "navegar";
 }
