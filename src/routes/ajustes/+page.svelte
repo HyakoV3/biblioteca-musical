@@ -15,6 +15,8 @@
   import { usarVoltar } from "#lib/navegacao";
   import { reproducao } from "#lib/reproducao.svelte";
   import { ESTILOS, TEMAS, estilo, tema } from "#lib/tema.svelte";
+  import { ALTURAS, LADOS } from "#lib/posicaoTroca";
+  import { posicaoTroca } from "#lib/posicaoTroca.svelte";
   import { CREDITOS, semLicenca, textoDaLicenca } from "#lib/licencas";
   import { traduzirErro, traduzirErroDoDownload } from "#lib/erros";
   import { listaCurta, porcentagemTotal } from "#lib/pacote";
@@ -259,6 +261,16 @@
         {@render opcoes("estilo", ESTILOS, estilo.atual, (id) => (estilo.atual = id as typeof estilo.atual), (id) => t(`estilo.${id as (typeof ESTILOS)[number]}`))}
       </fieldset>
       {#if tema.atual === "alto-contraste"}<p class="meta">{t("ajustes.estilo_alto_contraste")}</p>{/if}
+      <!-- Onde fica o botão de troca rápida (I-49): o mesmo estado do arrasto por toque longo, para quem não consegue o gesto. -->
+      <p class="rotulo-grupo" id="rotulo-troca-lado">{t("ajustes.troca_lado")}</p>
+      <fieldset class="segmentos" aria-labelledby="rotulo-troca-lado">
+        {@render opcoes("troca-lado", LADOS, posicaoTroca.atual.lado, (id) => (posicaoTroca.atual = { ...posicaoTroca.atual, lado: id as (typeof LADOS)[number] }), (id) => t(`troca.lado.${id as (typeof LADOS)[number]}`))}
+      </fieldset>
+      <p class="rotulo-grupo" id="rotulo-troca-altura">{t("ajustes.troca_altura")}</p>
+      <fieldset class="segmentos" aria-labelledby="rotulo-troca-altura">
+        {@render opcoes("troca-altura", ALTURAS, posicaoTroca.atual.altura, (id) => (posicaoTroca.atual = { ...posicaoTroca.atual, altura: id as (typeof ALTURAS)[number] }), (id) => t(`troca.altura.${id as (typeof ALTURAS)[number]}`))}
+      </fieldset>
+      <p class="meta">{t("ajustes.troca_dica")}</p>
     </Cartao>
   </section>
 

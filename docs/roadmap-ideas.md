@@ -1275,15 +1275,15 @@ A pedido do responsável, a faixa **Gravador** do hino e o chip **Voltar ao hino
 - Esconde ao rolar para baixo e volta ao rolar para cima (sempre visível no topo). A regra (`trocaRapida.ts`) é pura e testada.
 - No hino aparece sempre (leva ao Gravador). Na tela inicial só na aba Gravador e só com hino lembrado presente no hinário instalado (reabre no mesmo lugar).
 - Mantido o aviso de "sair para a gravação" (sem o serviço do Android): um balão junto ao botão, com "Parar e voltar ao hino" e "Ficar no Gravador".
-- A posição fica em duas variáveis CSS (`--troca-direita`, `--troca-baixo`), para a Fase 3 trocar só isso.
+- A posição era fixa no canto direito; a Fase 3 (abaixo) a tornou escolhível.
 
-### Fase 3: botão arrastável (plano, não feito)
+### Fase 3: botão arrastável (feita, 2026-11-28)
 
-- **Encaixe em até 6 posições** (2 lados × 3 alturas); o botão sempre para numa delas.
-- **Arrastar por toque longo**: o toque curto troca de tela e não disputa com a rolagem.
-- **Alternativa sem arrastar** em Ajustes (lado e altura), para quem não consegue o gesto.
-- **Celular deitado**: com a barra de abas lateral à esquerda, o lado esquerdo precisa se afastar dela; e as **colisões** com o miniplayer e a faixa "Gravando" (as posições de baixo sobem acima deles).
-- **Posição livre** só se as 6 posições não servirem.
+- **Encaixe em 6 posições** (2 lados × 3 alturas); o botão sempre para numa delas. Padrão: direita, baixa. A lógica pura está em `posicaoTroca.ts` (posições dado o espaço livre, mais próxima, validação do valor guardado, regra do toque longo), testada em `tests/posicaoTroca.test.ts`.
+- **Arrastar por toque longo** (450 ms parado, tolerância de 0,5 rem; vibração curta se houver): `arrastoTroca.ts`, Pointer Events com captura. O toque curto continua trocando de tela e a rolagem não é disputada (o `touch-action` só é desligado depois do toque longo). Durante o arrasto aparecem as 6 posições (`AlvosDaTroca.svelte`), a mais próxima destacada; ao soltar, encaixa (animação só sem "reduzir movimento", em `movimento.css`).
+- **Alternativa sem arrastar** em Ajustes > Aparência: lado (esquerda/direita) e altura (alta/média/baixa), no mesmo estado (`posicaoTroca.svelte.ts`, guardado em `troca.posicao`).
+- **Geometria** (`espacoLivre.ts`): mede o espaço livre em rem (barra de abas, miniplayer, trilho lateral do celular deitado, áreas seguras, cabeçalho reservado de 3,5 rem) e reencaixa ao girar ou quando o miniplayer aparece. O balão do aviso se ancora ao lado do botão (e desce na posição alta).
+- **Ficou de fora:** posição livre (as 6 bastaram); colisão com a faixa "Gravando" (as posições só descontam barra de abas e miniplayer); nenhuma conferência em aparelho: o arrasto por toque só se prova no celular.
 
 ### Perguntas em aberto
 

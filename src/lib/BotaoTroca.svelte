@@ -1,5 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import AlvosDaTroca from "./AlvosDaTroca.svelte";
+  import { arrastavel } from "./arrastoTroca";
   import Aviso from "./Aviso.svelte";
   import { biblioteca } from "./biblioteca.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
@@ -8,6 +10,9 @@
   import { inicio } from "./inicio.svelte";
   import { irAoGravador } from "./irAoGravador";
   import { lugarDoHino } from "./lugarDoHino.svelte";
+  import { observarEspaco } from "./espacoLivre";
+  import { maisProxima, pontoDa, posicoes, type EspacoLivre, type Ponto } from "./posicaoTroca";
+  import { posicaoTroca } from "./posicaoTroca.svelte";
   import { reabrirHino } from "./reabrirHino";
   import { avisoDepoisDeMudar, passoDoChip } from "./saidaDoGravador";
   import { tituloDoHino } from "./titulo";
@@ -53,6 +58,27 @@
     return () => document.documentElement.style.setProperty("--altura-troca", "0px");
   });
 
+  // Onde o botão fica (I-49, fase 3): encaixa numa das 6 posições, medidas no espaço livre atual (muda ao girar, ao aparecer o miniplayer, com a barra lateral). Durante o arrasto
+  // (toque longo) o botão segue o dedo e `alvo` é o encaixe mais próximo; ao soltar, a posição escolhida é guardada (o mesmo estado que Ajustes altera).
+  let espaco = $state<EspacoLivre | null>(null);
+  let arrasto = $state<Ponto | null>(null);
+  $effect(() => observarEspaco((e) => (espaco = e)));
+  const alvos = $derived(espaco ? posicoes(espaco) : []);
+  const alvo = $derived(arrasto && alvos.length ? maisProxima(arrasto, alvos) : null);
+  const ponto = $derived(arrasto ?? (espaco ? pontoDa(posicaoTroca.atual, espaco) : null));
+  const gesto = {
+    aoComecar: () => (avisando = false),
+    aoMover: (p: Ponto) => (arrasto = p),
+    aoSoltar: (p: Ponto) => {
+      if (alvos.length) {
+        const { lado, altura } = maisProxima(p, alvos);
+        posicaoTroca.atual = { lado, altura };
+      }
+      arrasto = null;
+    },
+    aoCancelar: () => (arrasto = null),
+  };
+
   function tocar() {
     if (destino === "gravador") return irAoGravador();
     if (!hino) return;
@@ -66,8 +92,19 @@
   const rotulo = $derived(destino === "gravador" ? t("hino.ir_gravador_aria") : hino ? t("gravador.voltar_ao_hino_aria", { n: hino.numero, titulo: tituloDoHino(hino, i18n.idioma) }) : "");
 </script>
 
-{#if destino}
-  <div class="troca" class:escondido inert={escondido}>
+{#if destino && ponto}
+  {#if arrasto && alvo}<AlvosDaTroca {alvos} destaque={alvo} />{/if}
+  <div
+    class="troca"
+    class:direita={posicaoTroca.atual.lado === "direita"}
+    class:esquerda={posicaoTroca.atual.lado === "esquerda"}
+    class:alta={posicaoTroca.atual.altura === "alta"}
+    class:escondido
+    class:arrastando={arrasto !== null}
+    inert={escondido}
+    style:left="{ponto.x}rem"
+    style:top="{ponto.y}rem"
+  >
     {#if aviso}
       <div class="balao" role="group" aria-label={rotulo}>
         <Aviso tipo="info"><span id="aviso-sair-gravando">{t("gravador.sair_para_a_gravacao")}</span></Aviso>
@@ -77,32 +114,44 @@
         </div>
       </div>
     {/if}
-    <button id="troca-rapida" class="botao-troca" onclick={tocar} aria-label={rotulo} title={rotulo} bind:clientHeight={altura}>
+    <button
+      id="troca-rapida"
+      class="botao-troca"
+      onclick={tocar}
+      use:arrastavel={gesto}
+      aria-label={rotulo}
+      aria-describedby="troca-dica"
+      title={rotulo}
+      bind:clientHeight={altura}>
       <Icone nome="trocar" tamanho={24} />
+      <span id="troca-dica" class="so-leitor">{t("troca.arrastar_dica")}</span>
       <span class="selo"><Icone nome={destino === "gravador" ? "microfone" : "musica"} tamanho={12} /></span>
     </button>
   </div>
 {/if}
 
 <style>
-  /* A posição mora só nestas variáveis (a fase seguinte, com encaixe em 6 posições e arrastar, troca apenas isto). Sobe acima da barra de abas (--altura-navegacao) e do miniplayer
-     (--altura-miniplayer); com a barra lateral (celular deitado) a altura da barra vale 0 e o botão, no canto direito, já fica longe dela. */
-  .troca {
-    --troca-direita: max(0.75rem, env(safe-area-inset-right));
-    --troca-baixo: calc(var(--altura-navegacao, 0rem) + var(--altura-miniplayer, 0rem) + var(--inset-miniplayer, env(safe-area-inset-bottom)) + 0.75rem);
-    position: fixed; right: var(--troca-direita); bottom: var(--troca-baixo); z-index: 22;
-    display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;
-    max-width: calc(100vw - 1.5rem - var(--largura-trilho, 0rem));
-  }
+  /* A posição (left e top, em rem) vem do script: encaixe numa das 6 posições medidas no espaço livre (acima da barra de abas e do miniplayer, abaixo do cabeçalho, fora da barra lateral e das
+     áreas seguras). O contêiner tem o tamanho do botão; o balão do aviso se ancora nele, para o lado em que o botão estiver. */
+  .troca { position: fixed; z-index: 22; width: var(--toque-minimo); height: var(--toque-minimo); }
   .botao-troca {
-    position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: var(--toque-minimo); min-height: var(--toque-minimo); padding: 0; box-sizing: border-box;
+    position: relative; display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; box-sizing: border-box;
     border-radius: 50%; border: var(--borda-padrao); background: color-mix(in srgb, var(--superficie) 82%, transparent); color: var(--texto); cursor: pointer; opacity: 0.85;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
   .botao-troca:hover, .botao-troca:focus-visible { opacity: 1; }
+  .arrastando .botao-troca { opacity: 1; border-color: var(--acento); box-shadow: 0 0.25rem 0.75rem color-mix(in srgb, var(--texto) 30%, transparent); cursor: grabbing; }
   .selo { position: absolute; right: 0.1rem; bottom: 0.1rem; display: inline-flex; padding: 0.1rem; border-radius: 50%; background: var(--acento); color: var(--acento-texto); line-height: 0; }
-  .balao { width: 18rem; max-width: 100%; padding: 0.5rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); }
+  .balao {
+    position: absolute; bottom: calc(100% + 0.5rem); width: 18rem; max-width: calc(100vw - 1.5rem - var(--largura-trilho, 0rem)); box-sizing: border-box; padding: 0.5rem;
+    border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie);
+  }
+  .direita .balao { right: 0; }
+  .esquerda .balao { left: 0; }
+  /* Na posição alta o balão desce, para não sair pelo topo. */
+  .alta .balao { bottom: auto; top: calc(100% + 0.5rem); }
   .acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .acoes .botao { flex: 1 1 8rem; }
   .escondido { opacity: 0; pointer-events: none; }
-  /* A transição e o deslocamento ao esconder ficam em movimento.css (desligados com movimento reduzido). */
+  /* A transição, o encaixe animado e o deslocamento ao esconder ficam em movimento.css (desligados com movimento reduzido). */
 </style>
