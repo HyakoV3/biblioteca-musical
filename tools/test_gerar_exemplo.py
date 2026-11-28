@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import shutil
 import sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
@@ -151,3 +152,62 @@ def test_o_gerador_de_partituras_e_chamado_com_aplicar():
     """Sem `--aplicar` o gerar-partituras só simula: o gerar-exemplo apagaria os SVG versionados e não gravaria nada no lugar."""
     argv = cli.argumentos_do_gerador(Path("entrada"), Path("saida"), "copiador")
     assert "--aplicar" in argv and argv[:3] == ["gerar-partituras", "entrada", "saida"]
+
+
+def _arvore(raiz):
+    return {str(p.relative_to(raiz)): p.read_bytes() for p in sorted(raiz.rglob("*")) if p.is_file()}
+
+
+@pytest.fixture()
+def copia(tmp_path, monkeypatch):
+    """O pacote de exemplo copiado para tmp_path (o gerador passa a gravar lá, não no repositório)."""
+    destino = tmp_path / "exemplo"
+    shutil.copytree(EXEMPLO / "fontes", destino / "fontes")
+    shutil.copy(EXEMPLO / "hinario.json", destino / "hinario.json")
+    monkeypatch.setattr(cli, "EXEMPLO", destino)
+    monkeypatch.setattr(cli, "FONTES", destino / "fontes")
+    return destino
+
+
+def test_simulacao_com_partituras_falha_sem_verovio(copia, monkeypatch, capsys):
+    monkeypatch.setattr(cli.importlib.util, "find_spec", lambda nome: None)
+    assert cli.principal(["--partituras"]) == 2
+    assert "verovio" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(shutil.which("cargo") is None, reason="precisa do cargo")
+@pytest.mark.parametrize("extra", [[], pytest.param(["--partituras"], marks=pytest.mark.skipif(__import__("importlib").util.find_spec("verovio") is None, reason="sem verovio"))])
+def test_sem_aplicar_simula_e_nao_grava_nada(copia, capsys, extra):
+    # estraga um arquivo e some com outro: a simulação não pode consertar nem recriar
+    (copia / "fontes" / "mscx" / "hino-1.mscx").write_text("velho", encoding="utf-8")
+    (copia / "hinario.json").unlink()
+    antes = _arvore(copia.parent)
+    assert cli.principal(extra) == 0
+    assert "Nada foi gravado (simulação)" in capsys.readouterr().out
+    assert _arvore(copia.parent) == antes
+    assert not (copia / "partituras").exists()
+
+
+@pytest.mark.skipif(shutil.which("cargo") is None, reason="precisa do cargo (tools/mscx2json)")
+def test_conferir_continua_sem_gravar(copia, capsys):
+    (copia / "fontes" / "mscx" / "hino-1.mscx").write_text("velho", encoding="utf-8")
+    antes = _arvore(copia.parent)
+    assert cli.principal(["--conferir"]) == 1
+    assert "Nada foi gravado" not in capsys.readouterr().out
+    assert _arvore(copia.parent) == antes
+
+
+def test_conferir_com_aplicar_e_recusado(copia):
+    with pytest.raises(SystemExit):
+        cli.principal(["--conferir", "--aplicar"])
+
+
+@pytest.mark.skipif(shutil.which("cargo") is None, reason="precisa do cargo (tools/mscx2json)")
+@pytest.mark.parametrize("flag", ["--aplicar", "--apply"])
+def test_com_aplicar_grava_os_mesmos_bytes_de_antes(copia, flag):
+    original = _arvore(EXEMPLO)
+    for caminho in (copia / "fontes" / "mscx").glob("*"):
+        caminho.unlink()
+    (copia / "hinario.json").unlink()
+    assert cli.principal([flag]) == 0
+    assert _arvore(copia) == {k: v for k, v in original.items() if not k.startswith("partituras")}
