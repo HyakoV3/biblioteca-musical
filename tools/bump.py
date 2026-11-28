@@ -124,20 +124,23 @@ def garantir_titulo_no_changelog(nova: str, hoje: str | None = None) -> None:
     if re.search(rf"^## \[{re.escape(nova)}\]", texto, flags=re.MULTILINE):
         return
     titulo = f"## [{nova}] ({hoje or date.today().isoformat()})"
-    novo = re.sub(rf"(^# Changelog{QL}{QL})", lambda m: f"{m[1]}{titulo}\n\n", texto, count=1, flags=re.MULTILINE)
+    # Usa a mesma quebra de linha do arquivo (LF ou CRLF) e aceita uma ou duas quebras depois do cabeçalho.
+    novo, n = re.subn(rf"^# Changelog(\r?\n)(?:\r?\n)?", lambda m: f"# Changelog{m[1]}{m[1]}{titulo}{m[1]}{m[1]}", texto, count=1, flags=re.MULTILINE)
+    if n == 0:
+        raise ValueError("CHANGELOG.md sem a linha '# Changelog' seguida de quebra de linha: o título da versão não foi inserido")
     caminho.write_bytes(novo.encode("utf-8"))
 
 
 def resumo_do_tezcat(antiga: str, nova: str) -> int:
     """Injeta o bloco "Code Quality" do tzt em CHANGELOG.md (cria o arquivo se não existir). Devolve 0 se deu certo."""
-    garantir_titulo_no_changelog(nova)
     try:
+        garantir_titulo_no_changelog(nova)
         return subprocess.run(comando_do_tezcat(antiga, nova), cwd=RAIZ, check=False, timeout=TEMPO_DO_TZT).returncode
     except subprocess.TimeoutExpired:
         print(f"O tzt passou de {TEMPO_DO_TZT} s e foi interrompido.", file=sys.stderr)
         return 124
-    except OSError as erro:
-        print(f"Não deu para rodar o tzt: {erro}", file=sys.stderr)
+    except (OSError, UnicodeDecodeError, ValueError) as erro:
+        print(f"Não deu para preparar o CHANGELOG ou rodar o tzt: {erro}", file=sys.stderr)
         return 2
 
 
