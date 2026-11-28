@@ -360,6 +360,30 @@ describe("exigir o serviço do Android (gravar a partir do hino, I-49)", () => {
     expect(c.protegida).toBe(false);
   });
 
+  it("a recusa ASSÍNCRONA (o ligar disse que sim e o Android falhou depois): para a gravação e sinaliza, sem o retorno de guardada", async () => {
+    const { c, ouvintes } = montar();
+    c.aoTerminar = null;
+    await c.iniciar("desligado", { exigirServico: true });
+    expect(c.gravando).toBe(true);
+    ouvintes.falhou?.(); // `__bmServicoDeGravacaoFalhou`
+    await vi.advanceTimersByTimeAsync(0);
+    expect(c.servicoRecusou).toBe(true);
+    expect(c.gravando).toBe(false);
+    expect(c.guardada).toBe(false);
+    await c.iniciar("desligado", { exigirServico: true });
+    expect(c.servicoRecusou).toBe(false); // uma gravação nova começa limpa
+  });
+
+  it("a mesma falha numa gravação que NÃO exigia o serviço (a do Gravador) só tira a proteção", async () => {
+    const { c, ouvintes } = montar();
+    await c.iniciar("desligado");
+    ouvintes.falhou?.();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(c.gravando).toBe(true);
+    expect(c.protegida).toBe(false);
+    expect(c.servicoRecusou).toBe(false);
+  });
+
   it("com o serviço funcionando, a exigência não atrapalha", async () => {
     const { c } = montar();
     const r = await c.alternar("desligado", { exigirServico: true });

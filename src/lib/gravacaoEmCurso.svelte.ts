@@ -29,6 +29,10 @@ export class GravacaoEmCurso {
   perdida = $state<"falhou" | "incerta" | null>(null);
   /** Uma gravação foi guardada sem a tela do Gravador por perto (parada na tela do hino, I-49): a tela do hino mostra "Guardada · Ver no Gravador" e quem a mostra apaga este aviso. */
   guardada = $state(false);
+  /** O Android recusou o serviço DEPOIS de a gravação ter começado, e ela exigia a proteção (saiu do hino): a gravação foi parada. Quem a pediu mostra o aviso, desfaz o hino e apaga este sinal. */
+  servicoRecusou = $state(false);
+  /** A gravação em curso exige o serviço do Android (só as que saem do hino). */
+  exigirServico = false;
   /** No Android o serviço em primeiro plano (microfone) assumiu a gravação: ela segue com a tela bloqueada, em outra aba e com a tela do hino aberta. */
   protegida = false;
   /** Quem mostra a lista de gravações (a tela do Gravador, quando existe) recebe aqui o resultado de cada gravação. */
@@ -84,6 +88,7 @@ export class GravacaoEmCurso {
     const minha = ++this.tentativa;
     this.perdida = null;
     this.guardada = false;
+    this.servicoRecusou = false;
     if (!d.foneConectado()) d.calarSons();
     const pedido = await pedirMicrofone(this.gravador, filtro, () => minha === this.tentativa);
     if ("erro" in pedido) return pedido.erro;
@@ -100,6 +105,7 @@ export class GravacaoEmCurso {
     this.contextoDoInicio = d.lerContexto();
     this.gravando = true;
     this.protegida = protegida;
+    this.exigirServico = opcoes.exigirServico === true;
     this.medicao.iniciar();
     this.sessoes.abrir(this.gravador, this.contextoDoInicio);
     this.ouvintes.push(...ligarOuvintes(d, this));
@@ -115,6 +121,7 @@ export class GravacaoEmCurso {
     this.medicao.parar();
     this.gravando = false;
     this.protegida = false;
+    this.exigirServico = false;
     this.d.servico.desligar();
     for (const desfazer of this.ouvintes.splice(0)) desfazer();
     const nova = await this.gravador.parar();

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import Aviso from "./Aviso.svelte";
   import type { Hino } from "./biblioteca.svelte";
   import { escutaDoMicrofone } from "./escutaDoMicrofone.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
-  import { decidirGravarComOHino, gravarComOHino, type Atores, type Desfecho } from "./gravarComOHino";
+  import { decidirGravarComOHino, desfazerDoHino, gravarComOHino, type Atores, type ComOHino, type Desfecho } from "./gravarComOHino";
   import { i18n } from "./i18n/index.svelte";
   import Icone from "./Icone.svelte";
   import { lerFiltroDeRuido } from "./preferencias";
@@ -34,6 +34,23 @@
     return () => clearInterval(id);
   });
 
+  // O que o último toque fez com o hino: se o Android recusar o serviço depois de a gravação começar, é isto que se desfaz.
+  let comOHino: ComOHino | null = null;
+
+  /** O serviço foi recusado com a gravação já em curso (`emCurso` a parou): avisa e devolve o hino ao que era antes do toque. */
+  async function aoRecusarOServico() {
+    emCurso.servicoRecusou = false;
+    const desfazer = comOHino ? desfazerDoHino(comOHino) : null;
+    comOHino = null;
+    anuncio = "";
+    desfecho = { tipo: "servico-recusou" };
+    if (desfazer === "parar") reproducao.parar();
+    else if (desfazer === "pausar") await reproducao.pausar();
+  }
+  $effect(() => {
+    if (emCurso.servicoRecusou) void untrack(aoRecusarOServico);
+  });
+
   const atores = (): Atores => ({
     hino: {
       iniciar: () => reproducao.alternar(hino, "tudo"),
@@ -55,9 +72,11 @@
     if (d.tipo === "parar") await emCurso.alternar(lerFiltroDeRuido());
     if (d.tipo !== "gravar") return;
     trabalhando = true;
+    comOHino = d.hino;
     try {
-      desfecho = await gravarComOHino(d.hino, atores());
-      if (desfecho.tipo === "gravando") anuncio = t("gravarhino.comecou");
+      const r = await gravarComOHino(d.hino, atores());
+      if (r.tipo !== "gravando" || emCurso.gravando) desfecho = r; // se o serviço já foi recusado no meio, o aviso da recusa não é trocado por "começada"
+      if (desfecho?.tipo === "gravando") anuncio = t("gravarhino.comecou");
     } finally {
       trabalhando = false;
     }

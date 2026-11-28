@@ -313,7 +313,7 @@
   <main class="coluna conteudo" class:partitura-larga={aba === "partitura"}>
     <!-- A gravação do Gravador segue com o hino aberto (o serviço do Android a mantém): o aviso "Gravando · Parar" fica à vista. -->
     <AvisoGravando />
-    <RetornoDaGravacao />
+    {#key hino.numero}<RetornoDaGravacao />{/key}
     <AtalhoGravador />
     <!-- Os dois painéis ficam montados (só um visível): o som não para ao trocar de aba. -->
     <div role="tabpanel" id="painel-letra" aria-labelledby={abas.length > 1 ? "aba-letra" : undefined} hidden={aba !== "letra"}>

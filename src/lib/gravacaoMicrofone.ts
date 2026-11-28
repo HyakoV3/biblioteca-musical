@@ -7,6 +7,11 @@ import type { Dependencias, ResultadoDeIniciar } from "./gravacaoEmCursoDeps";
 export type DonoDosOuvintes = {
   gravando: boolean;
   protegida: boolean;
+  /** A gravação saiu do hino (I-49) e exige o serviço do Android: sem ele não pode seguir. */
+  exigirServico: boolean;
+  /** Sinal reativo da recusa do serviço, lido por quem tocou o hino junto (desfaz o hino e avisa). */
+  servicoRecusou: boolean;
+  guardada: boolean;
   parar: () => Promise<void>;
 };
 
@@ -23,6 +28,8 @@ export function ligarOuvintes(d: Dependencias, dono: DonoDosOuvintes): (() => vo
     // O serviço do Android não subiu (a ponte avisa depois de já ter dito que sim): sem ele a gravação não está protegida. Com a página escondida o microfone já se foi, então para e guarda o que houver.
     d.servico.aoFalhar(() => {
       dono.protegida = false;
+      // A recusa de verdade chega aqui, depois de `ligar()` ter dito que sim (o `startForeground` falha no Android 12+ ou sem a permissão): quem exigia o serviço não grava sem ele.
+      if (dono.exigirServico && dono.gravando) return void recusar(dono);
       if (dono.gravando && d.pagina.escondida()) void dono.parar();
     }),
     // App em segundo plano: para uma gravação EM CURSO e devolve o microfone, a menos que o Android a tenha assumido com o serviço (`protegida`).
@@ -47,4 +54,11 @@ export async function pedirMicrofone(gravador: Gravador, filtro: FiltroDeRuido, 
       },
     };
   }
+}
+
+/** Para a gravação que exigia o serviço e perdeu: o que já entrou fica guardado, mas sem o retorno de "guardada" (a pessoa vê a recusa, e não os dois). */
+async function recusar(dono: DonoDosOuvintes): Promise<void> {
+  dono.servicoRecusou = true;
+  await dono.parar();
+  dono.guardada = false;
 }

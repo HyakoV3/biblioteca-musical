@@ -8,7 +8,10 @@
   // O retorno ao parar fora da aba Gravador (I-49, fase 2): "Guardada · Ver no Gravador", e o aviso de uma gravação perdida (que antes só aparecia na tela inicial). Sem isto, gravar na tela do hino terminava em silêncio.
   // A região de status fica sempre na tela (só o texto muda), porque o leitor de tela só anuncia de forma confiável o que muda dentro de uma região que já existia.
   const t = (c: Parameters<typeof i18n.t>[0]) => i18n.t(c);
-  onDestroy(() => (emCurso.guardada = false)); // o retorno é desta visita ao hino: não reaparece em outro
+  // O retorno é desta visita a ESTE hino: a página o põe num {#key hino.numero} (ir de um hino a outro o remonta) e, ao montar, esquece um retorno que sobrou de outra rota
+  // (a gravação parada em Ajustes, por exemplo), a menos que haja gravação em curso.
+  if (!emCurso.gravando) emCurso.guardada = false;
+  onDestroy(() => (emCurso.guardada = false));
 </script>
 
 <p class="so-leitor" role="status">{emCurso.guardada ? t("gravarhino.guardada_anuncio") : ""}</p>
