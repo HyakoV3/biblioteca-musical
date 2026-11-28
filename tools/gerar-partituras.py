@@ -5,8 +5,7 @@ Uso:  python3 tools/gerar-partituras.py ENTRADA SAIDA [--aplicar] [--largura 700
 Sem --aplicar (ou --apply) só SIMULA: lista o que seria gravado, sem MuseScore, sem Verovio e sem criar nada. Com --aplicar gera e grava.
 
 ENTRADA  pasta com arquivos hino-<número>.mscx (os mesmos que o conversor lê).
-SAIDA    pasta onde ficam, para cada hino, hino-<número>.svg (RETRATO) e hino-<número>-paisagem.svg (PAISAGEM), cada um com o seu
-         .timemap.json (cria a pasta se não existir).
+SAIDA    pasta onde ficam, para cada hino, hino-<número>.svg (RETRATO) e hino-<número>-paisagem.svg (PAISAGEM), cada um com o seu .timemap.json (cria a pasta).
 
 É uma ferramenta de geração, fora do app: precisa do MuseScore 4 e do pacote Python "verovio" (pip install verovio). O
 resultado **não vai para o Git** (as partituras são do autor das transcrições, como as letras).
