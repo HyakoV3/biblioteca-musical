@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Gera a partitura de cada hino em SVG (I-08): .mscx -> MusicXML (MuseScore 4) -> SVG (Verovio).
 
-Uso:  python3 tools/gerar-partituras.py ENTRADA SAIDA [--aplicar] [--largura 700] [--largura-paisagem 1200] [--so-retrato] [--escala 40]
-                                              [--musescore "CMD"] [--tempo 180]
+Uso:  python3 tools/gerar-partituras.py ENTRADA SAIDA [--aplicar] [--largura 700] [--largura-paisagem 1200] [--so-retrato] [--escala 40] [--musescore "CMD"] [--tempo 180]
 Sem --aplicar (ou --apply) só SIMULA: lista o que seria gravado, sem MuseScore, sem Verovio e sem criar nada. Com --aplicar gera e grava.
 
 ENTRADA  pasta com arquivos hino-<número>.mscx (os mesmos que o conversor lê).
