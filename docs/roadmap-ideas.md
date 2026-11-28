@@ -1179,7 +1179,9 @@ Quem pratica um hino com o fone ouve o hino na tela do hino (aba Ouvir) e grava 
 - *Prós:* é o caso de uso real (praticar com o hino no fone); contexto sempre certo.
 - *Contras:* esconde duas ações num botão (precisa de um rótulo claro); sem fone, o hino não pode tocar junto.
 
-### Recomendação (a rever pelo responsável)
+### Recomendação (a rever pelo responsável) — superada pela Decisão de 2026-11-28, abaixo
+
+> Esta recomendação (A na forma da D) foi substituída: o plano agora é a **B primeiro e depois a D**. Fica aqui como registro do raciocínio.
 
 Começar pela **A, na forma da D** (gravar com o hino, em um toque), mais o que falta da **B**: guardar a aba e a rolagem do hino fora do componente (como `inicio` faz) e tornar visível o caminho do miniplayer. Antes de ligar o botão, resolver duas regras que a revisão apontou: o que fazer quando o serviço do Android recusa (avisar ou bloquear, para a gravação não parar sozinha ao trocar de aba) e dar um **retorno ao parar** (um aviso "Guardada · Ver no Gravador"), porque hoje gravar no hino termina em silêncio. Deixar a **C** para depois. Sem fone, preferência da revisão: manter o botão habilitado, com o aviso de que o hino vai parar.
 
@@ -1241,7 +1243,7 @@ O responsável pediu rascunhar a **B** e, depois, a **D**, para fechar o problem
 **Onde mexe (hipóteses)**
 
 - `src/routes/hino/[numero]/+page.svelte`: o botão e a decisão do que fazer.
-- A regra de decisão (fone? serviço? "Qual nota" ouvindo? hino pausado?) numa **função pura** com testes, no molde de `alvoDoAlternar.ts`.
+- A regra de decisão (fone? serviço? "Qual nota" ouvindo? hino pausado?) numa **função pura** com testes, no molde de `foraDaVistaVertical` (`src/lib/partituraDestaque.ts`).
 - `gravacaoEmCurso.svelte.ts`: iniciar com o hino já tocando, contexto garantido, e um `aoTerminar` que avise o retorno.
 - `AvisoGravando.svelte` ou um aviso novo "Guardada · Ver no Gravador"; textos pt/en/es.
 - Reaproveita a memória do lugar da Fase 1 (o "Ver no Gravador" leva ao Gravador e o chip traz de volta).
