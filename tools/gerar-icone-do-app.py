@@ -219,10 +219,6 @@ def simular(fonte: Path) -> int:
 
 def gravar_icones(fonte: Path) -> int:
     """Com --aplicar: confere o ambiente e o SVG, desenha e grava os ícones."""
-    problema = problema_no_ambiente(fonte)
-    if problema:
-        print(f"erro: {problema}", file=sys.stderr)
-        return 2
     try:
         cabecalho, placa, simbolo = separar_camadas(fonte.read_text(encoding="utf-8"))
     except ErroIcone as e:
@@ -240,6 +236,10 @@ def principal() -> int:
     fonte = args.fonte.resolve() if args.fonte else FONTE
     if not fonte.is_file():
         print(f"erro: {fonte} não existe", file=sys.stderr)
+        return 2
+    problema = problema_no_ambiente(fonte)  # a simulação falha onde a execução real falharia
+    if problema:
+        print(f"erro: {problema}", file=sys.stderr)
         return 2
     return gravar_icones(fonte) if args.aplicar else simular(fonte)
 

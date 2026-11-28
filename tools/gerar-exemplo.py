@@ -22,6 +22,7 @@ import argparse
 import importlib.util
 import json
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -172,6 +173,10 @@ def relativo(p: Path) -> str:
 
 def simular(com_partituras: bool) -> int:
     """O modo padrão: diz o que `--aplicar` gravaria, sem gravar nada (não roda o conversor nem o Verovio, que são o trabalho pesado)."""
+    faltando = [m for m, ausente in (("cargo", shutil.which("cargo") is None), ("verovio", com_partituras and importlib.util.find_spec("verovio") is None)) if ausente]
+    if faltando:  # a simulação falha onde a execução real falharia
+        print(f"erro: falta {', '.join(faltando)}", file=sys.stderr)
+        return 2
     dados = json.loads((FONTES / "letras.json").read_text(encoding="utf-8"))
     textos = textos_dos_hinos(dados)
     diferem = fora_de_dia(textos)
