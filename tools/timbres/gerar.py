@@ -2,6 +2,8 @@
 import json
 import sys
 
+from aplicar import aplicar_ou_simular
+
 from . import config
 from .audio import decodificar, ler_amostras, rms_janelas
 from .config import INSTRUMENTOS, PASSO_ANCORAS
@@ -48,11 +50,14 @@ def _gravar(saida, so_um):
     print(f"gravado {config.SAIDA} ({config.SAIDA.stat().st_size / 1024:.1f} KB)")
 
 
-def gerar(instrumento, diagnostico):
-    """Mede os instrumentos (só `instrumento`, se dado) e grava o JSON; com `diagnostico` só mostra as medidas."""
+def gerar(instrumento, diagnostico, aplicar):
+    """Mede os instrumentos (só `instrumento`, se dado) e grava o JSON só com `aplicar` (sem ele, simula); com `diagnostico` só mostra as medidas."""
     saida = {"fonte": "FluidR3_GM (licença MIT), medido por tools/analisar-timbres.py", "instrumentos": {}}
     for nome, (arquivo, lo, hi) in INSTRUMENTOS.items():
         if not instrumento or instrumento == nome:
             saida["instrumentos"][nome] = {"arquivo": arquivo, "faixa": [lo, hi], "ancoras": medir_ancoras(nome, (arquivo, lo, hi), diagnostico)}
-    if not diagnostico:
+    if diagnostico:
+        return
+    alvo = f"{len(saida['instrumentos'])} instrumento(s) em {config.SAIDA}"
+    if aplicar_ou_simular(aplicar, f"gravaria as medidas de {alvo}"):
         _gravar(saida, instrumento)

@@ -33,7 +33,7 @@ O gerador lê as fontes e o `letras.json`, escreve os `.mscx` e o MusicXML, roda
 
 ```sh
 python3 -m venv /tmp/venv-verovio && /tmp/venv-verovio/bin/pip install verovio   # só para os SVG
-/tmp/venv-verovio/bin/python tools/gerar-exemplo.py --partituras    # regrava tudo
+/tmp/venv-verovio/bin/python tools/gerar-exemplo.py --partituras --aplicar    # regrava tudo (sem --aplicar só simula: não grava nada)
 /tmp/venv-verovio/bin/python tools/gerar-exemplo.py --partituras --conferir   # só confere (não grava)
 python3 -m pytest tools/test_gerar_exemplo.py
 ```

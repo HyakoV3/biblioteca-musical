@@ -3,6 +3,7 @@ import re
 import sys
 
 import numpy as np
+from aplicar import aplicar_ou_simular
 
 from . import config
 from .audio import decodificar, ler_amostras, localizar_sustentado
@@ -133,12 +134,12 @@ def _gravar_ganhos(ts_caminho, ts, resultados):
     print(f"\nganhos gravados em {ts_caminho}")
 
 
-def calibrar(alvo, escrever):
+def calibrar(alvo, aplicar):
     """Calcula o ganho de cada gravado para ficarem todos no MESMO nível médio no ouvido (curva A), na faixa das vozes dele.
-    Sem --escrever só mostra; com --escrever grava os ganhos em src/lib/realista.ts."""
+    Sem --aplicar só mostra (simula); com --aplicar grava os ganhos em src/lib/realista.ts."""
     ts_caminho = RAIZ / "src" / "lib" / "realista.ts"
     ts = ts_caminho.read_text(encoding="utf-8")
     print(f"Alvo: {alvo:.1f} dB no ouvido (curva A). Ganho = o que leva o nível medido com ganho 1 ao alvo; limitado pelo pico de {PICO_MAXIMO}.\n")
     resultados = _calcular_ganhos(alvo)
-    if escrever:
+    if aplicar_ou_simular(aplicar, f"gravaria o ganho de {len(resultados)} instrumentos em {ts_caminho}"):
         _gravar_ganhos(ts_caminho, ts, resultados)

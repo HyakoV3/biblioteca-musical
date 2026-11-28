@@ -11,8 +11,9 @@ Saída:
   hinario.json                     o resultado de `tools/mscx2json` sobre os .mscx (qualquer aviso do conversor interrompe)
   partituras/hino-N.svg e hino-N-paisagem.svg   com --partituras (precisa do pacote Python `verovio`; usa tools/gerar-partituras.py)
 
-Uso:  python3 tools/gerar-exemplo.py                  # regrava .mscx, .musicxml e hinario.json
-      python3 tools/gerar-exemplo.py --partituras     # e também os SVG
+Uso:  python3 tools/gerar-exemplo.py                  # SIMULA: diz o que gravaria, sem gravar nada (é o padrão)
+      python3 tools/gerar-exemplo.py --aplicar        # regrava .mscx, .musicxml e hinario.json (também vale --apply)
+      python3 tools/gerar-exemplo.py --aplicar --partituras   # e também os SVG
       python3 tools/gerar-exemplo.py --conferir       # não grava: acusa o que está fora de dia
 """
 from __future__ import annotations
@@ -28,6 +29,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "tools"))
+from aplicar import aplicar_ou_simular, flag_aplicar  # noqa: E402
 from exemplo.lilypond import ErroFonte  # noqa: E402
 from exemplo.montagem import preparar  # noqa: E402
 
@@ -144,14 +146,41 @@ def conferir_ou_gravar_hinario(novo: str, conferir: bool) -> bool:
     return True
 
 
-def principal(argv: list[str]) -> int:
+def argumentos(argv: list[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--conferir", action="store_true")
+    ap.add_argument("--conferir", action="store_true", help="não grava: só confere se os arquivos estão em dia")
     ap.add_argument("--partituras", action="store_true", help="gera também os SVG (precisa do pacote verovio)")
+    flag_aplicar(ap)
     a = ap.parse_args(argv)
+    if a.conferir and a.aplicar:
+        ap.error("--conferir só confere e não grava: não combina com --aplicar")
+    return a
+
+
+def principal(argv: list[str]) -> int:
+    a = argumentos(argv)
+    if not a.conferir and not a.aplicar:
+        return simular(a.partituras)
     ok = executar(a.conferir, a.partituras)
     print(("em dia" if a.conferir else "gravado") if ok else "falhou ou fora de dia", file=sys.stdout if ok else sys.stderr)
     return 0 if ok else 1
+
+
+def relativo(p: Path) -> str:
+    return str(p.relative_to(RAIZ)) if p.is_relative_to(RAIZ) else str(p)
+
+
+def simular(com_partituras: bool) -> int:
+    """O modo padrão: diz o que `--aplicar` gravaria, sem gravar nada (não roda o conversor nem o Verovio, que são o trabalho pesado)."""
+    dados = json.loads((FONTES / "letras.json").read_text(encoding="utf-8"))
+    textos = textos_dos_hinos(dados)
+    diferem = fora_de_dia(textos)
+    o_que = (f"gravaria {len(textos)} arquivos em {relativo(FONTES)}/mscx e /musicxml ({len(diferem)} diferem do que há hoje; "
+             f"as pastas são esvaziadas antes) e {relativo(EXEMPLO)}/hinario.json")
+    if com_partituras:
+        o_que += f", e os SVG em {relativo(EXEMPLO)}/partituras (esvaziada antes)"
+    aplicar_ou_simular(False, o_que)
+    return 0
 
 
 def executar(conferir: bool, com_partituras: bool) -> bool:

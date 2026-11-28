@@ -153,7 +153,7 @@ class Principal(unittest.TestCase):
         if not fonte.exists():
             self.skipTest("sem o SVG-fonte")
         erro = io.StringIO()
-        with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(fonte)]), mock.patch.object(g.shutil, "which", return_value="/usr/bin/x"), \
+        with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(fonte), "--aplicar"]), mock.patch.object(g.shutil, "which", return_value="/usr/bin/x"), \
                 mock.patch.object(g, "desenhar", **patches), contextlib.redirect_stderr(erro):
             return g.principal(), erro.getvalue()
 
@@ -168,11 +168,50 @@ class Principal(unittest.TestCase):
             ruim = Path(t) / "ruim.svg"
             ruim.write_text(CABECA + "<g fill='none'>", encoding="utf-8")  # truncado
             erro = io.StringIO()
-            with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(ruim)]), mock.patch.object(g.shutil, "which", return_value="/x"), \
+            with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(ruim), "--aplicar"]), mock.patch.object(g.shutil, "which", return_value="/x"), \
                     contextlib.redirect_stderr(erro):
                 self.assertEqual(g.principal(), 2)
             self.assertIn("erro:", erro.getvalue())
             self.assertNotIn("Traceback", erro.getvalue())
+
+
+class Simulacao(unittest.TestCase):
+    """Sem --aplicar: não grava nada, não chama o Inkscape nem o `npx tauri icon`, e avisa."""
+
+    def roda(self, *args):
+        fonte = AQUI.parent / "design" / "icone" / "icone.svg"
+        if not fonte.exists():
+            self.skipTest("sem o SVG-fonte")
+        saida = io.StringIO()
+        with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(fonte), *args]), mock.patch.object(g.subprocess, "run") as roda, \
+                mock.patch.object(g, "desenhar", side_effect=g.ErroIcone("parou aqui")) as desenhar, mock.patch.object(Image.Image, "save") as salvar, contextlib.redirect_stdout(saida):
+            codigo = g.principal()
+        return codigo, saida.getvalue(), roda, desenhar, salvar
+
+    def test_sem_aplicar_nao_chama_nada_e_avisa(self):
+        codigo, saida, roda, desenhar, salvar = self.roda()
+        self.assertEqual(codigo, 0)
+        self.assertIn("Nada foi gravado (simulação)", saida)
+        self.assertIn("static/favicon.png", saida)
+        roda.assert_not_called()
+        desenhar.assert_not_called()
+        salvar.assert_not_called()
+
+    def test_sem_aplicar_a_arvore_fica_intacta(self):
+        antes = {p: p.stat().st_mtime_ns for p in (AQUI.parent / "src-tauri" / "icons").rglob("*") if p.is_file()}
+        favicon = AQUI.parent / "static" / "favicon.png"
+        marca = favicon.stat().st_mtime_ns if favicon.exists() else None
+        self.roda()
+        self.assertEqual(antes, {p: p.stat().st_mtime_ns for p in antes})
+        self.assertEqual(marca, favicon.stat().st_mtime_ns if favicon.exists() else None)
+
+    def test_com_aplicar_e_com_apply_vai_ate_o_fim(self):
+        for flag in ("--aplicar", "--apply"):
+            with mock.patch.object(g.shutil, "which", return_value="/x"):
+                codigo, saida, roda, desenhar, _ = self.roda(flag)
+            self.assertEqual(codigo, 1)  # o Inkscape falso falha: prova que passou da simulação
+            self.assertNotIn("simulação", saida)
+            self.assertTrue(desenhar.called, flag)
 
 
 def quadrado(lado, caixa, cor=(250, 245, 235, 255)):

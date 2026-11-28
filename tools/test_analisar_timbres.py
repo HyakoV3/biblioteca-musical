@@ -70,6 +70,7 @@ def _montar_arvore(destino):
     """Copia o script (e o pacote tools/timbres, se existir) e os .ts lidos por ele; cria as amostras sintéticas."""
     (destino / "tools").mkdir()
     shutil.copy(FERRAMENTAS / "analisar-timbres.py", destino / "tools")
+    shutil.copy(FERRAMENTAS / "aplicar.py", destino / "tools")
     if (FERRAMENTAS / "timbres").is_dir():
         shutil.copytree(FERRAMENTAS / "timbres", destino / "tools" / "timbres", ignore=shutil.ignore_patterns("__pycache__"))
     (destino / "src" / "lib").mkdir(parents=True)
@@ -96,15 +97,15 @@ def _montar_arvore(destino):
 
 
 CENARIOS = [
-    ("completo", []),
-    ("so_um_atualiza", ["--instrumento", "oboe"]),
+    ("completo", ["--aplicar"]),
+    ("so_um_atualiza", ["--instrumento", "oboe", "--apply"]),
     ("diagnostico", ["--instrumento", "trompete", "--diagnostico"]),
     ("distancia", ["--distancia"]),
     ("orgaos", ["--orgaos"]),
     ("niveis", ["--niveis"]),
     ("calibrar", ["--calibrar"]),
     ("calibrar_alvo", ["--calibrar", "--alvo", "-20"]),
-    ("calibrar_escrever", ["--calibrar", "--escrever"]),
+    ("calibrar_escrever", ["--calibrar", "--aplicar"]),
     ("fonte_inexistente", ["--fonte", "{RAIZ}/nao-existe"]),
 ]
 ARQUIVOS_GERADOS = ["completo.json", "so_um_atualiza.json", "realista.ts"]
@@ -118,11 +119,16 @@ def resultados(tmp_path_factory):
     saidas = {}
     for nome, args in CENARIOS:
         r = subprocess.run([sys.executable, str(raiz / "tools" / "analisar-timbres.py"), *[a.replace("{RAIZ}", str(raiz)) for a in args]], capture_output=True, text=True, env=ambiente)
-        saidas[nome] = f"rc={r.returncode}\n--stdout--\n{r.stdout}--stderr--\n{r.stderr}".replace(str(raiz), "<RAIZ>")
+        saidas[nome] = _sem_simulacao(f"rc={r.returncode}\n--stdout--\n{r.stdout}--stderr--\n{r.stderr}".replace(str(raiz), "<RAIZ>"))
         if nome in ("completo", "so_um_atualiza"):
             saidas[nome + ".json"] = (raiz / "src" / "lib" / "timbres.json").read_text(encoding="utf-8")
     saidas["realista.ts"] = (raiz / "src" / "lib" / "realista.ts").read_text(encoding="utf-8")
     return saidas
+
+
+def _sem_simulacao(texto):
+    """Tira as duas linhas que a simulação acrescenta (o relatório de --calibrar sem --aplicar é o mesmo de antes, mais elas)."""
+    return "".join(l for l in texto.splitlines(keepends=True) if not l.startswith(("[simulação]", "Nada foi gravado")))
 
 
 def _hash(texto):
@@ -150,3 +156,40 @@ ESPERADO = {
 @pytest.mark.parametrize("nome", [n for n, _ in CENARIOS] + ARQUIVOS_GERADOS)
 def test_saida_igual_a_original(resultados, nome):
     assert _hash(resultados[nome]) == ESPERADO[nome], resultados[nome][:2000]
+
+
+
+@pytest.fixture(scope="module")
+def simulacoes(tmp_path_factory):
+    """Roda sem --aplicar numa árvore nova e devolve (raiz, saídas): nada dentro dela pode mudar."""
+    raiz = tmp_path_factory.mktemp("simulacao")
+    bin_falso = _montar_arvore(raiz)
+    ambiente = {**os.environ, "PATH": f"{bin_falso}{os.pathsep}{os.environ['PATH']}"}
+    antes = _fotografia(raiz)
+    saidas = {}
+    for nome, args in [("gerar", []), ("um", ["--instrumento", "oboe"]), ("calibrar", ["--calibrar"]), ("escrever_sozinho", ["--calibrar", "--escrever"])]:
+        r = subprocess.run([sys.executable, str(raiz / "tools" / "analisar-timbres.py"), *args], capture_output=True, text=True, env=ambiente)
+        saidas[nome] = (r.returncode, r.stdout, r.stderr)
+    return raiz, antes, saidas
+
+
+def _fotografia(raiz):
+    return {str(p.relative_to(raiz)): p.read_bytes() for p in sorted(raiz.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
+
+
+@pytest.mark.parametrize("nome", ["gerar", "um", "calibrar", "escrever_sozinho"])
+def test_sem_aplicar_nada_e_gravado_e_a_saida_avisa(simulacoes, nome):
+    raiz, antes, saidas = simulacoes
+    codigo, saida, _ = saidas[nome]
+    assert codigo == 0
+    assert "Nada foi gravado (simulação)" in saida
+    assert _fotografia(raiz) == antes
+
+
+def test_escrever_sozinho_avisa_que_agora_e_aplicar(simulacoes):
+    assert "--escrever é o nome antigo" in simulacoes[2]["escrever_sozinho"][2]
+
+
+def test_aplicar_e_apply_gravam_o_mesmo_json(resultados, tmp_path):
+    # `completo` usou --aplicar e `so_um_atualiza` usou --apply; o conteúdo é o do código de antes (hash conferido acima)
+    assert resultados["completo.json"] == resultados["so_um_atualiza.json"]

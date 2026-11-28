@@ -3,9 +3,11 @@
 
 (Não confundir com `tools/gerar-icones.mjs`, que gera os ícones da INTERFACE, em `src/lib/icones.json`.)
 
-Uso:  python3 tools/gerar-icone-do-app.py [FONTE.svg]     (padrão: design/icone/icone.svg)
+Uso:  python3 tools/gerar-icone-do-app.py [FONTE.svg]            SIMULA (padrão): só diz o que gravaria, sem chamar o Inkscape nem o tauri
+      python3 tools/gerar-icone-do-app.py [FONTE.svg] --aplicar   grava de verdade (também vale --apply)
+(FONTE.svg padrão: design/icone/icone.svg)
 
-Precisa do Inkscape (desenha o SVG), do Pillow e do `tauri` do projeto (`npx tauri icon`). Rode da raiz do repositório. Sobrescreve
+Para gravar precisa do Inkscape (desenha o SVG), do Pillow e do `tauri` do projeto (`npx tauri icon`). Rode da raiz do repositório. Sobrescreve
 `src-tauri/icons/**`, os ícones de `src-tauri/gen/**` (o que existir) e `static/favicon.png`.
 
 O desenho tem uma convenção, e o script confere: os DOIS PRIMEIROS caminhos preenchidos são a moldura dourada e a placa azul-escuro (o
@@ -23,6 +25,7 @@ automática) só desenha fios de 2 px nas bordas e é descartado. Cada sistema r
 Os ícones do Android de antes do 8 (`ic_launcher.png` e `ic_launcher_round.png`, para o `minSdk` 24 do projeto) são montados pelo próprio
 `tauri icon` a partir da frente e do fundo; no redondo o símbolo fica apertado.
 """
+import argparse
 import json
 import re
 import shutil
@@ -33,6 +36,10 @@ from pathlib import Path
 
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from aplicar import aplicar_ou_simular, flag_aplicar  # noqa: E402
+from icone_svg import CAMINHO, PROIBIDO, ErroIcone, achar_grupo, montar_svg, separar_camadas  # noqa: E402,F401
+
 RAIZ = Path(__file__).resolve().parent.parent
 FONTE = RAIZ / "design" / "icone" / "icone.svg"
 TAMANHO = 1024  # lado das imagens de trabalho
@@ -40,54 +47,6 @@ ZONA_SEGURA = 66 / 108  # diâmetro do círculo seguro do ícone adaptativo, em 
 MARGEM_SEGURA = 0.93  # o símbolo ocupa 93% do círculo seguro, não 100%: sobra folga contra o recorte
 LIMIAR_CLARO = 0.35  # luminância (0 a 1) a partir da qual um pixel entra na silhueta monocromática
 FAVICON = 256
-CAMINHO = re.compile(r'<path fill="(#[0-9a-fA-F]{6})" d="(.*?)"\s*/>', re.S)
-# O desenho é só caminhos preenchidos; o resto é recusado, porque poderia fazer o Inkscape ler arquivo local ou rede: script, imagem, objeto
-# estrangeiro, <use> e <style> (referências e @import), qualquer href (inclusive `xlink:href`), manipuladores de evento, entidades externas
-# do DOCTYPE e url() que não seja só uma referência interna (#id). `\son...=` e não `on...=`: o cabeçalho XML tem `standalone="no"`, que
-# termina em "one=".
-PROIBIDO = re.compile(
-    r"<(?:script|image|foreignObject|use|style)\b|(?:^|[\s:])href\s*=|\son[a-z]+\s*=|<!ENTITY|@import|url\(\s*[\"']?\s*[^#\s\"')]",
-    re.I,
-)
-
-
-class ErroIcone(Exception):
-    pass
-
-
-def achar_grupo(svg: str):
-    """(início, fim) do grupo inicial de traços finos, que vem logo depois do <svg ...>. Levanta ErroIcone se não for o esperado."""
-    achou = re.search(r"<g[\s>/]", svg)
-    if achou is None or "<svg" not in svg[: achou.start()]:
-        raise ErroIcone("não achei o grupo de traços depois do <svg ...>: o arquivo não é o esperado")
-    inicio = achou.start()
-    if svg[svg.index(">", inicio) - 1] == "/":
-        raise ErroIcone("o grupo de traços está autofechado (<g/>): o arquivo não é o esperado")
-    fecha = svg.find("</g>", inicio)
-    if fecha < 0:
-        raise ErroIcone("o grupo de traços não fecha (</g>): o arquivo está truncado ou não é o esperado")
-    return inicio, fecha + len("</g>")
-
-
-def separar_camadas(svg: str):
-    """(cabeçalho do SVG, [(cor, d)] da placa, [(cor, d)] do símbolo). Confere a convenção do desenho e recusa SVG com conteúdo ativo."""
-    if PROIBIDO.search(svg):
-        raise ErroIcone("o SVG tem script, imagem, <use>, <style>, link, entidade externa ou url() externo: só desenho (caminhos) é aceito")
-    inicio, fim_grupo = achar_grupo(svg)
-    cabecalho = svg[:inicio]
-    caminhos = CAMINHO.findall(svg[fim_grupo:])
-    if len(caminhos) < 3:
-        raise ErroIcone(f"esperava a moldura, a placa e o símbolo; achei {len(caminhos)} caminhos preenchidos")
-    if caminhos[1][0].lower() == caminhos[0][0].lower():
-        raise ErroIcone("os dois primeiros caminhos (moldura e placa) deviam ter cores diferentes")
-    return cabecalho, caminhos[:2], caminhos[2:]
-
-
-def montar_svg(cabecalho: str, caminhos) -> str:
-    corpo = "".join(f'<path fill="{cor}" d="{d}"/>\n' for cor, d in caminhos)
-    return cabecalho + corpo + "</svg>\n"
-
-
 def desenhar(svg: Path, saida: Path, largura: int):
     try:
         subprocess.run(["inkscape", str(svg), "--export-type=png", f"--export-width={largura}", "--export-background-opacity=0",
@@ -226,8 +185,40 @@ def problema_no_ambiente(fonte: Path):
     return None
 
 
-def principal() -> int:
-    fonte = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else FONTE
+def argumentos() -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description="Gera os ícones do app (Android, iOS, desktop, favicon) a partir do SVG do símbolo.")
+    ap.add_argument("fonte", nargs="?", type=Path, help="o SVG do símbolo (padrão: design/icone/icone.svg)")
+    flag_aplicar(ap)
+    return ap.parse_args()
+
+
+def arquivos_de_icone() -> list[str]:
+    """O que o `tauri icon` e o favicon gravam: `src-tauri/icons/**` e `static/favicon.png`, mais o que já existir em `src-tauri/gen/**`."""
+    existentes = sorted((RAIZ / "src-tauri" / "icons").rglob("*"))  # rglob de pasta inexistente devolve vazio
+    return [str(p.relative_to(RAIZ)) for p in existentes if p.is_file()] + ["static/favicon.png"]
+
+
+def descrever_simulacao() -> str:
+    """O texto da simulação: os arquivos de ícone que seriam sobrescritos (sem chamar o Inkscape nem o `npx tauri icon`)."""
+    arquivos = arquivos_de_icone()
+    lista = "\n".join(f"  {a}" for a in arquivos)
+    return (f"gravaria os ícones do app (o `tauri icon` pode acrescentar os que ainda não existem): {len(arquivos)} arquivos conhecidos, "
+            f"sobrescritos, além do que houver em src-tauri/gen/\n{lista}")
+
+
+def simular(fonte: Path) -> int:
+    """Sem --aplicar: confere o SVG e diz o que seria gravado (não chama o Inkscape nem o `tauri icon`, não grava nada)."""
+    try:
+        separar_camadas(fonte.read_text(encoding="utf-8"))
+    except ErroIcone as e:
+        print(f"erro: {e}", file=sys.stderr)
+        return 2
+    aplicar_ou_simular(False, descrever_simulacao())
+    return 0
+
+
+def gravar_icones(fonte: Path) -> int:
+    """Com --aplicar: confere o ambiente e o SVG, desenha e grava os ícones."""
     problema = problema_no_ambiente(fonte)
     if problema:
         print(f"erro: {problema}", file=sys.stderr)
@@ -242,6 +233,15 @@ def principal() -> int:
     except ErroIcone as e:
         print(f"erro: {e}", file=sys.stderr)
         return 1
+
+
+def principal() -> int:
+    args = argumentos()
+    fonte = args.fonte.resolve() if args.fonte else FONTE
+    if not fonte.is_file():
+        print(f"erro: {fonte} não existe", file=sys.stderr)
+        return 2
+    return gravar_icones(fonte) if args.aplicar else simular(fonte)
 
 
 if __name__ == "__main__":
