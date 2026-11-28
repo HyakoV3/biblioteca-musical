@@ -46,6 +46,7 @@ const NOMES = {
   // Manter a tela ligada (tela do hino): o olho, aberto (contorno) = desligado, cheio = ligado.
   tela: "outline-visibility",
   tela_ligada: "baseline-visibility",
+  microfone: "outline-mic", // atalho do hino para o Gravador (I-49)
   alinhar_esquerda: "outline-format-align-left",
   alinhar_direita: "outline-format-align-right",
   centralizar: "outline-format-align-center",

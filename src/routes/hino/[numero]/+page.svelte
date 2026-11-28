@@ -15,6 +15,8 @@
   import { estrofes } from "#lib/letra";
   import { marcaEm, marcasDaVez, sincroniaCombina, type Marca } from "#lib/karaoke";
   import { usarVoltar } from "#lib/navegacao";
+  import AtalhoGravador from "#lib/AtalhoGravador.svelte";
+  import { guardarLugar, retomarLugar, type AbaDoHino } from "#lib/lugarDoHino.svelte";
   import Partitura from "#lib/Partitura.svelte";
   import { estadoDaPartitura, temAbaPartitura } from "#lib/partitura"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
   import Player from "#lib/Player.svelte";
@@ -25,12 +27,14 @@
   import { lerKaraoke, lerLeitura, salvarKaraoke, salvarLeitura } from "#lib/preferencias";
   import { reproducao } from "#lib/reproducao.svelte";
   import { ultimoHino } from "#lib/ultimoHino.svelte";
-  import { tick, untrack } from "svelte";
+  import { onDestroy, tick, untrack } from "svelte";
+  import { criarRetomada } from "#lib/retomadaDoHino";
+  import { afterNavigate, beforeNavigate } from "$app/navigation";
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const voltar = usarVoltar();
 
-  type Aba = "letra" | "ouvir" | "partitura";
+  type Aba = AbaDoHino;
 
   const numero = $derived(Number(page.params.numero));
   const hino = $derived(biblioteca.hino(numero));
@@ -204,16 +208,30 @@
     const nova = id as Aba;
     if (nova === aba) return;
     rolagemDasAbas[aba] = window.scrollY;
+    retomada.largarPartitura(); // a pessoa mudou de aba: a rolagem lembrada da Partitura já não vale
     aba = nova;
     await tick();
     // Instantâneo: o `scroll-behavior: smooth` global faria a página correr do topo até o ponto, em vez de já estar nele.
     window.scrollTo({ top: rolagemDasAbas[nova] ?? 0, behavior: "instant" });
   }
   // Ao abrir um hino: Ouvir primeiro (se houver notas para tocar); sem notas, só existe a Letra.
+  // Vindo do chip "Voltar ao hino" do Gravador (I-49), reabre na aba e na rolagem em que a pessoa deixou o hino (só uma aba que o hino tem).
   $effect(() => {
-    aba = hino && hino.vozes.length > 0 ? "ouvir" : "letra";
-    rolagemDasAbas = {}; // outro hino: as rolagens guardadas eram do anterior
+    const retomado = hino ? untrack(() => retomarLugar(hino.numero, abas)) : null;
+    aba = retomado?.aba ?? (hino && hino.vozes.length > 0 ? "ouvir" : "letra");
+    rolagemDasAbas = retomado?.rolagem ?? {}; // outro hino: as rolagens guardadas eram do anterior
+    retomada.armar(!!retomado, retomado?.aba === "partitura");
+    if (retomado) void tick().then(rolarParaALembrada);
   });
+  const rolarParaALembrada = () => window.scrollTo({ top: rolagemDasAbas[aba] ?? 0, behavior: "instant" });
+  const retomada = criarRetomada(rolarParaALembrada);
+  onDestroy(retomada.cancelar);
+  // Ao sair do hino (ao Gravador ou a qualquer lugar), lembra a aba e a rolagem. O SvelteKit rola ao topo ao terminar a navegação; por isso a retomada rola de novo depois dela.
+  beforeNavigate(() => {
+    retomada.cancelar(); // uma rolagem tardia cairia na página seguinte
+    if (hino) guardarLugar(hino.numero, aba, { ...rolagemDasAbas, [aba]: window.scrollY });
+  });
+  afterNavigate(retomada.aoNavegar);
 
   // Avisa o miniplayer quando o painel Ouvir deste hino está na tela (ele some para não duplicar controles).
   $effect(() => {
@@ -293,6 +311,7 @@
   <main class="coluna conteudo" class:partitura-larga={aba === "partitura"}>
     <!-- A gravação do Gravador segue com o hino aberto (o serviço do Android a mantém): o aviso "Gravando · Parar" fica à vista. -->
     <AvisoGravando />
+    <AtalhoGravador />
     <!-- Os dois painéis ficam montados (só um visível): o som não para ao trocar de aba. -->
     <div role="tabpanel" id="painel-letra" aria-labelledby={abas.length > 1 ? "aba-letra" : undefined} hidden={aba !== "letra"}>
       {#if !temAudio}
@@ -345,7 +364,7 @@
     {#if temPartitura}
       <div role="tabpanel" id="painel-partitura" aria-labelledby="aba-partitura" hidden={aba !== "partitura"}>
         {#key hino.numero}
-          <Partitura numero={hino.numero} estado={estadoPartitura} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} />
+          <Partitura numero={hino.numero} estado={estadoPartitura} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} aoCarregar={retomada.aoPartituraCarregada} />
         {/key}
       </div>
     {/if}
