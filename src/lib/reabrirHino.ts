@@ -5,7 +5,8 @@ import { lugarDoHino, pedirRetomada } from "./lugarDoHino.svelte";
 export function reabrirHino(numero: number): void {
   pedirRetomada();
   // Se a navegação falhar, o pedido de retomada não pode ficar armado (abrir pela lista começa do zero).
-  goto(`/hino/${numero}`).catch(() => {
+  goto(`/hino/${numero}`).catch((erro) => {
     lugarDoHino.retomar = false;
+    console.error("reabrirHino: falha ao navegar", erro);
   });
 }

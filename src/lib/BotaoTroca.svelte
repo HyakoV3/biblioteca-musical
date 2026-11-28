@@ -11,7 +11,7 @@
   import { reabrirHino } from "./reabrirHino";
   import { avisoDepoisDeMudar, passoDoChip } from "./saidaDoGravador";
   import { tituloDoHino } from "./titulo";
-  import { destinoDaTroca, rotaDaTroca, visivelAoRolar } from "./trocaRapida";
+  import { destinoDaTroca, marcarRolagemDoApp, rolagemDoApp, rotaDaTroca, visivelAoRolar } from "./trocaRapida";
 
   // O botão flutuante de troca rápida (I-49): no hino leva ao Gravador; no Gravador reabre o último hino no mesmo lugar. Substitui a faixa "Gravador" do hino e o chip
   // "Voltar ao hino" (gastavam uma linha de tela em 20 rem, e o chip só existia depois de abrir um hino). Esconde ao rolar para baixo e volta ao rolar para cima.
@@ -22,6 +22,7 @@
 
   let rolando = $state(true);
   let avisando = $state(false);
+  let altura = $state(0);
   // Sem o serviço do Android, sair do Gravador PARA a gravação: avisa antes. Se a gravação acabou com o aviso aberto, ele se fecha (uma gravação nova não o reabre sozinha).
   const aviso = $derived(destino === "hino" && avisoDepoisDeMudar(avisando, emCurso));
   const escondido = $derived(!rolando && !aviso);
@@ -34,15 +35,22 @@
     void inicio.aba;
     rolando = true;
     avisando = false;
+    marcarRolagemDoApp(performance.now()); // a página nova restaura a rolagem por conta própria
   });
   $effect(() => {
     let anterior = window.scrollY;
     const aoRolar = () => {
-      rolando = visivelAoRolar(rolando, window.scrollY, anterior);
+      if (!rolagemDoApp(performance.now())) rolando = visivelAoRolar(rolando, window.scrollY, anterior);
       anterior = window.scrollY;
     };
     window.addEventListener("scroll", aoRolar, { passive: true });
     return () => window.removeEventListener("scroll", aoRolar);
+  });
+
+  // Reserva espaço no fim das telas para o botão não cobrir o conteúdo (páginas curtas nunca rolam, então ele nunca se esconde), como o miniplayer faz.
+  $effect(() => {
+    document.documentElement.style.setProperty("--altura-troca", destino ? `${altura}px` : "0px");
+    return () => document.documentElement.style.setProperty("--altura-troca", "0px");
   });
 
   function tocar() {
@@ -59,7 +67,7 @@
 </script>
 
 {#if destino}
-  <div class="troca" class:escondido>
+  <div class="troca" class:escondido inert={escondido}>
     {#if aviso}
       <div class="balao" role="group" aria-label={rotulo}>
         <Aviso tipo="info"><span id="aviso-sair-gravando">{t("gravador.sair_para_a_gravacao")}</span></Aviso>
@@ -69,7 +77,7 @@
         </div>
       </div>
     {/if}
-    <button id="troca-rapida" class="botao-troca" onclick={tocar} aria-label={rotulo} title={rotulo} tabindex={escondido ? -1 : undefined}>
+    <button id="troca-rapida" class="botao-troca" onclick={tocar} aria-label={rotulo} title={rotulo} bind:clientHeight={altura}>
       <Icone nome="trocar" tamanho={24} />
       <span class="selo"><Icone nome={destino === "gravador" ? "microfone" : "musica"} tamanho={12} /></span>
     </button>

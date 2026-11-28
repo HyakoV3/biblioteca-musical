@@ -32,3 +32,23 @@ export function visivelAoRolar(visivel: boolean, atual: number, anterior: number
   if (delta <= -FOLGA_SUBIR) return true;
   return visivel;
 }
+
+// Rolagem feita pelo próprio app (restaurar o lugar do hino, a rolagem de uma aba): o evento `scroll` dela chega com um salto grande e não é a pessoa rolando,
+// então o botão não pode se esconder por causa dele. Quem rola por conta própria chama `marcarRolagemDoApp`; o botão ignora a rolagem por esta janela.
+export const JANELA_ROLAGEM_DO_APP = 500;
+const janela = { ate: 0 };
+
+export function marcarRolagemDoApp(agora: number): void {
+  janela.ate = agora + JANELA_ROLAGEM_DO_APP;
+}
+
+/** `true` se `agora` ainda cai na janela de uma rolagem feita pelo app (a ignorar). */
+export function rolagemDoApp(agora: number): boolean {
+  return agora < janela.ate;
+}
+
+/** Rola a página como o app (instantâneo, sem a rolagem suave global) e avisa o botão de que esta rolagem não é da pessoa. */
+export function rolarPeloApp(topo: number): void {
+  marcarRolagemDoApp(performance.now());
+  window.scrollTo({ top: topo, behavior: "instant" });
+}

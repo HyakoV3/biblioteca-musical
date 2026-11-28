@@ -21,6 +21,7 @@
   import { afterNavigate, goto } from "$app/navigation";
   import { emCurso } from "#lib/gravacaoEmCurso.svelte";
   import { inicio, type AbaInicio } from "#lib/inicio.svelte";
+  import { rolarPeloApp } from "#lib/trocaRapida";
   import { ultimoHino } from "#lib/ultimoHino.svelte";
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
@@ -35,7 +36,7 @@
     inicio.rolagem[inicio.aba] = window.scrollY;
     inicio.aba = nova;
     await tick();
-    window.scrollTo(0, inicio.rolagem[nova]);
+    rolarPeloApp(inicio.rolagem[nova]);
     medirContinuar(); // a rolagem da aba que entra já foi restaurada
   }
 
