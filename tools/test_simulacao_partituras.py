@@ -144,3 +144,21 @@ def test_gerar_partituras_com_aplicar_e_igual_ao_codigo_anterior(tmp_path, gerar
     esperado = arvore(tmp_path / "a")
     assert len(esperado) == 8
     assert arvore(tmp_path / "b") == esperado
+
+
+def test_simulacao_falha_sem_verovio_como_a_execucao_real(tmp_path, monkeypatch, capsys):
+    """A simulação é um ensaio fiel: sem o pacote verovio ela sai com 2, como a execução com --aplicar."""
+    import importlib.util
+    import sys
+    from pathlib import Path
+    raiz = Path(__file__).resolve().parent
+    spec = importlib.util.spec_from_file_location("gp_sem_verovio", raiz / "gerar-partituras.py")
+    gp = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gp)
+    entrada = tmp_path / "entrada"
+    entrada.mkdir()
+    (entrada / "hino-1.mscx").write_text("<x/>", encoding="utf-8")
+    monkeypatch.setattr(gp, "importar_verovio", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["gerar-partituras", str(entrada), str(tmp_path / "saida")])
+    assert gp.principal() == 2
+    assert not (tmp_path / "saida").exists()

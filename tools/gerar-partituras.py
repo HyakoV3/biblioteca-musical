@@ -236,12 +236,14 @@ def principal() -> int:
     hinos = hinos_da_pasta(entrada, a.entrada)
     if not hinos:
         return 2
+    verovio = importar_verovio()  # antes da simulação: importar não grava nada, e a simulação deve falhar onde a execução real falharia
+    if not verovio:
+        return 2
     if not a.aplicar:
         simular(a.entrada, a.saida, hinos, versoes(a.largura, None if a.so_retrato else a.largura_paisagem))
     if not aplicar_ou_simular(a.aplicar, f"gravaria os SVG e timemaps dos {len(hinos)} hino(s) em {a.saida}"):
         return 0
-    verovio = importar_verovio()
-    return gerar_tudo(a, entrada, hinos, verovio) if verovio else 2
+    return gerar_tudo(a, entrada, hinos, verovio)
 
 
 if __name__ == "__main__":

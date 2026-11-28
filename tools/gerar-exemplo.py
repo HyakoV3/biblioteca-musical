@@ -93,6 +93,11 @@ def formatar(h: dict) -> str:
     return "\n".join(linhas + ["  ]", "}"]) + "\n"
 
 
+def argumentos_do_gerador(entrada: Path, saida: Path, copiador: str) -> list[str]:
+    """A linha de comando do `gerar-partituras`. Leva `--aplicar`: sem ela o gerador só simula e não grava nenhum SVG."""
+    return ["gerar-partituras", str(entrada), str(saida), "--aplicar", "--musescore", copiador]
+
+
 def desenhar(entrada: Path, saida: Path) -> dict[str, bytes] | None:
     """Roda `tools/gerar-partituras.py` (o MuseScore é trocado por uma cópia: o MusicXML já existe) e devolve nome -> bytes de cada SVG."""
     spec = importlib.util.spec_from_file_location("gerar_partituras", RAIZ / "tools" / "gerar-partituras.py")
@@ -101,7 +106,7 @@ def desenhar(entrada: Path, saida: Path) -> dict[str, bytes] | None:
     opcoes = gp.opcoes_verovio
     gp.opcoes_verovio = lambda largura, escala: {**opcoes(largura, escala), "xmlIdSeed": 1}  # ids fixos: o mesmo MusicXML dá os mesmos bytes
     copiador = shlex.join([sys.executable, str(RAIZ / "tools" / "exemplo" / "copiar_musicxml.py")])
-    sys.argv = ["gerar-partituras", str(entrada), str(saida), "--musescore", copiador]
+    sys.argv = argumentos_do_gerador(entrada, saida, copiador)
     return {p.name: p.read_bytes() for p in saida.glob("*.svg")} if gp.principal() == 0 else None
 
 

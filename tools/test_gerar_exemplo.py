@@ -145,3 +145,9 @@ def test_formatar_escreve_um_hino_por_linha():
     assert texto.splitlines()[4:6] == ['    {"numero":1},', '    {"numero":2}']
     assert estrofes_de({"estrofes": [["a- b", "c"]]}) == [[["a-", "b"], ["c"]]]
     assert mscx.LIGA_INICIO and musicxml.DIVISOES == 8 and variaveis("x = { c }")["x"].startswith("{")
+
+
+def test_o_gerador_de_partituras_e_chamado_com_aplicar():
+    """Sem `--aplicar` o gerar-partituras só simula: o gerar-exemplo apagaria os SVG versionados e não gravaria nada no lugar."""
+    argv = cli.argumentos_do_gerador(Path("entrada"), Path("saida"), "copiador")
+    assert "--aplicar" in argv and argv[:3] == ["gerar-partituras", "entrada", "saida"]
