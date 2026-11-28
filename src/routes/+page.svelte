@@ -3,6 +3,7 @@
   import Abas from "#lib/Abas.svelte";
   import Afinador from "#lib/Afinador.svelte";
   import Gravador from "#lib/Gravador.svelte";
+  import VoltarAoHino from "#lib/VoltarAoHino.svelte";
   import Metronomo from "#lib/Metronomo.svelte";
   import Aviso from "#lib/Aviso.svelte";
   import AvisoGravando from "#lib/AvisoGravando.svelte";
@@ -224,6 +225,7 @@
     <Afinador ativa={inicio.aba === "afinador"} />
   </div>
   <div role="tabpanel" id="painel-gravador" aria-labelledby="aba-gravador" hidden={inicio.aba !== "gravador"}>
+    <VoltarAoHino />
     <Gravador ativa={inicio.aba === "gravador"} />
   </div>
   <div role="tabpanel" id="painel-metronomo" aria-labelledby="aba-metronomo" hidden={inicio.aba !== "metronomo"}>
