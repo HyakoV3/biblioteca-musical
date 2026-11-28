@@ -1,6 +1,6 @@
 // A memória do lugar no hino (I-49, fase 1): o último hino que a pessoa deixou, a aba em que estava e a rolagem de cada aba. Fica fora do componente
-// porque a página do hino é desmontada ao ir ao Gravador; o chip "Voltar ao hino" a reabre no mesmo ponto. Vale durante o uso do app: ao abri-lo de
-// novo, começa limpa (e o chip não aparece). Mesmo molde de `inicio.svelte.ts`.
+// porque a página do hino é desmontada ao ir ao Gravador; o botão de troca rápida a reabre no mesmo ponto. Vale durante o uso do app: ao abri-lo de
+// novo, começa limpa (e o botão de troca não aparece no Gravador). Mesmo molde de `inicio.svelte.ts`.
 export type AbaDoHino = "ouvir" | "letra" | "partitura";
 export type RolagemDasAbas = Partial<Record<AbaDoHino, number>>;
 export type LugarRetomado = { aba: AbaDoHino; rolagem: RolagemDasAbas };
@@ -19,7 +19,7 @@ export function guardarLugar(numero: number, aba: AbaDoHino, rolagem: RolagemDas
   lugarDoHino.rolagem = { ...rolagem };
 }
 
-/** O chip pediu para reabrir o hino lembrado no mesmo lugar (abrir um hino pela lista começa do zero). */
+/** O botão de troca pediu para reabrir o hino lembrado no mesmo lugar (abrir um hino pela lista começa do zero). */
 export function pedirRetomada() {
   if (lugarDoHino.numero !== null) lugarDoHino.retomar = true;
 }

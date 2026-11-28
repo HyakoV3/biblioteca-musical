@@ -5,6 +5,7 @@
   import { onMount } from "svelte";
   import { biblioteca } from "#lib/biblioteca.svelte";
   import { i18n } from "#lib/i18n/index.svelte";
+  import BotaoTroca from "#lib/BotaoTroca.svelte";
   import Miniplayer from "#lib/Miniplayer.svelte";
   import { reproducao } from "#lib/reproducao.svelte";
   import { alternarPelaNotificacao } from "#lib/alternarMidia";
@@ -68,6 +69,7 @@
 
 {@render children()}
 <Miniplayer />
+<BotaoTroca />
 
 <style>
   :global(:root) {
@@ -91,9 +93,9 @@
   }
   :global(.conteudo) {
     padding-top: 1rem;
-    /* --altura-miniplayer e --altura-navegacao (barra de abas) são definidas por quem as mostra. */
+    /* --altura-miniplayer, --altura-navegacao (barra de abas) e --altura-troca (botão de troca rápida) são definidas por quem as mostra. */
     padding-bottom: calc(
-      var(--altura-miniplayer, 0rem) + var(--altura-navegacao, 0rem) + max(1.5rem, env(safe-area-inset-bottom))
+      var(--altura-miniplayer, 0rem) + var(--altura-navegacao, 0rem) + var(--altura-troca, 0rem) + max(1.5rem, env(safe-area-inset-bottom))
     );
   }
   :global(.meta) { color: var(--suave); font-size: 0.9rem; }

@@ -7,7 +7,7 @@ const TODAS: AbaDoHino[] = ["ouvir", "letra", "partitura"];
 describe("memória do lugar no hino (I-49)", () => {
   beforeEach(() => limparLugar());
 
-  it("começa limpa: sem hino lembrado, o chip não aparece e nada é restaurado", () => {
+  it("começa limpa: sem hino lembrado, o botão não aparece e nada é restaurado", () => {
     expect(lugarDoHino.numero).toBeNull();
     pedirRetomada();
     expect(lugarDoHino.retomar).toBe(false);
@@ -20,7 +20,7 @@ describe("memória do lugar no hino (I-49)", () => {
     expect(retomarLugar(10, TODAS)).toEqual({ aba: "letra", rolagem: { ouvir: 0, letra: 420, partitura: 90 } });
   });
 
-  it("só restaura quando o chip pediu, e uma vez só (abrir pela lista começa do zero)", () => {
+  it("só restaura quando o botão pediu, e uma vez só (abrir pela lista começa do zero)", () => {
     guardarLugar(10, "letra", { letra: 420 });
     expect(retomarLugar(10, TODAS)).toBeNull();
     pedirRetomada();
@@ -66,7 +66,7 @@ describe("sair do Gravador com gravação em curso", () => {
   });
 });
 
-describe("chip Voltar ao hino: aviso e passo", () => {
+describe("botão de troca rápida: aviso e passo", () => {
   const sem = { gravando: true, protegida: false };
   it("toque com gravação sem serviço avisa primeiro; com o aviso aberto, navega", () => {
     expect(passoDoChip(sem, false)).toBe("avisar");

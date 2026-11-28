@@ -15,7 +15,7 @@
   import { estrofes } from "#lib/letra";
   import { marcaEm, marcasDaVez, sincroniaCombina, type Marca } from "#lib/karaoke";
   import { usarVoltar } from "#lib/navegacao";
-  import AtalhoGravador from "#lib/AtalhoGravador.svelte";
+  import { rolarPeloApp } from "#lib/trocaRapida";
   import GravarComHino from "#lib/GravarComHino.svelte";
   import RetornoDaGravacao from "#lib/RetornoDaGravacao.svelte";
   import { guardarLugar, retomarLugar, type AbaDoHino } from "#lib/lugarDoHino.svelte";
@@ -214,10 +214,10 @@
     aba = nova;
     await tick();
     // Instantâneo: o `scroll-behavior: smooth` global faria a página correr do topo até o ponto, em vez de já estar nele.
-    window.scrollTo({ top: rolagemDasAbas[nova] ?? 0, behavior: "instant" });
+    rolarPeloApp(rolagemDasAbas[nova] ?? 0);
   }
   // Ao abrir um hino: Ouvir primeiro (se houver notas para tocar); sem notas, só existe a Letra.
-  // Vindo do chip "Voltar ao hino" do Gravador (I-49), reabre na aba e na rolagem em que a pessoa deixou o hino (só uma aba que o hino tem).
+  // Vindo do botão de troca rápida no Gravador (I-49), reabre na aba e na rolagem em que a pessoa deixou o hino (só uma aba que o hino tem).
   $effect(() => {
     const retomado = hino ? untrack(() => retomarLugar(hino.numero, abas)) : null;
     aba = retomado?.aba ?? (hino && hino.vozes.length > 0 ? "ouvir" : "letra");
@@ -225,7 +225,7 @@
     retomada.armar(!!retomado, retomado?.aba === "partitura");
     if (retomado) void tick().then(rolarParaALembrada);
   });
-  const rolarParaALembrada = () => window.scrollTo({ top: rolagemDasAbas[aba] ?? 0, behavior: "instant" });
+  const rolarParaALembrada = () => rolarPeloApp(rolagemDasAbas[aba] ?? 0);
   const retomada = criarRetomada(rolarParaALembrada);
   onDestroy(retomada.cancelar);
   // Ao sair do hino (ao Gravador ou a qualquer lugar), lembra a aba e a rolagem. O SvelteKit rola ao topo ao terminar a navegação; por isso a retomada rola de novo depois dela.
@@ -314,7 +314,6 @@
     <!-- A gravação do Gravador segue com o hino aberto (o serviço do Android a mantém): o aviso "Gravando · Parar" fica à vista. -->
     <AvisoGravando />
     {#key hino.numero}<RetornoDaGravacao />{/key}
-    <AtalhoGravador />
     <!-- Os dois painéis ficam montados (só um visível): o som não para ao trocar de aba. -->
     <div role="tabpanel" id="painel-letra" aria-labelledby={abas.length > 1 ? "aba-letra" : undefined} hidden={aba !== "letra"}>
       {#if !temAudio}

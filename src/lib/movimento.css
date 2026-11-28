@@ -60,6 +60,13 @@ li > a,
   .aviso {
     animation: entrar 200ms ease-out both;
   }
+  /* O botão flutuante de troca rápida (I-49) some e volta só em opacidade e deslocamento (esconde ao rolar para baixo). */
+  .troca {
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .troca.escondido {
+    transform: translateY(1rem);
+  }
   /* O miniplayer sobe da borda de baixo. */
   .mini {
     animation: subir 200ms ease-out both;

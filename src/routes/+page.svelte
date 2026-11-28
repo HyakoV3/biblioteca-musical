@@ -3,7 +3,6 @@
   import Abas from "#lib/Abas.svelte";
   import Afinador from "#lib/Afinador.svelte";
   import Gravador from "#lib/Gravador.svelte";
-  import VoltarAoHino from "#lib/VoltarAoHino.svelte";
   import Metronomo from "#lib/Metronomo.svelte";
   import Aviso from "#lib/Aviso.svelte";
   import AvisoGravando from "#lib/AvisoGravando.svelte";
@@ -22,6 +21,7 @@
   import { afterNavigate, goto } from "$app/navigation";
   import { emCurso } from "#lib/gravacaoEmCurso.svelte";
   import { inicio, type AbaInicio } from "#lib/inicio.svelte";
+  import { rolarPeloApp } from "#lib/trocaRapida";
   import { ultimoHino } from "#lib/ultimoHino.svelte";
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
@@ -36,7 +36,7 @@
     inicio.rolagem[inicio.aba] = window.scrollY;
     inicio.aba = nova;
     await tick();
-    window.scrollTo(0, inicio.rolagem[nova]);
+    rolarPeloApp(inicio.rolagem[nova]);
     medirContinuar(); // a rolagem da aba que entra já foi restaurada
   }
 
@@ -225,7 +225,6 @@
     <Afinador ativa={inicio.aba === "afinador"} />
   </div>
   <div role="tabpanel" id="painel-gravador" aria-labelledby="aba-gravador" hidden={inicio.aba !== "gravador"}>
-    <VoltarAoHino />
     <Gravador ativa={inicio.aba === "gravador"} />
   </div>
   <div role="tabpanel" id="painel-metronomo" aria-labelledby="aba-metronomo" hidden={inicio.aba !== "metronomo"}>

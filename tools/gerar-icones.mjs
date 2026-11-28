@@ -47,6 +47,7 @@ const NOMES = {
   tela: "outline-visibility",
   tela_ligada: "baseline-visibility",
   microfone: "outline-mic", // atalho do hino para o Gravador (I-49)
+  trocar: "outline-swap-horiz", // duas setas em sentidos opostos: o botão flutuante de troca rápida entre o hino e o Gravador (I-49)
   alinhar_esquerda: "outline-format-align-left",
   alinhar_direita: "outline-format-align-right",
   centralizar: "outline-format-align-center",
