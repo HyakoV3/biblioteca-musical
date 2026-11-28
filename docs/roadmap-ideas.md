@@ -1141,7 +1141,7 @@ Guardar, **junto da gravação** (campo próprio de `MetaGravacao`, não dentro 
 
 ## I-49 — Troca rápida entre o hino e o Gravador (e gravar sem sair do hino)
 
-- **Status:** rascunho **revisado** (2026-11-27, subagente Opus; correções e uma 4ª proposta incorporadas abaixo), à espera da escolha do responsável.
+- **Status:** **decidida em 2026-11-28: duas fases, a B e depois a D** (rascunhos na seção "Decisão", abaixo). A C fica fora do plano. Nada implementado ainda.
 - **Origem:** o responsável, 2026-11-27: "preciso de um fastswitch entre estar dentro do hino e o gravador e vice-versa, ou algum tipo de abordagem para iniciar a gravação dentro do hino; e já é possível iniciar pelo miniplayer".
 - **Prioridade:** a definir.
 
@@ -1179,9 +1179,93 @@ Quem pratica um hino com o fone ouve o hino na tela do hino (aba Ouvir) e grava 
 - *Prós:* é o caso de uso real (praticar com o hino no fone); contexto sempre certo.
 - *Contras:* esconde duas ações num botão (precisa de um rótulo claro); sem fone, o hino não pode tocar junto.
 
-### Recomendação (a rever pelo responsável)
+### Recomendação (a rever pelo responsável) — superada pela Decisão de 2026-11-28, abaixo
+
+> Esta recomendação (A na forma da D) foi substituída: o plano agora é a **B primeiro e depois a D**. Fica aqui como registro do raciocínio.
 
 Começar pela **A, na forma da D** (gravar com o hino, em um toque), mais o que falta da **B**: guardar a aba e a rolagem do hino fora do componente (como `inicio` faz) e tornar visível o caminho do miniplayer. Antes de ligar o botão, resolver duas regras que a revisão apontou: o que fazer quando o serviço do Android recusa (avisar ou bloquear, para a gravação não parar sozinha ao trocar de aba) e dar um **retorno ao parar** (um aviso "Guardada · Ver no Gravador"), porque hoje gravar no hino termina em silêncio. Deixar a **C** para depois. Sem fone, preferência da revisão: manter o botão habilitado, com o aviso de que o hino vai parar.
+
+### Decisão (2026-11-28): duas fases, B e depois D
+
+O responsável pediu rascunhar a **B** e, depois, a **D**, para fechar o problema. A B resolve **já** a perda do lugar (aba, rolagem, hino) a cada ida e volta; a D tira a troca de tela do próprio ato de gravar. A B vem primeiro porque é pequena e segura, e porque a memória do lugar que ela cria é a base da D. A **C** (aba Gravar dentro do hino) fica fora do plano: só entra se, depois da D, fizer falta ver e enviar a gravação sem sair do hino.
+
+> As referências de linha das seções acima são de 2026-11-27. Desde então o `Gravador.svelte` e a gravação em curso foram divididos em módulos menores (limpeza do Tezcat): procure pelos **nomes** (`emCurso`, `protegida`, `AvisoGravando`, `inicio`), não pelas linhas.
+
+#### Fase 1: B, atalhos de ida e volta com memória do lugar
+
+**O que a pessoa vê**
+
+- No hino, um botão **Gravador** (ícone de microfone) leva à tela inicial já na aba Gravador.
+- No Gravador, um chip **Voltar ao hino N** (número e nome curto) reabre o último hino aberto **na aba e na rolagem em que estava**, e o Voltar do hino continua devolvendo à aba da tela inicial de onde veio (comportamento de hoje, que já funciona: `usarVoltar` usa `history.back()` e `inicio.aba` reabre a aba certa).
+
+**Regras propostas**
+
+- **Memória do lugar fora do componente.** Hoje a aba do hino (`aba`) e a rolagem de cada aba são estado local da página do hino e voltam ao começo quando ela é montada de novo. Um módulo `.svelte.ts` guarda o **último hino, a aba e a rolagem de cada aba**, no mesmo molde de `inicio.svelte.ts`: vale durante o uso do app; ao abri-lo de novo começa limpo. Este módulo é a peça que a Fase 2 reaproveita.
+- **Quando o chip aparece:** sempre que houver hino lembrado nesta sessão (proposta; responde à pergunta 4, e é o caso comum: o chip não deve sumir só porque a gravação ainda não começou). Some ao reiniciar o app.
+- **Gravação em curso ao trocar de tela:** a gravação **só segue** fora do Gravador quando está `protegida` (serviço de áudio do Android ligado). Sem o serviço (navegador, desktop), sair da aba Gravador **para a gravação**. Proposta: nesses ambientes, enquanto grava, o chip e o botão "Gravador" do hino avisam antes ("sair daqui para a gravação"), em vez de parar em silêncio. No Android com o serviço, nada muda: a faixa "Gravando · Parar" (`AvisoGravando`) já aparece no hino.
+- **Não mexe** no motor de gravação, no contexto (I-38) nem no miniplayer.
+
+**Onde mexe (hipóteses)**
+
+- Novo módulo de estado do hino lembrado (aba, rolagem por aba, número).
+- `src/routes/hino/[numero]/+page.svelte`: gravar e restaurar `aba` e a rolagem pelo módulo; o botão **Gravador**.
+- A tela inicial ou o `Gravador.svelte`: o chip **Voltar ao hino**.
+- Textos pt/en/es (rótulo do botão, rótulo do chip, o aviso de "sair para a gravação" e o nome acessível de cada um).
+
+**Critérios de aceitação**
+
+- Do hino, um toque abre o Gravador; do Gravador, um toque volta ao **mesmo hino, na mesma aba e na mesma rolagem**.
+- Vale para as três abas (Ouvir, Letra, Partitura) e para a aba que não existe no hino (sem partitura importada): nunca restaura uma aba que o hino não tem.
+- Reiniciar o app limpa a memória; o chip não aparece sem hino lembrado.
+- Com a gravação em curso e o serviço ligado, a gravação **sobrevive** à ida e à volta; sem o serviço, a pessoa é avisada antes e a gravação não para em silêncio.
+- Alvos de toque de pelo menos 2,75 rem, nomes acessíveis em pt, en e es, tudo cabe em 20 rem.
+- Teste do módulo de estado (guardar, restaurar, limpar); a troca real de telas se confere no aparelho.
+
+**Fora da Fase 1:** botão Gravar dentro do hino, tocar e gravar num toque, retorno ao parar.
+
+#### Fase 2: D, "Gravar com este hino" (tocar e gravar num toque)
+
+**O que a pessoa vê**
+
+- No painel **Ouvir** do hino, um botão **Gravar com este hino**: dá play no hino **e** começa a gravar no mesmo toque, com o contexto (I-38) garantido. Para parar, o mesmo botão ou o **Parar** da faixa de gravando, que já aparece no hino.
+- Ao parar, um retorno **"Guardada · Ver no Gravador"**; uma gravação que se perdeu também é avisada fora da tela inicial (hoje `perdida` só aparece lá, e gravar no hino termina em silêncio porque `aoTerminar` fica nulo).
+
+**Regras propostas (respondem às perguntas 2, 3, 5 e 6 abaixo; o responsável confirma ou muda)**
+
+- **Sem fone:** o botão continua habilitado, mas vira só **Gravar**, **sem tocar o hino** (o hino sairia pelo alto-falante e entraria no microfone), com uma linha explicando por quê. O contexto da gravação só existe com fone (I-38), como hoje.
+- **Hino pausado no início:** o botão toca o hino e a gravação sai **com** contexto (hoje, com o hino pausado, o contexto sai nulo).
+- **Serviço do Android recusa:** avisar e **não iniciar** (ou bloquear o botão), para a gravação não parar sozinha ao trocar de aba. É a regra que a revisão marcou como obrigatória antes de ligar o botão.
+- **"Qual nota é essa?" ouvindo o microfone:** o botão fica desabilitado, com a explicação.
+- **Onde cabe em 20 rem:** no painel Ouvir, junto do controle de tocar; **não** no cabeçalho, que já leva o andamento e o karaokê.
+- **Leitor de tela:** anuncia que a gravação começou e que foi guardada.
+- **Notificação de mídia (I-47):** com o hino tocando e a gravação em curso, a notificação mostra os dois estados e **nunca esconde o Parar da gravação**; a gravação continua só com Parar (não responde aos botões do fone).
+
+**Onde mexe (hipóteses)**
+
+- `src/routes/hino/[numero]/+page.svelte`: o botão e a decisão do que fazer.
+- A regra de decisão (fone? serviço? "Qual nota" ouvindo? hino pausado?) numa **função pura** com testes, no molde de `foraDaVistaVertical` (`src/lib/partituraDestaque.ts`).
+- `gravacaoEmCurso.svelte.ts`: iniciar com o hino já tocando, contexto garantido, e um `aoTerminar` que avise o retorno.
+- `AvisoGravando.svelte` ou um aviso novo "Guardada · Ver no Gravador"; textos pt/en/es.
+- Reaproveita a memória do lugar da Fase 1 (o "Ver no Gravador" leva ao Gravador e o chip traz de volta).
+
+**Riscos**
+
+- Hino e microfone ao mesmo tempo: com fone aberto ou mal encaixado o som vaza para a gravação.
+- Dois estados de áudio em um botão: o rótulo precisa dizer as duas coisas, e a notificação não pode confundi-las.
+- Em segundo plano, a gravação depende do serviço do Android e do `AudioContext`; só se confere no aparelho.
+
+**Critérios de aceitação**
+
+- Do hino com o fone ligado, gravar e parar em no máximo **2 toques**, sem sair da tela.
+- Gravar com o hino pausado **toca o hino** e a gravação sai **com contexto**.
+- Uma gravação iniciada no hino **sobrevive** à volta a qualquer aba e à troca de tela; se o serviço recusar, a pessoa é avisada e a gravação não para sozinha.
+- Ao parar, aparece **"Guardada · Ver no Gravador"**; uma gravação perdida também é avisada fora da tela inicial.
+- A gravação em curso nunca fica sem o **Parar** visível (no hino, na faixa e na notificação).
+- Sem fone, o botão grava sem tocar o hino e explica por quê.
+- Alvos de toque de pelo menos 2,75 rem, nomes acessíveis em pt, en e es, e tudo cabe em 20 rem.
+- Testes da função de decisão; o restante (fone, serviço, tela bloqueada) se confere no aparelho.
+
+**Depende de:** Fase 1 (memória do lugar) e, para a parte da notificação, da I-47 testada no aparelho.
 
 ### Perguntas em aberto
 
