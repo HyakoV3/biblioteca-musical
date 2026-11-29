@@ -309,6 +309,7 @@ export const pt = {
   "gravador.resumo_metronomo": "metrônomo, {bpm} bpm",
   "gravador.resumo_hino": "hino {numero}",
   "gravador.erro_enviar": "Não foi possível enviar esta gravação.",
+  "gravador.apagar_aviso": "Toque de novo para apagar: {nome}",
   "gravador.apagar_mesmo": "Apagar mesmo?",
   "gravador.apagar_todas": "Apagar todas",
   "gravador.guardadas": "Gravações guardadas",

@@ -1107,7 +1107,7 @@ async function principal() {
   const dif = m1.slice(1).map((c, i) => c.w - m1[i].w);
   confere(m1.length >= 10 && m1.every((c) => c.w - c.a > 0) && dif.every((d) => Math.abs(d - 0.25) < 0.001) && new Set(m1.map((c) => c.w)).size === m1.length, `Metrônomo: a 240 bpm os cliques são agendados à frente, a cada 0,25 s (±1 ms) e sem repetição: ${m1.length} cliques, desvio máx ${Math.max(...dif.map((d) => Math.abs(d - 0.25))).toFixed(6)}`);
   confere(m1.every((c, i) => (i % 4 === 0 ? c.hz > 1200 : c.hz < 1200)), `Metrônomo: o 1º tempo de cada compasso de 4 é o forte (mais agudo): ${m1.slice(0, 8).map((c) => Math.round(c.hz)).join(',')}`);
-  const estado1 = await av(`({ pressionado: document.getElementById('metronomo-iniciar').getAttribute('aria-pressed'), recente: [...document.querySelectorAll('#painel-metronomo .recentes button')].map((b) => b.textContent.trim()), pos: document.querySelector('#painel-metronomo .pendulo').dataset.posicao, aceso: document.querySelector('#painel-metronomo .pendulo').dataset.aceso })`);
+  const estado1 = await av(`({ pressionado: document.getElementById('metronomo-iniciar').getAttribute('data-ativo'), recente: [...document.querySelectorAll('#painel-metronomo .recentes button')].map((b) => b.textContent.trim()), pos: document.querySelector('#painel-metronomo .pendulo').dataset.posicao, aceso: document.querySelector('#painel-metronomo .pendulo').dataset.aceso })`);
   confere(estado1.pressionado === 'true' && estado1.recente.length === 1 && /240/.test(estado1.recente[0]) && estado1.aceso !== '', `Metrônomo: ligado, a lista dos últimos tem o 240 · 4 tempos e a bolinha anda na trilha: ${JSON.stringify(estado1)}`);
   // A posição é medida pelas caixas na tela (o pêndulo anda por transform), então há uma folga de poucos pixels nas pontas (±0,03).
   // O pêndulo VAI E VOLTA: cada clique é uma ponta. Amostra a posição a cada 40 ms durante ~2 s (8 cliques a 240 bpm): ela fica entre 0 e 1, encosta nas duas pontas, muda de
@@ -1133,7 +1133,7 @@ async function principal() {
   await dormir(400);
   const aoParar = await av(`window.__cliques.length`);
   await dormir(1200);
-  const depoisParar = await av(`({ n: window.__cliques.length, pressionado: document.getElementById('metronomo-iniciar').getAttribute('aria-pressed') })`);
+  const depoisParar = await av(`({ n: window.__cliques.length, pressionado: document.getElementById('metronomo-iniciar').getAttribute('data-ativo') })`);
   confere(depoisParar.pressionado === 'false' && depoisParar.n === aoParar, `Metrônomo: ao tocar em Parar nenhum clique novo é agendado (${aoParar} → ${depoisParar.n})`);
   // Compassos compostos (MET-001): o 1º clique de cada grupo de 3 é de tamanho médio, os grupos se separam, e a tela diz quantos tempos pontuados por minuto são (bpm ÷ 3).
   const compassoAntes = await av(`document.querySelector('#painel-metronomo input[name="compasso"]:checked').value`);
@@ -1188,8 +1188,8 @@ async function principal() {
   await dormir(900);
   const la = await av(hzDoTom);
   confere(la.hz && Math.abs(la.hz - 440) <= 1 && la.tocando, `o Lá toca a 440 Hz (medido no som gerado, com folga de 1 Hz): ${JSON.stringify(la)}`);
-  const pressionado = await av(`document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[0].getAttribute('aria-pressed')`);
-  confere(pressionado === "true", `o botão do Lá fica pressionado enquanto toca: aria-pressed=${pressionado}`);
+  const pressionado = await av(`document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[0].getAttribute('data-ativo')`);
+  confere(pressionado === "true", `o botão do Lá fica pressionado enquanto toca: data-ativo=${pressionado}`);
 
   // Outra nota: Mi♭4 (311,13 Hz). Ligar a outra nota com o Lá soando TROCA de nota; mudar a oitava com ela soando a afina na hora (Mi♭5, 622,25 Hz).
   await av(`document.querySelector('#painel-afinador details summary').click(); 1`); // abre o cartão, como a pessoa faria
@@ -1199,17 +1199,43 @@ async function principal() {
   await dormir(900);
   const mib4 = await av(hzDoTom);
   confere(mib4.hz && Math.abs(mib4.hz - 311.127) <= 1, `o Mi♭4 toca a 311,13 Hz, trocando o Lá: ${JSON.stringify(mib4)}`);
-  await av(`[...document.querySelectorAll('#painel-afinador .botao-barra')].find((b) => /up|acima|arriba/i.test(b.getAttribute('aria-label'))).click(); 1`);
+  await av(`[...document.querySelectorAll('#painel-afinador .oitava button')].find((b) => /up|acima|arriba/i.test(b.getAttribute('aria-label'))).click(); 1`);
   await dormir(900);
   const mib5 = await av(hzDoTom);
   confere(mib5.hz && Math.abs(mib5.hz - 622.254) <= 2, `subir a oitava com a nota soando a afina na hora (Mi♭5, 622,25 Hz): ${JSON.stringify(mib5)}`);
+  // A11Y-002, A11Y-003, A11Y-006, A11Y-007, A11Y-008: o rótulo do botão principal já muda (nada de aria-pressed); o nome das opções do temporizador contém o texto visível; a oitava é um grupo
+  // com valor anunciado; no limite o botão fica aria-disabled e MANTÉM o foco; o Play de "Outra nota" vem logo antes do cartão na ordem do foco.
+  const a11y = await av(`(async () => {
+    const pausa = () => new Promise((r) => setTimeout(r, 80));
+    const painel = document.getElementById('painel-afinador');
+    const principais = [...painel.querySelectorAll(':is(.grande, .tocar-pilula)')];
+    const nomes = [...painel.querySelectorAll('.segmentado input[aria-label]')].map((i) => ({ nome: i.getAttribute('aria-label').toLowerCase(), visivel: i.nextElementSibling.textContent.trim().toLowerCase() }));
+    const mais = [...painel.querySelectorAll('.oitava button')].find((b) => /up|acima|arriba/i.test(b.getAttribute('aria-label')));
+    let cliques = 0; mais.focus();
+    while (mais.getAttribute('aria-disabled') !== 'true' && cliques < 12) { mais.click(); cliques++; await pausa(); }
+    const textoNoLimite = painel.querySelector('.oitava output')?.textContent ?? '';
+    const noLimite = { desabilitado: mais.getAttribute('aria-disabled'), nativo: mais.disabled, foco: document.activeElement === mais };
+    const menos = [...painel.querySelectorAll('.oitava button')].find((b) => /down|abaixo|abajo/i.test(b.getAttribute('aria-label')));
+    for (let i = 0; i < cliques; i++) { menos.click(); await pausa(); }
+    const pilula = painel.querySelector('.tocar-pilula'); const detalhes = painel.querySelector('.pilula details');
+    return {
+      semPressed: principais.length >= 2 && principais.every((b) => !b.hasAttribute('aria-pressed')),
+      nomesContemVisivel: nomes.length > 0 && nomes.every((n) => n.nome.includes(n.visivel)),
+      grupoOitava: painel.querySelector('.oitava [role="group"]')?.getAttribute('aria-label') ?? null,
+      anunciada: /\\d/.test(textoNoLimite),
+      noLimite,
+      playAntesDoCartao: !!(pilula && detalhes && (pilula.compareDocumentPosition(detalhes) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    };
+  })()`);
+  confere(a11y.semPressed && a11y.nomesContemVisivel && !!a11y.grupoOitava && a11y.anunciada && a11y.noLimite.desabilitado === 'true' && !a11y.noLimite.nativo && a11y.noLimite.foco && a11y.playAntesDoCartao, `Afinador, acessibilidade: ${JSON.stringify(a11y)}`);
+  await dormir(900);
   const lista = await av(`document.querySelector('#painel-afinador .freq').textContent.replace(/\\s+/g, ' ').trim()`);
   confere(/E♭5/.test(lista) && /622/.test(lista), `a tela mostra o nome e a frequência da nota: ${lista}`);
 
   // A pílula: o Play fica na linha do cartão, e fechar o cartão com a nota soando NÃO a para (o botão de parar está fora dele).
   await av(`document.querySelector('#painel-afinador details summary').click(); 1`);
   await dormir(900);
-  const aposFechar = await av(`({ tocando: window.__bmTom.tocando, aberto: document.querySelector('#painel-afinador details').open, pressionado: document.querySelector('#painel-afinador .tocar-pilula').getAttribute('aria-pressed') })`);
+  const aposFechar = await av(`({ tocando: window.__bmTom.tocando, aberto: document.querySelector('#painel-afinador details').open, pressionado: document.querySelector('#painel-afinador .tocar-pilula').getAttribute('data-ativo') })`);
   confere(aposFechar.tocando !== false && aposFechar.aberto === false && aposFechar.pressionado === "true", `fechar o cartão "Outra nota" com a nota soando não para o som (o Play da pílula segue à vista): ${JSON.stringify(aposFechar)}`);
   await av(`document.querySelector('#painel-afinador details summary').click(); 1`); // reabre para o resto do teste
   await dormir(300);
@@ -1219,7 +1245,7 @@ async function principal() {
   // Sair da aba para o som (e o áudio é devolvido).
   await av(`document.getElementById('aba-hinos').click(); 1`);
   await dormir(900); // a soltura da nota (0,1 s) e o fechamento do contexto
-  const aposSair = await av(`({ tocando: window.__bmTom.tocando, pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[1].getAttribute('aria-pressed'), contexto: window.__bmTom.analisador.context.state })`);
+  const aposSair = await av(`({ tocando: window.__bmTom.tocando, pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[1].getAttribute('data-ativo'), contexto: window.__bmTom.analisador.context.state })`);
   confere(aposSair.tocando === false && aposSair.pressionado === "false" && aposSair.contexto === "closed", `sair da aba Afinador para o som e devolve o áudio (contexto fechado): ${JSON.stringify(aposSair)}`);
   const buscaFicou = await av(`document.querySelector('#painel-hinos input[type="search"]').value`);
   confere(buscaFicou === "998", `a busca da lista sobrevive à troca de aba: "${buscaFicou}"`);
@@ -1227,7 +1253,7 @@ async function principal() {
   // Gravador (I-03): grava o microfone (o do teste é falso, do Chrome), ouve de volta e descarta; sair da aba com a gravação em curso para e devolve o microfone.
   await av(`document.getElementById('aba-gravador').click(); 1`);
   await dormir(400);
-  const estadoGravador = () => av(`({ pressionado: document.getElementById('gravar').getAttribute('aria-pressed'), audio: document.querySelectorAll('.gravacao-item').length > 0, itens: document.querySelectorAll('.gravacao-item').length, info: document.querySelector('.gravacao-item .info')?.textContent.replace(/\\s+/g, ' ').trim() ?? null, erro: !!document.querySelector('#painel-gravador .aviso.erro'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length })`);
+  const estadoGravador = () => av(`({ pressionado: document.getElementById('gravar').getAttribute('data-ativo'), audio: document.querySelectorAll('.gravacao-item').length > 0, itens: document.querySelectorAll('.gravacao-item').length, info: document.querySelector('.gravacao-item .info')?.textContent.replace(/\\s+/g, ' ').trim() ?? null, erro: !!document.querySelector('#painel-gravador .aviso.erro'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length })`);
   // Depois de parar, a gravação leva um tempo para chegar à lista (o áudio é fechado, guardado no IndexedDB e a lista relida). Esperar um tempo fixo (900 ms)
   // falhava no runner lento do GitHub; aqui se espera ela APARECER (até 10 s), conferindo a cada 200 ms.
   const esperarGravacao = async (quantas = 1) => {
@@ -1313,7 +1339,7 @@ async function principal() {
   await av(`window.__acOriginal = window.AudioContext; window.AudioContext = undefined; 1`);
   await av(`document.getElementById('gravar').click(); 1`);
   await dormir(3800);
-  const semMedidor = await av(`({ gravando: document.getElementById('gravar').getAttribute('aria-pressed'), aviso: !!document.getElementById('sem-som'), barra: !!document.querySelector('#gravar .nivel') })`);
+  const semMedidor = await av(`({ gravando: document.getElementById('gravar').getAttribute('data-ativo'), aviso: !!document.getElementById('sem-som'), barra: !!document.querySelector('#gravar .nivel') })`);
   confere(semMedidor.gravando === "true" && semMedidor.aviso === false, `Gravador: sem AudioContext grava igual e não mostra o aviso de "sem som": ${JSON.stringify(semMedidor)}`);
   await av(`document.getElementById('gravar').click(); window.AudioContext = window.__acOriginal; 1`);
   await dormir(900);
@@ -1325,7 +1351,7 @@ async function principal() {
   await dormir(100);
   await av(`document.getElementById('gravar').click(); 1`);
   await dormir(1500);
-  const gd = await av(`({ pressionado: document.getElementById('gravar').getAttribute('aria-pressed'), pedidos: window.__microfones.length, ativos: window.__microfones.filter((t) => t.readyState === 'live').length })`);
+  const gd = await av(`({ pressionado: document.getElementById('gravar').getAttribute('data-ativo'), pedidos: window.__microfones.length, ativos: window.__microfones.filter((t) => t.readyState === 'live').length })`);
   confere(gd.pressionado === "true" && gd.pedidos === 1 && gd.ativos === 1, `Gravador: dois toques seguidos em Gravar pedem o microfone UMA vez e não deixam um órfão: ${JSON.stringify(gd)}`);
   await av(`document.getElementById('gravar').click(); 1`);
   await dormir(900);
@@ -1376,11 +1402,11 @@ async function principal() {
   await dormir(700);
   await av(`document.getElementById('aba-metronomo').click(); 1`);
   await dormir(500);
-  const gA = await av(`({ pressionado: document.getElementById('gravar').getAttribute('aria-pressed'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, aviso: !!document.getElementById('gravando-aviso'), texto: document.getElementById('gravando-aviso')?.textContent.replace(/\\s+/g, ' ').trim() ?? null })`);
+  const gA = await av(`({ pressionado: document.getElementById('gravar').getAttribute('data-ativo'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, aviso: !!document.getElementById('gravando-aviso'), texto: document.getElementById('gravando-aviso')?.textContent.replace(/\\s+/g, ' ').trim() ?? null })`);
   confere(gA.pressionado === 'true' && gA.ativos === 1 && gA.aviso, `Gravador: trocar para outra aba NÃO para a gravação protegida pelo serviço, e o aviso "Gravando · Parar" aparece: ${JSON.stringify(gA)}`);
   await av(`document.getElementById('metronomo-iniciar').click(); 1`);
   await dormir(900);
-  const gB = await av(`({ pressionado: document.getElementById('gravar').getAttribute('aria-pressed'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, metro: document.getElementById('metronomo-iniciar').getAttribute('aria-pressed') })`);
+  const gB = await av(`({ pressionado: document.getElementById('gravar').getAttribute('data-ativo'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, metro: document.getElementById('metronomo-iniciar').getAttribute('data-ativo') })`);
   confere(gB.pressionado === 'true' && gB.ativos === 1 && gB.metro === 'true', `Com fone: o metrônomo e a gravação andam juntos: ${JSON.stringify(gB)}`);
   await av(`document.querySelector('#gravando-aviso button').click(); 1`);
   await dormir(1500);
@@ -1427,7 +1453,7 @@ async function principal() {
   await av(`document.getElementById('aba-gravador').click(); 1`);
   await dormir(500);
   const gD = await estadoGravador();
-  const metroD = await av(`document.getElementById('metronomo-iniciar').getAttribute('aria-pressed')`);
+  const metroD = await av(`document.getElementById('metronomo-iniciar').getAttribute('data-ativo')`);
   confere(gD.pressionado === 'false' && gD.ativos === 0 && gD.audio === true && metroD === 'true', `Sem fone: ligar o metrônomo para a gravação (guardada) e o clique segue: ${JSON.stringify(gD)} metrônomo=${metroD}`);
   await av(`document.getElementById('aba-metronomo').click(); 1`);
   await dormir(200);
@@ -1512,7 +1538,7 @@ async function principal() {
   confere(tocaDeVerdade && tocaDeVerdade.pausado === false && tocaDeVerdade.tempo > 0 && tocaDeVerdade.erro === false, `Gravador: o primeiro "Ouvir" toca e não se pausa sozinho: ${JSON.stringify(tocaDeVerdade)}`);
   await av(`document.getElementById('gravar').click(); 1`); // grava de novo: a gravação que tocava para
   await dormir(500);
-  const gravaParaOItem = await av(`({ gravando: document.getElementById('gravar').getAttribute('aria-pressed'), pausado: document.querySelector('.gravacao-item audio')?.paused ?? null })`);
+  const gravaParaOItem = await av(`({ gravando: document.getElementById('gravar').getAttribute('data-ativo'), pausado: document.querySelector('.gravacao-item audio')?.paused ?? null })`);
   confere(gravaParaOItem.gravando === "true" && gravaParaOItem.pausado === true, `Gravador: gravar para a gravação da lista que estava tocando: ${JSON.stringify(gravaParaOItem)}`);
   await av(`document.querySelectorAll('.gravacao-item audio')[0]?.play(); 1`); // tocar um item com a gravação em andamento
   await dormir(1500);
@@ -1678,7 +1704,7 @@ async function principal() {
     const n0 = await av(`document.querySelectorAll('.gravacao-item').length`);
     await av(`document.getElementById('gravar').click(); 1`);
     await dormir(2500);
-    const durante = await av(`({ gravando: document.getElementById('gravar').getAttribute('aria-pressed'), noiseSuppression: window.__pedido?.audio?.noiseSuppression, fieldsetTravado: document.getElementById('filtro-de-ruido').disabled })`);
+    const durante = await av(`({ gravando: document.getElementById('gravar').getAttribute('data-ativo'), noiseSuppression: window.__pedido?.audio?.noiseSuppression, fieldsetTravado: document.getElementById('filtro-de-ruido').disabled })`);
     await av(`document.getElementById('gravar').click(); 1`);
     await esperarGravacao(n0 + 1);
     const r = await av(`({ itens: document.querySelectorAll('.gravacao-item').length, info: document.querySelector('.gravacao-item .info')?.textContent.replace(/\\s+/g, ' ').trim() ?? null, avisoDeFiltro: [...document.querySelectorAll('.aviso')].some((a) => /filter|filtro/i.test(a.textContent)) })`);
@@ -1723,7 +1749,7 @@ async function principal() {
   await av(`window.__ACOriginal = window.AudioContext; window.AudioContext = class { constructor() { throw new Error('sem áudio'); } }; 1`);
   await clicarGrande(0);
   await dormir(600);
-  const audioFalhou = await av(`({ aviso: !!document.querySelector('#painel-afinador .aviso.erro'), pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[0].getAttribute('aria-pressed'), rejeicoes: window.__rejeicoes.length })`);
+  const audioFalhou = await av(`({ aviso: !!document.querySelector('#painel-afinador .aviso.erro'), pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[0].getAttribute('data-ativo'), rejeicoes: window.__rejeicoes.length })`);
   confere(audioFalhou.aviso && audioFalhou.pressionado === "false" && audioFalhou.rejeicoes === 0, `áudio indisponível: aviso na tela, botão normal e nenhuma promessa rejeitada solta: ${JSON.stringify(audioFalhou)}`);
   await av(`window.AudioContext = window.__ACOriginal; 1`);
   await clicarGrande(0);
@@ -1736,9 +1762,9 @@ async function principal() {
   await clicarGrande(1); // liga a nota escolhida
   await dormir(900);
   await av(`window.__resumeOriginal = AudioContext.prototype.resume; AudioContext.prototype.resume = () => Promise.reject(new Error('resume falhou')); 1`);
-  await av(`[...document.querySelectorAll('#painel-afinador .botao-barra')].find((b) => /up|acima|arriba/i.test(b.getAttribute('aria-label'))).click(); 1`);
+  await av(`[...document.querySelectorAll('#painel-afinador .oitava button')].find((b) => /up|acima|arriba/i.test(b.getAttribute('aria-label'))).click(); 1`);
   await dormir(700);
-  const trocaFalhou = await av(`({ aviso: !!document.querySelector('#painel-afinador .aviso.erro'), pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[1].getAttribute('aria-pressed'), soando: window.__bmTom.tocando, rejeicoes: window.__rejeicoes.length })`);
+  const trocaFalhou = await av(`({ aviso: !!document.querySelector('#painel-afinador .aviso.erro'), pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[1].getAttribute('data-ativo'), soando: window.__bmTom.tocando, rejeicoes: window.__rejeicoes.length })`);
   confere(trocaFalhou.aviso && trocaFalhou.pressionado === "false" && trocaFalhou.soando === false && trocaFalhou.rejeicoes === 0, `a troca de nota que falha para a nota antiga, avisa e não deixa rejeição solta: ${JSON.stringify(trocaFalhou)}`);
   await av(`AudioContext.prototype.resume = window.__resumeOriginal; 1`);
 
@@ -1749,7 +1775,7 @@ async function principal() {
   await av(`document.getElementById('aba-afinador').click(); 1`);
   await dormir(600);
   const estadoTemporizador = () => av(`(() => { const d = document.getElementById('cartao-temporizador'); return { aberto: d.open, resumo: d.querySelector('summary').textContent.replace(/\\s+/g, ' ').trim() }; })()`);
-  const faltam = () => av(`(() => { const s = document.querySelector('#painel-afinador :is(.grande, .tocar-pilula)[aria-pressed="true"] span[aria-hidden="true"]'); const m = s?.textContent.match(/\\d+/); return m ? Number(m[0]) : null; })()`);
+  const faltam = () => av(`(() => { const s = document.querySelector('#painel-afinador :is(.grande, .tocar-pilula)[data-ativo="true"] span[aria-hidden="true"]'); const m = s?.textContent.match(/\\d+/); return m ? Number(m[0]) : null; })()`);
   const soando = () => av(`window.__bmTom?.tocando === true`);
   const tmp0 = await estadoTemporizador();
   confere(tmp0.aberto === false && /Off|Desligado|Apagado/.test(tmp0.resumo), `Temporizador: o cartão começa fechado e em "desligado": ${JSON.stringify(tmp0)}`);
@@ -1774,12 +1800,12 @@ async function principal() {
   confere(tmp1.aberto === true && /10 s/.test(tmp1.resumo), `Temporizador: escolher 10 s aparece no resumo do cartão: ${JSON.stringify(tmp1)}`);
   await clicarGrande(0);
   await dormir(1500);
-  const barra = () => av(`(() => { const b = document.querySelector('#painel-afinador :is(.grande, .tocar-pilula)[aria-pressed="true"]'); const r = b?.querySelector('.barra'); return r ? r.getBoundingClientRect().width / b.getBoundingClientRect().width : null; })()`);
+  const barra = () => av(`(() => { const b = document.querySelector('#painel-afinador :is(.grande, .tocar-pilula)[data-ativo="true"]'); const r = b?.querySelector('.barra'); return r ? r.getBoundingClientRect().width / b.getBoundingClientRect().width : null; })()`);
   const b1 = await barra();
   confere(b1 !== null && b1 >= 0.05 && b1 <= 0.25, `Temporizador de 10 s: a barra de progresso começa pequena (~10% aos 1,5 s): ${b1 === null ? "sem barra" : Math.round(b1 * 100) + "%"}`);
   const f1 = await faltam();
   confere(f1 !== null && f1 >= 8 && f1 <= 10 && (await soando()), `Temporizador de 10 s: o botão mostra o que falta (8 a 10 s após 1,5 s) e o tom soa: faltam ${f1}`);
-  const rotuloAcessivel = await av(`document.querySelector('#painel-afinador :is(.grande, .tocar-pilula)[aria-pressed="true"]').textContent.replace(/\\s+/g, ' ').trim()`);
+  const rotuloAcessivel = await av(`document.querySelector('#painel-afinador :is(.grande, .tocar-pilula)[data-ativo="true"]').textContent.replace(/\\s+/g, ' ').trim()`);
   confere(/^(Stop|Parar|Detener) · (\d+ s left|faltam \d+ s|faltan \d+ s)$/.test(rotuloAcessivel), `Temporizador: o botão segue sendo o de parar, com a contagem junto e o separador com espaços: "${rotuloAcessivel}"`);
 
   // Trocar de nota recomeça a contagem: aos ~7 s faltam ~3; ao tocar a outra nota, voltam a faltar ~10.
@@ -1797,7 +1823,7 @@ async function principal() {
 
   // Passados os 10 s, o tom para sozinho: o botão volta a "tocar" e o leitor de tela é avisado.
   await dormir(10500);
-  const fim10 = await av(`({ soando: window.__bmTom.tocando, pressionados: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)[aria-pressed="true"]').length, aviso: document.querySelector('#painel-afinador [role="status"]').textContent.trim() })`);
+  const fim10 = await av(`({ soando: window.__bmTom.tocando, pressionados: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)[data-ativo="true"]').length, aviso: document.querySelector('#painel-afinador [role="status"]').textContent.trim() })`);
   confere(fim10.soando === false && fim10.pressionados === 0 && /timer|temporizador/i.test(fim10.aviso), `Temporizador: passado o tempo o tom para sozinho, os botões voltam a "tocar" e o leitor de tela é avisado: ${JSON.stringify(fim10)}`);
 
   // Mudar o tempo com o tom soando vale a partir de agora: 30 s recomeça a contagem de 30; "até parar" cancela a contagem.

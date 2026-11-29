@@ -31,7 +31,16 @@
   /** A posição do pêndulo (0 esquerda, 1 direita) e o tempo aceso do compasso (0 = forte), lidos do relógio de áudio a cada quadro. */
   let posicao = $state(0);
   let aceso = $state<number | null>(null);
-  const reduzirMovimento = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // "Reduzir movimento" pode mudar com o app aberto (Ajustes do sistema): a preferência é relida pelo evento `change`, e não só na montagem.
+  let reduzirMovimento = $state(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  $effect(() => {
+    if (typeof matchMedia !== "function") return;
+    const mq = matchMedia("(prefers-reduced-motion: reduce)");
+    reduzirMovimento = mq.matches;
+    const mudou = (e: MediaQueryListEvent) => (reduzirMovimento = e.matches);
+    mq.addEventListener("change", mudou);
+    return () => mq.removeEventListener("change", mudou);
+  });
   let quadro = 0;
   // A bolinha anda por `transform` (só composição, sem refazer o layout a cada quadro): precisa das larguras da trilha e dela mesma, medidas pelo Svelte (ResizeObserver).
   let larguraTrilha = $state(0);
@@ -81,7 +90,7 @@
 </script>
 
 <div class="metronomo">
-  <button id="metronomo-iniciar" class="botao primario grande" aria-pressed={metronomo.ligado} onclick={alternar}>
+  <button id="metronomo-iniciar" class="botao primario grande" data-ativo={metronomo.ligado} onclick={alternar}>
     {#if metronomo.ligado}
       <Icone nome="stop" tamanho={24} />
       <span>{t("metronomo.parar")}</span>

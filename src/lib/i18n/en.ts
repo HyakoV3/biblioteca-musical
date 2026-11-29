@@ -309,6 +309,7 @@ export const en: Dicionario = {
   "gravador.resumo_metronomo": "metronome, {bpm} bpm",
   "gravador.resumo_hino": "hymn {numero}",
   "gravador.erro_enviar": "Could not share this recording.",
+  "gravador.apagar_aviso": "Tap again to delete: {nome}",
   "gravador.apagar_mesmo": "Really delete?",
   "gravador.apagar_todas": "Delete all",
   "gravador.guardadas": "Saved recordings",

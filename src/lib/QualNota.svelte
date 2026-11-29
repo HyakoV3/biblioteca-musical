@@ -177,7 +177,7 @@
 </script>
 
 <Cartao titulo={t("afinador.qual_nota")} {resumo} bind:aberto grade>
-  <button class="botao primario ouvir" aria-pressed={ouvindo} onclick={() => (ouvindo ? parar() : iniciar())}>
+  <button class="botao primario ouvir" data-ativo={ouvindo} onclick={() => (ouvindo ? parar() : iniciar())}>
     <Icone nome={ouvindo ? "stop" : "play"} tamanho={24} />
     {ouvindo ? t("audio.parar") : t("afinador.ouvir")}
   </button>

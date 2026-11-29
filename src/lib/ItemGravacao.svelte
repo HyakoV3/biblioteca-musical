@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, tick } from "svelte";
+  import { Confirmacao } from "./confirmacao.svelte";
   import { compartilharGravacao, contextoFoiCopiado, nomeDoArquivo, podeCompartilhar, tipoSemCodec } from "./compartilhar";
   import { contextoValido, linhasDoContexto, resumoDoContexto, textoDoContexto } from "./contexto";
   import { corrigirDuracao, formatarTamanho, formatarTempo, nomeDoFormato } from "./gravador";
@@ -37,8 +38,7 @@
   let url = $state<string | null>(null);
   let carregando = $state(false);
   let falhou = $state(false);
-  let confirmando = $state(false);
-  let relogio: ReturnType<typeof setTimeout> | null = null;
+  const confirmacao = new Confirmacao();
   let audio = $state<HTMLAudioElement | null>(null);
   let destruido = false;
 
@@ -172,14 +172,11 @@
   }
 
   function apagar() {
-    if (!confirmando) {
-      confirmando = true;
-      relogio = setTimeout(() => (confirmando = false), 4000);
+    if (!confirmacao.pendente) {
+      confirmacao.armar();
       return;
     }
-    if (relogio !== null) clearTimeout(relogio);
-    relogio = null;
-    confirmando = false;
+    confirmacao.cancelar();
     aoApagar(meta.id);
   }
 
@@ -224,7 +221,7 @@
 
   onDestroy(() => {
     destruido = true;
-    if (relogio !== null) clearTimeout(relogio);
+    confirmacao.cancelar();
     if (url) URL.revokeObjectURL(url);
   });
 </script>
@@ -286,9 +283,10 @@
     {#if sePodeEnviar}
       <button class="botao enviar" onclick={pedirEnvio} disabled={enviando} aria-label={`${t("gravador.enviar")}: ${nome}`}>{t("gravador.enviar")}</button>
     {/if}
-    <button class="botao apagar" class:perigo={confirmando} onclick={apagar} aria-label={`${confirmando ? t("gravador.apagar_mesmo") : t("gravador.apagar")}: ${nome}`}>
-      {confirmando ? t("gravador.apagar_mesmo") : t("gravador.apagar")}
+    <button class="botao apagar" class:perigo={confirmacao.pendente} onclick={apagar} onfocus={confirmacao.aoFocar} onblur={confirmacao.retomar} aria-label={`${confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}: ${nome}`}>
+      {confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}
     </button>
+    <span class="so-leitor" role="status">{confirmacao.pendente ? t("gravador.apagar_aviso", { nome }) : ""}</span>
   </div>
 
   {#if dialogoAberto}
