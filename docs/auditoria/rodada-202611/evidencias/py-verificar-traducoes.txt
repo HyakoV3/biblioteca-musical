@@ -1,0 +1,2 @@
+idiomas: en, es, pt | chaves em pt: 485
+Traduções consistentes.
