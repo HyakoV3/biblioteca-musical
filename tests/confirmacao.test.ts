@@ -44,4 +44,18 @@ describe("Confirmacao", () => {
     vi.advanceTimersByTime(10000);
     expect(c.pendente).toBe(false);
   });
+
+  it("foco de mouse ou toque (sem :focus-visible) não para a contagem, o de teclado para", () => {
+    const evento = (visivel: boolean) => ({ currentTarget: { matches: (q: string) => q === ":focus-visible" && visivel } }) as unknown as FocusEvent;
+    const c = new Confirmacao();
+    c.aoFocar(evento(false));
+    c.armar();
+    vi.advanceTimersByTime(4000);
+    expect(c.pendente).toBe(false);
+
+    c.aoFocar(evento(true));
+    c.armar();
+    vi.advanceTimersByTime(60000);
+    expect(c.pendente).toBe(true);
+  });
 });

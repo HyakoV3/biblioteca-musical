@@ -283,7 +283,7 @@
     {#if sePodeEnviar}
       <button class="botao enviar" onclick={pedirEnvio} disabled={enviando} aria-label={`${t("gravador.enviar")}: ${nome}`}>{t("gravador.enviar")}</button>
     {/if}
-    <button class="botao apagar" class:perigo={confirmacao.pendente} onclick={apagar} onfocus={confirmacao.pausar} onblur={confirmacao.retomar} aria-label={`${confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}: ${nome}`}>
+    <button class="botao apagar" class:perigo={confirmacao.pendente} onclick={apagar} onfocus={confirmacao.aoFocar} onblur={confirmacao.retomar} aria-label={`${confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}: ${nome}`}>
       {confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}
     </button>
     <span class="so-leitor" role="status">{confirmacao.pendente ? t("gravador.apagar_aviso", { nome }) : ""}</span>

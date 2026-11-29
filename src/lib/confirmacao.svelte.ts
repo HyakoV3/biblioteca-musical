@@ -19,7 +19,12 @@ export class Confirmacao {
     this.#parar();
   }
 
-  /** O foco entrou no botão: a contagem para. */
+  /** O foco entrou no botão: só o foco de TECLADO (`:focus-visible`) para a contagem. Mouse e toque também focam o botão antes do clique, e aí a confirmação nunca expiraria. */
+  aoFocar = (e: FocusEvent) => {
+    if ((e.currentTarget as HTMLElement).matches(":focus-visible")) this.pausar();
+  };
+
+  /** Para a contagem (o foco do teclado está no botão). */
   pausar = () => {
     this.#comFoco = true;
     this.#parar();
