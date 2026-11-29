@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends string | number">
+  import { nomeAcessivelDaOpcao } from "./nomeAcessivel";
   // Escolha única em uma pílula só (controle segmentado): as opções ficam lado a lado dentro de um contorno com o canto do app (0.75rem), e a selecionada é um retângulo arredondado
   // próprio, preenchido e com anel (o formato diz "esta", e não só a cor). São botões de rádio de verdade: setas, Tab e leitor de tela funcionam como num grupo de rádio.
   // O grupo é de quem usa (um <fieldset> com legenda); aqui só estão as opções.
@@ -19,7 +20,7 @@
 <div class="segmentado">
   {#each opcoes as o (o.valor)}
     <label class:ativo={valor === o.valor}>
-      <input class="radio-oculto" type="radio" name={nome} value={o.valor} checked={valor === o.valor} aria-label={o.aria} onchange={() => aoEscolher(o.valor)} />
+      <input class="radio-oculto" type="radio" name={nome} value={o.valor} checked={valor === o.valor} aria-label={nomeAcessivelDaOpcao(o)} onchange={() => aoEscolher(o.valor)} />
       <span>{o.rotulo}</span>
     </label>
   {/each}

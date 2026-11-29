@@ -19,7 +19,7 @@
   // O painel da aba Partitura (I-08). Com a partitura do hino instalada, mostra o SVG que o Rust entrega (já conferido na
   // importação e de novo na leitura) embutido na página, para seguir o tema; sem nenhuma partitura instalada, avisa e leva a Ajustes.
   // `compassos` e `karaoke` (I-12, fase B): com o karaokê ligado e o hino tocando, o compasso que toca fica destacado e a partitura rola até ele.
-  let { numero, estado, ativa, compassos = null, karaoke = false, aoCarregar }: { numero: number; estado: EstadoPartitura; ativa: boolean; compassos?: Compassos | null; karaoke?: boolean; aoCarregar?: () => void } = $props();
+  let { numero, descricao = "", estado, ativa, compassos = null, karaoke = false, aoCarregar }: { numero: number; descricao?: string; estado: EstadoPartitura; ativa: boolean; compassos?: Compassos | null; karaoke?: boolean; aoCarregar?: () => void } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   /** Só o pacote de exemplo está instalado (nenhum hinário baixado). */
@@ -261,7 +261,7 @@
     <!-- Uma região que rola para os lados precisa receber o foco do teclado (quem não usa toque não alcançaria o resto). -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="rolagem" role="region" aria-label={t("partitura.rolagem", { numero })} tabindex="0">
-      <div class="folha" role="img" aria-label={t("partitura.aria", { numero })} data-variante={variante} style:--zoom={escala} bind:this={folha}>
+      <div class="folha" role="img" aria-label={descricao ? `${t("partitura.aria", { numero })}. ${descricao}` : t("partitura.aria", { numero })} data-variante={variante} style:--zoom={escala} bind:this={folha}>
         <!-- O SVG vem do Rust já limpo (src-tauri/src/svg.rs: lista de permitidos, sem CSS nem script, ids com prefixo). -->
         {@html carga.svg}
       </div>

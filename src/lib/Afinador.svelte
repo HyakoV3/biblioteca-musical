@@ -4,6 +4,7 @@
   import Cartao from "./Cartao.svelte";
   import Icone from "./Icone.svelte";
   import ListaRecentes from "./ListaRecentes.svelte";
+  import Passo from "./Passo.svelte";
   import QualNota from "./QualNota.svelte";
   import { LA_PADRAO, OITAVA_MAX, OITAVA_MIN, OITAVA_PADRAO, frequenciaDe, limitarOitava, midiDe, type Transposicao } from "./afinador";
   import { nomeDaNota, nomeDaNotaPorExtenso } from "./notacao";
@@ -178,7 +179,7 @@
 {/snippet}
 
 <div class="afinador">
-  <button class="botao primario grande" aria-pressed={tocando === "la"} onclick={() => alternar("la")}>
+  <button class="botao primario grande" data-ativo={tocando === "la"} onclick={() => alternar("la")}>
     <Icone nome={tocando === "la" ? "stop" : "play"} tamanho={24} />
     {#if tocando === "la"}{@render rotuloParar()}{:else}{rotuloLa}{/if}
   </button>
@@ -187,6 +188,19 @@
   <!-- A pílula: o cartão "Outra nota" (nota e frequência na linha de cima) e, na ponta dela, o Play da nota escolhida. O Play fica sempre à vista, com o
        cartão aberto ou fechado: quem usa muito uma nota que não é o Lá a deixa marcada aqui e toca com um toque. -->
   <div class="pilula">
+  <!-- O Play vem ANTES do cartão no DOM (A11Y-008): a ordem do foco é o Play e logo o título do cartão, e não o Play só depois de todas as notas e controles do corpo. A posição é absoluta, então o desenho não muda. -->
+    <button
+      class="tocar-pilula"
+      class:fechada={!outraAberta}
+      data-ativo={tocando === "nota"}
+      aria-label={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: nomeNota })}
+      title={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: nomeNota })}
+      onclick={() => alternar("nota")}
+    >
+      <Icone nome={tocando === "nota" ? "stop" : "play"} tamanho={24} />
+      {#if tocando === "nota" && restante !== null}<span class="resta" aria-hidden="true">{restante} s</span>{/if}
+      {#if tocando === "nota" && restante !== null}<span class="barra" aria-hidden="true" style:width={`${fracaoFeita(limite, restante) * 100}%`}></span>{/if}
+    </button>
   <Cartao titulo={t("afinador.outra_nota")} resumo={`${nomeNota} · ${hz(freqNota)} Hz`} bind:aberto={outraAberta} grade>
     {#if instrumentoTranspoe}<p class="meta som-real" id="som-real">{t("afinador.som_real")}</p>{/if}
     <fieldset class="opcoes" aria-label={t("afinador.outra_nota")}>
@@ -207,31 +221,18 @@
     </fieldset>
 
     <div class="linha">
-      <div class="oitava" role="group" aria-label={t("afinador.oitava")}>
-        <button class="botao-barra" aria-label={t("afinador.oitava_abaixo")} title={t("afinador.oitava_abaixo")} disabled={oitava <= OITAVA_MIN} onclick={() => mudarOitava(-1)}>
-          <Icone nome="menos" tamanho={24} />
-        </button>
-        <span class="valor-oitava"><span class="meta">{t("afinador.oitava")}</span> <strong>{oitava}</strong></span>
-        <button class="botao-barra" aria-label={t("afinador.oitava_acima")} title={t("afinador.oitava_acima")} disabled={oitava >= OITAVA_MAX} onclick={() => mudarOitava(1)}>
-          <Icone nome="mais" tamanho={24} />
-        </button>
+      <div class="oitava">
+        <Passo
+          rotulo={t("afinador.oitava")}
+          esquerda={[{ icone: "menos", aria: t("afinador.oitava_abaixo"), desabilitado: oitava <= OITAVA_MIN, aoClicar: () => mudarOitava(-1) }]}
+          direita={[{ icone: "mais", aria: t("afinador.oitava_acima"), desabilitado: oitava >= OITAVA_MAX, aoClicar: () => mudarOitava(1) }]}
+          valor={`${t("afinador.oitava")} ${oitava}`}
+        />
       </div>
       <span class="freq">{nomeNota} · {hz(freqNota)} Hz</span>
     </div>
     {#if grave}<p class="meta">{t("afinador.aviso_grave")}</p>{/if}
   </Cartao>
-    <button
-      class="tocar-pilula"
-      class:fechada={!outraAberta}
-      aria-pressed={tocando === "nota"}
-      aria-label={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: nomeNota })}
-      title={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: nomeNota })}
-      onclick={() => alternar("nota")}
-    >
-      <Icone nome={tocando === "nota" ? "stop" : "play"} tamanho={24} />
-      {#if tocando === "nota" && restante !== null}<span class="resta" aria-hidden="true">{restante} s</span>{/if}
-      {#if tocando === "nota" && restante !== null}<span class="barra" aria-hidden="true" style:width={`${fracaoFeita(limite, restante) * 100}%`}></span>{/if}
-    </button>
   </div>
 
   <Cartao id="cartao-temporizador" titulo={t("afinador.temporizador")} resumo={limite === 0 ? t("afinador.desligado") : `${limite} s`} bind:aberto={temporizadorAberto} grade>
@@ -305,7 +306,6 @@
   .resta { font-size: 0.75rem; line-height: 1; font-variant-numeric: tabular-nums; }
 
   .linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
-  .oitava { display: flex; align-items: center; gap: var(--espaco); }
-  .valor-oitava { min-width: 4.5rem; text-align: center; }
+  .oitava { width: 12rem; }
   .freq { font-variant-numeric: tabular-nums; font-weight: 600; }
 </style>

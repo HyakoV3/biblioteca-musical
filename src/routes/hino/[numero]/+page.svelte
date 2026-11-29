@@ -2,6 +2,7 @@
   import { page } from "$app/state";
   import { nomeDaTonalidade } from "#lib/notacao";
   import { notacao } from "#lib/notacao.svelte";
+  import { descreverPartitura } from "#lib/nomeAcessivel";
   import Abas from "#lib/Abas.svelte";
   import Aviso from "#lib/Aviso.svelte";
   import AvisoGravando from "#lib/AvisoGravando.svelte";
@@ -51,13 +52,13 @@
   const ROTULOS = { ouvir: "hino.aba_ouvir", letra: "hino.aba_letra", partitura: "hino.aba_partitura" } as const;
   // Idioma do conteúdo (título e letra), quando o hinário o declara; a interface pode estar em outra língua.
   const idiomaConteudo = $derived(biblioteca.pacote?.hinario.hinario.idioma ?? undefined);
+  // "Tom de Dó maior" etc., uma vez só: serve ao subtítulo e à alternativa textual da partitura (A11Y-009, que o desenho mostra e o leitor de tela não alcança).
+  const textoDoTom = $derived(hino?.tonalidade ? t("hino.tonalidade", { tom: nomeDaTonalidade(hino.tonalidade, i18n.idioma, notacao.atual) }) : null);
+  const descricaoDaPartitura = $derived(descreverPartitura(textoDoTom, hino?.andamento));
   // Linhas de apoio sob o título: tonalidade e autoria, cada uma na sua linha, quando existirem.
   const subtitulo = $derived.by(() => {
     if (!hino) return undefined;
-    const partes = [
-      hino.tonalidade ? t("hino.tonalidade", { tom: nomeDaTonalidade(hino.tonalidade, i18n.idioma, notacao.atual) }) : null,
-      hino.autoria ? t("hino.autoria", { nome: hino.autoria }) : null,
-    ].filter(Boolean);
+    const partes = [textoDoTom, hino.autoria ? t("hino.autoria", { nome: hino.autoria }) : null].filter(Boolean);
     return partes.length ? (partes as string[]) : undefined;
   });
   // O hino aberto vira o "último hino" (I-17): a lista de hinos o marca e oferece "Continuar de onde parou". Só se o hino existe no hinário.
@@ -368,7 +369,7 @@
     {#if temPartitura}
       <div role="tabpanel" id="painel-partitura" aria-labelledby="aba-partitura" hidden={aba !== "partitura"}>
         {#key hino.numero}
-          <Partitura numero={hino.numero} estado={estadoPartitura} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} aoCarregar={retomada.aoPartituraCarregada} />
+          <Partitura numero={hino.numero} descricao={descricaoDaPartitura} estado={estadoPartitura} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} aoCarregar={retomada.aoPartituraCarregada} />
         {/key}
       </div>
     {/if}

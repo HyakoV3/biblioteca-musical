@@ -208,7 +208,7 @@
 </script>
 
 <div class="gravador">
-  <button id="gravar" class="botao primario grande" aria-pressed={gravando} data-nivel={nivel.toFixed(2)} onclick={alternar}>
+  <button id="gravar" class="botao primario grande" data-ativo={gravando} data-nivel={nivel.toFixed(2)} onclick={alternar}>
     <!-- O medidor: uma barra atrás do texto que cresce da esquerda para a direita com o som que entra no microfone (só a largura muda, sem animação,
          então já respeita "reduzir movimento"). Decorativa: o leitor de tela é avisado só de que o som chegou ou de que não há som. -->
     {#if gravando}<span class="nivel" aria-hidden="true" style:width={`${nivel * 100}%`}></span>{/if}

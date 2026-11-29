@@ -309,6 +309,7 @@ export const es: Dicionario = {
   "gravador.resumo_metronomo": "metrónomo, {bpm} bpm",
   "gravador.resumo_hino": "himno {numero}",
   "gravador.erro_enviar": "No se pudo compartir esta grabación.",
+  "gravador.apagar_aviso": "Toque de nuevo para borrar: {nome}",
   "gravador.apagar_mesmo": "¿Borrar de verdad?",
   "gravador.apagar_todas": "Borrar todas",
   "gravador.guardadas": "Grabaciones guardadas",
