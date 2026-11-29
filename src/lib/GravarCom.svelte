@@ -63,7 +63,7 @@
   /** Para a gravação (e, no Metrônomo, o clique também). */
   async function pararGravacao() {
     await emCurso.alternar(lerFiltroDeRuido());
-    if (pararTudo) fonte.parar();
+    if (pararTudo && !emCurso.gravando) fonte.parar(); // só se a gravação de fato parou (`alternar` não faz nada se já está ocupado)
   }
 
   /** Liga a fonte (se preciso) e começa a gravar; o `desfecho` diz como terminou. */
