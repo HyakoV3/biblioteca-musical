@@ -82,10 +82,13 @@
     ativa(parte) && estado === "tocando" ? "pause" : parte !== "tudo" && destacada(parte) && !ativa(parte) ? "musica" : "play";
 
   // O botão principal diz o que vai fazer ao ser tocado: tocar, pausar ou continuar (no texto visível e, portanto, no nome acessível).
-  const chaveTudo = $derived(ativa("tudo") ? (estado === "tocando" ? "vez.tudo_pausar" : "vez.tudo_continuar") : "vez.tudo");
+  // Sem partes, valem os textos de sempre do app (`audio.*`, ex.: "Reproducir" em espanhol); com partes, os curtos de `vez.tudo*` (o "o hino todo" saiu do texto visível).
+  const chaveTudo = $derived(
+    comPartes
+      ? ativa("tudo") ? (estado === "tocando" ? "vez.tudo_pausar" : "vez.tudo_continuar") : "vez.tudo"
+      : ativa("tudo") ? (estado === "tocando" ? "audio.pausar" : "audio.continuar") : "audio.tocar",
+  );
   const rotuloTudo = $derived(t(chaveTudo));
-  // O texto visível é curto ("Tocar"); o nome para o leitor de tela diz que é o hino inteiro (e o texto visível está dentro dele), para não se confundir com "Tocar: 1ª".
-  const nomeTudo = $derived(comPartes ? t(`${chaveTudo}_nome`) : undefined);
   // Texto completo para leitor de tela (o botão mostra só "1ª", "Intro"...).
   const dicaDaParte = (parte: "intro" | number) => {
     const nome = rotuloDaParte(parte, typeof parte === "number" && parte === totalVezes && comFinalDisponivel);
@@ -158,6 +161,8 @@
     const fim = partesDoTudo(hino, totalVezes, pausa).at(-1)?.fim ?? 0;
     return (fim * 60) / Math.max(cfg.andamento, 1);
   });
+  // Com partes, o nome para o leitor de tela diz que é o hino inteiro (para não se confundir com "Tocar: 1ª"), CONTÉM o texto visível e leva a duração, que o botão mostra dentro dele.
+  const nomeTudo = $derived(comPartes ? `${t(`${chaveTudo}_nome` as Parameters<typeof i18n.t>[0])} ${formatarTempo(duracaoPrevista)}` : undefined);
   const resumoAjustes = $derived(
     `${t("player.bpm", { n: cfg.andamento })} · ${i18n.tn("plural.semitons", Math.abs(cfg.transposicao), { n: sinal(cfg.transposicao) })}`,
   );

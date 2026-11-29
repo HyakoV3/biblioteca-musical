@@ -370,7 +370,7 @@ async function principal() {
     }, 25); 1`);
   // O texto visível é curto ("Play"); o nome acessível diz que é o hino inteiro e CONTÉM o texto visível (rótulo no nome), para não se confundir com "Play: 1st".
   const nomesDoPrincipal = await av(`(() => { const b = document.querySelector('#painel-ouvir button.tocar'); const visivel = b?.querySelector('.texto-tocar')?.textContent?.trim(); return { visivel, nome: b?.getAttribute('aria-label') }; })()`);
-  confere(nomesDoPrincipal.visivel === 'Play' && /^Play the whole hymn$/.test(nomesDoPrincipal.nome ?? ''), 'botão principal: texto curto "Play" e nome acessível "Play the whole hymn": ' + JSON.stringify(nomesDoPrincipal));
+  confere(nomesDoPrincipal.visivel === 'Play' && /^Play the whole hymn \d+:\d\d$/.test(nomesDoPrincipal.nome ?? ''), 'botão principal: texto curto "Play" e nome acessível "Play the whole hymn" com a duração: ' + JSON.stringify(nomesDoPrincipal));
   const clicou = await av(`(() => {
     const b = document.querySelector('#painel-ouvir button.tocar');
     if (!b) return false; b.click(); document.getElementById('aba-letra').click(); return true; })()`);
