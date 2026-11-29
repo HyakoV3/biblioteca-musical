@@ -368,10 +368,13 @@ async function principal() {
       const e = document.querySelector('.estrofe.da-vez h2');
       window.__am.push([Math.round(performance.now() - window.__t0), tr ? tr.textContent : null, e ? e.textContent : null]);
     }, 25); 1`);
+  // O texto visível é curto ("Play"); o nome acessível diz que é o hino inteiro e CONTÉM o texto visível (rótulo no nome), para não se confundir com "Play: 1st".
+  const nomesDoPrincipal = await av(`(() => { const b = document.querySelector('#painel-ouvir button.tocar'); const visivel = b?.querySelector('.texto-tocar')?.textContent?.trim(); return { visivel, nome: b?.getAttribute('aria-label') }; })()`);
+  confere(nomesDoPrincipal.visivel === 'Play' && /^Play the whole hymn$/.test(nomesDoPrincipal.nome ?? ''), 'botão principal: texto curto "Play" e nome acessível "Play the whole hymn": ' + JSON.stringify(nomesDoPrincipal));
   const clicou = await av(`(() => {
-    const b = [...document.querySelectorAll('#painel-ouvir button')].find(x => /hino todo|whole|todo/i.test(x.textContent));
+    const b = document.querySelector('#painel-ouvir button.tocar');
     if (!b) return false; b.click(); document.getElementById('aba-letra').click(); return true; })()`);
-  confere(clicou, 'botão "tocar o hino todo" encontrado e clicado (e a aba Letra aberta no mesmo instante)');
+  confere(clicou, 'botão principal "Tocar" encontrado e clicado (e a aba Letra aberta no mesmo instante)');
   // A pausa é ancorada no que o teste OBSERVA, e não num tempo fixo (que dependeria de atrasos de início que ninguém mede):
   // espera a sílaba "re" da 2ª estrofe aparecer na amostragem e pede a pausa meia batida depois, no meio dela. Essa sílaba dura
   // 2 batidas (1 s); a "mi" só acende 1 s depois do início da "re". (Antes esperava 15 s, depois do fim da música, que dura 12 s:
@@ -743,7 +746,7 @@ async function principal() {
   // Passos anteriores pararam a música (e um deles desligou o karaokê): começa de novo, como a pessoa faria, e vai para a aba Partitura.
   await av("document.getElementById('aba-ouvir').click(); 1");
   await dormir(300);
-  confere(await av(`(() => { const b = [...document.querySelectorAll('#painel-ouvir button')].find((x) => /hino todo|whole|todo/i.test(x.textContent)); if (!b) return false; b.click(); return true; })()`), 'botão "tocar o hino todo" clicado, para o karaokê da partitura');
+  confere(await av(`(() => { const b = document.querySelector('#painel-ouvir button.tocar'); if (!b) return false; b.click(); return true; })()`), 'botão "tocar o hino todo" clicado, para o karaokê da partitura');
   await dormir(700);
   await av("document.getElementById('aba-partitura').click(); 1");
   await dormir(600);
@@ -951,7 +954,7 @@ async function principal() {
   confere(await abrirHino(999), "hino 999 carregado com a partitura de pacote antigo (sem o tempo das notas)");
   await av("document.getElementById('aba-ouvir').click(); 1");
   await dormir(300);
-  await av(`(() => { const b = [...document.querySelectorAll('#painel-ouvir button')].find((x) => /hino todo|whole|todo/i.test(x.textContent)); b?.click(); return !!b; })()`);
+  await av(`(() => { const b = document.querySelector('#painel-ouvir button.tocar'); b?.click(); return !!b; })()`);
   await dormir(700);
   await av("document.getElementById('aba-partitura').click(); 1");
   await dormir(600);
@@ -1725,7 +1728,7 @@ async function principal() {
   await av(`document.querySelector('a[href="/hino/999"]').click(); 1`);
   for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!!document.querySelector('#painel-ouvir button')`)); ) await dormir(250);
   await dormir(500);
-  await av(`[...document.querySelectorAll('#painel-ouvir button')].find((x) => /hino todo|whole|todo/i.test(x.textContent)).click(); 1`);
+  await av(`document.querySelector('#painel-ouvir button.tocar').click(); 1`);
   await dormir(700);
   await av(`document.querySelector('button.voltar').click(); 1`);
   for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!!document.getElementById('aba-afinador')`)); ) await dormir(250);
@@ -2115,7 +2118,7 @@ async function principal() {
   confere(semMarca.tocando === 0 && semMarca.pausado === 0, `sem nada tocando, nenhum hino da lista tem a borda de destaque: ${JSON.stringify(semMarca)}`);
   await av(`document.querySelector('li > a').click(); 1`); // navegação do próprio app: a música não para ao voltar
   for (let fim = Date.now() + 15000; Date.now() < fim && !(await av(`!!document.querySelector('#painel-ouvir')`)); ) await dormir(250);
-  await av(`[...document.querySelectorAll('#painel-ouvir button')].find((x) => /hino todo|whole|todo/i.test(x.textContent)).click(); 1`);
+  await av(`document.querySelector('#painel-ouvir button.tocar').click(); 1`);
   await dormir(1200);
   await av(`history.back(); 1`);
   for (let fim = Date.now() + 15000; Date.now() < fim && !(await av(`!!document.querySelector('li > a')`)); ) await dormir(250);

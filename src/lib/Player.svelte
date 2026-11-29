@@ -82,13 +82,10 @@
     ativa(parte) && estado === "tocando" ? "pause" : parte !== "tudo" && destacada(parte) && !ativa(parte) ? "musica" : "play";
 
   // O botão principal diz o que vai fazer ao ser tocado: tocar, pausar ou continuar (no texto visível e, portanto, no nome acessível).
-  const rotuloTudo = $derived(
-    ativa("tudo")
-      ? estado === "tocando"
-        ? t(comPartes ? "vez.tudo_pausar" : "audio.pausar")
-        : t(comPartes ? "vez.tudo_continuar" : "audio.continuar")
-      : t(comPartes ? "vez.tudo" : "audio.tocar"),
-  );
+  const chaveTudo = $derived(ativa("tudo") ? (estado === "tocando" ? "vez.tudo_pausar" : "vez.tudo_continuar") : "vez.tudo");
+  const rotuloTudo = $derived(t(chaveTudo));
+  // O texto visível é curto ("Tocar"); o nome para o leitor de tela diz que é o hino inteiro (e o texto visível está dentro dele), para não se confundir com "Tocar: 1ª".
+  const nomeTudo = $derived(comPartes ? t(`${chaveTudo}_nome`) : undefined);
   // Texto completo para leitor de tela (o botão mostra só "1ª", "Intro"...).
   const dicaDaParte = (parte: "intro" | number) => {
     const nome = rotuloDaParte(parte, typeof parte === "number" && parte === totalVezes && comFinalDisponivel);
@@ -179,6 +176,7 @@
       <div class="principal">
         <button
           class="botao tocar primario"
+          aria-label={nomeTudo}
           onclick={() => reproducao.alternar(hino, "tudo")}
         >
           <Icone nome={icone("tudo")} tamanho={24} />
