@@ -1,0 +1,2 @@
+verificados: movimento.css + 27 componentes (permitidos: src/lib/Estado.svelte)
+Movimento consistente: tudo que se move respeita 'reduzir movimento'.

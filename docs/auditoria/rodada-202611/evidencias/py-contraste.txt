@@ -1,0 +1,6 @@
+ouro-linha / borda               (meta 4.5:1)   5.64:1 ok
+ouro-linha / fundo               (meta 7.0:1)  19.56:1 ok
+ouro-linha / superficie          (meta 7.0:1)  19.56:1 ok
+ouro-sobre / ouro                (meta 7.0:1)  19.56:1 ok
+
+Tudo dentro da meta.

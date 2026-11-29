@@ -120,13 +120,13 @@ sem ir para o Git.
 
 ## Etapa 6 — Ferramentas de estudo: gravador, afinador e metrônomo (entregue)
 
-Pedidas pelo responsável depois do primeiro teste; entraram nos RC 0.3.x e passaram pela auditoria de 2026-11 (ondas 1 a 18 do plano, em `docs/auditoria202611/`).
+Pedidas pelo responsável depois do primeiro teste; entraram nos RC 0.3.x e passaram pela auditoria de 2026-11 (ondas 1 a 18 do plano, em `docs/auditoria/rodada-202611/`).
 
 - [x] **Gravador (I-03):** grava a voz ou o instrumento, com o hino ou o metrônomo no fone; serviço em primeiro plano no Android (segue gravando com a tela bloqueada e com o hino aberto); gravação em pedaços, que se recupera depois de uma queda; filtro de ruído (Android, RNNoise e GTCRN, locais); busca, filtros, favoritas, renomear, compartilhar o áudio e o texto do contexto. **Falta provar no aparelho:** o serviço e a recuperação (roteiro V1 a V16).
 - [x] **Afinador (I-13):** Lá 440 ou outra nota com temporizador, "Qual nota é essa?" (microfone, com cents e vizinhas) e transposição por instrumento.
 - [x] **Metrônomo (I-20):** de 30 a 240 bpm, compassos simples e compostos, pêndulo, segue com a tela bloqueada.
 - [x] Busca de hinos por número, título, autoria, verso ou tom; "Continuar de onde parou"; saída de áudio com buffers (por rota); controles padronizados (pílulas e steppers); três idiomas.
-- [ ] **Auditoria no aparelho:** o que a auditoria só pôde provar com Android (serviço, WebView, CSP) está nos itens "MANUAL" do plano; ver `docs/auditoria202611/00-plano-de-ajustes.md`.
+- [ ] **Auditoria no aparelho:** o que a auditoria só pôde provar com Android (serviço, WebView, CSP) está nos itens "MANUAL" do plano; ver `docs/auditoria/rodada-202611/00-plano-de-ajustes.md`.
 
 **Pronto quando:** o roteiro V1 a V16 passar num aparelho real.
 

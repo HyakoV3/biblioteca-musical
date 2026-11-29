@@ -1,0 +1,6 @@
+test pacote::testes::zip_ruim_nao_grava_nada ... ok
+test pacote::testes::zip_grande_demais ... ok
+test pacote::testes::nome_inesperado_recusa_o_pacote_inteiro_sem_gravar_nada ... ok
+
+test result: ok. 106 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.94s
+

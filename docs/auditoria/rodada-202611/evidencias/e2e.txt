@@ -1,0 +1,4 @@
+290
+
+E2E do karaokê: OK
+exit 0
