@@ -185,11 +185,11 @@
           <span class="texto-tocar">{rotuloTudo}</span>
           <span class="duracao">{formatarTempo(duracaoPrevista)}</span>
         </button>
+        {@render extra?.()}
         {#if !parado}
           <button class="botao parar" onclick={() => reproducao.parar()}><Icone nome="stop" tamanho={22} /> {t("audio.parar")}</button>
         {/if}
       </div>
-      {@render extra?.()}
 
       {#if comPartes}
         <!-- Cada botão toca só aquela parte, direto. Em "hino todo" o dourado acompanha a parte que está soando, e o botão
@@ -385,14 +385,18 @@
 
 <style>
   .player { display: grid; gap: var(--espaco-g); }
-  .principal { display: flex; gap: var(--espaco); }
+  .principal { display: flex; flex-wrap: wrap; gap: var(--espaco); }
+  /* Com o círculo de gravar ao lado (`extra`), os dois formam uma pílula só: [ Tocar hino | ● ], sem espaço entre eles. */
+  .principal:has(:global(.circulo-gravar)) { column-gap: 0; }
+  .principal:has(:global(.circulo-gravar)) .tocar { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .principal:has(:global(.circulo-gravar)) .parar { margin-inline-start: var(--espaco); }
   .principal :global(.botao) { gap: var(--espaco); }
   /* O título fica no centro do botão, como se estivesse sozinho; a duração é um subtítulo menor, deslocado para baixo (sem parênteses), igual antes e durante a reprodução, então o botão não muda quando o Parar aparece. */
   .tocar { flex: 1; min-height: var(--toque-grande); padding-block: 1.1rem; font-size: 1.15rem; position: relative; }
   .tocar .duracao { position: absolute; left: 0; right: 0; bottom: 0.3rem; text-align: center; font-size: 0.75rem; font-weight: 400; line-height: 1; opacity: 0.85; pointer-events: none; }
   .texto-tocar { text-align: center; }
   .duracao { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .parar { min-height: var(--toque-grande); }
+  .parar { order: 2; min-height: var(--toque-grande); }
   .tempos { display: flex; justify-content: space-between; margin-top: 0.3rem; font-size: 0.85rem; color: var(--suave); font-variant-numeric: tabular-nums; }
   .dica { margin: 0; }
 
