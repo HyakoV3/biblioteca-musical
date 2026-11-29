@@ -91,18 +91,22 @@
   });
 </script>
 
+<!-- O botão é o círculo da pílula [ Tocar hino | ● ] do Player (o `extra` vai dentro da linha do Play, para não gastar altura); o texto fica como rótulo e dica. As mensagens vão abaixo, em linha inteira. -->
 <div class="gravar-com-hino">
-  <button id="gravar-com-hino" class="botao grande-gravar" disabled={decisao.tipo === "bloqueado" || trabalhando} aria-describedby={explicacao ? "gravar-com-hino-ajuda" : undefined} onclick={aoTocar}>
-    <Icone nome={decisao.tipo === "parar" ? "stop" : "microfone"} tamanho={22} />
-    <span>{rotulo}</span>
+  <button id="gravar-com-hino" class="botao primario circulo-gravar" disabled={decisao.tipo === "bloqueado" || trabalhando} aria-label={rotulo} title={rotulo} aria-describedby={explicacao ? "gravar-com-hino-ajuda" : undefined} onclick={aoTocar}>
+    {#if decisao.tipo === "parar"}<Icone nome="stop" tamanho={22} />{:else}<span class="bolinha" aria-hidden="true"></span>{/if}
   </button>
-  {#if explicacao}<p id="gravar-com-hino-ajuda" class="meta ajuda">{explicacao}</p>{/if}
-  {#if erroDoDesfecho}<Aviso tipo="erro">{erroDoDesfecho}</Aviso>{/if}
+  {#if explicacao}<p id="gravar-com-hino-ajuda" class="meta ajuda linha-cheia">{explicacao}</p>{/if}
+  {#if erroDoDesfecho}<div class="linha-cheia"><Aviso tipo="erro">{erroDoDesfecho}</Aviso></div>{/if}
   <p class="so-leitor" role="status">{anuncio}</p>
 </div>
 
 <style>
-  .gravar-com-hino { display: grid; gap: var(--espaco); }
-  .grande-gravar { display: flex; align-items: center; justify-content: center; gap: var(--espaco); width: 100%; box-sizing: border-box; min-height: var(--toque); }
+  /* Os filhos viram itens da linha do Player (.principal): o círculo ao lado do Play, as mensagens em linha inteira embaixo. */
+  .gravar-com-hino { display: contents; }
+  .circulo-gravar { order: 1; flex: none; width: var(--toque-grande); padding: 0; border-radius: 0 var(--raio) var(--raio) 0; border-left: 0.0625rem solid color-mix(in srgb, var(--acento-texto) 40%, transparent); }
+  /* O círculo de "gravar", em CSS (o conjunto de ícones não tem um); o rótulo para quem não vê vem do aria-label. */
+  .bolinha { width: 1.3rem; height: 1.3rem; border-radius: 50%; background: currentColor; }
+  .linha-cheia { order: 3; flex: 0 0 100%; }
   .ajuda { margin: 0; }
 </style>
