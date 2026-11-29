@@ -3,6 +3,7 @@
   import { onDestroy, onMount } from "svelte";
   import Aviso from "./Aviso.svelte";
   import ControleAndamento from "./ControleAndamento.svelte";
+  import GravarComMetronomo from "./GravarComMetronomo.svelte";
   import Icone from "./Icone.svelte";
   import ListaRecentes from "./ListaRecentes.svelte";
   import { BPM_MAX, BPM_MIN, COMPASSOS, ehComposto } from "./metronomo";
@@ -90,6 +91,8 @@
 </script>
 
 <div class="metronomo">
+  <!-- Iniciar e o círculo de gravar formam uma pílula só, `[ Iniciar | ● ]`; as mensagens do círculo vão abaixo, em linha inteira. -->
+  <div class="principal">
   <button id="metronomo-iniciar" class="botao primario grande" data-ativo={metronomo.ligado} onclick={alternar}>
     {#if metronomo.ligado}
       <Icone nome="stop" tamanho={24} />
@@ -99,6 +102,8 @@
       <span>{t("metronomo.iniciar")}</span>
     {/if}
   </button>
+  <GravarComMetronomo />
+  </div>
 
   {#if metronomo.erroAudio}<Aviso tipo="erro">{t("metronomo.erro_audio")}</Aviso>{/if}
   {#if metronomo.erroServico}<Aviso tipo="erro">{t("metronomo.erro_servico")}</Aviso>{/if}
@@ -174,4 +179,7 @@
   .tempo.aceso { background: var(--ouro-linha); border-color: var(--ouro-linha); }
 
   .grande { min-height: var(--toque-grande); font-size: 1.15rem; gap: var(--espaco); }
+  /* Iniciar e o círculo de gravar: uma pílula só, sem espaço entre os dois (o círculo vem de GravarCom, que o ordena depois do botão). */
+  .principal { display: flex; flex-wrap: wrap; }
+  .principal .grande { flex: 1; order: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
 </style>

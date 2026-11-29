@@ -1,6 +1,6 @@
 # Ideia: textos do Tocar/Gravar e o botão de gravar no Metrônomo (rascunho)
 
-**Status:** rascunho de 2026-11-29, para trabalharmos em cima. Nada foi implementado. Separo o que foi **conferido no código** do que é **proposta minha**; o que depende de uma decisão do responsável está em "Perguntas abertas".
+**Status:** 2026-11-29. Os textos do botão principal (Tocar, Pausar, Continuar) foram feitos na #315; o círculo de gravar no Metrônomo e os nomes do círculo estão na PR seguinte. As decisões estão em "Decisões" no fim. Separo o que foi **conferido no código** do que é **proposta minha**; o que depende de uma decisão do responsável está em "Perguntas abertas".
 
 ## O pedido (2026-11-29, do responsável)
 
@@ -88,3 +88,11 @@ Repete a mesma ideia da #312: o botão grande vira a pílula `[ Iniciar | ● ]`
 - O formato das gravações e o contexto guardado (I-38).
 - A regra do **fone** (sem ele, nada toca junto da gravação).
 - A regra de **um som de cada vez** (hino e metrônomo não tocam juntos).
+
+## Decisões (2026-11-29, do responsável)
+
+1. **Pausa:** fica Tocar → Pausar → Continuar, com o Parar à parte.
+2. **Sem fone no Metrônomo:** o círculo fica **desabilitado**, com a linha de explicação. (No hino continua gravando sem tocar.)
+3. **Parar a gravação:** no **hino**, para só a gravação (o hino segue); no **Metrônomo**, para a gravação **e o clique**.
+4. **Nomes do círculo:** "Tocar e gravar" (hino, com fone), "Metrônomo e gravar" (Metrônomo, com fone), "Gravar" (sem fone) e "Parar a gravação". Em es: "Reproducir y grabar", "Metrónomo y grabar", "Grabar", "Detener la grabación"; em en: "Play and record", "Metronome and record", "Record", "Stop recording". O es passou a usar "Reproducir" também no botão principal, como o resto do app.
+
