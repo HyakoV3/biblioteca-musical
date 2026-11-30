@@ -6,7 +6,7 @@
   import ListaRecentes from "./ListaRecentes.svelte";
   import Passo from "./Passo.svelte";
   import QualNota from "./QualNota.svelte";
-  import { LA_PADRAO, OITAVA_MAX, OITAVA_MIN, OITAVA_PADRAO, frequenciaDe, limitarOitava, midiDe, type Transposicao } from "./afinador";
+  import { LA_PADRAO, OITAVA_MAX, OITAVA_MIN, OITAVA_PADRAO, frequenciaDe, limitarOitava, midiDe, notaMaisProxima, type Transposicao } from "./afinador";
   import { nomeDaNota, nomeDaNotaPorExtenso } from "./notacao";
   import { notacao } from "./notacao.svelte";
   import { adicionarNota, lerAfinador, salvarAfinador, type NotaRecente } from "./afinadorPrefs";
@@ -83,7 +83,8 @@
   const freqNota = $derived(frequenciaDe(midi, LA_PADRAO));
   const nomeNota = $derived(`${nomeDaNota(classe, i18n.idioma, notacao.atual)}${oitava}`);
   const hz = (f: number) => new Intl.NumberFormat(i18n.idioma, { maximumFractionDigits: f >= 100 ? 0 : 1 }).format(f);
-  const rotuloLa = $derived(`${nomeDaNota(9, i18n.idioma, notacao.atual)} ${hz(LA_PADRAO)} Hz`);
+  // Com a oitava (Lá4 · 440 Hz), na mesma numeração das notas recentes e do seletor, para ficar claro qual é o Lá.
+  const rotuloLa = $derived(`${nomeDaNota(9, i18n.idioma, notacao.atual)}${notaMaisProxima(LA_PADRAO)?.oitava ?? OITAVA_PADRAO} · ${hz(LA_PADRAO)} Hz`);
   const grave = $derived(oitava < 3);
 
   function parar() {

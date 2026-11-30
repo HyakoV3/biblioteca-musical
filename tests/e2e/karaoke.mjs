@@ -1110,9 +1110,9 @@ async function principal() {
   await dormir(200);
   const antesMet = await av(`({ painel: !document.getElementById('painel-metronomo').hidden, bpm: document.querySelector('#painel-metronomo .passo output').textContent.trim(), ctxs: window.__ctxs, cliques: window.__cliques.length, botoes: [...document.querySelectorAll('#painel-metronomo .compasso input[type=radio][name=compasso]')].length, marcados: [...document.querySelectorAll('#painel-metronomo .compasso input[type=radio]:checked')].map((i) => i.value), pilulas: document.querySelectorAll('#painel-metronomo .compasso .segmentado').length })`);
   confere(antesMet.painel && /240/.test(antesMet.bpm) && antesMet.ctxs === 0 && antesMet.cliques === 0 && antesMet.botoes === 6 && antesMet.pilulas === 2 && antesMet.marcados.length === 1, `Metrônomo: a aba abre, o andamento chega a 240, os 6 compassos são 2 pílulas de um grupo só (uma opção marcada) e NENHUM áudio nasce antes do toque em Iniciar: ${JSON.stringify(antesMet)}`);
-  // O círculo de gravar do Metrônomo: na mesma linha do Iniciar (uma pílula só). O Chrome do teste não tem fone, então o círculo fica DESLIGADO e a linha de baixo explica por quê.
-  const circuloMet = await av(`(() => { const c = document.getElementById('gravar-com-metronomo'); const i = document.getElementById('metronomo-iniciar'); return { existe: !!c, desligado: c?.getAttribute('aria-disabled') === 'true' && !c.disabled, nome: c?.getAttribute('aria-label'), irmaos: !!c && c.closest('.principal') === i.closest('.principal'), ajuda: document.getElementById('gravar-com-metronomo-ajuda')?.textContent ?? '' }; })()`);
-  confere(circuloMet.existe && circuloMet.desligado === true && circuloMet.nome === 'Record' && circuloMet.irmaos && /headphones/.test(circuloMet.ajuda), 'Metrônomo: o círculo de gravar fica ao lado do Iniciar, desligado sem fone, com a explicação: ' + JSON.stringify(circuloMet));
+  // O círculo de gravar do Metrônomo: na mesma linha do Iniciar (uma pílula só). O Chrome do teste não tem fone, então o círculo fica DESLIGADO e a explicação (só para o leitor de tela, ligada por aria-describedby) diz por quê.
+  const circuloMet = await av(`(() => { const c = document.getElementById('gravar-com-metronomo'); const i = document.getElementById('metronomo-iniciar'); return { existe: !!c, desligado: c?.getAttribute('aria-disabled') === 'true' && !c.disabled, nome: c?.getAttribute('aria-label'), irmaos: !!c && c.closest('.principal') === i.closest('.principal'), ajuda: document.getElementById('gravar-com-metronomo-ajuda')?.textContent ?? '', soLeitor: document.getElementById('gravar-com-metronomo-ajuda')?.classList.contains('so-leitor') }; })()`);
+  confere(circuloMet.existe && circuloMet.desligado === true && circuloMet.nome === 'Record' && circuloMet.irmaos && /headphones/.test(circuloMet.ajuda) && circuloMet.soLeitor === true, 'Metrônomo: o círculo de gravar fica ao lado do Iniciar, desligado sem fone, com a explicação só para o leitor de tela: ' + JSON.stringify(circuloMet));
   await av(`document.getElementById('metronomo-iniciar').click(); 1`);
   await dormir(3000);
   const m1 = await av(`window.__cliques.map((c) => ({ w: c.when, a: c.agora, hz: c.hz }))`);
@@ -2112,7 +2112,7 @@ async function principal() {
   await av(`document.getElementById('aba-afinador').click(); 1`);
   await dormir(500);
   const rotulos = await av(`[...document.querySelectorAll('#painel-afinador .grande, #painel-afinador summary')].map((e) => e.innerText.replace(/\\s+/g, ' ').trim())`);
-  confere(rotulos.some((x) => /^Lá 440 Hz/.test(x)) && rotulos.some((x) => /Dó4/.test(x)), `Afinador com os nomes em sílabas: ${JSON.stringify(rotulos)}`);
+  confere(rotulos.some((x) => /^Lá4 · 440 Hz/.test(x)) && rotulos.some((x) => /Dó4/.test(x)), `Afinador com os nomes em sílabas: ${JSON.stringify(rotulos)}`);
   await av(`localStorage.setItem('notacao', 'letras'); 1`);
   await irParaInicio();
   const lista2 = await av(`document.querySelector('li > a small')?.textContent.trim()`);
