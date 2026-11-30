@@ -372,11 +372,11 @@ async function principal() {
   const nomesDoPrincipal = await av(`(() => { const b = document.querySelector('#painel-ouvir button.tocar'); const visivel = b?.querySelector('.texto-tocar')?.textContent?.trim(); return { visivel, nome: b?.getAttribute('aria-label') }; })()`);
   confere(nomesDoPrincipal.visivel === 'Play' && /^Play the whole hymn \d+:\d\d$/.test(nomesDoPrincipal.nome ?? ''), 'botão principal: texto curto "Play" e nome acessível "Play the whole hymn" com a duração: ' + JSON.stringify(nomesDoPrincipal));
   // O círculo de gravar do hino, sem fone (o Chrome do teste não tem), fica desligado como o do Metrônomo (aria-disabled, para o toque chegar) e o toque faz o botão de troca rápida piscar.
-  const circuloHino = await av(`(() => { const c = document.getElementById('gravar-com-hino'); return { desligado: c?.getAttribute('aria-disabled') === 'true' && !c.disabled, ajuda: document.getElementById('gravar-com-hino-ajuda')?.textContent ?? '', piscando: !!document.querySelector('.troca.chamando') }; })()`);
+  const circuloHino = await av(`(() => { const c = document.getElementById('gravar-com-hino'); return { desligado: c?.getAttribute('aria-disabled') === 'true' && !c.disabled, ajuda: document.getElementById('gravar-com-hino-ajuda')?.textContent ?? '', ajudaSoLeitor: document.getElementById('gravar-com-hino-ajuda')?.classList.contains('so-leitor') === true, piscando: !!document.querySelector('.troca.chamando') }; })()`);
   await av(`document.getElementById('gravar-com-hino').click(); 1`);
   await dormir(150);
   const piscou = await av(`!!document.querySelector('.troca.chamando') && !document.querySelector('.troca.escondido')`);
-  confere(circuloHino.desligado && /headphones/.test(circuloHino.ajuda) && !circuloHino.piscando && piscou === true, 'hino: o círculo de gravar fica desligado sem fone e o toque faz o botão de troca rápida piscar: ' + JSON.stringify({ circuloHino, piscou }));
+  confere(circuloHino.desligado && /headphones/.test(circuloHino.ajuda) && circuloHino.ajudaSoLeitor && !circuloHino.piscando && piscou === true, 'hino: o círculo de gravar fica desligado sem fone, com a explicação só para o leitor de tela (fora da vista), e o toque faz o botão de troca rápida piscar: ' + JSON.stringify({ circuloHino, piscou }));
   const clicou = await av(`(() => {
     const b = document.querySelector('#painel-ouvir button.tocar');
     if (!b) return false; b.click(); document.getElementById('aba-letra').click(); return true; })()`);

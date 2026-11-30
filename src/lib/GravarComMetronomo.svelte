@@ -19,5 +19,5 @@
   };
 </script>
 
-<GravarCom id="gravar-com-metronomo" {estado} {fonte} semFone="desabilitar" pararTudo={true}
+<GravarCom id="gravar-com-metronomo" {estado} {fonte} semFone="desabilitar" pararTudo={true} ajudaVisivel={true}
   textos={{ gravarCom: "gravarmetro.gravar_com", gravar: "gravarhino.gravar", parar: "gravarhino.parar", semFone: "gravarmetro.sem_fone", naoTocou: "gravarmetro.nao_tocou" }} />
