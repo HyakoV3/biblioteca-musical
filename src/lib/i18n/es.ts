@@ -234,6 +234,8 @@ export const es: Dicionario = {
   "afinador.erro_sem_microfone": "No se encontró ningún micrófono en este dispositivo.",
   "afinador.erro_falhou": "No se pudo escuchar. Inténtalo de nuevo.",
   "afinador.erro_gravando": "La grabadora está grabando. Detén la grabación para escuchar la nota.",
+  "afinador.referencia": "Referencia",
+  "afinador.sua_nota": "Tu nota",
   "afinador.outra_nota": "Otra nota",
   "afinador.oitava": "Octava",
   "afinador.oitava_abaixo": "Octava abajo",

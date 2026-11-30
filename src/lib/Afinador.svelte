@@ -180,28 +180,30 @@
 {/snippet}
 
 <div class="afinador">
-  <button class="botao primario grande" data-ativo={tocando === "la"} onclick={() => alternar("la")}>
-    <Icone nome={tocando === "la" ? "stop" : "play"} tamanho={24} />
-    {#if tocando === "la"}{@render rotuloParar()}{:else}{rotuloLa}{/if}
-  </button>
-  {#if erroAudio}<Aviso tipo="erro">{t("player.erro_audio")}</Aviso>{/if}
-
-  <!-- A pílula: o cartão "Outra nota" (nota e frequência na linha de cima) e, na ponta dela, o Play da nota escolhida. O Play fica sempre à vista, com o
-       cartão aberto ou fechado: quem usa muito uma nota que não é o Lá a deixa marcada aqui e toca com um toque. -->
-  <div class="pilula">
-  <!-- O Play vem ANTES do cartão no DOM (A11Y-008): a ordem do foco é o Play e logo o título do cartão, e não o Play só depois de todas as notas e controles do corpo. A posição é absoluta, então o desenho não muda. -->
+  <!-- As duas notas que se tocam com um toque, lado a lado (34% e 66%): o Lá fixo (a referência) e a nota que a pessoa escolheu no cartão logo abaixo. As legendas dizem qual é qual; o Lá é o
+       botão cheio, e a nota escolhida, o de contorno. Os dois são botões soltos (nenhum fica dentro do cabeçalho do cartão), e vêm ANTES do cartão no DOM (A11Y-008). -->
+  <div class="duas-notas">
+    <button class="botao primario grande tocar-la" data-ativo={tocando === "la"} onclick={() => alternar("la")}>
+      <Icone nome={tocando === "la" ? "stop" : "play"} tamanho={24} />
+      {#if tocando === "la"}{@render rotuloParar()}{:else}{rotuloLa}{/if}
+      {#if tocando === "la" && restante !== null}<span class="barra" aria-hidden="true" style:width={`${fracaoFeita(limite, restante) * 100}%`}></span>{/if}
+    </button>
     <button
-      class="tocar-pilula"
-      class:fechada={!outraAberta}
+      class="botao grande tocar-nota"
       data-ativo={tocando === "nota"}
       aria-label={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: nomeNota })}
       title={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: nomeNota })}
       onclick={() => alternar("nota")}
     >
       <Icone nome={tocando === "nota" ? "stop" : "play"} tamanho={24} />
-      {#if tocando === "nota" && restante !== null}<span class="resta" aria-hidden="true">{restante} s</span>{/if}
+      {#if tocando === "nota"}{@render rotuloParar()}{:else}<span>{nomeNota} · {hz(freqNota)} Hz</span>{/if}
       {#if tocando === "nota" && restante !== null}<span class="barra" aria-hidden="true" style:width={`${fracaoFeita(limite, restante) * 100}%`}></span>{/if}
     </button>
+    <span class="legenda" aria-hidden="true">{t("afinador.referencia")}</span>
+    <span class="legenda" aria-hidden="true">{t("afinador.sua_nota")}</span>
+  </div>
+  {#if erroAudio}<Aviso tipo="erro">{t("player.erro_audio")}</Aviso>{/if}
+
   <Cartao titulo={t("afinador.outra_nota")} resumo={`${nomeNota} · ${hz(freqNota)} Hz`} bind:aberto={outraAberta} grade>
     {#if instrumentoTranspoe}<p class="meta som-real" id="som-real">{t("afinador.som_real")}</p>{/if}
     <fieldset class="opcoes" aria-label={t("afinador.outra_nota")}>
@@ -234,7 +236,6 @@
     </div>
     {#if grave}<p class="meta">{t("afinador.aviso_grave")}</p>{/if}
   </Cartao>
-  </div>
 
   <Cartao id="cartao-temporizador" titulo={t("afinador.temporizador")} resumo={limite === 0 ? t("afinador.desligado") : `${limite} s`} bind:aberto={temporizadorAberto} grade>
     <p class="meta" id="rotulo-limite">{t("afinador.parar_sozinho")}</p>
@@ -288,23 +289,11 @@
   .opcoes .ativo span { border: var(--borda-destaque); font-weight: 700; }
   .opcoes input:focus-visible + span { outline: var(--anel-foco); outline-offset: var(--anel-foco-recuo); }
 
-  /* A pílula: o Play fica na ponta da linha de cima do cartão; o título fica à esquerda da divisória e o sinal de abrir e fechar vem antes dela. O botão COBRE a borda do cartão nesse trecho
-     (começa em 0, e não a 1px dentro dela) e leva a MESMA borda e o MESMO raio externo (0,75rem): assim ele encosta no topo, na direita e na divisória em qualquer densidade de tela e tamanho de
-     letra. Antes ele ficava a 0,0625rem da borda, e em alguns aparelhos esse 1px e a borda arredondavam para valores diferentes, deixando uma faixa clara entre os dois. */
-  .pilula { position: relative; }
-  .pilula :global(summary) { padding-inline-end: 4.75rem; }
-  .tocar-pilula {
-    position: absolute; inset: 0 0 auto auto; width: calc(4.5rem + 0.0625rem); height: calc(3rem + 0.0625rem); box-sizing: border-box; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.05rem; padding: 0;
-    border: var(--borda-padrao); border-bottom: 0; border-radius: 0 0.75rem 0 0;
-    background: var(--acento); color: var(--acento-texto); cursor: pointer; font: inherit;
-  }
-  /* O triângulo do Play ocupa de 8 a 19 na caixa de 24 do ícone: o centro dele cai 1,5 px à direita do centro da caixa. Recuar 1 px o põe no meio do botão. */
-  .tocar-pilula :global(.icone) { translate: -0.0625rem 0; }
-  /* Fechado, o botão cobre a altura toda do cartão (a borda de baixo também). */
-  .tocar-pilula.fechada { height: calc(3rem + 0.125rem); border-bottom: 0.0625rem solid var(--borda-controle); border-radius: 0 0.75rem 0.75rem 0; }
-  .tocar-pilula:focus-visible { outline: var(--anel-foco); outline-offset: -0.25rem; }
-  .resta { font-size: 0.75rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  /* As duas notas lado a lado: o Lá (34%) e a nota escolhida (66%), cada um com a sua legenda embaixo (o botão principal fica no topo da aba, sem texto antes). Cada botão empilha o ícone e o texto, para caber nos 34% de uma tela estreita. */
+  .duas-notas { display: grid; grid-template-columns: 34fr 66fr; gap: 0.25rem var(--espaco); align-items: stretch; }
+  .legenda { font-size: 0.75rem; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--texto-suave, var(--texto)); opacity: 0.8; }
+  .duas-notas .grande { flex-direction: column; justify-content: center; gap: 0.25rem; padding: 0.5rem; text-align: center; font-size: 1.05rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .tocar-nota { border: var(--borda-destaque); }
 
   .linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
   .oitava { width: 12rem; }
