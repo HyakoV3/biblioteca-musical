@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.3.16] (2026-11-30)
+
+### Mudanças
+
+#### Novidades
+
+* Lá4 · 440 Hz no botão e aviso de fone do Metrônomo só para o leitor de tela (#328)
+* tira a mensagem do fone e a dica de alterar andamento (#327)
+
+<!-- tezcat: bibliotecamusical v0.3.16 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ⚠️ **SRP** (Single Responsibility Principle) — 34 aviso(s).
+* ❌ **OCP** (Open/Closed Principle) — 4 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 6 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.1/100** — 537/544 classe(s) aprovada(s), 7 reprovada(s).
+
 ## [0.3.15] (2026-11-30)
 
 ### Mudanças
