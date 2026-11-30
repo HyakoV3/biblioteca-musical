@@ -252,6 +252,12 @@
           <span>{formatarTempo(previaBusca ?? decorrido)}</span>
           <span>{duracao > 0 ? formatarTempo(duracao) : ""}</span>
         </div>
+      <!-- Só para o leitor de tela: andamento, tom e instrumentos só mudam com o hino pausado ou parado (o texto não fica à vista). -->
+      {#if !parado}
+        <p class="so-leitor" role="status">
+          {estado === "tocando" ? t("player.parar_para_alterar") : t("player.mudancas_ao_continuar")}
+        </p>
+      {/if}
       </div>
     </div>
   </section>

@@ -16,5 +16,5 @@
   };
 </script>
 
-<GravarCom id="gravar-com-hino" {estado} {fonte} semFone="desabilitar" pararTudo={false}
-  textos={{ gravarCom: "gravarhino.gravar_com", gravar: "gravarhino.gravar", parar: "gravarhino.parar", naoTocou: "gravarhino.nao_tocou" }} />
+<GravarCom id="gravar-com-hino" {estado} {fonte} semFone="desabilitar" pararTudo={false} ajudaVisivel={false}
+  textos={{ gravarCom: "gravarhino.gravar_com", gravar: "gravarhino.gravar", parar: "gravarhino.parar", semFone: "gravarhino.sem_fone", naoTocou: "gravarhino.nao_tocou" }} />

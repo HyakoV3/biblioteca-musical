@@ -15,10 +15,10 @@
 
   // "Gravar com o som" (I-49, fase 2: D): o círculo de gravar que também liga o som da fonte (o hino, no Ouvir; o clique, no Metrônomo): um toque liga a fonte e começa a gravar
   // (com contexto, I-38); outro toque para a gravação (e, com `pararTudo`, a fonte também). O que fazer vem de `decidirGravarComOHino` (função pura, com testes); aqui só se liga ao app e se mostra.
-  // Sem fone: `semFone="gravar"` só grava, sem a fonte (o hino); `"desabilitar"` desliga o círculo (o metrônomo). O Metrônomo explica por quê numa linha embaixo; o Ouvir não escreve (ver docs/roadmap-ideas.md, "Textos já removidos").
+  // Sem fone: `semFone="gravar"` só grava, sem a fonte (o hino); `"desabilitar"` desliga o círculo (o metrônomo). O Metrônomo explica por quê numa linha embaixo; o Ouvir só para o leitor de tela (`ajudaVisivel`; ver docs/roadmap-ideas.md, "Textos já removidos").
   type Chave = Parameters<typeof i18n.t>[0];
-  type Textos = { gravarCom: Chave; gravar: Chave; parar: Chave; semFone?: Chave; naoTocou: Chave };
-  let { id, estado, fonte, textos, semFone, pararTudo }: { id: string; estado: Estado; fonte: Atores["hino"]; textos: Textos; semFone: "gravar" | "desabilitar"; pararTudo: boolean } = $props();
+  type Textos = { gravarCom: Chave; gravar: Chave; parar: Chave; semFone: Chave; naoTocou: Chave };
+  let { id, estado, fonte, textos, semFone, pararTudo, ajudaVisivel }: { id: string; estado: Estado; fonte: Atores["hino"]; textos: Textos; semFone: "gravar" | "desabilitar"; pararTudo: boolean; ajudaVisivel: boolean } = $props();
   const t = (c: Chave, p?: Record<string, string | number>) => i18n.t(c, p);
 
   // O fone não tem evento: lido ao abrir, de tempos em tempos (a pessoa liga o fone com a tela aberta) e, de novo, no toque.
@@ -30,7 +30,7 @@
   const decisao = $derived(decidirGravarComOHino({ gravando: emCurso.gravando, fone, escutando: escutaDoMicrofone.ouvindo, hino: estado }));
   const semSom = $derived(decisao.tipo === "gravar" && decisao.hino === "nao-tocar");
   const rotulo = $derived(decisao.tipo === "parar" ? t(textos.parar) : fone ? t(textos.gravarCom) : t(textos.gravar));
-  const explicacao = $derived(decisao.tipo === "bloqueado" ? t("gravarhino.escutando") : semSom && textos.semFone ? t(textos.semFone) : ""); // o Ouvir não escreve a explicação (o toque no círculo desligado faz o botão de troca piscar)
+  const explicacao = $derived(decisao.tipo === "bloqueado" ? t("gravarhino.escutando") : semSom ? t(textos.semFone) : "");
   // Ocupado (microfone em uso, ou um toque em andamento): `disabled` de verdade. Sem fone (`"desabilitar"`): `aria-disabled`, para o toque ainda chegar e chamar o botão de troca rápida.
   const ocupado = $derived(decisao.tipo === "bloqueado" || trabalhando);
   const semFoneDesligado = $derived(semFone === "desabilitar" && semSom);
@@ -108,7 +108,7 @@
   <button {id} class="botao primario circulo-gravar" disabled={ocupado} aria-disabled={semFoneDesligado || undefined} aria-label={rotulo} title={rotulo} aria-describedby={explicacao ? `${id}-ajuda` : undefined} onclick={aoTocar}>
     {#if decisao.tipo === "parar"}<Icone nome="stop" tamanho={22} />{:else}<span class="bolinha" aria-hidden="true"></span>{/if}
   </button>
-  {#if explicacao}<p id="{id}-ajuda" class="meta ajuda linha-cheia">{explicacao}</p>{/if}
+  {#if explicacao}<p id="{id}-ajuda" class="meta ajuda linha-cheia" class:so-leitor={!ajudaVisivel}>{explicacao}</p>{/if}
   {#if erroDoDesfecho}<div class="linha-cheia"><Aviso tipo="erro">{erroDoDesfecho}</Aviso></div>{/if}
   <p class="so-leitor" role="status">{anuncio}</p>
 </div>
