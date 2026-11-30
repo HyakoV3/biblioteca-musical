@@ -25,6 +25,8 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+import mudancas
+
 RAIZ = Path(__file__).resolve().parent.parent
 Plano = dict[str, str]  # arquivo -> conteúdo novo
 Versoes = tuple[str, str]  # (antiga, nova)
@@ -135,6 +137,7 @@ def resumo_do_tezcat(antiga: str, nova: str) -> int:
     """Injeta o bloco "Code Quality" do tzt em CHANGELOG.md (cria o arquivo se não existir). Devolve 0 se deu certo."""
     try:
         garantir_titulo_no_changelog(nova)
+        mudancas.inserir(nova, mudancas.lista(mudancas.assuntos_desde(antiga)))
         return subprocess.run(comando_do_tezcat(antiga, nova), cwd=RAIZ, check=False, timeout=TEMPO_DO_TZT).returncode
     except subprocess.TimeoutExpired:
         print(f"O tzt passou de {TEMPO_DO_TZT} s e foi interrompido.", file=sys.stderr)
