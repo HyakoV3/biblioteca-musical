@@ -97,23 +97,36 @@ def inserir(nova: str, bloco: str) -> None:
         tmp.unlink(missing_ok=True)
 
 
+def texto_do_changelog() -> str:
+    """O CHANGELOG.md, ou "" se ele não existe."""
+    caminho = RAIZ / "CHANGELOG.md"
+    return caminho.read_bytes().decode("utf-8") if caminho.exists() else ""
+
+
 def versoes_do_changelog() -> list[str]:
     """As versões do CHANGELOG.md, da mais nova para a mais antiga."""
-    texto = (RAIZ / "CHANGELOG.md").read_bytes().decode("utf-8")
-    return re.findall(r"^## \[(\d+\.\d+\.\d+)\]", texto, flags=re.MULTILINE)
+    return re.findall(r"^## \[(\d+\.\d+\.\d+)\]", texto_do_changelog(), flags=re.MULTILINE)
 
 
 def sem_lista(versao: str) -> bool:
-    texto = (RAIZ / "CHANGELOG.md").read_bytes().decode("utf-8")
+    texto = texto_do_changelog()
     m = re.search(rf"^## \[{re.escape(versao)}\][^\r\n]*\r?\n(\r?\n)?", texto, flags=re.MULTILINE)
     return bool(m) and not texto[m.end():].startswith("### Mudanças")
 
 
+def avisar_sem_tag(pares: list[tuple[str, str | None, str | None]]) -> None:
+    """Para um checkout raso (sem `git fetch --tags`) não parecer "tudo preenchido": as versões sem tag (ou sem a da anterior) vão para stderr."""
+    faltam = [v for v, de, ate in pares if not (de and ate)]
+    if faltam:
+        print(f"Sem tag para preencher {', '.join(faltam)} (baixe as tags: git fetch --tags).", file=sys.stderr)
+
+
 def pendentes() -> list[tuple[str, str, str]]:
-    """As versões antigas sem lista que dá para preencher: (versão, tag de baixo, tag da própria versão). Versões sem tag, ou sem a da anterior, ficam de fora."""
+    """As versões antigas sem lista que dá para preencher: (versão, tag de baixo, tag da própria versão). Só consulta o git das que ainda não têm lista."""
     versoes = versoes_do_changelog()
-    pares = [(v, ultima_tag(a), ultima_tag(v)) for v, a in zip(versoes, versoes[1:])]
-    return [(v, de, ate) for v, de, ate in pares if de and ate and sem_lista(v)]
+    pares = [(v, ultima_tag(a), ultima_tag(v)) for v, a in zip(versoes, versoes[1:]) if sem_lista(v)]
+    avisar_sem_tag(pares)
+    return [(v, de, ate) for v, de, ate in pares if de and ate]
 
 
 def a_preencher() -> list[tuple[str, str, str, str]]:
@@ -133,7 +146,7 @@ def preencher_historico(aplicar: bool) -> int:
     Sem `aplicar` só mostra. Devolve quantas versões mudaram (ou mudariam)."""
     feitas = a_preencher()
     for versao, de, ate, bloco in feitas:
-        print(f"{versao} ({de}..{ate}): {bloco.count(chr(10) + '* ')} item(ns)")
+        print(f"{versao} ({de}..{ate}): {bloco.count(chr(10) + '* ')} item(ns){' (com corte)' if '… e mais' in bloco else ''}")
         if aplicar:
             inserir(versao, bloco)
     print(resumo(aplicar, len(feitas)))
@@ -144,4 +157,7 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if args[:1] != ["--historico"] or set(args[1:]) - {"--aplicar", "--apply"}:
         sys.exit("uso: tools/mudancas.py --historico [--aplicar]   (preenche a lista de mudanças das versões antigas do CHANGELOG; sem --aplicar só mostra)")
-    preencher_historico("--aplicar" in args or "--apply" in args)
+    try:
+        preencher_historico("--aplicar" in args or "--apply" in args)
+    except (RuntimeError, subprocess.TimeoutExpired) as erro:
+        sys.exit(str(erro))
