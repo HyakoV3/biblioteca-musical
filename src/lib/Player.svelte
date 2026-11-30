@@ -253,12 +253,6 @@
           <span>{duracao > 0 ? formatarTempo(duracao) : ""}</span>
         </div>
       </div>
-
-      {#if !parado}
-        <p class="meta dica" role="status">
-          {estado === "tocando" ? t("player.parar_para_alterar") : t("player.mudancas_ao_continuar")}
-        </p>
-      {/if}
     </div>
   </section>
 
@@ -401,7 +395,6 @@
   .duracao { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .parar { order: 2; min-height: var(--toque-grande); }
   .tempos { display: flex; justify-content: space-between; margin-top: 0.3rem; font-size: 0.85rem; color: var(--suave); font-variant-numeric: tabular-nums; }
-  .dica { margin: 0; }
 
   .rotulo { font-size: 0.95rem; }
   /* Andamento: rótulo em cima e os cinco itens (−5 −1 valor +1 +5) repartindo a largura toda. Botões de texto. */

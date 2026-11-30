@@ -376,7 +376,7 @@ async function principal() {
   await av(`document.getElementById('gravar-com-hino').click(); 1`);
   await dormir(150);
   const piscou = await av(`!!document.querySelector('.troca.chamando') && !document.querySelector('.troca.escondido')`);
-  confere(circuloHino.desligado && /headphones/.test(circuloHino.ajuda) && !circuloHino.piscando && piscou === true, 'hino: o círculo de gravar fica desligado sem fone e o toque faz o botão de troca rápida piscar: ' + JSON.stringify({ circuloHino, piscou }));
+  confere(circuloHino.desligado && circuloHino.ajuda === '' && !circuloHino.piscando && piscou === true, 'hino: o círculo de gravar fica desligado sem fone, sem texto de explicação, e o toque faz o botão de troca rápida piscar: ' + JSON.stringify({ circuloHino, piscou }));
   const clicou = await av(`(() => {
     const b = document.querySelector('#painel-ouvir button.tocar');
     if (!b) return false; b.click(); document.getElementById('aba-letra').click(); return true; })()`);
