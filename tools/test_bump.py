@@ -92,7 +92,8 @@ class TesteTezcat(unittest.TestCase):
         with mock.patch.object(bump.shutil, "which", return_value=None):
             bump.exigir_tzt(True)  # --sem-tezcat não precisa dele
 
-    def test_falha_do_tzt_vira_codigo_diferente_de_zero(self):
+    @mock.patch.object(bump.mudancas, "assuntos_desde", return_value=[])  # o git não entra neste teste: o `subprocess.run` simulado é só do tzt
+    def test_falha_do_tzt_vira_codigo_diferente_de_zero(self, _):
         with mock.patch.object(bump.subprocess, "run", side_effect=PermissionError("sem permissão")):
             self.assertNotEqual(bump.resumo_do_tezcat("0.3.9", "0.3.10"), 0)
         with mock.patch.object(bump.subprocess, "run", side_effect=bump.subprocess.TimeoutExpired("tzt", 1)):
