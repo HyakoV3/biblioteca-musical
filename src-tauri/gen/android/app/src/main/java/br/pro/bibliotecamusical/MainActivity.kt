@@ -22,6 +22,8 @@ class MainActivity : TauriActivity() {
       statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
       navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
     )
+    // `auto` liga a película de contraste da navegação (API 29+): desligada já aqui, sem esperar a ponte do tema.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
     super.onCreate(savedInstanceState)
   }
 
