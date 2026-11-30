@@ -40,9 +40,13 @@
   $effect(() => {
     if (chamadaDaTroca.vezes === 0) return;
     rolando = true;
-    chamando = true;
+    chamando = false; // um toque durante o piscar recomeça o pulso: a classe sai e volta no quadro seguinte
+    const quadro = requestAnimationFrame(() => (chamando = true));
     const id = setTimeout(() => (chamando = false), 1800);
-    return () => clearTimeout(id);
+    return () => {
+      cancelAnimationFrame(quadro);
+      clearTimeout(id);
+    };
   });
   // Trocou de tela ou de aba: recomeça à vista, sem aviso velho.
   $effect(() => {
