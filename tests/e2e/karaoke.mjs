@@ -1202,7 +1202,7 @@ async function principal() {
     const lagFino = d === 0 ? melhor : melhor + (a - c) / (2 * d);
     return { hz: sr / lagFino, tocando: t.tocando, pedida: t.frequencia, rms: Math.sqrt(energia / n) };
   })()`;
-  const clicarGrande = (indice) => av(`document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[${indice}].click(); 1`);
+  const clicarGrande = (indice) => av(`document.querySelectorAll('#painel-afinador :is(.grande, .tocar-nota)')[${indice}].click(); 1`);
 
   // "Outra nota" é um cartão FECHADO de saída (com a nota e a frequência na linha de cima) e o volume não está na tela (é o do celular).
   const fechado = await av(`(() => { const d = document.querySelector('#painel-afinador details'); return { aberto: d.open, resumo: d.querySelector('summary').textContent.replace(/\\s+/g, ' ').trim(), controleDeVolume: document.querySelectorAll('#painel-afinador input[type="range"]').length }; })()`);
@@ -1211,7 +1211,7 @@ async function principal() {
   await dormir(900);
   const la = await av(hzDoTom);
   confere(la.hz && Math.abs(la.hz - 440) <= 1 && la.tocando, `o Lá toca a 440 Hz (medido no som gerado, com folga de 1 Hz): ${JSON.stringify(la)}`);
-  const pressionado = await av(`document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[0].getAttribute('data-ativo')`);
+  const pressionado = await av(`document.querySelectorAll('#painel-afinador :is(.grande, .tocar-nota)')[0].getAttribute('data-ativo')`);
   confere(pressionado === "true", `o botão do Lá fica pressionado enquanto toca: data-ativo=${pressionado}`);
 
   // Outra nota: Mi♭4 (311,13 Hz). Ligar a outra nota com o Lá soando TROCA de nota; mudar a oitava com ela soando a afina na hora (Mi♭5, 622,25 Hz).
@@ -1231,7 +1231,7 @@ async function principal() {
   const a11y = await av(`(async () => {
     const pausa = () => new Promise((r) => setTimeout(r, 80));
     const painel = document.getElementById('painel-afinador');
-    const principais = [...painel.querySelectorAll(':is(.grande, .tocar-pilula)')];
+    const principais = [...painel.querySelectorAll(':is(.grande, .tocar-nota)')];
     const nomes = [...painel.querySelectorAll('.segmentado input[aria-label]')].map((i) => ({ nome: i.getAttribute('aria-label').toLowerCase(), visivel: i.nextElementSibling.textContent.trim().toLowerCase() }));
     const mais = [...painel.querySelectorAll('.oitava button')].find((b) => /up|acima|arriba/i.test(b.getAttribute('aria-label')));
     let cliques = 0; mais.focus();
@@ -1240,7 +1240,7 @@ async function principal() {
     const noLimite = { desabilitado: mais.getAttribute('aria-disabled'), nativo: mais.disabled, foco: document.activeElement === mais };
     const menos = [...painel.querySelectorAll('.oitava button')].find((b) => /down|abaixo|abajo/i.test(b.getAttribute('aria-label')));
     for (let i = 0; i < cliques; i++) { menos.click(); await pausa(); }
-    const pilula = painel.querySelector('.tocar-pilula'); const detalhes = painel.querySelector('.pilula details');
+    const pilula = painel.querySelector('.tocar-nota'); const detalhes = painel.querySelector('details');
     return {
       semPressed: principais.length >= 2 && principais.every((b) => !b.hasAttribute('aria-pressed')),
       nomesContemVisivel: nomes.length > 0 && nomes.every((n) => n.nome.includes(n.visivel)),
@@ -1258,7 +1258,7 @@ async function principal() {
   // A pílula: o Play fica na linha do cartão, e fechar o cartão com a nota soando NÃO a para (o botão de parar está fora dele).
   await av(`document.querySelector('#painel-afinador details summary').click(); 1`);
   await dormir(900);
-  const aposFechar = await av(`({ tocando: window.__bmTom.tocando, aberto: document.querySelector('#painel-afinador details').open, pressionado: document.querySelector('#painel-afinador .tocar-pilula').getAttribute('data-ativo') })`);
+  const aposFechar = await av(`({ tocando: window.__bmTom.tocando, aberto: document.querySelector('#painel-afinador details').open, pressionado: document.querySelector('#painel-afinador .tocar-nota').getAttribute('data-ativo') })`);
   confere(aposFechar.tocando !== false && aposFechar.aberto === false && aposFechar.pressionado === "true", `fechar o cartão "Outra nota" com a nota soando não para o som (o Play da pílula segue à vista): ${JSON.stringify(aposFechar)}`);
   await av(`document.querySelector('#painel-afinador details summary').click(); 1`); // reabre para o resto do teste
   await dormir(300);
@@ -1268,7 +1268,7 @@ async function principal() {
   // Sair da aba para o som (e o áudio é devolvido).
   await av(`document.getElementById('aba-hinos').click(); 1`);
   await dormir(900); // a soltura da nota (0,1 s) e o fechamento do contexto
-  const aposSair = await av(`({ tocando: window.__bmTom.tocando, pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[1].getAttribute('data-ativo'), contexto: window.__bmTom.analisador.context.state })`);
+  const aposSair = await av(`({ tocando: window.__bmTom.tocando, pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-nota)')[1].getAttribute('data-ativo'), contexto: window.__bmTom.analisador.context.state })`);
   confere(aposSair.tocando === false && aposSair.pressionado === "false" && aposSair.contexto === "closed", `sair da aba Afinador para o som e devolve o áudio (contexto fechado): ${JSON.stringify(aposSair)}`);
   const buscaFicou = await av(`document.querySelector('#painel-hinos input[type="search"]').value`);
   confere(buscaFicou === "998", `a busca da lista sobrevive à troca de aba: "${buscaFicou}"`);
@@ -1772,7 +1772,7 @@ async function principal() {
   await av(`window.__ACOriginal = window.AudioContext; window.AudioContext = class { constructor() { throw new Error('sem áudio'); } }; 1`);
   await clicarGrande(0);
   await dormir(600);
-  const audioFalhou = await av(`({ aviso: !!document.querySelector('#painel-afinador .aviso.erro'), pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[0].getAttribute('data-ativo'), rejeicoes: window.__rejeicoes.length })`);
+  const audioFalhou = await av(`({ aviso: !!document.querySelector('#painel-afinador .aviso.erro'), pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-nota)')[0].getAttribute('data-ativo'), rejeicoes: window.__rejeicoes.length })`);
   confere(audioFalhou.aviso && audioFalhou.pressionado === "false" && audioFalhou.rejeicoes === 0, `áudio indisponível: aviso na tela, botão normal e nenhuma promessa rejeitada solta: ${JSON.stringify(audioFalhou)}`);
   await av(`window.AudioContext = window.__ACOriginal; 1`);
   await clicarGrande(0);
@@ -1787,7 +1787,7 @@ async function principal() {
   await av(`window.__resumeOriginal = AudioContext.prototype.resume; AudioContext.prototype.resume = () => Promise.reject(new Error('resume falhou')); 1`);
   await av(`[...document.querySelectorAll('#painel-afinador .oitava button')].find((b) => /up|acima|arriba/i.test(b.getAttribute('aria-label'))).click(); 1`);
   await dormir(700);
-  const trocaFalhou = await av(`({ aviso: !!document.querySelector('#painel-afinador .aviso.erro'), pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)')[1].getAttribute('data-ativo'), soando: window.__bmTom.tocando, rejeicoes: window.__rejeicoes.length })`);
+  const trocaFalhou = await av(`({ aviso: !!document.querySelector('#painel-afinador .aviso.erro'), pressionado: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-nota)')[1].getAttribute('data-ativo'), soando: window.__bmTom.tocando, rejeicoes: window.__rejeicoes.length })`);
   confere(trocaFalhou.aviso && trocaFalhou.pressionado === "false" && trocaFalhou.soando === false && trocaFalhou.rejeicoes === 0, `a troca de nota que falha para a nota antiga, avisa e não deixa rejeição solta: ${JSON.stringify(trocaFalhou)}`);
   await av(`AudioContext.prototype.resume = window.__resumeOriginal; 1`);
 
@@ -1798,7 +1798,7 @@ async function principal() {
   await av(`document.getElementById('aba-afinador').click(); 1`);
   await dormir(600);
   const estadoTemporizador = () => av(`(() => { const d = document.getElementById('cartao-temporizador'); return { aberto: d.open, resumo: d.querySelector('summary').textContent.replace(/\\s+/g, ' ').trim() }; })()`);
-  const faltam = () => av(`(() => { const s = document.querySelector('#painel-afinador :is(.grande, .tocar-pilula)[data-ativo="true"] span[aria-hidden="true"]'); const m = s?.textContent.match(/\\d+/); return m ? Number(m[0]) : null; })()`);
+  const faltam = () => av(`(() => { const s = document.querySelector('#painel-afinador :is(.grande, .tocar-nota)[data-ativo="true"] span[aria-hidden="true"]'); const m = s?.textContent.match(/\\d+/); return m ? Number(m[0]) : null; })()`);
   const soando = () => av(`window.__bmTom?.tocando === true`);
   const tmp0 = await estadoTemporizador();
   confere(tmp0.aberto === false && /Off|Desligado|Apagado/.test(tmp0.resumo), `Temporizador: o cartão começa fechado e em "desligado": ${JSON.stringify(tmp0)}`);
@@ -1823,12 +1823,12 @@ async function principal() {
   confere(tmp1.aberto === true && /10 s/.test(tmp1.resumo), `Temporizador: escolher 10 s aparece no resumo do cartão: ${JSON.stringify(tmp1)}`);
   await clicarGrande(0);
   await dormir(1500);
-  const barra = () => av(`(() => { const b = document.querySelector('#painel-afinador :is(.grande, .tocar-pilula)[data-ativo="true"]'); const r = b?.querySelector('.barra'); return r ? r.getBoundingClientRect().width / b.getBoundingClientRect().width : null; })()`);
+  const barra = () => av(`(() => { const b = document.querySelector('#painel-afinador :is(.grande, .tocar-nota)[data-ativo="true"]'); const r = b?.querySelector('.barra'); return r ? r.getBoundingClientRect().width / b.getBoundingClientRect().width : null; })()`);
   const b1 = await barra();
   confere(b1 !== null && b1 >= 0.05 && b1 <= 0.25, `Temporizador de 10 s: a barra de progresso começa pequena (~10% aos 1,5 s): ${b1 === null ? "sem barra" : Math.round(b1 * 100) + "%"}`);
   const f1 = await faltam();
   confere(f1 !== null && f1 >= 8 && f1 <= 10 && (await soando()), `Temporizador de 10 s: o botão mostra o que falta (8 a 10 s após 1,5 s) e o tom soa: faltam ${f1}`);
-  const rotuloAcessivel = await av(`document.querySelector('#painel-afinador :is(.grande, .tocar-pilula)[data-ativo="true"]').textContent.replace(/\\s+/g, ' ').trim()`);
+  const rotuloAcessivel = await av(`document.querySelector('#painel-afinador :is(.grande, .tocar-nota)[data-ativo="true"]').textContent.replace(/\\s+/g, ' ').trim()`);
   confere(/^(Stop|Parar|Detener) · (\d+ s left|faltam \d+ s|faltan \d+ s)$/.test(rotuloAcessivel), `Temporizador: o botão segue sendo o de parar, com a contagem junto e o separador com espaços: "${rotuloAcessivel}"`);
 
   // Trocar de nota recomeça a contagem: aos ~7 s faltam ~3; ao tocar a outra nota, voltam a faltar ~10.
@@ -1843,10 +1843,14 @@ async function principal() {
   await dormir(1300);
   const f3 = await faltam();
   confere(f3 !== null && f3 >= 8 && (await soando()), `Temporizador: tocar outra nota recomeça a contagem (faltam ${f3}, e sem recomeçar seriam ~1)`);
+  // Na nota escolhida (botão de contorno): uma só barra, de cor visível sobre o fundo do botão; e as legendas chegam ao leitor de tela pelo aria-describedby.
+  const notaAtiva = await av(`(() => { const b = document.querySelector('#painel-afinador .tocar-nota'); const barras = b.querySelectorAll('.barra'); const cor = barras[0] ? getComputedStyle(barras[0]).backgroundColor : null; const fundo = getComputedStyle(b).backgroundColor; const la = document.querySelector('#painel-afinador .tocar-la');
+    return { barras: barras.length, visivel: !!cor && cor !== fundo, nome: b.getAttribute('aria-label'), descNota: document.getElementById(b.getAttribute('aria-describedby'))?.textContent.trim(), descLa: document.getElementById(la.getAttribute('aria-describedby'))?.textContent.trim() }; })()`);
+  confere(notaAtiva.barras === 1 && notaAtiva.visivel && !!notaAtiva.descNota && !!notaAtiva.descLa, `Afinador: uma só barra na nota escolhida, com cor diferente do fundo, e as legendas ligadas aos botões: ${JSON.stringify(notaAtiva)}`);
 
   // Passados os 10 s, o tom para sozinho: o botão volta a "tocar" e o leitor de tela é avisado.
   await dormir(10500);
-  const fim10 = await av(`({ soando: window.__bmTom.tocando, pressionados: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-pilula)[data-ativo="true"]').length, aviso: document.querySelector('#painel-afinador [role="status"]').textContent.trim() })`);
+  const fim10 = await av(`({ soando: window.__bmTom.tocando, pressionados: document.querySelectorAll('#painel-afinador :is(.grande, .tocar-nota)[data-ativo="true"]').length, aviso: document.querySelector('#painel-afinador [role="status"]').textContent.trim() })`);
   confere(fim10.soando === false && fim10.pressionados === 0 && /timer|temporizador/i.test(fim10.aviso), `Temporizador: passado o tempo o tom para sozinho, os botões voltam a "tocar" e o leitor de tela é avisado: ${JSON.stringify(fim10)}`);
 
   // Mudar o tempo com o tom soando vale a partir de agora: 30 s recomeça a contagem de 30; "até parar" cancela a contagem.
@@ -1943,11 +1947,11 @@ async function principal() {
   await irParaInicio();
   await av(`document.getElementById('aba-afinador').click(); 1`);
   await dormir(500);
-  await av(`document.querySelector('#painel-afinador .tocar-pilula').click(); 1`);
+  await av(`document.querySelector('#painel-afinador .tocar-nota').click(); 1`);
   await dormir(800);
   await av(`const b = document.querySelectorAll('#painel-afinador .oitava button')[1]; b.click(); b.click(); 1`); // sobe duas oitavas COM o tom soando: não registra
   await dormir(300);
-  await av(`document.querySelector('#painel-afinador .tocar-pilula').click(); 1`); // para
+  await av(`document.querySelector('#painel-afinador .tocar-nota').click(); 1`); // para
   await dormir(300);
   const afi1 = await av(`({ salvo: localStorage.getItem('prefs.afinador'), lista: [...document.querySelectorAll('#painel-afinador .recentes button')].map((b) => b.textContent.trim()) })`);
   confere(/"recentes":\[\{"classe":0,"oitava":4\}\]/.test(afi1.salvo ?? '') && afi1.lista.length === 1 && /Hz/.test(afi1.lista[0]), `Afinador: a nota dada em Outra nota entra na lista dos recentes e é lembrada: ${JSON.stringify(afi1)}`);
@@ -1976,22 +1980,17 @@ async function principal() {
   }
   await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
   await dormir(300);
-  // ---- A pílula do Afinador: o botão Play encosta na borda de cima e na da direita do cartão, aberto e fechado, em densidades de tela de celular (sem faixa clara por arredondamento) ----
+  // ---- As duas notas do Afinador: o Lá (34%) e a nota escolhida (66%) lado a lado, na mesma linha, com a legenda embaixo e sem Play no cabeçalho do cartão; em telas de celular e a 320 px ----
   await irParaInicio();
   await av(`document.getElementById('aba-afinador').click(); 1`);
   await dormir(500);
-  const encosta = () => av(`(() => { const p = document.querySelector('#painel-afinador .pilula'); const d = p.querySelector('details'); const b = p.querySelector('.tocar-pilula'); const rd = d.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    return { topo: Math.abs(rb.top - rd.top) < 0.01, direita: Math.abs(rb.right - rd.right) < 0.01, baixo: Math.abs(rb.bottom - rd.bottom) < 0.01, aberto: d.open, altBotao: Math.round(rb.height * 100) / 100, altCartao: Math.round(rd.height * 100) / 100 }; })()`);
-  for (const dpr of [1, 2, 2.625, 2.75, 3, 3.5]) {
-    await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: dpr, mobile: true });
+  const duasNotas = () => av(`(() => { const p = document.getElementById('painel-afinador'); const la = p.querySelector('.tocar-la'), nota = p.querySelector('.tocar-nota'); const rl = la.getBoundingClientRect(), rn = nota.getBoundingClientRect(); const rc = p.querySelector('.duas-notas').getBoundingClientRect();
+    return { mesmaLinha: Math.abs(rl.top - rn.top) < 1 && Math.abs(rl.height - rn.height) < 1, proporcao: Math.round((rl.width / (rl.width + rn.width)) * 100), alturaMin: Math.round(Math.min(rl.height, rn.height)), cabem: rl.left >= rc.left - 1 && rn.right <= rc.right + 1, semPlayNoCartao: !p.querySelector('details summary button, details > button'), legendas: [...p.querySelectorAll('.legenda')].map((e) => e.textContent.trim()) }; })()`);
+  for (const [largura, dpr] of [[412, 1], [412, 2.625], [412, 3.5], [360, 3], [320, 2]]) {
+    await enviar("Emulation.setDeviceMetricsOverride", { width: largura, height: 915, deviceScaleFactor: dpr, mobile: true });
     await dormir(300);
-    const fechada = await encosta();
-    await av(`document.querySelector('#painel-afinador .pilula summary').click(); 1`);
-    await dormir(300);
-    const aberta = await encosta();
-    await av(`document.querySelector('#painel-afinador .pilula summary').click(); 1`); // fecha de novo
-    await dormir(200);
-    confere(fechada.topo && fechada.direita && fechada.baixo && aberta.topo && aberta.direita && aberta.aberto, `pílula do Afinador a ${dpr}x: o botão encosta no topo e na direita do cartão (fechado também em baixo): ${JSON.stringify({ fechada, aberta })}`);
+    const d = await duasNotas();
+    confere(d.mesmaLinha && d.proporcao >= 32 && d.proporcao <= 36 && d.alturaMin >= 48 && d.cabem && d.semPlayNoCartao && d.legendas.length === 2, `Afinador a ${largura} px (${dpr}x): o Lá e a nota escolhida lado a lado, 34% e 66%, sem Play no cabeçalho do cartão: ${JSON.stringify(d)}`);
   }
   await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
   await dormir(300);

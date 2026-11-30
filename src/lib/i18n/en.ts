@@ -234,6 +234,8 @@ export const en: Dicionario = {
   "afinador.erro_sem_microfone": "No microphone was found on this device.",
   "afinador.erro_falhou": "Could not listen. Try again.",
   "afinador.erro_gravando": "The Recorder is recording. Stop the recording to listen for a note.",
+  "afinador.referencia": "Reference",
+  "afinador.sua_nota": "Your note",
   "afinador.outra_nota": "Another note",
   "afinador.oitava": "Octave",
   "afinador.oitava_abaixo": "Octave down",
