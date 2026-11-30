@@ -1832,6 +1832,10 @@ async function principal() {
   await dormir(1300);
   const f3 = await faltam();
   confere(f3 !== null && f3 >= 8 && (await soando()), `Temporizador: tocar outra nota recomeça a contagem (faltam ${f3}, e sem recomeçar seriam ~1)`);
+  // Na nota escolhida (botão de contorno): uma só barra, de cor visível sobre o fundo do botão; e as legendas chegam ao leitor de tela pelo aria-describedby.
+  const notaAtiva = await av(`(() => { const b = document.querySelector('#painel-afinador .tocar-nota'); const barras = b.querySelectorAll('.barra'); const cor = barras[0] ? getComputedStyle(barras[0]).backgroundColor : null; const fundo = getComputedStyle(b).backgroundColor; const la = document.querySelector('#painel-afinador .tocar-la');
+    return { barras: barras.length, visivel: !!cor && cor !== fundo, nome: b.getAttribute('aria-label'), descNota: document.getElementById(b.getAttribute('aria-describedby'))?.textContent.trim(), descLa: document.getElementById(la.getAttribute('aria-describedby'))?.textContent.trim() }; })()`);
+  confere(notaAtiva.barras === 1 && notaAtiva.visivel && !!notaAtiva.descNota && !!notaAtiva.descLa, `Afinador: uma só barra na nota escolhida, com cor diferente do fundo, e as legendas ligadas aos botões: ${JSON.stringify(notaAtiva)}`);
 
   // Passados os 10 s, o tom para sozinho: o botão volta a "tocar" e o leitor de tela é avisado.
   await dormir(10500);

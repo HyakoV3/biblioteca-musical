@@ -183,24 +183,23 @@
   <!-- As duas notas que se tocam com um toque, lado a lado (34% e 66%): o Lá fixo (a referência) e a nota que a pessoa escolheu no cartão logo abaixo. As legendas dizem qual é qual; o Lá é o
        botão cheio, e a nota escolhida, o de contorno. Os dois são botões soltos (nenhum fica dentro do cabeçalho do cartão), e vêm ANTES do cartão no DOM (A11Y-008). -->
   <div class="duas-notas">
-    <button class="botao primario grande tocar-la" data-ativo={tocando === "la"} onclick={() => alternar("la")}>
+    <button class="botao primario grande tocar-la" aria-describedby="legenda-la" data-ativo={tocando === "la"} onclick={() => alternar("la")}>
       <Icone nome={tocando === "la" ? "stop" : "play"} tamanho={24} />
       {#if tocando === "la"}{@render rotuloParar()}{:else}{rotuloLa}{/if}
-      {#if tocando === "la" && restante !== null}<span class="barra" aria-hidden="true" style:width={`${fracaoFeita(limite, restante) * 100}%`}></span>{/if}
     </button>
     <button
       class="botao grande tocar-nota"
+      aria-describedby="legenda-nota"
       data-ativo={tocando === "nota"}
-      aria-label={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: nomeNota })}
-      title={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: nomeNota })}
+      aria-label={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: `${nomeNota} · ${hz(freqNota)} Hz` })}
+      title={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: `${nomeNota} · ${hz(freqNota)} Hz` })}
       onclick={() => alternar("nota")}
     >
       <Icone nome={tocando === "nota" ? "stop" : "play"} tamanho={24} />
       {#if tocando === "nota"}{@render rotuloParar()}{:else}<span>{nomeNota} · {hz(freqNota)} Hz</span>{/if}
-      {#if tocando === "nota" && restante !== null}<span class="barra" aria-hidden="true" style:width={`${fracaoFeita(limite, restante) * 100}%`}></span>{/if}
     </button>
-    <span class="legenda" aria-hidden="true">{t("afinador.referencia")}</span>
-    <span class="legenda" aria-hidden="true">{t("afinador.sua_nota")}</span>
+    <span class="legenda" id="legenda-la" aria-hidden="true">{t("afinador.referencia")}</span>
+    <span class="legenda" id="legenda-nota" aria-hidden="true">{t("afinador.sua_nota")}</span>
   </div>
   {#if erroAudio}<Aviso tipo="erro">{t("player.erro_audio")}</Aviso>{/if}
 
@@ -289,11 +288,13 @@
   .opcoes .ativo span { border: var(--borda-destaque); font-weight: 700; }
   .opcoes input:focus-visible + span { outline: var(--anel-foco); outline-offset: var(--anel-foco-recuo); }
 
-  /* As duas notas lado a lado: o Lá (34%) e a nota escolhida (66%), cada um com a sua legenda embaixo (o botão principal fica no topo da aba, sem texto antes). Cada botão empilha o ícone e o texto, para caber nos 34% de uma tela estreita. */
+  /* As duas notas lado a lado: o Lá (34%) e a nota escolhida (66%), cada um com a sua legenda embaixo (aria-hidden, mas ligada ao botão por aria-describedby: o leitor de tela a ouve como descrição) (o botão principal fica no topo da aba, sem texto antes). Cada botão empilha o ícone e o texto, para caber nos 34% de uma tela estreita. */
   .duas-notas { display: grid; grid-template-columns: 34fr 66fr; gap: 0.25rem var(--espaco); align-items: stretch; }
-  .legenda { font-size: 0.75rem; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--texto-suave, var(--texto)); opacity: 0.8; }
+  .legenda { font-size: 0.75rem; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--suave); }
   .duas-notas .grande { flex-direction: column; justify-content: center; gap: 0.25rem; padding: 0.5rem; text-align: center; font-size: 1.05rem; line-height: 1.2; overflow-wrap: anywhere; }
   .tocar-nota { border: var(--borda-destaque); }
+  /* O botão da nota escolhida é de contorno (fundo da superfície): o fio de progresso leva a cor de acento, e não a do texto de um botão cheio. */
+  .tocar-nota :global(.barra) { background: var(--acento); }
 
   .linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
   .oitava { width: 12rem; }
