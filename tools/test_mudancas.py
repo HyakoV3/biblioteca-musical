@@ -50,6 +50,30 @@ class TesteMudancas(unittest.TestCase):
         with mock.patch.object(mudancas.subprocess, "run", return_value=falha), self.assertRaises(RuntimeError):
             mudancas.git("log")
 
+    def test_passou_do_limite_vira_e_mais_n(self):
+        assuntos = [f"fix: conserto {i}" for i in range(4)] + [f"feat: novo {i}" for i in range(9)]
+        bloco = mudancas.lista(assuntos)
+        self.assertEqual(bloco.count("\n* "), 10)
+        self.assertIn("… e mais 3 mudança(s).", bloco)
+        self.assertNotIn("#### Correções", bloco.split("#### Novidades")[0])  # Novidades vêm antes; as correções que sobram são as cortadas
+        self.assertIn("* novo 8", bloco)
+
+    def test_ate_o_limite_nao_ha_e_mais(self):
+        self.assertNotIn("e mais", mudancas.lista([f"feat: x{i}" for i in range(10)]))
+
+    def test_historico_so_mexe_em_versao_sem_lista_e_so_grava_com_aplicar(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(mudancas, "RAIZ", Path(t)):
+            arq = Path(t) / "CHANGELOG.md"
+            arq.write_text("# Changelog\n\n## [0.2.0] (d)\n\n### Mudanças\n\n* já tem\n\n## [0.1.1] (d)\n\ntexto\n\n## [0.1.0] (d)\n\ntexto\n", encoding="utf-8")
+            tags = {"0.1.0": "v0.1.0", "0.1.1": "v0.1.1-rc2", "0.2.0": "v0.2.0"}
+            with mock.patch.object(mudancas, "ultima_tag", side_effect=tags.get), mock.patch.object(mudancas, "assuntos_entre", return_value=["feat: a (#1)"]):
+                self.assertEqual(mudancas.preencher_historico(False), 1)
+                self.assertNotIn("* a (#1)", arq.read_text(encoding="utf-8"))
+                self.assertEqual(mudancas.preencher_historico(True), 1)
+            texto = arq.read_text(encoding="utf-8")
+            self.assertEqual(texto.count("### Mudanças"), 2)
+            self.assertIn("* já tem", texto)
+
 
 if __name__ == "__main__":
     unittest.main()
