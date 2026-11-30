@@ -15,11 +15,12 @@ export function rotaDaTroca(caminho: string): RotaDaTroca {
 }
 
 /**
- * Para onde o botão leva, ou `null` se não deve aparecer. No hino: sempre ao Gravador. Na tela inicial: só na aba Gravador e só com hino lembrado
- * que existe no hinário instalado (sem isso não há para onde voltar).
+ * Para onde o botão leva, ou `null` se não deve aparecer. No hino e na aba Metrônomo: sempre ao Gravador (no Metrônomo é para onde o círculo de gravar, desligado
+ * sem fone, manda a pessoa). Na tela inicial: na aba Gravador, e só com hino lembrado que existe no hinário instalado (sem isso não há para onde voltar).
  */
 export function destinoDaTroca(rota: RotaDaTroca, aba: string, hinoLembradoExiste: boolean): DestinoDaTroca | null {
   if (rota === "hino") return "gravador";
+  if (rota === "inicio" && aba === "metronomo") return "gravador";
   if (rota === "inicio" && aba === "gravador" && hinoLembradoExiste) return "hino";
   return null;
 }

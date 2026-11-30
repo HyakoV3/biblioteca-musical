@@ -15,7 +15,12 @@ describe("botão de troca rápida (I-49): destino", () => {
     expect(destinoDaTroca("hino", "gravador", true)).toBe("gravador");
   });
 
-  it("na tela inicial só aparece na aba Gravador e com hino lembrado presente no hinário", () => {
+  it("na aba Metrônomo leva ao Gravador, haja ou não hino lembrado", () => {
+    expect(destinoDaTroca("inicio", "metronomo", false)).toBe("gravador");
+    expect(destinoDaTroca("inicio", "metronomo", true)).toBe("gravador");
+  });
+
+  it("na tela inicial, fora do Metrônomo, só aparece na aba Gravador e com hino lembrado presente no hinário", () => {
     expect(destinoDaTroca("inicio", "gravador", true)).toBe("hino");
     expect(destinoDaTroca("inicio", "gravador", false)).toBeNull();
     expect(destinoDaTroca("inicio", "hinos", true)).toBeNull();

@@ -1113,6 +1113,17 @@ async function principal() {
   // O círculo de gravar do Metrônomo: na mesma linha do Iniciar (uma pílula só). O Chrome do teste não tem fone, então o círculo fica DESLIGADO e a explicação (só para o leitor de tela, ligada por aria-describedby) diz por quê.
   const circuloMet = await av(`(() => { const c = document.getElementById('gravar-com-metronomo'); const i = document.getElementById('metronomo-iniciar'); return { existe: !!c, desligado: c?.getAttribute('aria-disabled') === 'true' && !c.disabled, nome: c?.getAttribute('aria-label'), irmaos: !!c && c.closest('.principal') === i.closest('.principal'), ajuda: document.getElementById('gravar-com-metronomo-ajuda')?.textContent ?? '', soLeitor: document.getElementById('gravar-com-metronomo-ajuda')?.classList.contains('so-leitor') }; })()`);
   confere(circuloMet.existe && circuloMet.desligado === true && circuloMet.nome === 'Record' && circuloMet.irmaos && /headphones/.test(circuloMet.ajuda) && circuloMet.soLeitor === true, 'Metrônomo: o círculo de gravar fica ao lado do Iniciar, desligado sem fone, com a explicação só para o leitor de tela: ' + JSON.stringify(circuloMet));
+  // O círculo desligado sem fone leva a atenção ao botão de troca rápida, que no Metrônomo leva ao Gravador (o botão está à vista e pisca ao toque).
+  await av(`document.getElementById('gravar-com-metronomo').click(); 1`);
+  await dormir(150);
+  const trocaMet = await av(`(() => { const b = document.getElementById('troca-rapida'); return { existe: !!b, visivel: !!b && !document.querySelector('.troca.escondido'), piscando: !!document.querySelector('.troca.chamando'), nome: b?.getAttribute('aria-label') }; })()`);
+  confere(trocaMet.existe && trocaMet.visivel && trocaMet.piscando, 'Metrônomo: o toque no círculo de gravar desligado faz o botão de troca rápida piscar: ' + JSON.stringify(trocaMet));
+  await av(`document.getElementById('troca-rapida').click(); 1`);
+  await dormir(400);
+  const foiAoGravador = await av(`document.getElementById('aba-gravador').getAttribute('aria-selected') === 'true'`);
+  confere(foiAoGravador === true, 'Metrônomo: o botão de troca rápida leva à aba Gravador');
+  await av(`document.getElementById('aba-metronomo').click(); 1`);
+  await dormir(300);
   await av(`document.getElementById('metronomo-iniciar').click(); 1`);
   await dormir(3000);
   const m1 = await av(`window.__cliques.map((c) => ({ w: c.when, a: c.agora, hz: c.hz }))`);
