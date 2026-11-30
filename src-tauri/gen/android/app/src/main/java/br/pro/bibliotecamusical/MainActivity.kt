@@ -3,6 +3,8 @@ package br.pro.bibliotecamusical
 import android.os.Build
 import android.os.Bundle
 import android.webkit.WebView
+import android.graphics.Color
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 
 class MainActivity : TauriActivity() {
@@ -15,7 +17,11 @@ class MainActivity : TauriActivity() {
   private var emSegundoPlano = false
 
   override fun onCreate(savedInstanceState: Bundle?) {
-    enableEdgeToEdge()
+    // Barras transparentes, sem a película da navegação de 3 botões; a cor dos ícones vem do tema do app (`PonteTema`, `window.BmTema`), não do modo do aparelho.
+    enableEdgeToEdge(
+      statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+      navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+    )
     super.onCreate(savedInstanceState)
   }
 
@@ -37,6 +43,8 @@ class MainActivity : TauriActivity() {
     outra.limparAntigos() // cópias de gravações enviadas numa sessão anterior não ficam no cache sem prazo
     compartilhar = outra
     webView.addJavascriptInterface(outra, "BmCompartilhar")
+    // A ponte do tema: `window.BmTema`, a cor dos ícones das barras do sistema e o fundo da janela.
+    webView.addJavascriptInterface(PonteTema(this), "BmTema")
   }
 
   // O WryActivity pausa a WebView em `onPause` (ao ir para segundo plano ou bloquear a tela), e é assim que fica: o app NÃO a religa de imediato. Antes ele chamava `webView.onResume()` aqui
