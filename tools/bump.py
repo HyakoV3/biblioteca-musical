@@ -142,7 +142,7 @@ def resumo_do_tezcat(antiga: str, nova: str) -> int:
     except subprocess.TimeoutExpired:
         print(f"O tzt passou de {TEMPO_DO_TZT} s e foi interrompido.", file=sys.stderr)
         return 124
-    except (OSError, UnicodeDecodeError, ValueError) as erro:
+    except (OSError, UnicodeDecodeError, ValueError, RuntimeError, subprocess.SubprocessError) as erro:
         print(f"Não deu para preparar o CHANGELOG ou rodar o tzt: {erro}", file=sys.stderr)
         return 2
 

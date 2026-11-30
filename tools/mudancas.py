@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -15,18 +17,28 @@ RUIDO = re.compile(r"^(chore\(release\)|docs\(apk\))")
 ASSUNTO = re.compile(r"^(?P<tipo>[a-z]+)(\([^)]*\))?!?: ")
 
 
+def git(*args: str) -> str:
+    """A saída do git, ou RuntimeError se ele falhar (um CHANGELOG sem a lista, em silêncio, é pior que parar e avisar)."""
+    r = subprocess.run(["git", *args], cwd=RAIZ, capture_output=True, text=True, check=False, timeout=30)
+    if r.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} falhou: {r.stderr.strip()}")
+    return r.stdout
+
+
 def ultima_tag(antiga: str) -> str | None:
-    """A tag mais nova da versão que está saindo (v0.3.14-rc15 antes do bump para 0.3.15), ou None se não houver."""
-    saida = subprocess.run(["git", "tag", "--list", f"v{antiga}", f"v{antiga}-rc*", "--sort=-v:refname"], cwd=RAIZ, capture_output=True, text=True, check=False).stdout.split()
-    return saida[0] if saida else None
+    """A tag mais nova da versão que está saindo, ou None se não houver. A final (v0.3.14) vale mais que as candidatas (v0.3.14-rc15): `versionsort.suffix`."""
+    tags = git("-c", "versionsort.suffix=-rc", "tag", "--list", f"v{antiga}", f"v{antiga}-rc*", "--sort=-v:refname").split()
+    return tags[0] if tags else None
 
 
 def assuntos_desde(antiga: str) -> list[str]:
-    """Os assuntos dos commits da main depois da última tag da versão anterior (com as PRs em squash, um commit é uma PR)."""
+    """Os assuntos dos commits da main depois da última tag da versão anterior (com as PRs em squash, um commit é uma PR).
+    Sem tag não há de onde contar: avisa e devolve vazio (listar o histórico inteiro seria pior)."""
     tag = ultima_tag(antiga)
-    faixa = f"{tag}..HEAD" if tag else "HEAD"
-    saida = subprocess.run(["git", "log", "--first-parent", "--format=%s", faixa], cwd=RAIZ, capture_output=True, text=True, check=False).stdout
-    return [linha for linha in saida.splitlines() if linha.strip() and not RUIDO.match(linha)]
+    if tag is None:
+        print(f"Sem tag da versão {antiga}: a seção Mudanças do CHANGELOG não foi escrita (baixe as tags: git fetch --tags).", file=sys.stderr)
+        return []
+    return [linha for linha in git("log", "--first-parent", "--format=%s", f"{tag}..HEAD").splitlines() if linha.strip() and not RUIDO.match(linha)]
 
 
 def secao_e_texto(assunto: str) -> tuple[str, str]:
@@ -54,7 +66,15 @@ def inserir(nova: str, bloco: str) -> None:
         return
     texto = caminho.read_bytes().decode("utf-8")
     m = re.search(rf"^## \[{re.escape(nova)}\][^\r\n]*\r?\n(\r?\n)?", texto, flags=re.MULTILINE)
-    if not m or texto[m.end():].startswith("### Mudanças"):
+    if not m:
+        print(f"CHANGELOG.md sem o título da versão {nova}: a seção Mudanças não foi escrita.", file=sys.stderr)
+        return
+    if texto[m.end():].startswith("### Mudanças"):
         return
     quebra = "\r\n" if "\r\n" in texto else "\n"
-    caminho.write_bytes((texto[: m.end()] + bloco.replace("\n", quebra) + texto[m.end():]).encode("utf-8"))
+    tmp = caminho.with_name(caminho.name + ".bump.tmp")
+    try:
+        tmp.write_bytes((texto[: m.end()] + bloco.replace("\n", quebra) + texto[m.end():]).encode("utf-8"))
+        os.replace(tmp, caminho)
+    finally:
+        tmp.unlink(missing_ok=True)

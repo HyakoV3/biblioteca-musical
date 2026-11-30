@@ -36,6 +36,20 @@ class TesteMudancas(unittest.TestCase):
             self.assertEqual(texto.count("### Mudanças"), 1)
             self.assertLess(texto.index("### Mudanças"), texto.index("<!-- tezcat"))
 
+    def test_a_tag_final_vale_mais_que_a_rc(self):
+        with mock.patch.object(mudancas, "git", return_value="v0.3.14\nv0.3.14-rc15\n") as g:
+            self.assertEqual(mudancas.ultima_tag("0.3.14"), "v0.3.14")
+        self.assertIn("versionsort.suffix=-rc", g.call_args.args)
+
+    def test_sem_tag_avisa_e_nao_lista_o_historico(self):
+        with mock.patch.object(mudancas, "git", return_value=""), mock.patch("sys.stderr"):
+            self.assertEqual(mudancas.assuntos_desde("0.3.14"), [])
+
+    def test_falha_do_git_para_em_vez_de_calar(self):
+        falha = mock.Mock(returncode=128, stderr="fatal", stdout="")
+        with mock.patch.object(mudancas.subprocess, "run", return_value=falha), self.assertRaises(RuntimeError):
+            mudancas.git("log")
+
 
 if __name__ == "__main__":
     unittest.main()
