@@ -84,7 +84,7 @@
   const nomeNota = $derived(`${nomeDaNota(classe, i18n.idioma, notacao.atual)}${oitava}`);
   const hz = (f: number) => new Intl.NumberFormat(i18n.idioma, { maximumFractionDigits: f >= 100 ? 0 : 1 }).format(f);
   // Com a oitava (Lá4 · 440 Hz), na mesma numeração das notas recentes e do seletor, para ficar claro qual é o Lá.
-  const rotuloLa = $derived(`${nomeDaNota(9, i18n.idioma, notacao.atual)}${notaMaisProxima(LA_PADRAO)?.oitava} · ${hz(LA_PADRAO)} Hz`);
+  const rotuloLa = $derived(`${nomeDaNota(9, i18n.idioma, notacao.atual)}${notaMaisProxima(LA_PADRAO)?.oitava ?? OITAVA_PADRAO} · ${hz(LA_PADRAO)} Hz`);
   const grave = $derived(oitava < 3);
 
   function parar() {

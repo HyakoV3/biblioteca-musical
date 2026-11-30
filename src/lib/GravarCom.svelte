@@ -108,7 +108,7 @@
   <button {id} class="botao primario circulo-gravar" disabled={ocupado} aria-disabled={semFoneDesligado || undefined} aria-label={rotulo} title={rotulo} aria-describedby={explicacao ? `${id}-ajuda` : undefined} onclick={aoTocar}>
     {#if decisao.tipo === "parar"}<Icone nome="stop" tamanho={22} />{:else}<span class="bolinha" aria-hidden="true"></span>{/if}
   </button>
-  {#if explicacao}<p id="{id}-ajuda" class="meta ajuda linha-cheia" class:so-leitor={!ajudaVisivel}>{explicacao}</p>{/if}
+  {#if explicacao}<p id="{id}-ajuda" class="meta ajuda linha-cheia" class:so-leitor={!ajudaVisivel && decisao.tipo !== "bloqueado"}>{explicacao}</p>{/if}
   {#if erroDoDesfecho}<div class="linha-cheia"><Aviso tipo="erro">{erroDoDesfecho}</Aviso></div>{/if}
   <p class="so-leitor" role="status">{anuncio}</p>
 </div>
