@@ -40,6 +40,7 @@ internal class NotificacaoServico(private val contexto: Context) {
         botoes.forEach { construtor.addAction(acao(it)) }
         return construtor
             .setSmallIcon(R.drawable.ic_notificacao)
+            .setLargeIcon(Icon.createWithResource(contexto, R.drawable.ic_notificacao_grande)) // claro ou escuro pelo tema do aparelho (drawable-night)
             .setContentTitle(titulo)
             .setContentText(contexto.getString(texto()))
             .setContentIntent(intencaoDeAbrir())
