@@ -7,4 +7,6 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- O fundo do tema normal: a janela nativa começa já nesta cor (o app a troca pelo tema escolhido, em PonteTema). -->
+    <color name="fundo_janela">#FFF7F8FA</color>
 </resources>

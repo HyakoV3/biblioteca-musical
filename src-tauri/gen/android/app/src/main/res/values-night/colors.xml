@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- O fundo do tema escuro normal: a janela nativa começa já nesta cor (o app a troca pelo tema escolhido, em PonteTema). -->
+    <color name="fundo_janela">#FF10151D</color>
+</resources>

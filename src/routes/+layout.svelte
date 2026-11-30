@@ -16,6 +16,7 @@
   import { telaLigada } from "#lib/telaLigada.svelte";
   import { metronomo } from "#lib/metronomo.svelte";
   import { sons } from "#lib/sons/pacotes.svelte";
+  import { acompanharBarras } from "#lib/barrasDoSistema";
   import { aplicarEstilo, aplicarTema, estilo, tema } from "#lib/tema.svelte";
 
   let { children } = $props();
@@ -64,6 +65,7 @@
   $effect(() => {
     aplicarTema(tema.atual);
     aplicarEstilo(estilo.atual);
+    return acompanharBarras(); // a cor dos ícones das barras do Android acompanha o fundo de agora (e o modo do sistema, no Automático)
   });
 </script>
 
