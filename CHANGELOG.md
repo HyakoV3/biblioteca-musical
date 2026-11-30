@@ -27,6 +27,13 @@
 
 ## [0.3.14] (2026-11-29)
 
+### Mudanças
+
+#### Novidades
+
+* círculo de gravar na pílula do Iniciar e textos do gravar revistos (#316)
+* botão principal com Tocar, Pausar e Continuar (#315)
+
 <!-- tezcat: bibliotecamusical v0.3.14 | Svelte 5 · SvelteKit -->
 
 ### 🔬 Code Quality
@@ -41,6 +48,20 @@
 * 🟢 Score médio **97.1/100** — 531/538 classe(s) aprovada(s), 7 reprovada(s).
 
 ## [0.3.13] (2026-11-29)
+
+### Mudanças
+
+#### Novidades
+
+* o gravar com este hino vira o círculo da pílula [ Tocar hino | ● ], sem a barra larga embaixo (#312)
+
+#### Correções
+
+* onda 14 (A11Y-002/003/006/007/008/009/010/011) (#311)
+
+#### Documentação
+
+* traz a rodada de 2026-11 (relatórios, plano e evidências) para docs/auditoria/rodada-202611 (#310)
 
 <!-- tezcat: bibliotecamusical v0.3.13 | Svelte 5 · SvelteKit -->
 
@@ -57,6 +78,14 @@
 
 ## [0.3.12] (2026-11-28)
 
+### Mudanças
+
+#### Novidades
+
+* botão de troca rápida arrastável por toque longo, com encaixe em 6 posições e escolha em Ajustes (I-49, fase 3) (#308)
+* botão flutuante de troca rápida entre o hino e o Gravador (I-49) (#307)
+* gravar com este hino, tocar e gravar num toque (I-49, fase 2: D) (#305)
+
 <!-- tezcat: bibliotecamusical v0.3.12 | Svelte 5 · SvelteKit -->
 
 ### 🔬 Code Quality
@@ -71,6 +100,26 @@
 * 🟢 Score médio **97.1/100** — 525/532 classe(s) aprovada(s), 7 reprovada(s).
 
 ## [0.3.11] (2026-11-28)
+
+### Mudanças
+
+#### Novidades
+
+* troca rápida entre o hino e o Gravador, com memória da aba e da rolagem (I-49, fase 1: B) (#304)
+* controles de mídia (play/pausa e parar) na notificação do hino e do metrônomo (I-47, etapa 1) (#300)
+* gerar-exemplo, gerar-icone-do-app e analisar-timbres simulam por padrão; --aplicar grava (#301)
+* gerar-partituras e montar-pacote simulam por padrão; --aplicar grava (#298)
+* manifestos e preparar-sons simulam por padrão (--aplicar) (#299)
+* módulo aplicar.py, o padrão de simulação com --aplicar para os scripts que gravam (#297)
+
+#### Código
+
+* estado de importação em módulo comum (Tezcat, dup) (#296)
+* manifestos e leitura do smplr em módulos comuns (Tezcat, dup) (#295)
+* props e rótulos do controle de tamanho em módulo comum (Tezcat, dup) (#294)
+* helpers comuns para ponte e avisos, sem duplicação (Tezcat, dup) (#293)
+
+… e mais 11 mudança(s).
 
 <!-- tezcat: bibliotecamusical v0.3.11 | Svelte 5 · SvelteKit -->
 

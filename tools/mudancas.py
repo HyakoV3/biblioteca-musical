@@ -31,6 +31,11 @@ def ultima_tag(antiga: str) -> str | None:
     return tags[0] if tags else None
 
 
+def assuntos_entre(de: str, ate: str) -> list[str]:
+    """Os assuntos dos commits da main entre duas referências (`de` não entra, `ate` entra), sem o ruído (o bump e a linha da tabela de APKs)."""
+    return [linha for linha in git("log", "--first-parent", "--format=%s", f"{de}..{ate}").splitlines() if linha.strip() and not RUIDO.match(linha)]
+
+
 def assuntos_desde(antiga: str) -> list[str]:
     """Os assuntos dos commits da main depois da última tag da versão anterior (com as PRs em squash, um commit é uma PR).
     Sem tag não há de onde contar: avisa e devolve vazio (listar o histórico inteiro seria pior)."""
@@ -38,7 +43,7 @@ def assuntos_desde(antiga: str) -> list[str]:
     if tag is None:
         print(f"Sem tag da versão {antiga}: a seção Mudanças do CHANGELOG não foi escrita (baixe as tags: git fetch --tags).", file=sys.stderr)
         return []
-    return [linha for linha in git("log", "--first-parent", "--format=%s", f"{tag}..HEAD").splitlines() if linha.strip() and not RUIDO.match(linha)]
+    return assuntos_entre(tag, "HEAD")
 
 
 def secao_e_texto(assunto: str) -> tuple[str, str]:
@@ -49,13 +54,25 @@ def secao_e_texto(assunto: str) -> tuple[str, str]:
     return SECOES.get(m["tipo"], "Outras mudanças"), assunto[m.end():]
 
 
-def lista(assuntos: list[str]) -> str:
-    """O bloco "### Mudanças" do CHANGELOG: um item por commit, agrupado por tipo. Vazio se não há o que listar."""
+# Mais que isto numa versão vira "… e mais N mudanças": o CHANGELOG é para ler, não para guardar o histórico (o git log guarda).
+LIMITE = 10
+ORDEM = [*dict.fromkeys(SECOES.values()), "Outras mudanças"]
+
+
+def secoes(itens: list[tuple[str, str]]) -> list[str]:
+    """Os blocos `#### Seção` com seus itens, na ordem das seções."""
     grupos: dict[str, list[str]] = {}
-    for secao, texto in map(secao_e_texto, assuntos):
+    for secao, texto in itens:
         grupos.setdefault(secao, []).append(texto)
-    ordem = [*dict.fromkeys(SECOES.values()), "Outras mudanças"]
-    blocos = [f"#### {nome}\n\n" + "\n".join(f"* {item}" for item in grupos[nome]) for nome in ordem if nome in grupos]
+    return [f"#### {nome}\n\n" + "\n".join(f"* {item}" for item in grupos[nome]) for nome in ORDEM if nome in grupos]
+
+
+def lista(assuntos: list[str], limite: int = LIMITE) -> str:
+    """O bloco "### Mudanças" do CHANGELOG: um item por commit, agrupado por tipo (Novidades primeiro), com no máximo `limite` itens. Vazio se não há o que listar."""
+    itens = sorted(map(secao_e_texto, assuntos), key=lambda x: ORDEM.index(x[0]))  # estável: dentro da seção, a ordem do git (a mais nova primeiro)
+    blocos = secoes(itens[:limite])
+    if len(itens) > limite:
+        blocos.append(f"… e mais {len(itens) - limite} mudança(s).")
     return "### Mudanças\n\n" + "\n\n".join(blocos) + "\n\n" if blocos else ""
 
 
@@ -78,3 +95,69 @@ def inserir(nova: str, bloco: str) -> None:
         os.replace(tmp, caminho)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def texto_do_changelog() -> str:
+    """O CHANGELOG.md, ou "" se ele não existe."""
+    caminho = RAIZ / "CHANGELOG.md"
+    return caminho.read_bytes().decode("utf-8") if caminho.exists() else ""
+
+
+def versoes_do_changelog() -> list[str]:
+    """As versões do CHANGELOG.md, da mais nova para a mais antiga."""
+    return re.findall(r"^## \[(\d+\.\d+\.\d+)\]", texto_do_changelog(), flags=re.MULTILINE)
+
+
+def sem_lista(versao: str) -> bool:
+    texto = texto_do_changelog()
+    m = re.search(rf"^## \[{re.escape(versao)}\][^\r\n]*\r?\n(\r?\n)?", texto, flags=re.MULTILINE)
+    return bool(m) and not texto[m.end():].startswith("### Mudanças")
+
+
+def avisar_sem_tag(pares: list[tuple[str, str | None, str | None]]) -> None:
+    """Para um checkout raso (sem `git fetch --tags`) não parecer "tudo preenchido": as versões sem tag (ou sem a da anterior) vão para stderr."""
+    faltam = [v for v, de, ate in pares if not (de and ate)]
+    if faltam:
+        print(f"Sem tag para preencher {', '.join(faltam)} (baixe as tags: git fetch --tags).", file=sys.stderr)
+
+
+def pendentes() -> list[tuple[str, str, str]]:
+    """As versões antigas sem lista que dá para preencher: (versão, tag de baixo, tag da própria versão). Só consulta o git das que ainda não têm lista."""
+    versoes = versoes_do_changelog()
+    pares = [(v, ultima_tag(a), ultima_tag(v)) for v, a in zip(versoes, versoes[1:]) if sem_lista(v)]
+    avisar_sem_tag(pares)
+    return [(v, de, ate) for v, de, ate in pares if de and ate]
+
+
+def a_preencher() -> list[tuple[str, str, str, str]]:
+    """(versão, tag de baixo, tag da versão, bloco) das versões que ganham lista; as que não têm commit a listar ficam de fora."""
+    blocos = [(v, de, ate, lista(assuntos_entre(de, ate))) for v, de, ate in pendentes()]
+    return [b for b in blocos if b[3]]
+
+
+def resumo(aplicar: bool, n: int) -> str:
+    if not n:
+        return "Nada a preencher."
+    return "Gravado." if aplicar else "Nada foi gravado (simulação). Para valer, acrescente --aplicar."
+
+
+def preencher_historico(aplicar: bool) -> int:
+    """Põe a lista de mudanças nas versões antigas do CHANGELOG que não têm, pelas tags (da última tag da versão de baixo até a última tag da própria versão).
+    Sem `aplicar` só mostra. Devolve quantas versões mudaram (ou mudariam)."""
+    feitas = a_preencher()
+    for versao, de, ate, bloco in feitas:
+        print(f"{versao} ({de}..{ate}): {bloco.count(chr(10) + '* ')} item(ns){' (com corte)' if '… e mais' in bloco else ''}")
+        if aplicar:
+            inserir(versao, bloco)
+    print(resumo(aplicar, len(feitas)))
+    return len(feitas)
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args[:1] != ["--historico"] or set(args[1:]) - {"--aplicar", "--apply"}:
+        sys.exit("uso: tools/mudancas.py --historico [--aplicar]   (preenche a lista de mudanças das versões antigas do CHANGELOG; sem --aplicar só mostra)")
+    try:
+        preencher_historico("--aplicar" in args or "--apply" in args)
+    except (RuntimeError, subprocess.TimeoutExpired) as erro:
+        sys.exit(str(erro))
