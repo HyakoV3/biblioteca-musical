@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.3.17] (2026-11-30)
+
+### Mudanças
+
+#### Novidades
+
+* o Lá e a nota escolhida lado a lado, com legendas (#334)
+* o botão de troca rápida aparece também na aba Metrônomo e leva ao Gravador (#333)
+
+#### Documentação
+
+* domínio do app (opções e custo) (#332)
+* o que falta na Play Console antes de publicar (#330)
+
+<!-- tezcat: bibliotecamusical v0.3.17 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ⚠️ **SRP** (Single Responsibility Principle) — 34 aviso(s).
+* ❌ **OCP** (Open/Closed Principle) — 4 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 6 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.1/100** — 537/544 classe(s) aprovada(s), 7 reprovada(s).
+
 ## [0.3.16] (2026-11-30)
 
 ### Mudanças
