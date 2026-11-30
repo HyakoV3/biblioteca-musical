@@ -71,6 +71,14 @@ li > a,
   .troca.escondido {
     transform: translateY(1rem);
   }
+  /* O botão de troca rápida pisca quando o círculo de gravar, desligado por falta de fone, é tocado: o fundo de alerta (BotaoTroca) alterna e o botão pulsa, três vezes. */
+  @keyframes chamar {
+    0%, 100% { transform: none; }
+    50% { transform: scale(1.18); }
+  }
+  .troca.chamando .botao-troca {
+    animation: chamar 600ms ease-in-out 3;
+  }
   /* O miniplayer sobe da borda de baixo. */
   .mini {
     animation: subir 200ms ease-out both;

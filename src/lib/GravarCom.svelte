@@ -2,6 +2,7 @@
   import { onMount, untrack } from "svelte";
   import Aviso from "./Aviso.svelte";
   import { escutaDoMicrofone } from "./escutaDoMicrofone.svelte";
+  import { chamadaDaTroca } from "./chamadaDaTroca.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
   import { decidirGravarComOHino, desfazerDoHino, gravarComOHino, type Atores, type ComOHino, type Desfecho } from "./gravarComOHino";
   import type { Estado } from "./reproducaoPlano";
@@ -30,7 +31,9 @@
   const semSom = $derived(decisao.tipo === "gravar" && decisao.hino === "nao-tocar");
   const rotulo = $derived(decisao.tipo === "parar" ? t(textos.parar) : fone ? t(textos.gravarCom) : t(textos.gravar));
   const explicacao = $derived(decisao.tipo === "bloqueado" ? t("gravarhino.escutando") : semSom ? t(textos.semFone) : "");
-  const desabilitado = $derived(decisao.tipo === "bloqueado" || trabalhando || (semFone === "desabilitar" && semSom));
+  // Ocupado (microfone em uso, ou um toque em andamento): `disabled` de verdade. Sem fone (`"desabilitar"`): `aria-disabled`, para o toque ainda chegar e chamar o botão de troca rápida.
+  const ocupado = $derived(decisao.tipo === "bloqueado" || trabalhando);
+  const semFoneDesligado = $derived(semFone === "desabilitar" && semSom);
 
   onMount(() => {
     const id = setInterval(() => (fone = foneConectado()), 2000);
@@ -82,7 +85,8 @@
   async function aoTocar() {
     if (trabalhando || emCurso.ocupado) return;
     fone = foneConectado(); // a decisão abaixo usa o fone de agora
-    if (desabilitado) return;
+    if (ocupado) return;
+    if (semFoneDesligado) return chamadaDaTroca.chamar(); // o Gravador grava sem o som junto: o botão de troca pisca para mostrar o caminho
     const d = decisao;
     desfecho = null;
     anuncio = "";
@@ -101,7 +105,7 @@
 
 <!-- O botão é o círculo da pílula `[ Tocar | ● ]` (o `extra` do Player, ou a linha do Metrônomo): fica na mesma linha do botão principal, para não gastar altura; o texto fica como rótulo e dica. As mensagens vão abaixo, em linha inteira. -->
 <div class="gravar-com">
-  <button {id} class="botao primario circulo-gravar" disabled={desabilitado} aria-label={rotulo} title={rotulo} aria-describedby={explicacao ? `${id}-ajuda` : undefined} onclick={aoTocar}>
+  <button {id} class="botao primario circulo-gravar" disabled={ocupado} aria-disabled={semFoneDesligado || undefined} aria-label={rotulo} title={rotulo} aria-describedby={explicacao ? `${id}-ajuda` : undefined} onclick={aoTocar}>
     {#if decisao.tipo === "parar"}<Icone nome="stop" tamanho={22} />{:else}<span class="bolinha" aria-hidden="true"></span>{/if}
   </button>
   {#if explicacao}<p id="{id}-ajuda" class="meta ajuda linha-cheia">{explicacao}</p>{/if}
@@ -114,6 +118,7 @@
   .gravar-com { display: contents; }
   .circulo-gravar { order: 1; flex: none; width: var(--toque-grande); padding: 0; border-radius: 0 var(--raio) var(--raio) 0; border-left: 0.0625rem solid color-mix(in srgb, var(--acento-texto) 40%, transparent); }
   /* O círculo de "gravar", em CSS (o conjunto de ícones não tem um); o rótulo para quem não vê vem do aria-label. */
+  .circulo-gravar[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
   .bolinha { width: 1.3rem; height: 1.3rem; border-radius: 50%; background: currentColor; }
   .linha-cheia { order: 3; flex: 0 0 100%; }
   .ajuda { margin: 0; }

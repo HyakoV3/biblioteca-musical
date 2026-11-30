@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import AlvosDaTroca from "./AlvosDaTroca.svelte";
+  import { chamadaDaTroca } from "./chamadaDaTroca.svelte";
   import { arrastavel } from "./arrastoTroca";
   import Aviso from "./Aviso.svelte";
   import { biblioteca } from "./biblioteca.svelte";
@@ -27,12 +28,25 @@
 
   let rolando = $state(true);
   let avisando = $state(false);
+  let chamando = $state(false);
   let altura = $state(0);
   // Sem o serviço do Android, sair do Gravador PARA a gravação: avisa antes. Se a gravação acabou com o aviso aberto, ele se fecha (uma gravação nova não o reabre sozinha).
   const aviso = $derived(destino === "hino" && avisoDepoisDeMudar(avisando, emCurso));
   const escondido = $derived(!rolando && !aviso);
   $effect(() => {
     if (avisando && !aviso) avisando = false;
+  });
+  // Chamado pelo círculo de gravar desligado (sem fone): aparece, se estava escondido, e pisca por um instante (a cor muda além do movimento, para quem pediu menos movimento).
+  $effect(() => {
+    if (chamadaDaTroca.vezes === 0) return;
+    rolando = true;
+    chamando = false; // um toque durante o piscar recomeça o pulso: a classe sai e volta no quadro seguinte
+    const quadro = requestAnimationFrame(() => (chamando = true));
+    const id = setTimeout(() => (chamando = false), 1800);
+    return () => {
+      cancelAnimationFrame(quadro);
+      clearTimeout(id);
+    };
   });
   // Trocou de tela ou de aba: recomeça à vista, sem aviso velho.
   $effect(() => {
@@ -100,6 +114,7 @@
     class:esquerda={posicaoTroca.atual.lado === "esquerda"}
     class:alta={posicaoTroca.atual.altura === "alta"}
     class:escondido
+    class:chamando
     class:arrastando={arrasto !== null}
     inert={escondido}
     style:left="{ponto.x}rem"
@@ -140,6 +155,8 @@
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
   .botao-troca:hover, .botao-troca:focus-visible { opacity: 1; }
+  /* Chamada de atenção (sem fone, o círculo de gravar levou o toque para cá): fundo de alerta; o pulso em movimento.css. */
+  .chamando .botao-troca { opacity: 1; background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
   .arrastando .botao-troca { opacity: 1; border-color: var(--acento); box-shadow: 0 0.25rem 0.75rem color-mix(in srgb, var(--texto) 30%, transparent); cursor: grabbing; }
   .selo { position: absolute; right: 0.1rem; bottom: 0.1rem; display: inline-flex; padding: 0.1rem; border-radius: 50%; background: var(--acento); color: var(--acento-texto); line-height: 0; }
   .balao {
