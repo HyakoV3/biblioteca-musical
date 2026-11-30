@@ -190,3 +190,16 @@ O que ficou em aberto depois da #225 e do `v0.3.9-rc10`. O guia do pacote é [`p
 - [ ] **e2e do Ajustes:** na rodada da #225 houve uma falha "depois de confirmar a remoção o foco não se perde no `<body>`" que não se repetiu; acompanhar se volta (junto do e2e do Gravador, que já oscila).
 - [ ] **Release final:** a `v0.3.9-rc10` é pré-lançamento; falta a tag sem sufixo e, se for o caso, `ENVIAR_PLAY_STORE=true` (ver [`release-e-apk-no-github.md`](release-e-apk-no-github.md)). A automação de bump e RC é a **I-42**.
 - [ ] **Imagem de pré-visualização do repositório** (seção 1) e o que continuar da seção 7.
+
+## 10. Google Play: o que falta para fechar o app (2026-11-30)
+
+O app já foi criado na Play Console e um primeiro AAB foi enviado (por isso o ID `br.pro.bibliotecamusical` ficou preso a ele; ver o último item). Respostas já dadas: sem anúncios, sem login, classificação de conteúdo "Todos os outros tipos de aplicações" com tudo "Não" (esperado: Livre), público-alvo **13 a 15, 16 a 17 e 18+** (nenhuma faixa até 12 anos, para não cair na política Famílias), sem recursos financeiros.
+
+- [ ] **Política de privacidade (URL pública).** Texto a escrever. Precisa dizer: o app não coleta dados pessoais; as gravações e o áudio do microfone ficam só no aparelho; o **único acesso à internet é o download opcional dos pacotes de som** (release do GitHub `biblioteca-musical-pacotes`), que não envia dado do usuário (o servidor vê o IP, como em qualquer download); sem analytics, anúncios nem SDK de coleta; o compartilhar de gravação passa pelo menu do Android.
+- [ ] **Segurança dos dados.** Marcar "Não" para coleta e compartilhamento de dados obrigatórios (conferido: sem Firebase, analytics nem crash reporting; a rede do app é restrita ao servidor dos sons em `capabilities/default.json`).
+- [ ] **Apps governamentais e Saúde:** marcar "não se aplica".
+- [ ] **Categoria e contato:** "Música e áudio" e um e-mail público de contato.
+- [ ] **Página "Detalhes do app":** nome, descrição curta (até 80 caracteres), descrição completa, ícone de 512 px, imagem de destaque de 1024×500 e pelo menos 2 capturas de tela. **A descrição não pode dizer que "nada é enviado a servidores"**: citar o download opcional dos sons.
+- [ ] **Teste fechado:** conta pessoal nova exige 12 testadores por 14 dias antes de produção; ainda não começou. `ENVIAR_PLAY_STORE=true` só nas tags finais.
+- [ ] **Landing page** em `bibliotecamusical.driit.co`, no estilo da `qtzl.driit.co` (stack e hospedagem do `qtzl-landing` a conferir). Serve de URL da política de privacidade e de página de download do APK.
+- [ ] **Decisão adiada: ID do app.** Hoje `br.pro.bibliotecamusical`; a convenção com o domínio seria `co.driit.bibliotecamusical`. Depois do primeiro upload a Play não deixa trocar o ID naquele app: trocar exige criar um app novo (e refazer as fichas). Barato até o teste fechado começar; decidido deixar como está por enquanto, **rever antes do lançamento de verdade**. Pontos que mudam: `tauri.conf.json`, `build.gradle.kts`, pacotes Kotlin, `release.yml`, `tools/conferir-permissoes-apk.sh`.
