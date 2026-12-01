@@ -4,6 +4,8 @@ on:
     types: [opened, ready_for_review, reopened]
 jobs:
   review:
+    # As execuções disparadas pelo Dependabot não recebem os segredos do repositório (só os "Dependabot secrets"): o passo do token do app quebrava e deixava a PR vermelha.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
