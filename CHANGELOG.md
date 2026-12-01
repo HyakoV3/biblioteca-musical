@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.3.19] (2026-12-01)
+
+### Mudanças
+
+#### Novidades
+
+* escolha múltipla em Ajustes, troca de instrumento no hino e aviso de atualização (I-54) (#344)
+
+<!-- tezcat: bibliotecamusical v0.3.19 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 1 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 4 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 8 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.0/100** — 542/551 classe(s) aprovada(s), 9 reprovada(s).
+
 ## [0.3.18] (2026-12-01)
 
 ### Mudanças
