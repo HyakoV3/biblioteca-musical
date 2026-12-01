@@ -1068,7 +1068,7 @@ async function principal() {
   })()`);
   confere(/^\d+\s+(hymns?|hinos?|himnos?)\b/i.test(blocoB.resumo) && !/Hin[áa]rio\s+\d|Hymnal\s+\d/i.test(blocoB.resumo), `Conteúdo: o resumo do cartão traz só as quantidades, sem o nome do hinário: ${JSON.stringify(blocoB.resumo)}`);
   confere(/\d+\s+(hymns?|hinos?|himnos?)\s·.*\s·\s(Installed|Instalado)/i.test(blocoB.linhas[0] ?? "") && blocoB.linhas.length === 2 && /\d+\s+(instruments?|instrumentos?)\s·.*\s·\s/i.test(blocoB.linhas.at(-1) ?? ""), `Conteúdo: o hinário e os sons dizem a quantidade, o tamanho e o estado numa linha (as partituras são um resumo, sem linhas até abrir a lista): ${JSON.stringify(blocoB.linhas)}`);
-  confere(!blocoB.explicaHinario && !blocoB.explicaPartituras && blocoB.explicaSons && blocoB.nInfo === 2 && blocoB.expandidos.every((e) => e === "false") && blocoB.controles.every((c) => c === null), `Conteúdo: instalados, a explicação do hinário e das partituras some e o ⓘ aparece fechado (sem aria-controls); os sons, não instalados, mantêm a explicação: ${JSON.stringify(blocoB)}`);
+  confere(!blocoB.explicaHinario && !blocoB.explicaPartituras && blocoB.explicaSons && blocoB.nInfo === 3 && blocoB.expandidos.every((e) => e === "false") && blocoB.controles.every((c) => c === null), `Conteúdo: instalados, a explicação do hinário e das partituras some e os três ⓘ (hinário, partituras e atualizações, que só existe com pacote novo) aparecem fechados (sem aria-controls); os sons, não instalados, mantêm a explicação: ${JSON.stringify(blocoB)}`);
   await av(`document.querySelector('#conteudo button.info').click(); 1`);
   await dormir(200);
   const infoAberto = await av(`(() => { const b = document.querySelector('#conteudo button.info'); const p = document.getElementById('explica-hinario'); return { expandido: b.getAttribute('aria-expanded'), controla: b.getAttribute('aria-controls'), texto: !!p && p.innerText.length > 20 }; })()`);
@@ -1082,6 +1082,12 @@ async function principal() {
   // O card é um resumo (o que está instalado); a lista dos instrumentos abre em "Gerenciar instrumentos…".
   const resumo1 = await av(`({ texto: document.getElementById('partituras-resumo')?.innerText ?? '', aberta: document.getElementById('partituras-gerenciar')?.getAttribute('aria-expanded') })`);
   confere(/Installed|Instaladas|Instaladas/i.test(resumo1.texto) && resumo1.aberta === "false", `card Partituras: o resumo diz o que está instalado e a lista começa fechada: ${JSON.stringify(resumo1)}`);
+  // O resumo é uma linha só, com a contagem de atualizações; o 2º ⓘ explica quais instrumentos e o que a atualização faz.
+  confere(/●\s*1\s+(update|atualização|actualización)/i.test(resumo1.texto), `card Partituras: o resumo traz a contagem de atualizações na mesma linha: ${JSON.stringify(resumo1.texto)}`);
+  await av(`[...document.querySelectorAll('#partituras button.info')].at(-1).click(); 1`);
+  await dormir(200);
+  const infoAtual = await av(`({ texto: document.getElementById('explica-atualizacao')?.innerText ?? '', botoes: document.querySelectorAll('#partituras button.info').length })`);
+  confere(infoAtual.botoes === 2 && /newer package|pacote mais novo|paquete más nuevo/i.test(infoAtual.texto), `card Partituras: o 2º ⓘ mostra a explicação da atualização: ${JSON.stringify(infoAtual)}`);
   await av(`document.getElementById('partituras-gerenciar').click(); 1`);
   await dormir(300);
   const card1 = await av(`(() => { const c = document.querySelector('#partituras'); const ls = [...(c?.querySelectorAll('.pacote') ?? [])]; const bs = (l) => [...l.querySelectorAll('button:not(.info)')].map((b) => b.textContent.trim());

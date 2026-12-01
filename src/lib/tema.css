@@ -32,6 +32,10 @@
   --acento-texto: #ffffff;
   --perigo: #b42318;
   --sucesso: #1a7f37;
+  /* Interruptor (toggle) no desenho do PrimeVue 4, tema Aura: trilho surface.300 e miolo branco (claro); trilho surface.700 e miolo surface.400, surface.900 ligado (escuro). */
+  --interruptor: #cbd5e1;
+  --interruptor-miolo: #ffffff;
+  --interruptor-miolo-ligado: #ffffff;
   --foco: #1768b3;
   /* Dourado (do ícone): marca "onde estou na música". O azul fica para ações. */
   --ouro: #f8b000;
@@ -71,6 +75,9 @@
     --acento-texto: #10151d;
     --perigo: #ff928a;
     --sucesso: #56d364;
+    --interruptor: #334155;
+    --interruptor-miolo: #94a3b8;
+    --interruptor-miolo-ligado: #0f172a;
     --foco: #7bbcff;
     --ouro: #f8b000;
     --ouro-sobre: #10151d;
@@ -95,6 +102,9 @@
   --acento-texto: #10151d;
   --perigo: #ff928a;
   --sucesso: #56d364;
+  --interruptor: #334155;
+  --interruptor-miolo: #94a3b8;
+  --interruptor-miolo-ligado: #0f172a;
   --foco: #7bbcff;
   --ouro: #f8b000;
   --ouro-sobre: #10151d;
@@ -230,6 +240,9 @@
 /* destaques "dourados" são blocos amarelos com texto preto (o sublinhado e o contorno do karaokê e dos botões continuam).  */
 /* ---------------------------------------------------------------------------------------------------------------- */
 :root[data-tema="alto-contraste"] {
+  --interruptor: #5c5c5c;
+  --interruptor-miolo: #ffffff;
+  --interruptor-miolo-ligado: #000000;
   color-scheme: dark;
 
   --fundo: #000000;
