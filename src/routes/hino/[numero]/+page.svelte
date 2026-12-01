@@ -378,7 +378,7 @@
 
     {#if temPartitura}
       <div role="tabpanel" id="painel-partitura" aria-labelledby="aba-partitura" hidden={aba !== "partitura"}>
-        {#if daPartitura.estado === "tem"}
+        {#snippet tonsDaPartitura()}
           <!-- Trocar de instrumento sem sair do hino; o "+" leva a Ajustes para baixar outros. -->
           <div class="tons-partitura" role="group" aria-label={t("partituras.trocar")}>
             {#each tonsDaBarra as tom (tom)}
@@ -386,9 +386,9 @@
             {/each}
             <a class="botao-tom" href={biblioteca.pacote?.exemplo ? "/ajustes?abrir=hinario" : "/ajustes?abrir=partituras"} aria-label={t("partituras.mais")}>+</a>
           </div>
-        {/if}
+        {/snippet}
         {#key `${hino.numero}:${daPartitura.tom}`}
-          <Partitura numero={hino.numero} tom={daPartitura.tom} descricao={descricaoDaPartitura} estado={daPartitura.estado} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} aoCarregar={retomada.aoPartituraCarregada} />
+          <Partitura numero={hino.numero} tom={daPartitura.tom} acoes={daPartitura.estado === "tem" ? tonsDaPartitura : undefined} descricao={descricaoDaPartitura} estado={daPartitura.estado} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} aoCarregar={retomada.aoPartituraCarregada} />
         {/key}
       </div>
     {/if}
@@ -406,8 +406,8 @@
 {/if}
 
 <style>
-  /* Os botões de instrumento: alinhados à direita, numa linha só (o instrumento em uso, o anterior e o "+", todos do mesmo tamanho). */
-  .tons-partitura { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 0.4rem; margin: 0 0 0.6rem; }
+  /* Os botões de instrumento: na linha do zoom, à direita, numa linha só (o instrumento em uso, o anterior e o "+", todos do mesmo tamanho). */
+  .tons-partitura { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 0.4rem; margin-left: auto; }
   .botao-tom { box-sizing: border-box; min-width: 2.5rem; height: 2.5rem; padding: 0 0.7rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); color: inherit; font: inherit; font-size: 0.95rem; line-height: 1; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .botao-tom[aria-pressed="true"] { border-color: var(--acento); background: var(--acento); color: var(--acento-texto); font-weight: 700; }
   main.partitura-larga { max-width: 64rem; }
