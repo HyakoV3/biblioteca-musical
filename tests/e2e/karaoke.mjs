@@ -1828,8 +1828,11 @@ async function principal() {
   confere(b1 !== null && b1 >= 0.05 && b1 <= 0.25, `Temporizador de 10 s: a barra de progresso começa pequena (~10% aos 1,5 s): ${b1 === null ? "sem barra" : Math.round(b1 * 100) + "%"}`);
   const f1 = await faltam();
   confere(f1 !== null && f1 >= 8 && f1 <= 10 && (await soando()), `Temporizador de 10 s: o botão mostra o que falta (8 a 10 s após 1,5 s) e o tom soa: faltam ${f1}`);
+  // Contando, os dois botões seguem na altura de repouso: "Parar · 8 s" cabe no botão de 34% sem quebrar.
+  const alturasContando = await av(`(() => { const p = document.getElementById('painel-afinador'); return ['.tocar-la', '.tocar-nota'].map((c) => Math.round(p.querySelector(c).getBoundingClientRect().height)); })()`);
+  confere(alturasContando.every((h) => h <= 72), `Afinador: contando, os dois botões não crescem (o texto não quebra): ${JSON.stringify(alturasContando)}`);
   const rotuloAcessivel = await av(`document.querySelector('#painel-afinador :is(.grande, .tocar-nota)[data-ativo="true"]').textContent.replace(/\\s+/g, ' ').trim()`);
-  confere(/^(Stop|Parar|Detener) · (\d+ s left|faltam \d+ s|faltan \d+ s)$/.test(rotuloAcessivel), `Temporizador: o botão segue sendo o de parar, com a contagem junto e o separador com espaços: "${rotuloAcessivel}"`);
+  confere(/^(Stop|Parar|Detener) · \d+ s$/.test(rotuloAcessivel), `Temporizador: o botão segue sendo o de parar, com a contagem junto e o separador com espaços: "${rotuloAcessivel}"`);
 
   // Trocar de nota recomeça a contagem: aos ~7 s faltam ~3; ao tocar a outra nota, voltam a faltar ~10.
   await dormir(5500);
