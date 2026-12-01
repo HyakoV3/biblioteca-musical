@@ -404,11 +404,11 @@
         {#if partituras.instalados.length > 1}
           <!-- Mais de um instrumento instalado: qual aparece na aba Partitura (lembrado neste aparelho). -->
           <p class="rotulo-grupo" id="rotulo-tom-partitura">{t("partituras.mostrar")}</p>
-          <fieldset class="segmentos modo" aria-labelledby="rotulo-tom-partitura">
-            {@render opcoes("tom-partitura", partituras.instalados, partituras.ativo ?? "", (id) => partituras.escolher(id as Tom), (id) => t(`partituras.tom.${id as Tom}`))}
+          <fieldset class="segmentos tons" aria-labelledby="rotulo-tom-partitura">
+            {@render opcoes("tom-partitura", partituras.instalados, partituras.ativo ?? "", (id) => partituras.escolher(id as Tom), (id) => t(`partituras.curto.${id as Tom}`))}
           </fieldset>
         {/if}
-        <button class="botao" id="partituras-gerenciar" aria-expanded={listaAberta} aria-controls={listaAberta ? "partituras-lista" : undefined} disabled={partituras.ocupado} onclick={() => (gerenciando = !gerenciando)}>{listaAberta ? t("partituras.fechar_lista") : t("partituras.gerenciar")}</button>
+        <button class="botao gerenciar" id="partituras-gerenciar" aria-expanded={listaAberta} aria-controls={listaAberta ? "partituras-lista" : undefined} disabled={partituras.ocupado} onclick={() => (gerenciando = !gerenciando)}>{listaAberta ? t("partituras.fechar_lista") : t("partituras.gerenciar")}</button>
         {#if listaAberta}
         <div id="partituras-lista">
         {#each partituras.tons as l (l.tom)}
@@ -579,6 +579,10 @@
   .segmentos { display: flex; gap: 0.4rem; margin: 0; padding: 0; border: 0; }
   /* O modo tem quatro opções: 2 por linha no celular em pé e 4 por linha numa janela larga (o rem acompanha a fonte do sistema). */
   .segmentos.modo { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+  /* "Mostrar partitura em": nomes curtos, 3 a 4 por linha no celular em pé. */
+  .segmentos.tons { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr)); }
+  .segmentos.tons span { padding-inline: 0.25rem; }
+  .gerenciar { display: block; width: 100%; margin: 1rem 0; }
   .segmentos:disabled { opacity: 0.6; }
   .segmentos:disabled input { cursor: not-allowed; }
   .segmentos label { position: relative; flex: 1; }

@@ -21,7 +21,7 @@
   import RetornoDaGravacao from "#lib/RetornoDaGravacao.svelte";
   import { guardarLugar, retomarLugar, type AbaDoHino } from "#lib/lugarDoHino.svelte";
   import Partitura from "#lib/Partitura.svelte";
-  import { partituraDoHino, temAbaPartitura, tonsInstalados } from "#lib/partitura"; import { partituras } from "#lib/partituras/partituras.svelte"; import { escolhaDoTom } from "#lib/partituras/escolha.svelte"; import { tonalidadeNoTom } from "#lib/partituras/tonalidade"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
+  import { partituraDoHino, temAbaPartitura, tonsInstalados } from "#lib/partitura"; import { partituras } from "#lib/partituras/partituras.svelte"; import type { Tom } from "#lib/partituras/tipos"; import { escolhaDoTom } from "#lib/partituras/escolha.svelte"; import { tonalidadeNoTom } from "#lib/partituras/tonalidade"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
   import Player from "#lib/Player.svelte";
   import { propsControleTamanho, rotulosControleTamanho } from "#lib/controleTamanho";
   import { ESCALAS_LETRA, PASSO_PADRAO, escalaDoPasso, limitarPasso, type Alinhamento } from "#lib/leitura";
@@ -49,6 +49,12 @@
   const temPartitura = $derived(temAbaPartitura(daPartitura.estado));
   // Os instrumentos (tons) em que ESTE hino tem partitura instalada: os botões de troca da aba Partitura (o escolhido fica lembrado, como em Ajustes).
   const tonsDoHino = $derived(daPartitura.estado === "tem" ? tonsInstalados(biblioteca.pacote?.partituras ?? {}).filter((tom) => biblioteca.pacote?.partituras[tom]?.includes(numero)) : []);
+  // A barra mostra só o instrumento em uso e o anterior (ou, sem anterior, outro instalado que tem este hino): tocar no outro troca os dois. Os demais, em Ajustes.
+  const tonsDaBarra = $derived.by(() => {
+    const outros = tonsDoHino.filter((tom) => tom !== daPartitura.tom);
+    const par = outros.includes(escolhaDoTom.anterior as Tom) ? (escolhaDoTom.anterior as Tom) : outros[0];
+    return daPartitura.tom ? [daPartitura.tom, ...(par ? [par] : [])] : [];
+  });
   // As abas deste hino, na ordem da barra. Com só a Letra não há barra.
   const abas = $derived<Aba[]>([...(temAudio ? (["ouvir"] as const) : []), "letra", ...(temPartitura ? (["partitura"] as const) : [])]);
   const ROTULOS = { ouvir: "hino.aba_ouvir", letra: "hino.aba_letra", partitura: "hino.aba_partitura" } as const;
@@ -375,8 +381,8 @@
         {#if daPartitura.estado === "tem"}
           <!-- Trocar de instrumento sem sair do hino; o "+" leva a Ajustes para baixar outros. -->
           <div class="tons-partitura" role="group" aria-label={t("partituras.trocar")}>
-            {#each tonsDoHino as tom (tom)}
-              <button class="botao-tom" aria-pressed={tom === daPartitura.tom} onclick={() => partituras.escolher(tom)}>{t(`partituras.curto.${tom}`)}</button>
+            {#each tonsDaBarra as tom (tom)}
+              <button class="botao-tom" aria-pressed={tom === daPartitura.tom} onclick={() => partituras.escolher(tom, daPartitura.tom)}>{t(`partituras.curto.${tom}`)}</button>
             {/each}
             <a class="botao-tom" href={biblioteca.pacote?.exemplo ? "/ajustes?abrir=hinario" : "/ajustes?abrir=partituras"} aria-label={t("partituras.mais")}>+</a>
           </div>
@@ -400,8 +406,9 @@
 {/if}
 
 <style>
-  .tons-partitura { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.6rem; }
-  .botao-tom { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.9rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); color: inherit; font: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  /* Os botões de instrumento: alinhados à direita, numa linha só (o instrumento em uso, o anterior e o "+", todos do mesmo tamanho). */
+  .tons-partitura { display: flex; flex-wrap: nowrap; justify-content: flex-end; gap: 0.4rem; margin: 0 0 0.6rem; }
+  .botao-tom { box-sizing: border-box; min-width: 2.5rem; height: 2.5rem; padding: 0 0.7rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); color: inherit; font: inherit; font-size: 0.95rem; line-height: 1; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .botao-tom[aria-pressed="true"] { border-color: var(--acento); background: var(--acento); color: var(--acento-texto); font-weight: 700; }
   main.partitura-larga { max-width: 64rem; }
   .botao-icone { min-width: 3rem; padding: 0; }
