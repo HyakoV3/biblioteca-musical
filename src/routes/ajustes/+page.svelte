@@ -58,6 +58,7 @@
   let rolou = false;
   onMount(() => {
     if (alvoDoLink === "partituras" || alvoDoLink === "hinario") conteudoAberto = true;
+    if (alvoDoLink === "partituras") gerenciando = true; // quem veio pelo "+" quer escolher instrumentos: a lista já abre
   });
   $effect(() => {
     if (rolou || !biblioteca.pacote || (alvoDoLink !== "partituras" && alvoDoLink !== "hinario") || !conteudoAberto) return;
@@ -142,10 +143,19 @@
   });
   const tonsComErro = $derived(partituras.tons.filter((l) => l.andamento.fase === "erro"));
   // O card das partituras é um resumo (o que está instalado, o que tem atualização, o instrumento mostrado); a lista dos 7 instrumentos, com a escolha múltipla,
-  // abre sob "Gerenciar instrumentos…". Abre sozinha enquanto nada está instalado (aí o aviso "baixe primeiro o hinário" também aparece) e durante um download ou erro (o progresso e o aviso ficam dentro dela).
-  let gerenciando = $state<boolean | undefined>(undefined);
+  // abre sob "Gerenciar instrumentos…". Abre sozinha, uma vez, quando nada está instalado, quando um download começa ou quando algo dá erro (o progresso e o aviso
+  // ficam dentro dela); depois disso fica como a pessoa deixou (não fecha sozinha ao terminar o primeiro download).
+  let gerenciando = $state(false);
+  let decididaSozinha = false;
+  $effect(() => {
+    if (decididaSozinha || !biblioteca.pacote) return;
+    if (partituras.instalados.length === 0 || partituras.ocupado || tonsComErro.length > 0) {
+      decididaSozinha = true;
+      gerenciando = true;
+    }
+  });
+  const listaAberta = $derived(gerenciando);
   const nomeDoTom = (tom: Tom) => t(`partituras.tom.${tom}`);
-  const listaAberta = $derived((gerenciando ?? partituras.instalados.length === 0) || partituras.ocupado || tonsComErro.length > 0);
   const resumoDasPartituras = $derived.by(() => {
     if (embutidas) return t("partituras.embutidas", { total: i18n.tn("plural.partituras", instaladas) });
     if (partituras.instalados.length === 0) return t("partituras.resumo_nenhuma");
@@ -398,7 +408,7 @@
             {@render opcoes("tom-partitura", partituras.instalados, partituras.ativo ?? "", (id) => partituras.escolher(id as Tom), (id) => t(`partituras.tom.${id as Tom}`))}
           </fieldset>
         {/if}
-        <button class="botao" id="partituras-gerenciar" aria-expanded={listaAberta} aria-controls="partituras-lista" disabled={partituras.ocupado || tonsComErro.length > 0} onclick={() => (gerenciando = !listaAberta)}>{listaAberta ? t("partituras.fechar_lista") : t("partituras.gerenciar")}</button>
+        <button class="botao" id="partituras-gerenciar" aria-expanded={listaAberta} aria-controls={listaAberta ? "partituras-lista" : undefined} disabled={partituras.ocupado} onclick={() => (gerenciando = !gerenciando)}>{listaAberta ? t("partituras.fechar_lista") : t("partituras.gerenciar")}</button>
         {#if listaAberta}
         <div id="partituras-lista">
         {#each partituras.tons as l (l.tom)}

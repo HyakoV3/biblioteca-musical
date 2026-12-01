@@ -2217,8 +2217,8 @@ async function principal() {
   // o título dele estar no topo, com folga de alguns pixels para o ajuste de layout que ainda acontece depois da rolagem.)
   await av(`localStorage.removeItem('prefs.ajustes'); 1`);
   await irParaAjustes(`${AJ}?abrir=partituras`);
-  const viaLink = await av(`(() => { const c = document.getElementById('partituras'); const r = c.getBoundingClientRect(); return { conteudo: document.getElementById('conteudo').open, visivel: r.top >= -40 && r.top < window.innerHeight && r.height > 0, topo: Math.round(r.top), salvo: localStorage.getItem('prefs.ajustes') }; })()`);
-  confere(viaLink.conteudo === true && viaLink.visivel === true && viaLink.salvo === null, `Ajustes pelo link da aba Partitura: o Conteúdo abre, as partituras ficam à vista e nada é gravado: ${JSON.stringify(viaLink)}`);
+  const viaLink = await av(`(() => { const c = document.getElementById('partituras'); const r = c.getBoundingClientRect(); return { conteudo: document.getElementById('conteudo').open, visivel: r.top >= -40 && r.top < window.innerHeight && r.height > 0, topo: Math.round(r.top), lista: !!document.getElementById('partituras-lista'), salvo: localStorage.getItem('prefs.ajustes') }; })()`);
+  confere(viaLink.conteudo === true && viaLink.visivel === true && viaLink.lista === true && viaLink.salvo === null, `Ajustes pelo link da aba Partitura: o Conteúdo abre, a lista de instrumentos já vem aberta, as partituras ficam à vista e nada é gravado: ${JSON.stringify(viaLink)}`);
   await irParaAjustes(AJ);
   const semLink = await estadoCartoes();
   confere(semLink.conteudo === false, `Ajustes sem o parâmetro: o Conteúdo volta a abrir fechado (a abertura pelo link não ficou): ${JSON.stringify(semLink)}`);
