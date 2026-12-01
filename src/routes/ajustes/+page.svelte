@@ -141,6 +141,10 @@
     const partes = [baixar.length > 0 ? t("partituras.vai_baixar", { lista: baixar.map(nome).join(", ") }) : null, atualizar.length > 0 ? t("partituras.vai_atualizar", { lista: atualizar.map(nome).join(", ") }) : null];
     return { rotulo, resumo: partes.filter(Boolean).join(" · ") };
   });
+  // O 2º ⓘ some quando não há mais atualização: a explicação volta a começar fechada na próxima vez que aparecer.
+  $effect(() => {
+    if (partituras.aAtualizar.length === 0) explicacoes.atualizacao = false;
+  });
   const tonsComErro = $derived(partituras.tons.filter((l) => l.andamento.fase === "erro"));
   // O card das partituras é um resumo (o que está instalado, o que tem atualização, o instrumento mostrado); a lista dos 7 instrumentos, com a escolha múltipla,
   // abre sob "Gerenciar instrumentos…". Abre sozinha, uma vez, quando nada está instalado, quando um download começa ou quando algo dá erro (o progresso e o aviso
