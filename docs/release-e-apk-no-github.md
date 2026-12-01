@@ -77,7 +77,7 @@ Os APKs do GitHub saem **só com o pacote de exemplo embutido** (5 hinos de dom�
 
 ## Identificador do app (applicationId)
 
-`br.pro.bibliotecamusical` (`tauri.conf.json` e `build.gradle.kts`). **Não pode mudar depois de publicado na Play Store.**
+`app.bibliotecamusical` (`tauri.conf.json` e `build.gradle.kts`; trocado em 2026-12-01 do antigo `br.pro.bibliotecamusical`, ver `roadmap-pendencias.md`). **Não pode mudar depois de publicado na Play Store.**
 
 ## Dependabot
 

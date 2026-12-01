@@ -39,10 +39,10 @@ if (!assinaturaConfigurada && (ksArquivo != null || ksSenha != null || ksAlias !
 
 android {
     compileSdk = 37
-    namespace = "br.pro.bibliotecamusical"
+    namespace = "app.bibliotecamusical"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "br.pro.bibliotecamusical"
+        applicationId = "app.bibliotecamusical"
         minSdk = 24
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()

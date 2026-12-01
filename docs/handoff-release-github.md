@@ -21,7 +21,7 @@ Referência pronta para copiar: `~/Development/nicska/.github/workflows/release.
 - **Já tem:** `ci.yml` (web, conversor, leitor), vandame (`claude-code-review.yml`, `claude-resolve-threads.yml`) e os segredos `VANDAME_APP_ID`, `VANDAME_APP_PRIVATE_KEY`, `CLAUDE_CODE_OAUTH_TOKEN_ENTERPRISE` e `_PESSOAL`.
 - **Falta:** workflow de release, assinatura no `build.gradle.kts`, chave de envio, segredos do Android.
 - **Versão** hoje `0.3.0` (`package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`; `tauri.properties` gera `versionCode=3000`).
-- **applicationId** `br.pro.bibliotecamusical` (`tauri.conf.json` e `build.gradle.kts`). Não muda depois de ir para a Play Store.
+- **applicationId** `app.bibliotecamusical` (`tauri.conf.json` e `build.gradle.kts`). Não muda depois de ir para a Play Store.
 - **Diferença importante:** este app **declara `INTERNET`** (baixa os pacotes de conteúdo). O `release.yml` do Nicska **falha o build se o APK pedir INTERNET**; aqui isso precisa ser **removido ou invertido** (ver passo 4).
 - Não há `rust-toolchain.toml` aqui (o Nicska tem, e o workflow usa `rustup show`).
 
@@ -39,7 +39,7 @@ Referência pronta para copiar: `~/Development/nicska/.github/workflows/release.
    gh secret set ANDROID_KEYSTORE_PASSWORD --repo HyakoV3/biblioteca-musical
    gh secret set ANDROID_KEY_ALIAS --repo HyakoV3/biblioteca-musical      # bibliotecamusical
    gh secret set ANDROID_KEY_PASSWORD --repo HyakoV3/biblioteca-musical
-   gh variable set ANDROID_APPLICATION_ID --repo HyakoV3/biblioteca-musical --body br.pro.bibliotecamusical
+   gh variable set ANDROID_APPLICATION_ID --repo HyakoV3/biblioteca-musical --body app.bibliotecamusical
    ```
 4. **Workflow.** Copie `.github/workflows/release.yml` do Nicska e ajuste:
    - o passo **"Reunir, conferir e somar"**: apague o `if ... grep -q 'android.permission.INTERNET' ... exit 1` (este app precisa de internet);
