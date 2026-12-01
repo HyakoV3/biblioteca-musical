@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.23] (2026-12-01)
+
+<!-- tezcat: bibliotecamusical v0.3.23 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 3 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 4 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 8 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.0/100** — 542/552 classe(s) aprovada(s), 10 reprovada(s).
+
 ## [0.3.22] (2026-12-01)
 
 ### Mudanças
