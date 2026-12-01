@@ -1513,6 +1513,27 @@ Misturar o som **filtrado** com o **original** (seco e molhado) antes do gravado
 - **Ajuste (rc23, 2026-12-01):** o botão "Gerenciar instrumentos…" virou um **chevron** (para baixo fechada, para cima aberta) na linha do título, na mesma coluna dos chevrons dos cartões; o resumo ficou **numa linha** ("Instaladas: Dó · ● 1 atualização") e um **segundo ⓘ** (só com pacote novo) explica quais instrumentos e o que a atualização faz; a caixa de seleção virou um **interruptor (toggle) no desenho do ToggleSwitch do PrimeVue 4** (tema Aura: 2,5 × 1,5 rem, miolo de 1 rem, cores em `tema.css`).
 - **Limite conhecido:** a fonte da versão é o manifesto **embutido** no app, então o aviso só aparece depois de uma versão nova do app com o manifesto atualizado (o fluxo "publicar o pacote → `montar-manifesto-partituras.py --aplicar` → versão do app" já existia). Avisar sem atualizar o app exigiria um manifesto remoto (uma consulta pequena por dia), deixado para depois.
 
+## I-55 — Landing page em bibliotecamusical.app (domínio, DNS e certificado)
+
+- **Status:** em andamento (2026-12-01): domínio comprado e **DNS pronto e propagado**; o site (landing e política em pt, en e es) está pronto no repositório `biblioteca-musical-landingpage`; falta o deploy, o certificado e a caixa de e-mail do contato.
+- **Origem:** o responsável, 2026-12-01 (handoff do DNS).
+- **Prioridade:** a definir; destrava a URL da política de privacidade (exigida pela Play Console) e a página de download do APK.
+
+### O que já está feito
+- **Domínio:** `bibliotecamusical.app`, comprado e com o **DNS pronto e propagado** (conferido em resolvedores públicos).
+- **Sem e-mail por enquanto:** o domínio foi configurado só para a landing page, então ainda **não envia nem recebe e-mail**. O contato público da política de privacidade (`contato@bibliotecamusical.app`) depende de criar a caixa e os registros de e-mail.
+- **Detalhes de infraestrutura** (onde o DNS roda, como mexer na zona, runbooks) ficam **fora deste repositório**, que é público: estão no repositório privado de infraestrutura do responsável.
+
+### O que falta
+1. **Cadastrar o domínio no Dokploy** da landing, com `bibliotecamusical.app` e `www`; o Traefik emite o certificado Let's Encrypt.
+2. **Certificado antes de divulgar:** o `.app` é HSTS preloaded, então só abre por HTTPS e **sem certificado válido o site não carrega**.
+3. **Decidir o redirecionamento** de `www` para o raiz (ou o contrário); hoje os dois resolvem para o servidor.
+4. **Publicar a landing e a política de privacidade** (o site está pronto no repositório `HyakoV3/biblioteca-musical-landingpage`; falta o deploy e a caixa de e-mail do contato) e, no app, mostrar o endereço na tela Sobre quando a página estiver no ar (vale um release).
+
+### Observações
+- Domínio novo, **separado** do projeto antigo BibliotecaMusical-CCB.
+- O ID do app (`app.bibliotecamusical`) é este domínio ao contrário (decidido em 2026-12-01; ver `roadmap-pendencias.md`).
+
 ---
 
 ## I-NN — Título curto
