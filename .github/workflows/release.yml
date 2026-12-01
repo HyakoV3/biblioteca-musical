@@ -177,11 +177,11 @@ jobs:
           # As duas arquiteturas de celular: arm64 (a maioria) e armv7 (aparelhos com o sistema em 32 bits, como alguns Galaxy A13). Sem as duas, o Play
           # filtra esses aparelhos ("não é compatível") e não há erro visível no build.
           for abi in arm64-v8a armeabi-v7a; do
-            unzip -l "saida/bibliotecamusical-$v.apk" | grep -q "lib/$abi/" || { echo "::error::o APK não traz o código nativo de $abi"; exit 1; }
+            unzip -l "saida/bibliotecamusical-$v.apk" | grep "lib/$abi/" > /dev/null || { echo "::error::o APK não traz o código nativo de $abi"; exit 1; }
           done
           if [ -f "saida/bibliotecamusical-$v.aab" ]; then
             for abi in arm64-v8a armeabi-v7a; do
-              unzip -l "saida/bibliotecamusical-$v.aab" | grep -q "lib/$abi/" || { echo "::error::o AAB não traz o código nativo de $abi"; exit 1; }
+              unzip -l "saida/bibliotecamusical-$v.aab" | grep "lib/$abi/" > /dev/null || { echo "::error::o AAB não traz o código nativo de $abi"; exit 1; }
             done
           fi
           # Certificado fixado: a impressão digital SHA-256 do certificado de envio fica na variável do repositório ANDROID_CERT_SHA256 (Settings > Secrets and variables >
