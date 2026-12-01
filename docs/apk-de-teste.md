@@ -82,7 +82,7 @@ Sai `src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal
 de `src-tauri/gen/android/app/src/main/jniLibs/*/` antes de gerar: elas ficam lá (pasta gerada, fora do Git) e entram no APK sem uso (foi o que aconteceu do 062 ao 064, +3,8 MB).
 **Não use `--debug`**: o APK fica com ~270 MB.
 
-`--target aarch64` gera só para `arm64` (quase todos os celulares atuais; aparelhos de 32 bits não instalam).
+`--target aarch64` gera só para `arm64`; para incluir os aparelhos com o sistema em 32 bits (como alguns Galaxy A13), acrescente `armv7` (`--target aarch64 armv7`), como o release do GitHub faz desde o `rc25`.
 
 ## Assinar (obrigatório para instalar)
 

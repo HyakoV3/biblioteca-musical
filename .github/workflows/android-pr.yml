@@ -1,6 +1,6 @@
 name: android-pr
 
-# Compila o APK de teste (arm64, chave descartável) nas PRs que mexem no Android ou no Rust do app, para o Kotlin, o Gradle, o manifesto e os plugins
+# Compila o APK de teste (arm64 e armv7, chave descartável) nas PRs que mexem no Android ou no Rust do app, para o Kotlin, o Gradle, o manifesto e os plugins
 # não quebrarem só na hora do release. Confere as permissões com o mesmo script do release. Não publica nada e nunca vê os segredos de assinatura.
 on:
   pull_request:
@@ -55,13 +55,13 @@ jobs:
       - name: Chave descartável (só para o APK instalar)
         run: keytool -genkeypair -keystore "$RUNNER_TEMP/assinatura.jks" -storepass teste-descartavel -keypass teste-descartavel -alias teste -keyalg RSA -keysize 2048 -validity 3 -dname "CN=Biblioteca Musical teste" > /dev/null
 
-      - name: Compilar o APK (arm64)
+      - name: Compilar o APK (arm64 e armv7)
         env:
           BM_KEYSTORE: ${{ runner.temp }}/assinatura.jks
           BM_KEYSTORE_PASSWORD: teste-descartavel
           BM_KEY_ALIAS: teste
           BM_KEY_PASSWORD: teste-descartavel
-        run: npm run tauri -- android build --apk --target aarch64 --ci
+        run: npm run tauri -- android build --apk --target aarch64 armv7 --ci
 
       - name: Conferir as permissões
         run: |
