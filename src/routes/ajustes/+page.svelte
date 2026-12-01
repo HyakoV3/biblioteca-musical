@@ -539,6 +539,7 @@
 
         <h3>{t("sobre.privacidade_titulo")}</h3>
         <p>{t("sobre.privacidade")}</p>
+        <p class="meta url">{t("sobre.site")}</p>
 
         <h3>{t("sobre.codigo_titulo")}</h3>
         <p>{t("sobre.codigo")}</p>
@@ -587,7 +588,7 @@
   .sobre ul.creditos { padding-left: 0; list-style: none; }
   .creditos li { display: grid; gap: 0.15rem; padding: 0.7rem 0; border-top: 0.0625rem solid var(--borda-controle); }
   .creditos li:first-child { border-top: 0; }
-  .creditos .url { overflow-wrap: anywhere; }
+  .sobre .url, .creditos .url { overflow-wrap: anywhere; }
   .licenca summary {
     display: flex; justify-content: space-between; align-items: center; gap: var(--espaco); cursor: pointer; list-style: none;
     min-height: var(--toque-minimo); padding: 0; font-weight: 500; color: var(--acento);
