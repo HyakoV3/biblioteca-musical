@@ -23,6 +23,9 @@
     desabilitarBaixar = false,
     desabilitarRemover = false,
     confirmarRemocao,
+    selecionavel = false,
+    selecionado = false,
+    aoSelecionar,
   }: {
     titulo: string;
     detalhe: string;
@@ -45,6 +48,10 @@
     desabilitarRemover?: boolean;
     /** Com isto, Remover não apaga na hora: pede a confirmação aqui mesmo, na linha (o título e o texto do que será apagado). Sem isto, `aoRemover` roda direto. */
     confirmarRemocao?: { titulo: string; texto: string };
+    /** Em lista de escolha múltipla (as partituras): em vez do botão Baixar, uma caixa de seleção com o mesmo rótulo; a ação de baixar fica fora da linha. */
+    selecionavel?: boolean;
+    selecionado?: boolean;
+    aoSelecionar?: (marcado: boolean) => void;
   } = $props();
 
   // A confirmação em linha (UX-008): a mesma para o hinário, as partituras e os sons. O foco vai para Cancelar (a saída segura) e volta para Remover ao fechar.
@@ -110,6 +117,8 @@
         </div>
       </div>
     {/if}
+  {:else if selecionavel && rotuloBaixar}
+    <label class="selecionar"><input type="checkbox" checked={selecionado} disabled={desabilitarBaixar} onchange={(e) => aoSelecionar?.(e.currentTarget.checked)} /> {rotuloBaixar}</label>
   {:else if rotuloBaixar}
     <button class="botao primario" disabled={desabilitarBaixar} onclick={aoBaixar}>{rotuloBaixar}</button>
   {/if}
@@ -120,6 +129,8 @@
   .pacote { display: grid; gap: var(--espaco); margin: 0.6rem 0; padding: 0.8rem 0.9rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); }
   .pacote:focus { outline: none; }
   .pacote-info { display: grid; gap: 0.15rem; }
+  .selecionar { display: flex; align-items: center; gap: var(--espaco); min-height: 2.75rem; cursor: pointer; }
+  .selecionar input { width: 1.25rem; height: 1.25rem; accent-color: var(--acento); }
   .pacote progress { width: 100%; height: 0.625rem; accent-color: var(--acento); }
   .confirma { padding: 0.8rem 0.9rem; border: 0.0625rem solid var(--perigo); border-radius: var(--raio); background: var(--fundo); }
   .confirma h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }

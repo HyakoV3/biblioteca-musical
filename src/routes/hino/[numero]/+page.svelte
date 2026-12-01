@@ -21,7 +21,7 @@
   import RetornoDaGravacao from "#lib/RetornoDaGravacao.svelte";
   import { guardarLugar, retomarLugar, type AbaDoHino } from "#lib/lugarDoHino.svelte";
   import Partitura from "#lib/Partitura.svelte";
-  import { partituraDoHino, temAbaPartitura } from "#lib/partitura"; import { escolhaDoTom } from "#lib/partituras/escolha.svelte"; import { tonalidadeNoTom } from "#lib/partituras/tonalidade"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
+  import { partituraDoHino, temAbaPartitura, tonsInstalados } from "#lib/partitura"; import { partituras } from "#lib/partituras/partituras.svelte"; import { escolhaDoTom } from "#lib/partituras/escolha.svelte"; import { tonalidadeNoTom } from "#lib/partituras/tonalidade"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
   import Player from "#lib/Player.svelte";
   import { propsControleTamanho, rotulosControleTamanho } from "#lib/controleTamanho";
   import { ESCALAS_LETRA, PASSO_PADRAO, escalaDoPasso, limitarPasso, type Alinhamento } from "#lib/leitura";
@@ -47,6 +47,8 @@
   // em todos (com um aviso e um botão para Ajustes). Num pacote que tem partituras, não aparece nos hinos que não têm.
   const daPartitura = $derived(partituraDoHino(biblioteca.pacote?.partituras ?? {}, escolhaDoTom.atual, numero));
   const temPartitura = $derived(temAbaPartitura(daPartitura.estado));
+  // Os instrumentos (tons) em que ESTE hino tem partitura instalada: os botões de troca da aba Partitura (o escolhido fica lembrado, como em Ajustes).
+  const tonsDoHino = $derived(daPartitura.estado === "tem" ? tonsInstalados(biblioteca.pacote?.partituras ?? {}).filter((tom) => biblioteca.pacote?.partituras[tom]?.includes(numero)) : []);
   // As abas deste hino, na ordem da barra. Com só a Letra não há barra.
   const abas = $derived<Aba[]>([...(temAudio ? (["ouvir"] as const) : []), "letra", ...(temPartitura ? (["partitura"] as const) : [])]);
   const ROTULOS = { ouvir: "hino.aba_ouvir", letra: "hino.aba_letra", partitura: "hino.aba_partitura" } as const;
@@ -370,6 +372,15 @@
 
     {#if temPartitura}
       <div role="tabpanel" id="painel-partitura" aria-labelledby="aba-partitura" hidden={aba !== "partitura"}>
+        {#if daPartitura.estado === "tem"}
+          <!-- Trocar de instrumento sem sair do hino; o "+" leva a Ajustes para baixar outros. -->
+          <div class="tons-partitura" role="group" aria-label={t("partituras.trocar")}>
+            {#each tonsDoHino as tom (tom)}
+              <button class="botao-tom" aria-pressed={tom === daPartitura.tom} onclick={() => partituras.escolher(tom)}>{t(`partituras.curto.${tom}`)}</button>
+            {/each}
+            <a class="botao-tom" href={biblioteca.pacote?.exemplo ? "/ajustes?abrir=hinario" : "/ajustes?abrir=partituras"} aria-label={t("partituras.mais")}>+</a>
+          </div>
+        {/if}
         {#key `${hino.numero}:${daPartitura.tom}`}
           <Partitura numero={hino.numero} tom={daPartitura.tom} descricao={descricaoDaPartitura} estado={daPartitura.estado} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} aoCarregar={retomada.aoPartituraCarregada} />
         {/key}
@@ -389,6 +400,9 @@
 {/if}
 
 <style>
+  .tons-partitura { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.6rem; }
+  .botao-tom { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.9rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); color: inherit; font: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .botao-tom[aria-pressed="true"] { border-color: var(--acento); background: var(--acento); color: var(--acento-texto); font-weight: 700; }
   main.partitura-larga { max-width: 64rem; }
   .botao-icone { min-width: 3rem; padding: 0; }
   .acoes-do-topo { display: inline-flex; align-items: center; gap: var(--espaco-p); }

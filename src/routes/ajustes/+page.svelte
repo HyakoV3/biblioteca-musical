@@ -125,9 +125,21 @@
   const embutidas = $derived(biblioteca.pacote?.exemplo === true && instaladas > 0);
   // "clarinete, trompete… · 480 partituras · 19,4 MB · Instalada" ou "… · 19,4 MB · Não instalada" (o de cada tom).
   function estadoDoTom(l: LojaDoTom): string {
-    const estado = embutidas && l.instalado ? t("partituras.embutidas", { total: i18n.tn("plural.partituras", l.numeros.length) }) : l.instalado ? t("partituras.instalada") : t("partituras.nao_instalada");
+    const instalada = l.desatualizada ? `${t("partituras.instalada")} · ${t("partituras.atualizacao")}` : t("partituras.instalada");
+    const estado = embutidas && l.instalado ? t("partituras.embutidas", { total: i18n.tn("plural.partituras", l.numeros.length) }) : l.instalado ? instalada : t("partituras.nao_instalada");
     return [t(`partituras.instr.${l.tom}`), !embutidas && l.instalado ? i18n.tn("plural.partituras", l.numeros.length) : null, formatarMB(l.bytes, i18n.idioma), estado].filter(Boolean).join(" · ");
   }
+  // A ação única das partituras: o que será baixado e/ou atualizado, o tamanho somado e o rótulo do botão. `null` sem nada a fazer.
+  const acaoDasPartituras = $derived.by(() => {
+    const baixar = partituras.aBaixar;
+    const atualizar = partituras.aAtualizar;
+    if (baixar.length + atualizar.length === 0) return null;
+    const nome = (l: LojaDoTom) => t(`partituras.tom.${l.tom}`);
+    const tamanho = formatarMB([...baixar, ...atualizar].reduce((soma, l) => soma + l.bytes, 0), i18n.idioma);
+    const rotulo = baixar.length > 0 && atualizar.length > 0 ? t("partituras.acao_ambos", { tamanho }) : baixar.length > 0 ? t("partituras.acao_baixar", { tamanho }) : t("partituras.acao_atualizar", { tamanho });
+    const partes = [baixar.length > 0 ? t("partituras.vai_baixar", { lista: baixar.map(nome).join(", ") }) : null, atualizar.length > 0 ? t("partituras.vai_atualizar", { lista: atualizar.map(nome).join(", ") }) : null];
+    return { rotulo, resumo: partes.filter(Boolean).join(" · ") };
+  });
   const tonsComErro = $derived(partituras.tons.filter((l) => l.andamento.fase === "erro"));
   // A explicação de cada seção aparece enquanto o conteúdo NÃO está instalado (é a hora em que ela serve) e some depois; o ⓘ a traz de volta.
   let explicacoes = $state({ hinario: false, partituras: false, sons: false });
@@ -378,6 +390,9 @@
             rotuloBaixar={t("partituras.baixar", { tamanho: formatarMB(l.bytes, i18n.idioma) })}
             aoBaixar={() => l.baixar()}
             desabilitarBaixar={instalando.ocupado || !hinarioInstalado}
+            selecionavel
+            selecionado={partituras.marcado(l.tom)}
+            aoSelecionar={(sim) => partituras.marcar(l.tom, sim)}
           />
           {#if l.andamento.fase === "erro"}
             <Aviso tipo="erro">{traduzirErroDoDownload(l.andamento.erro, t)}</Aviso>
@@ -392,6 +407,13 @@
             </Aviso>
           {/if}
         {/each}
+        {#if acaoDasPartituras && hinarioInstalado}
+          <!-- O botão único: baixa os instrumentos marcados e atualiza os que têm pacote novo, um de cada vez. -->
+          <div class="acao-partituras" id="partituras-acao">
+            <span class="meta">{acaoDasPartituras.resumo}</span>
+            <button class="botao primario" disabled={instalando.ocupado} onclick={() => partituras.baixarPendentes()}>{acaoDasPartituras.rotulo}</button>
+          </div>
+        {/if}
         {#if partituras.instalados.length > 1}
           <!-- Mais de um instrumento instalado: qual aparece na aba Partitura (lembrado neste aparelho). -->
           <p class="rotulo-grupo" id="rotulo-tom-partitura">{t("partituras.mostrar")}</p>
@@ -522,6 +544,7 @@
     border: var(--borda-padrao); background: var(--superficie); color: var(--texto);
   }
   /* Aparência: três opções lado a lado; a escolhida tem "✓", negrito e borda de acento (não só cor). */
+  .acao-partituras { display: grid; gap: var(--espaco); margin: 0.6rem 0; }
   .rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
   .rotulo-grupo:first-of-type { margin-top: 0.4rem; }
   .segmentos { display: flex; gap: 0.4rem; margin: 0; padding: 0; border: 0; }

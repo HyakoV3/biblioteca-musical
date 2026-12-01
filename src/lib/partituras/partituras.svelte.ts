@@ -8,6 +8,7 @@ import { tomAtivo, tonsInstalados } from "../partitura";
 import { escolhaDoTom } from "./escolha.svelte";
 import { MANIFESTO } from "./manifesto";
 import type { PacoteDoTom, Tom } from "./tipos";
+import { desatualizado, versoes } from "./versoes.svelte";
 
 type Importacao = ReturnType<typeof criarImportacao>;
 
@@ -24,6 +25,7 @@ async function baixarPacote(pacote: PacoteDoTom, importacao: Importacao, aoComec
 
 function criarLoja(pacote: PacoteDoTom) {
   const importacao = criarImportacao(pacote);
+  const instalado = () => (biblioteca.pacote?.partituras[pacote.tom]?.length ?? 0) > 0;
   /** As partituras que o Rust recusou na última instalação deste tom (não passaram na verificação do SVG), para a tela avisar. */
   let recusadas = $state<Recusada[]>([]);
   return importacao.publico({
@@ -33,18 +35,25 @@ function criarLoja(pacote: PacoteDoTom) {
       return biblioteca.pacote?.partituras[pacote.tom] ?? [];
     },
     get instalado() {
-      return (biblioteca.pacote?.partituras[pacote.tom]?.length ?? 0) > 0;
+      return instalado();
+    },
+    /** Há um pacote mais novo que o instalado (o do manifesto do app)? Não vale para as partituras embutidas do exemplo, que são do app. */
+    get desatualizada() {
+      return instalado() && biblioteca.pacote?.exemplo === false && desatualizado(versoes.de(pacote.tom), pacote.sha256);
     },
     get recusadas() {
       return recusadas;
     },
     async baixar() {
       const novas = await baixarPacote(pacote, importacao, () => (recusadas = []));
-      if (novas) recusadas = novas;
+      if (!novas) return;
+      recusadas = novas;
+      versoes.gravar(pacote.tom, pacote.sha256);
     },
     async remover() {
       recusadas = [];
       await importacao.remover(() => biblioteca.removerPartituras(pacote.tom));
+      if (importacao.andamento.fase !== "erro") versoes.limpar(pacote.tom);
     },
   });
 }
@@ -54,6 +63,12 @@ const lojas = MANIFESTO.pacotes.map(criarLoja);
 
 export type LojaDoTom = (typeof lojas)[number];
 
+/** Os tons que a pessoa marcou em Ajustes para baixar (a lista só guarda a intenção; o que já está instalado é ignorado). */
+let marcados = $state<Tom[]>([]);
+
+/** O que o botão único de Ajustes faz: baixar os marcados que não estão instalados e atualizar os instalados desatualizados, na ordem dos tons. */
+const pendentes = () => lojas.filter((l) => l.desatualizada || (marcados.includes(l.tom) && !l.instalado));
+
 export const partituras = {
   /** Os tons que dá para baixar. */
   get tons(): readonly LojaDoTom[] {
@@ -62,6 +77,26 @@ export const partituras = {
   /** O tom de um pacote publicado, ou `undefined`. */
   de(tom: Tom): LojaDoTom | undefined {
     return lojas.find((l) => l.tom === tom);
+  },
+  /** Os tons marcados para baixar que ainda não estão instalados. */
+  get aBaixar(): LojaDoTom[] {
+    return lojas.filter((l) => marcados.includes(l.tom) && !l.instalado);
+  },
+  /** Os tons instalados com pacote mais novo disponível. */
+  get aAtualizar(): LojaDoTom[] {
+    return lojas.filter((l) => l.desatualizada);
+  },
+  marcado: (tom: Tom): boolean => marcados.includes(tom),
+  marcar(tom: Tom, sim: boolean) {
+    marcados = sim ? [...marcados.filter((t) => t !== tom), tom] : marcados.filter((t) => t !== tom);
+  },
+  /** Baixa e atualiza tudo o que está pendente, um tom de cada vez; para no primeiro erro (o que sobrou segue marcado). */
+  async baixarPendentes() {
+    for (const l of pendentes()) {
+      await l.baixar();
+      if (l.andamento.fase === "erro" || !l.instalado || l.desatualizada) break;
+      marcados = marcados.filter((t) => t !== l.tom);
+    }
   },
   /** Algum tom está baixando, conferindo ou instalando agora? */
   get ocupado(): boolean {

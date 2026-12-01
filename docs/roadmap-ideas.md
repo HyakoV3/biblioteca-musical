@@ -1504,6 +1504,13 @@ Misturar o som **filtrado** com o **original** (seco e molhado) antes do gravado
 - **Status:** em implementação (2026-12-01): os 6 pacotes estão publicados (Dó já existia) e o app (Rust por tom, manifesto, Ajustes e a aba Partitura) está na branch `feat/partituras-por-tom`. Antes: rascunho (2026-11-30). Os **4 pacotes de partituras já foram gerados e publicados** (Si♭, Lá, Mi♭ 2s e Fá, em `biblioteca-musical-pacotes`); falta o app deixar a pessoa escolher e baixar vários. O texto completo, com a ideia, o espaço em disco (cerca de 130 MB por tom instalado) e **todos os locais impactados**, está em [`ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md).
 - **Origem:** o responsável, 2026-11-30.
 
+## I-54 — Escolha múltipla das partituras, troca de instrumento no hino e aviso de atualização
+
+- **Status:** feita (2026-12-01), junto do I-53, na branch `feat/partituras-selecao-e-atualizacao`.
+- **Origem:** o responsável, 2026-12-01 (depois de testar o rc19).
+- **O que mudou:** (1) **Ajustes → Partituras:** a lista de 7 instrumentos tem uma caixa de seleção em cada linha (no lugar de um botão Baixar por linha) e **um botão único** embaixo ("Baixar (38 MB)", "Atualizar (19 MB)" ou "Baixar e atualizar (57 MB)"), que baixa os marcados e atualiza os desatualizados, um de cada vez (para no primeiro erro). Remover continua por linha, com a confirmação. (2) **Aba Partitura do hino:** botões com os instrumentos instalados que têm aquele hino (marcado = o que aparece, lembrado no aparelho) e um "+" que leva a Ajustes. (3) **Aviso de atualização:** o app guarda o SHA-256 do pacote que instalou de cada tom (`localStorage`, chave `partituras.versoes`) e compara com o do manifesto embutido: se for outro, a linha diz "Atualização disponível" e o botão único oferece Atualizar. Instalação anterior ao aviso (sem registro) conta como desatualizada, uma vez. As partituras embutidas do exemplo não entram.
+- **Limite conhecido:** a fonte da versão é o manifesto **embutido** no app, então o aviso só aparece depois de uma versão nova do app com o manifesto atualizado (o fluxo "publicar o pacote → `montar-manifesto-partituras.py --aplicar` → versão do app" já existia). Avisar sem atualizar o app exigiria um manifesto remoto (uma consulta pequena por dia), deixado para depois.
+
 ---
 
 ## I-NN — Título curto
