@@ -249,7 +249,6 @@ export const en: Dicionario = {
   "afinador.parar_sozinho": "Stop by itself after:",
   "afinador.temporizador_vale": "Applies to the reference note and to another note.",
   "afinador.segundos": "{n} seconds",
-  "afinador.faltam": "{n} s left",
   "afinador.encerrou": "Tone stopped by the timer.",
   "gravador.reduzir_ruido": "Reduce noise",
   "gravador.ruido_desligado": "Off",

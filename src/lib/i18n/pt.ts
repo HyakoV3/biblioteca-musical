@@ -249,7 +249,6 @@ export const pt = {
   "afinador.parar_sozinho": "Parar sozinho depois de:",
   "afinador.temporizador_vale": "Vale para o tom de referência e para outra nota.",
   "afinador.segundos": "{n} segundos",
-  "afinador.faltam": "faltam {n} s",
   "afinador.encerrou": "Tom encerrado pelo temporizador.",
   "gravador.reduzir_ruido": "Reduzir ruído",
   "gravador.ruido_desligado": "Desligado",

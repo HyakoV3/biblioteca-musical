@@ -249,7 +249,6 @@ export const es: Dicionario = {
   "afinador.parar_sozinho": "Detener solo después de:",
   "afinador.temporizador_vale": "Vale para la nota de referencia y para otra nota.",
   "afinador.segundos": "{n} segundos",
-  "afinador.faltam": "faltan {n} s",
   "afinador.encerrou": "Tono detenido por el temporizador.",
   "gravador.reduzir_ruido": "Reducir ruido",
   "gravador.ruido_desligado": "Apagado",

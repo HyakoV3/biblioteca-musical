@@ -171,9 +171,9 @@
 </script>
 
 {#snippet rotuloParar()}
-  <!-- Um só trecho de texto (sem os espaços que o Svelte tira do começo de um <span>): "Parar · faltam 14 s". A contagem fica escondida do leitor de tela
+  <!-- Um só trecho de texto (sem os espaços que o Svelte tira do começo de um <span>): "Parar · 14 s". A contagem fica escondida do leitor de tela
        (o nome do botão segue sendo "Parar" e a contagem não é lida segundo a segundo); só o fim é avisado, no texto de status. -->
-  <span>{t("audio.parar")}{#if restante !== null}<span aria-hidden="true">{` · ${t("afinador.faltam", { n: restante })}`}</span>{/if}</span>
+  <span>{t("audio.parar")}{#if restante !== null}<span aria-hidden="true">{` · ${restante} s`}</span>{/if}</span>
   <!-- A barra de progresso: um fio na borda de baixo do botão que cresce da esquerda para a direita, em passos de 1 s (só `width`, sem transição: assim
        já respeita "reduzir movimento"). Decorativa: o leitor de tela não a lê. -->
   {#if restante !== null}<span class="barra" aria-hidden="true" style:width={`${fracaoFeita(limite, restante) * 100}%`}></span>{/if}
