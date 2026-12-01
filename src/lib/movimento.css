@@ -28,6 +28,16 @@ li > a,
     color var(--duracao) ease;
 }
 
+/* O interruptor das partituras (LinhaPacote): o trilho muda de cor e o miolo desliza (a posição e a cor, no tempo de --duracao, que vira 0 com movimento reduzido). */
+.interruptor-trilho {
+  transition: background-color var(--duracao) ease;
+}
+.interruptor-miolo {
+  transition:
+    left var(--duracao) ease,
+    background-color var(--duracao) ease;
+}
+
 /* A barra de nível do botão Gravar (cresce do centro) acompanha o medidor sem tremer. */
 .nivel {
   transition: width var(--duracao) linear;

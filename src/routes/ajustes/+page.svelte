@@ -141,6 +141,10 @@
     const partes = [baixar.length > 0 ? t("partituras.vai_baixar", { lista: baixar.map(nome).join(", ") }) : null, atualizar.length > 0 ? t("partituras.vai_atualizar", { lista: atualizar.map(nome).join(", ") }) : null];
     return { rotulo, resumo: partes.filter(Boolean).join(" · ") };
   });
+  // O 2º ⓘ some quando não há mais atualização: a explicação volta a começar fechada na próxima vez que aparecer.
+  $effect(() => {
+    if (partituras.aAtualizar.length === 0) explicacoes.atualizacao = false;
+  });
   const tonsComErro = $derived(partituras.tons.filter((l) => l.andamento.fase === "erro"));
   // O card das partituras é um resumo (o que está instalado, o que tem atualização, o instrumento mostrado); a lista dos 7 instrumentos, com a escolha múltipla,
   // abre sob "Gerenciar instrumentos…". Abre sozinha, uma vez, quando nada está instalado, quando um download começa ou quando algo dá erro (o progresso e o aviso
@@ -159,10 +163,12 @@
   const resumoDasPartituras = $derived.by(() => {
     if (embutidas) return t("partituras.embutidas", { total: i18n.tn("plural.partituras", instaladas) });
     if (partituras.instalados.length === 0) return t("partituras.resumo_nenhuma");
-    return t("partituras.resumo_instaladas", { lista: partituras.instalados.map(nomeDoTom).join(", ") });
+    const texto = t("partituras.resumo_instaladas", { lista: partituras.instalados.map(nomeDoTom).join(", ") });
+    const n = partituras.aAtualizar.length;
+    return n > 0 ? `${texto} · ● ${i18n.tn("plural.atualizacoes", n)}` : texto;
   });
   // A explicação de cada seção aparece enquanto o conteúdo NÃO está instalado (é a hora em que ela serve) e some depois; o ⓘ a traz de volta.
-  let explicacoes = $state({ hinario: false, partituras: false, sons: false });
+  let explicacoes = $state({ hinario: false, partituras: false, sons: false, atualizacao: false });
   /** A explicação e a medida da Saída de áudio, escondidas até a pessoa pedir pelo ⓘ. */
   let saidaInfo = $state(false);
   const algumSomInstalado = $derived(sons.pacotes.some((p) => sons.pacoteInstalado(p)));
@@ -250,6 +256,7 @@
 {#snippet cabecalho(chave: "hinario" | "partituras" | "sons", titulo: string, instalado: boolean, id?: string)}
   <div class="cab-secao linha-entre">
     <h3 class="sub" class:primeiro={chave === "hinario"} {id}>{titulo}</h3>
+    <span class="botoes-cab">
     {#if instalado}
       <button
         type="button"
@@ -262,6 +269,35 @@
         <Icone nome="info" tamanho={20} />
       </button>
     {/if}
+    {#if chave === "partituras" && partituras.aAtualizar.length > 0}
+      <!-- Segundo ⓘ: o que é a atualização e quais instrumentos têm pacote novo (o resumo só leva o ponto e a contagem). -->
+      <button
+        type="button"
+        class="info"
+        aria-expanded={explicacoes.atualizacao}
+        aria-controls={explicacoes.atualizacao ? "explica-atualizacao" : undefined}
+        aria-label={t("partituras.atualizacao_aria")}
+        onclick={() => (explicacoes.atualizacao = !explicacoes.atualizacao)}
+      >
+        <Icone nome="info" tamanho={20} />
+      </button>
+    {/if}
+    {#if chave === "partituras"}
+      <!-- A lista dos instrumentos abre e fecha por aqui, na mesma coluna dos chevrons dos cartões: seta para baixo (fechada) e para cima (aberta). -->
+      <button
+        type="button"
+        class="alterna-lista"
+        id="partituras-gerenciar"
+        aria-expanded={listaAberta}
+        aria-controls={listaAberta ? "partituras-lista" : undefined}
+        aria-label={listaAberta ? t("partituras.fechar_lista") : t("partituras.gerenciar")}
+        disabled={partituras.ocupado}
+        onclick={() => (gerenciando = !gerenciando)}
+      >
+        <Icone nome={listaAberta ? "fechar" : "abrir"} tamanho={24} />
+      </button>
+    {/if}
+    </span>
   </div>
 {/snippet}
 
@@ -398,8 +434,8 @@
           <p class="meta" id="partituras-precisa-hinario">{t("partituras.precisa_hinario")}</p>
         {/if}
         <p class="meta" id="partituras-resumo">{resumoDasPartituras}</p>
-        {#if partituras.aAtualizar.length > 0 && !embutidas}
-          <p class="meta" id="partituras-atualizacoes">{t("partituras.resumo_atualizar", { lista: partituras.aAtualizar.map((l) => nomeDoTom(l.tom)).join(", ") })}</p>
+        {#if partituras.aAtualizar.length > 0 && explicacoes.atualizacao}
+          <p class="meta" id="explica-atualizacao">{t("partituras.explica_atualizacao", { lista: partituras.aAtualizar.map((l) => nomeDoTom(l.tom)).join(", ") })}</p>
         {/if}
         {#if partituras.instalados.length > 1}
           <!-- Mais de um instrumento instalado: qual aparece na aba Partitura (lembrado neste aparelho). -->
@@ -408,7 +444,6 @@
             {@render opcoes("tom-partitura", partituras.instalados, partituras.ativo ?? "", (id) => partituras.escolher(id as Tom), (id) => t(`partituras.curto.${id as Tom}`))}
           </fieldset>
         {/if}
-        <button class="botao gerenciar" id="partituras-gerenciar" aria-expanded={listaAberta} aria-controls={listaAberta ? "partituras-lista" : undefined} disabled={partituras.ocupado} onclick={() => (gerenciando = !gerenciando)}>{listaAberta ? t("partituras.fechar_lista") : t("partituras.gerenciar")}</button>
         {#if listaAberta}
         <div id="partituras-lista">
         {#each partituras.tons as l (l.tom)}
@@ -582,7 +617,14 @@
   /* "Mostrar partitura em": nomes curtos, 3 a 4 por linha no celular em pé. */
   .segmentos.tons { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr)); }
   .segmentos.tons span { padding-inline: 0.25rem; }
-  .gerenciar { display: block; width: 100%; margin: 1rem 0; }
+  .botoes-cab { display: flex; align-items: center; }
+  .botoes-cab:has(.alterna-lista) .info { margin-right: 0; } /* o chevron é quem fica na coluna da direita */
+  .alterna-lista {
+    flex: none; min-width: 2.75rem; min-height: var(--toque-minimo); margin: -0.7rem -0.6rem -0.7rem 0; display: grid; place-items: center;
+    background: transparent; border: 0; border-radius: var(--raio); color: var(--suave); cursor: pointer;
+  }
+  .alterna-lista:disabled { opacity: 0.5; cursor: default; }
+  .alterna-lista[aria-expanded="true"] { color: var(--ouro-linha); }
   .segmentos:disabled { opacity: 0.6; }
   .segmentos:disabled input { cursor: not-allowed; }
   .segmentos label { position: relative; flex: 1; }
