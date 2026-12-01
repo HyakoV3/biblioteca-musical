@@ -1,5 +1,5 @@
 import dados from "./manifesto.json";
 import type { ManifestoPartituras } from "./tipos";
 
-/** O pacote de partituras que o app sabe baixar (gerado por tools/montar-manifesto-partituras.py). `pacote` é null enquanto não há um publicado. */
-export const MANIFESTO: ManifestoPartituras = dados;
+/** Os pacotes de partituras que o app sabe baixar, um por tom (gerado por tools/montar-manifesto-partituras.py). Um tom que não está aqui não aparece em Ajustes. */
+export const MANIFESTO = dados as ManifestoPartituras;

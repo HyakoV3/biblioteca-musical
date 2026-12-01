@@ -2,6 +2,7 @@
 // telas (assim voltar do hino devolve a lista como estava) e o Rust é chamado uma vez só.
 import { Channel, invoke } from "@tauri-apps/api/core";
 import type { Sincronia } from "./karaoke";
+import type { PartiturasInstaladas, Tom } from "./partituras/tipos";
 import { LIMITE_ZIP_BYTES, bytesParaBase64 } from "./pacote";
 import type { Voz } from "./sintetizador";
 import type { Titulos } from "./titulo";
@@ -36,8 +37,8 @@ export type Compassos = { normal: InicioDeCompasso[]; final?: InicioDeCompasso[]
 export type Pacote = {
   hinario: { versao: number; hinario: { id: string; nome: string; idioma?: string | null }; hinos: Hino[] };
   exemplo: boolean;
-  /** Números dos hinos com partitura (SVG) importada, em ordem. Vazio sem pacote .zip importado. */
-  partituras: number[];
+  /** Por tom (instrumento), os números dos hinos com partitura (SVG) importada, em ordem. Vazio sem nenhum pacote .zip importado. */
+  partituras: PartiturasInstaladas;
   /** Por que as partituras não puderam ser listadas (pasta ilegível), em erro do Rust (JSON de códigos); o hinário abre mesmo assim, sem partituras. */
   partituras_erro?: string | null;
 };
@@ -95,9 +96,9 @@ export const biblioteca = {
     return novo;
   },
 
-  /** Instala o pacote de partituras (zip só com os SVG, já baixado e conferido). Os bytes vão em **base64** (texto): corpo binário não chega
+  /** Instala o pacote de partituras de um tom (zip só com os SVG, já baixado e conferido). Os bytes vão em **base64** (texto): corpo binário não chega
    *  ao Rust no Android. Lança erro (texto do Rust) se o pacote for recusado; o conteúdo atual não muda. */
-  async importarPartituras(bytes: Uint8Array, aoProgredir?: (fracao: number) => void) {
+  async importarPartituras(bytes: Uint8Array, tom: Tom, aoProgredir?: (fracao: number) => void) {
     if (bytes.length > LIMITE_ZIP_BYTES) throw JSON.stringify(["zip_grande_demais"]); // o mesmo erro do Rust, sem montar o texto
     // O Rust avisa quantas partituras já foram tratadas (o canal é o jeito do Tauri de mandar eventos durante um comando).
     const canal = new Channel<{ feito: number; total: number }>();
@@ -109,7 +110,7 @@ export const biblioteca = {
     };
     let r: Importacao;
     try {
-      r = await invoke<Importacao>("importar_partituras", { zip: bytesParaBase64(bytes), aoProgresso: canal });
+      r = await invoke<Importacao>("importar_partituras", { zip: bytesParaBase64(bytes), tom, aoProgresso: canal });
     } finally {
       ativo = false;
     }
@@ -117,15 +118,15 @@ export const biblioteca = {
     return r;
   },
 
-  /** Apaga só as partituras; o hinário fica. */
-  async removerPartituras() {
-    return definir(await invoke<Pacote>("remover_partituras"));
+  /** Apaga só as partituras de um tom; o hinário e os outros tons ficam. */
+  async removerPartituras(tom: Tom) {
+    return definir(await invoke<Pacote>("remover_partituras", { tom }));
   },
 
-  /** O SVG (já conferido no Rust) da partitura do hino, na versão da tela (`paisagem` pede a larga; sem ela no pacote vale o retrato).
+  /** O SVG (já conferido no Rust) da partitura do hino no tom escolhido, na versão da tela (`paisagem` pede a larga; sem ela no pacote vale o retrato).
    *  Lança erro se o hino não tiver partitura. */
-  lerPartitura(numero: number, paisagem: boolean) {
-    return invoke<string>("ler_partitura", { numero, paisagem });
+  lerPartitura(numero: number, paisagem: boolean, tom: Tom) {
+    return invoke<string>("ler_partitura", { numero, paisagem, tom });
   },
 
   async remover() {

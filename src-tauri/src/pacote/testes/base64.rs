@@ -11,9 +11,9 @@ fn importa_o_zip_em_base64() {
     let texto = STANDARD.encode(pacote_ok());
     let r = importar_base64(&d, &texto).unwrap();
     assert_eq!(r.partituras, 2);
-    assert_eq!(r.pacote.partituras, vec![1, 283]);
+    assert_eq!(r.pacote.partituras["do"], vec![1, 283]);
     assert_eq!(
-        hinario::carregar(Some(&d)).unwrap().partituras,
+        hinario::carregar(Some(&d)).unwrap().partituras["do"],
         vec![1, 283]
     );
     std::fs::remove_dir_all(&d).ok();

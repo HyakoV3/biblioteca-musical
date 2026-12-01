@@ -43,7 +43,7 @@ pub fn carregar(dir: Option<&Path>) -> Result<Pacote, String> {
     Ok(Pacote {
         hinario: ler(EXEMPLO)?,
         exemplo: true,
-        partituras: crate::exemplo::numeros(),
+        partituras: crate::exemplo::por_tom(),
         partituras_erro: None,
     })
 }
@@ -55,9 +55,9 @@ fn carregar_instalado(dir: &Path) -> Result<Pacote, String> {
         .map_err(|e| erro("ler", &[format!("{}: {e}", nome_de(&arquivo))]))?;
     let hinario = ler(&texto)?;
     // Uma pasta `partituras/` ilegível não derruba o hinário: ele abre sem partituras e o motivo vai à parte.
-    let (partituras, partituras_erro) = match crate::pacote::numeros(dir, &hinario.hinario.id) {
+    let (partituras, partituras_erro) = match crate::pacote::instaladas(dir, &hinario.hinario.id) {
         Ok(v) => (v, None),
-        Err(e) => (Vec::new(), Some(e)),
+        Err(e) => (Default::default(), Some(e)),
     };
     Ok(Pacote {
         hinario,
@@ -142,7 +142,7 @@ pub fn importar(dir: &Path, json: &str) -> Result<Pacote, String> {
     std::fs::rename(&tmp, dir.join("hinario.json"))
         .map_err(|e| erro("gravar", &[e.to_string()]))?;
     crate::pacote::alinhar(dir, &h.hinario.id)?;
-    let partituras = crate::pacote::numeros(dir, &h.hinario.id)?;
+    let partituras = crate::pacote::instaladas(dir, &h.hinario.id)?;
     Ok(Pacote {
         hinario: h,
         exemplo: false,
@@ -162,11 +162,12 @@ pub(crate) fn instalado(dir: &Path) -> Result<Option<Hinario>, String> {
     }
 }
 
-/// Remove só as partituras importadas; o hinário fica.
-pub fn remover_partituras(dir: &Path) -> Result<Pacote, String> {
+/// Remove só as partituras importadas do tom; o hinário e os outros tons ficam.
+pub fn remover_partituras(dir: &Path, tom: &str) -> Result<Pacote, String> {
+    crate::pacote::conferir_tom(tom)?;
     {
         let _tranca = trancar(); // solta antes do `carregar`, que pode importar (semear) e pegá-la
-        crate::pacote::remover_partituras(dir)?;
+        crate::pacote::remover_partituras(dir, tom)?;
     }
     carregar(Some(dir))
 }
@@ -179,7 +180,7 @@ pub fn remover(dir: &Path) -> Result<Pacote, String> {
         if arquivo.is_file() {
             std::fs::remove_file(&arquivo).map_err(|e| erro("remover", &[e.to_string()]))?;
         }
-        crate::pacote::remover_partituras(dir)?;
+        crate::pacote::remover_todas(dir)?;
     }
     carregar(Some(dir))
 }

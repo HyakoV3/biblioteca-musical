@@ -25,7 +25,7 @@ fn pasta_de_partituras_ilegivel_nao_derruba_o_hinario() {
     let d = dir_teste("partituras_ilegiveis");
     importar(&d, VALIDO).unwrap();
     // a marca `.hinario` vira uma pasta: ler o arquivo falha por outro motivo que não "não existe"
-    std::fs::create_dir_all(d.join("partituras/.hinario")).unwrap();
+    std::fs::create_dir_all(d.join("partituras/do/.hinario")).unwrap();
     let p = carregar(Some(&d)).expect("o hinário abre mesmo com a pasta de partituras ilegível");
     assert!(!p.exemplo && p.hinario.hinos.len() == 2);
     assert!(p.partituras.is_empty());

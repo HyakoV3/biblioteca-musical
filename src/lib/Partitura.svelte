@@ -3,6 +3,7 @@
   import { tick, untrack } from "svelte";
   import Aviso from "./Aviso.svelte";
   import { biblioteca, type Compassos } from "./biblioteca.svelte";
+  import type { Tom } from "./partituras/tipos";
   import { compassoDoPonto } from "./compassos";
   import { acesasDoPonto, indexarNotas, mesmasNotas, temNotas, type Acesa, type NotaDoDesenho } from "./notas";
   import { reproducao } from "./reproducao.svelte";
@@ -19,7 +20,7 @@
   // O painel da aba Partitura (I-08). Com a partitura do hino instalada, mostra o SVG que o Rust entrega (já conferido na
   // importação e de novo na leitura) embutido na página, para seguir o tema; sem nenhuma partitura instalada, avisa e leva a Ajustes.
   // `compassos` e `karaoke` (I-12, fase B): com o karaokê ligado e o hino tocando, o compasso que toca fica destacado e a partitura rola até ele.
-  let { numero, descricao = "", estado, ativa, compassos = null, karaoke = false, aoCarregar }: { numero: number; descricao?: string; estado: EstadoPartitura; ativa: boolean; compassos?: Compassos | null; karaoke?: boolean; aoCarregar?: () => void } = $props();
+  let { numero, tom = null, descricao = "", estado, ativa, compassos = null, karaoke = false, aoCarregar }: { numero: number; tom?: Tom | null; descricao?: string; estado: EstadoPartitura; ativa: boolean; compassos?: Compassos | null; karaoke?: boolean; aoCarregar?: () => void } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   /** Só o pacote de exemplo está instalado (nenhum hinário baixado). */
@@ -55,7 +56,8 @@
   const carga = $derived(cargas[variante]);
   async function lerCarga(v: Variante): Promise<Carga> {
     try {
-      return { svg: await biblioteca.lerPartitura(numero, v === "paisagem") };
+      if (tom === null) return { erro: traduzirErro(JSON.stringify(["sem_partitura", String(numero)]), t) };
+      return { svg: await biblioteca.lerPartitura(numero, v === "paisagem", tom) };
     } catch (e) {
       return { erro: traduzirErro(String(e), t) };
     }

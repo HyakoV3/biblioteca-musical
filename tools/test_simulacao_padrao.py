@@ -41,17 +41,24 @@ def _esperado(manifesto):
 # ---------- manifestos do hinário e das partituras (módulo comum manifesto/pacote.py) ----------
 
 CASOS_PACOTE = [
-    ("montar-manifesto-hinario.py", "hinario-001.json", json.dumps({"hinario": {"id": "x"}, "hinos": []}).encode()),
-    ("montar-manifesto-partituras.py", "partituras-001.zip", b"PK\x03\x04conteudo"),
+    ("montar-manifesto-hinario.py", "hinario-001.json", json.dumps({"hinario": {"id": "x"}, "hinos": []}).encode(), ()),
+    ("montar-manifesto-partituras.py", "partituras-001.zip", b"PK\x03\x04conteudo", ("--tom", "sib")),  # um pacote por tom
 ]
+
+
+def _manifesto_esperado(script, nome, dados):
+    entrada = {"url": GITHUB + nome, "arquivo": nome, "bytes": len(dados), "sha256": hashlib.sha256(dados).hexdigest()}
+    if "partituras" in script:
+        return {"versao": 2, "pacotes": [{"tom": "sib", **entrada}]}
+    return {"versao": 1, "pacote": entrada}
 
 
 @pytest.mark.parametrize("caso", CASOS_PACOTE)
 def test_manifesto_de_pacote_simula_sem_a_flag(tmp_path, caso):
-    script, nome, dados = caso
+    script, nome, dados, extra = caso
     (tmp_path / nome).write_bytes(dados)
     antes = _foto(tmp_path)
-    r = _rodar(script, GITHUB + nome, nome, "--saida", "sub/manifesto.json", cwd=tmp_path)
+    r = _rodar(script, GITHUB + nome, nome, *extra, "--saida", "sub/manifesto.json", cwd=tmp_path)
     assert r.returncode == 0, r.stderr
     assert AVISO in r.stdout
     assert f"{len(dados):,} bytes" in r.stdout and hashlib.sha256(dados).hexdigest()[:12] in r.stdout
@@ -62,12 +69,12 @@ def test_manifesto_de_pacote_simula_sem_a_flag(tmp_path, caso):
 @pytest.mark.parametrize("flag", ["--aplicar", "--apply"])
 @pytest.mark.parametrize("caso", CASOS_PACOTE)
 def test_manifesto_de_pacote_grava_igual_com_a_flag(tmp_path, caso, flag):
-    script, nome, dados = caso
+    script, nome, dados, extra = caso
     (tmp_path / nome).write_bytes(dados)
-    r = _rodar(script, GITHUB + nome, nome, "--saida", "sub/manifesto.json", flag, cwd=tmp_path)
+    r = _rodar(script, GITHUB + nome, nome, *extra, "--saida", "sub/manifesto.json", flag, cwd=tmp_path)
     assert r.returncode == 0, r.stderr
     assert AVISO not in r.stdout
-    esperado = {"versao": 1, "pacote": {"url": GITHUB + nome, "arquivo": nome, "bytes": len(dados), "sha256": hashlib.sha256(dados).hexdigest()}}
+    esperado = _manifesto_esperado(script, nome, dados)
     assert (tmp_path / "sub" / "manifesto.json").read_bytes() == _esperado(esperado)
 
 

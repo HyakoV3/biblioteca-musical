@@ -1,9 +1,54 @@
 {
- "versao": 1,
- "pacote": {
-  "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/partituras-fcb6ca0f/partituras-fcb6ca0f.zip",
-  "arquivo": "partituras-fcb6ca0f.zip",
-  "bytes": 19436728,
-  "sha256": "fcb6ca0f7d6d82a5a44bde52deb94706beb86dcd5ec7779914acf9f164bbc13a"
- }
+ "versao": 2,
+ "pacotes": [
+  {
+   "tom": "do",
+   "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/partituras-fcb6ca0f/partituras-fcb6ca0f.zip",
+   "arquivo": "partituras-fcb6ca0f.zip",
+   "bytes": 19436728,
+   "sha256": "fcb6ca0f7d6d82a5a44bde52deb94706beb86dcd5ec7779914acf9f164bbc13a"
+  },
+  {
+   "tom": "re",
+   "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/partituras-re-fefb918c/partituras-re-fefb918c.zip",
+   "arquivo": "partituras-re-fefb918c.zip",
+   "bytes": 20218494,
+   "sha256": "fefb918cdf911155ae84281a99a0fc835519f8ad26eb071a0119dcf030657305"
+  },
+  {
+   "tom": "mib-2s",
+   "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/partituras-mib-2s-8e129ea7/partituras-mib-2s-8e129ea7.zip",
+   "arquivo": "partituras-mib-2s-8e129ea7.zip",
+   "bytes": 19290783,
+   "sha256": "8e129ea7594e7bdcf9f61518d8a62f279cbf3c6119429da17d44c49292bd4be6"
+  },
+  {
+   "tom": "fa",
+   "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/partituras-fa-295e1430/partituras-fa-295e1430.zip",
+   "arquivo": "partituras-fa-295e1430.zip",
+   "bytes": 19126655,
+   "sha256": "295e1430f24bd309939a7f0ed1bb70f25afb928bef5e91ec73e61cbcf241822e"
+  },
+  {
+   "tom": "sol",
+   "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/partituras-sol-c2fe6100/partituras-sol-c2fe6100.zip",
+   "arquivo": "partituras-sol-c2fe6100.zip",
+   "bytes": 19453876,
+   "sha256": "c2fe6100927c4d48b131526d9114d9cda257a0892e79f2452bc7b4408d11e601"
+  },
+  {
+   "tom": "la",
+   "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/partituras-la-e462f089/partituras-la-e462f089.zip",
+   "arquivo": "partituras-la-e462f089.zip",
+   "bytes": 20801042,
+   "sha256": "e462f0899809ddc0979dc842f0a492fe0997eaee32396c61c7df4d6012271ad3"
+  },
+  {
+   "tom": "sib",
+   "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/partituras-sib-b31cec3e/partituras-sib-b31cec3e.zip",
+   "arquivo": "partituras-sib-b31cec3e.zip",
+   "bytes": 19214814,
+   "sha256": "b31cec3e7be037fac1b614dd59e1bb4036aa216ff11337e83578c828537de5b7"
+  }
+ ]
 }

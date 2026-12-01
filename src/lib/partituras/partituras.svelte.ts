@@ -1,39 +1,82 @@
-// Estado do pacote de partituras: o andamento do download e o que foi recusado na instalação. O que está INSTALADO vem do Rust
-// (`biblioteca.pacote.partituras`). Usado pela tela Ajustes (Baixar e Remover), no mesmo molde dos sons gravados.
+// Estado dos pacotes de partituras: um por tom (instrumento). Cada tom guarda o andamento do download e o que foi recusado na instalação; o que está
+// INSTALADO vem do Rust (`biblioteca.pacote.partituras`, por tom). Usado pela tela Ajustes (Baixar e Remover por tom, e a escolha do tom mostrado), no mesmo
+// molde dos sons gravados. Só um download de cada vez (a trava `instalando` é uma só).
 import { biblioteca, type Recusada } from "../biblioteca.svelte";
 import { criarImportacao } from "../importacao.svelte";
 import { instalando } from "../instalando.svelte";
+import { tomAtivo, tonsInstalados } from "../partitura";
+import { escolhaDoTom } from "./escolha.svelte";
 import { MANIFESTO } from "./manifesto";
+import type { PacoteDoTom, Tom } from "./tipos";
 
-const importacao = criarImportacao(MANIFESTO.pacote);
-/** As partituras que o Rust recusou na última instalação (não passaram na verificação do SVG), para a tela avisar. */
-let recusadas = $state<Recusada[]>([]);
+type Importacao = ReturnType<typeof criarImportacao>;
 
-async function baixar() {
-  const pacote = MANIFESTO.pacote;
-  if (!pacote || !pacote.url) return;
+/** Baixa e instala o pacote de um tom, se der: com só o exemplo instalado, com outro download em curso ou já baixando este, não faz nada. Devolve as recusadas. */
+async function baixarPacote(pacote: PacoteDoTom, importacao: Importacao, aoComecar: () => void): Promise<Recusada[] | null> {
   const { fase } = importacao.andamento;
-  if (fase === "baixando" || fase === "conferindo" || fase === "instalando") return;
+  if (!pacote.url || fase === "baixando" || fase === "conferindo" || fase === "instalando") return null;
   // As partituras só entram em um hinário JÁ instalado (o Rust recusa com `partituras_sem_hinario`): com só o pacote de exemplo, o botão fica desabilitado e esta chamada não faz nada.
-  if (!biblioteca.pacote || biblioteca.pacote.exemplo) return;
-  if (instalando.ocupado) return; // o hinário está sendo baixado: as partituras seriam instaladas contra o pacote de exemplo
-  const r = await importacao.baixar(
-    pacote,
-    (zip, aoProgredir) => biblioteca.importarPartituras(zip, aoProgredir),
-    () => (recusadas = []),
-  );
-  if (r) recusadas = r.recusadas;
+  if (!biblioteca.pacote || biblioteca.pacote.exemplo) return null;
+  if (instalando.ocupado) return null; // outro download (o hinário ou outro tom) está em andamento: um de cada vez
+  const r = await importacao.baixar(pacote, (zip, aoProgredir) => biblioteca.importarPartituras(zip, pacote.tom, aoProgredir), aoComecar);
+  return r?.recusadas ?? null;
 }
 
-async function remover() {
-  recusadas = [];
-  await importacao.remover(() => biblioteca.removerPartituras());
+function criarLoja(pacote: PacoteDoTom) {
+  const importacao = criarImportacao(pacote);
+  /** As partituras que o Rust recusou na última instalação deste tom (não passaram na verificação do SVG), para a tela avisar. */
+  let recusadas = $state<Recusada[]>([]);
+  return importacao.publico({
+    tom: pacote.tom,
+    /** Os hinos com partitura instalada neste tom (vazio se não está instalado). */
+    get numeros(): number[] {
+      return biblioteca.pacote?.partituras[pacote.tom] ?? [];
+    },
+    get instalado() {
+      return (biblioteca.pacote?.partituras[pacote.tom]?.length ?? 0) > 0;
+    },
+    get recusadas() {
+      return recusadas;
+    },
+    async baixar() {
+      const novas = await baixarPacote(pacote, importacao, () => (recusadas = []));
+      if (novas) recusadas = novas;
+    },
+    async remover() {
+      recusadas = [];
+      await importacao.remover(() => biblioteca.removerPartituras(pacote.tom));
+    },
+  });
 }
 
-export const partituras = importacao.publico({
-  get recusadas() {
-    return recusadas;
+/** Os tons que o manifesto publica, na ordem do manifesto (a ordem dos tons). */
+const lojas = MANIFESTO.pacotes.map(criarLoja);
+
+export type LojaDoTom = (typeof lojas)[number];
+
+export const partituras = {
+  /** Os tons que dá para baixar. */
+  get tons(): readonly LojaDoTom[] {
+    return lojas;
   },
-  baixar,
-  remover,
-});
+  /** O tom de um pacote publicado, ou `undefined`. */
+  de(tom: Tom): LojaDoTom | undefined {
+    return lojas.find((l) => l.tom === tom);
+  },
+  /** Algum tom está baixando, conferindo ou instalando agora? */
+  get ocupado(): boolean {
+    return lojas.some((l) => ["baixando", "conferindo", "instalando"].includes(l.andamento.fase));
+  },
+  /** Os tons com alguma partitura instalada (inclusive as embutidas do exemplo, que são o tom Dó), na ordem dos tons. */
+  get instalados(): Tom[] {
+    return tonsInstalados(biblioteca.pacote?.partituras ?? {});
+  },
+  /** O tom que as partituras mostram: o escolhido, se estiver instalado, senão o primeiro instalado. `null` sem nenhum. */
+  get ativo(): Tom | null {
+    return tomAtivo(biblioteca.pacote?.partituras ?? {}, escolhaDoTom.atual);
+  },
+  /** Escolhe o tom a mostrar (lembrado neste aparelho). */
+  escolher(tom: Tom) {
+    escolhaDoTom.atual = tom;
+  },
+};

@@ -39,18 +39,19 @@ struct ProgressoInstalacao {
 async fn importar_partituras(
     app: tauri::AppHandle,
     zip: String,
+    tom: String,
     ao_progresso: tauri::ipc::Channel<ProgressoInstalacao>,
 ) -> Result<pacote::Importacao, String> {
-    pacote::importar_base64_progresso(&pasta_conteudo(&app)?, &zip, &mut |feito, total| {
+    pacote::importar_base64_progresso(&pasta_conteudo(&app)?, &zip, &tom, &mut |feito, total| {
         // Se a interface já não escuta, o aviso se perde sem problema: a importação segue.
         let _ = ao_progresso.send(ProgressoInstalacao { feito, total });
     })
 }
 
-/// Apaga só as partituras importadas (o hinário fica).
+/// Apaga só as partituras importadas de um tom (o hinário e os outros tons ficam).
 #[tauri::command]
-async fn remover_partituras(app: tauri::AppHandle) -> Result<hinario::Pacote, String> {
-    hinario::remover_partituras(&pasta_conteudo(&app)?)
+async fn remover_partituras(app: tauri::AppHandle, tom: String) -> Result<hinario::Pacote, String> {
+    hinario::remover_partituras(&pasta_conteudo(&app)?, &tom)
 }
 
 /// O SVG da partitura do hino `numero` (já conferido pela limpeza de `svg.rs`), na versão para a tela: `paisagem` pede a larga.
@@ -59,8 +60,9 @@ async fn ler_partitura(
     app: tauri::AppHandle,
     numero: u32,
     paisagem: bool,
+    tom: String,
 ) -> Result<String, String> {
-    exemplo::ler_partitura_do_app(&pasta_conteudo(&app)?, numero, paisagem)
+    exemplo::ler_partitura_do_app(&pasta_conteudo(&app)?, numero, paisagem, &tom)
 }
 
 /// Apaga o conteúdo importado e volta ao pacote de exemplo.

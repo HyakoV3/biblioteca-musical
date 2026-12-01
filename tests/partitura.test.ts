@@ -5,6 +5,9 @@ import {
   ZOOM_PADRAO,
   escalaDoZoom,
   estadoDaPartitura,
+  partituraDoHino,
+  tomAtivo,
+  tonsInstalados,
   limitarZoom,
   normalizarZoom,
   passoDaEscala,
@@ -137,5 +140,31 @@ describe("versão da partitura para a tela (retrato ou paisagem)", () => {
     expect(540).toBeLessThan(px);
     expect(640).toBeGreaterThanOrEqual(px); // celular deitado, tablet pequeno
     expect(915).toBeGreaterThanOrEqual(px);
+  });
+});
+
+describe("o tom (instrumento) das partituras", () => {
+  const instaladas = { sib: [1, 2, 3], la: [1], do: [] as number[] };
+
+  it("tonsInstalados lista na ordem dos tons e ignora o tom vazio", () => {
+    expect(tonsInstalados({})).toEqual([]);
+    expect(tonsInstalados(instaladas)).toEqual(["la", "sib"]);
+    expect(tonsInstalados({ sib: [1], re: [2], do: [3] })).toEqual(["do", "re", "sib"]);
+  });
+
+  it("tomAtivo: o escolhido, se estiver instalado; senão o primeiro instalado; null sem nenhum", () => {
+    expect(tomAtivo(instaladas, "sib")).toBe("sib");
+    expect(tomAtivo(instaladas, "fa")).toBe("la"); // escolhido mas não instalado
+    expect(tomAtivo(instaladas, "do")).toBe("la"); // instalado "vazio" não conta
+    expect(tomAtivo(instaladas, null)).toBe("la");
+    expect(tomAtivo({}, "sib")).toBeNull();
+  });
+
+  it("partituraDoHino: o tom ativo se tem o hino; senão outro tom instalado que tem; senão nao_tem; sem nenhum tom, sem_pacote", () => {
+    expect(partituraDoHino({}, null, 1)).toEqual({ estado: "sem_pacote", tom: null });
+    expect(partituraDoHino(instaladas, "sib", 2)).toEqual({ estado: "tem", tom: "sib" });
+    expect(partituraDoHino(instaladas, "la", 2)).toEqual({ estado: "tem", tom: "sib" }); // o Lá não tem o 2: cai no Si♭
+    expect(partituraDoHino(instaladas, "sib", 1)).toEqual({ estado: "tem", tom: "sib" });
+    expect(partituraDoHino(instaladas, "sib", 99)).toEqual({ estado: "nao_tem", tom: null });
   });
 });

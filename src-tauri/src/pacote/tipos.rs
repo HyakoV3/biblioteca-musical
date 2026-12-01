@@ -27,6 +27,21 @@ impl Default for Limites {
     }
 }
 
+/// Os tons (instrumentos) de que há pacote de partituras: cada um mora em `partituras/<tom>/`. O nome vem da interface, então só estes valem: nada dele
+/// vira caminho no disco além de um destes (sem `..`, barra ou maiúscula). O `do` é o hinário em som real (flauta, trompete em Dó...) e o único que existia antes.
+pub const TONS: [&str; 7] = ["do", "re", "mib-2s", "fa", "sol", "la", "sib"];
+/// O tom das partituras que já estavam instaladas antes de haver escolha (a pasta plana `partituras/` migra para `partituras/do/`).
+pub const TOM_PADRAO: &str = "do";
+
+/// O tom é um dos conhecidos? Qualquer outro texto é recusado com `tom_invalido`.
+pub fn conferir_tom(tom: &str) -> Result<(), String> {
+    if TONS.contains(&tom) {
+        Ok(())
+    } else {
+        Err(erro("tom_invalido", &[tom.to_string()]))
+    }
+}
+
 /// Uma partitura do zip que não entrou, e por quê (o resto do pacote entra).
 #[derive(Debug, Serialize, PartialEq)]
 pub struct Recusada {

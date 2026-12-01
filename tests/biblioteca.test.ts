@@ -13,7 +13,7 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 
 // Dados FICTÍCIOS.
-const pacote = (exemplo: boolean): Pacote => ({ hinario: { versao: 1, hinario: { id: "x", nome: "X" }, hinos: [] }, exemplo, partituras: [] });
+const pacote = (exemplo: boolean): Pacote => ({ hinario: { versao: 1, hinario: { id: "x", nome: "X" }, hinos: [] }, exemplo, partituras: {} });
 
 /** Um store novo (o módulo guarda o estado) cuja carga falhou: sem pacote e com o erro. */
 async function storeComErroDeCarga() {
@@ -54,7 +54,7 @@ describe("store da biblioteca: o erro de carga", () => {
     expect(b.erro).toBe("");
     b = await storeComErroDeCarga();
     falso.respostas.set("remover_partituras", () => pacote(false));
-    await b.removerPartituras();
+    await b.removerPartituras("do");
     expect(b.erro).toBe("");
   });
 

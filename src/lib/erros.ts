@@ -29,6 +29,7 @@ export const ERROS_DO_RUST: Readonly<Record<string, readonly string[]>> = {
   partituras_nenhuma: [],
   partituras_sem_hinario: [],
   sem_partitura: ["numero"],
+  tom_invalido: ["tom"],
   partitura_invalida: ["numero", "motivo"],
   partituras_gravar: ["detalhe"],
   partituras_ler: ["detalhe"],

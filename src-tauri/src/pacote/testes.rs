@@ -7,5 +7,6 @@ mod importacao;
 mod limites;
 mod nomes;
 mod real;
+mod tons;
 mod tranca;
 mod variantes;

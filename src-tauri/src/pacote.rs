@@ -14,7 +14,8 @@
 //!    atual. A gravação é feita numa pasta de preparo e só então troca o que havia.
 //!
 //! As partituras são lidas pelo **número do hino**, nunca por um caminho do JSON (o campo `partitura` do hino é só informativo).
-//! A pasta `partituras/` leva a marca `.hinario` com o `id` do hinário a que pertence: se o hinário trocar, ela não vale.
+//! Há um pacote por **tom** (instrumento): cada um mora em `partituras/<tom>/` e leva a marca `.hinario` com o `id` do hinário a que pertence: se o hinário
+//! trocar, ela não vale. Dentro do zip os nomes são sempre os mesmos (`partituras/hino-N.svg`); o tom só diz em que pasta o app os instala.
 
 mod disco;
 mod entradas;
@@ -23,17 +24,30 @@ mod tipos;
 
 use crate::hinario::{self, Pacote, erro};
 use base64::{Engine, engine::general_purpose::STANDARD};
-use disco::{marca, sem_erro_se_nao_existe};
-use entradas::{abrir_zip, listar_svgs};
+use disco::{marca, pasta_do_tom, sem_erro_se_nao_existe};
+use entradas::{Svg, abrir_zip, listar_svgs};
 use preparo::{Preparo, preparar};
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::io::Cursor;
 use std::path::Path;
 use tipos::{gravar, invalido};
 use zip::ZipArchive;
 
-pub use disco::{alinhar, ler_partitura, numeros, remover_partituras};
-pub use tipos::{Importacao, Limites};
+pub use disco::{alinhar, instaladas, ler_partitura, remover_partituras, remover_todas};
+pub use tipos::{Importacao, Limites, TOM_PADRAO, conferir_tom};
+// Só os testes usam estas formas curtas (tom Dó): o app sempre diz o tom.
+
+/// Os hinos com partitura do tom Dó (forma curta usada pelos testes).
+#[cfg(test)]
+pub fn numeros(dir: &Path, id: &str) -> Result<Vec<u32>, String> {
+    disco::numeros(dir, id, TOM_PADRAO)
+}
+
+/// A partitura do hino no tom Dó (forma curta usada pelos testes).
+#[cfg(test)]
+pub fn ler_partitura_do(dir: &Path, numero: u32, paisagem: bool) -> Result<String, String> {
+    disco::ler_partitura(dir, numero, paisagem, TOM_PADRAO)
+}
 
 /// Importa o pacote que a interface manda como **texto base64**. Os bytes não podem ir como corpo binário da chamada: no Android o
 /// `InvokeBody::Raw` **não existe** (o WebView não entrega o corpo de uma requisição ao protocolo customizado, e o Tauri usa só o
@@ -46,24 +60,41 @@ pub fn importar_base64(dir: &Path, texto: &str) -> Result<Importacao, String> {
 
 #[cfg(test)]
 pub fn importar_base64_com(dir: &Path, texto: &str, lim: &Limites) -> Result<Importacao, String> {
-    importar_base64_com_progresso(dir, texto, lim, &mut |_, _| {})
+    importar_base64_com_progresso(
+        Destino {
+            dir,
+            tom: TOM_PADRAO,
+        },
+        texto,
+        lim,
+        &mut |_, _| {},
+    )
 }
 
 /// Como `importar_base64`, avisando o andamento: `progresso(feito, total)` conta as partituras já tratadas (a limpeza de cada SVG é a parte lenta).
 pub fn importar_base64_progresso(
     dir: &Path,
     texto: &str,
+    tom: &str,
     progresso: &mut dyn FnMut(u32, u32),
 ) -> Result<Importacao, String> {
-    importar_base64_com_progresso(dir, texto, &Limites::default(), progresso)
+    importar_base64_com_progresso(Destino { dir, tom }, texto, &Limites::default(), progresso)
+}
+
+/// Onde as partituras de um tom entram: a pasta do conteúdo e o tom (a pasta `partituras/<tom>/`).
+#[derive(Clone, Copy)]
+struct Destino<'a> {
+    dir: &'a Path,
+    tom: &'a str,
 }
 
 fn importar_base64_com_progresso(
-    dir: &Path,
+    destino: Destino,
     texto: &str,
     lim: &Limites,
     progresso: &mut dyn FnMut(u32, u32),
 ) -> Result<Importacao, String> {
+    conferir_tom(destino.tom)?;
     // A cada 3 bytes, 4 caracteres: o tamanho do texto já diz se o zip passaria do limite, antes de alocar os bytes.
     if texto.len() > lim.zip.div_ceil(3) * 4 + 4 {
         return Err(erro("zip_grande_demais", &[]));
@@ -71,7 +102,7 @@ fn importar_base64_com_progresso(
     let bytes = STANDARD
         .decode(texto.trim())
         .map_err(|e| invalido(format!("base64: {e}")))?;
-    importar_zip_com_progresso(dir, &bytes, lim, progresso)
+    importar_zip_com_progresso(destino, &bytes, lim, progresso)
 }
 
 /// Só os testes entram por aqui (com os bytes já prontos); o app entra por `importar_base64_progresso`.
@@ -82,11 +113,19 @@ pub fn importar_zip(dir: &Path, bytes: &[u8]) -> Result<Importacao, String> {
 
 #[cfg(test)]
 pub fn importar_zip_com(dir: &Path, bytes: &[u8], lim: &Limites) -> Result<Importacao, String> {
-    importar_zip_com_progresso(dir, bytes, lim, &mut |_, _| {})
+    importar_zip_com_progresso(
+        Destino {
+            dir,
+            tom: TOM_PADRAO,
+        },
+        bytes,
+        lim,
+        &mut |_, _| {},
+    )
 }
 
 fn importar_zip_com_progresso(
-    dir: &Path,
+    destino: Destino,
     bytes: &[u8],
     lim: &Limites,
     progresso: &mut dyn FnMut(u32, u32),
@@ -96,26 +135,54 @@ fn importar_zip_com_progresso(
     let svgs = listar_svgs(&mut zip, lim)?;
 
     // As partituras valem para o hinário que já está instalado: é dele que vêm os números de hino aceitos e a marca da pasta.
-    let hinario = hinario::instalado(dir)?.ok_or_else(|| erro("partituras_sem_hinario", &[]))?;
+    let hinario =
+        hinario::instalado(destino.dir)?.ok_or_else(|| erro("partituras_sem_hinario", &[]))?;
     let hinos: HashSet<u32> = hinario.hinos.iter().map(|h| h.numero).collect();
 
-    std::fs::create_dir_all(dir).map_err(gravar)?;
-    let novo = dir.join("partituras.novo");
+    // Os outros tons já instalados, lidos ANTES da troca: se a leitura falhar, nada mudou no disco (depois da troca não se relê).
+    let mut instaladas = disco::instaladas_sem(destino.dir, &hinario.hinario.id, destino.tom)?;
     let marca = marca(&hinario.hinario.id);
-    let preparo = Preparo {
-        svgs: &svgs,
-        hinos: &hinos,
-        novo: &novo,
-        marca: &marca,
-        lim,
-    };
-    let (aceitas, recusadas) = preparar_ou_limpar(&mut zip, &preparo, progresso)?;
-
-    trocar_pastas(dir, &novo, !aceitas.is_empty())?;
+    let (mut aceitas, recusadas) =
+        instalar_tom(destino, &mut zip, (&svgs, &hinos, &marca, lim), progresso)?;
     // O 100% só sai agora: a limpeza, a gravação da marca e a troca da pasta já terminaram. Nos caminhos de erro nenhum 100% é enviado.
     let tratadas = svgs.len() as u32;
     progresso(tratadas, tratadas);
-    resultado(dir, hinario, aceitas, recusadas)
+    aceitas.sort_unstable();
+    let quantas = aceitas.len() as u32;
+    if aceitas.is_empty() {
+        // Nada foi trocado: o que o tom já tinha continua no disco.
+        aceitas = disco::numeros(destino.dir, &hinario.hinario.id, destino.tom)?;
+    }
+    if !aceitas.is_empty() {
+        instaladas.insert(destino.tom.to_string(), aceitas);
+    }
+    Ok(resultado(hinario, instaladas, quantas, recusadas))
+}
+
+/// Limpa e grava os SVG numa pasta de preparo (`partituras/<tom>.novo`) e a troca pela do tom. Devolve as partituras aceitas e as recusadas.
+fn instalar_tom(
+    destino: Destino,
+    zip: &mut ZipArchive<Cursor<&[u8]>>,
+    (svgs, hinos, marca, lim): (&[Svg], &HashSet<u32>, &str, &Limites),
+    progresso: &mut dyn FnMut(u32, u32),
+) -> Result<(Vec<u32>, Vec<tipos::Recusada>), String> {
+    std::fs::create_dir_all(destino.dir.join("partituras")).map_err(gravar)?;
+    let novo = destino
+        .dir
+        .join("partituras")
+        .join(format!("{}.novo", destino.tom));
+    let preparo = Preparo {
+        svgs,
+        hinos,
+        novo: &novo,
+        marca,
+        lim,
+    };
+    let (aceitas, recusadas) = preparar_ou_limpar(zip, &preparo, progresso).inspect_err(|_| {
+        std::fs::remove_dir(destino.dir.join("partituras")).ok(); // a pasta-mãe, se ficou vazia (falha se há outro tom: aí fica)
+    })?;
+    trocar_pastas(destino.dir, destino.tom, &novo, !aceitas.is_empty())?;
+    Ok((aceitas, recusadas))
 }
 
 /// Prepara as partituras; se falhar, a pasta de preparo não fica para trás.
@@ -129,23 +196,16 @@ fn preparar_ou_limpar(
     })
 }
 
-/// Monta o resultado. Depois da troca, o que está instalado é EXATAMENTE o que foi aceito: não se relê o disco (uma falha de leitura aqui
-/// devolveria erro com as partituras novas já no lugar, e a tela ficaria diferente do que está instalado). Só quando nada foi trocado
-/// (todas recusadas) é preciso ler o que já havia, e aí nada mudou no disco.
+/// A resposta da importação: o pacote com os tons instalados e o que foi recusado. Depois da troca, o que está instalado é o que foi lido ANTES dela mais
+/// o que foi aceito: não se relê o disco (uma falha de leitura aqui devolveria erro com as partituras novas já no lugar).
 fn resultado(
-    dir: &Path,
     hinario: hinario::Hinario,
-    mut aceitas: Vec<u32>,
+    instaladas: BTreeMap<String, Vec<u32>>,
+    quantas: u32,
     recusadas: Vec<tipos::Recusada>,
-) -> Result<Importacao, String> {
-    aceitas.sort_unstable();
-    let instaladas = if aceitas.is_empty() {
-        numeros(dir, &hinario.hinario.id)?
-    } else {
-        aceitas.clone()
-    };
-    Ok(Importacao {
-        partituras: aceitas.len() as u32,
+) -> Importacao {
+    Importacao {
+        partituras: quantas,
         pacote: Pacote {
             hinario,
             exemplo: false,
@@ -153,17 +213,19 @@ fn resultado(
             partituras_erro: None,
         },
         recusadas,
-    })
+    }
 }
 
-/// Troca: o que já havia só sai agora que tudo o que vai entrar está pronto. Se nenhuma partitura foi aceita (todas recusadas), as
+/// Troca: o que já havia no tom só sai agora que tudo o que vai entrar está pronto. Se nenhuma partitura foi aceita (todas recusadas), as
 /// que já estavam instaladas ficam como estão.
-fn trocar_pastas(dir: &Path, novo: &Path, ha_aceitas: bool) -> Result<(), String> {
+fn trocar_pastas(dir: &Path, tom: &str, novo: &Path, ha_aceitas: bool) -> Result<(), String> {
     if !ha_aceitas {
-        return sem_erro_se_nao_existe(std::fs::remove_dir_all(novo)).map_err(gravar);
+        let r = sem_erro_se_nao_existe(std::fs::remove_dir_all(novo)).map_err(gravar);
+        std::fs::remove_dir(dir.join("partituras")).ok(); // sem nenhum tom, a pasta-mãe não fica vazia à toa
+        return r;
     }
-    let troca = sem_erro_se_nao_existe(std::fs::remove_dir_all(dir.join("partituras")))
-        .and_then(|()| std::fs::rename(novo, dir.join("partituras")))
+    let troca = sem_erro_se_nao_existe(std::fs::remove_dir_all(pasta_do_tom(dir, tom)))
+        .and_then(|()| std::fs::rename(novo, pasta_do_tom(dir, tom)))
         .map_err(gravar);
     if troca.is_err() {
         std::fs::remove_dir_all(novo).ok();

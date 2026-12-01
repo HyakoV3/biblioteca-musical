@@ -5,10 +5,11 @@ O código deste projeto é MIT (`LICENSE`). Alguns materiais de terceiros acompa
 ## Transcrições dos hinos: Enéias Ramos (Hinário 5, em MuseScore)
 
 - **O que é:** os arquivos `.mscx` de onde o conversor tira as notas e as letras e o gerador tira as partituras (SVG). Estão nos repositórios do autor no GitHub, um por tonalidade
-  (`eneiasramos/ccb-hinario-5-do` é o usado hoje). **Não entram no Git deste projeto.**
+  (`eneiasramos/ccb-hinario-5-do` é o do hinário e das partituras em Dó; as partituras dos outros instrumentos vêm dos repositórios irmãos `ccb-hinario-5-re`, `-mib-2s`, `-fa`, `-sol`, `-la` e `-sib`, do mesmo autor). **Não entram no Git deste projeto.**
 - **Autoria:** Enéias Ramos (dono dos repositórios; as letras e músicas dos hinos têm autores próprios, que aparecem em cada hino).
 - **Licença:** **nenhuma**: os repositórios dizem "todos os direitos reservados".
 - **Autorização (registrada em 2026-11-26):** o Enéias Ramos **autorizou** a distribuição do hinário e das partituras gerados a partir das transcrições dele, como o app faz hoje (download pelo Release do repositório `HyakoV3/biblioteca-musical-pacotes`). A confirmação foi dada ao responsável do projeto; a **prova (a mensagem dele) fica fora do repositório**, guardada pelo responsável. **Este é o único lugar onde a autorização é registrada**: os outros documentos apontam para cá.
+- **Pendente (2026-12-01):** a autorização acima foi dada para o hinário e as partituras em geral; as partituras dos outros seis instrumentos (Ré, Mi♭, Fá, Sol, Lá e Si♭) saem de repositórios dele que a mensagem não nomeou. **Confirmar com ele que o consentimento vale para esses tons** (e guardar a confirmação fora do repositório) antes de qualquer lançamento aberto.
 - **O que a autorização NÃO cobre:** as letras e as músicas dos hinos têm autores e titulares próprios, e a edição do hinário também. Esses direitos **continuam sem registro**. Antes de qualquer publicação aberta (loja ou tag final), é preciso decidir se a autorização do transcritor basta ou se há titulares a consultar.
 - **No app:** Ajustes, "Créditos e licenças", com o nome, o link do perfil e o aviso de que os repositórios não trazem licença. O crédito reconhece a autoria e **não afirma** que há autorização.
 
