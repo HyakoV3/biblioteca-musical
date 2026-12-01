@@ -69,9 +69,18 @@ pub fn numeros(dir: &Path, id: &str, tom: &str) -> Result<Vec<u32>, String> {
 
 /// Os tons instalados (os que têm pasta) e os hinos de cada um, só dos que pertencem ao hinário `id`. Migra antes a pasta plana antiga.
 pub fn instaladas(dir: &Path, id: &str) -> Result<BTreeMap<String, Vec<u32>>, String> {
+    instaladas_sem(dir, id, "")
+}
+
+/// Como `instaladas`, sem ler o tom `sem` (o que está sendo importado: se a pasta dele estiver ilegível, reinstalá-lo é justamente o conserto).
+pub fn instaladas_sem(
+    dir: &Path,
+    id: &str,
+    sem: &str,
+) -> Result<BTreeMap<String, Vec<u32>>, String> {
     migrar(dir)?;
     let mut mapa = BTreeMap::new();
-    for tom in TONS {
+    for tom in TONS.into_iter().filter(|t| *t != sem) {
         if pasta_do_tom(dir, tom).is_dir() {
             let v = numeros(dir, id, tom)?;
             if !v.is_empty() {
@@ -85,6 +94,10 @@ pub fn instaladas(dir: &Path, id: &str) -> Result<BTreeMap<String, Vec<u32>>, St
 /// As partituras de antes da escolha do tom ficavam soltas em `partituras/` (a marca `.hinario` direto nela). Passam a ser o tom Dó:
 /// `partituras/` → `partituras/do/`. Idempotente, e se for interrompida no meio (a app fechou entre os passos) a próxima chamada termina.
 pub fn migrar(dir: &Path) -> Result<(), String> {
+    // Duas chamadas ao mesmo tempo (os comandos do app rodam em paralelo) não podem renomear a mesma pasta: uma trava só da migração
+    // (a ordem é sempre a trava do conteúdo e depois esta, sem risco de deadlock).
+    static MIGRACAO: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _migracao = MIGRACAO.lock().unwrap_or_else(|e| e.into_inner());
     let pasta = dir.join("partituras");
     let migrando = dir.join("partituras.migrando");
     let antigo_novo = dir.join("partituras.novo"); // sobra de uma importação interrompida do formato antigo
@@ -110,11 +123,17 @@ pub fn migrar(dir: &Path) -> Result<(), String> {
 /// a marca de um não puder ser lida, nada é apagado e o erro sobe.
 pub fn alinhar(dir: &Path, id: &str) -> Result<(), String> {
     migrar(dir)?;
+    // Lê TODAS as marcas antes de apagar qualquer coisa: uma marca ilegível não pode deixar o disco meio alterado.
+    let esperada = marca(id);
+    let mut a_remover = Vec::new();
     for tom in TONS {
         let pasta = pasta_do_tom(dir, tom);
-        if pasta.exists() && ler_marca(&pasta)?.as_deref() != Some(marca(id).as_str()) {
-            remover_partituras(dir, tom)?;
+        if pasta.exists() && ler_marca(&pasta)?.as_deref() != Some(esperada.as_str()) {
+            a_remover.push(tom);
         }
+    }
+    for tom in a_remover {
+        remover_partituras(dir, tom)?;
     }
     Ok(())
 }

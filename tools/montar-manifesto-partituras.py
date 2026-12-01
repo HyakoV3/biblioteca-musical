@@ -45,7 +45,10 @@ def montar(link: str, zip_: Path, tom: str) -> dict:
 
 def juntar(atual: dict | None, entrada: dict) -> dict:
     """O manifesto com `entrada` no lugar do pacote do mesmo tom, na ordem dos tons. Um manifesto de outro formato (sem `pacotes`) recomeça do zero."""
-    pacotes = [p for p in (atual or {}).get("pacotes", []) if p.get("tom") != entrada["tom"] and p.get("tom") in TONS]
+    anteriores = atual.get("pacotes") if isinstance(atual, dict) else None
+    if not isinstance(anteriores, list):
+        anteriores = []
+    pacotes = [p for p in anteriores if isinstance(p, dict) and p.get("tom") != entrada["tom"] and p.get("tom") in TONS]
     pacotes.append(entrada)
     pacotes.sort(key=lambda p: TONS.index(p["tom"]))
     return {"versao": VERSAO, "pacotes": pacotes}

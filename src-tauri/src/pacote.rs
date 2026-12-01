@@ -140,7 +140,7 @@ fn importar_zip_com_progresso(
     let hinos: HashSet<u32> = hinario.hinos.iter().map(|h| h.numero).collect();
 
     // Os outros tons já instalados, lidos ANTES da troca: se a leitura falhar, nada mudou no disco (depois da troca não se relê).
-    let mut instaladas = disco::instaladas(destino.dir, &hinario.hinario.id)?;
+    let mut instaladas = disco::instaladas_sem(destino.dir, &hinario.hinario.id, destino.tom)?;
     let marca = marca(&hinario.hinario.id);
     let (mut aceitas, recusadas) =
         instalar_tom(destino, &mut zip, (&svgs, &hinos, &marca, lim), progresso)?;
@@ -149,6 +149,10 @@ fn importar_zip_com_progresso(
     progresso(tratadas, tratadas);
     aceitas.sort_unstable();
     let quantas = aceitas.len() as u32;
+    if aceitas.is_empty() {
+        // Nada foi trocado: o que o tom já tinha continua no disco.
+        aceitas = disco::numeros(destino.dir, &hinario.hinario.id, destino.tom)?;
+    }
     if !aceitas.is_empty() {
         instaladas.insert(destino.tom.to_string(), aceitas);
     }

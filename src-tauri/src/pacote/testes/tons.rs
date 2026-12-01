@@ -174,3 +174,33 @@ fn marca_de(id: &str) -> String {
 fn migrar_de_novo(d: &std::path::Path) {
     disco::migrar(d).unwrap();
 }
+
+#[test]
+fn alinhar_le_todas_as_marcas_antes_de_apagar_algo() {
+    let d = dir_com_hinario("alinhar_tudo_ou_nada");
+    importar_no_tom(&d, "do", &pacote_ok());
+    importar_no_tom(&d, "fa", &pacote_ok());
+    // `do` ficou com a marca de outro hinário (seria apagado) e a de `fa` ficou ilegível (um diretório no lugar do arquivo)
+    std::fs::write(d.join("partituras/do/.hinario"), r#"{"id":"outro"}"#).unwrap();
+    std::fs::remove_file(d.join("partituras/fa/.hinario")).unwrap();
+    std::fs::create_dir(d.join("partituras/fa/.hinario")).unwrap();
+    assert_eq!(codigo(&alinhar(&d, "x").unwrap_err()), "partituras_ler");
+    assert!(
+        d.join("partituras/do/hino-1.svg").exists(),
+        "nada foi apagado antes do erro"
+    );
+    std::fs::remove_dir_all(&d).ok();
+}
+
+#[test]
+fn reinstalar_um_tom_ilegivel_conserta_sem_derrubar_os_outros() {
+    let d = dir_com_hinario("tom_ilegivel");
+    importar_no_tom(&d, "do", &pacote_ok());
+    importar_no_tom(&d, "fa", &pacote_ok());
+    std::fs::remove_file(d.join("partituras/fa/.hinario")).unwrap();
+    std::fs::create_dir(d.join("partituras/fa/.hinario")).unwrap();
+    let r = importar_no_tom(&d, "fa", &pacote_ok());
+    assert_eq!(r.pacote.partituras["fa"], vec![1, 283]);
+    assert_eq!(r.pacote.partituras["do"], vec![1, 283]);
+    std::fs::remove_dir_all(&d).ok();
+}

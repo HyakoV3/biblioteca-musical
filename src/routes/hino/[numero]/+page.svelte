@@ -370,7 +370,7 @@
 
     {#if temPartitura}
       <div role="tabpanel" id="painel-partitura" aria-labelledby="aba-partitura" hidden={aba !== "partitura"}>
-        {#key hino.numero}
+        {#key `${hino.numero}:${daPartitura.tom}`}
           <Partitura numero={hino.numero} tom={daPartitura.tom} descricao={descricaoDaPartitura} estado={daPartitura.estado} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} aoCarregar={retomada.aoPartituraCarregada} />
         {/key}
       </div>

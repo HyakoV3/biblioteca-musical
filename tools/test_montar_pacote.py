@@ -177,6 +177,8 @@ class Manifesto(unittest.TestCase):
         self.assertEqual(m["versao"], 2)
         # o formato antigo (um `pacote` só) recomeça do zero, sem herdar o que não tem tom
         self.assertEqual([p["tom"] for p in mm.juntar({"versao": 1, "pacote": {"url": "https://x/a.zip"}}, e("la", 5))["pacotes"]], ["la"])
+        for ruim in ([], "x", {"pacotes": None}, {"pacotes": "x"}, {"pacotes": [1, None, "a", {"tom": "do"}]}):
+            self.assertIn("la", [p["tom"] for p in mm.juntar(ruim, e("la", 5))["pacotes"]])  # não derruba com traceback
 
     def test_escreve_o_arquivo_e_o_app_le_de_volta(self):
         with tempfile.TemporaryDirectory() as t:

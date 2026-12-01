@@ -361,7 +361,7 @@
       <div id="partituras">
         {@render cabecalho("partituras", t("partituras.titulo"), partituras.instalados.length > 0)}
         {#if partituras.instalados.length === 0 || explicacoes.partituras}<p class="meta" id="explica-partituras">{t("partituras.explica")}</p>{/if}
-        {#if !hinarioInstalado && !partituras.instalados.length}
+        {#if !hinarioInstalado}
           <!-- Sem o hinário completo as partituras não têm onde entrar: os botões Baixar ficam desabilitados até o hinário ser baixado. -->
           <p class="meta" id="partituras-precisa-hinario">{t("partituras.precisa_hinario")}</p>
         {/if}
