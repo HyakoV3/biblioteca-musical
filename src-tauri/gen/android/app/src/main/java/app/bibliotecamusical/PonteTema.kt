@@ -1,4 +1,4 @@
-package br.pro.bibliotecamusical
+package app.bibliotecamusical
 
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable

@@ -323,7 +323,7 @@ As partituras ficam em `content/partituras/`, com a marca `.hinario` (o `id` do 
 ## Onde o app lê
 
 O app procura `hinario.json` em `<pasta de dados do app>/content/` (no Linux:
-`~/.local/share/br.pro.bibliotecamusical/content/`). Se o arquivo não existir,
+`~/.local/share/app.bibliotecamusical/content/`). Se o arquivo não existir,
 mostra o pacote de exemplo embutido (`src-tauri/exemplo/hinario.json`: 5 hinos de domínio público, SATB, com letra e sincronia). As partituras SVG desses 5 hinos (`src-tauri/exemplo/partituras/`, retrato e paisagem) também vão **embutidas no binário** (`src-tauri/src/exemplo.rs`) e só valem enquanto não há hinário instalado: o Rust as lista em `partituras` do pacote de exemplo e as entrega por `ler_partitura`, com a mesma limpeza de SVG das instaladas. Com um hinário instalado, só as partituras do disco valem.
 Se o arquivo existir mas estiver inválido, o app mostra o erro em vez de esconder com o exemplo.
 Apenas `versao: 1` é suportada.

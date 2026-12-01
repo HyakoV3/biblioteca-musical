@@ -49,14 +49,14 @@ Cada arquivo abaixo leva a marca **[junto]** quando seus WARN entram na mesma PR
 
 | Nota | Arquivo | Tipo | FAIL | WARN |
 |---:|---|---|---:|---:|
-| 60 | `src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/PonteServico.kt` (PonteServico) | class | 2 | 4 |
-| 68 | `src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/PonteCompartilhar.kt` (PonteCompartilhar) | class | 1 | 4 |
-| 68 | `src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/ServicoAudio.kt` (ServicoAudio) | class | 2 | 4 |
-| 89 | `src-tauri/gen/android/buildSrc/src/main/java/br/pro/bibliotecamusical/kotlin/BuildTask.kt` (BuildTask) | class | 0 | 3 |
+| 60 | `src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteServico.kt` (PonteServico) | class | 2 | 4 |
+| 68 | `src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt` (PonteCompartilhar) | class | 1 | 4 |
+| 68 | `src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/ServicoAudio.kt` (ServicoAudio) | class | 2 | 4 |
+| 89 | `src-tauri/gen/android/buildSrc/src/main/java/app/bibliotecamusical/kotlin/BuildTask.kt` (BuildTask) | class | 0 | 3 |
 
 ### Detalhe, arquivo por arquivo
 
-#### `src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/PonteServico.kt` — PonteServico (class), nota 60, 2 FAIL, 4 WARN [junto]
+#### `src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteServico.kt` — PonteServico (class), nota 60, 2 FAIL, 4 WARN [junto]
 
 - **FAIL**
   - `Clean/Método`: Método 'ligar': 31 linhas (limite: 30). Extraia sub-métodos.
@@ -67,7 +67,7 @@ Cada arquivo abaixo leva a marca **[junto]** quando seus WARN entram na mesma PR
   - `Clean/Tamanho`: 227 linhas (aviso: 150).
   - `OCP`: Método 'ligar': 4 branches (aviso: 4).
 
-#### `src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/PonteCompartilhar.kt` — PonteCompartilhar (class), nota 68, 1 FAIL, 4 WARN [junto]
+#### `src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt` — PonteCompartilhar (class), nota 68, 1 FAIL, 4 WARN [junto]
 
 - **FAIL**
   - `Clean/Método`: Método 'enviarComTexto': 41 linhas (limite: 30). Extraia sub-métodos.
@@ -77,7 +77,7 @@ Cada arquivo abaixo leva a marca **[junto]** quando seus WARN entram na mesma PR
   - `Clean/Tamanho`: 158 linhas (aviso: 150).
   - `SRP`: 9 métodos (aviso: 8). Considere extrair responsabilidades.
 
-#### `src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/ServicoAudio.kt` — ServicoAudio (class), nota 68, 2 FAIL, 4 WARN [junto]
+#### `src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/ServicoAudio.kt` — ServicoAudio (class), nota 68, 2 FAIL, 4 WARN [junto]
 
 - **FAIL**
   - `Clean/Método`: Método 'onStartCommand': 51 linhas (limite: 30). Extraia sub-métodos.
@@ -88,7 +88,7 @@ Cada arquivo abaixo leva a marca **[junto]** quando seus WARN entram na mesma PR
   - `Clean/Tamanho`: 221 linhas (aviso: 150).
   - `SRP`: 8 métodos (aviso: 8). Considere extrair responsabilidades.
 
-#### `src-tauri/gen/android/buildSrc/src/main/java/br/pro/bibliotecamusical/kotlin/BuildTask.kt` — BuildTask (class), nota 89, 0 FAIL, 3 WARN [avaliar]
+#### `src-tauri/gen/android/buildSrc/src/main/java/app/bibliotecamusical/kotlin/BuildTask.kt` — BuildTask (class), nota 89, 0 FAIL, 3 WARN [avaliar]
 
 - **WARN**
   - `Clean/Método`: Método 'assemble': 28 linhas.

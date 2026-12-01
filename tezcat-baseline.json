@@ -3,47 +3,47 @@
     "severity": "WARN",
     "value": 2
   },
-  "src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::Clean/Método::comecar": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::Clean/Método::comecar": {
     "severity": "WARN",
     "value": 20
   },
-  "src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::Clean/Params::abrirFolha": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::Clean/Params::abrirFolha": {
     "severity": "WARN",
     "value": 4
   },
-  "src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::Clean/Tamanho::": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::Clean/Tamanho::": {
     "severity": "WARN",
     "value": 192
   },
-  "src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::SRP::": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::SRP::": {
     "severity": "WARN",
     "value": 9
   },
-  "src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/PonteServico.kt::PonteServico::SRP::": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteServico.kt::PonteServico::SRP::": {
     "severity": "WARN",
     "value": 10
   },
-  "src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/ServicoAudio.kt::ServicoAudio::Clean/Método::entrarEmPrimeiroPlano": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/ServicoAudio.kt::ServicoAudio::Clean/Método::entrarEmPrimeiroPlano": {
     "severity": "WARN",
     "value": 24
   },
-  "src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/ServicoAudio.kt::ServicoAudio::Clean/Params::onStartCommand": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/ServicoAudio.kt::ServicoAudio::Clean/Params::onStartCommand": {
     "severity": "WARN",
     "value": 3
   },
-  "src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/ServicoAudio.kt::ServicoAudio::Clean/Tamanho::": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/ServicoAudio.kt::ServicoAudio::Clean/Tamanho::": {
     "severity": "WARN",
     "value": 169
   },
-  "src-tauri/gen/android/buildSrc/src/main/java/br/pro/bibliotecamusical/kotlin/BuildTask.kt::BuildTask::Clean/Método::assemble": {
+  "src-tauri/gen/android/buildSrc/src/main/java/app/bibliotecamusical/kotlin/BuildTask.kt::BuildTask::Clean/Método::assemble": {
     "severity": "WARN",
     "value": 28
   },
-  "src-tauri/gen/android/buildSrc/src/main/java/br/pro/bibliotecamusical/kotlin/BuildTask.kt::BuildTask::Clean/Método::runTauriCli": {
+  "src-tauri/gen/android/buildSrc/src/main/java/app/bibliotecamusical/kotlin/BuildTask.kt::BuildTask::Clean/Método::runTauriCli": {
     "severity": "WARN",
     "value": 21
   },
-  "src-tauri/gen/android/buildSrc/src/main/java/br/pro/bibliotecamusical/kotlin/BuildTask.kt::BuildTask::Clean/Nesting::assemble": {
+  "src-tauri/gen/android/buildSrc/src/main/java/app/bibliotecamusical/kotlin/BuildTask.kt::BuildTask::Clean/Nesting::assemble": {
     "severity": "WARN",
     "value": 3
   },
