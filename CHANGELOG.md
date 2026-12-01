@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.3.18] (2026-12-01)
+
+### Mudanças
+
+#### Novidades
+
+* um pacote por instrumento (tom), com a escolha em Ajustes (I-53) (#341)
+
+#### Correções
+
+* a contagem do temporizador mostra só "Parar · 8 s", sem o "faltam", para o botão estreito não quebrar (#337)
+
+#### Documentação
+
+* I-53, partituras por instrumento (tom) e os 4 pacotes publicados (#340)
+* decidido o domínio bibliotecamusical.app (Cloudflare Registrar) (#339)
+* preços de domínio e o que foi combinado na conversa (#338)
+
+<!-- tezcat: bibliotecamusical v0.3.18 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ⚠️ **SRP** (Single Responsibility Principle) — 36 aviso(s).
+* ❌ **OCP** (Open/Closed Principle) — 4 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 6 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.0/100** — 542/549 classe(s) aprovada(s), 7 reprovada(s).
+
 ## [0.3.17] (2026-11-30)
 
 ### Mudanças
