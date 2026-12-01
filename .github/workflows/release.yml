@@ -140,21 +140,21 @@ jobs:
             echo "assinado=teste" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Compilar o APK (arm64)
+      - name: Compilar o APK (arm64 e armv7)
         env:
           BM_KEYSTORE: ${{ runner.temp }}/assinatura.jks
           BM_KEYSTORE_PASSWORD: ${{ steps.chave.outputs.assinado == 'sim' && secrets.ANDROID_KEYSTORE_PASSWORD || 'teste-descartavel' }}
           BM_KEY_ALIAS: ${{ steps.chave.outputs.assinado == 'sim' && secrets.ANDROID_KEY_ALIAS || 'teste' }}
           BM_KEY_PASSWORD: ${{ steps.chave.outputs.assinado == 'sim' && (secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD) || 'teste-descartavel' }}
-        run: npm run tauri -- android build --apk --target aarch64 --ci
-      - name: Compilar o AAB (arm64)
+        run: npm run tauri -- android build --apk --target aarch64 armv7 --ci
+      - name: Compilar o AAB (arm64 e armv7)
         if: (github.event_name == 'push' && github.ref_type == 'tag')
         env:
           BM_KEYSTORE: ${{ runner.temp }}/assinatura.jks
           BM_KEYSTORE_PASSWORD: ${{ steps.chave.outputs.assinado == 'sim' && secrets.ANDROID_KEYSTORE_PASSWORD || 'teste-descartavel' }}
           BM_KEY_ALIAS: ${{ steps.chave.outputs.assinado == 'sim' && secrets.ANDROID_KEY_ALIAS || 'teste' }}
           BM_KEY_PASSWORD: ${{ steps.chave.outputs.assinado == 'sim' && (secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD) || 'teste-descartavel' }}
-        run: npm run tauri -- android build --aab --target aarch64 --ci
+        run: npm run tauri -- android build --aab --target aarch64 armv7 --ci
 
       - name: Reunir, conferir e somar (SHA-256)
         env:
@@ -174,6 +174,16 @@ jobs:
           fi
           if [ -n "$aab" ]; then cp "$aab" "saida/bibliotecamusical-$v.aab"; fi
           apksigner verify --verbose --print-certs "saida/bibliotecamusical-$v.apk"
+          # As duas arquiteturas de celular: arm64 (a maioria) e armv7 (aparelhos com o sistema em 32 bits, como alguns Galaxy A13). Sem as duas, o Play
+          # filtra esses aparelhos ("não é compatível") e não há erro visível no build.
+          for abi in arm64-v8a armeabi-v7a; do
+            unzip -l "saida/bibliotecamusical-$v.apk" | grep "lib/$abi/" > /dev/null || { echo "::error::o APK não traz o código nativo de $abi"; exit 1; }
+          done
+          if [ -f "saida/bibliotecamusical-$v.aab" ]; then
+            for abi in arm64-v8a armeabi-v7a; do
+              unzip -l "saida/bibliotecamusical-$v.aab" | grep "lib/$abi/" > /dev/null || { echo "::error::o AAB não traz o código nativo de $abi"; exit 1; }
+            done
+          fi
           # Certificado fixado: a impressão digital SHA-256 do certificado de envio fica na variável do repositório ANDROID_CERT_SHA256 (Settings > Secrets and variables >
           # Actions > Variables). O APK e o AAB assinados têm de trazer exatamente esse certificado; sem a variável, só avisa (não dá para conferir o que não foi fixado).
           if [ "$ASSINADO" = sim ]; then
