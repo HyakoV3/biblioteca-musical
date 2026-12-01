@@ -1,4 +1,4 @@
-package br.pro.bibliotecamusical
+package app.bibliotecamusical
 
 import android.content.ClipData
 import android.content.ClipboardManager

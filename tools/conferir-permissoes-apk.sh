@@ -11,7 +11,7 @@ permissoes=$(aapt dump permissions "$apk" | sed -n "s/^uses-permission[-a-z0-9]*
 echo "$permissoes"
 permitidas='android.permission.INTERNET android.permission.FOREGROUND_SERVICE android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK android.permission.FOREGROUND_SERVICE_MICROPHONE android.permission.POST_NOTIFICATIONS android.permission.WAKE_LOCK android.permission.RECORD_AUDIO android.permission.MODIFY_AUDIO_SETTINGS'
 for p in $permissoes; do
-  # a permissão própria que o AndroidX acrescenta a todo app (br.pro.bibliotecamusical.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)
+  # a permissão própria que o AndroidX acrescenta a todo app (app.bibliotecamusical.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)
   case "$p" in *.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION) continue ;; esac
   case " $permitidas " in
     *" $p "*) ;;

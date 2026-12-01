@@ -32,6 +32,8 @@
   --acento-texto: #ffffff;
   --perigo: #b42318;
   --sucesso: #1a7f37;
+  /* Interruptor (toggle) no desenho do PrimeVue 4 (tema Aura): o trilho desligado é a --borda-controle (3:1, WCAG 1.4.11) e o ligado, o --acento; o miolo desligado é claro no tema claro e escuro no escuro, e o ligado é o --acento-texto. */
+  --interruptor-miolo: #ffffff;
   --foco: #1768b3;
   /* Dourado (do ícone): marca "onde estou na música". O azul fica para ações. */
   --ouro: #f8b000;
@@ -71,6 +73,7 @@
     --acento-texto: #10151d;
     --perigo: #ff928a;
     --sucesso: #56d364;
+    --interruptor-miolo: #10151d;
     --foco: #7bbcff;
     --ouro: #f8b000;
     --ouro-sobre: #10151d;
@@ -95,6 +98,7 @@
   --acento-texto: #10151d;
   --perigo: #ff928a;
   --sucesso: #56d364;
+  --interruptor-miolo: #10151d;
   --foco: #7bbcff;
   --ouro: #f8b000;
   --ouro-sobre: #10151d;
@@ -230,6 +234,7 @@
 /* destaques "dourados" são blocos amarelos com texto preto (o sublinhado e o contorno do karaokê e dos botões continuam).  */
 /* ---------------------------------------------------------------------------------------------------------------- */
 :root[data-tema="alto-contraste"] {
+  --interruptor-miolo: #ffffff;
   color-scheme: dark;
 
   --fundo: #000000;

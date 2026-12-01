@@ -1,4 +1,4 @@
-package br.pro.bibliotecamusical
+package app.bibliotecamusical
 
 /** Os botões que a notificação pode ter: alternar (tocar ou pausar) e parar. */
 internal enum class BotaoMidia { ALTERNAR, PARAR }

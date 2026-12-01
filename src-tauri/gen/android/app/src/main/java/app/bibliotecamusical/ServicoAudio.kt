@@ -1,4 +1,4 @@
-package br.pro.bibliotecamusical
+package app.bibliotecamusical
 
 import android.app.Service
 import android.content.Intent
@@ -17,8 +17,8 @@ class ServicoAudio : Service() {
     companion object {
         const val CANAL = "reproducao"
         const val ID_NOTIFICACAO = 1
-        const val ACAO_PARAR = "br.pro.bibliotecamusical.PARAR"
-        const val ACAO_ALTERNAR = "br.pro.bibliotecamusical.ALTERNAR"
+        const val ACAO_PARAR = "app.bibliotecamusical.PARAR"
+        const val ACAO_ALTERNAR = "app.bibliotecamusical.ALTERNAR"
 
         /** Avisa o JavaScript que a pessoa tocou em "Parar" na notificação (definido pela ponte; nulo com o app fechado). */
         @Volatile
