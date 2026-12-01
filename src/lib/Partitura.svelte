@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import "./partitura.css";
   import { tick, untrack } from "svelte";
   import Aviso from "./Aviso.svelte";
@@ -20,7 +21,7 @@
   // O painel da aba Partitura (I-08). Com a partitura do hino instalada, mostra o SVG que o Rust entrega (já conferido na
   // importação e de novo na leitura) embutido na página, para seguir o tema; sem nenhuma partitura instalada, avisa e leva a Ajustes.
   // `compassos` e `karaoke` (I-12, fase B): com o karaokê ligado e o hino tocando, o compasso que toca fica destacado e a partitura rola até ele.
-  let { numero, tom = null, descricao = "", estado, ativa, compassos = null, karaoke = false, aoCarregar }: { numero: number; tom?: Tom | null; descricao?: string; estado: EstadoPartitura; ativa: boolean; compassos?: Compassos | null; karaoke?: boolean; aoCarregar?: () => void } = $props();
+  let { numero, tom = null, descricao = "", estado, ativa, compassos = null, karaoke = false, aoCarregar, acoes }: { numero: number; tom?: Tom | null; descricao?: string; estado: EstadoPartitura; ativa: boolean; compassos?: Compassos | null; karaoke?: boolean; aoCarregar?: () => void; acoes?: Snippet } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   /** Só o pacote de exemplo está instalado (nenhum hinário baixado). */
@@ -251,6 +252,8 @@
       rotulos={rotulosControleTamanho(t, { grupo: "partitura.zoom", diminuir: "partitura.diminuir", restaurar: "partitura.restaurar", aumentar: "partitura.aumentar" }, ESCALAS_PARTITURA[ZOOM_PADRAO])}
       {...propsControleTamanho(passo, ESCALAS_PARTITURA.length, ZOOM_PADRAO, mudarZoom)}
     />
+    <!-- Os botões da página (a troca de instrumento) ficam na MESMA linha do zoom, à direita. -->
+    {#if acoes}{@render acoes()}{/if}
   </div>
 
   {#if carga === null}
@@ -277,7 +280,7 @@
   .sem-pacote p { margin: 0; color: var(--suave); line-height: 1.5; }
 
   /* Barra de zoom: o mesmo controle de tamanho da barra da letra (ControleDeTamanho), à esquerda como lá. */
-  .barra-zoom { display: flex; justify-content: flex-start; margin: 0 0 1rem; }
+  .barra-zoom { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin: 0 0 1rem; }
   .tentar { display: block; margin: 0 auto; }
   .dica { margin: 0 0 0.6rem; font-size: 0.9rem; color: var(--suave); }
 
