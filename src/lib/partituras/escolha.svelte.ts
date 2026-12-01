@@ -36,11 +36,17 @@ export const escolhaDoTom = {
   },
   set atual(tom: Tom | null) {
     if (tom !== null && !ehTom(tom)) return;
-    if (atual !== null && tom !== atual) {
-      anterior = atual;
-      gravar(CHAVE_TOM_ANTERIOR, anterior);
-    }
     atual = tom;
     gravar(CHAVE_TOM_PARTITURA, tom);
+  },
+  /** Escolhe o tom e guarda como anterior o que estava EM USO (que pode ser o primeiro instalado, quando ainda não havia escolha salva). */
+  escolher(tom: Tom, emUso: Tom | null) {
+    if (!ehTom(tom)) return;
+    const antes = emUso ?? atual;
+    if (antes !== null && antes !== tom) {
+      anterior = antes;
+      gravar(CHAVE_TOM_ANTERIOR, antes);
+    }
+    this.atual = tom;
   },
 };

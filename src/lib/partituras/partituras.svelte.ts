@@ -110,8 +110,8 @@ export const partituras = {
   get ativo(): Tom | null {
     return tomAtivo(biblioteca.pacote?.partituras ?? {}, escolhaDoTom.atual);
   },
-  /** Escolhe o tom a mostrar (lembrado neste aparelho). */
-  escolher(tom: Tom) {
-    escolhaDoTom.atual = tom;
+  /** Escolhe o tom a mostrar (lembrado neste aparelho); `emUso` é o que a tela mostrava, que vira o "anterior". */
+  escolher(tom: Tom, emUso: Tom | null = tomAtivo(biblioteca.pacote?.partituras ?? {}, escolhaDoTom.atual)) {
+    escolhaDoTom.escolher(tom, emUso);
   },
 };

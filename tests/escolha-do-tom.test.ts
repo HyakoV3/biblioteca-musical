@@ -10,22 +10,23 @@ const dados = vi.hoisted(() => {
 import { CHAVE_TOM_ANTERIOR, CHAVE_TOM_PARTITURA, escolhaDoTom } from "../src/lib/partituras/escolha.svelte";
 
 describe("escolhaDoTom", () => {
-  it("o anterior é o tom que estava escolhido; escolher o mesmo ou o primeiro não o muda", () => {
+  it("o anterior é o tom que estava em uso, mesmo sem escolha salva (o primeiro instalado)", () => {
     expect(escolhaDoTom.anterior).toBeNull();
-    escolhaDoTom.atual = "do"; // sem escolha antes: nada a guardar
-    expect(escolhaDoTom.anterior).toBeNull();
-    escolhaDoTom.atual = "sib";
+    escolhaDoTom.escolher("sib", "do"); // nada escolhido antes, mas o Dó estava na tela
     expect(escolhaDoTom.anterior).toBe("do");
-    escolhaDoTom.atual = "sib";
+    expect(escolhaDoTom.atual).toBe("sib");
+    escolhaDoTom.escolher("sib", "sib"); // o mesmo: o anterior não muda
     expect(escolhaDoTom.anterior).toBe("do");
-    escolhaDoTom.atual = "do";
+    escolhaDoTom.escolher("do", "sib");
     expect(escolhaDoTom.anterior).toBe("sib");
     expect(dados.get(CHAVE_TOM_PARTITURA)).toBe("do");
     expect(dados.get(CHAVE_TOM_ANTERIOR)).toBe("sib");
   });
 
-  it("tom inválido é ignorado", () => {
-    escolhaDoTom.atual = "xx" as never;
-    expect(escolhaDoTom.atual).toBe("do");
+  it("sem o que estava em uso, vale a escolha salva; tom inválido é ignorado", () => {
+    escolhaDoTom.escolher("la", null);
+    expect(escolhaDoTom.anterior).toBe("do");
+    escolhaDoTom.escolher("xx" as never, null);
+    expect(escolhaDoTom.atual).toBe("la");
   });
 });

@@ -382,7 +382,7 @@
           <!-- Trocar de instrumento sem sair do hino; o "+" leva a Ajustes para baixar outros. -->
           <div class="tons-partitura" role="group" aria-label={t("partituras.trocar")}>
             {#each tonsDaBarra as tom (tom)}
-              <button class="botao-tom" aria-pressed={tom === daPartitura.tom} onclick={() => partituras.escolher(tom)}>{t(`partituras.curto.${tom}`)}</button>
+              <button class="botao-tom" aria-pressed={tom === daPartitura.tom} onclick={() => partituras.escolher(tom, daPartitura.tom)}>{t(`partituras.curto.${tom}`)}</button>
             {/each}
             <a class="botao-tom" href={biblioteca.pacote?.exemplo ? "/ajustes?abrir=hinario" : "/ajustes?abrir=partituras"} aria-label={t("partituras.mais")}>+</a>
           </div>
