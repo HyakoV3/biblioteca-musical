@@ -71,7 +71,7 @@ fn importacoes_em_paralelo_deixam_o_disco_consistente() {
     }
     let n = numeros(&d, "x").unwrap();
     assert!(n == vec![1] || n == vec![2], "{n:?}");
-    assert!(!d.join("partituras.novo").exists() && !d.join("hinario.json.tmp").exists());
-    assert_eq!(hinario::carregar(Some(&d)).unwrap().partituras, n);
+    assert!(!d.join("partituras/do.novo").exists() && !d.join("hinario.json.tmp").exists());
+    assert_eq!(hinario::carregar(Some(&d)).unwrap().partituras["do"], n);
     std::fs::remove_dir_all(&d).ok();
 }

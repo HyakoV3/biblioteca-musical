@@ -2,7 +2,7 @@ import { zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { baixarEInstalar, extrairDaPastaReal, type Dependencias, type Fase } from "../src/lib/partituras/baixar";
 import manifesto from "../src/lib/partituras/manifesto.json";
-import type { PacotePartituras } from "../src/lib/partituras/tipos";
+import { TONS, type PacotePartituras } from "../src/lib/partituras/tipos";
 import { ErroPacote, sha256Hex } from "../src/lib/sons/extrair";
 
 const ZIP = Uint8Array.from([0x50, 0x4b, 0x03, 0x04, 1, 2, 3, 4, 5, 6, 7, 8]); // o zip de partituras (de mentira: só importa o que se confere)
@@ -130,14 +130,19 @@ describe("baixar e instalar o pacote de partituras: link de uma PASTA (o servido
 });
 
 describe("manifesto de partituras", () => {
-  it("sem pacote publicado, `pacote` é null (o botão Baixar não aparece), e tudo o que existe tem endereço, nome, tamanho e SHA-256 válidos", () => {
-    expect(manifesto.versao).toBe(1);
-    const p = manifesto.pacote as null | PacotePartituras;
-    if (p === null) return;
-    expect(p.url).toMatch(/^https:\/\/github\.com\/HyakoV3\/biblioteca-musical-pacotes\/releases\/download\//); // só os endereços que o app pode acessar (capabilities/default.json)
-    expect(p.arquivo).toMatch(/^[\w.-]+\.zip$/);
-    expect(p.arquivo).toBe(`partituras-${p.sha256.slice(0, 8)}.zip`); // o nome leva os 8 primeiros caracteres do SHA-256
-    expect(p.bytes).toBeGreaterThan(0);
-    expect(p.sha256).toMatch(/^[0-9a-f]{64}$/);
+  it("um pacote por tom, sem repetir tom e na ordem dos tons, cada um com endereço, nome, tamanho e SHA-256 válidos", () => {
+    expect(manifesto.versao).toBe(2);
+    const tons = manifesto.pacotes.map((p) => p.tom);
+    expect(tons).toEqual(TONS.filter((t) => tons.includes(t))); // na ordem dos tons e sem repetir
+    expect(new Set(tons).size).toBe(tons.length);
+    for (const p of manifesto.pacotes as (PacotePartituras & { tom: string })[]) {
+      expect(p.url).toMatch(/^https:\/\/github\.com\/HyakoV3\/biblioteca-musical-pacotes\/releases\/download\//); // só os endereços que o app pode acessar (capabilities/default.json)
+      expect(p.arquivo).toMatch(/^[\w.-]+\.zip$/);
+      // o nome leva os 8 primeiros caracteres do SHA-256 (e, fora o Dó, o tom: partituras-sib-b31cec3e.zip)
+      expect(p.arquivo).toBe(p.tom === "do" ? `partituras-${p.sha256.slice(0, 8)}.zip` : `partituras-${p.tom}-${p.sha256.slice(0, 8)}.zip`);
+      expect(p.url.endsWith(`/${p.arquivo}`)).toBe(true);
+      expect(p.bytes).toBeGreaterThan(0);
+      expect(p.sha256).toMatch(/^[0-9a-f]{64}$/);
+    }
   });
 });

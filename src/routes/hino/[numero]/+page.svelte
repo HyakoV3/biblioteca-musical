@@ -21,7 +21,7 @@
   import RetornoDaGravacao from "#lib/RetornoDaGravacao.svelte";
   import { guardarLugar, retomarLugar, type AbaDoHino } from "#lib/lugarDoHino.svelte";
   import Partitura from "#lib/Partitura.svelte";
-  import { estadoDaPartitura, temAbaPartitura } from "#lib/partitura"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
+  import { partituraDoHino, temAbaPartitura } from "#lib/partitura"; import { escolhaDoTom } from "#lib/partituras/escolha.svelte"; import { tonalidadeNoTom } from "#lib/partituras/tonalidade"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
   import Player from "#lib/Player.svelte";
   import { propsControleTamanho, rotulosControleTamanho } from "#lib/controleTamanho";
   import { ESCALAS_LETRA, PASSO_PADRAO, escalaDoPasso, limitarPasso, type Alinhamento } from "#lib/leitura";
@@ -45,8 +45,8 @@
   const temAudio = $derived((hino?.vozes.length ?? 0) > 0);
   // Partitura (I-08): a aba existe nos hinos que têm partitura importada e, enquanto nenhum pacote com partituras foi importado,
   // em todos (com um aviso e um botão para Ajustes). Num pacote que tem partituras, não aparece nos hinos que não têm.
-  const estadoPartitura = $derived(estadoDaPartitura(biblioteca.pacote?.partituras ?? [], numero));
-  const temPartitura = $derived(temAbaPartitura(estadoPartitura));
+  const daPartitura = $derived(partituraDoHino(biblioteca.pacote?.partituras ?? {}, escolhaDoTom.atual, numero));
+  const temPartitura = $derived(temAbaPartitura(daPartitura.estado));
   // As abas deste hino, na ordem da barra. Com só a Letra não há barra.
   const abas = $derived<Aba[]>([...(temAudio ? (["ouvir"] as const) : []), "letra", ...(temPartitura ? (["partitura"] as const) : [])]);
   const ROTULOS = { ouvir: "hino.aba_ouvir", letra: "hino.aba_letra", partitura: "hino.aba_partitura" } as const;
@@ -54,7 +54,9 @@
   const idiomaConteudo = $derived(biblioteca.pacote?.hinario.hinario.idioma ?? undefined);
   // "Tom de Dó maior" etc., uma vez só: serve ao subtítulo e à alternativa textual da partitura (A11Y-009, que o desenho mostra e o leitor de tela não alcança).
   const textoDoTom = $derived(hino?.tonalidade ? t("hino.tonalidade", { tom: nomeDaTonalidade(hino.tonalidade, i18n.idioma, notacao.atual) }) : null);
-  const descricaoDaPartitura = $derived(descreverPartitura(textoDoTom, hino?.andamento));
+  // Na aba Partitura, a tonalidade é a escrita para o instrumento escolhido (o Si♭ lê "Fá maior" onde o hinário diz "Mi♭ maior").
+  const tomEscrito = $derived(hino?.tonalidade ? tonalidadeNoTom(hino.tonalidade, daPartitura.tom, hino.numero) : null);
+  const descricaoDaPartitura = $derived(descreverPartitura(tomEscrito ? t("hino.tonalidade", { tom: nomeDaTonalidade(tomEscrito, i18n.idioma, notacao.atual) }) : null, hino?.andamento));
   // Linhas de apoio sob o título: tonalidade e autoria, cada uma na sua linha, quando existirem.
   const subtitulo = $derived.by(() => {
     if (!hino) return undefined;
@@ -369,7 +371,7 @@
     {#if temPartitura}
       <div role="tabpanel" id="painel-partitura" aria-labelledby="aba-partitura" hidden={aba !== "partitura"}>
         {#key hino.numero}
-          <Partitura numero={hino.numero} descricao={descricaoDaPartitura} estado={estadoPartitura} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} aoCarregar={retomada.aoPartituraCarregada} />
+          <Partitura numero={hino.numero} tom={daPartitura.tom} descricao={descricaoDaPartitura} estado={daPartitura.estado} ativa={aba === "partitura"} compassos={hino.compassos ?? null} karaoke={karaoke && compassosOk} aoCarregar={retomada.aoPartituraCarregada} />
         {/key}
       </div>
     {/if}

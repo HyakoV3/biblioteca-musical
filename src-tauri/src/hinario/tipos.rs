@@ -161,8 +161,8 @@ pub struct Hinario {
 pub struct Pacote {
     pub hinario: Hinario,
     pub exemplo: bool,
-    /// Números dos hinos com partitura (SVG) importada, em ordem. Vazio sem pacote `.zip` importado (ver `pacote.rs`).
-    pub partituras: Vec<u32>,
+    /// Por tom (instrumento), os números dos hinos com partitura (SVG) importada, em ordem. Sem nenhum pacote `.zip` importado, vazio (ver `pacote.rs`).
+    pub partituras: std::collections::BTreeMap<String, Vec<u32>>,
     /// Por que as partituras não puderam ser listadas (pasta ilegível), como erro traduzível (ver `erro`); `None` se tudo certo. O hinário abre mesmo assim, sem partituras.
     pub partituras_erro: Option<String>,
 }

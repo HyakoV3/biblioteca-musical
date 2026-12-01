@@ -1,4 +1,5 @@
-// A partitura no hino (I-08): quando a aba aparece e o zoom. Regras puras, sem acesso ao armazenamento nem ao Rust.
+// A partitura no hino (I-08): quando a aba aparece, qual tom (instrumento) mostrar e o zoom. Regras puras, sem acesso ao armazenamento nem ao Rust.
+import { TONS, type PartiturasInstaladas, type Tom } from "./partituras/tipos";
 
 /**
  * O que o hino tem de partitura, a partir de quais hinos o pacote importado trouxe (`Pacote.partituras`):
@@ -12,6 +13,31 @@ export type EstadoPartitura = "tem" | "sem_pacote" | "nao_tem";
 export function estadoDaPartitura(partituras: readonly number[], numero: number): EstadoPartitura {
   if (partituras.includes(numero)) return "tem";
   return partituras.length === 0 ? "sem_pacote" : "nao_tem";
+}
+
+/** Os tons que têm alguma partitura instalada, na ordem em que a tela os lista. */
+export const tonsInstalados = (instaladas: PartiturasInstaladas): Tom[] => TONS.filter((t) => (instaladas[t]?.length ?? 0) > 0);
+
+/**
+ * Qual tom a tela mostra: o escolhido, se estiver instalado; senão o primeiro instalado (na ordem dos tons); `null` se nenhum está instalado.
+ * É o tom que Ajustes destaca; para um hino em particular vale `tomDoHino`, que cai em outro tom se o escolhido não tem aquele hino.
+ */
+export function tomAtivo(instaladas: PartiturasInstaladas, escolhido: Tom | null): Tom | null {
+  const lista = tonsInstalados(instaladas);
+  if (escolhido !== null && lista.includes(escolhido)) return escolhido;
+  return lista[0] ?? null;
+}
+
+/**
+ * A partitura de um hino: o tom a ler e o estado da aba. Vale o tom ativo se ele tem o hino; senão o primeiro tom instalado que tem (um pacote
+ * pode ter menos hinos que outro); sem nenhum que tenha, `nao_tem` (há partituras, mas não deste hino) ou `sem_pacote` (nenhum tom instalado).
+ */
+export function partituraDoHino(instaladas: PartiturasInstaladas, escolhido: Tom | null, numero: number): { estado: EstadoPartitura; tom: Tom | null } {
+  const ativo = tomAtivo(instaladas, escolhido);
+  if (ativo === null) return { estado: "sem_pacote", tom: null };
+  if (instaladas[ativo]?.includes(numero)) return { estado: "tem", tom: ativo };
+  const outro = tonsInstalados(instaladas).find((t) => instaladas[t]?.includes(numero));
+  return outro ? { estado: "tem", tom: outro } : { estado: "nao_tem", tom: null };
 }
 
 /** A aba Partitura existe neste hino? Sim quando tem partitura e quando nenhum pacote foi importado (aí é o aviso). */

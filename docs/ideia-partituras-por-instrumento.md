@@ -16,6 +16,8 @@ Releases públicos em `HyakoV3/biblioteca-musical-pacotes` (o hash de cada arqui
 |---|---|---|---|---|
 | Si♭ | clarinete soprano, sax soprano, trompete, trompa em Si♭, cornet, flugelhorn | `partituras-sib-b31cec3e` | 19.214.814 | `b31cec3e7be037fac1b614dd59e1bb4036aa216ff11337e83578c828537de5b7` |
 | Lá | oboé d'amore, clarinete soprano, clarone | `partituras-la-e462f089` | 20.801.042 | `e462f0899809ddc0979dc842f0a492fe0997eaee32396c61c7df4d6012271ad3` |
+| Ré | trompete piccolo, requinta | `partituras-re-fefb918c` | 20.218.494 | `fefb918cdf911155ae84281a99a0fc835519f8ad26eb071a0119dcf030657305` |
+| Sol | flauta alto | `partituras-sol-c2fe6100` | 19.453.876 | `c2fe6100927c4d48b131526d9114d9cda257a0892e79f2452bc7b4408d11e601` |
 | Mi♭ (2ª clave de sol) | sax alto, clarinete alto, sax barítono | `partituras-mib-2s-8e129ea7` | 19.290.783 | `8e129ea7594e7bdcf9f61518d8a62f279cbf3c6119429da17d44c49292bd4be6` |
 | Fá | trompa em Fá, corne-inglês, tuba | `partituras-fa-295e1430` | 19.126.655 | `295e1430f24bd309939a7f0ed1bb70f25afb928bef5e91ec73e61cbcf241822e` |
 

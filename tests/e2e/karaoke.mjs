@@ -75,17 +75,18 @@ const STUB = `window.__TAURI_INTERNALS__ = {
       if (sessionStorage.getItem("e2e-falha-carga") === "1") throw JSON.stringify(["ler", "falha simulada"]);
       const sem = sessionStorage.getItem("e2e-sem-partituras") === "1";
       // "e2e-exemplo": o app começa só com o pacote de exemplo (o caso do primeiro acesso, em que oferece baixar o hinário).
-      return { hinario: ${JSON.stringify(hinario)}, exemplo: sessionStorage.getItem("e2e-exemplo") === "1", partituras: sem ? [] : [999] };
+      return { hinario: ${JSON.stringify(hinario)}, exemplo: sessionStorage.getItem("e2e-exemplo") === "1", partituras: sem ? {} : { do: [999] } };
     }
     if (cmd === "remover_partituras") {
       window.__removeu = (window.__removeu ?? 0) + 1;
+      window.__removeuTom = args.tom;
       sessionStorage.setItem("e2e-sem-partituras", "1"); // depois de remover, o Rust devolve o pacote sem partituras
-      return { hinario: ${JSON.stringify(hinario)}, exemplo: false, partituras: [] };
+      return { hinario: ${JSON.stringify(hinario)}, exemplo: false, partituras: {} };
     }
     if (cmd === "remover_conteudo") {
       sessionStorage.removeItem("e2e-falha-carga");
       sessionStorage.setItem("e2e-exemplo", "1"); // depois de remover, o Rust devolve o pacote de exemplo
-      return { hinario: ${JSON.stringify(hinario)}, exemplo: true, partituras: [] };
+      return { hinario: ${JSON.stringify(hinario)}, exemplo: true, partituras: {} };
     }
     if (cmd === "ler_partitura") {
       (window.__leituras = window.__leituras ?? []).push(args.paisagem === true); // cada leitura, com a versão pedida
@@ -1059,7 +1060,7 @@ async function principal() {
       explicaHinario: !!document.getElementById('explica-hinario'), explicaPartituras: !!document.getElementById('explica-partituras'), explicaSons: !!document.getElementById('explica-sons') };
   })()`);
   confere(/^\d+\s+(hymns?|hinos?|himnos?)\b/i.test(blocoB.resumo) && !/Hin[áa]rio\s+\d|Hymnal\s+\d/i.test(blocoB.resumo), `Conteúdo: o resumo do cartão traz só as quantidades, sem o nome do hinário: ${JSON.stringify(blocoB.resumo)}`);
-  confere(/\d+\s+(hymns?|hinos?|himnos?)\s·.*\s·\s(Installed|Instalado)/i.test(blocoB.linhas[0] ?? "") && /\d+\s+(scores?|partituras?)\s·.*\s·\s(Installed|Instaladas)/i.test(blocoB.linhas[1] ?? "") && /\d+\s+(instruments?|instrumentos?)\s·.*\s·\s/i.test(blocoB.linhas[2] ?? ""), `Conteúdo: cada bloco diz a quantidade, o tamanho e o estado numa linha: ${JSON.stringify(blocoB.linhas)}`);
+  confere(/\d+\s+(hymns?|hinos?|himnos?)\s·.*\s·\s(Installed|Instalado)/i.test(blocoB.linhas[0] ?? "") && /\d+\s+(scores?|partituras?)\s·.*\s·\s(Installed|Instalada)/i.test(blocoB.linhas[1] ?? "") && /\d+\s+(instruments?|instrumentos?)\s·.*\s·\s/i.test(blocoB.linhas.at(-1) ?? ""), `Conteúdo: cada bloco diz a quantidade, o tamanho e o estado numa linha: ${JSON.stringify(blocoB.linhas)}`);
   confere(!blocoB.explicaHinario && !blocoB.explicaPartituras && blocoB.explicaSons && blocoB.nInfo === 2 && blocoB.expandidos.every((e) => e === "false") && blocoB.controles.every((c) => c === null), `Conteúdo: instalados, a explicação do hinário e das partituras some e o ⓘ aparece fechado (sem aria-controls); os sons, não instalados, mantêm a explicação: ${JSON.stringify(blocoB)}`);
   await av(`document.querySelector('#conteudo button.info').click(); 1`);
   await dormir(200);
@@ -1069,24 +1070,21 @@ async function principal() {
   const infoFechado = await av(`({ expandido: document.querySelector('#conteudo button.info').getAttribute('aria-expanded'), texto: !!document.getElementById('explica-hinario') })`);
   confere(infoAberto.expandido === "true" && infoAberto.controla === "explica-hinario" && infoAberto.texto && infoFechado.expandido === "false" && !infoFechado.texto, `Conteúdo: o ⓘ mostra a explicação do hinário e esconde de novo: ${JSON.stringify({ infoAberto, infoFechado })}`);
 
-  // O card Partituras (no molde dos sons gravados): com partituras instaladas mostra "Instaladas" e Remover; remover chama só o comando
-  // de remover partituras; depois, sem pacote publicado (manifesto vazio), não há botão Baixar nem importação manual.
-  const card1 = await av(`(() => { const c = document.querySelector('#partituras'); return { achou: !!c, texto: c?.innerText ?? '', botoes: [...(c?.querySelectorAll('button:not(.info)') ?? [])].map((b) => b.textContent.trim()) }; })()`);
-  confere(card1.achou && /installed|instaladas|instaladas/i.test(card1.texto) && card1.botoes.length === 1, `card Partituras com partituras instaladas: estado e um só botão (Remover): ${JSON.stringify({ botoes: card1.botoes })}`);
-  await av(`document.querySelector('#partituras button:not(.info)').click(); 1`);
+  // O card Partituras (um pacote por instrumento, no molde dos sons gravados): com o Dó instalado, a linha dele mostra "Instalada" e Remover e as outras seis
+  // oferecem Baixar; só um tom instalado, então não há a escolha "Mostrar partitura em". Remover chama só o comando de remover partituras (com o tom).
+  const card1 = await av(`(() => { const c = document.querySelector('#partituras'); const ls = [...(c?.querySelectorAll('.pacote') ?? [])]; const bs = (l) => [...l.querySelectorAll('button:not(.info)')].map((b) => b.textContent.trim());
+    return { achou: !!c, linhas: ls.length, primeira: ls[0]?.innerText ?? '', botoesDaPrimeira: ls[0] ? bs(ls[0]) : [], baixarNasOutras: ls.slice(1).filter((l) => bs(l).length === 1 && /Download|Baixar|Descargar/i.test(bs(l)[0])).length, escolha: !!document.getElementById('rotulo-tom-partitura') }; })()`);
+  confere(card1.achou && card1.linhas === 7 && /installed|instalada/i.test(card1.primeira) && !/not installed|não instalada|no instalada/i.test(card1.primeira) && card1.botoesDaPrimeira.length === 1 && card1.baixarNasOutras === 6 && !card1.escolha, `card Partituras: 7 instrumentos, o Dó instalado (só Remover) e os outros 6 com Baixar, sem a escolha do tom: ${JSON.stringify(card1)}`);
+  await av(`document.querySelector('#partituras .pacote button:not(.info)').click(); 1`);
   await dormir(300);
   // Remover pede a confirmação na própria linha (UX-008): só ao confirmar o comando roda.
   await av(`document.querySelector('#partituras .confirma .perigo').click(); 1`);
   await dormir(600);
-  const card2 = await av(`(() => { const c = document.querySelector('#partituras'); return { removeu: window.__removeu ?? 0, texto: c.innerText, botoes: c.querySelectorAll('button').length, entradaArquivo: c.querySelectorAll('input[type="file"]').length }; })()`);
-  confere(card2.removeu === 1, `Remover chama o comando que apaga só as partituras (1 vez): ${card2.removeu}`);
-  // O que o card mostra depois de remover depende de haver pacote publicado no manifesto do app (src/lib/partituras/manifesto.json):
-  //  - sem pacote (`null`): "ainda não disponíveis" e nenhum botão; com pacote: "Não instaladas" e o botão Baixar. Em nenhum dos dois há importação de arquivo.
-  const publicado = JSON.parse(readFileSync(join(RAIZ, "src/lib/partituras/manifesto.json"), "utf-8")).pacote !== null;
-  const esperado = publicado
-    ? /not installed|não instaladas|no instaladas/i.test(card2.texto) && card2.botoes === 1
-    : /not yet available|ainda não|aún no/i.test(card2.texto) && card2.botoes === 0;
-  confere(esperado && card2.entradaArquivo === 0, `sem partituras (${publicado ? "com pacote publicado: Não instaladas e o botão Baixar" : "sem pacote publicado: ainda não disponíveis e nenhum botão"}), sem importar arquivo: ${JSON.stringify({ botoes: card2.botoes, arquivo: card2.entradaArquivo, texto: card2.texto.slice(-60) })}`);
+  const card2 = await av(`(() => { const c = document.querySelector('#partituras'); const ls = [...c.querySelectorAll('.pacote')]; return { removeu: window.__removeu ?? 0, tom: window.__removeuTom ?? null, naoInstaladas: ls.filter((l) => /not installed|não instalada|no instalada/i.test(l.innerText)).length, baixar: ls.filter((l) => [...l.querySelectorAll('button')].some((b) => /Download|Baixar|Descargar/i.test(b.textContent))).length, entradaArquivo: c.querySelectorAll('input[type="file"]').length }; })()`);
+  confere(card2.removeu === 1 && card2.tom === "do", `Remover chama o comando que apaga só as partituras do tom (1 vez, "do"): ${JSON.stringify(card2)}`);
+  // Depois de remover, os 7 instrumentos estão "Não instalada" com o botão Baixar (o manifesto do app publica os 7); em nenhum há importação de arquivo.
+  const publicados = JSON.parse(readFileSync(join(RAIZ, "src/lib/partituras/manifesto.json"), "utf-8")).pacotes.length;
+  confere(card2.naoInstaladas === publicados && card2.baixar === publicados && card2.entradaArquivo === 0, `sem partituras: os ${publicados} instrumentos do manifesto ficam "Não instalada" com Baixar, sem importar arquivo: ${JSON.stringify(card2)}`);
 
   // ---- Tela inicial com abas (I-28) e o afinador (I-13, etapa 1: dar o tom) ----
   await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/` });
@@ -2031,7 +2029,7 @@ async function principal() {
   const semPartiturasAntes = await av(`sessionStorage.getItem('e2e-sem-partituras')`);
   const botoesDeBaixar = () => av(`(() => { const linhas = [...document.querySelectorAll('#conteudo .pacote')]; const acha = (txt) => linhas.find((l) => new RegExp(txt, 'i').test(l.querySelector('strong')?.textContent ?? ''));
     const bt = (l) => l ? [...l.querySelectorAll('button')].find((b) => /Download|Baixar|Descargar/i.test(b.textContent)) : null;
-    const h = bt(acha('hymnal|hinário|himnario')), p = bt(acha('scores|partituras'));
+    const h = bt(acha('hymnal|hinário|himnario')), p = bt(document.querySelector('#partituras .pacote'));
     return { hinario: h ? !h.disabled : null, partituras: p ? !p.disabled : null, aviso: !!document.getElementById('partituras-precisa-hinario') }; })()`);
   await av(`sessionStorage.setItem('e2e-sem-partituras', '1'); sessionStorage.setItem('e2e-exemplo', '1'); 1`);
   await irParaAjustes(AJ);
@@ -2074,7 +2072,7 @@ async function principal() {
   const soltos = await botoesDeRemover();
   confere(livres.length === 2 && livres.every((d) => d === false) && travados.length === 2 && travados.every((d) => d === true) && soltos.every((d) => d === false), `Remover (hinário e partituras) fica desabilitado durante uma instalação e volta depois: ${JSON.stringify({ livres, travados, soltos })}`);
   // UX-008: remover as partituras pede a confirmação na própria linha (o mesmo desenho do hinário); Cancelar não apaga e devolve o foco a Remover.
-  const linhaDePartituras = `[...document.querySelectorAll('#conteudo .pacote')].find((e) => /scores|partituras|partituras/i.test(e.querySelector('strong')?.textContent ?? ''))`;
+  const linhaDePartituras = `document.querySelector('#partituras .pacote')`; // a linha do Dó, a primeira (a única instalada neste teste)
   const botaoRemoverDaLinha = `[...(${linhaDePartituras}).querySelectorAll('button')].find((b) => /Remove|Remover|Quitar/i.test(b.textContent))`;
   const removidasAntes = await av(`window.__removeu ?? 0`);
   await av(`(${botaoRemoverDaLinha}).click(); 1`);
@@ -2193,10 +2191,11 @@ async function principal() {
   const aj3 = await estadoCartoes();
   confere(aj3.aparencia === false && aj3.idioma === false && aj3.conteudo === false, `Ajustes: valor ruim guardado volta ao padrão (tudo fechado): ${JSON.stringify(aj3)}`);
 
-  // O link da aba Partitura: abre o Conteúdo, rola até as partituras e NÃO grava essa abertura.
+  // O link da aba Partitura: abre o Conteúdo, rola até as partituras e NÃO grava essa abertura. (O bloco tem 7 instrumentos e passa da altura da tela: o que importa é
+  // o título dele estar no topo, com folga de alguns pixels para o ajuste de layout que ainda acontece depois da rolagem.)
   await av(`localStorage.removeItem('prefs.ajustes'); 1`);
   await irParaAjustes(`${AJ}?abrir=partituras`);
-  const viaLink = await av(`(() => { const c = document.getElementById('partituras'); const r = c.getBoundingClientRect(); return { conteudo: document.getElementById('conteudo').open, visivel: r.top >= 0 && r.top < window.innerHeight && r.height > 0, salvo: localStorage.getItem('prefs.ajustes') }; })()`);
+  const viaLink = await av(`(() => { const c = document.getElementById('partituras'); const r = c.getBoundingClientRect(); return { conteudo: document.getElementById('conteudo').open, visivel: r.top >= -40 && r.top < window.innerHeight && r.height > 0, topo: Math.round(r.top), salvo: localStorage.getItem('prefs.ajustes') }; })()`);
   confere(viaLink.conteudo === true && viaLink.visivel === true && viaLink.salvo === null, `Ajustes pelo link da aba Partitura: o Conteúdo abre, as partituras ficam à vista e nada é gravado: ${JSON.stringify(viaLink)}`);
   await irParaAjustes(AJ);
   const semLink = await estadoCartoes();

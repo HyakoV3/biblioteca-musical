@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   baixarEInstalar: vi.fn(),
   biblioteca: {
-    pacote: { exemplo: false } as { exemplo: boolean } | null,
+    pacote: { exemplo: false, partituras: {} } as { exemplo: boolean; partituras: Record<string, number[]> } | null,
     importar: vi.fn(),
     remover: vi.fn(),
     importarPartituras: vi.fn(),
@@ -30,12 +30,12 @@ const OCIOSO = { fase: "ocioso", progresso: 0, erro: null };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m.biblioteca.pacote = { exemplo: false };
+  m.biblioteca.pacote = { exemplo: false, partituras: {} };
 });
 
 const casos = [
   { nome: "hinario", loja: hinario, remover: () => m.biblioteca.remover },
-  { nome: "partituras", loja: partituras, remover: () => m.biblioteca.removerPartituras },
+  { nome: "partituras (tom Dó)", loja: partituras.de("do")!, remover: () => m.biblioteca.removerPartituras },
 ];
 
 describe.each(casos)("$nome", ({ loja, remover }) => {
@@ -94,19 +94,64 @@ describe("hinario", () => {
 });
 
 describe("partituras", () => {
-  it("guarda as recusadas e as zera ao remover", async () => {
-    m.baixarEInstalar.mockResolvedValueOnce({ recusadas: [{ numero: 1 }] });
-    await partituras.baixar();
-    expect(partituras.recusadas).toEqual([{ numero: 1 }]);
-    await partituras.remover();
-    expect(partituras.recusadas).toEqual([]);
+  const sib = partituras.de("sib")!;
+  const la = partituras.de("la")!;
+
+  it("cada tom tem a sua loja, na ordem dos tons", () => {
+    expect(partituras.tons.map((l) => l.tom)).toEqual(["do", "re", "mib-2s", "fa", "sol", "la", "sib"]);
+    expect(partituras.de("do")).not.toBe(sib);
+  });
+
+  it("baixar instala no tom certo e guarda as recusadas só desse tom; remover zera", async () => {
+    m.baixarEInstalar.mockImplementation(async (_p, dep) => {
+      await dep.instalar(new Uint8Array([1]));
+      return { recusadas: [{ numero: 1 }] };
+    });
+    await sib.baixar();
+    expect(m.biblioteca.importarPartituras).toHaveBeenCalledWith(expect.anything(), "sib", undefined);
+    expect(sib.recusadas).toEqual([{ numero: 1 }]);
+    expect(la.recusadas).toEqual([]);
+    await sib.remover();
+    expect(m.biblioteca.removerPartituras).toHaveBeenCalledWith("sib");
+    expect(sib.recusadas).toEqual([]);
+  });
+
+  it("o andamento de um tom não aparece nos outros, e `ocupado` vale enquanto algum baixa", async () => {
+    let durante: { sib: string; la: string; ocupado: boolean } | null = null;
+    m.baixarEInstalar.mockImplementation(async (_p, _d, aoMudar) => {
+      aoMudar("baixando", 0.3);
+      durante = { sib: sib.andamento.fase, la: la.andamento.fase, ocupado: partituras.ocupado };
+      return { recusadas: [] };
+    });
+    await sib.baixar();
+    expect(durante).toEqual({ sib: "baixando", la: "ocioso", ocupado: true });
+    expect(partituras.ocupado).toBe(false);
+  });
+
+  it("um download de cada vez: com outro tom baixando (trava ocupada), não baixa", async () => {
+    instalando.ocupar();
+    await la.baixar();
+    instalando.liberar();
+    expect(m.baixarEInstalar).not.toHaveBeenCalled();
   });
 
   it("sem hinário instalado (ou só o exemplo), não baixa", async () => {
     m.biblioteca.pacote = null;
-    await partituras.baixar();
-    m.biblioteca.pacote = { exemplo: true };
-    await partituras.baixar();
+    await sib.baixar();
+    m.biblioteca.pacote = { exemplo: true, partituras: {} };
+    await sib.baixar();
     expect(m.baixarEInstalar).not.toHaveBeenCalled();
+  });
+
+  it("instalados e ativo seguem o que o Rust diz e a escolha", () => {
+    m.biblioteca.pacote = { exemplo: false, partituras: { sib: [1, 2], la: [1] } };
+    expect(partituras.instalados).toEqual(["la", "sib"]);
+    expect(partituras.ativo).toBe("la"); // sem escolha: o primeiro instalado, na ordem dos tons
+    expect(sib.instalado && la.instalado && !partituras.de("fa")!.instalado).toBe(true);
+    expect(sib.numeros).toEqual([1, 2]);
+    partituras.escolher("sib");
+    expect(partituras.ativo).toBe("sib");
+    partituras.escolher("fa"); // escolhido, mas não instalado: cai no primeiro instalado
+    expect(partituras.ativo).toBe("la");
   });
 });

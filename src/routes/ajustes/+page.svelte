@@ -25,7 +25,8 @@
   import { notacao } from "#lib/notacao.svelte";
   import { MODOS, aoMedir, lerModo, rotaAtual, salvarModo, ultimaMedida, type Modo } from "#lib/saidaAudio";
   import { instalando } from "#lib/instalando.svelte";
-  import { partituras } from "#lib/partituras/partituras.svelte";
+  import { partituras, type LojaDoTom } from "#lib/partituras/partituras.svelte";
+  import type { Tom } from "#lib/partituras/tipos";
   import { lerAjustes, lerCiente, salvarAjustes, salvarCiente } from "#lib/preferencias";
   // O aviso "app independente e não oficial": fica na tela até a pessoa dizer "Concordo"; aí some e a escolha é guardada.
   let ciente = $state(lerCiente());
@@ -52,12 +53,16 @@
 
   // O botão "Abrir Ajustes" da aba Partitura traz `?abrir=partituras` (ou `?abrir=hinario`, com o pacote de exemplo): abre o Conteúdo e rola até as partituras (ou ao hinário). Essa abertura NÃO é lembrada. Não conto
   // com a abertura automática do <details> ao seguir um #hash (depende da versão da WebView): o cartão é aberto por aqui.
-  onMount(async () => {
-    const alvo = page.url.searchParams.get("abrir");
-    if (alvo !== "partituras" && alvo !== "hinario") return;
-    conteudoAberto = true;
-    await tick();
-    document.getElementById(alvo === "hinario" ? "hinario" : "partituras")?.scrollIntoView({ block: "start" });
+  // A rolagem espera o conteúdo carregar: antes disso o bloco do hinário (acima) ocupa outra altura, e rolar cedo para o alvo errado.
+  const alvoDoLink = page.url.searchParams.get("abrir");
+  let rolou = false;
+  onMount(() => {
+    if (alvoDoLink === "partituras" || alvoDoLink === "hinario") conteudoAberto = true;
+  });
+  $effect(() => {
+    if (rolou || !biblioteca.pacote || (alvoDoLink !== "partituras" && alvoDoLink !== "hinario") || !conteudoAberto) return;
+    rolou = true;
+    void tick().then(() => document.getElementById(alvoDoLink)?.scrollIntoView({ block: "start" }));
   });
   // --- Saída de áudio: o modo do AudioContext, guardado POR rota (alto-falante, fio, USB-C, Bluetooth). A rota é relida ao abrir o cartão e ao voltar ao app
   // (a pessoa pode ligar o fone com o app aberto); as medidas vêm do último contexto criado (hino, metrônomo ou afinador). ---
@@ -114,27 +119,22 @@
   const erroDoHinario = $derived(traduzirErroDoDownload(hinario.andamento.erro, t));
 
   // --- Partituras (I-08): baixar do servidor e remover, no molde dos sons gravados. ---
-  const instaladas = $derived(biblioteca.pacote?.partituras.length ?? 0);
-  // "480 partituras · 19,4 MB · Instaladas" ou "0,2 MB · Não instaladas" (o tamanho só aparece quando há pacote publicado).
-  // Com só o pacote de exemplo, as partituras que aparecem são as EMBUTIDAS no app (não há o que remover nem baixar por cima).
+  // Há um pacote por instrumento (tom). `instaladas` é quantas partituras o tom mostrado tem (0 sem nenhum tom instalado): é o número dos resumos.
+  const instaladas = $derived(partituras.ativo ? (biblioteca.pacote?.partituras[partituras.ativo]?.length ?? 0) : 0);
+  // Com só o pacote de exemplo, as partituras que aparecem são as EMBUTIDAS no app (tom Dó): não há o que remover nem baixar por cima.
   const embutidas = $derived(biblioteca.pacote?.exemplo === true && instaladas > 0);
-  const estadoPartituras = $derived.by(() => {
-    const estado = embutidas
-      ? t("partituras.embutidas", { total: i18n.tn("plural.partituras", instaladas) })
-      : instaladas > 0
-        ? t("partituras.instaladas")
-        : partituras.disponivel
-          ? t("partituras.nao_instaladas")
-          : t("partituras.indisponivel");
-    return [!embutidas && instaladas > 0 ? i18n.tn("plural.partituras", instaladas) : null, partituras.disponivel ? formatarMB(partituras.bytes, i18n.idioma) : null, estado].filter(Boolean).join(" · ");
-  });
+  // "clarinete, trompete… · 480 partituras · 19,4 MB · Instalada" ou "… · 19,4 MB · Não instalada" (o de cada tom).
+  function estadoDoTom(l: LojaDoTom): string {
+    const estado = embutidas && l.instalado ? t("partituras.embutidas", { total: i18n.tn("plural.partituras", l.numeros.length) }) : l.instalado ? t("partituras.instalada") : t("partituras.nao_instalada");
+    return [t(`partituras.instr.${l.tom}`), !embutidas && l.instalado ? i18n.tn("plural.partituras", l.numeros.length) : null, formatarMB(l.bytes, i18n.idioma), estado].filter(Boolean).join(" · ");
+  }
+  const tonsComErro = $derived(partituras.tons.filter((l) => l.andamento.fase === "erro"));
   // A explicação de cada seção aparece enquanto o conteúdo NÃO está instalado (é a hora em que ela serve) e some depois; o ⓘ a traz de volta.
   let explicacoes = $state({ hinario: false, partituras: false, sons: false });
   /** A explicação e a medida da Saída de áudio, escondidas até a pessoa pedir pelo ⓘ. */
   let saidaInfo = $state(false);
   const algumSomInstalado = $derived(sons.pacotes.some((p) => sons.pacoteInstalado(p)));
   // O erro do download: código do pacote (rede, integridade...) ou texto do Rust (JSON de códigos), traduzido.
-  const erroDasPartituras = $derived(traduzirErroDoDownload(partituras.andamento.erro, t));
 
   // --- Resumos dos cartões fechados. ---
   const resumoAparencia = $derived(
@@ -145,7 +145,7 @@
   // porque o progresso e o aviso ficam DENTRO do cartão e não se veriam com ele fechado.
   const resumoConteudo = $derived.by((): { texto: string; alerta: boolean } => {
     const sonsAndamento = sons.pacotes.map((p) => sons.andamento(p.id));
-    if (hinario.andamento.fase === "erro" || partituras.andamento.fase === "erro" || sonsAndamento.some((a) => a.fase === "erro")) {
+    if (hinario.andamento.fase === "erro" || tonsComErro.length > 0 || sonsAndamento.some((a) => a.fase === "erro")) {
       return { texto: t("ajustes.resumo_erro"), alerta: true };
     }
     // O hinário vem antes das partituras e segue a mesma regra: durante o download ele aparece no resumo.
@@ -153,10 +153,12 @@
     if (hinario.andamento.fase === "baixando") return { texto: `${t("ajustes.hinario")}: ${t("hinario.baixando", { n: nh })}`, alerta: false };
     if (hinario.andamento.fase === "conferindo") return { texto: `${t("ajustes.hinario")}: ${t("hinario.conferindo")}`, alerta: false };
     if (hinario.andamento.fase === "instalando") return { texto: `${t("ajustes.hinario")}: ${t("hinario.instalando")}`, alerta: false };
-    const np = porcentagemTotal(partituras.andamento.fase, partituras.andamento.progresso);
-    if (partituras.andamento.fase === "baixando") return { texto: `${t("partituras.titulo")}: ${t("partituras.baixando", { n: np })}`, alerta: false };
-    if (partituras.andamento.fase === "conferindo") return { texto: `${t("partituras.titulo")}: ${t("partituras.conferindo")}`, alerta: false };
-    if (partituras.andamento.fase === "instalando") return { texto: `${t("partituras.titulo")}: ${t("partituras.instalando")}`, alerta: false };
+    const baixando = partituras.tons.find((l) => ["baixando", "conferindo", "instalando"].includes(l.andamento.fase));
+    if (baixando) {
+      const a = baixando.andamento;
+      const texto = a.fase === "baixando" ? t("partituras.baixando", { n: porcentagemTotal(a.fase, a.progresso) }) : a.fase === "conferindo" ? t("partituras.conferindo") : t("partituras.instalando");
+      return { texto: `${t("partituras.titulo")}: ${texto}`, alerta: false };
+    }
     const ativo = sonsAndamento.find((a) => a.fase === "baixando" || a.fase === "conferindo" || a.fase === "instalando");
     if (ativo) {
       const texto = ativo.fase === "baixando" ? t("sons.baixando", { n: porcentagemTotal(ativo.fase, ativo.progresso) }) : ativo.fase === "conferindo" ? t("sons.conferindo") : t("sons.instalando");
@@ -357,40 +359,49 @@
       {#if resultado}<Aviso tipo={resultado.tipo}>{resultado.texto}</Aviso>{/if}
 
       <div id="partituras">
-        {@render cabecalho("partituras", t("partituras.titulo"), instaladas > 0)}
-        {#if instaladas === 0 || explicacoes.partituras}<p class="meta" id="explica-partituras">{t("partituras.explica")}</p>{/if}
-        <LinhaPacote
-          titulo={t("partituras.pacote")}
-          detalhe={estadoPartituras}
-          {...andamentoDe("partituras", partituras.andamento)}
-          instalado={instaladas > 0 && !embutidas}
-          rotuloRemover={t("partituras.remover")}
-          aoRemover={() => partituras.remover()}
-          confirmarRemocao={{ titulo: t("partituras.remover_titulo"), texto: t("partituras.remover_texto") }}
-          desabilitarRemover={instalando.ocupado}
-          rotuloBaixar={partituras.disponivel ? t("partituras.baixar", { tamanho: formatarMB(partituras.bytes, i18n.idioma) }) : undefined}
-          aoBaixar={() => partituras.baixar()}
-          desabilitarBaixar={instalando.ocupado || !hinarioInstalado}
-        />
-        {#if !hinarioInstalado && (instaladas === 0 || embutidas) && partituras.disponivel}
-          <!-- Sem o hinário completo as partituras não têm onde entrar: o botão Baixar fica desabilitado até o hinário ser baixado. -->
+        {@render cabecalho("partituras", t("partituras.titulo"), partituras.instalados.length > 0)}
+        {#if partituras.instalados.length === 0 || explicacoes.partituras}<p class="meta" id="explica-partituras">{t("partituras.explica")}</p>{/if}
+        {#if !hinarioInstalado && !partituras.instalados.length}
+          <!-- Sem o hinário completo as partituras não têm onde entrar: os botões Baixar ficam desabilitados até o hinário ser baixado. -->
           <p class="meta" id="partituras-precisa-hinario">{t("partituras.precisa_hinario")}</p>
         {/if}
-        {#if partituras.andamento.fase === "erro"}
-          <Aviso tipo="erro">{erroDasPartituras}</Aviso>
+        {#each partituras.tons as l (l.tom)}
+          <LinhaPacote
+            titulo={t(`partituras.tom.${l.tom}`)}
+            detalhe={estadoDoTom(l)}
+            {...andamentoDe("partituras", l.andamento)}
+            instalado={l.instalado && !embutidas}
+            rotuloRemover={t("partituras.remover")}
+            aoRemover={() => l.remover()}
+            confirmarRemocao={{ titulo: t("partituras.remover_titulo", { tom: t(`partituras.tom.${l.tom}`) }), texto: t("partituras.remover_texto") }}
+            desabilitarRemover={instalando.ocupado}
+            rotuloBaixar={t("partituras.baixar", { tamanho: formatarMB(l.bytes, i18n.idioma) })}
+            aoBaixar={() => l.baixar()}
+            desabilitarBaixar={instalando.ocupado || !hinarioInstalado}
+          />
+          {#if l.andamento.fase === "erro"}
+            <Aviso tipo="erro">{traduzirErroDoDownload(l.andamento.erro, t)}</Aviso>
+          {/if}
+          {#if l.recusadas.length > 0}
+            <Aviso tipo="info">
+              {t("partituras.recusadas", {
+                total: l.recusadas.length,
+                lista: listaCurta(l.recusadas.map((x) => x.numero)),
+                motivo: traduzirErro(l.recusadas[0].motivo, t),
+              })}
+            </Aviso>
+          {/if}
+        {/each}
+        {#if partituras.instalados.length > 1}
+          <!-- Mais de um instrumento instalado: qual aparece na aba Partitura (lembrado neste aparelho). -->
+          <p class="rotulo-grupo" id="rotulo-tom-partitura">{t("partituras.mostrar")}</p>
+          <fieldset class="segmentos modo" aria-labelledby="rotulo-tom-partitura">
+            {@render opcoes("tom-partitura", partituras.instalados, partituras.ativo ?? "", (id) => partituras.escolher(id as Tom), (id) => t(`partituras.tom.${id as Tom}`))}
+          </fieldset>
         {/if}
         {#if biblioteca.pacote?.partituras_erro}
           <!-- A pasta de partituras não pôde ser lida: o hinário abre sem elas e o motivo aparece aqui. -->
           <Aviso tipo="erro">{traduzirErro(biblioteca.pacote.partituras_erro, t)}</Aviso>
-        {/if}
-        {#if partituras.recusadas.length > 0}
-          <Aviso tipo="info">
-            {t("partituras.recusadas", {
-              total: partituras.recusadas.length,
-              lista: listaCurta(partituras.recusadas.map((x) => x.numero)),
-              motivo: traduzirErro(partituras.recusadas[0].motivo, t),
-            })}
-          </Aviso>
         {/if}
       </div>
 

@@ -146,53 +146,81 @@ class Manifesto(unittest.TestCase):
     def test_tamanho_e_sha256_do_arquivo(self):
         with tempfile.TemporaryDirectory() as t:
             z = self.zip_de_teste(Path(t))
-            r = mm.montar("https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/p.zip", z)
+            r = mm.montar("https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/p.zip", z, "sib")
             dados = z.read_bytes()
-            self.assertEqual(r, {"versao": 1, "pacote": {"url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/p.zip",
-                                                          "arquivo": "p.zip", "bytes": len(dados),
-                                                          "sha256": hashlib.sha256(dados).hexdigest()}})
+            self.assertEqual(r, {"tom": "sib", "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/p.zip",
+                                 "arquivo": "p.zip", "bytes": len(dados), "sha256": hashlib.sha256(dados).hexdigest()})
 
-    def test_link_ruim_e_arquivo_que_nao_e_zip_dao_erro(self):
+    def test_link_ruim_tom_ruim_e_arquivo_que_nao_e_zip_dao_erro(self):
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)
             z = self.zip_de_teste(tmp)
             for link in ("", "http://x/p.zip", "https://", "ftp://x", "x.zip", "https://x /p.zip", "https://x\n/p.zip"):
                 with self.assertRaises(ValueError, msg=repr(link)):
-                    mm.montar(link, z)
+                    mm.montar(link, z, "do")
+            for tom in ("", "DO", "../x", "mi", "sib ", "outro"):
+                with self.assertRaises(ValueError, msg=repr(tom)):
+                    mm.montar("https://x/p.zip", z, tom)
             nao = tmp / "nao.zip"
             nao.write_bytes(b"isto nao e um zip")
             with self.assertRaises(ValueError):
-                mm.montar("https://x/p.zip", nao)
+                mm.montar("https://x/p.zip", nao, "do")
+
+    def test_juntar_poe_o_tom_no_lugar_do_mesmo_tom_e_na_ordem_dos_tons(self):
+        e = lambda tom, n: {"tom": tom, "url": "https://x/p.zip", "arquivo": f"{tom}.zip", "bytes": n, "sha256": "0" * 64}
+        m = mm.juntar(None, e("sib", 1))
+        m = mm.juntar(m, e("do", 2))
+        m = mm.juntar(m, e("fa", 3))
+        self.assertEqual([p["tom"] for p in m["pacotes"]], ["do", "fa", "sib"])
+        m = mm.juntar(m, e("fa", 99))  # refazer um tom troca só o dele
+        self.assertEqual([(p["tom"], p["bytes"]) for p in m["pacotes"]], [("do", 2), ("fa", 99), ("sib", 1)])
+        self.assertEqual(m["versao"], 2)
+        # o formato antigo (um `pacote` só) recomeça do zero, sem herdar o que não tem tom
+        self.assertEqual([p["tom"] for p in mm.juntar({"versao": 1, "pacote": {"url": "https://x/a.zip"}}, e("la", 5))["pacotes"]], ["la"])
 
     def test_escreve_o_arquivo_e_o_app_le_de_volta(self):
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)
             z = self.zip_de_teste(tmp)
             saida = tmp / "sub" / "manifesto.json"
-            with mock.patch.object(sys, "argv", ["x", "https://x/p.zip", str(z), "--saida", str(saida), "--aplicar"]), contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(mm.principal(), 0)
+            for tom in ("sib", "do"):
+                with mock.patch.object(sys, "argv", ["x", "https://x/p.zip", str(z), "--tom", tom, "--saida", str(saida), "--aplicar"]), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(mm.principal(), 0)
             lido = json.loads(saida.read_text(encoding="utf-8"))
-            self.assertEqual(lido["pacote"]["bytes"], z.stat().st_size)
-            self.assertRegex(lido["pacote"]["sha256"], r"^[0-9a-f]{64}$")
+            self.assertEqual([p["tom"] for p in lido["pacotes"]], ["do", "sib"])
+            for p in lido["pacotes"]:
+                self.assertEqual(p["bytes"], z.stat().st_size)
+                self.assertRegex(p["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_sem_aplicar_nao_grava(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            saida = tmp / "manifesto.json"
+            with mock.patch.object(sys, "argv", ["x", "https://x/p.zip", str(self.zip_de_teste(tmp)), "--tom", "do", "--saida", str(saida)]), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(mm.principal(), 0)
+            self.assertFalse(saida.exists())
 
     def test_erro_nao_escreve_nada(self):
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)
             saida = tmp / "manifesto.json"
-            with mock.patch.object(sys, "argv", ["x", "http://x/p.zip", str(self.zip_de_teste(tmp)), "--saida", str(saida)]), \
+            with mock.patch.object(sys, "argv", ["x", "http://x/p.zip", str(self.zip_de_teste(tmp)), "--tom", "do", "--saida", str(saida), "--aplicar"]), \
                     contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(mm.principal(), 2)
             self.assertFalse(saida.exists())
 
     def test_o_manifesto_que_vai_no_app_e_o_valido(self):
-        # o do repositório: sem pacote publicado ou com um pacote bem formado
+        # o do repositório: um pacote bem formado por tom, sem repetir tom e na ordem dos tons
         lido = json.loads(mm.PADRAO.read_text(encoding="utf-8"))
-        self.assertEqual(lido["versao"], 1)
-        if lido["pacote"] is not None:
-            self.assertTrue(lido["pacote"]["url"].startswith("https://"))
-            self.assertRegex(lido["pacote"]["sha256"], r"^[0-9a-f]{64}$")
-            self.assertRegex(lido["pacote"]["arquivo"], r"^[\w.-]+\.zip$")
-            self.assertGreater(lido["pacote"]["bytes"], 0)
+        self.assertEqual(lido["versao"], 2)
+        tons = [p["tom"] for p in lido["pacotes"]]
+        self.assertEqual(tons, sorted(set(tons), key=mm.TONS.index))
+        for p in lido["pacotes"]:
+            self.assertIn(p["tom"], mm.TONS)
+            self.assertTrue(p["url"].startswith("https://"))
+            self.assertRegex(p["sha256"], r"^[0-9a-f]{64}$")
+            self.assertRegex(p["arquivo"], r"^[\w.-]+\.zip$")
+            self.assertGreater(p["bytes"], 0)
 
 
 if __name__ == "__main__":

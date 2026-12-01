@@ -29,7 +29,7 @@ fn conteudo_real() {
     let mut falhas = 0;
     for n in &numeros {
         for paisagem in [false, true] {
-            if let Err(e) = ler_partitura(&d, *n, paisagem) {
+            if let Err(e) = ler_partitura_do(&d, *n, paisagem) {
                 println!("  leitura falhou: hino {n}, paisagem={paisagem}: {e}");
                 falhas += 1;
             }
@@ -75,13 +75,13 @@ fn pacote_real_e_importado_e_lido_de_volta() {
     let carregado = hinario::carregar(Some(&d)).unwrap();
     assert_eq!(carregado.partituras, r.pacote.partituras);
     let mut com_paisagem = 0;
-    for n in &carregado.partituras {
-        let retrato = ler_partitura(&d, *n, false).unwrap();
+    for n in &carregado.partituras["do"] {
+        let retrato = ler_partitura_do(&d, *n, false).unwrap();
         assert!(retrato.starts_with("<svg xmlns="), "hino {n}");
-        let paisagem = ler_partitura(&d, *n, true).unwrap();
+        let paisagem = ler_partitura_do(&d, *n, true).unwrap();
         assert!(paisagem.starts_with("<svg xmlns="), "hino {n} (paisagem)");
         // se o pacote trouxe a paisagem, ela é outro desenho (outra largura de página); se não, vale o retrato
-        if d.join("partituras")
+        if d.join("partituras/do")
             .join(Variante::Paisagem.arquivo(*n))
             .exists()
         {
@@ -93,7 +93,7 @@ fn pacote_real_e_importado_e_lido_de_volta() {
     }
     println!(
         "{com_paisagem} de {} com versão de paisagem",
-        carregado.partituras.len()
+        carregado.partituras["do"].len()
     );
     std::fs::remove_dir_all(&d).ok();
 }
