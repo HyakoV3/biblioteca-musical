@@ -141,6 +141,16 @@
     return { rotulo, resumo: partes.filter(Boolean).join(" · ") };
   });
   const tonsComErro = $derived(partituras.tons.filter((l) => l.andamento.fase === "erro"));
+  // O card das partituras é um resumo (o que está instalado, o que tem atualização, o instrumento mostrado); a lista dos 7 instrumentos, com a escolha múltipla,
+  // abre sob "Gerenciar instrumentos…". Abre sozinha enquanto nada está instalado (aí o aviso "baixe primeiro o hinário" também aparece) e durante um download ou erro (o progresso e o aviso ficam dentro dela).
+  let gerenciando = $state<boolean | undefined>(undefined);
+  const nomeDoTom = (tom: Tom) => t(`partituras.tom.${tom}`);
+  const listaAberta = $derived((gerenciando ?? partituras.instalados.length === 0) || partituras.ocupado || tonsComErro.length > 0);
+  const resumoDasPartituras = $derived.by(() => {
+    if (embutidas) return t("partituras.embutidas", { total: i18n.tn("plural.partituras", instaladas) });
+    if (partituras.instalados.length === 0) return t("partituras.resumo_nenhuma");
+    return t("partituras.resumo_instaladas", { lista: partituras.instalados.map(nomeDoTom).join(", ") });
+  });
   // A explicação de cada seção aparece enquanto o conteúdo NÃO está instalado (é a hora em que ela serve) e some depois; o ⓘ a traz de volta.
   let explicacoes = $state({ hinario: false, partituras: false, sons: false });
   /** A explicação e a medida da Saída de áudio, escondidas até a pessoa pedir pelo ⓘ. */
@@ -377,6 +387,20 @@
           <!-- Sem o hinário completo as partituras não têm onde entrar: os botões Baixar ficam desabilitados até o hinário ser baixado. -->
           <p class="meta" id="partituras-precisa-hinario">{t("partituras.precisa_hinario")}</p>
         {/if}
+        <p class="meta" id="partituras-resumo">{resumoDasPartituras}</p>
+        {#if partituras.aAtualizar.length > 0 && !embutidas}
+          <p class="meta" id="partituras-atualizacoes">{t("partituras.resumo_atualizar", { lista: partituras.aAtualizar.map((l) => nomeDoTom(l.tom)).join(", ") })}</p>
+        {/if}
+        {#if partituras.instalados.length > 1}
+          <!-- Mais de um instrumento instalado: qual aparece na aba Partitura (lembrado neste aparelho). -->
+          <p class="rotulo-grupo" id="rotulo-tom-partitura">{t("partituras.mostrar")}</p>
+          <fieldset class="segmentos modo" aria-labelledby="rotulo-tom-partitura">
+            {@render opcoes("tom-partitura", partituras.instalados, partituras.ativo ?? "", (id) => partituras.escolher(id as Tom), (id) => t(`partituras.tom.${id as Tom}`))}
+          </fieldset>
+        {/if}
+        <button class="botao" id="partituras-gerenciar" aria-expanded={listaAberta} aria-controls="partituras-lista" disabled={partituras.ocupado || tonsComErro.length > 0} onclick={() => (gerenciando = !listaAberta)}>{listaAberta ? t("partituras.fechar_lista") : t("partituras.gerenciar")}</button>
+        {#if listaAberta}
+        <div id="partituras-lista">
         {#each partituras.tons as l (l.tom)}
           <LinhaPacote
             titulo={t(`partituras.tom.${l.tom}`)}
@@ -414,12 +438,7 @@
             <button class="botao primario" disabled={instalando.ocupado} onclick={() => partituras.baixarPendentes()}>{acaoDasPartituras.rotulo}</button>
           </div>
         {/if}
-        {#if partituras.instalados.length > 1}
-          <!-- Mais de um instrumento instalado: qual aparece na aba Partitura (lembrado neste aparelho). -->
-          <p class="rotulo-grupo" id="rotulo-tom-partitura">{t("partituras.mostrar")}</p>
-          <fieldset class="segmentos modo" aria-labelledby="rotulo-tom-partitura">
-            {@render opcoes("tom-partitura", partituras.instalados, partituras.ativo ?? "", (id) => partituras.escolher(id as Tom), (id) => t(`partituras.tom.${id as Tom}`))}
-          </fieldset>
+        </div>
         {/if}
         {#if biblioteca.pacote?.partituras_erro}
           <!-- A pasta de partituras não pôde ser lida: o hinário abre sem elas e o motivo aparece aqui. -->

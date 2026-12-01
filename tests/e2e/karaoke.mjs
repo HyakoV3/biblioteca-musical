@@ -1067,7 +1067,7 @@ async function principal() {
       explicaHinario: !!document.getElementById('explica-hinario'), explicaPartituras: !!document.getElementById('explica-partituras'), explicaSons: !!document.getElementById('explica-sons') };
   })()`);
   confere(/^\d+\s+(hymns?|hinos?|himnos?)\b/i.test(blocoB.resumo) && !/Hin[áa]rio\s+\d|Hymnal\s+\d/i.test(blocoB.resumo), `Conteúdo: o resumo do cartão traz só as quantidades, sem o nome do hinário: ${JSON.stringify(blocoB.resumo)}`);
-  confere(/\d+\s+(hymns?|hinos?|himnos?)\s·.*\s·\s(Installed|Instalado)/i.test(blocoB.linhas[0] ?? "") && /\d+\s+(scores?|partituras?)\s·.*\s·\s(Installed|Instalada)/i.test(blocoB.linhas[1] ?? "") && /\d+\s+(instruments?|instrumentos?)\s·.*\s·\s/i.test(blocoB.linhas.at(-1) ?? ""), `Conteúdo: cada bloco diz a quantidade, o tamanho e o estado numa linha: ${JSON.stringify(blocoB.linhas)}`);
+  confere(/\d+\s+(hymns?|hinos?|himnos?)\s·.*\s·\s(Installed|Instalado)/i.test(blocoB.linhas[0] ?? "") && blocoB.linhas.length === 2 && /\d+\s+(instruments?|instrumentos?)\s·.*\s·\s/i.test(blocoB.linhas.at(-1) ?? ""), `Conteúdo: o hinário e os sons dizem a quantidade, o tamanho e o estado numa linha (as partituras são um resumo, sem linhas até abrir a lista): ${JSON.stringify(blocoB.linhas)}`);
   confere(!blocoB.explicaHinario && !blocoB.explicaPartituras && blocoB.explicaSons && blocoB.nInfo === 2 && blocoB.expandidos.every((e) => e === "false") && blocoB.controles.every((c) => c === null), `Conteúdo: instalados, a explicação do hinário e das partituras some e o ⓘ aparece fechado (sem aria-controls); os sons, não instalados, mantêm a explicação: ${JSON.stringify(blocoB)}`);
   await av(`document.querySelector('#conteudo button.info').click(); 1`);
   await dormir(200);
@@ -1079,6 +1079,11 @@ async function principal() {
 
   // O card Partituras (um pacote por instrumento, no molde dos sons gravados): com o Dó instalado, a linha dele mostra "Instalada" e Remover e as outras seis
   // oferecem Baixar; só um tom instalado, então não há a escolha "Mostrar partitura em". Remover chama só o comando de remover partituras (com o tom).
+  // O card é um resumo (o que está instalado); a lista dos instrumentos abre em "Gerenciar instrumentos…".
+  const resumo1 = await av(`({ texto: document.getElementById('partituras-resumo')?.innerText ?? '', aberta: document.getElementById('partituras-gerenciar')?.getAttribute('aria-expanded') })`);
+  confere(/Installed|Instaladas|Instaladas/i.test(resumo1.texto) && resumo1.aberta === "false", `card Partituras: o resumo diz o que está instalado e a lista começa fechada: ${JSON.stringify(resumo1)}`);
+  await av(`document.getElementById('partituras-gerenciar').click(); 1`);
+  await dormir(300);
   const card1 = await av(`(() => { const c = document.querySelector('#partituras'); const ls = [...(c?.querySelectorAll('.pacote') ?? [])]; const bs = (l) => [...l.querySelectorAll('button:not(.info)')].map((b) => b.textContent.trim());
     return { achou: !!c, linhas: ls.length, primeira: ls[0]?.innerText ?? '', botoesDaPrimeira: ls[0] ? bs(ls[0]) : [], baixarNasOutras: ls.slice(1).filter((l) => bs(l).length === 0 && l.querySelector('input[type=checkbox]') && /Download|Baixar|Descargar/i.test(l.innerText)).length, acao: document.getElementById('partituras-acao')?.innerText ?? null, escolha: !!document.getElementById('rotulo-tom-partitura') }; })()`);
   confere(card1.achou && card1.linhas === 7 && /installed|instalada/i.test(card1.primeira) && !/not installed|não instalada|no instalada/i.test(card1.primeira) && card1.botoesDaPrimeira.length === 1 && card1.baixarNasOutras === 6 && !card1.escolha, `card Partituras: 7 instrumentos, o Dó instalado (só Remover) e os outros 6 com caixa de seleção "Baixar", sem a escolha do tom: ${JSON.stringify(card1)}`);
@@ -2077,6 +2082,8 @@ async function principal() {
   await irParaAjustes(AJ);
   await av(`document.querySelector('#conteudo summary').click(); 1`);
   await dormir(400);
+  await av(`(() => { const g = document.getElementById('partituras-gerenciar'); if (g?.getAttribute('aria-expanded') === 'false') g.click(); return 1; })()`);
+  await dormir(300);
   const botoesDeRemover = () => av(`[...document.querySelectorAll('#conteudo .pacote button')].filter((b) => /Remove|Remover|Quitar/i.test(b.textContent)).map((b) => b.disabled)`);
   const livres = await botoesDeRemover();
   await av(`import('/src/lib/instalando.svelte.ts').then((m) => { window.__instalando = m.instalando; m.instalando.ocupar(); return 1; })`);
