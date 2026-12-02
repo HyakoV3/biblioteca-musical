@@ -142,7 +142,11 @@ describe("razaoDoRelogio", () => {
     expect(razaoDoRelogio(0.5, 0.5).ok).toBe(true);
     expect(razaoDoRelogio(0.55, 0.5).ok).toBe(true);
     expect(razaoDoRelogio(0, 0.5)).toEqual({ razao: 0, ok: false });
-    expect(razaoDoRelogio(0.2, 0.5).ok).toBe(false);
+    expect(razaoDoRelogio(0.1, 0.5).ok).toBe(false); // 0,2: praticamente parado
+    // Os quatro valores de um celular de som normal (rc27 e rc28) precisam passar; o relógio parado, não.
+    for (const r of [0.592, 0.624, 0.816, 0.847]) expect(razaoDoRelogio(r, 1).ok).toBe(true);
+    expect(razaoDoRelogio(0.3, 1).ok).toBe(false);
+    expect(razaoDoRelogio(1.7, 1).ok).toBe(false);
     expect(razaoDoRelogio(NaN, 0.5).ok).toBe(false);
     expect(razaoDoRelogio(0.5, 0).ok).toBe(false);
   });

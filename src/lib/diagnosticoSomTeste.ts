@@ -10,7 +10,7 @@ import type { EntradaDoRelatorio, EstadoNativo } from "./diagnosticoRelatorio";
 
 /** Quanto o `resume()` pode demorar (ms) e quanto se observa o relógio do contexto (ms). */
 export const PRAZO_RESUME_MS = 1500;
-export const OBSERVAR_RELOGIO_MS = 500;
+export const OBSERVAR_RELOGIO_MS = 1000; // 1 s: dilui o início instável do relógio (a razão sobe com a janela)
 /** Depois do `resume()` o `currentTime` fica em 0 por um tempo (a saída de áudio do aparelho leva uns 100 a 300 ms para ligar): espera-se ele PARTIR antes de medir, senão esse atraso vira "relógio parado". */
 export const PARTIDA_DO_RELOGIO_MS = 1500;
 const PASSO_DA_PARTIDA_MS = 50;
