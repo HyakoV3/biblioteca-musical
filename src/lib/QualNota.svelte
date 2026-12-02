@@ -14,6 +14,7 @@
   import { i18n } from "./i18n/index.svelte";
   import { nomeDaNota, nomeDaNotaPorExtenso, oitavaDe } from "./notacao";
   import { notacao } from "./notacao.svelte";
+  import { oitavas } from "./oitavas.svelte";
   import { reproducao } from "./reproducao.svelte";
 
   // "Qual nota é essa?" (I-35): o app ouve o microfone e diz a nota que está soando, com os cents e as duas vizinhas (a de baixo e a de cima). O microfone só abre no toque em "Ouvir" e fecha
@@ -138,8 +139,8 @@
     };
   });
 
-  const nome = (m: number) => `${nomeDaNota(classeDe(m), i18n.idioma, notacao.atual)}${oitavaDe(m)}`;
-  const porExtenso = (m: number) => `${nomeDaNotaPorExtenso(classeDe(m), i18n.idioma, notacao.atual)} ${oitavaDe(m)}`;
+  const nome = (m: number) => `${nomeDaNota(classeDe(m), i18n.idioma, notacao.atual)}${oitavaDe(m, oitavas.atual)}`;
+  const porExtenso = (m: number) => `${nomeDaNotaPorExtenso(classeDe(m), i18n.idioma, notacao.atual)} ${oitavaDe(m, oitavas.atual)}`;
   // Com um tom que transpõe a pessoa lê o NOME da nota: o número da oitava mudaria de instrumento para instrumento (o sax tenor lê uma oitava abaixo do trompete), então some. Em Dó (concerto) fica.
   const nomeEscrito = (m: number) => (instrumento === "concerto" ? nome(m) : nomeDaNota(classeDe(m), i18n.idioma, notacao.atual));
   const extensoEscrito = (m: number) => (instrumento === "concerto" ? porExtenso(m) : nomeDaNotaPorExtenso(classeDe(m), i18n.idioma, notacao.atual));

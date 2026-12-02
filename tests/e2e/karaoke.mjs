@@ -2152,6 +2152,20 @@ async function principal() {
   await dormir(500);
   const rotulos = await av(`[...document.querySelectorAll('#painel-afinador .grande, #painel-afinador summary')].map((e) => e.innerText.replace(/\\s+/g, ' ').trim())`);
   confere(rotulos.some((x) => /^Lá4 · 440 Hz/.test(x)) && rotulos.some((x) => /Dó4/.test(x)), `Afinador com os nomes em sílabas: ${JSON.stringify(rotulos)}`);
+  // Numeração das oitavas: na científica os 440 Hz são o Lá4; escolhendo a convenção Yamaha ("c3") passam a ser o Lá3 (a nota é a mesma, só muda o número). Volta para c4 no fim.
+  await irParaAjustes(AJ);
+  await av(`document.querySelector('input[name="oitavas"][value="c3"]').click(); 1`);
+  await dormir(300);
+  const oit1 = await av(`({ salvo: localStorage.getItem('oitavas'), marcada: document.querySelector('input[name="oitavas"]:checked')?.value })`);
+  confere(oit1.salvo === 'c3' && oit1.marcada === 'c3', `Ajustes: a numeração das oitavas (Yamaha) é lembrada: ${JSON.stringify(oit1)}`);
+  await irParaInicio();
+  await av(`document.getElementById('aba-afinador').click(); 1`);
+  await dormir(500);
+  const rotulosC3 = await av(`[...document.querySelectorAll('#painel-afinador .grande, #painel-afinador summary')].map((e) => e.innerText.replace(/\\s+/g, ' ').trim())`);
+  confere(rotulosC3.some((x) => /^Lá3 · 440 Hz/.test(x)) && rotulosC3.some((x) => /Dó3/.test(x)), `Afinador com a numeração Yamaha: o Lá de 440 Hz é o Lá3: ${JSON.stringify(rotulosC3)}`);
+  await irParaAjustes(AJ);
+  await av(`document.querySelector('input[name="oitavas"][value="c4"]').click(); 1`);
+  await dormir(300);
   await av(`localStorage.setItem('notacao', 'letras'); 1`);
   await irParaInicio();
   const lista2 = await av(`document.querySelector('li > a small')?.textContent.trim()`);

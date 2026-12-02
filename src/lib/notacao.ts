@@ -42,8 +42,20 @@ const MODOS: Record<Idioma, { maior: string; menor: string }> = {
 
 const classeDe = (n: number): number => ((Math.round(n) % 12) + 12) % 12;
 
-/** O número da oitava de uma nota MIDI (o Dó central, 60, é a oitava 4). */
-export const oitavaDe = (m: number): number => Math.floor(m / 12) - 1;
+/**
+ * Como se NUMERAM as oitavas: o Dó central é a mesma tecla, só o número muda. "c4" é a notação científica (Dó central = Dó4, Lá = 440 Hz é o Lá4; padrão e MIDI 60 = C4);
+ * "c3" é a convenção dos teclados Yamaha (Dó central = Dó3, o Lá de 440 Hz é o Lá3). Por dentro o app guarda sempre a oitava científica; só o número EXIBIDO muda.
+ */
+export const NUMERACOES = ["c4", "c3"] as const;
+export type Numeracao = (typeof NUMERACOES)[number];
+export const CHAVE_NUMERACAO = "oitavas";
+export const ehNumeracao = (x: unknown): x is Numeracao => typeof x === "string" && (NUMERACOES as readonly string[]).includes(x);
+
+/** O número a mostrar para uma oitava científica (a que o app guarda): igual em "c4", uma a menos em "c3". */
+export const numeroDaOitava = (oitavaCientifica: number, numeracao: Numeracao = "c4"): number => (numeracao === "c3" ? oitavaCientifica - 1 : oitavaCientifica);
+
+/** O número da oitava de uma nota MIDI (o Dó central, 60, é a oitava 4 na científica e a 3 em "c3"). */
+export const oitavaDe = (m: number, numeracao: Numeracao = "c4"): number => numeroDaOitava(Math.floor(m / 12) - 1, numeracao);
 
 /** O nome da nota de classe 0 (Dó) a 11 (Si), no sistema escolhido. */
 export const nomeDaNota = (classe: number, idioma: Idioma, notacao: Notacao = "auto"): string => NOMES[sistemaDe(notacao, idioma)][classeDe(classe)];
