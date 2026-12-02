@@ -2252,6 +2252,26 @@ async function principal() {
   const aj3 = await estadoCartoes();
   confere(aj3.aparencia === false && aj3.idioma === false && aj3.conteudo === false, `Ajustes: valor ruim guardado volta ao padrão (tudo fechado): ${JSON.stringify(aj3)}`);
 
+  // Acordeão (como nas outras telas): abrir um cartão de Ajustes fecha os outros, e o que fica lembrado acompanha.
+  await av(`localStorage.removeItem('prefs.ajustes'); 1`);
+  await irParaAjustes(AJ);
+  const todosAbertos = () => av(`[...document.querySelectorAll('main details.cartao')].filter((d) => d.open).map((d) => d.id || d.querySelector('h2').textContent.trim())`);
+  await av(`document.querySelector('#cartao-aparencia summary').click(); 1`);
+  await dormir(300);
+  await av(`document.querySelector('#cartao-idioma summary').click(); 1`);
+  await dormir(300);
+  const acordeao1 = { abertos: await todosAbertos(), ...(await estadoCartoes()) };
+  await av(`document.querySelector('#cartao-saida summary').click(); 1`);
+  await dormir(300);
+  const acordeao2 = { abertos: await todosAbertos(), ...(await estadoCartoes()) };
+  await av(`localStorage.setItem('prefs.ajustes', '{"aparencia":true,"idioma":true,"conteudo":true}'); 1`);
+  await irParaAjustes(AJ);
+  const acordeao3 = { abertos: await todosAbertos() };
+  confere(acordeao1.abertos.length === 1 && acordeao1.abertos[0] === 'cartao-idioma' && acordeao1.aparencia === false && acordeao1.salvo === '{"aparencia":false,"idioma":true,"conteudo":false}'
+    && acordeao2.abertos.length === 1 && acordeao2.abertos[0] === 'cartao-saida' && acordeao2.idioma === false && acordeao3.abertos.length <= 1,
+    `Ajustes: abrir um cartão fecha os outros (acordeão), a lembrança acompanha e um estado antigo com vários abertos fica com no máximo um: ${JSON.stringify({ acordeao1, acordeao2, acordeao3 })}`);
+  await av(`localStorage.removeItem('prefs.ajustes'); 1`);
+
   // O link da aba Partitura: abre o Conteúdo, rola até as partituras e NÃO grava essa abertura. (O bloco tem 7 instrumentos e passa da altura da tela: o que importa é
   // o título dele estar no topo, com folga de alguns pixels para o ajuste de layout que ainda acontece depois da rolagem.)
   await av(`localStorage.removeItem('prefs.ajustes'); 1`);
@@ -2275,7 +2295,8 @@ async function principal() {
     const nos = r.result.nodes.filter((x) => !x.ignored);
     return {
       titulos: nos.filter((x) => x.role?.value === "heading").map((x) => `${x.name?.value}:${x.properties?.find((p) => p.name === "level")?.value?.value}`),
-      botoes: nos.filter((x) => x.role?.value === "DisclosureTriangle").map((x) => x.name?.value),
+      // Cartões num acordeão (`name`) aparecem como DisclosureTriangleGrouped: o mesmo botão expansível (expanded, foco, nome), só com o papel do grupo.
+      botoes: nos.filter((x) => x.role?.value === "DisclosureTriangle" || x.role?.value === "DisclosureTriangleGrouped").map((x) => x.name?.value),
     };
   };
   await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/` });
