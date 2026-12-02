@@ -50,7 +50,7 @@ export function agendar(
   const cliques: Clique[] = [];
   // `grupo`: de quantas em quantas colcheias soa um clique. 1 = toda colcheia (o padrão); 3 = só os tempos pontuados de um composto (6/8 vira 2 cliques). O andamento (`bpm`) continua
   // sendo o das colcheias, então trocar de um para o outro não muda a velocidade da música, só o que se marca.
-  const grupo = p.grupo === 3 && p.compasso % 3 === 0 ? 3 : 1;
+  const grupo = p.grupo === 3 && p.compasso >= 6 && p.compasso % 3 === 0 ? 3 : 1;
   const { agora, janela } = p;
   const compasso = p.compasso / grupo;
   // A função é pública: valida tudo o que recebe, para uma entrada ruim não gerar laço infinito, memória sem fim nem NaN que trava o metrônomo em silêncio.

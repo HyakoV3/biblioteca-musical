@@ -62,8 +62,10 @@ export class Metronomo extends LeituraDoMetronomo {
   /** Nos compostos, marca só os tempos pontuados (6/8 = 2 cliques) em vez de toda colcheia. Ligado, recomeça a contagem no 1º tempo (como ao trocar o compasso). */
   definirPorTempo(porTempo: boolean): void {
     if (porTempo === this._porTempo) return;
+    const antes = this.grupo;
     this._porTempo = porTempo;
-    if (this._ligado) this.recomecar();
+    // Só recomeça se o que se marca mudou de fato: nos simples a escolha não tem efeito, e reiniciar daria um tranco à toa.
+    if (this._ligado && this.grupo !== antes) this.recomecar();
     this.aoMudar?.();
   }
 

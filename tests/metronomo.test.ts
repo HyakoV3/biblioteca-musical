@@ -130,6 +130,7 @@ describe("agendar: só os tempos dos compostos (grupo 3)", () => {
     expect(simular({ bpm: 120, compasso: 9, fim: 12, grupo: 3 }).slice(0, 7).map((x) => x.indice)).toEqual([0, 1, 2, 0, 1, 2, 0]);
     expect(simular({ bpm: 120, compasso: 12, fim: 12, grupo: 3 }).slice(0, 5).map((x) => x.indice)).toEqual([0, 1, 2, 3, 0]);
     expect(simular({ bpm: 120, compasso: 6, fim: 4 }).slice(0, 7).map((x) => x.indice)).toEqual([0, 1, 2, 3, 4, 5, 0]);
+    expect(simular({ bpm: 120, compasso: 3, fim: 3, grupo: 3 }).slice(0, 4).map((x) => x.indice)).toEqual([0, 1, 2, 0]); // o 3/4 é simples: ignora o grupo
     expect(simular({ bpm: 120, compasso: 4, fim: 3, grupo: 3 }).slice(0, 5).map((x) => x.indice)).toEqual([0, 1, 2, 3, 0]);
   });
 
@@ -157,6 +158,18 @@ describe("Metronomo (casca): só os tempos", () => {
     expect(oscs[0].frequency.value).toBe(CLIQUE_FORTE.hz);
     expect(oscs[1].frequency.value).toBe(CLIQUE_FRACO.hz);
     expect(oscs.map((o) => o.frequency.value)).not.toContain(CLIQUE_MEDIO.hz);
+    m.fechar();
+  });
+
+  it("ligado num compasso simples, mudar a opção não reinicia a contagem nem cancela cliques", async () => {
+    vi.useFakeTimers();
+    const { ctx, oscs } = contextoFalso();
+    const m = new Metronomo({ contexto: () => ctx as never, escondida: () => true });
+    m.definirBpm(120);
+    m.definirCompasso(4);
+    await m.iniciar();
+    m.definirPorTempo(true);
+    expect(oscs.every((o) => !o.desconectado)).toBe(true);
     m.fechar();
   });
 

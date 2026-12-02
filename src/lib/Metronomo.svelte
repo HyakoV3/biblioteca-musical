@@ -161,7 +161,7 @@
   </div>
 
   <!-- Só para o leitor de tela: ligou e parou, com o andamento e o compasso. Nunca anuncia tempo a tempo (falaria por cima do clique). -->
-  <p class="so-leitor" role="status">{metronomo.ligado ? t("metronomo.status_on", { bpm: metronomo.bpm, n: metronomo.compasso }) : t("metronomo.status_off")}</p>
+  <p class="so-leitor" role="status">{metronomo.ligado ? t("metronomo.status_on", { bpm: metronomo.bpm, n: soTempos ? metronomo.compasso / 3 : metronomo.compasso }) : t("metronomo.status_off")}</p>
 
   <ListaRecentes
     titulo={t("metronomo.recentes")}
