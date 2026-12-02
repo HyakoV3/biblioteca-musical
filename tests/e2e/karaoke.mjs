@@ -2145,6 +2145,9 @@ async function principal() {
   await dormir(300);
   const not1 = await av(`({ salvo: localStorage.getItem('notacao'), marcada: document.querySelector('input[name="notacao"]:checked')?.value })`);
   confere(not1.salvo === 'silabas' && not1.marcada === 'silabas', `Ajustes: a opção dos nomes das notas (sílabas) é lembrada: ${JSON.stringify(not1)}`);
+  // "Automático" é só um ícone (ganha largura), mas continua com nome acessível e sem texto visível; vale para os nomes das notas e para a saída de áudio.
+  const autoIcone = await av(`['notacao:auto', 'modo-saida:automatico'].map((x) => { const [n, v] = x.split(':'); const i = document.querySelector('input[name="' + n + '"][value="' + v + '"]'); const l = i?.closest('label'); return { x, nome: (i?.getAttribute('aria-label') || '').length > 0, svg: !!l?.querySelector('svg'), semTexto: (l?.innerText || '').trim() === '', dica: (l?.querySelector('span')?.title || '').length > 0 }; })`);
+  confere(autoIcone.every((o) => o.nome && o.svg && o.semTexto && o.dica), `Ajustes: o Automático dos nomes das notas e da saída de áudio é só ícone, com nome acessível e dica: ${JSON.stringify(autoIcone)}`);
   await irParaInicio();
   const lista1 = await av(`document.querySelector('li > a small')?.textContent.trim()`);
   confere(lista1 === 'Si♭ major', `a tonalidade na lista segue a escolha (sílabas, mesmo com a interface em inglês): "${lista1}"`);

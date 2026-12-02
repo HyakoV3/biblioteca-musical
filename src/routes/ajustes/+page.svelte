@@ -21,6 +21,7 @@
   import { traduzirErro, traduzirErroDoDownload } from "#lib/erros";
   import { listaCurta, porcentagemTotal } from "#lib/pacote";
   import { hinario } from "#lib/hinario/hinario.svelte";
+  import Segmentado from "#lib/Segmentado.svelte";
   import { NOTACOES, NUMERACOES } from "#lib/notacao";
   import { notacao } from "#lib/notacao.svelte";
   import { oitavas } from "#lib/oitavas.svelte";
@@ -357,13 +358,18 @@
       </select>
       <!-- Os nomes das notas (Afinador e tonalidade dos hinos): em sílabas (Dó, Ré, Mi… e Si♭), em letras (C, D, E… e B♭) ou automático (segue o idioma). -->
       <p class="rotulo-grupo" id="rotulo-notas">{t("ajustes.notas")}</p>
-      <fieldset class="segmentos" aria-labelledby="rotulo-notas">
-        {@render opcoes("notacao", NOTACOES, notacao.atual, (id) => (notacao.atual = id as typeof notacao.atual), (id) => t(`notacao.${id as (typeof NOTACOES)[number]}`))}
+      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-notas">
+        <Segmentado
+          nome="notacao"
+          valor={notacao.atual}
+          opcoes={NOTACOES.map((id) => ({ valor: id, rotulo: t(`notacao.${id}`), icone: id === "auto" ? ("automatico" as const) : undefined }))}
+          aoEscolher={(id) => (notacao.atual = id)}
+        />
       </fieldset>
       <!-- A numeração das oitavas (Afinador): na científica o Dó central é o Dó4 e os 440 Hz são o Lá4; nos teclados Yamaha o Dó central é o Dó3 e os 440 Hz são o Lá3. A nota é a mesma. -->
       <p class="rotulo-grupo" id="rotulo-oitavas">{t("ajustes.oitavas")}</p>
-      <fieldset class="segmentos" aria-labelledby="rotulo-oitavas" aria-describedby="nota-oitavas">
-        {@render opcoes("oitavas", NUMERACOES, oitavas.atual, (id) => (oitavas.atual = id as typeof oitavas.atual), (id) => t(`oitavas.${id as (typeof NUMERACOES)[number]}`))}
+      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-oitavas" aria-describedby="nota-oitavas">
+        <Segmentado nome="oitavas" valor={oitavas.atual} opcoes={NUMERACOES.map((id) => ({ valor: id, rotulo: t(`oitavas.${id}`) }))} aoEscolher={(id) => (oitavas.atual = id)} />
       </fieldset>
       <p class="meta" id="nota-oitavas">{t("ajustes.oitavas_nota")}</p>
     </Cartao>
@@ -385,8 +391,13 @@
           <Icone nome="info" tamanho={20} />
         </button>
       </div>
-      <fieldset class="segmentos" aria-labelledby="rotulo-saida">
-        {@render opcoes("modo-saida", MODOS, modoDeSaida, (id) => escolherModo(id as Modo), (id) => t(`saida.${id as (typeof MODOS)[number]}`))}
+      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-saida">
+        <Segmentado
+          nome="modo-saida"
+          valor={modoDeSaida}
+          opcoes={MODOS.map((id) => ({ valor: id, rotulo: t(`saida.${id}`), icone: id === "automatico" ? ("automatico" as const) : undefined }))}
+          aoEscolher={(id) => escolherModo(id)}
+        />
       </fieldset>
       <p class="meta" id="saida-descricao">{t(`saida.desc.${modoDeSaida}`)}</p>
       {#if saidaInfo}
@@ -589,6 +600,8 @@
   .nome-senhor { display: block; white-space: nowrap; font-size: clamp(0.7rem, 3.4vw, 1rem); font-weight: 600; color: var(--suave); text-align: end; }
   section { margin-bottom: 0.9rem; }
   .versao { margin: 0 0 1.5rem; text-align: center; }
+  /* O grupo do controle segmentado (o <fieldset> com a legenda é o rótulo-grupo de cima): sem a moldura padrão do fieldset. */
+  .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
   .sobre p, .sobre li { line-height: 1.5; }
   .sobre h3 { margin: 1.1rem 0 0.3rem; font-size: 0.95rem; }
   .sobre ul { margin: 0; padding-left: 1.2rem; }
