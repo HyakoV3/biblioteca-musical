@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.3.26] (2026-12-02)
+
+### Mudanças
+
+#### Novidades
+
+* nos compostos, marcar só os tempos pontuados (6/8 = 2 cliques) (#374)
+* controle segmentado e ícone no lugar de "Automático" (#373)
+* numeração das oitavas (Lá4 científica ou Lá3 Yamaha), lembrada no aparelho (#372)
+
+<!-- tezcat: bibliotecamusical v0.3.26 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 5 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 5 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 8 violação(ões) crítica(s).
+
+* 🟢 Score médio **96.9/100** — 540/553 classe(s) aprovada(s), 13 reprovada(s).
+
 ## [0.3.25] (2026-12-01)
 
 ### Mudanças
