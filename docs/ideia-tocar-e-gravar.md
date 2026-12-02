@@ -65,7 +65,7 @@ Repete a mesma ideia da #312: o botão grande vira a pílula `[ Iniciar | ● ]`
 - `decidirGravarCom...`: igual, trocando `hino: Estado` por "a fonte está tocando?".
 - `Atores.hino` → `Atores.fonte`, com os mesmos `iniciar`, `continuar`, `parar`, `pausar`, `tocando`.
 - Um componente só (`GravarCom.svelte`) que recebe a fonte e as chaves de texto; `GravarComHino` e `GravarComMetronomo` viram finos.
-- `Player.svelte` já aceita o círculo por `extra` (dentro da linha do Play); o `Metronomo.svelte` ganha o mesmo encaixe.
+- `Player.svelte` já aceita o círculo por `extra` (dentro da linha do Play); o `PainelMetronomo.svelte` ganha o mesmo encaixe.
 
 ## Perguntas abertas
 
@@ -79,9 +79,9 @@ Repete a mesma ideia da #312: o botão grande vira a pílula `[ Iniciar | ● ]`
 
 1. **Textos** (`pt`, `en`, `es`, as três): `vez.tudo*`, `gravarhino.*`, e o `aria-label` do principal. Só i18n, sem lógica; `tools/verificar-traducoes.py` confere as chaves.
 2. **Generalizar** `gravarComOHino` → `gravarComSom` (função pura primeiro, com os testes que já existem, mais os do metrônomo). Sem mudar o comportamento do hino.
-3. **Círculo no Metrônomo**: componente, encaixe em `Metronomo.svelte`, e as mensagens (`metronomo.gravar_*`).
+3. **Círculo no Metrônomo**: componente, encaixe em `PainelMetronomo.svelte`, e as mensagens (`metronomo.gravar_*`).
 4. **e2e** (`tests/e2e/karaoke.mjs`): círculo do hino com e sem fone, o do Metrônomo, e o "Parar" que não confunde.
-5. Cuidados: a **catraca do Tezcat** (o `Metronomo.svelte` tem 177 linhas, perto do aviso de 150; o novo componente deve nascer pequeno), o **nome acessível** do principal (ver acima) e **testar no emulador** o toque em "Parar a gravação" com o clique ligado.
+5. Cuidados: a **catraca do Tezcat** (o `PainelMetronomo.svelte` tem 177 linhas, perto do aviso de 150; o novo componente deve nascer pequeno), o **nome acessível** do principal (ver acima) e **testar no emulador** o toque em "Parar a gravação" com o clique ligado.
 
 ## O que NÃO muda
 

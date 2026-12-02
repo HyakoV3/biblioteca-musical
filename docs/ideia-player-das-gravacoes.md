@@ -44,7 +44,7 @@ Os hinos já têm player próprio. As gravações usam o player do sistema; elas
 A exclusão tem de morar **no módulo do player** (`tocar`/`alternar`), e não no `aoTocarItem` do Gravador, porque o play do miniplayer não passa por ele. Pontos que hoje só olham o hino e precisam parar ou olhar também a gravação:
 
 - `Afinador.svelte` (tom de referência: ao começar e ao trocar de nota) e `QualNota.svelte` (o microfone **ouviria a gravação no alto-falante** e leria a nota errada);
-- `Metronomo.svelte`: **parar o metrônomo** ao tocar uma gravação, como o hino faz (hoje não para);
+- `PainelMetronomo.svelte`: **parar o metrônomo** ao tocar uma gravação, como o hino faz (hoje não para);
 - `Gravador.svelte`: gravar para o player (hoje `tocandoId = null`); apagar a gravação que toca e **Apagar todas** param o player (hoje o item desmontado calava o som de graça); o efeito `ativa` **deixa de parar** a gravação ao trocar de aba (a nova decisão); o hino que começa **para a gravação** (hoje a troca de tela desmontava o item);
 - `+layout.svelte`: o efeito do serviço, "manter a tela ligada" e "o hino cala o metrônomo" só olham `reproducao`.
 - **O cartão "Sua gravação"** (a que não pôde ser guardada): a URL é do Gravador e é revogada em `descartar()`; com o player global, revogaria **debaixo do player**. Na v1 o cartão **mantém o `<audio controls>` nativo** (é raro: só com a cota cheia) e só **para** o player global, e vice-versa.
