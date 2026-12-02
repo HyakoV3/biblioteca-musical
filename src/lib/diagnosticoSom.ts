@@ -97,17 +97,23 @@ export function silencioDigital(amostras: ArrayLike<number>): SilencioDigital {
 }
 
 /** O piso de ruído medido em silêncio: o RMS típico (mediana, dBFS) e, por frequência, o p90 da amplitude de Goertzel nos quadros. */
-export type Piso = { rmsDb: number; porFreqDb: Record<number, number> };
+export type Piso = {
+  rmsDb: number;
+  porFreqDb: Record<number, number>;
+  /** Quantos quadros de silêncio foram medidos: com 0 (o microfone não entregou nada) o piso NÃO vale, e nenhum tom pode ser dado como ouvido contra ele. */
+  quadros: number;
+};
 
 /** Mede o piso a partir dos quadros de silêncio (cada um um bloco de amostras) para as frequências pedidas. */
 export function medirPiso(quadros: readonly ArrayLike<number>[], taxa: number, freqs: readonly number[]): Piso {
   const porFreqDb: Record<number, number> = {};
   for (const f of freqs) porFreqDb[f] = percentil(quadros.map((q) => goertzelDbfs(q, taxa, f)), 0.9);
-  return { rmsDb: percentil(quadros.map(rmsDbfs), 0.5), porFreqDb };
+  return { rmsDb: percentil(quadros.map(rmsDbfs), 0.5), porFreqDb, quadros: quadros.length };
 }
 
 export type ResultadoDoTom = "detectado" | "fraco" | "nao";
-export type MedidaDoTom = { hz: number; nivelDb: number; snrDb: number; resultado: ResultadoDoTom };
+/** `snrDb` é null quando não há piso medido para comparar. */
+export type MedidaDoTom = { hz: number; nivelDb: number; snrDb: number | null; resultado: ResultadoDoTom };
 
 /** Soma de potências em dB (a média das potências de `a` e `b`, como dBFS). */
 const mediaDb = (a: number, b: number): number => 10 * Math.log10((10 ** (a / 10) + 10 ** (b / 10)) / 2);
@@ -117,7 +123,9 @@ const mediaDb = (a: number, b: number): number => 10 * Math.log10((10 ** (a / 10
  * DAQUELA frequência, se destaca da vizinhança e supera o nível absoluto mínimo; "detectado" se metade dos quadros passa, "fraco" se metade passa só o limiar baixo.
  */
 export function medirTom(quadros: readonly ArrayLike<number>[], taxa: number, hz: number, piso: Piso): MedidaDoTom {
-  const base = piso.porFreqDb[hz] ?? PISO_DBFS;
+  const base = piso.porFreqDb[hz];
+  // Sem piso medido (nenhum quadro de silêncio, ou esta frequência não foi medida) não há contra o que comparar: conservador, "nao", nunca "detectado" por um piso fabricado.
+  if (base === undefined || piso.quadros === 0) return { hz, nivelDb: percentil(quadros.map((q) => goertzelDbfs(q, taxa, hz)), 0.5), snrDb: null, resultado: "nao" };
   const niveis: number[] = [];
   let passam = 0;
   let passamFraco = 0;
@@ -143,7 +151,7 @@ export type Acustico = "detectado" | "fraco" | "nao" | "inconclusivo" | "pulado"
  * `controle` é a medida da frequência de controle, ou null se não foi medida.
  */
 export function juntarTons(tons: readonly MedidaDoTom[], piso: Piso, controle: MedidaDoTom | null): Acustico {
-  if (piso.rmsDb > PISO_ALTO_DBFS) return "inconclusivo";
+  if (piso.quadros === 0 || piso.rmsDb > PISO_ALTO_DBFS) return "inconclusivo"; // sem piso medido, ou ambiente barulhento demais
   if (controle && controle.resultado === "detectado") return "inconclusivo";
   const bons = tons.filter((t) => t.resultado === "detectado").length;
   const alguns = tons.filter((t) => t.resultado !== "nao").length;

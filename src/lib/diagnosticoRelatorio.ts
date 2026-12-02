@@ -60,40 +60,58 @@ const RESULTADOS: readonly ResultadoDoTom[] = ["detectado", "fraco", "nao"];
 const VEREDITOS = ["tudo_ok", "contexto_nao_sobe", "relogio_parado", "app_nao_gerou", "pessoa_nao_ouviu", "pessoa_nao_ouviu_mic_ouviu", "mic_mudo", "mic_nao_ouve", "inconclusivo_eco", "inconclusivo"] as const;
 const SAIDAS = ["alto-falante", "fio", "usb", "bluetooth"] as const;
 
-export type Relatorio = ReturnType<typeof montarRelatorio>;
+export type Relatorio = ReturnType<typeof normalizar>;
 
-/** Monta o relatório copiando SÓ os campos permitidos (a lista branca). Valores fora do esperado viram `null`. */
-export function montarRelatorio(e: EntradaDoRelatorio) {
-  const n = e.nativo;
+const ISO = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
+const SO_NUMEROS = /^[\d.]{1,20}$/;
+const MODELO = /^[\w .+-]{1,40}$/;
+/** Um campo de `aparelho` que já veio resumido (lido do armazenamento): revalida o formato, porque o valor pode ter sido adulterado. */
+const campo = (v: unknown, formato: RegExp): string | null => (typeof v === "string" && formato.test(v) ? v : null);
+
+type Cru = Record<string, unknown>;
+const obj = (v: unknown): Cru => (v && typeof v === "object" && !Array.isArray(v) ? (v as Cru) : {});
+
+/**
+ * A lista branca, num lugar só: copia campo a campo, só números, booleanos e rótulos de listas fechadas. Serve para montar o relatório novo (`montarRelatorio`) E para reconstruir o que se lê do
+ * armazenamento (`relatoriosDoTexto`): um valor antigo, adulterado ou escrito por outra versão do app nunca passa com campos a mais.
+ */
+function normalizar(x: Cru, aparelho: AparelhoResumido) {
+  const app = obj(x.app);
+  const c = obj(x.contexto);
+  const m = obj(x.mic);
+  const n = x.nativo ? obj(x.nativo) : null;
   return {
-    quando: typeof e.quando === "string" ? e.quando.slice(0, 32) : "",
-    app: { versao: rotulo(e.app?.versao), commit: rotulo(e.app?.commit) },
-    aparelho: resumirUserAgent(e.userAgent),
+    quando: typeof x.quando === "string" && x.quando.length <= 32 && ISO.test(x.quando) ? x.quando : "",
+    app: { versao: rotulo(app.versao), commit: rotulo(app.commit) },
+    aparelho,
     contexto: {
-      modo: rotulo(e.contexto?.modo),
-      rota: rotulo(e.contexto?.rota),
-      estado: doConjunto(e.contexto?.estado, ESTADOS) ?? "desconhecido",
-      sampleRate: num(e.contexto?.sampleRate, 0),
-      baseLatencyMs: num(e.contexto?.baseLatencyMs, 1),
-      outputLatencyMs: num(e.contexto?.outputLatencyMs, 1),
-      razaoRelogio: num(e.contexto?.razaoRelogio, 3),
-      picoDoAppDb: num(e.contexto?.picoDoAppDb, 1),
+      modo: rotulo(c.modo),
+      rota: rotulo(c.rota),
+      estado: doConjunto(c.estado, ESTADOS) ?? "desconhecido",
+      sampleRate: num(c.sampleRate, 0),
+      baseLatencyMs: num(c.baseLatencyMs, 1),
+      outputLatencyMs: num(c.outputLatencyMs, 1),
+      razaoRelogio: num(c.razaoRelogio, 3),
+      picoDoAppDb: num(c.picoDoAppDb, 1),
     },
-    ouviu: doConjunto(e.ouviu, ["sim", "nao"] as const),
+    ouviu: doConjunto(x.ouviu, ["sim", "nao"] as const),
     mic: {
-      estado: doConjunto(e.mic?.estado, MICS) ?? "sem_dados",
-      permissao: rotulo(e.mic?.permissao),
-      muted: bool(e.mic?.muted),
-      readyState: rotulo(e.mic?.readyState),
-      echoCancellation: bool(e.mic?.echoCancellation),
-      noiseSuppression: bool(e.mic?.noiseSuppression),
-      autoGainControl: bool(e.mic?.autoGainControl),
-      sampleRate: num(e.mic?.sampleRate, 0),
-      pisoRmsDb: num(e.mic?.pisoRmsDb, 1),
+      estado: doConjunto(m.estado, MICS) ?? "sem_dados",
+      permissao: rotulo(m.permissao),
+      muted: bool(m.muted),
+      readyState: rotulo(m.readyState),
+      echoCancellation: bool(m.echoCancellation),
+      noiseSuppression: bool(m.noiseSuppression),
+      autoGainControl: bool(m.autoGainControl),
+      sampleRate: num(m.sampleRate, 0),
+      pisoRmsDb: num(m.pisoRmsDb, 1),
     },
-    tons: (Array.isArray(e.tons) ? e.tons : []).slice(0, 8).map((t) => ({ hz: num(t?.hz, 0), nivelDb: num(t?.nivelDb, 1), snrDb: num(t?.snrDb, 1), resultado: doConjunto(t?.resultado, RESULTADOS) ?? "nao" })),
-    acustico: doConjunto(e.acustico, ACUSTICOS) ?? "inconclusivo",
-    veredito: doConjunto(e.veredito, VEREDITOS) ?? "inconclusivo",
+    tons: (Array.isArray(x.tons) ? x.tons : []).slice(0, 8).map((t) => {
+      const o = obj(t);
+      return { hz: num(o.hz, 0), nivelDb: num(o.nivelDb, 1), snrDb: num(o.snrDb, 1), resultado: doConjunto(o.resultado, RESULTADOS) ?? "nao" };
+    }),
+    acustico: doConjunto(x.acustico, ACUSTICOS) ?? "inconclusivo",
+    veredito: doConjunto(x.veredito, VEREDITOS) ?? "inconclusivo",
     nativo: n
       ? {
           volumeMidia: num(n.volumeMidia, 0),
@@ -107,6 +125,19 @@ export function montarRelatorio(e: EntradaDoRelatorio) {
   };
 }
 
+/** Monta o relatório novo copiando SÓ os campos permitidos (a lista branca). Valores fora do esperado viram `null`. O userAgent é reduzido a modelo, Android e WebView. */
+export function montarRelatorio(e: EntradaDoRelatorio) {
+  return normalizar(e as unknown as Cru, resumirUserAgent(e.userAgent));
+}
+
+/** Reconstrói um relatório já resumido (o formato guardado) passando de novo pela lista branca; null se não parece um relatório. */
+function reconstruir(bruto: unknown): Relatorio | null {
+  const x = obj(bruto);
+  if (!("veredito" in x) || !("contexto" in x)) return null;
+  const a = obj(x.aparelho);
+  return normalizar(x, { modelo: campo(a.modelo, MODELO), android: campo(a.android, SO_NUMEROS), webview: campo(a.webview, SO_NUMEROS) });
+}
+
 /** Põe `novo` no topo, mantendo no máximo `maximo` relatórios e `maxCaracteres` de texto (descarta os mais velhos até caber). */
 export function acrescentarRelatorio(lista: readonly Relatorio[], novo: Relatorio, maximo: number = MAXIMO_DE_DIAGNOSTICOS, maxCaracteres: number = MAXIMO_DE_CARACTERES): Relatorio[] {
   let r = [novo, ...lista].slice(0, maximo);
@@ -114,13 +145,13 @@ export function acrescentarRelatorio(lista: readonly Relatorio[], novo: Relatori
   return r;
 }
 
-/** Lê a lista guardada com tolerância: texto vazio, corrompido ou de outro formato vira lista vazia; itens que não são objeto são descartados. */
+/** Lê a lista guardada com tolerância: texto vazio, corrompido ou de outro formato vira lista vazia; itens que não parecem relatório são descartados e os demais são RECONSTRUÍDOS pela lista branca. */
 export function relatoriosDoTexto(bruto: string | null): Relatorio[] {
   if (!bruto) return [];
   try {
     const v: unknown = JSON.parse(bruto);
     if (!Array.isArray(v)) return [];
-    return v.filter((x): x is Relatorio => !!x && typeof x === "object" && !Array.isArray(x) && "veredito" in x && "contexto" in x).slice(0, MAXIMO_DE_DIAGNOSTICOS);
+    return v.map(reconstruir).filter((r): r is Relatorio => r !== null).slice(0, MAXIMO_DE_DIAGNOSTICOS);
   } catch {
     return [];
   }
@@ -139,18 +170,22 @@ export function lerDiagnosticos(): Relatorio[] {
   }
 }
 
-export function salvarDiagnosticos(lista: readonly Relatorio[]): void {
+/** Guarda a lista. Devolve `false` se não deu (cota cheia, modo privado), para a tela poder avisar em vez de dizer que guardou. */
+export function salvarDiagnosticos(lista: readonly Relatorio[]): boolean {
   try {
     localStorage.setItem(CHAVE_DIAGNOSTICOS, JSON.stringify(lista));
+    return true;
   } catch {
-    // sem armazenamento: o relatório vale só até fechar a tela
+    return false;
   }
 }
 
-export function apagarDiagnosticos(): void {
+/** Apaga o que está guardado. Devolve `false` se não deu (os dados continuam lá), para a tela não dizer que apagou. */
+export function apagarDiagnosticos(): boolean {
   try {
     localStorage.removeItem(CHAVE_DIAGNOSTICOS);
+    return true;
   } catch {
-    // nada a apagar
+    return false;
   }
 }

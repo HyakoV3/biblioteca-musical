@@ -94,6 +94,32 @@ describe("a lista guardada", () => {
     expect(relatoriosDoTexto('{"a":1}')).toEqual([]);
     expect(relatoriosDoTexto(JSON.stringify([rel(1), 5, null, "x", { qualquer: 1 }]))).toHaveLength(1);
   });
+  it("um item ADULTERADO no armazenamento é reconstruído pela lista branca: campos a mais somem antes de ir para o arquivo", () => {
+    const adulterado = {
+      ...rel(1),
+      userAgent: UA,
+      deviceId: "ABCDEF123456",
+      aparelho: { modelo: "Pixel; Build/TP1A", android: "13", webview: "120.0", label: "Fone do João" },
+      mic: { ...rel(1).mic, label: "Fone do João", deviceId: "mic-123" },
+      nativo: { ...rel(1).nativo, saidas: ["bluetooth", "Fone do João"] },
+      tons: [{ hz: 1000, nivelDb: -30, snrDb: 31, resultado: "detectado", label: "x" }],
+    };
+    const [lido] = relatoriosDoTexto(JSON.stringify([adulterado]));
+    const texto = JSON.stringify(arquivoDeDiagnostico([lido!], "0.3.26", "2026-12-02T15:00:00.000Z"));
+    for (const proibido of ["Mozilla", "ABCDEF123456", "Fone do João", "mic-123", "Build/", "label", "deviceId", "userAgent"]) expect(texto, proibido).not.toContain(proibido);
+    expect(lido!.aparelho.modelo).toBeNull(); // "Pixel; Build/TP1A" não passa pelo formato de modelo
+    expect(lido!.aparelho.android).toBe("13");
+    expect(lido!.nativo!.saidas).toEqual(["bluetooth"]);
+  });
+  it("um relatório bom sobrevive à ida e volta (guardar e ler) sem mudar", () => {
+    const [lido] = relatoriosDoTexto(JSON.stringify([rel(2)]));
+    expect(lido).toEqual(rel(2));
+  });
+  it("`quando` só aceita data ISO: texto livre vira vazio", () => {
+    expect(montarRelatorio(entrada({ quando: "Fone do João 123" })).quando).toBe("");
+    expect(montarRelatorio(entrada({ quando: "2026-12-02T14:00:00.000Z" })).quando).toBe("2026-12-02T14:00:00.000Z");
+    expect(montarRelatorio(entrada({ quando: "2026-12-02T14:00:00.000Z".repeat(3) })).quando).toBe("");
+  });
   it("o arquivo tem o formato /1, o app e a data", () => {
     expect(arquivoDeDiagnostico([rel(1)], "0.3.26", "2026-12-02T15:00:00.000Z")).toMatchObject({ formato: FORMATO_DO_DIAGNOSTICO, app: "0.3.26", exportadoEm: "2026-12-02T15:00:00.000Z" });
     expect(FORMATO_DO_DIAGNOSTICO).toMatch(/\/1$/);
@@ -109,16 +135,16 @@ describe("armazenamento", () => {
   };
   it("guarda, lê de volta e apaga", () => {
     const m = memoria();
-    salvarDiagnosticos([montarRelatorio(entrada())]);
+    expect(salvarDiagnosticos([montarRelatorio(entrada())])).toBe(true);
     expect(m.has(CHAVE_DIAGNOSTICOS)).toBe(true);
     expect(lerDiagnosticos()).toHaveLength(1);
-    apagarDiagnosticos();
+    expect(apagarDiagnosticos()).toBe(true);
     expect(lerDiagnosticos()).toEqual([]);
   });
   it("sem armazenamento (lança erro) nada quebra", () => {
     vi.stubGlobal("localStorage", { getItem: () => { throw new Error("x"); }, setItem: () => { throw new Error("x"); }, removeItem: () => { throw new Error("x"); } });
     expect(lerDiagnosticos()).toEqual([]);
-    expect(() => salvarDiagnosticos([])).not.toThrow();
-    expect(() => apagarDiagnosticos()).not.toThrow();
+    expect(salvarDiagnosticos([])).toBe(false); // a tela fica sabendo que NÃO guardou
+    expect(apagarDiagnosticos()).toBe(false); // e que NÃO apagou
   });
 });
