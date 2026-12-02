@@ -1541,6 +1541,38 @@ A letra adotar "linha no topo" depois (reaproveitando `faixaUtil` e `alvoDaRolag
 
 ---
 
+## I-57 — Diagnóstico de som: segunda etapa tocando um trecho do soprano e captando pelo microfone
+
+- **Status:** anotada (2026-12-02); não revisada nem estimada. Ainda não se olhou o código do player para saber se dá para tocar uma voz isolada.
+- **Origem:** o responsável, 2026-12-02, depois do relatório do rc29 no Motorola edge 30 pro (`tudo_ok`, 3 tons detectados): "tenta tocar a música só um soprano, e captar pelo microfone para ver se vai".
+- **Prioridade:** a definir
+
+### O problema
+O diagnóstico de hoje prova que o aparelho emite e capta **três bipes** gerados por um oscilador à parte. Isso não prova que o **som do próprio app** (o sintetizador, ou o pacote de sons, tocado pelo mesmo caminho do karaokê) chega ao microfone. Se o bipe passa e a música não, o defeito está no player ou nos sons, e o teste atual diria `tudo_ok`.
+
+### O que se deseja
+Uma **segunda etapa opcional** do mesmo teste:
+1. **Só roda se os 3 tons foram detectados** (`acustico: detectado`). Se o microfone não ouviu o bipe, tocar música não acrescenta nada.
+2. Toca um **trecho curto do soprano** (cerca de 5 a 6 s) de um hino do pacote de exemplo, pelo mesmo caminho de áudio do karaokê (não por um oscilador novo).
+3. O app sabe quais notas e quando: em cada nota mede no microfone a **energia na frequência esperada** (Goertzel, como nos tons) contra o piso de ruído. Resultado: "x de y notas detectadas". Medir presença de energia, não precisão de afinação.
+4. Vereditos novos: bipes passam e música não (problema no player ou nos sons); só parte das notas (volume baixo, ou graves que o alto-falante do celular não reproduz); todas (o som do app chega ao microfone).
+5. **Continua sem gravar nada:** só números no relatório, na lista branca de `diagnosticoRelatorio.ts` (o formato muda para `/2` ou ganha campos opcionais).
+
+### Cuidados
+- Alto-falante de celular perde graves e há eco: contar só notas dentro da faixa que o aparelho reproduz, ou comparar com o próprio nível do app (`picoDoAppDb`).
+- A etapa soma uns 5 a 6 s ao tempo com o microfone ligado (hoje cerca de 5 s) e precisa avisar isso no texto de privacidade da tela.
+- Usa o **pacote de exemplo** (sempre presente); com o pacote de sons realistas ausente, cai no sintetizador, e o relatório deve dizer qual dos dois tocou.
+
+### Impacto técnico (hipóteses, a conferir)
+O código já tem `Voz[]` e `notasAPartirDe` (`sintetizador.ts`, `agendamento`), `Sintetizador`, e volume/mudo por voz (`efetivo`, em `reproducaoPlano.ts`), o que sugere que tocar só uma voz não exige mexer no karaokê. A etapa ficaria em `diagnosticoSomTeste.ts`, com a medição por nota em `diagnosticoSom.ts` (funções puras, testáveis em vitest sem áudio) e os novos campos em `diagnosticoRelatorio.ts` e `DiagnosticoSom.svelte`.
+
+### Critérios de aceitação (propostos)
+- Com os tons detectados, o teste toca o trecho e informa "x de y notas"; com os tons não detectados, a etapa é pulada e o relatório diz `pulado`.
+- Cancelar durante a música para o áudio e fecha o microfone, como hoje nos bipes.
+- Vitest nas funções puras (notas esperadas, contagem, vereditos) e no executor com o relógio e o microfone simulados. **Só no aparelho:** a calibração dos limiares (precisa de relatórios de mais de um celular, hoje só há o Motorola).
+
+---
+
 ## Modelo para novas ideias
 
 ```markdown
