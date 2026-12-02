@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.3.27] (2026-12-02)
+
+### Mudanças
+
+#### Novidades
+
+* tela em Ajustes que roda o teste e gera o arquivo (#381)
+* estado nativo do áudio pela ponte (volume de mídia, mudo, modo, mídia tocando, tipos das saídas) (#380)
+* núcleo puro do diagnóstico de som (#379)
+* cartão próprio para o botão de troca rápida, com mini-celular (#376)
+
+#### Correções
+
+* a bolinha da barra de progresso anda e dá para arrastá-la (#383)
+* avisa quando o áudio não sobe, em vez de ficar mudo em silêncio (#378)
+
+<!-- tezcat: bibliotecamusical v0.3.27 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 7 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 9 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 8 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 20 violação(ões) crítica(s).
+
+* 🟢 Score médio **96.5/100** — 539/562 classe(s) aprovada(s), 23 reprovada(s).
+
 ## [0.3.26] (2026-12-02)
 
 ### Mudanças
