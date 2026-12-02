@@ -56,7 +56,7 @@ O sistema de tokens está sólido: as cores ficam só em `tema.css` (fora de lá
   - `src-tauri/gen/android/app/src/main/java/br/pro/bibliotecamusical/MainActivity.kt:18`: `enableEdgeToEdge()` sem argumento. O padrão (`SystemBarStyle.auto`) escolhe ícones claros ou escuros pelo modo noturno **do sistema**.
   - `src-tauri/gen/android/app/src/main/res/values/themes.xml` e `values-night/themes.xml`: `Theme.Material3.DayNight.NoActionBar` sem `windowBackground` nem cor de barra.
   - Nada no front avisa o lado nativo da escolha: `aplicarTema` só mexe em `data-tema` (`src/lib/tema.svelte.ts:28-31`).
-  - O próprio roadmap deixou isso aberto: `docs/roadmap-uxui-inicial.md:106-108` ("A verificar no aparelho: se a barra de status e a barra de gestos do Android acompanham o tema escolhido no app").
+  - O próprio roadmap deixou isso aberto: `docs/archive/roadmap-uxui-inicial.md:106-108` ("A verificar no aparelho: se a barra de status e a barra de gestos do Android acompanham o tema escolhido no app").
 - **Pré-condições:** aparelho no tema claro do sistema.
 - **Passos:** 1. Ajustes → Aparência → Escuro (ou Alto contraste). 2. Olhar a barra de status (hora, bateria). 3. Fechar e abrir o app de novo, observando a primeira tela.
 - **Esperado:** ícones da barra legíveis sobre o fundo do app, e nenhum clarão branco antes da primeira pintura.
@@ -192,7 +192,7 @@ O sistema de tokens está sólido: as cores ficam só em `tema.css` (fora de lá
 - **Ambiente:** `2260eac`
 - **Evidência:**
   - `docs/design-tokens.md:51-52` aponta para `design/identidade/previa-estilos-ouvir.png` (de 15/11, `270e524`) como prévia dos estilos. A imagem mostra o layout antigo: botões "1st" e "2nd" separados, barra de progresso fora da pílula e só as abas Listen e Lyrics. Depois dela o `Player.svelte` mudou pelo menos 5 vezes (a última na #198).
-  - `docs/roadmap-uxui-inicial.md:93` fala em "15 pares" e `:147` em "18 pares, nos dois temas". Hoje são 18 pares × 3 estilos × 2 modos mais o alto contraste (saída do `tools/contraste.py`).
+  - `docs/archive/roadmap-uxui-inicial.md:93` fala em "15 pares" e `:147` em "18 pares, nos dois temas". Hoje são 18 pares × 3 estilos × 2 modos mais o alto contraste (saída do `tools/contraste.py`).
   - `README.md:41-42` fala em "modo automático, claro ou escuro" e não cita o **Alto contraste**, que é o quarto modo (`tema.svelte.ts:10`, `design-tokens.md:54-71`).
 - **Pré-condições:** nenhuma.
 - **Passos:** abrir a prévia e comparar com a aba Ouvir.

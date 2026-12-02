@@ -178,7 +178,7 @@
 - **Ambiente:** `2260eac`
 - **Evidência:**
   - `docs/teste-de-uso.md:40` (tarefa 8): "Entende os botões 'Primeira vez... Terceira vez · final'?". Na tela os botões dizem "1ª … 3ª" com uma bandeira (`Player.svelte:189-196`); o texto longo só existe no leitor de tela.
-  - `docs/teste-de-uso.md:37` (tarefa 5): "Entende o 'Parte III' ou 'Tenor'?". O conversor já troca "Parte I a IV" por Soprano, Contralto, Tenor e Baixo (`tools/mscx2json/README.md:52`; `docs/roadmap-uxui-inicial.md:200`).
+  - `docs/teste-de-uso.md:37` (tarefa 5): "Entende o 'Parte III' ou 'Tenor'?". O conversor já troca "Parte I a IV" por Soprano, Contralto, Tenor e Baixo (`tools/mscx2json/README.md:52`; `docs/archive/roadmap-uxui-inicial.md:200`).
   - `docs/teste-de-uso.md:38,42`: as tarefas 6 (devagar) e 10 (sair e pausar) são separadas; nenhuma pede mudar o andamento com o hino já tocando depois de sair da tela (cenário 3 do perfil, e o ponto de INI-004).
 - **Esperado:** o roteiro descreve o que a pessoa vê.
 - **Observado:** dois itens com rótulos antigos e um cenário de estudo fora.
