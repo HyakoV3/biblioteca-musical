@@ -45,6 +45,9 @@
   // Cada bloco é um cartão recolhível, fechado de saída: a linha de resumo ao lado do título mostra o estado sem abrir. Aparência, Idioma e
   // Conteúdo lembram se a pessoa os deixou abertos (`prefs.ajustes`); Sobre e Créditos abrem sempre fechados.
   const lembrado = lerAjustes();
+  // Acordeão (como nas outras telas): abrir um cartão fecha os outros (`name="ajustes"` em todos). Um aparelho que lembrava VÁRIOS abertos (de antes do acordeão) fica só com o primeiro.
+  if (lembrado.aparencia) lembrado.idioma = lembrado.conteudo = false;
+  else if (lembrado.idioma) lembrado.conteudo = false;
   let aparenciaAberta = $state(lembrado.aparencia);
   let idiomaAberto = $state(lembrado.idioma);
   let conteudoAberto = $state(lembrado.conteudo);
@@ -53,7 +56,15 @@
   let diagnosticoN = $state(0);
   /** Grava só o que a PESSOA escolheu: o `Cartao` chama isto no clique, e não quando o programa abre um cartão (o link da aba Partitura). */
   const lembrar = (cartao: keyof typeof lembrado) => (aberto: boolean) => {
+    // Abrir um fecha os outros: a lembrança acompanha (o navegador fecha os outros sem passar por aqui).
+    if (aberto) for (const outro of Object.keys(lembrado) as (keyof typeof lembrado)[]) lembrado[outro] = false;
     lembrado[cartao] = aberto;
+    salvarAjustes(lembrado);
+  };
+  /** Abrir um cartão que NÃO é lembrado (Troca, Saída, Diagnóstico, Sobre, Créditos) também fecha os outros: apaga a lembrança de quem estava aberto e a grava. Fechar não mexe em nada. */
+  const esquecerOsLembrados = (aberto: boolean) => {
+    if (!aberto) return;
+    for (const outro of Object.keys(lembrado) as (keyof typeof lembrado)[]) lembrado[outro] = false;
     salvarAjustes(lembrado);
   };
 
@@ -324,7 +335,7 @@
   {/if}
 
   <section>
-    <Cartao id="cartao-aparencia" titulo={t("ajustes.aparencia")} resumo={resumoAparencia} bind:aberto={aparenciaAberta} aoAlternar={lembrar("aparencia")}>
+    <Cartao name="ajustes" id="cartao-aparencia" titulo={t("ajustes.aparencia")} resumo={resumoAparencia} bind:aberto={aparenciaAberta} aoAlternar={lembrar("aparencia")}>
       <!-- Duas escolhas que se combinam: o modo (claro ou escuro) e o estilo de cor. O próprio rótulo visível dá o nome
            ao grupo (aria-labelledby), então texto visível e nome acessível são sempre o mesmo. -->
       <p class="rotulo-grupo" id="rotulo-modo">{t("ajustes.modo")}</p>
@@ -348,7 +359,7 @@
   <section>
     <!-- O botão de troca rápida (I-49) NÃO aparece nesta tela, então o cartão traz um mini-celular com o botão no lugar escolhido (decorativo: o lado e a altura em texto estão nos controles).
          Mexe no mesmo estado do arrasto por toque longo, para quem não consegue o gesto. -->
-    <Cartao id="cartao-troca" titulo={t("ajustes.troca")} resumo={`${t(`troca.lado.${posicaoTroca.atual.lado}`)} · ${t(`troca.altura.${posicaoTroca.atual.altura}`)}`} bind:aberto={trocaAberta}>
+    <Cartao name="ajustes" id="cartao-troca" titulo={t("ajustes.troca")} resumo={`${t(`troca.lado.${posicaoTroca.atual.lado}`)} · ${t(`troca.altura.${posicaoTroca.atual.altura}`)}`} bind:aberto={trocaAberta} aoAlternar={esquecerOsLembrados}>
       <div class="troca-previa">
         <div class="mini-celular" aria-hidden="true">
           <span class="mini-botao" data-lado={posicaoTroca.atual.lado} data-altura={posicaoTroca.atual.altura}><Icone nome="trocar" tamanho={18} /></span>
@@ -368,7 +379,7 @@
   </section>
 
   <section>
-    <Cartao id="cartao-idioma" titulo={t("ajustes.idioma")} resumo={IDIOMAS[i18n.idioma].nome} bind:aberto={idiomaAberto} aoAlternar={lembrar("idioma")}>
+    <Cartao name="ajustes" id="cartao-idioma" titulo={t("ajustes.idioma")} resumo={IDIOMAS[i18n.idioma].nome} bind:aberto={idiomaAberto} aoAlternar={lembrar("idioma")}>
       <select
         aria-label={t("ajustes.idioma")}
         value={i18n.idioma}
@@ -398,7 +409,7 @@
 
   <!-- Saída de áudio: de onde o som sai e o modo do AudioContext para essa saída (o fone USB-C estala diferente do alto-falante). -->
   <section>
-    <Cartao id="cartao-saida" titulo={t("ajustes.saida")} resumo={t(`saida.rota_curta.${rotaDeSaida}`)} bind:aberto={saidaAberta} aoAlternar={(a) => a && reler()}>
+    <Cartao name="ajustes" id="cartao-saida" titulo={t("ajustes.saida")} resumo={t(`saida.rota_curta.${rotaDeSaida}`)} bind:aberto={saidaAberta} aoAlternar={(a) => { esquecerOsLembrados(a); if (a) reler(); }}>
       <div class="cab-secao linha-entre">
         <p class="rotulo-grupo" id="rotulo-saida">{t("saida.agora", { rota: t(`saida.rota.${rotaDeSaida}`) })}</p>
         <button
@@ -433,14 +444,14 @@
 
   <section>
     <!-- O diagnóstico de som: roda só quando a pessoa toca, e o resultado é um arquivo que ela escolhe se compartilha. Fica logo depois da Saída de áudio, que é onde se olha quando o som não sai. -->
-    <Cartao id="cartao-diagnostico" titulo={t("diag.titulo")} resumo={diagnosticoN ? t("diag.resumo_n", { n: diagnosticoN }) : t("diag.resumo_vazio")} bind:aberto={diagnosticoAberto}>
+    <Cartao name="ajustes" id="cartao-diagnostico" titulo={t("diag.titulo")} resumo={diagnosticoN ? t("diag.resumo_n", { n: diagnosticoN }) : t("diag.resumo_vazio")} bind:aberto={diagnosticoAberto} aoAlternar={esquecerOsLembrados}>
       <DiagnosticoSom aoMudar={(n) => (diagnosticoN = n)} />
     </Cartao>
   </section>
 
   <!-- Conteúdo: o hinário, as partituras e os sons gravados no mesmo desenho de linha (LinhaPacote). -->
   <section>
-    <Cartao id="conteudo" titulo={t("ajustes.conteudo")} bind:aberto={conteudoAberto} aoAlternar={lembrar("conteudo")}>
+    <Cartao name="ajustes" id="conteudo" titulo={t("ajustes.conteudo")} bind:aberto={conteudoAberto} aoAlternar={lembrar("conteudo")}>
       {#snippet resumo()}{#if resumoConteudo.alerta}<Icone nome="alerta" tamanho={16} /> {/if}{resumoConteudo.texto}{/snippet}
       {@render cabecalho("hinario", t("ajustes.hinario"), hinarioInstalado, "hinario")}
       {#if !hinarioInstalado}
@@ -564,7 +575,7 @@
   </section>
 
   <section>
-    <Cartao titulo={t("ajustes.sobre")} bind:aberto={sobreAberto}>
+    <Cartao name="ajustes" titulo={t("ajustes.sobre")} bind:aberto={sobreAberto} aoAlternar={esquecerOsLembrados}>
       <div class="sobre">
         <!-- O aviso de app não oficial também mora aqui, fixo: o destaque do topo some depois do "Concordo", mas quem abre o Sobre sempre o encontra. -->
         <p id="aviso-sobre"><strong>{t("sobre.aviso_titulo")}.</strong> {t("sobre.aviso")}</p>
@@ -594,7 +605,7 @@
   </section>
 
   <section>
-    <Cartao titulo={t("ajustes.creditos")} bind:aberto={creditosAberto}>
+    <Cartao name="ajustes" titulo={t("ajustes.creditos")} bind:aberto={creditosAberto} aoAlternar={esquecerOsLembrados}>
       <div class="sobre">
         <p>{t("creditos.intro")}</p>
         <ul class="creditos">
