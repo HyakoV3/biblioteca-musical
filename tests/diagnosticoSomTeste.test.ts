@@ -197,7 +197,7 @@ describe("rodarDiagnostico", () => {
     const m = mundo([{ partidaMs: 250 }]);
     const r = await rodarDiagnostico(m.deps, m.controle);
     expect(r!.veredito).not.toBe("relogio_parado");
-    expect(r!.contexto.razaoRelogio).toBeGreaterThan(0.9);
+    expect(r!.contexto.razaoRelogio).toBeGreaterThan(0.9); // o relógio falso anda exato depois de partir
     expect(r!.contexto.razaoRelogio).toBeLessThan(1.1);
     expect(m.log.perguntas).toBe(1);
   });

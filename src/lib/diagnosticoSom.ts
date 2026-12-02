@@ -22,8 +22,12 @@ export const FRACAO_DE_QUADROS = 0.5;
 export const PISO_ALTO_DBFS = -35;
 /** Quantos dos tons precisam ser ouvidos (de `TONS_HZ.length`). */
 export const TONS_MINIMOS = 2;
-/** O `currentTime` do contexto contra o relógio real: fora desta faixa o relógio do áudio está parado, lento ou é de uma saída falsa. */
-export const RAZAO_RELOGIO = { min: 0.9, max: 1.1 } as const;
+/**
+ * O `currentTime` do contexto contra o relógio real: fora desta faixa o relógio do áudio está parado ou é de uma saída falsa. Calibrada com um celular de som normal (Motorola edge 30 pro,
+ * Android 14): o relógio do áudio demora a estabilizar logo depois de ligar e deu 0,59 e 0,62 (janela de 0,5 s, sem esperar a partida) e 0,82 e 0,85 (esperando a partida); um relógio parado dá 0.
+ * A faixa só separa "anda" de "não anda": quem diz se o som saiu é a pessoa (e o microfone), não esta razão.
+ */
+export const RAZAO_RELOGIO = { min: 0.4, max: 1.6 } as const;
 /** Pico mínimo (dBFS) no fim do grafo de áudio do app para dizer que "o app gerou o som". */
 export const PICO_DO_APP_MIN_DBFS = -40;
 
