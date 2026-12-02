@@ -118,6 +118,28 @@ describe("Sintetizador", () => {
       vi.useRealTimers();
     }
   });
+  it("no caso normal (resume rápido) não deixa temporizador do prazo pendurado", async () => {
+    vi.useFakeTimers();
+    try {
+      const s = new Sintetizador();
+      await s.tocar(vozes, op(120));
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("a falha do resume() vai como causa do erro (o diagnóstico não perde o motivo real)", async () => {
+    const s = new Sintetizador();
+    const motivo = new Error("NotAllowedError: bloqueado");
+    const antes = vi.spyOn(FakeCtx.prototype, "resume").mockImplementation(function (this: FakeCtx) {
+      this.state = "suspended";
+      return Promise.reject(motivo);
+    });
+    const erro = await s.tocar(vozes, op(120)).catch((e: Error) => e);
+    antes.mockRestore();
+    expect((erro as Error).message).toContain("não está rodando");
+    expect((erro as Error).cause).toBe(motivo);
+  });
   it("se o resume() resolve com o contexto ainda suspenso, rejeita; e o próximo Tocar cria outro contexto e funciona", async () => {
     const s = new Sintetizador();
     const antes = vi.spyOn(FakeCtx.prototype, "resume").mockImplementation(async function (this: FakeCtx) {

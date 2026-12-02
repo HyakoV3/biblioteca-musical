@@ -80,14 +80,26 @@ export class Sintetizador {
     }
     // Em iOS/WebView o áudio só inicia após um gesto do usuário (clique em "Tocar"). O `resume()` pode nunca resolver (WebView com o áudio travado) ou resolver com o contexto
     // ainda suspenso: com prazo, e conferindo o estado, o hino AVISA ("player.erro_audio") em vez de ficar mudo em silêncio, como o metrônomo já faz.
+    // O contexto desta chamada fica numa constante: durante a espera (até o prazo) outra chamada pode trocar ou descartar `this.ctx`, e aqui só mexemos no que é nosso.
+    const meu = this.ctx;
     if (!partida.pausado) {
-      await Promise.race([this.ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, PRAZO_DO_AUDIO_MS))]);
-      if (this.ctx.state !== "running") {
-        this.descartarContexto(); // o contexto morto não serve a uma nova tentativa: o próximo "Tocar" cria outro
-        throw new Error("o contexto de áudio não está rodando");
+      let motivo: unknown;
+      let temporizador: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([
+          meu.resume().catch((e: unknown) => void (motivo = e)),
+          new Promise((r) => (temporizador = setTimeout(r, PRAZO_DO_AUDIO_MS))),
+        ]);
+      } finally {
+        clearTimeout(temporizador); // o caso normal (resume() rápido) não deixa um temporizador de 1,5 s pendurado a cada Tocar
+      }
+      if (meu.state !== "running") {
+        if (this.ctx === meu) this.descartarContexto(); // o contexto morto não serve a uma nova tentativa: o próximo "Tocar" cria outro
+        else void meu.close().catch(() => {}); // outra chamada já trocou o contexto: só fecha o nosso, sem tocar no dela
+        throw new Error("o contexto de áudio não está rodando", { cause: motivo });
       }
     }
-    const ctx = this.ctx;
+    const ctx = meu;
     // Pedido de um ponto COM o hino pausado (arrastar a barra depois de trocar de saída): o contexto novo nasce rodando, e a tela diz "pausado".
     if (partida.pausado && ctx.state === "running") await ctx.suspend();
     return ctx;
