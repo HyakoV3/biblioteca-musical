@@ -3,12 +3,13 @@
 import { BPM_PADRAO, COMPASSO_PADRAO, compassoValido, limitarBpm } from "./metronomo";
 
 export type Recente = { bpm: number; compasso: number };
-export type PrefMetronomo = { bpm: number; compasso: number; recentes: Recente[] };
+/** `porTempo`: nos compostos, marcar só os tempos pontuados (6/8 = 2 cliques) em vez de toda colcheia. */
+export type PrefMetronomo = { bpm: number; compasso: number; porTempo: boolean; recentes: Recente[] };
 
 export const CHAVE_METRONOMO = "prefs.metronomo";
 export const RECENTES_MAX = 10;
 
-export const prefPadrao = (): PrefMetronomo => ({ bpm: BPM_PADRAO, compasso: COMPASSO_PADRAO, recentes: [] });
+export const prefPadrao = (): PrefMetronomo => ({ bpm: BPM_PADRAO, compasso: COMPASSO_PADRAO, porTempo: false, recentes: [] });
 
 const ehNumero = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
@@ -31,6 +32,7 @@ export function normalizarPref(bruto: unknown): PrefMetronomo {
   const o = bruto as Record<string, unknown>;
   if (ehNumero(o.bpm)) p.bpm = limitarBpm(o.bpm);
   if (compassoValido(o.compasso)) p.compasso = o.compasso;
+  if (typeof o.porTempo === "boolean") p.porTempo = o.porTempo;
   if (Array.isArray(o.recentes)) {
     for (const r of o.recentes) {
       const ok = lerRecente(r);

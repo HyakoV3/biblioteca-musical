@@ -5,12 +5,15 @@ import { aoFalharServicoDoMetronomo, aoPararMetronomoPelaNotificacao, desligarSe
 import { adicionarRecente, lerMetronomo, salvarMetronomo, type Recente } from "./metronomoPrefs";
 
 /** Guarda o andamento, o compasso e os recentes (o que o estado mostra). */
-const guardar = (e: { bpm: number; compasso: number; recentes: Recente[] }): void => salvarMetronomo({ bpm: e.bpm, compasso: e.compasso, recentes: e.recentes });
+const guardar = (e: { bpm: number; compasso: number; porTempo: boolean; recentes: Recente[] }): void =>
+  salvarMetronomo({ bpm: e.bpm, compasso: e.compasso, porTempo: e.porTempo, recentes: e.recentes });
 
 class EstadoMetronomo {
   private readonly nucleo = new Metronomo();
   bpm = $state(60);
   compasso = $state(4);
+  /** Nos compostos: marcar só os tempos pontuados (de 3 em 3 colcheias) em vez de toda colcheia. */
+  porTempo = $state(false);
   ligado = $state(false);
   /** Pausado pela notificação (I-47): o clique calou, mas a notificação fica com o botão "Tocar". Parar de vez (ou ligar de novo) apaga isto. */
   pausado = $state(false);
@@ -50,9 +53,22 @@ class EstadoMetronomo {
     const p = lerMetronomo();
     this.bpm = p.bpm;
     this.compasso = p.compasso;
+    this.porTempo = p.porTempo;
     this.recentes = p.recentes;
     this.nucleo.definirBpm(p.bpm);
     this.nucleo.definirCompasso(p.compasso);
+    this.nucleo.definirPorTempo(p.porTempo);
+  }
+
+  mudarPorTempo(porTempo: boolean): void {
+    this.nucleo.definirPorTempo(porTempo);
+    this.porTempo = this.nucleo.porTempo;
+    guardar(this);
+  }
+
+  /** Quantas marcas (bolinhas) tem um compasso agora. */
+  get cliquesPorCompasso(): number {
+    return this.nucleo.cliquesPorCompasso;
   }
 
   mudarBpm(bpm: number): void {

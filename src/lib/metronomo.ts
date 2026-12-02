@@ -59,6 +59,16 @@ export class Metronomo extends LeituraDoMetronomo {
     this.aoMudar?.();
   }
 
+  /** Nos compostos, marca só os tempos pontuados (6/8 = 2 cliques) em vez de toda colcheia. Ligado, recomeça a contagem no 1º tempo (como ao trocar o compasso). */
+  definirPorTempo(porTempo: boolean): void {
+    if (porTempo === this._porTempo) return;
+    const antes = this.grupo;
+    this._porTempo = porTempo;
+    // Só recomeça se o que se marca mudou de fato: nos simples a escolha não tem efeito, e reiniciar daria um tranco à toa.
+    if (this._ligado && this.grupo !== antes) this.recomecar();
+    this.aoMudar?.();
+  }
+
   /** Liga o metrônomo. Chamar a partir de um toque da pessoa: o áudio só inicia depois de um gesto. */
   async iniciar(): Promise<void> {
     const minha = ++this.geracao;
@@ -127,12 +137,13 @@ export class Metronomo extends LeituraDoMetronomo {
     const { cliques, estado } = agendar(this.estado, {
       bpm: this._bpm,
       compasso: this._compasso,
+      grupo: this.grupo,
       agora: ctx.currentTime,
       janela: escondida ? JANELA_ESCONDIDA : JANELA,
     });
     this.estado = estado;
     for (const c of cliques) {
-      this.agendados.push(soarClique(ctx, c, this._compasso));
+      this.agendados.push(soarClique(ctx, c, this.cliquesPorCompasso));
       this.fila.push(c);
     }
     this.podar(ctx.currentTime);

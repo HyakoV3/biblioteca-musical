@@ -45,16 +45,20 @@ export function novoEstado(): EstadoAgenda {
  */
 export function agendar(
   estado: EstadoAgenda,
-  p: { bpm: number; compasso: number; agora: number; janela: number; atrasoInicial?: number },
+  p: { bpm: number; compasso: number; agora: number; janela: number; atrasoInicial?: number; grupo?: number },
 ): { cliques: Clique[]; estado: EstadoAgenda } {
   const cliques: Clique[] = [];
-  const { compasso, agora, janela } = p;
+  // `grupo`: de quantas em quantas colcheias soa um clique. 1 = toda colcheia (o padrão); 3 = só os tempos pontuados de um composto (6/8 vira 2 cliques). O andamento (`bpm`) continua
+  // sendo o das colcheias, então trocar de um para o outro não muda a velocidade da música, só o que se marca.
+  const grupo = p.grupo === 3 && p.compasso >= 6 && p.compasso % 3 === 0 ? 3 : 1;
+  const { agora, janela } = p;
+  const compasso = p.compasso / grupo;
   // A função é pública: valida tudo o que recebe, para uma entrada ruim não gerar laço infinito, memória sem fim nem NaN que trava o metrônomo em silêncio.
   if (!Number.isFinite(p.bpm) || p.bpm <= 0 || !Number.isInteger(compasso) || compasso < 1 || !Number.isFinite(agora) || !Number.isFinite(janela) || janela < 0) {
     return { cliques, estado };
   }
   const bpm = Math.min(BPM_MAX, Math.max(BPM_MIN, p.bpm));
-  const periodo = 60 / bpm;
+  const periodo = (60 / bpm) * grupo;
   const atraso = Number.isFinite(p.atrasoInicial) && (p.atrasoInicial as number) >= 0 ? (p.atrasoInicial as number) : ATRASO_INICIAL;
   let ultimo = estado.ultimo !== null && Number.isFinite(estado.ultimo) ? estado.ultimo : null;
   let indice = Number.isInteger(estado.indice) ? ((estado.indice % compasso) + compasso) % compasso : 0;
