@@ -20,6 +20,34 @@ class ServicoAudio : Service() {
         const val ACAO_PARAR = "app.bibliotecamusical.PARAR"
         const val ACAO_ALTERNAR = "app.bibliotecamusical.ALTERNAR"
 
+        /**
+         * O progresso do HINO para a barra da notificação: posição e duração em milissegundos (`-1` e `0` = desconhecido: gravação, metrônomo, ou o hino ainda sem agendar) e o instante
+         * (`elapsedRealtime`) em que a posição valia. O JavaScript manda (`progresso` da ponte) ao começar, pausar, saltar ou mudar o andamento; com o hino tocando, o próprio Android faz a
+         * bolinha andar a partir daí (estado "tocando", velocidade 1), mesmo com o app em segundo plano.
+         */
+        @Volatile
+        var posicaoMs: Long = -1
+
+        @Volatile
+        var duracaoMs: Long = 0
+
+        @Volatile
+        var posicaoEm: Long = 0
+
+        /** O Android pediu para ir a um ponto do hino (arrastar a barra da notificação): avisa o JavaScript, que salta (`reproducao.irPara`). Em milissegundos. */
+        @Volatile
+        var aoIrPara: ((Long) -> Unit)? = null
+
+        /** A ponte avisa que o progresso mudou: o serviço vivo atualiza só a sessão de mídia, sem refazer a notificação. */
+        @Volatile
+        var aoMudarProgresso: (() -> Unit)? = null
+
+        /** Esquece o progresso (parou, acabou ou é outro som): a barra volta a ficar escondida. */
+        fun esquecerProgresso() {
+            posicaoMs = -1
+            duracaoMs = 0
+        }
+
         /** Avisa o JavaScript que a pessoa tocou em "Parar" na notificação (definido pela ponte; nulo com o app fechado). */
         @Volatile
         var aoParar: (() -> Unit)? = null
@@ -97,8 +125,14 @@ class ServicoAudio : Service() {
 
     private val trava by lazy { TravaDeCpu(this) }
     private val notificacao by lazy { NotificacaoServico(this) }
-    private val sessaoPreguicosa = lazy { SessaoDeMidia(this, this::alternarPeloFone, this::pararPelaNotificacao) }
+    private val sessaoPreguicosa = lazy { SessaoDeMidia(this, this::alternarPeloFone, this::pararPelaNotificacao, { ms -> aoIrPara?.invoke(ms) }) }
     private val sessao by sessaoPreguicosa
+
+    override fun onCreate() {
+        super.onCreate()
+        // Só a sessão de mídia se atualiza com o progresso (a notificação em si não muda): barato, sem refazer a notificação a cada salto. Antes do `startForeground` a sessão nem existe.
+        aoMudarProgresso = { if (sessaoPreguicosa.isInitialized()) sessao.atualizar(notificacao.titulo()) }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -126,6 +160,8 @@ class ServicoAudio : Service() {
     }
 
     override fun onDestroy() {
+        aoMudarProgresso = null
+        esquecerProgresso()
         ativo = false
         tocando = false
         gravando = false

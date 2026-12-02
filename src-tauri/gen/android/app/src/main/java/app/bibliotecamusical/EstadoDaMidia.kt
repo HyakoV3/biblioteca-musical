@@ -18,3 +18,10 @@ internal fun somSaindo(tocando: Boolean, metronomo: Boolean): Boolean = tocando 
 
 internal fun situacaoDoServico(gravando: Boolean, tocando: Boolean, metronomo: Boolean, pausado: Boolean): Situacao =
     if (gravando) Situacao.GRAVANDO else if (tocando) Situacao.TOCANDO else if (metronomo) Situacao.METRONOMO else if (pausado) Situacao.PAUSADO else Situacao.TOCANDO
+
+/** A barra de progresso da notificação só vale com posição e duração conhecidas (só o hino as tem; a gravação e o metrônomo não): sem isso o Android a esconde ou a deixa parada. */
+internal fun progressoConhecido(posicaoMs: Long, duracaoMs: Long): Boolean = posicaoMs >= 0 && duracaoMs > 0
+
+/** A posição de partida da barra, sempre dentro do hino: nunca negativa nem além da duração (a barra do Android estranha valores fora disso). */
+internal fun posicaoLimitada(posicaoMs: Long, duracaoMs: Long): Long = posicaoMs.coerceIn(0L, maxOf(duracaoMs, 0L))
+
