@@ -1,0 +1,124 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  CHAVE_DIAGNOSTICOS, FORMATO_DO_DIAGNOSTICO, MAXIMO_DE_DIAGNOSTICOS, acrescentarRelatorio, apagarDiagnosticos, arquivoDeDiagnostico, lerDiagnosticos, montarRelatorio, relatoriosDoTexto,
+  resumirUserAgent, salvarDiagnosticos, type EntradaDoRelatorio,
+} from "../src/lib/diagnosticoRelatorio";
+
+const UA = "Mozilla/5.0 (Linux; Android 13; 23028RN4DG Build/TP1A.220624.014; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.6099.230 Mobile Safari/537.36";
+
+const entrada = (extra: Record<string, unknown> = {}): EntradaDoRelatorio =>
+  ({
+    quando: "2026-12-02T14:00:00.000Z",
+    app: { versao: "0.3.26", commit: "e1cdb50" },
+    userAgent: UA,
+    contexto: { modo: "automatico", rota: "alto-falante", estado: "running", sampleRate: 48000, baseLatencyMs: 10.04, outputLatencyMs: 40, razaoRelogio: 0.9987, picoDoAppDb: -6.2 },
+    ouviu: "sim",
+    mic: { estado: "ok", permissao: "granted", muted: false, readyState: "live", echoCancellation: false, noiseSuppression: false, autoGainControl: false, sampleRate: 48000, pisoRmsDb: -61.3 },
+    tons: [{ hz: 1000, nivelDb: -30, snrDb: 31, resultado: "detectado" }],
+    acustico: "detectado",
+    veredito: "tudo_ok",
+    nativo: { volumeMidia: 7, volumeMaximo: 15, mudo: false, modo: 0, tocandoMidia: false, saidas: ["alto-falante"] },
+    ...extra,
+  }) as EntradaDoRelatorio;
+
+describe("resumirUserAgent", () => {
+  it("fica só com o modelo, o Android e o Chrome do WebView, sem o build", () => {
+    expect(resumirUserAgent(UA)).toEqual({ modelo: "23028RN4DG", android: "13", webview: "120.0.6099.230" });
+  });
+  it("userAgent estranho, vazio ou não-texto vira tudo nulo", () => {
+    expect(resumirUserAgent("")).toEqual({ modelo: null, android: null, webview: null });
+    expect(resumirUserAgent(undefined)).toEqual({ modelo: null, android: null, webview: null });
+    expect(resumirUserAgent(42)).toEqual({ modelo: null, android: null, webview: null });
+  });
+});
+
+describe("privacidade do relatório (lista branca)", () => {
+  it("nada de identificador, nome de dispositivo, build ou amostra no JSON, mesmo que a entrada traga", () => {
+    const envenenada = entrada({
+      deviceId: "ABCDEF123456",
+      groupId: "GGG111",
+      dispositivos: [{ label: "Fone do João", deviceId: "xyz" }],
+      amostras: [0.1, 0.2],
+      serial: "R58M123ABC",
+      mic: { ...entrada().mic, label: "Microfone do Fone do João", deviceId: "mic-123" },
+      nativo: { ...entrada().nativo!, saidas: ["bluetooth", "Fone do João", "AirPods de Maria"] },
+    });
+    const texto = JSON.stringify(montarRelatorio(envenenada));
+    for (const proibido of ["ABCDEF123456", "GGG111", "Fone do João", "AirPods", "R58M123ABC", "mic-123", "xyz", "Build/", "TP1A", "Mozilla", "amostras", "label", "deviceId", "groupId", "serial"]) {
+      expect(texto, proibido).not.toContain(proibido);
+    }
+    expect(JSON.parse(texto).nativo.saidas).toEqual(["bluetooth"]);
+  });
+  it("textos livres viram null: só rótulos curtos de uma lista (modo, rota) passam", () => {
+    const r = montarRelatorio(entrada({ contexto: { ...entrada().contexto, modo: "Meu modo secreto com espaços", rota: "alto-falante" } }));
+    expect(r.contexto.modo).toBeNull();
+    expect(r.contexto.rota).toBe("alto-falante");
+  });
+  it("valores inválidos viram null ou o padrão, sem NaN nem Infinity", () => {
+    const r = montarRelatorio(entrada({ contexto: { ...entrada().contexto, sampleRate: NaN, baseLatencyMs: Infinity, estado: "inventado" }, veredito: "x", acustico: "y", ouviu: "talvez" }));
+    expect(r.contexto.sampleRate).toBeNull();
+    expect(r.contexto.baseLatencyMs).toBeNull();
+    expect(r.contexto.estado).toBe("desconhecido");
+    expect(r.veredito).toBe("inconclusivo");
+    expect(r.acustico).toBe("inconclusivo");
+    expect(r.ouviu).toBeNull();
+    expect(JSON.stringify(r)).not.toMatch(/NaN|Infinity/);
+  });
+  it("sem a ponte nativa (APK antigo) o campo nativo é null", () => {
+    expect(montarRelatorio(entrada({ nativo: null })).nativo).toBeNull();
+  });
+  it("arredonda os números e limita a quantidade de tons", () => {
+    const r = montarRelatorio(entrada({ tons: Array.from({ length: 20 }, () => ({ hz: 1000, nivelDb: -30.123456, snrDb: 31.987, resultado: "detectado" })) }));
+    expect(r.tons).toHaveLength(8);
+    expect(r.tons[0]!.nivelDb).toBe(-30.1);
+    expect(r.contexto.razaoRelogio).toBe(0.999);
+  });
+});
+
+describe("a lista guardada", () => {
+  const rel = (n: number) => montarRelatorio(entrada({ quando: `2026-12-02T14:0${n}:00.000Z` }));
+  it("o mais novo fica no topo e o teto de quantidade vale", () => {
+    let l: ReturnType<typeof rel>[] = [];
+    for (let i = 0; i < 9; i++) l = acrescentarRelatorio(l, rel(i));
+    expect(l).toHaveLength(MAXIMO_DE_DIAGNOSTICOS);
+    expect(l[0]!.quando).toContain("14:08");
+  });
+  it("o teto de caracteres descarta os mais velhos, mas nunca o recém-guardado", () => {
+    const l = acrescentarRelatorio([rel(1), rel(2), rel(3)], rel(4), 5, 100);
+    expect(l).toHaveLength(1);
+    expect(l[0]!.quando).toContain("14:04");
+  });
+  it("texto vazio, corrompido ou de outro formato vira lista vazia; itens estranhos são descartados", () => {
+    expect(relatoriosDoTexto(null)).toEqual([]);
+    expect(relatoriosDoTexto("{quebrado")).toEqual([]);
+    expect(relatoriosDoTexto('{"a":1}')).toEqual([]);
+    expect(relatoriosDoTexto(JSON.stringify([rel(1), 5, null, "x", { qualquer: 1 }]))).toHaveLength(1);
+  });
+  it("o arquivo tem o formato /1, o app e a data", () => {
+    expect(arquivoDeDiagnostico([rel(1)], "0.3.26", "2026-12-02T15:00:00.000Z")).toMatchObject({ formato: FORMATO_DO_DIAGNOSTICO, app: "0.3.26", exportadoEm: "2026-12-02T15:00:00.000Z" });
+    expect(FORMATO_DO_DIAGNOSTICO).toMatch(/\/1$/);
+  });
+});
+
+describe("armazenamento", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const memoria = () => {
+    const m = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
+    return m;
+  };
+  it("guarda, lê de volta e apaga", () => {
+    const m = memoria();
+    salvarDiagnosticos([montarRelatorio(entrada())]);
+    expect(m.has(CHAVE_DIAGNOSTICOS)).toBe(true);
+    expect(lerDiagnosticos()).toHaveLength(1);
+    apagarDiagnosticos();
+    expect(lerDiagnosticos()).toEqual([]);
+  });
+  it("sem armazenamento (lança erro) nada quebra", () => {
+    vi.stubGlobal("localStorage", { getItem: () => { throw new Error("x"); }, setItem: () => { throw new Error("x"); }, removeItem: () => { throw new Error("x"); } });
+    expect(lerDiagnosticos()).toEqual([]);
+    expect(() => salvarDiagnosticos([])).not.toThrow();
+    expect(() => apagarDiagnosticos()).not.toThrow();
+  });
+});
