@@ -61,6 +61,12 @@
     lembrado[cartao] = aberto;
     salvarAjustes(lembrado);
   };
+  /** Abrir um cartão que NÃO é lembrado (Troca, Saída, Diagnóstico, Sobre, Créditos) também fecha os outros: apaga a lembrança de quem estava aberto e a grava. Fechar não mexe em nada. */
+  const esquecerOsLembrados = (aberto: boolean) => {
+    if (!aberto) return;
+    for (const outro of Object.keys(lembrado) as (keyof typeof lembrado)[]) lembrado[outro] = false;
+    salvarAjustes(lembrado);
+  };
 
   // O botão "Abrir Ajustes" da aba Partitura traz `?abrir=partituras` (ou `?abrir=hinario`, com o pacote de exemplo): abre o Conteúdo e rola até as partituras (ou ao hinário). Essa abertura NÃO é lembrada. Não conto
   // com a abertura automática do <details> ao seguir um #hash (depende da versão da WebView): o cartão é aberto por aqui.
@@ -353,7 +359,7 @@
   <section>
     <!-- O botão de troca rápida (I-49) NÃO aparece nesta tela, então o cartão traz um mini-celular com o botão no lugar escolhido (decorativo: o lado e a altura em texto estão nos controles).
          Mexe no mesmo estado do arrasto por toque longo, para quem não consegue o gesto. -->
-    <Cartao name="ajustes" id="cartao-troca" titulo={t("ajustes.troca")} resumo={`${t(`troca.lado.${posicaoTroca.atual.lado}`)} · ${t(`troca.altura.${posicaoTroca.atual.altura}`)}`} bind:aberto={trocaAberta}>
+    <Cartao name="ajustes" id="cartao-troca" titulo={t("ajustes.troca")} resumo={`${t(`troca.lado.${posicaoTroca.atual.lado}`)} · ${t(`troca.altura.${posicaoTroca.atual.altura}`)}`} bind:aberto={trocaAberta} aoAlternar={esquecerOsLembrados}>
       <div class="troca-previa">
         <div class="mini-celular" aria-hidden="true">
           <span class="mini-botao" data-lado={posicaoTroca.atual.lado} data-altura={posicaoTroca.atual.altura}><Icone nome="trocar" tamanho={18} /></span>
@@ -403,7 +409,7 @@
 
   <!-- Saída de áudio: de onde o som sai e o modo do AudioContext para essa saída (o fone USB-C estala diferente do alto-falante). -->
   <section>
-    <Cartao name="ajustes" id="cartao-saida" titulo={t("ajustes.saida")} resumo={t(`saida.rota_curta.${rotaDeSaida}`)} bind:aberto={saidaAberta} aoAlternar={(a) => a && reler()}>
+    <Cartao name="ajustes" id="cartao-saida" titulo={t("ajustes.saida")} resumo={t(`saida.rota_curta.${rotaDeSaida}`)} bind:aberto={saidaAberta} aoAlternar={(a) => { esquecerOsLembrados(a); if (a) reler(); }}>
       <div class="cab-secao linha-entre">
         <p class="rotulo-grupo" id="rotulo-saida">{t("saida.agora", { rota: t(`saida.rota.${rotaDeSaida}`) })}</p>
         <button
@@ -438,7 +444,7 @@
 
   <section>
     <!-- O diagnóstico de som: roda só quando a pessoa toca, e o resultado é um arquivo que ela escolhe se compartilha. Fica logo depois da Saída de áudio, que é onde se olha quando o som não sai. -->
-    <Cartao name="ajustes" id="cartao-diagnostico" titulo={t("diag.titulo")} resumo={diagnosticoN ? t("diag.resumo_n", { n: diagnosticoN }) : t("diag.resumo_vazio")} bind:aberto={diagnosticoAberto}>
+    <Cartao name="ajustes" id="cartao-diagnostico" titulo={t("diag.titulo")} resumo={diagnosticoN ? t("diag.resumo_n", { n: diagnosticoN }) : t("diag.resumo_vazio")} bind:aberto={diagnosticoAberto} aoAlternar={esquecerOsLembrados}>
       <DiagnosticoSom aoMudar={(n) => (diagnosticoN = n)} />
     </Cartao>
   </section>
@@ -569,7 +575,7 @@
   </section>
 
   <section>
-    <Cartao name="ajustes" titulo={t("ajustes.sobre")} bind:aberto={sobreAberto}>
+    <Cartao name="ajustes" titulo={t("ajustes.sobre")} bind:aberto={sobreAberto} aoAlternar={esquecerOsLembrados}>
       <div class="sobre">
         <!-- O aviso de app não oficial também mora aqui, fixo: o destaque do topo some depois do "Concordo", mas quem abre o Sobre sempre o encontra. -->
         <p id="aviso-sobre"><strong>{t("sobre.aviso_titulo")}.</strong> {t("sobre.aviso")}</p>
@@ -599,7 +605,7 @@
   </section>
 
   <section>
-    <Cartao name="ajustes" titulo={t("ajustes.creditos")} bind:aberto={creditosAberto}>
+    <Cartao name="ajustes" titulo={t("ajustes.creditos")} bind:aberto={creditosAberto} aoAlternar={esquecerOsLembrados}>
       <div class="sobre">
         <p>{t("creditos.intro")}</p>
         <ul class="creditos">

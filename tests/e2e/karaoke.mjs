@@ -2264,12 +2264,18 @@ async function principal() {
   await av(`document.querySelector('#cartao-saida summary').click(); 1`);
   await dormir(300);
   const acordeao2 = { abertos: await todosAbertos(), ...(await estadoCartoes()) };
+  await av(`document.querySelector('#cartao-idioma summary').click(); 1`); // volta ao Idioma (lembrado)
+  await dormir(300);
+  await av(`document.querySelector('#cartao-diagnostico summary').click(); 1`); // um cartão que não é lembrado fecha o Idioma: o salvo tem de acompanhar
+  await dormir(300);
+  const acordeao2b = await estadoCartoes();
   await av(`localStorage.setItem('prefs.ajustes', '{"aparencia":true,"idioma":true,"conteudo":true}'); 1`);
   await irParaAjustes(AJ);
   const acordeao3 = { abertos: await todosAbertos() };
   confere(acordeao1.abertos.length === 1 && acordeao1.abertos[0] === 'cartao-idioma' && acordeao1.aparencia === false && acordeao1.salvo === '{"aparencia":false,"idioma":true,"conteudo":false}'
-    && acordeao2.abertos.length === 1 && acordeao2.abertos[0] === 'cartao-saida' && acordeao2.idioma === false && acordeao3.abertos.length <= 1,
-    `Ajustes: abrir um cartão fecha os outros (acordeão), a lembrança acompanha e um estado antigo com vários abertos fica com no máximo um: ${JSON.stringify({ acordeao1, acordeao2, acordeao3 })}`);
+    && acordeao2.abertos.length === 1 && acordeao2.abertos[0] === 'cartao-saida' && acordeao2.idioma === false && acordeao2.salvo === '{"aparencia":false,"idioma":false,"conteudo":false}'
+    && acordeao2b.idioma === false && acordeao2b.salvo === '{"aparencia":false,"idioma":false,"conteudo":false}' && acordeao3.abertos.length <= 1,
+    `Ajustes: abrir um cartão fecha os outros (acordeão), a lembrança acompanha e um estado antigo com vários abertos fica com no máximo um: ${JSON.stringify({ acordeao1, acordeao2, acordeao2b, acordeao3 })}`);
   await av(`localStorage.removeItem('prefs.ajustes'); 1`);
 
   // O link da aba Partitura: abre o Conteúdo, rola até as partituras e NÃO grava essa abertura. (O bloco tem 7 instrumentos e passa da altura da tela: o que importa é
