@@ -7,8 +7,9 @@
   import Passo from "./Passo.svelte";
   import QualNota from "./QualNota.svelte";
   import { LA_PADRAO, OITAVA_MAX, OITAVA_MIN, OITAVA_PADRAO, frequenciaDe, limitarOitava, midiDe, notaMaisProxima, type Transposicao } from "./afinador";
-  import { nomeDaNota, nomeDaNotaPorExtenso } from "./notacao";
+  import { nomeDaNota, nomeDaNotaPorExtenso, numeroDaOitava } from "./notacao";
   import { notacao } from "./notacao.svelte";
+  import { oitavas } from "./oitavas.svelte";
   import { adicionarNota, lerAfinador, salvarAfinador, type NotaRecente } from "./afinadorPrefs";
   import Segmentado from "./Segmentado.svelte";
   import { Contagem, LIMITES, fracaoFeita, type Limite } from "./contagem";
@@ -72,7 +73,7 @@
     ouvindo = false;
     await soar("nota", frequenciaDe(midiDe(n.classe, n.oitava), LA_PADRAO));
   }
-  const rotuloRecente = (n: NotaRecente) => `${nomeDaNota(n.classe, i18n.idioma, notacao.atual)}${n.oitava} · ${hz(frequenciaDe(midiDe(n.classe, n.oitava), LA_PADRAO))} Hz`;
+  const rotuloRecente = (n: NotaRecente) => `${nomeDaNota(n.classe, i18n.idioma, notacao.atual)}${numeroDaOitava(n.oitava, oitavas.atual)} · ${hz(frequenciaDe(midiDe(n.classe, n.oitava), LA_PADRAO))} Hz`;
 
   /** O áudio não pôde iniciar (indisponível ou bloqueado neste aparelho): a tela avisa, em vez de o botão voltar sem explicação. */
   let erroAudio = $state(false);
@@ -81,10 +82,10 @@
 
   const midi = $derived(midiDe(classe, oitava));
   const freqNota = $derived(frequenciaDe(midi, LA_PADRAO));
-  const nomeNota = $derived(`${nomeDaNota(classe, i18n.idioma, notacao.atual)}${oitava}`);
+  const nomeNota = $derived(`${nomeDaNota(classe, i18n.idioma, notacao.atual)}${numeroDaOitava(oitava, oitavas.atual)}`);
   const hz = (f: number) => new Intl.NumberFormat(i18n.idioma, { maximumFractionDigits: f >= 100 ? 0 : 1 }).format(f);
   // Com a oitava (Lá4 · 440 Hz), na mesma numeração das notas recentes e do seletor, para ficar claro qual é o Lá.
-  const rotuloLa = $derived(`${nomeDaNota(9, i18n.idioma, notacao.atual)}${notaMaisProxima(LA_PADRAO)?.oitava ?? OITAVA_PADRAO} · ${hz(LA_PADRAO)} Hz`);
+  const rotuloLa = $derived(`${nomeDaNota(9, i18n.idioma, notacao.atual)}${numeroDaOitava(notaMaisProxima(LA_PADRAO)?.oitava ?? OITAVA_PADRAO, oitavas.atual)} · ${hz(LA_PADRAO)} Hz`);
   const grave = $derived(oitava < 3);
 
   function parar() {
@@ -228,7 +229,7 @@
           rotulo={t("afinador.oitava")}
           esquerda={[{ icone: "menos", aria: t("afinador.oitava_abaixo"), desabilitado: oitava <= OITAVA_MIN, aoClicar: () => mudarOitava(-1) }]}
           direita={[{ icone: "mais", aria: t("afinador.oitava_acima"), desabilitado: oitava >= OITAVA_MAX, aoClicar: () => mudarOitava(1) }]}
-          valor={`${t("afinador.oitava")} ${oitava}`}
+          valor={`${t("afinador.oitava")} ${numeroDaOitava(oitava, oitavas.atual)}`}
         />
       </div>
       <span class="freq">{nomeNota} · {hz(freqNota)} Hz</span>

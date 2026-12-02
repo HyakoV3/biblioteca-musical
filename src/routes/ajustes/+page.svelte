@@ -21,8 +21,9 @@
   import { traduzirErro, traduzirErroDoDownload } from "#lib/erros";
   import { listaCurta, porcentagemTotal } from "#lib/pacote";
   import { hinario } from "#lib/hinario/hinario.svelte";
-  import { NOTACOES } from "#lib/notacao";
+  import { NOTACOES, NUMERACOES } from "#lib/notacao";
   import { notacao } from "#lib/notacao.svelte";
+  import { oitavas } from "#lib/oitavas.svelte";
   import { MODOS, aoMedir, lerModo, rotaAtual, salvarModo, ultimaMedida, type Modo } from "#lib/saidaAudio";
   import { instalando } from "#lib/instalando.svelte";
   import { partituras, type LojaDoTom } from "#lib/partituras/partituras.svelte";
@@ -359,6 +360,12 @@
       <fieldset class="segmentos" aria-labelledby="rotulo-notas">
         {@render opcoes("notacao", NOTACOES, notacao.atual, (id) => (notacao.atual = id as typeof notacao.atual), (id) => t(`notacao.${id as (typeof NOTACOES)[number]}`))}
       </fieldset>
+      <!-- A numeração das oitavas (Afinador): na científica o Dó central é o Dó4 e os 440 Hz são o Lá4; nos teclados Yamaha o Dó central é o Dó3 e os 440 Hz são o Lá3. A nota é a mesma. -->
+      <p class="rotulo-grupo" id="rotulo-oitavas">{t("ajustes.oitavas")}</p>
+      <fieldset class="segmentos" aria-labelledby="rotulo-oitavas" aria-describedby="nota-oitavas">
+        {@render opcoes("oitavas", NUMERACOES, oitavas.atual, (id) => (oitavas.atual = id as typeof oitavas.atual), (id) => t(`oitavas.${id as (typeof NUMERACOES)[number]}`))}
+      </fieldset>
+      <p class="meta" id="nota-oitavas">{t("ajustes.oitavas_nota")}</p>
     </Cartao>
   </section>
 

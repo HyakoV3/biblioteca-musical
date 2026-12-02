@@ -146,7 +146,7 @@ describe("nota mais próxima", () => {
   });
 });
 
-import { nomeDaNota as nome, nomeDaNotaPorExtenso as extenso, nomeDaTonalidade, oitavaDe, sistemaDe } from "../src/lib/notacao";
+import { ehNumeracao, NUMERACOES, nomeDaNota as nome, nomeDaNotaPorExtenso as extenso, nomeDaTonalidade, numeroDaOitava, oitavaDe, sistemaDe } from "../src/lib/notacao";
 
 describe("nomes das notas em sílabas ou letras", () => {
   it("automático segue o idioma; sílabas e letras forçam o sistema", () => {
@@ -284,5 +284,30 @@ describe("oitavaDe", () => {
     expect(oitavaDe(69)).toBe(4);
     expect(oitavaDe(59)).toBe(3);
     expect(oitavaDe(12)).toBe(0);
+  });
+});
+
+describe("numeração das oitavas (científica x Yamaha)", () => {
+  it("a científica é o padrão e não muda o número: o Dó central (60) é a oitava 4 e os 440 Hz (69) também", () => {
+    expect(oitavaDe(60)).toBe(4);
+    expect(oitavaDe(69)).toBe(4);
+    expect(oitavaDe(69, "c4")).toBe(4);
+    expect(numeroDaOitava(4)).toBe(4);
+  });
+  it("na convenção Yamaha ('c3') é uma oitava a menos: o Dó central é o Dó3 e os 440 Hz são o Lá3", () => {
+    expect(oitavaDe(60, "c3")).toBe(3);
+    expect(oitavaDe(69, "c3")).toBe(3);
+    expect(oitavaDe(59, "c3")).toBe(2);
+    expect(numeroDaOitava(4, "c3")).toBe(3);
+  });
+  it("só muda o número exibido: a nota (e o número MIDI) é a mesma", () => {
+    for (const oit of [2, 3, 4, 5, 6]) expect(numeroDaOitava(oit, "c3")).toBe(numeroDaOitava(oit, "c4") - 1);
+  });
+  it("reconhece só as duas numerações", () => {
+    expect([...NUMERACOES]).toEqual(["c4", "c3"]);
+    expect(ehNumeracao("c3")).toBe(true);
+    expect(ehNumeracao("c4")).toBe(true);
+    expect(ehNumeracao("brasileira")).toBe(false);
+    expect(ehNumeracao(null)).toBe(false);
   });
 });
