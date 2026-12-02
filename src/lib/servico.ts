@@ -3,8 +3,9 @@
 // WebView como `window.BmServico`. Fora do Android (navegador, computador, testes) a ponte não existe e tudo aqui não faz nada.
 
 import { passoDoServico, type PassoDoServico } from "./servicoPasso";
+import type { EstadoNativo as EstadoNativoDoAudio } from "./diagnosticoRelatorio";
 
-type Ponte = { iniciar(titulo: string): void; parar(): void; iniciarGravacao?(): void; pararGravacao?(): void; temFone?(): boolean; rotaDeSaida?(): string; manterTela?(ligar: boolean): void; iniciarMetronomo?(): void; pararMetronomo?(): void; pausar?(quem: "hino" | "metronomo"): void };
+type Ponte = { iniciar(titulo: string): void; parar(): void; iniciarGravacao?(): void; pararGravacao?(): void; temFone?(): boolean; rotaDeSaida?(): string; estadoDoAudio?(): string; manterTela?(ligar: boolean): void; iniciarMetronomo?(): void; pararMetronomo?(): void; pausar?(quem: "hino" | "metronomo"): void };
 
 const ponte = (): Ponte | null => (globalThis as { BmServico?: Ponte }).BmServico ?? null;
 
@@ -161,5 +162,32 @@ export function manterTelaLigada(ligar: boolean): void {
     ponte()?.manterTela?.(ligar);
   } catch (e) {
     console.warn("servico: a ponte da tela ligada falhou", e);
+  }
+}
+
+/**
+ * O estado do áudio do Android para o diagnóstico de som (volume de mídia, mudo, modo, mídia tocando, tipos das saídas), ou `null` fora do Android, num APK antigo (sem o método) ou se a ponte falhar.
+ * O JSON é lido com desconfiança: cada campo só vale com o tipo certo, e o resto vira `null`/vazio. Quem usa passa o resultado pela lista branca do relatório.
+ */
+export function estadoDoAudio(): EstadoNativoDoAudio | null {
+  try {
+    const bruto = ponte()?.estadoDoAudio?.();
+    if (typeof bruto !== "string") return null;
+    const v: unknown = JSON.parse(bruto);
+    if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+    const o = v as Record<string, unknown>;
+    const n = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
+    const b = (x: unknown) => (typeof x === "boolean" ? x : null);
+    return {
+      volumeMidia: n(o.volumeMidia),
+      volumeMaximo: n(o.volumeMaximo),
+      mudo: b(o.mudo),
+      modo: n(o.modo),
+      tocandoMidia: b(o.tocandoMidia),
+      saidas: Array.isArray(o.saidas) ? o.saidas.filter((s): s is string => typeof s === "string") : [],
+    };
+  } catch (e) {
+    console.warn("servico: não deu para ler o estado do áudio", e);
+    return null;
   }
 }

@@ -135,6 +135,14 @@ class PonteServico(private val atividade: MainActivity, webView: WebView) {
     }
 
     /**
+     * O estado do áudio do aparelho em JSON (volume de mídia e o máximo, mudo, modo, mídia tocando, tipos das saídas), para o diagnóstico de som. Sem nomes de aparelhos.
+     */
+    @JavascriptInterface
+    fun estadoDoAudio(): String {
+        return SaidaDeAudio.estado(atividade)
+    }
+
+    /**
      * De onde o som sai agora: "usb" (fone ou cabo com conversor na USB-C), "fio" (3,5 mm), "bluetooth" ou "alto-falante". Com várias saídas
      * ligadas vale a ordem do Android (USB, depois fio, depois Bluetooth). O app escolhe o modo de áudio POR rota (as rotas estalam diferente).
      */
