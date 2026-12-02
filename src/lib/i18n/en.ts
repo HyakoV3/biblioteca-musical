@@ -559,6 +559,8 @@ export const en: Dicionario = {
   "estilo.pergaminho": "Parchment",
   "estilo.marinho": "Navy and gold",
   "ajustes.estilo_alto_contraste": "High contrast uses its own colors: the style does not apply.",
+  "ajustes.troca": "Quick-switch button",
+  "ajustes.troca_explica": "The round button that takes you from the hymn to the Recorder and back. It only shows on those screens, so the drawing shows where it sits.",
   "ajustes.troca_lado": "Quick-switch button side",
   "ajustes.troca_altura": "Quick-switch button height",
   "ajustes.troca_dica": "The button that switches between the hymn and the Recorder can also be moved by pressing and holding it, then dragging.",
