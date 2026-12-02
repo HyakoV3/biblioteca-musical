@@ -46,6 +46,7 @@
     const estado = reproducao.estado;
     const duracao = reproducao.duracao;
     void reproducao.revisaoDoPonto;
+    void reproducao.atual; // outro hino (ou a mesma vez de novo) recomeça em 0 sem passar por "parado": o Android esqueceu o progresso ao iniciar e precisa do novo
     if (estado === "parado") return;
     informarProgressoDoHino(untrack(() => reproducao.decorrido), duracao);
   });
