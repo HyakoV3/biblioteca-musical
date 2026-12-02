@@ -8,6 +8,9 @@ import { ehRealista, sinteticoEquivalente } from "./realista";
 import { Gravados, type InstrumentoGravado } from "./gravados";
 import { agendarGravada, agendarSintetizada, notasAPartirDe, type Cena, type Nota, type Opcoes, type Voz } from "./agendamento";
 
+/** Quanto o `resume()` do contexto de áudio pode demorar antes de o hino desistir e avisar (ms). */
+const PRAZO_DO_AUDIO_MS = 1500;
+
 export { agendarNota, frequencia } from "./sintese-nota";
 export { notasAPartirDe, type Nota, type Opcoes, type Voz } from "./agendamento";
 
@@ -75,8 +78,15 @@ export class Sintetizador {
       this.ctx = criarContexto();
       this.chaveDoCtx = chave;
     }
-    // Em iOS/WebView o áudio só inicia após um gesto do usuário (clique em "Tocar").
-    if (!partida.pausado) await this.ctx.resume();
+    // Em iOS/WebView o áudio só inicia após um gesto do usuário (clique em "Tocar"). O `resume()` pode nunca resolver (WebView com o áudio travado) ou resolver com o contexto
+    // ainda suspenso: com prazo, e conferindo o estado, o hino AVISA ("player.erro_audio") em vez de ficar mudo em silêncio, como o metrônomo já faz.
+    if (!partida.pausado) {
+      await Promise.race([this.ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, PRAZO_DO_AUDIO_MS))]);
+      if (this.ctx.state !== "running") {
+        this.descartarContexto(); // o contexto morto não serve a uma nova tentativa: o próximo "Tocar" cria outro
+        throw new Error("o contexto de áudio não está rodando");
+      }
+    }
     const ctx = this.ctx;
     // Pedido de um ponto COM o hino pausado (arrastar a barra depois de trocar de saída): o contexto novo nasce rodando, e a tela diz "pausado".
     if (partida.pausado && ctx.state === "running") await ctx.suspend();
