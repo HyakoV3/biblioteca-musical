@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.3.28] (2026-12-02)
+
+### Mudanças
+
+#### Correções
+
+* espera o relógio do áudio partir antes de medir (#386)
+
+<!-- tezcat: bibliotecamusical v0.3.28 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 7 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 9 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 8 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 20 violação(ões) crítica(s).
+
+* 🟢 Score médio **96.5/100** — 539/562 classe(s) aprovada(s), 23 reprovada(s).
+
 ## [0.3.27] (2026-12-02)
 
 ### Mudanças
