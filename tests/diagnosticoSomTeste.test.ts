@@ -248,6 +248,39 @@ describe("rodarDiagnostico", () => {
     expect(m.log.ctxFechados).toBe(1);
   });
 
+  it("cancelar ENQUANTO o diálogo de permissão está aberto não deixa o microfone ligado (as faixas são paradas)", async () => {
+    const m = mundo();
+    let cancelou = false;
+    m.controle.cancelado = () => cancelou;
+    const pedir = m.deps.pedirMicrofone;
+    m.deps.pedirMicrofone = async () => {
+      const s = await pedir();
+      cancelou = true; // a pessoa tocou em Cancelar (ou o app foi para o fundo) enquanto o getUserMedia estava pendente
+      return s;
+    };
+    const r = await rodarDiagnostico(m.deps, m.controle);
+    expect(r).toBeNull();
+    expect(m.log.faixasParadas).toBe(1);
+    expect(m.log.ctxFechados).toBe(1);
+  });
+
+  it("se a repetição com o contexto padrão falha, o resultado principal NÃO se perde", async () => {
+    const m = mundo([{ micOuve: false }], { modo: "atraso" });
+    m.deps.contextoPadrao = () => {
+      throw new Error("AudioContext recusado");
+    };
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const r = await rodarDiagnostico(m.deps, m.controle);
+    aviso.mockRestore();
+    expect(r).not.toBeNull();
+    expect(r!.acustico).toBe("nao");
+    expect(r!.tons).toHaveLength(3);
+    expect(r!.mic.pisoRmsDb).not.toBeNull();
+    expect(r!.contexto.repeticaoPadrao ?? null).toBeNull();
+    expect(r!.veredito).toBe("mic_nao_ouve");
+    expect(m.log.faixasParadas).toBe(1);
+  });
+
   it("cancelado antes de começar: null, e nada foi aberto", async () => {
     const m = mundo();
     m.controle.cancelado = () => true;

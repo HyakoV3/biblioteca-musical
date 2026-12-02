@@ -250,6 +250,9 @@ export async function rodarDiagnostico(d: Deps, c: Controle): Promise<EntradaDoR
         let stream: MediaStream | null = null;
         try {
           stream = await d.pedirMicrofone();
+          // Registra as faixas NA HORA, antes de qualquer `checar`: o diálogo de permissão pode ficar aberto por muito tempo e, se a pessoa cancelar nesse intervalo, o `finally` precisa parar o microfone.
+          const obtido = stream;
+          abertos.push({ fechar: () => obtido.getTracks().forEach((t) => t.stop()) });
           entrada.mic.permissao = "concedida";
         } catch (e) {
           entrada.mic.permissao = permissaoDoErro(e);
@@ -258,7 +261,6 @@ export async function rodarDiagnostico(d: Deps, c: Controle): Promise<EntradaDoR
         checar(c);
         if (stream) {
           const aberta = stream;
-          abertos.push({ fechar: () => aberta.getTracks().forEach((t) => t.stop()) });
           const faixa = aberta.getAudioTracks()[0];
           const ajustes = (faixa?.getSettings?.() ?? {}) as MediaTrackSettings;
           entrada.mic.muted = typeof faixa?.muted === "boolean" ? faixa.muted : null;
@@ -271,21 +273,25 @@ export async function rodarDiagnostico(d: Deps, c: Controle): Promise<EntradaDoR
           eco = entrada.mic.echoCancellation;
 
           const f = await fase(ctx, aberta, d, c, c.aoPasso);
-          // Se o tom não voltou no modo escolhido, repete uma vez com o contexto padrão: se com ele funciona, achamos a causa (o modo de buffer da rota).
-          let repeticao: Acustico | null = null;
-          if (f.acustico === "nao" && (d.modo() ?? "automatico") !== "automatico") {
-            c.aoPasso("repetindo");
-            const padrao = d.contextoPadrao();
-            abertos.push({ fechar: () => void padrao.close().catch(() => {}) });
-            if ((await subir(padrao)) === "running") {
-              const f2 = await fase(padrao, aberta, d, c, () => {});
-              repeticao = f2.acustico;
-            }
-          }
+          // O resultado principal fica registrado ANTES da repetição: se ela falhar, a medição que já deu certo não se perde.
           entrada.tons = f.tons;
           entrada.acustico = f.acustico;
           entrada.mic.pisoRmsDb = f.piso.rmsDb;
           mic = faixa?.muted === true || f.silencio === "digital" ? "mudo" : f.silencio === "quase" ? "quase_mudo" : f.silencio === "vazio" ? "sem_dados" : "ok";
+          // Se o tom não voltou no modo escolhido, repete uma vez com o contexto padrão: se com ele funciona, achamos a causa (o modo de buffer da rota). A repetição é só um extra: um erro nela
+          // (ex.: `new AudioContext()` recusado) não derruba o resultado; só o cancelamento sobe.
+          let repeticao: Acustico | null = null;
+          if (f.acustico === "nao" && (d.modo() ?? "automatico") !== "automatico") {
+            try {
+              c.aoPasso("repetindo");
+              const padrao = d.contextoPadrao();
+              abertos.push({ fechar: () => void padrao.close().catch(() => {}) });
+              if ((await subir(padrao)) === "running") repeticao = (await fase(padrao, aberta, d, c, () => {})).acustico;
+            } catch (e) {
+              if (e instanceof Cancelado) throw e;
+              console.warn("diagnóstico de som: a repetição com o contexto padrão falhou", e);
+            }
+          }
           entrada.contexto.repeticaoPadrao = repeticao;
         }
       } else {
