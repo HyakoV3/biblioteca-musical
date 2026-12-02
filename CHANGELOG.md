@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.3.29] (2026-12-02)
+
+### Mudanças
+
+#### Novidades
+
+* acordeão nos cartões (abrir um fecha os outros) (#392)
+* a barra do pêndulo mostra as 3 colcheias de cada tempo pontuado em "só os tempos" (só visual, o som não muda) (#390)
+
+#### Correções
+
+* faixa do relógio do áudio calibrada com um celular real (0,4 a 1,6) e janela de 1 s (#394)
+* renomeia o componente para PainelMetronomo.svelte (o build quebrava em macOS e Windows, que não diferenciam maiúsculas: ./metronomo.svelte caía no componente) (#391)
+
+#### Documentação
+
+* I-56, rolagem proativa da partitura no karaokê (#393)
+* arquiva os roadmaps das fases 1 e 2 e atualiza o README (#388)
+
+#### Automação
+
+* compila o app para o simulador do iPhone sem assinatura (fase A) (#385)
+
+<!-- tezcat: bibliotecamusical v0.3.29 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 7 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 9 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 8 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 21 violação(ões) crítica(s).
+
+* 🟢 Score médio **96.5/100** — 539/562 classe(s) aprovada(s), 23 reprovada(s).
+
 ## [0.3.28] (2026-12-02)
 
 ### Mudanças
