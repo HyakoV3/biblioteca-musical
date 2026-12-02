@@ -324,8 +324,13 @@
       <!-- Duas escolhas que se combinam: o modo (claro ou escuro) e o estilo de cor. O próprio rótulo visível dá o nome
            ao grupo (aria-labelledby), então texto visível e nome acessível são sempre o mesmo. -->
       <p class="rotulo-grupo" id="rotulo-modo">{t("ajustes.modo")}</p>
-      <fieldset class="segmentos modo" aria-labelledby="rotulo-modo">
-        {@render opcoes("tema", TEMAS, tema.atual, (id) => (tema.atual = id as typeof tema.atual), (id) => t(`tema.${id as (typeof TEMAS)[number]}`))}
+      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-modo">
+        <Segmentado
+          nome="tema"
+          valor={tema.atual}
+          opcoes={TEMAS.map((id) => ({ valor: id, rotulo: t(`tema.${id}`), icone: id === "sistema" ? ("automatico" as const) : undefined }))}
+          aoEscolher={(id) => (tema.atual = id)}
+        />
       </fieldset>
       <p class="rotulo-grupo" id="rotulo-estilo">{t("ajustes.estilo")}</p>
       <!-- O Alto contraste tem paleta própria: com ele o estilo não vale, então o grupo fica desativado e uma nota diz por quê. -->
@@ -633,8 +638,6 @@
   .rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
   .rotulo-grupo:first-of-type { margin-top: 0.4rem; }
   .segmentos { display: flex; gap: 0.4rem; margin: 0; padding: 0; border: 0; }
-  /* O modo tem quatro opções: 2 por linha no celular em pé e 4 por linha numa janela larga (o rem acompanha a fonte do sistema). */
-  .segmentos.modo { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
   /* "Mostrar partitura em": nomes curtos, 3 a 4 por linha no celular em pé. */
   .segmentos.tons { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr)); }
   .segmentos.tons span { padding-inline: 0.25rem; }
