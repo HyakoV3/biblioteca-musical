@@ -51,6 +51,7 @@ const NOMES = {
   alinhar_esquerda: "outline-format-align-left",
   alinhar_direita: "outline-format-align-right",
   centralizar: "outline-format-align-center",
+  automatico: "outline-auto-mode", // duas setas em círculo com uma estrela: "o app escolhe sozinho" (a opção Automático do Ajustes, no lugar da palavra, para ganhar largura)
 };
 // Só tags de desenho: o corpo do SVG é inserido na página com {@html}, então nada além disso pode passar.
 const TAGS_PERMITIDAS = new Set(["path", "g", "circle", "rect", "ellipse", "line", "polyline", "polygon"]);
