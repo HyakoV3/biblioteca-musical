@@ -1,0 +1,82 @@
+name: ios-pr
+
+# Fase A do iOS (ver docs/roadmap-pendencias.md): COMPILA o app para o simulador do iPhone, SEM assinatura e SEM conta da Apple, para descobrir cedo o que quebra
+# no Rust, nos plugins e no projeto Xcode gerado. Não publica nada e nunca vê segredo algum. O build assinado (TestFlight) virá num fluxo separado, só em tag.
+# Roda nas PRs que mexem no app nativo e, à mão (Actions → ios-pr → Run workflow), para experimentos.
+on:
+  pull_request:
+    paths:
+      - "src-tauri/**"
+      - "package.json"
+      - "package-lock.json"
+      - "rust-toolchain.toml"
+      - ".github/workflows/ios-pr.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: iOS (simulador, sem assinatura)
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22   # sem `cache: npm`, como no release
+
+      # A Apple exige o Xcode 26 (SDK do iOS 26) para enviar apps; escolhe-se o mais novo da série 26 de forma explícita, sem depender do padrão da imagem.
+      - name: Xcode 26
+        run: |
+          ls -d /Applications/Xcode*.app || true   # só diagnóstico: a falta de Xcode é tratada (com mensagem clara) logo abaixo
+          xcode_app=$(ls -d /Applications/Xcode_26*.app 2> /dev/null | sort -V | tail -1)
+          [ -n "$xcode_app" ] || { echo "::error::Nenhum Xcode 26 na imagem do runner"; exit 1; }
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
+          xcodebuild -version
+
+      - name: Rust (versão fixada) e alvo do simulador
+        run: |
+          rustup toolchain install   # a versão exata de rust-toolchain.toml
+          rustup target add aarch64-apple-ios-sim
+
+      # O `tauri ios init` gera o projeto Xcode a partir do `project.yml` (XcodeGen) e usa o CocoaPods; instala só o que faltar na imagem.
+      # As versões ficam registradas no log, para a build ser rastreável. Visto no primeiro run verde: XcodeGen 2.48.0 (instalado pelo brew) e CocoaPods já na imagem. O Homebrew
+      # não tem fórmula versionada do XcodeGen; fixar a versão fica para quando o iOS entrar no fluxo de release (assinado), com um Brewfile ou um binário conferido por hash.
+      - name: Ferramentas do projeto Xcode
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          command -v xcodegen > /dev/null || brew install xcodegen || { echo "::error::brew não conseguiu instalar o xcodegen (rede, limite de requisições ou fórmula mudou)"; exit 1; }
+          command -v pod > /dev/null || brew install cocoapods || { echo "::error::brew não conseguiu instalar o cocoapods"; exit 1; }
+          echo "xcodegen $(xcodegen --version | tr '\n' ' ')"
+          echo "cocoapods $(pod --version)"
+
+      - run: npm ci
+
+      - name: Gerar o projeto iOS (se ainda não estiver no repositório)
+        run: |
+          if [ -d src-tauri/gen/apple ]; then echo "src-tauri/gen/apple já versionado; não gera de novo"; else npm run tauri -- ios init --ci; fi
+
+      - name: Compilar para o simulador (sem assinatura)
+        run: npm run tauri -- ios build --target aarch64-sim --debug --no-sign --ci
+
+      # O projeto gerado e o .app (só para inspeção): é daqui que sai o que versionar em `src-tauri/gen/apple`, sem precisar de um Mac.
+      - name: Guardar o projeto gerado e o .app
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-gen-apple
+          path: |
+            src-tauri/gen/apple
+            !src-tauri/gen/apple/**/Pods/**
+          retention-days: 7
+          if-no-files-found: warn
