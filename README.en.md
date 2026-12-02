@@ -40,7 +40,7 @@ The code was written from scratch: no code or file from other apps was copied.
 
 ## Roadmap
 
-[`docs/roadmap-fase-2.md`](docs/roadmap-fase-2.md) (current phase), [`docs/roadmap-uxui-inicial.md`](docs/roadmap-uxui-inicial.md) (phase 1, done), [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md) (publishing, CI/CD, review and tests) and future ideas in [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) (the ones already implemented, in [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md)).
+**Phases 1 and 2** (UX/UI, and from prototype to real use) are **done**: what was delivered is in [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md) (the original texts are kept in [`docs/archive/roadmap-uxui-inicial.md`](docs/archive/roadmap-uxui-inicial.md) and [`docs/archive/roadmap-fase-2.md`](docs/archive/roadmap-fase-2.md)). What is **still missing** (tests with musicians, publishing, CI/CD, review, the full content, rights and iOS) is in [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md), and future ideas are in [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md). These docs are in Portuguese.
 
 ## Development
 

@@ -29,13 +29,13 @@
 - **Achado:** DIR-001 (persona 15, P1), com REQ-001 (01) e DOC-001 (22).
 - **Fato:** `src/lib/hinario/manifesto.json:4` (e o manifesto das partituras) apontam para um Release do repositório público
   `biblioteca-musical-pacotes`. Quatro documentos do mesmo commit dizem que falta a autorização e que não se deve publicar
-  (`docs/pacote-do-hinario.md:3,53`, `docs/roadmap-fase-2.md`, `README.md`, `docs/apk-de-teste.md`). O `release.yml` publica APKs que
+  (`docs/pacote-do-hinario.md:3,53`, `docs/archive/roadmap-fase-2.md`, `README.md`, `docs/apk-de-teste.md`). O `release.yml` publica APKs que
   baixam esse conteúdo. Ou seja: na prática, qualquer pessoa com o APK do Release baixa os 480 hinos.
 - **Pergunta:** existe autorização **escrita** para distribuir publicamente o hinário e as partituras (letra, música e transcrição)?
 
 | Opção | O que se faz | Consequência |
 |---|---|---|
-| **A.** Sim, e só falta registrar | Registrar num só lugar (`docs/roadmap-fase-2.md`, Etapa 5, e `docs/licencas-de-terceiros.md`) e alinhar os quatro documentos | O DIR-001 cai para divergência de documentação (P3). O D-02 continua valendo para publicação aberta |
+| **A.** Sim, e só falta registrar | Registrar num só lugar (`docs/archive/roadmap-fase-2.md`, Etapa 5, e `docs/licencas-de-terceiros.md`) e alinhar os quatro documentos | O DIR-001 cai para divergência de documentação (P3). O D-02 continua valendo para publicação aberta |
 | **B.** Não | Os dois manifestos voltam a `"pacote": null` antes da próxima tag; tirar do ar os assets públicos e os links antigos; alinhar os quatro documentos | O APK público só mostra o exemplo. O teste fechado com conteúdo real precisa da opção C |
 | **C.** Não, mas o teste fechado precisa do conteúdo | Manifestos com endereço de teste restrito, fora do repositório público, **e** o APK desse RC distribuído só ao grupo (não no Release público) | O link no APK deixa de ser público. Exige mudar como o RC chega aos testadores (DOC-002) |
 

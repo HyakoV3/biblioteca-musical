@@ -13,7 +13,7 @@
 ## Áreas e arquivos de partida
 
 - `README.md`
-- `docs/roadmap-fase-2.md`
+- `docs/archive/roadmap-fase-2.md`
 - `docs/roadmap-pendencias.md`
 - `docs/teste-de-uso.md`
 - `package.json`

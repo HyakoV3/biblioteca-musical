@@ -45,7 +45,7 @@ Respostas às perguntas do perfil:
   - `src/lib/partituras/manifesto.json:4`: `".../releases/download/partituras-fcb6ca0f/partituras-fcb6ca0f.zip"` (19.436.728 bytes; 480 hinos, `docs/pacote-de-partituras.md:17`).
   - `docs/pacote-do-hinario.md:3`: "o hinário (e as partituras) passaram para o repositório público **separado** `HyakoV3/biblioteca-musical-pacotes`".
   - `SECURITY.md:12`: o app acessa "o repositório público de pacotes no GitHub (**hinário, partituras e sons gravados**)".
-  - Autorização pendente: `docs/licencas-de-terceiros.md:10` ("A autorização do autor para distribuir o hinário e os pacotes ainda não está registrada"); `docs/pacote-de-partituras.md:9-12` ("Publicar o pacote num link público é distribuir esse trabalho ... Enquanto não houver pacote publicado, o manifesto do app fica `"pacote": null`"); `docs/roadmap-pendencias.md:140`; `docs/roadmap-fase-2.md:109` ("Sem ela, não baixar mais nada").
+  - Autorização pendente: `docs/licencas-de-terceiros.md:10` ("A autorização do autor para distribuir o hinário e os pacotes ainda não está registrada"); `docs/pacote-de-partituras.md:9-12` ("Publicar o pacote num link público é distribuir esse trabalho ... Enquanto não houver pacote publicado, o manifesto do app fica `"pacote": null`"); `docs/roadmap-pendencias.md:140`; `docs/archive/roadmap-fase-2.md:109` ("Sem ela, não baixar mais nada").
   - Regra contrariada: `docs/roadmap-ideas.md:496` e `:588` ("A regra vigente (nada de terceiros em *release* público) vale até ele autorizar"); `docs/pacote-de-sons.md:94` ("Hinário e partituras ficam no servidor até haver autorização"); `docs/roadmap-ideas.md:533` ("hinário e partituras seguem no servidor até a autorização do Enéias").
   - Links antigos: `docs/pacote-de-partituras.md:16` e `:63` registram que o link público do servidor ainda serve zips de partituras (inclusive o de 480 hinos) para APKs antigos, e o endereço segue no histórico do Git.
 - **Pré-condições:** nenhuma; basta ler o repositório público.
@@ -62,7 +62,7 @@ Respostas às perguntas do perfil:
 - **ID:** DIR-002
 - **Status:** Risco a verificar
 - **Confiança:** Média. O que falta é registro; a situação jurídica de cada hino não se prova pelo código.
-- **Evidência:** `docs/licencas-de-terceiros.md:9` ("as letras e músicas dos hinos têm autores próprios, que aparecem em cada hino"); toda a documentação de autorização trata só do Enéias (`docs/roadmap-ideas.md:460`, `:597`; `docs/roadmap-uxui-inicial.md:167`). `src/lib/licencas.ts:19-33` só credita a transcrição. Não há documento sobre os titulares das letras e melodias nem sobre a edição do hinário de onde as transcrições vêm.
+- **Evidência:** `docs/licencas-de-terceiros.md:9` ("as letras e músicas dos hinos têm autores próprios, que aparecem em cada hino"); toda a documentação de autorização trata só do Enéias (`docs/roadmap-ideas.md:460`, `:597`; `docs/archive/roadmap-uxui-inicial.md:167`). `src/lib/licencas.ts:19-33` só credita a transcrição. Não há documento sobre os titulares das letras e melodias nem sobre a edição do hinário de onde as transcrições vêm.
 - **Pré-condições:** nenhuma.
 - **Passos:** 1. Ler `docs/licencas-de-terceiros.md`, seção das transcrições. 2. Procurar (`grep -rn autoriza docs`) registro sobre outros titulares: não há.
 - **Esperado:** um inventário de direitos por camada (letra, música, harmonização/arranjo, edição do hinário, transcrição digital), com o titular e a situação de cada uma.
