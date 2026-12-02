@@ -1495,41 +1495,49 @@ Misturar o som **filtrado** com o **original** (seco e molhado) antes do gravado
 
 ## I-56 — Rolagem proativa da partitura no karaokê (linha tocada no topo)
 
-- **Status:** anotada (2026-12-02); revisão de um Opus pedida.
+- **Status:** anotada e revisada (2026-12-02); falta decidir a data de implementar. Uma revisão técnica de um Opus conferiu o desenho no código e nos SVGs (cópia fora do repositório) e corrigiu a primeira versão desta ideia: os itens abaixo já a incorporam.
 - **Origem:** o responsável, 2026-12-02: "na maioria das vezes, no karaokê da partitura, sempre alinhar a linha que está sendo tocada para cima, no topo, para impedir que a gente não consiga ver as notas da próxima linha. Na primeira não precisa."
 - **Prioridade:** a definir
 
 ### O problema
-Hoje a aba Partitura só rola quando o compasso aceso **sai da tela** (`garantirVisivel`, em `src/lib/partituraDestaque.ts`): passou do cabeçalho ou das barras de baixo (miniplayer e navegação). Quando sai, faz `scrollIntoView({ block: "center" })`, que **centraliza o compasso**. Resultado: a linha tocada fica no meio da tela e a **linha seguinte, com as próximas notas, fica cortada ou escondida** justo quando a pessoa precisa lê-la para se preparar. A rolagem também acontece tarde (depois de o compasso já ter passado da borda) e não existe a pausa depois de uma rolagem manual que a aba Letra tem (4 s, `ESPERA_ROLAGEM_MANUAL_MS`), então o app pode brigar com quem rolou à mão.
+Hoje a aba Partitura decide a rolagem **a cada troca de compasso** (`garantirVisivel`, em `src/lib/partituraDestaque.ts`): só rola se o compasso aceso **saiu da tela** (passou do cabeçalho ou das barras de baixo) e então faz `scrollIntoView({ block: "center", inline: "center" })`. Dois defeitos:
+- **Vertical:** centraliza o compasso no meio da janela inteira, e **não olha a linha seguinte**: a linha tocada fica no meio e a de baixo, com as próximas notas, fica cortada. Na prática rola a cada duas linhas, e tarde (depois de o compasso já ter passado da borda).
+- **Sem pausa depois de rolar à mão:** a aba Letra espera 4 s (`ESPERA_ROLAGEM_MANUAL_MS`) depois de a pessoa rolar; a Partitura não, e o app pode brigar com ela.
+
+O mesmo `scrollIntoView` também rola a `.rolagem` na **horizontal** (zoom acima de 100%): isso precisa continuar, por compasso.
 
 ### O que se deseja
-Uma rolagem **por linha de música**, e não por compasso:
-1. O SVG já marca cada linha como `g.system`. Quando o destaque **entra numa linha nova**, rola uma vez, com suavidade.
-2. A linha tocada vai para o **topo**, logo abaixo do cabeçalho, com uma folga pequena (cerca de meio compasso de altura, a decidir), de modo que **caibam a linha atual e a seguinte**.
-3. **Primeira linha: não rola** (a tela fica com o zoom e os botões à vista).
-4. **Última linha:** não força o topo (não há nada abaixo; sobraria espaço vazio).
-5. Se a tela é **alta o bastante** para mostrar a linha atual e a próxima sem mexer, **não rola**.
-6. **Respeita quem rolou à mão** (mesma pausa de 4 s da letra) e depois leva a tela à linha **de agora**. Ao **arrastar a barra de progresso**, pausar e retomar, ou trocar de versão (retrato e paisagem), alinha na hora.
-7. Rolagem suave; **instantânea com "reduzir movimento"**.
+Uma rolagem vertical **por linha de música** (`g.system`; confirmado nos SVGs de exemplo: cada `g.measure` é filho direto de um `g.system`, sem aninhamento, 7 a 14 linhas em retrato e 3 a 6 em paisagem):
+1. **Rola ao entrar numa linha nova**, sem antecipar: a invariante abaixo já mostra a linha seguinte durante toda a linha atual, e antecipar tiraria do olhar o fim da linha que ainda toca.
+2. **A linha tocada vai para o topo** da área útil (logo abaixo do cabeçalho), com folga fixa de **0,5 rem** (o compasso tem a altura do sistema inteiro, 150 a 220 px: "meio compasso" seria grande demais).
+3. **Linha 0: o alvo é o topo da página** (zoom e instrumentos à vista). No começo do hino isso não move nada. A regra vale para **qualquer troca de linha, para frente ou para trás**: cada estrofe, a introdução e as repetições voltam ao compasso 0, e a tela precisa voltar ao topo.
+4. **Última linha:** não precisa de regra; o limite da rolagem da janela resolve.
+5. **Não rola se a linha atual e a seguinte cabem inteiras** entre a base do cabeçalho e o topo do miniplayer e da barra de abas. É medido (não pela orientação), e responde a tela larga, a primeira linha no começo e a última.
+6. **Respeita quem rola à mão:** o mesmo intervalo de 4 s da letra, e depois leva a tela à linha **de agora**. Mas: (a) o `touchmove` na **barra de progresso não conta** como rolagem manual (hoje conta, e também na letra: defeito que existe e se corrige junto); (b) um **salto** (`revisaoDoPonto`: arrastar a barra, pausar e retomar) zera a pausa e alinha na hora, tocando ou pausado; (c) pausado, não rola sozinho depois de uma rolagem manual; (d) retomar marca a decisão como pendente.
+7. **A rolagem horizontal continua por compasso**, só na `.rolagem`, com a mesma pausa.
+8. **Mudar o zoom realinha** (hoje não realinha), e **voltar à aba Partitura ou à retomada com o hino tocando: o karaokê vence a rolagem lembrada**. A decisão roda **só dentro do laço de quadros**, nunca no passo síncrono que a aba e a retomada cancelam.
+9. **`scrollTo` sem `behavior`:** a suavidade ou o corte instantâneo vêm do CSS (`movimento.css`), então "reduzir movimento" já vale.
+10. **Linha mais alta que a tela** (zoom alto): alinha o topo e não rola de novo dentro da linha.
+11. **Pacote antigo, sem o tempo das notas** (só o compasso): igual. **SVG sem `g.system`** (o fixture do e2e atual): cada compasso é a própria linha e nada quebra.
 
-### Perguntas em aberto
-- A linha tocada **colada no topo** ou com folga? (proposta: folga pequena.)
-- Antecipar a rolagem para **antes** de a linha nova começar (por exemplo, no último compasso da linha atual), ou rolar ao entrar nela? Antecipar evita ficar sem ver a linha de baixo, mas pode tirar do olhar o fim da linha que ainda toca.
-- Em tela larga (paisagem) com mais de uma linha visível, o que conta como "alto o bastante"?
-- Pacote antigo, **sem o tempo das notas** (só o compasso): o comportamento é o mesmo?
-- Com o **zoom** da partitura alto, uma linha sozinha pode ser mais alta que a tela: como alinhar?
+### Decisões da revisão para as perguntas que estavam abertas
+Folga **fixa de 0,5 rem**; **não antecipar**, rolar ao entrar na linha; "alto o bastante" **medido** pela condição do item 5; pacote antigo **igual**; linha mais alta que a tela **alinha o topo**.
 
-### Impacto técnico (hipóteses)
-- `src/lib/partituraDestaque.ts` (`garantirVisivel`) e `src/lib/Partitura.svelte` (`destacar`): descobrir o `g.system` do compasso (`closest("g.system")`) e guardar a linha atual para rolar só quando ela muda; rolar com `window.scrollTo` ou `scrollBy` calculando a posição (`foraDaVistaVertical` já desconta o cabeçalho e as barras de baixo).
-- A pausa depois da rolagem manual hoje mora em `src/routes/hino/[numero]/+page.svelte` (letra): vale extrair para um módulo comum e usar nas duas abas.
-- Sem mudança no formato do pacote nem no Rust. Tem que passar nos temas, nos três idiomas e no e2e do karaokê.
+### Impacto técnico (hipóteses, conferidas na revisão)
+- Novo `src/lib/rolagemPartitura.ts` com funções **puras e testáveis em vitest, sem DOM**: `mapaDeLinhas` (índice da linha de cada compasso, montado **uma vez por SVG**; sem `g.system`, cada compasso é uma linha), `alvoDaRolagem` (para onde rolar a janela, ou nulo), `alvoHorizontal` e `precisaDecidir`. Extrair também `faixaUtil()` (cabeçalho e barras de baixo) de `foraDaVistaVertical`.
+- A pausa depois da rolagem manual vai para `src/lib/rolagemManual.ts`, usada pela letra e pela partitura (corrige o `touchmove` na barra).
+- Integração em `Partitura.svelte` (`destacar` e o laço `aCadaQuadro`); sem mudança no formato do pacote nem no Rust. **Nada de `getBoundingClientRect` por quadro.**
 
 ### Critérios de aceitação (propostos)
-- Ao entrar numa linha nova (que não a primeira), ela fica no topo da área visível e a linha seguinte aparece abaixo, sem corte, num celular em pé.
-- Na primeira e na última linha, a tela não rola além do necessário.
-- Rolar à mão não é desfeito por 4 s; depois disso a tela volta à linha de agora.
-- Com "reduzir movimento" ligado, a rolagem é instantânea.
-- O e2e cobre: entrada na 2ª linha alinha no topo, a 1ª não rola, e a rolagem manual é respeitada.
+- Ao entrar numa linha em que a seguinte não cabe, a linha tocada fica no topo da área útil (a 0,5 rem) e a seguinte aparece abaixo, inteira, num celular em pé.
+- A estrofe 2 (e qualquer volta ao compasso 0) leva a tela ao topo. No começo do hino a tela não se move.
+- Rolar à mão não é desfeito por 4 s; depois, a tela volta à linha de agora. Arrastar a barra de progresso alinha na hora (tocando e pausado).
+- Mudar o zoom realinha; voltar à aba tocando alinha; com zoom acima de 100% o compasso segue à vista na horizontal.
+- Com "reduzir movimento", a rolagem é instantânea. O e2e antigo (SVG sem `g.system`) continua passando. Nenhuma leitura de layout por quadro.
+- **Testes:** vitest nas funções puras (mapa de linhas com SVG real, sem sistema e com sistema faltando; alvos de rolagem nos casos acima; detector manual que ignora `input[type=range]`); e2e com um fixture de 6 a 8 `g.system` empilhados e `compassos` com uma volta ao 0, em 412×600. **Só no aparelho:** a suavidade no WebView, as alturas reais com recorte e barra de gestos, o arrasto e a inércia do dedo, e o TalkBack.
+
+### Fora do escopo (anotado)
+A letra adotar "linha no topo" depois (reaproveitando `faixaUtil` e `alvoDaRolagem`); `scroll-padding` global como melhoria de foco; o botão de troca rápida continuar escondendo ao descer (decisão consciente).
 
 ---
 
