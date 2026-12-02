@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BPM_MAX, BPM_MIN, CLIQUE_FORTE, CLIQUE_FRACO, CLIQUE_MEDIO, COMPASSOS, Metronomo, ehComposto, perfilDoClique, agendar, compassoValido, ladoDoClique, posicaoDoPendulo, limitarBpm, novoEstado, progressoNoCompasso, tempoAceso, type Clique, type EstadoAgenda } from "../src/lib/metronomo";
 
 /** Roda o agendador como o temporizador de 25 ms faria, até `fim` (s), e devolve todos os cliques. */
-function simular(p: { bpm: number | ((t: number) => number); compasso: number | ((t: number) => number); fim: number; passo?: number; janela?: number }) {
+function simular(p: { bpm: number | ((t: number) => number); compasso: number | ((t: number) => number); fim: number; passo?: number; janela?: number; grupo?: number }) {
   let estado: EstadoAgenda = novoEstado();
   const todos: Clique[] = [];
   for (let agora = 0; agora <= p.fim; agora += p.passo ?? 0.025) {
@@ -11,6 +11,7 @@ function simular(p: { bpm: number | ((t: number) => number); compasso: number | 
       compasso: typeof p.compasso === "function" ? p.compasso(agora) : p.compasso,
       agora,
       janela: p.janela ?? 0.1,
+      grupo: p.grupo,
     });
     estado = r.estado;
     todos.push(...r.cliques);
@@ -112,6 +113,58 @@ describe("agendar (função pura)", () => {
     const longa = agendar(novoEstado(), { bpm: 120, compasso: 4, agora: 0, janela: 2 }).cliques.length;
     expect(longa).toBeGreaterThan(curta);
     expect(longa).toBe(4);
+  });
+});
+
+describe("agendar: só os tempos dos compostos (grupo 3)", () => {
+  it("6/8 com grupo 3 soa 2 cliques por compasso, a cada 3 colcheias, e a fase dá a volta em 2", () => {
+    const c = simular({ bpm: 120, compasso: 6, fim: 12, grupo: 3 });
+    const p = 3 * (60 / 120);
+    c.slice(0, 40).forEach((x, n) => {
+      expect(Math.abs(x.tempo - (c[0].tempo + n * p))).toBeLessThan(1e-9);
+      expect(x.indice).toBe(n % 2);
+    });
+  });
+
+  it("9/8 vira 3 cliques e 12/8 vira 4; sem grupo (ou nos simples) nada muda", () => {
+    expect(simular({ bpm: 120, compasso: 9, fim: 12, grupo: 3 }).slice(0, 7).map((x) => x.indice)).toEqual([0, 1, 2, 0, 1, 2, 0]);
+    expect(simular({ bpm: 120, compasso: 12, fim: 12, grupo: 3 }).slice(0, 5).map((x) => x.indice)).toEqual([0, 1, 2, 3, 0]);
+    expect(simular({ bpm: 120, compasso: 6, fim: 4 }).slice(0, 7).map((x) => x.indice)).toEqual([0, 1, 2, 3, 4, 5, 0]);
+    expect(simular({ bpm: 120, compasso: 4, fim: 3, grupo: 3 }).slice(0, 5).map((x) => x.indice)).toEqual([0, 1, 2, 3, 0]);
+  });
+
+  it("o andamento é o das colcheias: o clique de grupo 3 soa no mesmo instante do 1º e do 4º clique do modo colcheia", () => {
+    const todas = simular({ bpm: 90, compasso: 6, fim: 6 });
+    const tempos = simular({ bpm: 90, compasso: 6, fim: 6, grupo: 3 });
+    tempos.slice(0, 4).forEach((x, n) => expect(Math.abs(x.tempo - todas[n * 3].tempo)).toBeLessThan(1e-9));
+  });
+});
+
+describe("Metronomo (casca): só os tempos", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("com 6/8 por tempo agenda um clique a cada 3 colcheias, sem o clique médio, e a leitura mostra 2 marcas", async () => {
+    vi.useFakeTimers();
+    const { ctx, oscs } = contextoFalso();
+    const m = new Metronomo({ contexto: () => ctx as never, escondida: () => true });
+    m.definirBpm(120);
+    m.definirCompasso(6);
+    expect(m.cliquesPorCompasso).toBe(6);
+    m.definirPorTempo(true);
+    expect(m.cliquesPorCompasso).toBe(2);
+    await m.iniciar();
+    expect(oscs.length).toBe(2); // a janela escondida de 2 s a 120 bpm: o 1º clique (0,1 s) e o 2º, 3 colcheias depois (1,6 s)
+    expect(oscs[0].frequency.value).toBe(CLIQUE_FORTE.hz);
+    expect(oscs[1].frequency.value).toBe(CLIQUE_FRACO.hz);
+    expect(oscs.map((o) => o.frequency.value)).not.toContain(CLIQUE_MEDIO.hz);
+    m.fechar();
+  });
+
+  it("nos compassos simples a opção não tem efeito", () => {
+    const m = new Metronomo({ contexto: (() => {}) as never });
+    m.definirCompasso(4);
+    m.definirPorTempo(true);
+    expect(m.cliquesPorCompasso).toBe(4);
   });
 });
 

@@ -18,8 +18,8 @@ describe("preferências do metrônomo", () => {
   });
 
   it("guarda e lê de volta", () => {
-    salvarMetronomo({ bpm: 90, compasso: 3, recentes: [{ bpm: 90, compasso: 3 }, { bpm: 120, compasso: 4 }] });
-    expect(lerMetronomo()).toEqual({ bpm: 90, compasso: 3, recentes: [{ bpm: 90, compasso: 3 }, { bpm: 120, compasso: 4 }] });
+    salvarMetronomo({ bpm: 90, compasso: 3, porTempo: false, recentes: [{ bpm: 90, compasso: 3 }, { bpm: 120, compasso: 4 }] });
+    expect(lerMetronomo()).toEqual({ bpm: 90, compasso: 3, porTempo: false, recentes: [{ bpm: 90, compasso: 3 }, { bpm: 120, compasso: 4 }] });
   });
 
   it("valida na leitura: andamento limitado, compasso inválido volta ao padrão, itens ruins são descartados", () => {
@@ -57,3 +57,13 @@ describe("preferências do metrônomo", () => {
     expect(() => salvarMetronomo(prefPadrao())).not.toThrow();
   });
 });
+
+describe("metrônomo: marcar só os tempos dos compostos (preferência)", () => {
+  it("o padrão é marcar toda colcheia, e só um booleano de verdade vale (lixo volta ao padrão)", () => {
+    expect(prefPadrao().porTempo).toBe(false);
+    expect(normalizarPref({ porTempo: true }).porTempo).toBe(true);
+    expect(normalizarPref({ porTempo: "sim" }).porTempo).toBe(false);
+    expect(normalizarPref({ porTempo: 1 }).porTempo).toBe(false);
+  });
+});
+

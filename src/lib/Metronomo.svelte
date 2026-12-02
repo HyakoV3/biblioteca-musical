@@ -80,8 +80,10 @@
     void metronomo.iniciar();
   }
 
-  const marcas = $derived(Array.from({ length: metronomo.compasso }, (_, i) => i));
   const composto = $derived(ehComposto(metronomo.compasso));
+  /** "Só os tempos" (nos compostos): 1 clique a cada 3 colcheias, então o compasso tem um terço das marcas e nenhuma é "média". */
+  const soTempos = $derived(composto && metronomo.porTempo);
+  const marcas = $derived(Array.from({ length: soTempos ? metronomo.compasso / 3 : metronomo.compasso }, (_, i) => i));
   /** Simples: o tempo se divide em 2 (2, 3 e 4 tempos). Compostos: em 3 (6, 9 e 12). */
   const GRUPOS = [
     { id: "simples", rotulo: "metronomo.simples", itens: COMPASSOS.filter((n) => n <= 4) },
@@ -110,7 +112,7 @@
   {#if metronomo.interrompido}<Aviso tipo="info">{t("metronomo.interrompido")}</Aviso>{/if}
 
   <div class="andamento"><ControleAndamento {cfg} editavel={true} min={BPM_MIN} max={BPM_MAX} /></div>
-  {#if composto}<p class="por-tempo" id="metronomo-por-tempo">{t("metronomo.por_tempo", { porTempo: Math.round(metronomo.bpm / 3) })}</p>{/if}
+  {#if composto}<p class="por-tempo" id="metronomo-por-tempo">{t(soTempos ? "metronomo.por_tempo_so" : "metronomo.por_tempo", { porTempo: Math.round(metronomo.bpm / 3) })}</p>{/if}
 
   <!-- O compasso em dois grupos, como na teoria: simples (2, 3 e 4 tempos) e compostos (6, 9 e 12, de 3 em 3). Cada grupo tem 3 botões do mesmo tamanho; os dois dividem a largura. -->
   <div class="compasso" role="group" aria-label={t("metronomo.compasso")}>
@@ -127,6 +129,22 @@
     {/each}
   </div>
 
+  <!-- Só nos compostos: marcar toda colcheia (6 cliques no 6/8) ou só os tempos pontuados (2 cliques, de 3 em 3). -->
+  {#if composto}
+    <div class="grupo marcar" role="group" aria-labelledby="rotulo-marcar">
+      <span class="rotulo" id="rotulo-marcar">{t("metronomo.marcar")}</span>
+      <Segmentado
+        nome="metronomo-marcar"
+        valor={metronomo.porTempo ? "tempo" : "colcheia"}
+        opcoes={[
+          { valor: "colcheia", rotulo: t("metronomo.marcar_colcheia"), aria: t("metronomo.marcar_colcheia_aria") },
+          { valor: "tempo", rotulo: t("metronomo.marcar_tempo"), aria: t("metronomo.marcar_tempo_aria") },
+        ]}
+        aoEscolher={(v) => metronomo.mudarPorTempo(v === "tempo")}
+      />
+    </div>
+  {/if}
+
   <!-- O pêndulo: a bolinha vai e volta entre as duas pontas, e cada clique é uma ponta (como num metrônomo de verdade). Embaixo, uma bolinha por tempo do compasso: a do 1º tempo
        (o forte) é maior, e a do tempo atual fica acesa. Decorativo para o leitor de tela (o aviso de status abaixo basta). -->
   <div class="pendulo" aria-hidden="true" data-aceso={aceso ?? ""}>
@@ -137,7 +155,7 @@
     </div>
     <div class="tempos">
       {#each marcas as i (i)}
-        <span class="tempo" class:forte={i === 0} class:medio={composto && i > 0 && i % 3 === 0} class:novo-grupo={composto && i > 0 && i % 3 === 0} class:aceso={aceso === i}></span>
+        <span class="tempo" class:forte={i === 0} class:medio={composto && !soTempos && i > 0 && i % 3 === 0} class:novo-grupo={composto && !soTempos && i > 0 && i % 3 === 0} class:aceso={aceso === i}></span>
       {/each}
     </div>
   </div>
@@ -160,7 +178,7 @@
   .andamento { display: flex; }
   .compasso { display: flex; gap: var(--espaco-g); }
   .grupo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.375rem; }
-  .compasso .rotulo { color: var(--suave); font-size: 0.9rem; }
+  .compasso .rotulo, .marcar .rotulo { color: var(--suave); font-size: 0.9rem; }
 
   /* O pêndulo: uma trilha com as duas pontas e a bolinha por cima. A posição vem do JavaScript (relógio de áudio) e vira `transform` (sem layout por quadro); sem transição de CSS, e com movimento reduzido a bolinha só
      pula de ponta em ponta. Embaixo, uma bolinha por tempo do compasso (a do 1º é maior, não só de outra cor). */
