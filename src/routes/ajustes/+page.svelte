@@ -622,13 +622,12 @@
   .troca-previa { display: flex; align-items: center; gap: var(--espaco-g); margin-bottom: 0.25rem; }
   .troca-previa .meta { margin: 0; }
   .mini-celular { position: relative; flex: none; width: 4.5rem; aspect-ratio: 9 / 16; box-sizing: border-box; border: 0.125rem solid var(--suave); border-radius: 0.6rem; background: var(--superficie); }
-  .mini-botao { position: absolute; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ouro-linha); color: var(--texto); transition: inset 0.2s; }
+  .mini-botao { position: absolute; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ouro-linha); color: var(--texto); }
   .mini-botao[data-lado="esquerda"] { left: 0.25rem; }
   .mini-botao[data-lado="direita"] { right: 0.25rem; }
   .mini-botao[data-altura="alta"] { top: 12%; }
   .mini-botao[data-altura="media"] { top: calc(50% - 0.75rem); }
   .mini-botao[data-altura="baixa"] { bottom: 14%; }
-  @media (prefers-reduced-motion: reduce) { .mini-botao { transition: none; } }
 
   /* O grupo do controle segmentado (o <fieldset> com a legenda é o rótulo-grupo de cima): sem a moldura padrão do fieldset. */
   .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
