@@ -100,6 +100,57 @@ describe("notasAPartirDe (função pura)", () => {
 });
 
 describe("Sintetizador", () => {
+  it("se o resume() nunca resolve, desiste no prazo e avisa (rejeita) em vez de deixar o hino mudo em silêncio", async () => {
+    vi.useFakeTimers();
+    try {
+      const s = new Sintetizador();
+      const antes = vi.spyOn(FakeCtx.prototype, "resume").mockImplementation(function (this: FakeCtx) {
+        this.state = "suspended"; // o contexto fica suspenso e o resume() nunca volta
+        return new Promise(() => {});
+      });
+      const r = s.tocar(vozes, op(120));
+      const falhou = expect(r).rejects.toThrow("não está rodando");
+      await vi.advanceTimersByTimeAsync(1600);
+      await falhou;
+      expect(reg.ctxs[0].state).toBe("closed"); // o contexto que não subiu é fechado
+      antes.mockRestore();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("no caso normal (resume rápido) não deixa temporizador do prazo pendurado", async () => {
+    vi.useFakeTimers();
+    try {
+      const s = new Sintetizador();
+      await s.tocar(vozes, op(120));
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("a falha do resume() vai como causa do erro (o diagnóstico não perde o motivo real)", async () => {
+    const s = new Sintetizador();
+    const motivo = new Error("NotAllowedError: bloqueado");
+    const antes = vi.spyOn(FakeCtx.prototype, "resume").mockImplementation(function (this: FakeCtx) {
+      this.state = "suspended";
+      return Promise.reject(motivo);
+    });
+    const erro = await s.tocar(vozes, op(120)).catch((e: Error) => e);
+    antes.mockRestore();
+    expect((erro as Error).message).toContain("não está rodando");
+    expect((erro as Error).cause).toBe(motivo);
+  });
+  it("se o resume() resolve com o contexto ainda suspenso, rejeita; e o próximo Tocar cria outro contexto e funciona", async () => {
+    const s = new Sintetizador();
+    const antes = vi.spyOn(FakeCtx.prototype, "resume").mockImplementation(async function (this: FakeCtx) {
+      this.state = "suspended";
+    });
+    await expect(s.tocar(vozes, op(120))).rejects.toThrow("não está rodando");
+    antes.mockRestore();
+    await s.tocar(vozes, op(120)); // o falso nasce rodando
+    expect(reg.ctxs).toHaveLength(2);
+    expect(reg.ctxs[1].state).toBe("running");
+  });
   it("pedir um ponto com o hino pausado num contexto que nasceu rodando o suspende (a tela diz pausado)", async () => {
     const s = new Sintetizador();
     await s.tocar(vozes, op(120), { aPartirDe: 4, pausado: true });
