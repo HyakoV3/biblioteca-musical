@@ -202,6 +202,21 @@ describe("rodarDiagnostico", () => {
     expect(m.log.perguntas).toBe(1);
   });
 
+  it("cancelar enquanto espera o relógio partir é percebido na hora (sem esperar o prazo todo) e fecha tudo", async () => {
+    const m = mundo([{ relogioParado: true }]);
+    let esperas = 0;
+    const esperar = m.deps.esperar;
+    m.deps.esperar = async (ms) => {
+      esperas++;
+      await esperar(ms);
+    };
+    m.controle.cancelado = () => esperas >= 2;
+    const r = await rodarDiagnostico(m.deps, m.controle);
+    expect(r).toBeNull();
+    expect(esperas).toBeLessThanOrEqual(3);
+    expect(m.log.ctxFechados).toBe(1);
+  });
+
   it("relógio do contexto parado (saída falsa): relogio_parado, sem tocar nada", async () => {
     const m = mundo([{ relogioParado: true }]);
     const r = await rodarDiagnostico(m.deps, m.controle);

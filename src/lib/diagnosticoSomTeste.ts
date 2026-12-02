@@ -84,8 +84,14 @@ async function subir(ctx: AudioContext): Promise<EstadoDoContexto> {
  * O relógio do contexto contra o real, durante `OBSERVAR_RELOGIO_MS`, MEDIDO DEPOIS de ele partir (ver `PARTIDA_DO_RELOGIO_MS`). Se nunca parte, a razão é 0 e vale "relógio parado".
  * Medir desde o `resume()` dava ~0,6 num celular com som normal (um atraso de partida de ~200 ms numa janela de 500 ms).
  */
-async function relogio(ctx: AudioContext, d: Deps) {
-  for (let esperado = 0; !(ctx.currentTime > 0) && esperado < PARTIDA_DO_RELOGIO_MS; esperado += PASSO_DA_PARTIDA_MS) await d.esperar(PASSO_DA_PARTIDA_MS);
+async function relogio(ctx: AudioContext, d: Deps, c: Controle) {
+  // O prazo conta em tempo REAL (`d.agora()`), não em soma de passos (cada espera dura um pouco mais que o pedido), e o cancelamento é visto a cada passo.
+  const inicio = d.agora();
+  while (!(ctx.currentTime > 0) && d.agora() - inicio < PARTIDA_DO_RELOGIO_MS) {
+    checar(c);
+    await d.esperar(PASSO_DA_PARTIDA_MS);
+  }
+  checar(c);
   const c0 = ctx.currentTime;
   const r0 = d.agora();
   await d.esperar(OBSERVAR_RELOGIO_MS);
@@ -225,7 +231,7 @@ export async function rodarDiagnostico(d: Deps, c: Controle): Promise<EntradaDoR
     entrada.contexto.baseLatencyMs = Number.isFinite(ctx.baseLatency) ? ctx.baseLatency * 1000 : null;
     entrada.contexto.outputLatencyMs = Number.isFinite(ctx.outputLatency) ? ctx.outputLatency * 1000 : null;
     if (estado === "running") {
-      const r = await relogio(ctx, d);
+      const r = await relogio(ctx, d, c);
       entrada.contexto.razaoRelogio = r.razao;
       relogioOk = r.ok;
     }
