@@ -47,6 +47,7 @@
   let aparenciaAberta = $state(lembrado.aparencia);
   let idiomaAberto = $state(lembrado.idioma);
   let conteudoAberto = $state(lembrado.conteudo);
+  let trocaAberta = $state(false);
   /** Grava só o que a PESSOA escolheu: o `Cartao` chama isto no clique, e não quando o programa abre um cartão (o link da aba Partitura). */
   const lembrar = (cartao: keyof typeof lembrado) => (aberto: boolean) => {
     lembrado[cartao] = aberto;
@@ -338,14 +339,26 @@
         {@render opcoes("estilo", ESTILOS, estilo.atual, (id) => (estilo.atual = id as typeof estilo.atual), (id) => t(`estilo.${id as (typeof ESTILOS)[number]}`))}
       </fieldset>
       {#if tema.atual === "alto-contraste"}<p class="meta">{t("ajustes.estilo_alto_contraste")}</p>{/if}
-      <!-- Onde fica o botão de troca rápida (I-49): o mesmo estado do arrasto por toque longo, para quem não consegue o gesto. -->
+    </Cartao>
+  </section>
+
+  <section>
+    <!-- O botão de troca rápida (I-49) NÃO aparece nesta tela, então o cartão traz um mini-celular com o botão no lugar escolhido (decorativo: o lado e a altura em texto estão nos controles).
+         Mexe no mesmo estado do arrasto por toque longo, para quem não consegue o gesto. -->
+    <Cartao id="cartao-troca" titulo={t("ajustes.troca")} resumo={`${t(`troca.lado.${posicaoTroca.atual.lado}`)} · ${t(`troca.altura.${posicaoTroca.atual.altura}`)}`} bind:aberto={trocaAberta}>
+      <div class="troca-previa">
+        <div class="mini-celular" aria-hidden="true">
+          <span class="mini-botao" data-lado={posicaoTroca.atual.lado} data-altura={posicaoTroca.atual.altura}><Icone nome="trocar" tamanho={18} /></span>
+        </div>
+        <p class="meta">{t("ajustes.troca_explica")}</p>
+      </div>
       <p class="rotulo-grupo" id="rotulo-troca-lado">{t("ajustes.troca_lado")}</p>
-      <fieldset class="segmentos" aria-labelledby="rotulo-troca-lado">
-        {@render opcoes("troca-lado", LADOS, posicaoTroca.atual.lado, (id) => (posicaoTroca.atual = { ...posicaoTroca.atual, lado: id as (typeof LADOS)[number] }), (id) => t(`troca.lado.${id as (typeof LADOS)[number]}`))}
+      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-troca-lado">
+        <Segmentado nome="troca-lado" valor={posicaoTroca.atual.lado} opcoes={LADOS.map((id) => ({ valor: id, rotulo: t(`troca.lado.${id}`) }))} aoEscolher={(id) => (posicaoTroca.atual = { ...posicaoTroca.atual, lado: id })} />
       </fieldset>
       <p class="rotulo-grupo" id="rotulo-troca-altura">{t("ajustes.troca_altura")}</p>
-      <fieldset class="segmentos" aria-labelledby="rotulo-troca-altura">
-        {@render opcoes("troca-altura", ALTURAS, posicaoTroca.atual.altura, (id) => (posicaoTroca.atual = { ...posicaoTroca.atual, altura: id as (typeof ALTURAS)[number] }), (id) => t(`troca.altura.${id as (typeof ALTURAS)[number]}`))}
+      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-troca-altura">
+        <Segmentado nome="troca-altura" valor={posicaoTroca.atual.altura} opcoes={ALTURAS.map((id) => ({ valor: id, rotulo: t(`troca.altura.${id}`) }))} aoEscolher={(id) => (posicaoTroca.atual = { ...posicaoTroca.atual, altura: id })} />
       </fieldset>
       <p class="meta">{t("ajustes.troca_dica")}</p>
     </Cartao>
@@ -605,6 +618,18 @@
   .nome-senhor { display: block; white-space: nowrap; font-size: clamp(0.7rem, 3.4vw, 1rem); font-weight: 600; color: var(--suave); text-align: end; }
   section { margin-bottom: 0.9rem; }
   .versao { margin: 0 0 1.5rem; text-align: center; }
+  /* O mini-celular do botão de troca: uma moldura 9:16 com o botão em uma das 6 posições (lado x altura), do tamanho real em proporção. */
+  .troca-previa { display: flex; align-items: center; gap: var(--espaco-g); margin-bottom: 0.25rem; }
+  .troca-previa .meta { margin: 0; }
+  .mini-celular { position: relative; flex: none; width: 4.5rem; aspect-ratio: 9 / 16; box-sizing: border-box; border: 0.125rem solid var(--suave); border-radius: 0.6rem; background: var(--superficie); }
+  .mini-botao { position: absolute; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ouro-linha); color: var(--texto); transition: inset 0.2s; }
+  .mini-botao[data-lado="esquerda"] { left: 0.25rem; }
+  .mini-botao[data-lado="direita"] { right: 0.25rem; }
+  .mini-botao[data-altura="alta"] { top: 12%; }
+  .mini-botao[data-altura="media"] { top: calc(50% - 0.75rem); }
+  .mini-botao[data-altura="baixa"] { bottom: 14%; }
+  @media (prefers-reduced-motion: reduce) { .mini-botao { transition: none; } }
+
   /* O grupo do controle segmentado (o <fieldset> com a legenda é o rótulo-grupo de cima): sem a moldura padrão do fieldset. */
   .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
   .sobre p, .sobre li { line-height: 1.5; }

@@ -559,6 +559,8 @@ export const es: Dicionario = {
   "estilo.pergaminho": "Pergamino",
   "estilo.marinho": "Marino y oro",
   "ajustes.estilo_alto_contraste": "El Alto contraste usa colores propios: el estilo no se aplica.",
+  "ajustes.troca": "Botón de cambio rápido",
+  "ajustes.troca_explica": "El botón redondo que lleva del himno al Grabador y de vuelta. Solo aparece en esas pantallas, por eso el dibujo muestra dónde queda.",
   "ajustes.troca_lado": "Lado del botón de cambio rápido",
   "ajustes.troca_altura": "Altura del botón de cambio rápido",
   "ajustes.troca_dica": "El botón que cambia entre el himno y el Grabador también se puede mover manteniéndolo pulsado y arrastrándolo.",

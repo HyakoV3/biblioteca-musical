@@ -559,6 +559,8 @@ export const pt = {
   "estilo.pergaminho": "Pergaminho",
   "estilo.marinho": "Marinho e ouro",
   "ajustes.estilo_alto_contraste": "O Alto contraste usa cores próprias: o estilo não se aplica a ele.",
+  "ajustes.troca": "Botão de troca rápida",
+  "ajustes.troca_explica": "É o botão redondo que leva do hino ao Gravador e de volta. Ele só aparece nessas telas, por isso o desenho mostra onde ele fica.",
   "ajustes.troca_lado": "Lado do botão de troca rápida",
   "ajustes.troca_altura": "Altura do botão de troca rápida",
   "ajustes.troca_dica": "O botão que troca entre o hino e o Gravador também pode ser movido segurando-o e arrastando.",
