@@ -151,6 +151,8 @@
     <div class="trilha trilha-pendulo" bind:clientWidth={larguraTrilha}>
       <span class="ponta esquerda"></span>
       <span class="ponta direita"></span>
+      <!-- "Só os tempos" nos compostos: cada ida da bolinha é UM tempo pontuado (3 colcheias, 1 clique). Duas divisórias a 1/3 e 2/3 mostram as 3 colcheias dentro dele, só para os olhos: o som não muda. -->
+      {#if soTempos}<span class="divisoria" style:left="33.333%"></span><span class="divisoria" style:left="66.667%"></span>{/if}
       <span class="bola" bind:clientWidth={larguraBola} style:transform={`translateX(${deslocamento.toFixed(2)}px)`}></span>
     </div>
     <div class="tempos">
@@ -184,6 +186,8 @@
      pula de ponta em ponta. Embaixo, uma bolinha por tempo do compasso (a do 1º é maior, não só de outra cor). */
   .pendulo { display: flex; flex-direction: column; gap: 0.75rem; margin: 0.25rem 0.75rem; }
   .ponta { position: absolute; top: calc(50% - 1rem); width: 0.25rem; height: 2rem; background: var(--texto); }
+  /* As divisórias das colcheias (só em "só os tempos"): mais curtas e mais suaves que as pontas, para não parecerem cliques. */
+  .divisoria { position: absolute; top: calc(50% - 0.5rem); width: 0.125rem; height: 1rem; margin-inline-start: -0.0625rem; background: var(--suave); }
   .ponta.esquerda { left: -0.125rem; }
   .ponta.direita { right: -0.125rem; }
   .bola { position: absolute; top: calc(50% - 0.75rem); left: 0; width: 1.5rem; height: 1.5rem; box-sizing: border-box; border-radius: 50%; background: var(--ouro-linha); border: 0.125rem solid var(--texto); }
