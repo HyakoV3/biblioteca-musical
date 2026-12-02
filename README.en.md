@@ -6,7 +6,7 @@ A free, open-source app for musicians in training: study hymns by listening to e
 
 > **Notice:** **unofficial** project, with no connection to the Christian Congregation in Brazil (Congregação Cristã no Brasil). The app is not sold and cannot be used to sell content.
 
-**Status:** under development, in closed testing with musicians (version 0.3.27). There is no store release yet. Want to help? See [`CONTRIBUTING.en.md`](CONTRIBUTING.en.md); for security flaws, [`SECURITY.en.md`](SECURITY.en.md).
+**Status:** under development, in closed testing with musicians (version 0.3.28). There is no store release yet. Want to help? See [`CONTRIBUTING.en.md`](CONTRIBUTING.en.md); for security flaws, [`SECURITY.en.md`](SECURITY.en.md).
 
 > The in-depth documents under `docs/` are written in Portuguese, the project's working language. The files linked below point to them.
 
@@ -40,7 +40,7 @@ The code was written from scratch: no code or file from other apps was copied.
 
 ## Roadmap
 
-[`docs/roadmap-fase-2.md`](docs/roadmap-fase-2.md) (current phase), [`docs/roadmap-uxui-inicial.md`](docs/roadmap-uxui-inicial.md) (phase 1, done), [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md) (publishing, CI/CD, review and tests) and future ideas in [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) (the ones already implemented, in [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md)).
+**Phases 1 and 2** (UX/UI, and from prototype to real use) are **done**: what was delivered is in [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md) (the original texts are kept in [`docs/archive/roadmap-uxui-inicial.md`](docs/archive/roadmap-uxui-inicial.md) and [`docs/archive/roadmap-fase-2.md`](docs/archive/roadmap-fase-2.md)). What is **still missing** (tests with musicians, publishing, CI/CD, review, the full content, rights and iOS) is in [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md), and future ideas are in [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md). These docs are in Portuguese.
 
 ## Development
 

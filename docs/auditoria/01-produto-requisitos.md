@@ -13,7 +13,7 @@
 ## Áreas e arquivos de partida
 
 - `README.md`
-- `docs/roadmap-fase-2.md`
+- `docs/archive/roadmap-fase-2.md`
 - `docs/roadmap-pendencias.md`
 - `docs/roadmap-ideas.md`
 - `src/routes/+page.svelte`

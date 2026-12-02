@@ -6,7 +6,7 @@ Aplicación gratuita y de código abierto para músicos en entrenamiento: estudi
 
 > **Aviso:** proyecto **no oficial**, sin vínculo con la Congregación Cristiana en Brasil (Congregação Cristã no Brasil). La app no se vende y no puede usarse para vender contenido.
 
-**Estado:** en desarrollo, en prueba cerrada con músicos (versión 0.3.27). Todavía no hay versión publicada en una tienda. ¿Quiere ayudar? Vea [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md); para fallas de seguridad, [`SECURITY.es.md`](SECURITY.es.md).
+**Estado:** en desarrollo, en prueba cerrada con músicos (versión 0.3.28). Todavía no hay versión publicada en una tienda. ¿Quiere ayudar? Vea [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md); para fallas de seguridad, [`SECURITY.es.md`](SECURITY.es.md).
 
 > Los documentos detallados de `docs/` están escritos en portugués, el idioma de trabajo del proyecto. Los archivos enlazados abajo apuntan a ellos.
 
@@ -40,7 +40,7 @@ El código se escribió desde cero: no se copió código ni archivos de otras ap
 
 ## Hoja de ruta
 
-[`docs/roadmap-fase-2.md`](docs/roadmap-fase-2.md) (fase actual), [`docs/roadmap-uxui-inicial.md`](docs/roadmap-uxui-inicial.md) (fase 1, concluida), [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md) (publicación, CI/CD, revisión y pruebas) e ideas futuras en [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) (las ya implementadas, en [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md)).
+Las **fases 1 y 2** (UX/UI, y del prototipo al uso real) están **concluidas**: lo entregado está en [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md) (los textos originales se conservan en [`docs/archive/roadmap-uxui-inicial.md`](docs/archive/roadmap-uxui-inicial.md) y [`docs/archive/roadmap-fase-2.md`](docs/archive/roadmap-fase-2.md)). Lo que **falta** (pruebas con músicos, publicación, CI/CD, revisión, el contenido completo, los derechos e iOS) está en [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md), y las ideas futuras, en [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md). Estos documentos están en portugués.
 
 ## Desarrollo
 

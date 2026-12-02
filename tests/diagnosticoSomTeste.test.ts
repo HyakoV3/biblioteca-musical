@@ -5,8 +5,8 @@ import type { Ouviu } from "../src/lib/diagnosticoSom";
 
 // Um mundo falso com RELÓGIO VIRTUAL: `esperar` só avança o tempo. Os tons que o executor agenda ficam registrados, e o "microfone" gera amostras sintéticas (ruído de sala + o tom que estiver tocando,
 // se o cenário diz que o microfone ouve): é o Goertzel de verdade que decide cada cenário.
-type Cenario = { micOuve: boolean; micMudo: boolean; appGera: boolean; estado: string; relogioParado: boolean };
-const padrao: Cenario = { micOuve: true, micMudo: false, appGera: true, estado: "running", relogioParado: false };
+type Cenario = { micOuve: boolean; micMudo: boolean; appGera: boolean; estado: string; relogioParado: boolean; partidaMs: number };
+const padrao: Cenario = { micOuve: true, micMudo: false, appGera: true, estado: "running", relogioParado: false, partidaMs: 0 };
 
 function prng(semente: number) {
   let a = semente >>> 0;
@@ -37,7 +37,8 @@ function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rot
       state: "suspended",
       destination: {},
       get currentTime() {
-        return cenario.relogioParado ? 0 : agoraMs / 1000;
+        // `partidaMs`: o relógio fica em 0 por esse tempo depois do início e então anda normal (o atraso de partida de um aparelho real).
+        return cenario.relogioParado ? 0 : agoraMs < cenario.partidaMs ? 0 : (agoraMs - cenario.partidaMs) / 1000;
       },
       resume: async () => {
         ctx.state = cenario.estado;
@@ -190,6 +191,30 @@ describe("rodarDiagnostico", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("atraso de partida do relógio (~250 ms em 0) NÃO vira relogio_parado: mede depois que ele parte (o caso do Motorola edge 30 pro, razão 0,6)", async () => {
+    const m = mundo([{ partidaMs: 250 }]);
+    const r = await rodarDiagnostico(m.deps, m.controle);
+    expect(r!.veredito).not.toBe("relogio_parado");
+    expect(r!.contexto.razaoRelogio).toBeGreaterThan(0.9);
+    expect(r!.contexto.razaoRelogio).toBeLessThan(1.1);
+    expect(m.log.perguntas).toBe(1);
+  });
+
+  it("cancelar enquanto espera o relógio partir é percebido na hora (sem esperar o prazo todo) e fecha tudo", async () => {
+    const m = mundo([{ relogioParado: true }]);
+    let esperas = 0;
+    const esperar = m.deps.esperar;
+    m.deps.esperar = async (ms) => {
+      esperas++;
+      await esperar(ms);
+    };
+    m.controle.cancelado = () => esperas >= 2;
+    const r = await rodarDiagnostico(m.deps, m.controle);
+    expect(r).toBeNull();
+    expect(esperas).toBeLessThanOrEqual(3);
+    expect(m.log.ctxFechados).toBe(1);
   });
 
   it("relógio do contexto parado (saída falsa): relogio_parado, sem tocar nada", async () => {

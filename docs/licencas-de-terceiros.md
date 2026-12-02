@@ -122,5 +122,5 @@ fica registrada **só aqui**, para o caso de a dúvida voltar.
 
 ## Conteúdo dos hinos
 
-Letras e partituras **não fazem parte do repositório** (a exceção são os 5 hinos de domínio público do pacote de exemplo, acima) e têm direitos de terceiros: ver `docs/roadmap-uxui-inicial.md`,
+Letras e partituras **não fazem parte do repositório** (a exceção são os 5 hinos de domínio público do pacote de exemplo, acima) e têm direitos de terceiros: ver `docs/archive/roadmap-uxui-inicial.md`,
 seção 3, e `docs/apk-de-teste.md`.

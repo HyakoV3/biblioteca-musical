@@ -7,7 +7,7 @@
 - **Versão/commit auditado:** `main` em `2260eac` (app 0.3.6, `package.json:3`)
 - **Data:** 2026-11-26
 - **Plataformas:** revisão estática do código e da documentação. Nada rodou em aparelho Android nem no Chrome.
-- **Artefatos analisados:** `README.md`, `docs/roadmap-fase-2.md`, `docs/roadmap-pendencias.md`, `docs/roadmap-ideas.md`, `docs/archive/roadmap-implementadas.md`, `docs/pacote-do-hinario.md`, `docs/pacote-de-partituras.md`, `docs/pacote-de-sons.md`, `docs/licencas-de-terceiros.md`, `docs/apk-de-teste.md`, `docs/release-e-apk-no-github.md`, `docs/teste-de-uso.md`, `src/routes/+page.svelte`, `src/routes/ajustes/+page.svelte`, `src/routes/hino/[numero]/+page.svelte`, `src/lib/AvisoHinario.svelte`, `src/lib/hinario/*`, `src/lib/partituras/manifesto.json`, `src/lib/partitura.ts`, `src/lib/Partitura.svelte`, `src/lib/Player.svelte`, `src/lib/licencas.ts`, `src/lib/i18n/pt.ts`, `src-tauri/src/hinario.rs`, `src-tauri/src/lib.rs`, `src-tauri/exemplo/hinario.json`, `.github/workflows/release.yml`, e as saídas em `docs/auditoria/rodada-202611/evidencias/`.
+- **Artefatos analisados:** `README.md`, `docs/archive/roadmap-fase-2.md`, `docs/roadmap-pendencias.md`, `docs/roadmap-ideas.md`, `docs/archive/roadmap-implementadas.md`, `docs/pacote-do-hinario.md`, `docs/pacote-de-partituras.md`, `docs/pacote-de-sons.md`, `docs/licencas-de-terceiros.md`, `docs/apk-de-teste.md`, `docs/release-e-apk-no-github.md`, `docs/teste-de-uso.md`, `src/routes/+page.svelte`, `src/routes/ajustes/+page.svelte`, `src/routes/hino/[numero]/+page.svelte`, `src/lib/AvisoHinario.svelte`, `src/lib/hinario/*`, `src/lib/partituras/manifesto.json`, `src/lib/partitura.ts`, `src/lib/Partitura.svelte`, `src/lib/Player.svelte`, `src/lib/licencas.ts`, `src/lib/i18n/pt.ts`, `src-tauri/src/hinario.rs`, `src-tauri/src/lib.rs`, `src-tauri/exemplo/hinario.json`, `.github/workflows/release.yml`, e as saídas em `docs/auditoria/rodada-202611/evidencias/`.
 - **Ambiente e pré-requisitos:** worktree somente leitura. Não rodei nenhum teste novo: cito as saídas que já estavam gravadas.
 
 ### Caminhos do perfil (escrito para a 0.3.0) conferidos
@@ -15,14 +15,14 @@
 | Caminho do perfil | Existe no `2260eac`? |
 |---|---|
 | `README.md` | Sim |
-| `docs/roadmap-fase-2.md` | Sim, mas desatualizado (ver REQ-002) |
+| `docs/archive/roadmap-fase-2.md` | Sim, mas desatualizado (ver REQ-002) |
 | `docs/roadmap-pendencias.md` | Sim |
 | `docs/roadmap-ideas.md` | Sim |
 | `src/routes/+page.svelte` | Sim. Agora tem quatro abas: Hinos, Afinador, Gravador e Metrônomo |
 | `src/routes/ajustes/+page.svelte` | Sim. O botão de importar arquivo saiu, e o conteúdo agora vem por download |
 | `src/routes/hino/[numero]/+page.svelte` | Sim |
 
-A **importação manual de arquivo** (citada no checklist como "erro de importação") não existe mais na interface. O conteúdo entra só pelo download conferido (`docs/roadmap-fase-2.md:84-85`). O comentário de `src-tauri/src/lib.rs:21` ("escolhido pelo usuário") ficou antigo.
+A **importação manual de arquivo** (citada no checklist como "erro de importação") não existe mais na interface. O conteúdo entra só pelo download conferido (`docs/archive/roadmap-fase-2.md:84-85`). O comentário de `src-tauri/src/lib.rs:21` ("escolhido pelo usuário") ficou antigo.
 
 ## Escopo e método
 
@@ -57,8 +57,8 @@ A **importação manual de arquivo** (citada no checklist como "erro de importa�
 | Três idiomas, temas, contraste (README:42-44) | Ajustes | `i18n/*`, `tema.svelte.ts` | `evidencias/py-verificar-traducoes.txt`, `py-contraste.txt` | Implementado |
 | O hinário não vem no app: baixar no primeiro acesso (README:15-18) | Diálogo `AvisoHinario`, Ajustes → Conteúdo | `hinario/aviso.ts:22-24`, `hinario.svelte.ts` | `hinario-baixar.test.ts:74-77`, e2e `karaoke.mjs:1678-1686` | Implementado e claro (ver "Estados sem conteúdo") |
 | Aviso de app não oficial (README:7) | Ajustes, uma vez só | `ajustes/+page.svelte:186-195` | e2e `karaoke.mjs:1789-1795` | Some depois do "Concordo" (REQ-004) |
-| Exigência de publicação: autorização do conteúdo antes de distribuir (`roadmap-fase-2.md:109,115`) | não se aplica | manifestos apontam para um endereço público | nenhum | Contraditório (REQ-001) |
-| Exigência de publicação: chave própria e release por tag (`roadmap-fase-2.md:97`) | não se aplica | `release.yml:171-192` | o rc1 funcionou (`release-e-apk-no-github.md:3`) | Feito, mas o roadmap ainda marca como pendente (REQ-002) |
+| Exigência de publicação: autorização do conteúdo antes de distribuir (`archive/roadmap-fase-2.md:109,115`) | não se aplica | manifestos apontam para um endereço público | nenhum | Contraditório (REQ-001) |
+| Exigência de publicação: chave própria e release por tag (`archive/roadmap-fase-2.md:97`) | não se aplica | `release.yml:171-192` | o rc1 funcionou (`release-e-apk-no-github.md:3`) | Feito, mas o roadmap ainda marca como pendente (REQ-002) |
 | Planejado: laço de trecho (I-16), pular parte (I-18), atualização de pacotes (I-25), MediaSession | sem interface | não existe | não se aplica | Ausência intencional, sem botão quebrado. Não vira defeito |
 
 Os testes, conforme as evidências: `vitest` passou 550 de 550 em 40 arquivos (`evidencias/vitest.txt`); `svelte-check` deu 0 erros (`evidencias/check.txt`); `cargo test` do app passou 106, com 4 ignorados (`evidencias/cargo-app.txt`). **Nada disso prova o Android.**
@@ -84,18 +84,18 @@ Os testes, conforme as evidências: `vitest` passou 550 de 550 em 40 arquivos (`
 - **Evidência:**
   - `src/lib/hinario/manifesto.json:4`: o `url` aponta para um Release do repositório `HyakoV3/biblioteca-musical-pacotes`. `docs/pacote-do-hinario.md:3` diz que esse repositório é **público**, e `docs/pacote-do-hinario.md:53` diz que o arquivo tem **os 480 hinos**.
   - `src/lib/partituras/manifesto.json:4`: o mesmo, para `partituras-fcb6ca0f.zip`, com os 480 hinos (`docs/pacote-de-partituras.md:17`).
-  - `docs/roadmap-fase-2.md:109`: "[ ] Autorização do autor das transcrições … **Sem ela, não baixar mais nada.**". Na linha 115: "[ ] Confirmar direitos … antes de distribuir".
+  - `docs/archive/roadmap-fase-2.md:109`: "[ ] Autorização do autor das transcrições … **Sem ela, não baixar mais nada.**". Na linha 115: "[ ] Confirmar direitos … antes de distribuir".
   - `docs/pacote-de-partituras.md:9-12`: a autorização "ainda não veio", e "Publicar o pacote num link público é distribuir esse trabalho … Enquanto não houver pacote publicado, o manifesto do app fica `"pacote": null`".
   - `docs/licencas-de-terceiros.md:10`: "A autorização do autor para distribuir o hinário e os pacotes ainda não está registrada".
   - `docs/roadmap-ideas.md:533` (I-34): "hinário e partituras no servidor até haver autorização … (um repositório público seria distribuição pública de conteúdo de terceiros)".
   - `docs/apk-de-teste.md:6-7`: "Use só em teste fechado. **Não publique** o APK (loja, redes, link aberto) antes da autorização". Mas `.github/workflows/release.yml:191` cria um GitHub Release com o APK a cada tag, e esse APK baixa os pacotes acima.
-  - `docs/roadmap-fase-2.md:9-10`: a decisão de deixar o conteúdo completo "por último, com os 5 hinos de amostra" não vale mais na prática.
+  - `docs/archive/roadmap-fase-2.md:9-10`: a decisão de deixar o conteúdo completo "por último, com os 5 hinos de amostra" não vale mais na prática.
 - **Pré-condições:** APK desta `main`, com rede.
 - **Passos:** 1. Instalar do zero. 2. Tocar "Baixar" no diálogo do primeiro acesso. 3. O app baixa o hinário de 480 hinos do endereço público do manifesto.
 - **Esperado:** o que foi entregue segue o portão documentado (manifesto `null` até haver autorização registrada), ou o portão é atualizado com a decisão e a autorização registradas.
 - **Observado:** o portão está aberto no código e fechado em quatro documentos. A nota de 2026-11-24 (`pacote-do-hinario.md:3`) mudou a hospedagem para o público sem fechar nem revisar os itens que dependem da autorização.
 - **Impacto:** o estágio do projeto fica indefinido: "teste fechado" no README e no `apk-de-teste.md`, mas distribuição aberta de fato. Há risco de conteúdo de terceiros e de reclamação, e qualquer publicação (loja, divulgação) fica travada.
-- **Recomendação:** o responsável decide e **registra num só lugar** (`roadmap-fase-2.md`, Etapa 5) se a distribuição pública está autorizada. Se não estiver, os dois manifestos voltam a `"pacote": null` (ou a um canal restrito) antes da próxima tag. Se estiver, os quatro documentos citados são atualizados juntos.
+- **Recomendação:** o responsável decide e **registra num só lugar** (`archive/roadmap-fase-2.md`, Etapa 5) se a distribuição pública está autorizada. Se não estiver, os dois manifestos voltam a `"pacote": null` (ou a um canal restrito) antes da próxima tag. Se estiver, os quatro documentos citados são atualizados juntos.
 - **Regressão sugerida:** um teste no CI que falhe se um manifesto de conteúdo de terceiros tiver `url` diferente de vazio enquanto um marcador (por exemplo `docs/licencas-de-terceiros.md`, "autorização registrada: sim") não existir.
 - **Responsável sugerido:** o responsável do projeto, com a 15 (direitos) e a 21 (release).
 - **Persona(s) de apoio:** 15 (dona da análise de direitos), 21, 00
@@ -107,8 +107,8 @@ Os testes, conforme as evidências: `vitest` passou 550 de 550 em 40 arquivos (`
 - **Confiança:** Alta. Comparei cada item com o código e com outro documento do mesmo commit.
 - **Ambiente:** `2260eac`
 - **Evidência:**
-  - O `README.md:53` chama o `roadmap-fase-2.md` de "fase atual", mas `docs/roadmap-fase-2.md:121-128` lista o gravador (I-03), o afinador (I-13), o último hino (I-17) e o metrônomo (I-20) como "Ideias sem etapa ainda". Os quatro estão implementados (`src/routes/+page.svelte:3-6,80-81`; `docs/archive/roadmap-implementadas.md:187,192`).
-  - `docs/roadmap-fase-2.md:97` deixa "Chave de assinatura própria" pendente, mas `docs/release-e-apk-no-github.md:3` diz que o rc1 saiu assinado com a chave de envio.
+  - O `README.md:53` chama o `archive/roadmap-fase-2.md` de "fase atual", mas `docs/archive/roadmap-fase-2.md:121-128` lista o gravador (I-03), o afinador (I-13), o último hino (I-17) e o metrônomo (I-20) como "Ideias sem etapa ainda". Os quatro estão implementados (`src/routes/+page.svelte:3-6,80-81`; `docs/archive/roadmap-implementadas.md:187,192`).
+  - `docs/archive/roadmap-fase-2.md:97` deixa "Chave de assinatura própria" pendente, mas `docs/release-e-apk-no-github.md:3` diz que o rc1 saiu assinado com a chave de envio.
   - `docs/roadmap-pendencias.md:33` deixa "Ligar o release" pendente, apesar do mesmo `release-e-apk-no-github.md:3`.
   - `docs/roadmap-pendencias.md:123` diz que os sons gravados devem ser hospedados "também no GitHub Releases (hoje … File Browser)", mas `src/lib/sons/manifesto.json` já aponta para o GitHub (`docs/pacote-de-sons.md:93`).
   - `docs/roadmap-pendencias.md:154` deixa "renomear a gravação" pendente, mas `docs/roadmap-ideas.md:621` diz que está implementado e o README (linha 37) o promete.
@@ -119,7 +119,7 @@ Os testes, conforme as evidências: `vitest` passou 550 de 550 em 40 arquivos (`
 - **Observado:** os três documentos de roadmap divergem entre si e do código.
 - **Impacto:** quem testa, quem contribui e o coordenador não sabem o que está prometido, o que está feito e o que bloqueia a publicação. É o mesmo mecanismo que escondeu o REQ-001.
 - **Recomendação:** fechar a fase 2 com uma revisão única dos itens: marcar o feito, mover o que não está pronto para "Ideias" e dar uma etapa nova ao gravador, ao afinador e ao metrônomo.
-- **Regressão sugerida:** um item no modelo de PR ("atualizei o roadmap?") e uma checagem que liste as I-NN do `archive` que ainda aparecem como abertas em `roadmap-fase-2.md` e `roadmap-pendencias.md`.
+- **Regressão sugerida:** um item no modelo de PR ("atualizei o roadmap?") e uma checagem que liste as I-NN do `archive` que ainda aparecem como abertas em `archive/roadmap-fase-2.md` e `roadmap-pendencias.md`.
 - **Responsável sugerido:** o responsável, com a 22
 - **Persona(s) de apoio:** 22, 00
 

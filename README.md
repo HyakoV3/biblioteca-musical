@@ -9,7 +9,7 @@ TypeScript**. O alvo principal é o **Android**; o desktop funciona para desenvo
 > **Aviso:** projeto **não oficial**, sem vínculo com a Congregação Cristã no Brasil. O app não é vendido e não pode
 > ser usado para vender conteúdo.
 
-**Estado:** em desenvolvimento, em teste fechado com músicos (versão 0.3.27). Ainda não há versão publicada em loja. Quer ajudar? Veja o [`CONTRIBUTING.md`](CONTRIBUTING.md); falhas de segurança, o [`SECURITY.md`](SECURITY.md).
+**Estado:** em desenvolvimento, em teste fechado com músicos (versão 0.3.28). Ainda não há versão publicada em loja. Quer ajudar? Veja o [`CONTRIBUTING.md`](CONTRIBUTING.md); falhas de segurança, o [`SECURITY.md`](SECURITY.md).
 
 ## Sobre o conteúdo
 
@@ -52,10 +52,12 @@ próprio faz a conversão na sua máquina e publica o arquivo para o app baixar 
 
 ## Roadmap
 
-[`docs/roadmap-fase-2.md`](docs/roadmap-fase-2.md) (fase atual), [`docs/roadmap-uxui-inicial.md`](docs/roadmap-uxui-inicial.md)
-(fase 1, concluída), [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md) (publicação, CI/CD, revisão e testes)
-e ideias futuras em [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) (as já implementadas, em
-[`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md)).
+As **fases 1 e 2** (UX e UI, do protótipo ao uso real) estão **concluídas**: o que foi entregue está em
+[`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md) (os textos originais ficam em
+[`docs/archive/roadmap-uxui-inicial.md`](docs/archive/roadmap-uxui-inicial.md) e
+[`docs/archive/roadmap-fase-2.md`](docs/archive/roadmap-fase-2.md)). O que **falta** (testes com músicos, publicação, CI/CD,
+revisão, conteúdo completo, direitos e iOS) está em [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md), e as
+ideias futuras, em [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md).
 
 ## Desenvolvimento
 

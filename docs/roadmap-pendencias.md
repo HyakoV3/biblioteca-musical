@@ -1,7 +1,6 @@
 # Pendências fora do produto
 
-O que falta além das funções do app: publicação, automação (CI/CD), revisão de código e testes. As etapas do produto
-estão em [`roadmap-fase-2.md`](roadmap-fase-2.md); as ideias abertas, em [`roadmap-ideas.md`](roadmap-ideas.md); as já implementadas, no sumário
+O que falta além das funções do app: publicação, automação (CI/CD), revisão de código e testes, e (seção 12) o que ficou aberto das fases 1 e 2 do produto. As fases 1 e 2 estão arquivadas em [`archive/roadmap-fase-2.md`](archive/roadmap-fase-2.md) e [`archive/roadmap-uxui-inicial.md`](archive/roadmap-uxui-inicial.md); as ideias abertas, em [`roadmap-ideas.md`](roadmap-ideas.md); as já implementadas, no sumário
 [`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md).
 
 Legenda: `[x]` feito · `[ ]` a fazer · **(depende de ...)** o que bloqueia o item.
@@ -98,8 +97,8 @@ mesmo conjunto de fluxos que o responsável já usa em outros projetos.
 
 Feito: **karaokê, fase A** (a letra acompanhando a música), os **timbres sintetizados** (I-15), a **troca dos sons
 gravados para o GeneralUser GS**, os **créditos e licenças** em Ajustes e o teste das 4 vozes gravadas no celular. Depois:
-partitura (I-08) e, por último, o conteúdo completo. Detalhes em
-[`roadmap-fase-2.md`](roadmap-fase-2.md).
+partitura (I-08) e, por último, o conteúdo completo. Detalhes
+em [`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md) (seção "Fases 1 e 2") e, para o que continua aberto, na seção 12 abaixo.
 
 ## 7. Pendências vindas das ideias já implementadas
 
@@ -220,3 +219,35 @@ O app já foi criado na Play Console e um primeiro AAB foi enviado (por isso o I
 - [ ] **Arquivos do ícone de launcher do template do Android sem uso.** O ícone de verdade é colorido, adaptativo, com camada monocromática; os arquivos do template são sobras. O responsável pediu para não mexer; só registrar que existem.
 - [ ] **Release 0.3.17-rc18 no ar.** Falta o `v0.3.18-rc19` com o fix da contagem do Afinador (#337) e o que vier junto.
 - [ ] **Partituras por instrumento (I-53).** Os pacotes de Si♭, Lá, Mi♭ (2s) e Fá estão **publicados** em `biblioteca-musical-pacotes` (tags `partituras-sib-b31cec3e`, `partituras-la-e462f089`, `partituras-mib-2s-8e129ea7` e `partituras-fa-295e1430`); **Ré** (`partituras-re-fefb918c`) e **Sol** (`partituras-sol-c2fe6100`) também. O app (manifesto com 7 pacotes, Rust por tom, lista em Ajustes e escolha do tom) vem na PR da branch `feat/partituras-por-tom`. Ver [`ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md). Sobra a limpar: a pasta `partituras/<tom>.novo` órfã (app morto no meio da primeira instalação de um tom) só some ao reinstalar/remover o tom; varrer em `carregar_instalado` segurando a trava do conteúdo. **Conferir a autorização do Enéias para os tons novos** (nota em `licencas-de-terceiros.md`).
+
+## 12. O que ficou aberto das fases 1 e 2 (consolidado em 2026-12-02)
+
+Os roadmaps das fases 1 e 2 foram arquivados ([`archive/roadmap-uxui-inicial.md`](archive/roadmap-uxui-inicial.md), [`archive/roadmap-fase-2.md`](archive/roadmap-fase-2.md)); o que já foi feito está em [`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md). Aqui só entra o que continua aberto, sem repetir o que as seções acima já cobrem. Itens que os textos antigos davam como abertos mas **já estão feitos** (autorização do transcritor, chave de assinatura própria, hospedagem dos sons e do pacote no repositório público `biblioteca-musical-pacotes`, ícone adaptativo com camada monocromática, "ver o ícone no emulador") ficaram de fora.
+
+**Testes com pessoas e no aparelho**
+- [ ] **Aplicar o roteiro de teste de uso** (`docs/teste-de-uso.md`) com 3 a 5 músicos, com o APK de teste, e corrigir o que dois ou mais repetirem (bloqueios primeiro). **(depende do responsável)** Os testadores do teste fechado do Play e o do Redmi 12C são o começo disso.
+- [ ] **Auditoria no aparelho:** o que a auditoria só pôde provar com Android (serviço, WebView, CSP) está nos itens "MANUAL" de `docs/auditoria/rodada-202611/00-plano-de-ajustes.md`; o roteiro V1 a V16 deve passar num aparelho real.
+- [ ] **Áudio com a tela apagada:** validar num aparelho antes de prometer (a seção 7 tem o teste longo do I-22).
+- [ ] **Acessibilidade:** teste com TalkBack (a árvore lida por `uiautomator` sem TalkBack não serve para auditar) e **fonte ampliada** (Configurações → Acessibilidade → Tamanho da fonte) sem cortes ou sobreposições.
+- [ ] **Idiomas da direita para a esquerda (RTL):** não tratado. Ao incluir um, trocar margens e alinhamentos fixos por propriedades lógicas e testar o espelhamento.
+- [ ] **Diagnóstico de som:** calibrar os limiares num aparelho real (volume 0, 30% e 100%, caixinha tampada, com fone). O primeiro teste (Motorola edge 30 pro) já achou um erro, corrigido na 0.3.28.
+
+**Som**
+- [ ] **Flugelhorn e bombardino gravados:** nenhum banco livre os tem (General MIDI não inclui os dois); hoje são só sintetizados, por mistura de instrumentos medidos, aprovada de ouvido pelo responsável.
+- [ ] Conferir **na documentação oficial** do Android o que o sistema oferece de MIDI (a pesquisa da I-07 usou só buscas e código-fonte do AOSP).
+- [ ] Os timbres sintetizados de metais e palhetas (I-15) **ainda precisam ser ouvidos** pelo responsável (prévias em `tools/previas-timbres.mjs`).
+
+**Conteúdo e direitos**
+- [ ] Converter os 480 hinos (e decidir sobre os coros 1 a 6, hoje ignorados pelo conversor); Hinários 1 a 4: nenhuma fonte encontrada.
+- [ ] Revisar com arquivo real o que só foi testado com partituras fictícias: ligaduras, repetições, quiálteras, finais diferentes do hino 457.
+- [ ] Letras com erros da partitura: o arquivo de correções existe (I-05, [`correcoes-da-letra.md`](correcoes-da-letra.md)); falta escrevê-lo para os hinos reais, conforme os defeitos aparecem.
+- [ ] **Direitos das letras, das músicas e da edição do hinário:** a autorização do transcritor está registrada, mas faltam os dos titulares das letras e músicas e da edição, antes de uma distribuição aberta. O pacote de exemplo (domínio público) não tem esse problema. Também pesa na decisão do iOS (ver abaixo).
+
+**Plataformas**
+- [ ] **iOS ou PWA:** decisão em andamento. A primeira etapa (compilar no simulador do CI sem assinatura) está no PR #385; o plano completo e a revisão ainda estão fora do repositório. Instalar em iPhone, TestFlight e App Store exigem a conta Apple Developer (~US$ 99/ano). Perguntas abertas: conta Apple, iPhone para testar e autorização de direitos.
+
+**Ideias deixadas de fora (sem prazo)**
+- [ ] Favoritos e histórico (D4, opcional, conforme o retorno dos testes).
+- [ ] Editar notas dentro do app (hoje: editar o `hinario.json` e importar de novo).
+- [ ] Decisão visual: ver o dourado da identidade no emulador e no aparelho.
+

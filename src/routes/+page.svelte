@@ -3,7 +3,7 @@
   import Abas from "#lib/Abas.svelte";
   import Afinador from "#lib/Afinador.svelte";
   import Gravador from "#lib/Gravador.svelte";
-  import Metronomo from "#lib/Metronomo.svelte";
+  import Metronomo from "#lib/PainelMetronomo.svelte";
   import Aviso from "#lib/Aviso.svelte";
   import AvisoGravando from "#lib/AvisoGravando.svelte";
   import AvisoHinario from "#lib/AvisoHinario.svelte";

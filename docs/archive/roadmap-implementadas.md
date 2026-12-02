@@ -190,7 +190,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 
 ## I-20 — Metrônomo embutido
 - **O que virou:** aba própria, serviço Kotlin que segue com a tela bloqueada, Gravador em segundo plano, pêndulo que vai e volta, compassos simples (2, 3, 4) e compostos (6, 9, 12) e a lista dos últimos usados. Implementada em 2026-11-21.
-- **Onde:** `src/lib/metronomo.ts`, `src/lib/metronomo.svelte.ts`, `src/lib/Metronomo.svelte`, `tests/metronomo.test.ts`. **PRs #103 a #112.** Texto original em [`ideias-implementadas.md`](ideias-implementadas.md).
+- **Onde:** `src/lib/metronomo.ts`, `src/lib/metronomo.svelte.ts`, `src/lib/PainelMetronomo.svelte`, `tests/metronomo.test.ts`. **PRs #103 a #112.** Texto original em [`ideias-implementadas.md`](ideias-implementadas.md).
 - **Pendente (futuro):** o gauge de ponteiro e os compassos irregulares 5 e 7, com agrupamentos. Ver [`../roadmap-pendencias.md`](../roadmap-pendencias.md), seção 7.
 
 ## I-17 — Lembrar o último hino e marcá-lo na lista
@@ -202,4 +202,25 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 - **O que virou (2026-11-24):** os blocos **Coro** e **Final** da aba Letra aparecem em **negrito**, como no hinário impresso. Só o app (CSS `.estrofe.coro-final p`); o hinário e os pacotes não mudaram. O negrito vale antes de a sílaba acender, então o karaokê não muda a largura do texto.
 - **Onde:** `src/routes/hino/[numero]/+page.svelte`. Texto original em [`ideias-implementadas.md`](ideias-implementadas.md).
 - **Pendente:** ver no celular o contraste nos temas (Alto contraste) e se o negrito atrapalha o destaque da sílaba que soa.
+
+---
+
+## Fases 1 e 2 (arquivadas em 2026-12-02): o que foi entregue
+
+Os dois roadmaps antigos, [`roadmap-uxui-inicial.md`](roadmap-uxui-inicial.md) (fase 1, fechada em 2026-11-14) e [`roadmap-fase-2.md`](roadmap-fase-2.md) (fase 2), ficam aqui como registro. O que continua aberto deles está na seção 12 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md).
+
+**Fase 1: UX e UI (concluída)**
+- Esqueleto Tauri 2 + SvelteKit + Svelte 5 (MIT), leitor do `hinario.json` em Rust, `tools/mscx2json`, lista com busca, player por síntese com 4 vozes e preferências por voz, letra por estrofe.
+- Redesenho em 5 etapas: navegação e abas (Ouvir | Letra), miniplayer global, letra em estrofes, interface em português, espanhol e inglês (`docs/TRADUCOES.md`), idioma da interface separado do conteúdo, título e autoria lidos da partitura.
+- Identidade visual (dourado para "onde se está na música", azul para ações), ícone do app, animações discretas só em `src/lib/movimento.css` (respeitam "reduzir movimento"), roteiro de teste de uso (`docs/teste-de-uso.md`).
+- Android: app instalado e testado em emulador e em aparelho, APKs de teste (`docs/apk-de-teste.md`); código público no GitHub; níveis de volume entre instrumentos; sons gravados como pacote opcional.
+
+**Fase 2: do protótipo ao uso real**
+- **Etapa 1:** trocar instrumento, andamento e tom na pausa (I-10), andamento de 1 em 1 e de 5 em 5, barra de progresso que avança e retrocede, ícones em SVG local (I-11), tamanho e alinhamento da letra (I-04).
+- **Etapa 2:** sons mais realistas (I-07): pacote de sons gravados baixado sob demanda, troca do banco para o GeneralUser GS, créditos e licenças em Ajustes, órgão de tirantes escolhido de ouvido, 4 vozes gravadas ao mesmo tempo no celular, timbres sintetizados de metais e palhetas (I-15).
+- **Etapa 3:** partitura no hino (I-08), pacote de partituras, aba Partitura, karaokê na letra (I-12, fase A) e na partitura por nota (I-12, fase B e I-26).
+- **Etapa 4:** código publicado no GitHub, chave de assinatura própria (a chave de envio do release), mensagens de erro da importação traduzidas.
+- **Etapa 5:** autorização do transcritor (Enéias) registrada em 2026-11-26 (`../licencas-de-terceiros.md`).
+- **Etapa 6:** gravador (I-03), afinador (I-13) e metrônomo (I-20), busca por número, título, autoria, verso ou tom, "Continuar de onde parou", saída de áudio com buffers por rota.
+- **Depois da fase 2**, já entregue: Diagnóstico de som (0.3.27), barra de progresso arrastável na notificação, numeração das oitavas científica ou Yamaha, metrônomo por tempo nos compostos, controle segmentado nos Ajustes, cartão do botão de troca rápida, política de privacidade e site no ar (`bibliotecamusical.app`).
 
