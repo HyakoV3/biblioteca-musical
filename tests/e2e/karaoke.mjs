@@ -2060,6 +2060,9 @@ async function principal() {
   confere(saida1.guardado === '{"alto-falante":"estavel"}' && saida1.marcado === 'estavel', `escolher "Buffer alto" guarda o modo da rota atual (alto-falante no navegador): ${JSON.stringify(saida1)}`);
   await av(`document.querySelector('input[name="modo-saida"][value="automatico"]').click(); 1`);
   await dormir(200);
+  // Diagnóstico de som: o cartão vem logo depois da Saída de áudio e o botão está habilitado (sem clicar: abriria o pedido de microfone do Chrome).
+  const diag = await av(`(() => { const saida = document.getElementById('cartao-saida')?.closest('section'); const prox = saida?.nextElementSibling; const c = document.getElementById('cartao-diagnostico'); if (c && !c.open) c.querySelector('summary').click(); const b = document.getElementById('diag-rodar'); return { depoisDaSaida: !!prox && prox.contains(c), botao: !!b, habilitado: b ? !b.disabled : false, resumo: c?.querySelector('summary')?.innerText ?? '' }; })()`);
+  confere(diag.depoisDaSaida && diag.botao && diag.habilitado && /No test yet|Nenhum teste|Ninguna prueba/i.test(diag.resumo), `Ajustes: o cartão Diagnóstico de som vem depois da Saída de áudio, com o botão habilitado e o resumo "nenhum teste": ${JSON.stringify(diag)}`);
   const saida2 = await av(`localStorage.getItem('prefs.saida-audio')`);
   confere(saida2 === '{}', `voltar ao automático apaga a escolha guardada: ${saida2}`);
 

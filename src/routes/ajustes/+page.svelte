@@ -21,6 +21,7 @@
   import { traduzirErro, traduzirErroDoDownload } from "#lib/erros";
   import { listaCurta, porcentagemTotal } from "#lib/pacote";
   import { hinario } from "#lib/hinario/hinario.svelte";
+  import DiagnosticoSom from "#lib/DiagnosticoSom.svelte";
   import Segmentado from "#lib/Segmentado.svelte";
   import { NOTACOES, NUMERACOES } from "#lib/notacao";
   import { notacao } from "#lib/notacao.svelte";
@@ -48,6 +49,8 @@
   let idiomaAberto = $state(lembrado.idioma);
   let conteudoAberto = $state(lembrado.conteudo);
   let trocaAberta = $state(false);
+  let diagnosticoAberto = $state(false);
+  let diagnosticoN = $state(0);
   /** Grava só o que a PESSOA escolheu: o `Cartao` chama isto no clique, e não quando o programa abre um cartão (o link da aba Partitura). */
   const lembrar = (cartao: keyof typeof lembrado) => (aberto: boolean) => {
     lembrado[cartao] = aberto;
@@ -425,6 +428,13 @@
           <p class="meta" id="saida-medida">{textoDaMedida}</p>
         </div>
       {/if}
+    </Cartao>
+  </section>
+
+  <section>
+    <!-- O diagnóstico de som: roda só quando a pessoa toca, e o resultado é um arquivo que ela escolhe se compartilha. Fica logo depois da Saída de áudio, que é onde se olha quando o som não sai. -->
+    <Cartao id="cartao-diagnostico" titulo={t("diag.titulo")} resumo={diagnosticoN ? t("diag.resumo_n", { n: diagnosticoN }) : t("diag.resumo_vazio")} bind:aberto={diagnosticoAberto}>
+      <DiagnosticoSom aoMudar={(n) => (diagnosticoN = n)} />
     </Cartao>
   </section>
 
