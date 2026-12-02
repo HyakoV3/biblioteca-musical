@@ -2,7 +2,7 @@
   import "#lib/tema.css";
   import "#lib/movimento.css";
   import "#lib/comum.css";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { biblioteca } from "#lib/biblioteca.svelte";
   import { i18n } from "#lib/i18n/index.svelte";
   import BotaoTroca from "#lib/BotaoTroca.svelte";
@@ -10,7 +10,7 @@
   import { reproducao } from "#lib/reproducao.svelte";
   import { alternarPelaNotificacao } from "#lib/alternarMidia";
   import { hinoPausadoDeveParar } from "#lib/alvoDoAlternar";
-  import { aoAlternarPelaNotificacao, aoPararPelaNotificacao, foneConectado, manterTelaLigada, sincronizarServico } from "#lib/servico";
+  import { aoAlternarPelaNotificacao, aoIrParaPelaNotificacao, aoPararPelaNotificacao, foneConectado, informarProgressoDoHino, manterTelaLigada, sincronizarServico } from "#lib/servico";
   import { emCurso } from "#lib/gravacaoEmCurso.svelte";
   import { limparEscolhaAntigaDoFormato } from "#lib/preferencias";
   import { telaLigada } from "#lib/telaLigada.svelte";
@@ -27,12 +27,27 @@
     limparEscolhaAntigaDoFormato(); // o interruptor .webm | .weba saiu
     sons.atualizar(); // quais sons gravados já estão instalados
     aoPararPelaNotificacao(() => reproducao.parar()); // o botão "Parar" da notificação do Android (I-22)
-    return aoAlternarPelaNotificacao(alternarPelaNotificacao); // o "Tocar ou Pausar" da notificação e do fone (I-47)
+    const soltarAlternar = aoAlternarPelaNotificacao(alternarPelaNotificacao); // o "Tocar ou Pausar" da notificação e do fone (I-47)
+    const soltarIrPara = aoIrParaPelaNotificacao((s) => void reproducao.irPara(s)); // arrastar a bolinha da barra da notificação
+    return () => {
+      soltarAlternar();
+      soltarIrPara();
+    };
   });
 
   // No Android, o serviço em primeiro plano segura o app vivo enquanto um hino toca (I-22); fora dele a ponte não existe e isto não faz nada.
   $effect(() => {
     sincronizarServico(reproducao.estado === "tocando", reproducao.atual?.titulo ?? "", reproducao.estado === "pausado");
+  });
+
+  // A barra de progresso da notificação: manda a posição e a duração ao começar, pausar, saltar (`revisaoDoPonto`) e mudar o andamento (a duração muda); entre uma chamada e outra o próprio Android
+  // anda a bolinha. Vem DEPOIS do efeito acima (o serviço liga antes de receber o progresso). A posição é lida sem depender dela: o `decorrido` anda a cada 200 ms e não deve disparar isto.
+  $effect(() => {
+    const estado = reproducao.estado;
+    const duracao = reproducao.duracao;
+    void reproducao.revisaoDoPonto;
+    if (estado === "parado") return;
+    informarProgressoDoHino(untrack(() => reproducao.decorrido), duracao);
   });
 
   // Com "manter a tela ligada" escolhido, a tela não apaga enquanto o hino toca; ao parar (ou ao desligar a opção) volta ao tempo do sistema.

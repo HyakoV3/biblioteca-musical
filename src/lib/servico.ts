@@ -5,15 +5,15 @@
 import { passoDoServico, type PassoDoServico } from "./servicoPasso";
 import type { EstadoNativo as EstadoNativoDoAudio } from "./diagnosticoRelatorio";
 
-type Ponte = { iniciar(titulo: string): void; parar(): void; iniciarGravacao?(): void; pararGravacao?(): void; temFone?(): boolean; rotaDeSaida?(): string; estadoDoAudio?(): string; manterTela?(ligar: boolean): void; iniciarMetronomo?(): void; pararMetronomo?(): void; pausar?(quem: "hino" | "metronomo"): void };
+type Ponte = { iniciar(titulo: string): void; parar(): void; iniciarGravacao?(): void; pararGravacao?(): void; temFone?(): boolean; rotaDeSaida?(): string; estadoDoAudio?(): string; progresso?(posicaoMs: number, duracaoMs: number): void; manterTela?(ligar: boolean): void; iniciarMetronomo?(): void; pararMetronomo?(): void; pausar?(quem: "hino" | "metronomo"): void };
 
 const ponte = (): Ponte | null => (globalThis as { BmServico?: Ponte }).BmServico ?? null;
 
 let ligadoCom: string | null = null;
 
 /** Registra em `globalThis[chave]` o aviso que o Android chama; devolve a função que o remove (só se ainda for o mesmo). */
-function registrarAviso(chave: string, quando: () => void): () => void {
-  const g = globalThis as unknown as Record<string, (() => void) | undefined>;
+function registrarAviso<A extends unknown[] = []>(chave: string, quando: (...args: A) => void): () => void {
+  const g = globalThis as unknown as Record<string, ((...args: A) => void) | undefined>;
   g[chave] = quando;
   return () => {
     if (g[chave] === quando) delete g[chave];
@@ -191,3 +191,21 @@ export function estadoDoAudio(): EstadoNativoDoAudio | null {
     return null;
   }
 }
+
+/**
+ * Manda ao Android o progresso do hino (posição e duração, em segundos) para a barra da notificação. Chamar ao começar, pausar, saltar e mudar o andamento: entre uma chamada e outra o
+ * próprio Android anda a bolinha (estado "tocando"). Sem a ponte, com um APK antigo (sem `progresso`) ou com valores que não são números, não faz nada; uma falha vai para o console.
+ */
+export function informarProgressoDoHino(posicaoS: number, duracaoS: number): void {
+  try {
+    const p = ponte();
+    if (!p?.progresso || !Number.isFinite(posicaoS) || !Number.isFinite(duracaoS) || duracaoS <= 0) return;
+    p.progresso(Math.round(Math.max(0, Math.min(posicaoS, duracaoS)) * 1000), Math.round(duracaoS * 1000));
+  } catch (e) {
+    console.warn("servico: não deu para informar o progresso do hino", e);
+  }
+}
+
+/** Arrastar a bolinha da barra na notificação chama isto (em segundos): `quando` salta o hino para esse ponto. Devolve a função que remove o aviso. */
+export const aoIrParaPelaNotificacao = (quando: (segundos: number) => void): (() => void) => registrarAviso<[number]>("__bmIrParaPelaNotificacao", quando);
+

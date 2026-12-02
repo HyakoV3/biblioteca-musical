@@ -270,3 +270,55 @@ describe("manter a tela ligada", () => {
     expect(() => manterTelaLigada(true)).not.toThrow();
   });
 });
+
+describe("progresso do hino na notificação", () => {
+  afterEach(() => {
+    delete g.BmServico;
+    delete (globalThis as { __bmIrParaPelaNotificacao?: unknown }).__bmIrParaPelaNotificacao;
+    vi.restoreAllMocks();
+  });
+  const ponteComProgresso = (chamadas: [number, number][]) => {
+    (g as { BmServico?: unknown }).BmServico = { iniciar: () => {}, parar: () => {}, progresso: (p: number, d: number) => chamadas.push([p, d]) };
+  };
+
+  it("manda a posição e a duração em milissegundos, limitadas ao hino", async () => {
+    const chamadas: [number, number][] = [];
+    ponteComProgresso(chamadas);
+    const { informarProgressoDoHino } = await carregar();
+    informarProgressoDoHino(12.3456, 150);
+    informarProgressoDoHino(-5, 150); // negativa: vira 0
+    informarProgressoDoHino(999, 150); // além do fim: vira a duração
+    expect(chamadas).toEqual([[12346, 150000], [0, 150000], [150000, 150000]]);
+  });
+  it("sem duração (ou com valores que não são números) não manda nada: a barra fica escondida", async () => {
+    const chamadas: [number, number][] = [];
+    ponteComProgresso(chamadas);
+    const { informarProgressoDoHino } = await carregar();
+    for (const [p, d] of [[1, 0], [1, -3], [NaN, 100], [1, Infinity], [1, NaN]] as const) informarProgressoDoHino(p, d);
+    expect(chamadas).toEqual([]);
+  });
+  it("sem a ponte, ou num APK antigo (sem `progresso`), não faz nada nem estoura", async () => {
+    const { informarProgressoDoHino } = await carregar();
+    expect(() => informarProgressoDoHino(1, 100)).not.toThrow();
+    (g as { BmServico?: unknown }).BmServico = { iniciar: () => {}, parar: () => {} };
+    expect(() => informarProgressoDoHino(1, 100)).not.toThrow();
+  });
+  it("se a ponte lança, a falha vai para o console e o som segue", async () => {
+    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+    (g as { BmServico?: unknown }).BmServico = { iniciar: () => {}, parar: () => {}, progresso: () => { throw new Error("falhou"); } };
+    const { informarProgressoDoHino } = await carregar();
+    expect(() => informarProgressoDoHino(1, 100)).not.toThrow();
+    expect(aviso).toHaveBeenCalled();
+  });
+  it("arrastar a barra da notificação chega ao JavaScript em segundos, e o aviso se remove", async () => {
+    const { aoIrParaPelaNotificacao } = await carregar();
+    const recebidos: number[] = [];
+    const soltar = aoIrParaPelaNotificacao((s) => recebidos.push(s));
+    const f = (globalThis as unknown as { __bmIrParaPelaNotificacao?: (s: number) => void }).__bmIrParaPelaNotificacao;
+    f?.(42.5);
+    expect(recebidos).toEqual([42.5]);
+    soltar();
+    expect((globalThis as { __bmIrParaPelaNotificacao?: unknown }).__bmIrParaPelaNotificacao).toBeUndefined();
+  });
+});
+

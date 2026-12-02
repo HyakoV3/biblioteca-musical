@@ -1,5 +1,6 @@
 package app.bibliotecamusical
 
+import android.os.SystemClock
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -23,6 +24,7 @@ class PonteServico(private val atividade: MainActivity, webView: WebView) {
         ServicoAudio.aoFalhar = { avisarJs(fraca, "__bmServicoDeGravacaoFalhou") }
         ServicoAudio.aoParar = { avisarJs(fraca, "__bmParadoPelaNotificacao") }
         ServicoAudio.aoAlternar = { avisarJs(fraca, "__bmAlternadoPelaNotificacao") }
+        ServicoAudio.aoIrPara = { ms -> avisarJsComNumero(fraca, "__bmIrParaPelaNotificacao", ms / 1000.0) }
     }
 
     /** Solta o aviso do botão "Parar" quando a Activity é destruída (ela e a WebView não podem ficar presas a um campo estático). */
@@ -33,6 +35,7 @@ class PonteServico(private val atividade: MainActivity, webView: WebView) {
         ServicoAudio.aoPararMetronomo = null
         ServicoAudio.aoFalharMetronomo = null
         ServicoAudio.aoAlternar = null
+        ServicoAudio.aoIrPara = null
     }
 
     @JavascriptInterface
@@ -41,7 +44,22 @@ class PonteServico(private val atividade: MainActivity, webView: WebView) {
             ServicoAudio.tocando = true
             ServicoAudio.hinoPausado = false
             ServicoAudio.metronomoPausado = false
+            ServicoAudio.esquecerProgresso() // outro hino: o progresso do anterior não vale; o JavaScript manda o novo logo em seguida
             controle.ligar(titulo)
+        }
+    }
+
+    /**
+     * O progresso do hino para a barra da notificação: a posição e a duração, em milissegundos. O JavaScript manda ao começar, pausar, saltar e mudar o andamento; entre uma chamada e outra
+     * o Android anda a bolinha sozinho. Valores absurdos (negativos, ou posição além do fim) são limitados em `SessaoDeMidia`.
+     */
+    @JavascriptInterface
+    fun progresso(posicaoMs: Long, duracaoMs: Long) {
+        atividade.runOnUiThread {
+            ServicoAudio.posicaoMs = posicaoMs
+            ServicoAudio.duracaoMs = duracaoMs
+            ServicoAudio.posicaoEm = SystemClock.elapsedRealtime()
+            ServicoAudio.aoMudarProgresso?.invoke()
         }
     }
 
@@ -50,6 +68,7 @@ class PonteServico(private val atividade: MainActivity, webView: WebView) {
         atividade.runOnUiThread {
             ServicoAudio.tocando = false
             ServicoAudio.hinoPausado = false
+            ServicoAudio.esquecerProgresso()
             controle.desligarSeOcioso()
         }
     }
@@ -149,6 +168,13 @@ class PonteServico(private val atividade: MainActivity, webView: WebView) {
     @JavascriptInterface
     fun rotaDeSaida(): String {
         return SaidaDeAudio.rota(atividade)
+    }
+}
+
+/** Chama `window.<funcao>(numero)` na WebView (na thread dela), se ela ainda existir e a função estiver definida. */
+private fun avisarJsComNumero(fraca: WeakReference<WebView>, funcao: String, numero: Double) {
+    fraca.get()?.let { wv ->
+        wv.post { wv.evaluateJavascript("window.$funcao && window.$funcao($numero)", null) }
     }
 }
 
