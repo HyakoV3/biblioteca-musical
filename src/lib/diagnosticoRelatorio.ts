@@ -37,7 +37,7 @@ export type EntradaDoRelatorio = {
   quando: string;
   app: { versao: string; commit: string };
   userAgent?: unknown;
-  contexto: { modo: string | null; rota: string | null; estado: EstadoDoContexto; sampleRate: number | null; baseLatencyMs: number | null; outputLatencyMs: number | null; razaoRelogio: number | null; picoDoAppDb: number | null };
+  contexto: { modo: string | null; rota: string | null; estado: EstadoDoContexto; sampleRate: number | null; baseLatencyMs: number | null; outputLatencyMs: number | null; razaoRelogio: number | null; picoDoAppDb: number | null; /** O resultado do tom se repetido com o contexto padrão (quando falhou no modo escolhido). */ repeticaoPadrao?: Acustico | null };
   ouviu: Ouviu;
   mic: { estado: EstadoDoMic; permissao: string | null; muted: boolean | null; readyState: string | null; echoCancellation: boolean | null; noiseSuppression: boolean | null; autoGainControl: boolean | null; sampleRate: number | null; pisoRmsDb: number | null };
   tons: MedidaDoTom[];
@@ -93,6 +93,7 @@ function normalizar(x: Cru, aparelho: AparelhoResumido) {
       outputLatencyMs: num(c.outputLatencyMs, 1),
       razaoRelogio: num(c.razaoRelogio, 3),
       picoDoAppDb: num(c.picoDoAppDb, 1),
+      repeticaoPadrao: doConjunto(c.repeticaoPadrao, ACUSTICOS),
     },
     ouviu: doConjunto(x.ouviu, ["sim", "nao"] as const),
     mic: {
