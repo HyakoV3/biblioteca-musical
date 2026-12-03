@@ -77,6 +77,7 @@ fn fontes_do_compasso<'a, 'i>(compasso: Node<'a, 'i>) -> Vec<Fonte<'a, 'i>> {
 pub(crate) type PautaGuardada = (NomeDaPauta, Vec<Vec<Acorde>>);
 
 /// O que se acumula ao ler as pautas, uma depois da outra.
+#[derive(Default)]
 pub(crate) struct Leitura<'a> {
     info: PartesDasPautas<'a>,
     pub(crate) ajustes: &'a [Correcao],
@@ -114,20 +115,8 @@ impl<'a> Leitura<'a> {
             ajustes,
             numero_hino,
             divisao,
-            vozes: vec![],
-            vozes_final: vec![],
             final_ok: true,
-            letra_base: None,
-            avisos_do_recorte: vec![],
-            pautas_guardadas: vec![],
-            avisos: vec![],
-            letra: vec![],
-            marcas: vec![],
-            andamento: None,
-            estrutura: Estrutura::default(),
-            plano: None,
-            asteriscos: vec![],
-            correcoes_tentadas: false,
+            ..Leitura::default()
         }
     }
 
@@ -169,9 +158,8 @@ impl<'a> Leitura<'a> {
         &mut self,
         pauta: &mut Pauta,
         tamanho: f64,
-        fonte: Fonte,
+        (voz, plano, no): Fonte,
     ) -> Result<(), String> {
-        let (voz, plano, no) = fonte;
         let mut asteriscos_pendentes: Vec<usize> = vec![]; // por compasso e voz: um "*" sem nota depois dele vale o fim da nota anterior
         let mut est = Estado {
             andamento: self.andamento,

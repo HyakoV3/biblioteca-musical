@@ -104,20 +104,21 @@ pub(crate) fn liga_fim(nota: Node) -> bool {
 ///   como "go‿es") vira um espaço: "go es";
 /// - o nome de qualquer outro símbolo (`<sym>...</sym>`) é ignorado, para não vazar no texto.
 pub(crate) fn texto_completo(n: Node) -> String {
-    let mut s = String::new();
-    for d in n.descendants() {
+    let trecho = |d: Node| -> String {
         if d.is_text() {
-            if d.parent().is_some_and(|p| p.has_tag_name("sym")) {
-                continue; // nome do símbolo, não é texto
-            }
-            s.push_str(d.text().unwrap_or(""));
-        } else if d.has_tag_name("sym")
-            && d.text()
-                .is_some_and(|t| t.trim().starts_with("lyricsElision"))
-        {
-            s.push(' ');
+            let nome_de_simbolo = d.parent().is_some_and(|p| p.has_tag_name("sym"));
+            return if nome_de_simbolo {
+                String::new()
+            } else {
+                d.text().unwrap_or("").to_string()
+            };
         }
-    }
+        let elisao = d.has_tag_name("sym")
+            && d.text()
+                .is_some_and(|t| t.trim().starts_with("lyricsElision"));
+        if elisao { " ".into() } else { String::new() }
+    };
+    let s: String = n.descendants().map(trecho).collect();
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
@@ -133,21 +134,18 @@ pub(crate) fn sem_numero_inicial(s: &str) -> &str {
 
 /// Textos de moldura (`<Text>` com `<style>` igual a um dos estilos pedidos), na ordem do arquivo.
 pub(crate) fn texto_de_estilo(doc: &Document, estilos: &[&str]) -> Vec<String> {
-    let mut achados: Vec<(usize, String)> = vec![];
-    for n in doc.descendants().filter(|n| n.has_tag_name("Text")) {
-        let Some(estilo) = texto(n, "style") else {
-            continue;
-        };
-        let Some(pos) = estilos.iter().position(|e| *e == estilo) else {
-            continue;
-        };
-        if let Some(t) = filho(n, "text") {
-            let t = texto_completo(t);
-            if !t.is_empty() {
-                achados.push((pos, t));
-            }
-        }
-    }
+    // O texto da moldura e a posição do estilo dela entre os pedidos; fora se o estilo não foi pedido ou o texto é vazio.
+    let da_moldura = |n: Node| -> Option<(usize, String)> {
+        let estilo = texto(n, "style")?;
+        let pos = estilos.iter().position(|e| *e == estilo)?;
+        let t = texto_completo(filho(n, "text")?);
+        (!t.is_empty()).then_some((pos, t))
+    };
+    let mut achados: Vec<(usize, String)> = doc
+        .descendants()
+        .filter(|n| n.has_tag_name("Text"))
+        .filter_map(da_moldura)
+        .collect();
     // Primeiro por ordem dos estilos pedidos (ex.: letrista antes de compositor), mantendo a do arquivo.
     achados.sort_by_key(|(pos, _)| *pos);
     achados.into_iter().map(|(_, t)| t).collect()
