@@ -67,6 +67,24 @@ const BATIDAS_ESTROFE = 10;
 const PAUSA_BATIDAS = (2 * BPM) / 60;
 const INICIO_VEZ2 = BATIDAS_ESTROFE + PAUSA_BATIDAS;
 
+// I-56, a rolagem proativa: um hino com 6 linhas de música (`g.system`) empilhadas, 2 compassos por linha (12 compassos), cada compasso de 1 batida (0,5 s a 120 bpm), então a linha i
+// toca de i a i+1 s. A lista de compassos volta ao compasso 0 depois do 12º (a "estrofe 2"). Só aparece com `sessionStorage["e2e-rolagem"]`, para não mudar a lista dos outros testes.
+const LINHAS_ROLAGEM = 6;
+const HINO_ROLAGEM = {
+  numero: 997,
+  titulo: "Hino da rolagem",
+  tonalidade: "Dó maior",
+  andamento: 120,
+  letra: ["1. la la", "la la"],
+  vozes: [{ nome: "Soprano", notas: Array.from({ length: 14 }, (_, k) => [k, 1, 72]) }],
+  compassos: { normal: [...Array.from({ length: 12 }, (_, m) => [m, m]), [12, 0], [13, 1]] },
+};
+const SVG_ROLAGEM = (() => {
+  const sistema = (i) => `<g class="system" id="bm-p-s${i}">${[10, 200].map((x, j) => `<g class="measure" id="bm-p-s${i}m${j}">${[0, 1, 2, 3, 4].map((k) => `<path d="M${x} ${i * 220 + 10 + 40 * k} L${x + 180} ${i * 220 + 10 + 40 * k}"></path>`).join("")}<path d="M${x} ${i * 220 + 10} L${x} ${i * 220 + 170}"></path></g>`).join("")}</g>`;
+  const alto = LINHAS_ROLAGEM * 220;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 ${alto}" overflow="hidden"><svg class="definition-scale" color="black" viewBox="0 0 400 ${alto}"><g class="page-margin">${Array.from({ length: LINHAS_ROLAGEM }, (_, i) => sistema(i)).join("")}</g></svg></svg>`;
+})();
+const HINARIO_ROLAGEM = { ...hinario, hinos: [...hinario.hinos, HINO_ROLAGEM] };
 // `sessionStorage["e2e-sem-partituras"]` faz o app começar como se nenhum pacote com partituras tivesse sido importado.
 const STUB = `window.__TAURI_INTERNALS__ = {
   invoke: async (cmd, args) => {
@@ -75,7 +93,8 @@ const STUB = `window.__TAURI_INTERNALS__ = {
       if (sessionStorage.getItem("e2e-falha-carga") === "1") throw JSON.stringify(["ler", "falha simulada"]);
       const sem = sessionStorage.getItem("e2e-sem-partituras") === "1";
       // "e2e-exemplo": o app começa só com o pacote de exemplo (o caso do primeiro acesso, em que oferece baixar o hinário).
-      return { hinario: ${JSON.stringify(hinario)}, exemplo: sessionStorage.getItem("e2e-exemplo") === "1", partituras: sem ? {} : { do: [999] } };
+      const rolagem = sessionStorage.getItem("e2e-rolagem") === "1"; // o hino 997 (I-56) só existe com esta marca
+      return { hinario: rolagem ? ${JSON.stringify(HINARIO_ROLAGEM)} : ${JSON.stringify(hinario)}, exemplo: sessionStorage.getItem("e2e-exemplo") === "1", partituras: sem ? {} : { do: rolagem ? [999, 997] : [999] } };
     }
     if (cmd === "remover_partituras") {
       window.__removeu = (window.__removeu ?? 0) + 1;
@@ -90,6 +109,7 @@ const STUB = `window.__TAURI_INTERNALS__ = {
     }
     if (cmd === "ler_partitura") {
       (window.__leituras = window.__leituras ?? []).push(args.paisagem === true); // cada leitura, com a versão pedida
+      if (args.numero === 997) return ${JSON.stringify(SVG_ROLAGEM)};
       if (args.numero === 999) {
         // "e2e-falha-partitura": a PRÓXIMA leitura falha (um erro do Rust), e as seguintes dão certo.
         if (sessionStorage.getItem("e2e-falha-partitura") === "1") {
@@ -961,6 +981,154 @@ async function principal() {
     return { n: bs.length, cabem: bs.every((b) => b.scrollWidth <= b.clientWidth + 1), umaLinha: bs.every(umaLinha), semRolagemLateral: document.documentElement.scrollWidth <= window.innerWidth, rotulos: bs.map((b) => b.textContent.trim()) };
   })()`);
   confere(abas320.n === 4 && abas320.cabem && abas320.umaLinha && abas320.semRolagemLateral, `a 320 px as quatro abas da tela inicial cabem, cada rótulo numa linha: ${JSON.stringify(abas320)}`);
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+
+  // ---- I-56: a rolagem proativa da partitura (a linha de música que toca vai para o topo). Hino 997: 6 `g.system`, 2 compassos por linha, a linha i toca de i a i+1 s, e
+  // volta ao compasso 0 aos 6 s. Tela de 412 x 600, "reduzir movimento" ligado (a rolagem é instantânea e a medida, determinística). ----
+  await av("sessionStorage.setItem('e2e-rolagem', '1'); 1");
+  await enviar("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 600, deviceScaleFactor: 1, mobile: true });
+  confere(await abrirHino(997), "hino 997 (6 linhas de música) carregado para a rolagem proativa da partitura");
+  // Um calço embaixo da partitura: a página precisa poder rolar até a última linha ficar no topo.
+  await av(`(() => { const calco = document.createElement('div'); calco.style.height = '1500px'; document.querySelector('main').appendChild(calco); return 1; })()`);
+  await av("document.getElementById('aba-ouvir').click(); 1");
+  await dormir(300);
+  await av(`document.querySelector('#painel-ouvir button.tocar')?.click(); 1`);
+  await dormir(700);
+  await av("document.getElementById('aba-partitura').click(); 1");
+  await dormir(700);
+  if ((await av(`document.querySelector('.chave-karaoke')?.getAttribute('aria-pressed') ?? null`)) === "false") {
+    await av("document.querySelector('.chave-karaoke').click(); 1");
+    await dormir(300);
+  }
+  if ((await lido()).tocando) {
+    await av("document.querySelector('.mini .acao').click(); 1");
+    await dormir(500);
+  }
+  // Onde a tela está em relação à linha de agora (a do compasso com a barra dourada): a distância do topo dela à base do cabeçalho mais 8 px (a folga de 0,5 rem), e quanto a seguinte passa da base útil.
+  const alinhamento = () => av(`(() => {
+    const cab = document.querySelector('header').getBoundingClientRect().bottom;
+    const css = getComputedStyle(document.documentElement);
+    const base = innerHeight - (parseFloat(css.getPropertyValue('--altura-miniplayer')) || 0) - (parseFloat(css.getPropertyValue('--altura-navegacao')) || 0);
+    const sistemas = [...document.querySelectorAll('#painel-partitura g.system')];
+    const i = sistemas.indexOf(document.querySelector('#painel-partitura line.barra-compasso')?.closest('g.system'));
+    const r = (k) => sistemas[k]?.getBoundingClientRect();
+    const reg = document.querySelector('#painel-partitura .rolagem');
+    const m = document.querySelector('#painel-partitura line.barra-compasso')?.closest('g.measure')?.getBoundingClientRect();
+    const rr = reg.getBoundingClientRect();
+    return { linha: i, y: Math.round(scrollY), topo: i < 0 ? null : Math.round(r(i).top - (cab + 8)), seguinteSobra: r(i + 1) ? Math.round(r(i + 1).bottom - base) : null, x: Math.round(reg.scrollLeft),
+      medida: [...document.querySelectorAll('#painel-partitura g.measure')].indexOf(document.querySelector('#painel-partitura line.barra-compasso')?.closest('g.measure')), cabe: i >= 0 && r(i).top >= cab && r(i).bottom <= base,
+      compassoDentro: !!m && m.left >= rr.left - 1 && m.right <= rr.right + 1, faixa: Math.round(base - cab) };
+  })()`);
+  const irPara = async (s, ms = 600) => {
+    await buscar(".mini .busca-entrada", s);
+    await dormir(ms);
+    return alinhamento();
+  };
+  const rolarAMao = (y) => av(`(() => { window.dispatchEvent(new WheelEvent('wheel', { deltaY: 40 })); window.scrollTo({ top: ${y}, behavior: 'instant' }); return 1; })()`);
+  // Alinhada: a linha no topo (a 0,5 rem). A última linha só rola se não couber (a linha atual e a seguinte cabem inteiras: não rola).
+  const alinhada = (a, linha) => a.linha === linha && (Math.abs(a.topo) <= 2 || (linha === LINHAS_ROLAGEM - 1 && a.cabe));
+  const tocarOuPausar = async () => {
+    await av("document.querySelector('.mini .acao').click(); 1");
+    await dormir(250);
+  };
+
+  // O começo do hino: a linha 0 já está à vista e a tela não se move.
+  const r0 = await irPara(0.25);
+  confere(r0.linha === 0 && r0.y <= 2, `rolagem: no começo (linha 0) a tela não se move: ${JSON.stringify(r0)}`);
+  // Entrar numa linha em que a seguinte não cabe: a linha vai para o topo da área útil (a 0,5 rem) e a seguinte aparece inteira embaixo.
+  for (const [s, linha] of [[1.25, 1], [2.25, 2], [3.25, 3], [4.25, 4]]) {
+    const r = await irPara(s);
+    confere(alinhada(r, linha) && r.seguinteSobra <= 1, `rolagem: entrando na linha ${linha} ela fica no topo e a seguinte aparece inteira: ${JSON.stringify(r)}`);
+  }
+  const rUlt = await irPara(5.25);
+  confere(alinhada(rUlt, 5) && rUlt.y > 100, `rolagem: na última linha, que cabe inteira, a tela fica onde está: ${JSON.stringify(rUlt)}`);
+  // A volta ao compasso 0 (a estrofe 2), para trás: leva a tela ao topo da página.
+  const rVolta = await irPara(6.25);
+  confere(rVolta.linha === 0 && rVolta.y <= 2, `rolagem: a volta ao compasso 0 leva a tela ao topo: ${JSON.stringify(rVolta)}`);
+  const rTras = await irPara(3.25);
+  const rTras2 = await irPara(1.25);
+  confere(alinhada(rTras, 3) && alinhada(rTras2, 1), `rolagem: voltar de uma linha adiante para uma anterior alinha também: ${JSON.stringify({ rTras, rTras2 })}`);
+
+  // Zoom: com o zoom menor as linhas cabem, e a tela não rola; voltar ao padrão e subir o zoom realinha (antes o zoom não realinhava nada).
+  for (let i = 0; i < 3; i++) await av("document.querySelector('#painel-partitura .controle-tamanho [data-acao=menos]').click(); 1");
+  await dormir(500);
+  await irPara(0.25);
+  const rPeq = await irPara(1.25);
+  confere(rPeq.linha === 1 && rPeq.y <= 2, `rolagem: a linha atual e a seguinte cabem (zoom 50%): a tela não rola: ${JSON.stringify(rPeq)}`);
+  await av("document.querySelector('#painel-partitura .controle-tamanho [data-acao=padrao]').click(); 1");
+  await dormir(600);
+  const rPadrao = await alinhamento();
+  confere(alinhada(rPadrao, 1), `rolagem: mudar o zoom realinha a linha de agora: ${JSON.stringify(rPadrao)}`);
+  await av("document.querySelector('#painel-partitura .controle-tamanho [data-acao=mais]').click(); 1");
+  await dormir(600);
+  const rMais = await alinhamento();
+  confere(alinhada(rMais, 1), `rolagem: aumentar o zoom (125%) realinha a linha de agora: ${JSON.stringify(rMais)}`);
+  // Horizontal, por compasso (o slider anda de 1 em 1 s, então o 2º compasso de uma linha só se alcança tocando): o 2º compasso da linha 1, à direita, puxa a região para os lados;
+  // o salto ao 1º compasso a traz de volta.
+  await irPara(1);
+  await tocarOuPausar(); // toca
+  let rDir = await alinhamento();
+  for (let fim = Date.now() + 2500; Date.now() < fim && !(rDir.medida === 3 && rDir.x > 20); ) {
+    await dormir(60);
+    rDir = await alinhamento();
+  }
+  await tocarOuPausar(); // pausa
+  const rEsq = await irPara(1);
+  confere(rDir.medida === 3 && rDir.x > 20 && rDir.compassoDentro && rEsq.medida === 2 && rEsq.x === 0 && rEsq.compassoDentro, `rolagem: com zoom acima de 100% a região acompanha o compasso na horizontal: ${JSON.stringify({ rDir, rEsq })}`);
+  await av("document.querySelector('#painel-partitura .controle-tamanho [data-acao=padrao]').click(); 1");
+  await dormir(500);
+
+  // Voltar à aba Partitura com o hino tocando: o karaokê vence a rolagem lembrada.
+  await irPara(3.1);
+  await tocarOuPausar(); // toca
+  await av("document.getElementById('aba-ouvir').click(); 1");
+  await dormir(1500);
+  await av("document.getElementById('aba-partitura').click(); 1");
+  await dormir(800);
+  const rVolta2 = await alinhamento();
+  confere(rVolta2.linha >= 4 && alinhada(rVolta2, rVolta2.linha) && rVolta2.y > 100, `rolagem: voltando à aba tocando, a linha de agora (${rVolta2.linha}) está alinhada: ${JSON.stringify(rVolta2)}`);
+  await tocarOuPausar(); // pausa
+
+  // Rolar à mão: a tela não é desfeita na troca de linha; passados 4 s, volta à linha de agora.
+  await irPara(0.4);
+  await tocarOuPausar(); // toca
+  await rolarAMao(300);
+  const t0 = Date.now();
+  await dormir(1800); // duas trocas de linha depois
+  const rManual = await alinhamento();
+  confere(Math.abs(rManual.y - 300) <= 2 && rManual.linha >= 1, `rolagem: depois de rolar à mão, a troca de linha não puxa a tela de volta (linha ${rManual.linha}): ${JSON.stringify(rManual)}`);
+  await dormir(Math.max(0, 5000 - (Date.now() - t0)));
+  const rDepois = await alinhamento();
+  confere(rDepois.linha >= 4 && alinhada(rDepois, rDepois.linha) && Math.abs(rDepois.y - 300) > 100, `rolagem: passados 4 s a tela volta à linha de agora (${rDepois.linha}): ${JSON.stringify(rDepois)}`);
+  await tocarOuPausar(); // pausa
+
+  // Um salto (arrastar a barra de progresso) alinha na hora, mesmo com rolagem manual recente: pausado e tocando.
+  await rolarAMao(0);
+  const rSaltoPausado = await irPara(3.25);
+  confere(alinhada(rSaltoPausado, 3), `rolagem: pausado, o salto da barra alinha na hora mesmo depois de rolar à mão: ${JSON.stringify(rSaltoPausado)}`);
+  await tocarOuPausar(); // toca
+  await rolarAMao(0);
+  const rSaltoTocando = await irPara(1.25, 450);
+  confere(alinhada(rSaltoTocando, 1), `rolagem: tocando, o salto da barra alinha na hora mesmo depois de rolar à mão: ${JSON.stringify(rSaltoTocando)}`);
+  await tocarOuPausar(); // pausa
+  // Pausado, rolar à mão não é desfeito sozinho.
+  await irPara(3.25);
+  await rolarAMao(0);
+  await dormir(1200);
+  const rPausado = await alinhamento();
+  confere(rPausado.y <= 2, `rolagem: pausado, a tela não volta sozinha depois de rolar à mão: ${JSON.stringify(rPausado)}`);
+
+  // Sem "reduzir movimento" a rolagem é a suave do CSS (o código não passa `behavior`): chega ao mesmo alvo.
+  await enviar("Emulation.setEmulatedMedia", { features: [] });
+  await buscar(".mini .busca-entrada", 4.25);
+  let rSuave = await alinhamento();
+  for (let fim = Date.now() + 3000; Date.now() < fim && !alinhada(rSuave, 4); ) {
+    await dormir(150);
+    rSuave = await alinhamento();
+  }
+  confere(alinhada(rSuave, 4), `rolagem: sem "reduzir movimento" a rolagem suave chega à linha de agora: ${JSON.stringify(rSuave)}`);
+  await av("sessionStorage.removeItem('e2e-rolagem'); 1");
   await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
 
   // Partitura de um pacote ANTIGO (sem data-t e data-f): sem halo, e o compasso continua com o fundo (o único destaque que ela tem) mais a barra.
