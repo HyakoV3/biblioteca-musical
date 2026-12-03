@@ -24,6 +24,7 @@
   import { hinario } from "#lib/hinario/hinario.svelte";
   import DiagnosticoSom from "#lib/DiagnosticoSom.svelte";
   import CartaoSaida from "#lib/CartaoSaida.svelte";
+  import CartaoGravacao from "#lib/CartaoGravacao.svelte";
   import CartoesSobre from "#lib/CartoesSobre.svelte";
   import Segmentado from "#lib/Segmentado.svelte";
   import { NOTACOES, NUMERACOES } from "#lib/notacao";
@@ -291,6 +292,10 @@
     <Cartao name="ajustes" id="cartao-diagnostico" titulo={t("diag.titulo")} resumo={diagnosticoN ? t("diag.resumo_n", { n: diagnosticoN }) : t("diag.resumo_vazio")} bind:aberto={diagnosticoAberto} aoAlternar={esquecerOsLembrados}>
       <DiagnosticoSom aoMudar={(n) => (diagnosticoN = n)} />
     </Cartao>
+  </section>
+
+  <section>
+    <CartaoGravacao aoAlternar={esquecerOsLembrados} />
   </section>
 
   <!-- Conteúdo: o hinário, as partituras e os sons gravados no mesmo desenho de linha (LinhaPacote). -->

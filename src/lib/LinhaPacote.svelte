@@ -5,6 +5,7 @@
   import { tick } from "svelte";
   import { progressoTotal } from "./pacote";
   import Aviso from "./Aviso.svelte";
+  import Interruptor from "./Interruptor.svelte";
   import { i18n } from "./i18n/index.svelte";
   type Fase = "baixando" | "conferindo" | "instalando" | "ocioso";
   let {
@@ -118,13 +119,9 @@
       </div>
     {/if}
   {:else if selecionavel && rotuloBaixar}
-    <!-- O interruptor (toggle) no desenho do PrimeVue 4 (ToggleSwitch): trilho de 2,5 x 1,5 rem e miolo de 1 rem que desliza. É um <input type="checkbox" role="switch"> de verdade. -->
     <label class="selecionar">
       <span>{rotuloBaixar}</span>
-      <span class="alternar">
-        <input class="radio-oculto" type="checkbox" role="switch" checked={selecionado} disabled={desabilitarBaixar} onchange={(e) => aoSelecionar?.(e.currentTarget.checked)} />
-        <span class="interruptor-trilho" aria-hidden="true"><span class="interruptor-miolo"></span></span>
-      </span>
+      <Interruptor ligado={selecionado} desabilitado={desabilitarBaixar} aoMudar={aoSelecionar} />
     </label>
   {:else if rotuloBaixar}
     <button class="botao primario" disabled={desabilitarBaixar} onclick={aoBaixar}>{rotuloBaixar}</button>
@@ -137,15 +134,7 @@
   .pacote:focus { outline: none; }
   .pacote-info { display: grid; gap: 0.15rem; }
   .selecionar { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco); min-height: 2.75rem; cursor: pointer; }
-  /* ToggleSwitch do PrimeVue 4 (tema Aura): 2,5 x 1,5 rem, miolo de 1 rem com 0,25 rem de folga, desliza 1 rem ao ligar. As transições estão em movimento.css. */
-  .alternar { position: relative; flex: none; width: 2.5rem; height: 1.5rem; }
-  .interruptor-trilho { position: absolute; inset: 0; border-radius: 1.875rem; background: var(--borda-controle); }
-  .interruptor-miolo { position: absolute; top: 50%; left: 0.25rem; width: 1rem; height: 1rem; margin-top: -0.5rem; border-radius: 50%; background: var(--interruptor-miolo); }
-  .alternar input:checked + .interruptor-trilho { background: var(--acento); }
-  .alternar input:checked + .interruptor-trilho .interruptor-miolo { left: 1.25rem; background: var(--acento-texto); }
-  .alternar input:focus-visible + .interruptor-trilho { outline: var(--anel-foco); outline-offset: var(--anel-foco-recuo); }
-  .alternar input:disabled + .interruptor-trilho { opacity: 0.5; }
-  .selecionar:has(input:disabled) { cursor: default; }
+  .selecionar:has(:global(input:disabled)) { cursor: default; }
   .pacote progress { width: 100%; height: 0.625rem; accent-color: var(--acento); }
   .confirma { padding: 0.8rem 0.9rem; border: 0.0625rem solid var(--perigo); border-radius: var(--raio); background: var(--fundo); }
   .confirma h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }

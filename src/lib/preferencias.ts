@@ -75,6 +75,25 @@ export function salvarManterTela(ligado: boolean) {
   }
 }
 
+const CHAVE_AVISO_GUARDADA = "prefs.aviso-guardada";
+
+/** Mostrar o aviso "Gravação guardada" quando a gravação para fora do Gravador (tela do hino)? Padrão: ligado. */
+export function lerAvisoGuardada(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_AVISO_GUARDADA) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+export function salvarAvisoGuardada(ligado: boolean) {
+  try {
+    localStorage.setItem(CHAVE_AVISO_GUARDADA, ligado ? "1" : "0");
+  } catch {
+    /* sem armazenamento: vale só nesta sessão */
+  }
+}
+
 /** O interruptor ".webm | .weba" do Enviar saiu (a gravação em WebM agora vai como Ogg): apaga a escolha que ele guardava. */
 export function limparEscolhaAntigaDoFormato(): void {
   try {

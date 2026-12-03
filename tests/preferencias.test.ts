@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { lerVoz, ajustesPadrao, cartoesPadrao, lerAjustes, lerCartoes, lerKaraoke, lerCiente, lerManterTela, salvarAjustes, salvarCartoes, salvarCiente, salvarKaraoke, salvarManterTela } from "../src/lib/preferencias";
+import { lerVoz, ajustesPadrao, cartoesPadrao, lerAjustes, lerCartoes, lerKaraoke, lerCiente, lerManterTela, lerAvisoGuardada, salvarAvisoGuardada, salvarAjustes, salvarCartoes, salvarCiente, salvarKaraoke, salvarManterTela } from "../src/lib/preferencias";
 
 // localStorage simples, em memória.
 let mem: Record<string, string>;
@@ -241,5 +241,23 @@ describe("as duas flautas", () => {
     expect(sinteticoEquivalente("real_flauta")).toBe("flauta");
     expect(gravadoEquivalente("flauta_doce")).toBe("real_flauta_doce");
     expect(sinteticoEquivalente("real_flauta_doce")).toBe("flauta_doce");
+  });
+});
+
+describe("aviso de gravação guardada", () => {
+  it("padrão ligado; guarda o desligado e o religado; valor estranho vale como ligado", () => {
+    expect(lerAvisoGuardada()).toBe(true);
+    salvarAvisoGuardada(false);
+    expect(lerAvisoGuardada()).toBe(false);
+    salvarAvisoGuardada(true);
+    expect(lerAvisoGuardada()).toBe(true);
+    mem["prefs.aviso-guardada"] = "talvez";
+    expect(lerAvisoGuardada()).toBe(true);
+  });
+  it("sem armazenamento, segue ligado", () => {
+    vi.stubGlobal("localStorage", { getItem: () => { throw new Error("x"); }, setItem: () => { throw new Error("x"); } });
+    expect(lerAvisoGuardada()).toBe(true);
+    expect(() => salvarAvisoGuardada(false)).not.toThrow();
+    vi.unstubAllGlobals();
   });
 });
