@@ -54,9 +54,13 @@ let fila: Promise<void> = Promise.resolve();
 
 /** Sem folha de compartilhar (o navegador comum): baixa o arquivo por um link temporário. */
 export function baixarArquivo(blob: Blob, nome: string): void {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = nome;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  try {
+    a.click();
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 10000); // também se o clique falhar: o blob não fica preso na memória
+  }
 }

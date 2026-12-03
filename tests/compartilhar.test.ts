@@ -163,6 +163,21 @@ describe("apagar as cópias enviadas (cache do Android)", () => {
 });
 
 describe("baixarArquivo", () => {
+  it("se o clique falha, o endereço temporário ainda é desfeito", () => {
+    vi.useFakeTimers();
+    try {
+      const link = { href: "", download: "", click: vi.fn(() => { throw new Error("clique"); }) };
+      vi.stubGlobal("document", { createElement: vi.fn(() => link) });
+      const revogar = vi.fn();
+      vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:preso"), revokeObjectURL: revogar });
+      expect(() => baixarArquivo(new Blob(["{}"]), "d.json")).toThrow("clique");
+      vi.advanceTimersByTime(10000);
+      expect(revogar).toHaveBeenCalledWith("blob:preso");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("baixa por um link temporário com o nome certo e o desfaz depois de 10 s", () => {
     vi.useFakeTimers();
     try {

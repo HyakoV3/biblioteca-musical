@@ -41,6 +41,7 @@
   /** Mostra "Ouviu o bipe?" e espera a resposta (`cancelar` e a saída da tela a respondem com `null`). */
   const perguntarOuviu = () =>
     new Promise<Ouviu>((resolve) => {
+      responder?.(null); // uma pergunta ainda aberta não fica sem resposta
       perguntando = true;
       responder = (o) => {
         perguntando = false;
