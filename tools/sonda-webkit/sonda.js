@@ -55,6 +55,18 @@ async function sondar() {
     await teste(`MediaRecorder.isTypeSupported(${t})`, () => (typeof MediaRecorder === "undefined" ? { status: "fail", detalhe: "sem MediaRecorder" } : sim(MediaRecorder.isTypeSupported(t), "")));
   }
   await teste("getUserMedia (existência)", () => sim(!!navigator.mediaDevices?.getUserMedia, `mediaDevices=${!!navigator.mediaDevices}; isSecureContext=${window.isSecureContext}; webkitGetUserMedia=${typeof navigator.webkitGetUserMedia}`));
+  await teste("mediaDevices (diagnóstico)", () => {
+    const nomes = (o) => Object.getOwnPropertyNames(o).filter((n) => /media|device|mic|capture|rtc/i.test(n)).join(",");
+    const d = [
+      `"mediaDevices" in navigator=${"mediaDevices" in navigator}`,
+      `typeof MediaDevices=${typeof MediaDevices}`,
+      `typeof MediaStream=${typeof MediaStream}`,
+      `typeof RTCPeerConnection=${typeof RTCPeerConnection}`,
+      `Navigator.prototype[${nomes(Object.getPrototypeOf(navigator))}]`,
+      `protocolo=${location.protocol}`,
+    ].join("; ");
+    return { status: "ok", detalhe: d };
+  });
   await teste("AudioContext", async () => {
     if (!AC) return { status: "fail", detalhe: "sem AudioContext" };
     const ctx = new AC();

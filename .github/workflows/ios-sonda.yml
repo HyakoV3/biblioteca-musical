@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - "tools/sonda-webkit/**"
+      - "src-tauri/Info.ios.plist"
       - ".github/workflows/ios-sonda.yml"
       - "docs/ios-sonda-webkit.md"
   workflow_dispatch:
@@ -82,13 +83,8 @@ jobs:
           mkdir sonda-dist
           cp tools/sonda-webkit/index.html tools/sonda-webkit/sonda.js sonda-dist/
           if [ "$ATS_REDE_LOCAL" = "1" ]; then
-            cat > src-tauri/Info.ios.plist <<'EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
-          </dict></plist>
-          EOF
+            # acrescenta ao src-tauri/Info.ios.plist do repositório (microfone e áudio em segundo plano), sem trocá-lo
+            /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" src-tauri/Info.ios.plist
           fi
           cat > sonda-config.json <<'EOF'
           {"build":{"beforeBuildCommand":"","frontendDist":"../sonda-dist"},"app":{"withGlobalTauri":true,"security":{"csp":null}}}
@@ -99,6 +95,12 @@ jobs:
         run: |
           [ -d src-tauri/gen/apple ] || npm run tauri -- ios init --ci
           npm run tauri -- ios build --target aarch64-sim --debug --no-sign --ci --config "$(cat sonda-config.json)"
+
+      - name: Conferir o Info.plist que entrou no .app (a CLI junta o src-tauri/Info.ios.plist)
+        run: |
+          app=$(ls -d src-tauri/gen/apple/build/arm64-sim/*.app | head -1)
+          plutil -p "$app/Info.plist" | grep -E "NSMicrophoneUsageDescription|UIBackgroundModes|NSAppTransportSecurity|CFBundleShortVersionString|CFBundleVersion" -A1 || true
+          plutil -extract NSMicrophoneUsageDescription raw "$app/Info.plist" > /dev/null || { echo "::error::NSMicrophoneUsageDescription não chegou ao Info.plist do .app"; exit 1; }
 
       - name: Simulador, instalação e execução da sonda
         run: |

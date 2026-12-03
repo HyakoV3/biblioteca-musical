@@ -69,6 +69,13 @@ jobs:
       - name: Compilar para o simulador (sem assinatura)
         run: npm run tauri -- ios build --target aarch64-sim --debug --no-sign --ci
 
+      - name: Conferir o Info.plist do .app (microfone e áudio em segundo plano, vindos de src-tauri/Info.ios.plist)
+        run: |
+          app=$(ls -d src-tauri/gen/apple/build/arm64-sim/*.app | head -1)
+          plutil -p "$app/Info.plist" | grep -E "NSMicrophoneUsageDescription|UIBackgroundModes|CFBundleShortVersionString|CFBundleVersion" -A1 || true
+          plutil -extract NSMicrophoneUsageDescription raw "$app/Info.plist" > /dev/null || { echo "::error::NSMicrophoneUsageDescription não chegou ao Info.plist do .app"; exit 1; }
+          plutil -extract UIBackgroundModes.0 raw "$app/Info.plist" | grep -qx audio || { echo "::error::UIBackgroundModes sem audio no Info.plist do .app"; exit 1; }
+
       # Só aviso: se a CLI reescrever algo versionado em gen/apple (versão no project.yml/Info.plist, por exemplo), o diff aparece aqui e o projeto versionado precisa ser atualizado.
       - name: Conferir se o build mexeu no projeto versionado
         if: always()   # roda também quando o build falha, que é quando o diff mais ajuda
