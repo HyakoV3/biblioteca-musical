@@ -51,5 +51,12 @@ export function rolagemDoApp(agora: number): boolean {
 /** Rola a página como o app (instantâneo, sem a rolagem suave global) e avisa o botão de que esta rolagem não é da pessoa. */
 export function rolarPeloApp(topo: number): void {
   marcarRolagemDoApp(performance.now());
+  rolagensDoApp++;
   window.scrollTo({ top: topo, behavior: "instant" });
+}
+
+// Quantas vezes o app rolou a página por conta própria (restaurar a aba, retomar o hino): a partitura com o hino tocando relê, porque o karaokê vence a rolagem lembrada.
+let rolagensDoApp = 0;
+export function revisaoDaRolagemDoApp(): number {
+  return rolagensDoApp;
 }

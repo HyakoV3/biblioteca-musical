@@ -22,7 +22,7 @@
   import { guardarLugar, retomarLugar, type AbaDoHino } from "#lib/lugarDoHino.svelte";
   import Partitura from "#lib/Partitura.svelte";
   import { partituraDoHino, temAbaPartitura, tonsInstalados } from "#lib/partitura"; import { partituras } from "#lib/partituras/partituras.svelte"; import type { Tom } from "#lib/partituras/tipos"; import { escolhaDoTom } from "#lib/partituras/escolha.svelte"; import { tonalidadeNoTom } from "#lib/partituras/tonalidade"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
-  import { eControleDeslizante } from "#lib/rolagemManual";
+  import { ESPERA_ROLAGEM_MANUAL_MS, instalar, ultimaEm } from "#lib/rolagemManual";
   import Player from "#lib/Player.svelte";
   import { propsControleTamanho, rotulosControleTamanho } from "#lib/controleTamanho";
   import { ESCALAS_LETRA, PASSO_PADRAO, escalaDoPasso, limitarPasso, type Alinhamento } from "#lib/leitura";
@@ -163,30 +163,9 @@
   // Rola até a linha só quando ela muda e só se não estiver à vista (entre a barra de cima e as de baixo). A rolagem
   // é suave só se a pessoa não pediu menos movimento (regra `scroll-behavior` em movimento.css).
   let ultimaLinha = "";
-  // Depois de a pessoa rolar a letra por conta própria (roda, toque ou teclas), a rolagem automática espera um pouco: o destaque segue, a tela não.
-  const ESPERA_ROLAGEM_MANUAL_MS = 4000;
-  let rolagemManualEm = -Infinity;
-  $effect(() => {
-    const marcar = () => (rolagemManualEm = performance.now());
-    // Arrastar a barra de progresso não é rolar a letra: sem esse filtro o app esperava 4 s antes de acompanhar o ponto escolhido.
-    const tocou = (e: TouchEvent) => {
-      if (!eControleDeslizante(e.target)) marcar();
-    };
-    const teclas = (e: KeyboardEvent) => {
-      // Em botão, campo ou elemento editável a tecla não rola a letra (o Espaço aciona o botão; as setas mexem no campo).
-      const alvo = e.target as HTMLElement | null;
-      if (alvo?.closest("button, a, input, textarea, select, [contenteditable], [role='slider']")) return;
-      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) marcar();
-    };
-    window.addEventListener("wheel", marcar, { passive: true });
-    window.addEventListener("touchmove", tocou, { passive: true });
-    window.addEventListener("keydown", teclas);
-    return () => {
-      window.removeEventListener("wheel", marcar);
-      window.removeEventListener("touchmove", tocou);
-      window.removeEventListener("keydown", teclas);
-    };
-  });
+  // Depois de a pessoa rolar por conta própria (roda, toque ou teclas), a rolagem automática espera um pouco: o destaque segue, a tela não. Os ouvintes
+  // ficam instalados enquanto a página existe; a letra e a partitura leem o mesmo carimbo (em `rolagemManual.ts`).
+  $effect(() => instalar());
   $effect(() => {
     const a = aceso;
     if (!a) {
@@ -201,7 +180,7 @@
     const rolar = () => {
       if (foraDaVistaVertical(el.getBoundingClientRect())) el.scrollIntoView({ block: "center" });
     };
-    const restante = ESPERA_ROLAGEM_MANUAL_MS - (performance.now() - rolagemManualEm);
+    const restante = ESPERA_ROLAGEM_MANUAL_MS - (performance.now() - ultimaEm());
     if (restante <= 0) return rolar();
     // A pessoa rolou há pouco: espera o resto da pausa e então leva a tela à linha de AGORA (a de antes já ficou para trás). Se o destaque andar
     // antes disso, este efeito roda de novo e o temporizador é desfeito.

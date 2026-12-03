@@ -16,7 +16,10 @@
   import { lerZoomPartitura, salvarZoomPartitura } from "./preferencias";
   import ControleDeTamanho from "./ControleDeTamanho.svelte";
   import { andarCurva, criarCurva, removerCurva, type CurvaAcesa } from "./partituraCurva";
-  import { aCadaQuadro, criarBarra, criarHalo, criarRetangulo, garantirVisivel, medirCaixa } from "./partituraDestaque";
+  import { aCadaQuadro, criarBarra, criarHalo, criarRetangulo, medirCaixa, sistemasDosCompassos } from "./partituraDestaque";
+  import { FOLGA_REM, alvoDaRolagem, alvoHorizontal, faixaUtil, mapaDeLinhas, precisaDecidir } from "./rolagemPartitura";
+  import { pausaAcabou, zerar as esquecerRolagemManual } from "./rolagemManual";
+  import { revisaoDaRolagemDoApp } from "./trocaRapida";
 
   // O painel da aba Partitura (I-08). Com a partitura do hino instalada, mostra o SVG que o Rust entrega (já conferido na
   // importação e de novo na leitura) embutido na página, para seguir o tema; sem nenhuma partitura instalada, avisa e leva a Ajustes.
@@ -97,6 +100,16 @@
   let porNota = false; // o SVG traz o tempo das notas (uma partitura de um pacote antigo não traz: fica só o compasso)
   let curvasAcesas: CurvaAcesa[] = [];
   let curvasPedidas: NotaDoDesenho<Element>[] = []; // as curvas da última chamada, mesmo as que não puderam ser desenhadas (senão uma ignorada refaria tudo a cada quadro)
+  // I-56, a rolagem: o que decide para onde a tela vai (as contas estão em `rolagemPartitura.ts`; aqui, o estado e as medidas). Nada disto é reativo.
+  let compassoAtual: number | null = null; // o compasso que toca agora (a rolagem lê daqui, no laço de quadros)
+  let linhas: number[] | null = null; // a linha de música de cada compasso, montada uma vez por SVG
+  let linhaAlinhada: number | null = null; // a linha a que a tela já foi levada (separada de `compassoAceso`: a virada de `porNota` limpa o destaque, não a rolagem)
+  let compassoAlinhado: number | null = null; // o mesmo, na horizontal (por compasso)
+  let pendente = false; // algo (zoom, salto, voltar à aba, SVG novo, retomar) pede para decidir de novo, mesmo na mesma linha
+  let revisaoDoSalto: number | null = null;
+  let revisaoDoApp = revisaoDaRolagemDoApp();
+  let tocandoAntes = false;
+  let gatilho = $state(0); // acorda o efeito do karaokê quando o zoom muda (pausado, nada mais o faria)
   const reduzirMovimento = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function limparCurvas() {
@@ -175,12 +188,75 @@
     if (alvo === compassoAceso) return;
     limparMarcas();
     compassoAceso = alvo;
+    compassoAtual = indice;
     if (indice === null || !folha) return;
     const medida = folha.querySelectorAll<SVGGElement>("svg g.measure")[indice];
     const caixa = medida ? medirCaixa(medida) : null; // sem o compasso (índice fora do desenho) ou sem layout (painel escondido): não destaca
     if (!medida || !caixa || caixa.width === 0 || caixa.height === 0) return;
     marcarCompasso(medida, caixa);
-    garantirVisivel(medida, folha.parentElement);
+  }
+
+  /** Leva a tela à linha de agora: a linha no topo da área útil (ou ao topo da página, na linha 0), a menos que ela e a seguinte já caibam. */
+  function rolarVertical(linha: number) {
+    if (!folha) return;
+    // Sem `g.system` no desenho, cada compasso é a própria linha.
+    const unidades = folha.querySelectorAll("svg g.system");
+    const el = (unidades.length ? unidades : folha.querySelectorAll("svg g.measure"));
+    const atual = el[linha]?.getBoundingClientRect();
+    if (!atual || atual.height === 0) return; // sem layout (painel escondido)
+    const doc = document.documentElement;
+    const alvo = alvoDaRolagem({
+      linha,
+      atual,
+      seguinte: el[linha + 1]?.getBoundingClientRect() ?? null,
+      faixa: faixaUtil(),
+      scrollY: window.scrollY,
+      scrollMax: doc.scrollHeight - window.innerHeight,
+      folga: FOLGA_REM * (parseFloat(getComputedStyle(doc).fontSize) || 16),
+    });
+    // Sem `behavior`: a suavidade (ou o corte seco, com "reduzir movimento") vem do CSS (movimento.css).
+    if (alvo !== null) window.scrollTo({ top: alvo });
+  }
+
+  /** Com zoom acima de 100% o compasso pode sair da região para os lados: rola só a `.rolagem`, por compasso. */
+  function rolarHorizontal(indice: number) {
+    const regiao = folha?.parentElement;
+    const medida = folha?.querySelectorAll("svg g.measure")[indice];
+    if (!regiao || !medida) return;
+    const alvo = alvoHorizontal({ compasso: medida.getBoundingClientRect(), regiao: regiao.getBoundingClientRect(), scrollLeft: regiao.scrollLeft, scrollMaxX: regiao.scrollWidth - regiao.clientWidth });
+    if (alvo !== null) regiao.scrollTo({ left: alvo });
+  }
+
+  /**
+   * A decisão da rolagem. Só roda dentro do laço de quadros (ou num quadro depois de um salto ou do zoom, pausado), nunca no passo síncrono que a aba e a retomada
+   * cancelam; custa duas comparações enquanto nada muda e só mede o layout quando há o que decidir. Tocando, espera a pausa depois de a pessoa rolar à mão e então
+   * leva a tela à linha de AGORA.
+   */
+  function rolarSePreciso(tocando: boolean) {
+    const indice = compassoAtual;
+    if (indice === null || !folha) return;
+    linhas ??= mapaDeLinhas(sistemasDosCompassos(folha));
+    const linha = linhas[indice] ?? null;
+    const vertical = precisaDecidir({ linha, linhaAlinhada, pendente });
+    const horizontal = precisaDecidir({ linha: indice, linhaAlinhada: compassoAlinhado, pendente });
+    if (!vertical && !horizontal) return;
+    if (tocando && !pausaAcabou(performance.now())) return; // a próxima passada tenta de novo
+    if (vertical && linha !== null) rolarVertical(linha);
+    if (horizontal) rolarHorizontal(indice);
+    linhaAlinhada = linha;
+    compassoAlinhado = indice;
+    pendente = false;
+  }
+
+  /** Um quadro com o hino tocando: o destaque e, se o app rolou a página por conta própria (aba, retomada), marca a decisão; depois a rolagem. */
+  function quadro() {
+    atualizarKaraoke();
+    const doApp = revisaoDaRolagemDoApp();
+    if (doApp !== revisaoDoApp) {
+      revisaoDoApp = doApp;
+      pendente = true; // o karaokê vence a rolagem lembrada
+    }
+    rolarSePreciso(true);
   }
 
   // O SVG foi trocado (outra versão, ou lido de novo): o retângulo e o índice guardados eram do DOM antigo.
@@ -191,6 +267,10 @@
       retangulo = null;
       barra = null;
       compassoAceso = -1;
+      linhas = null; // o mapa de linhas era do DOM antigo
+      linhaAlinhada = null;
+      compassoAlinhado = null;
+      pendente = true;
       // Os halos, as curvas e as notas lidas eram do DOM antigo.
       aureolas = [];
       curvasAcesas = [];
@@ -216,6 +296,15 @@
     destacarNotas(tem ? acesasDoPonto(compassos, ponto, indiceNotas) : []);
   }
 
+  // Mudar o zoom muda a altura das linhas: realinha (hoje o compasso podia sair da tela até a próxima troca).
+  $effect(() => {
+    void escala;
+    untrack(() => {
+      pendente = true;
+      gatilho++;
+    });
+  });
+
   // Enquanto toca, lê o relógio do áudio a cada quadro (o `decorrido` do store só anda a cada 200 ms); parado ou pausado, lê uma vez a cada
   // mudança. Fora da aba, com o karaokê desligado ou sem compassos, não gasta nada e o destaque some.
   $effect(() => {
@@ -223,18 +312,43 @@
     void variante;
     const tocando = reproducao.estado === "tocando";
     void reproducao.atual;
+    void gatilho;
+    // Um salto (arrastar a barra, pausar e retomar): zera a pausa da rolagem manual e alinha na hora, tocando ou pausado.
+    const salto = reproducao.revisaoDoPonto;
+    untrack(() => {
+      const saltou = revisaoDoSalto !== null && salto !== revisaoDoSalto;
+      if (saltou) {
+        esquecerRolagemManual();
+        pendente = true;
+      }
+      revisaoDoSalto = salto;
+      if (tocando && !tocandoAntes) pendente = true; // retomar: leva a tela à linha de agora (esperando o resto da pausa, se houver)
+      if (!tocando && tocandoAntes && !saltou) pendente = false; // pausar não leva a tela a lugar nenhum
+      tocandoAntes = tocando;
+    });
     // Pausado, a posição só muda quando a pessoa arrasta a barra de progresso (o store anda o `decorrido`): relê então. Tocando, o laço de quadros
     // abaixo já lê o relógio do áudio, e depender do `decorrido` (que anda a cada 200 ms) só recriaria o laço à toa.
     if (!tocando) {
       void reproducao.decorrido;
-      void reproducao.revisaoDoPonto; // avisa quando o som terminou de ir ao ponto escolhido (o `decorrido` muda antes)
+      // (`revisaoDoPonto`, lido acima, avisa quando o som terminou de ir ao ponto escolhido: o `decorrido` muda antes)
     }
     if (!ligado) {
-      untrack(limparDestaque);
+      untrack(() => {
+        limparDestaque();
+        compassoAtual = null;
+        linhaAlinhada = null;
+        compassoAlinhado = null;
+        pendente = true; // voltar à aba, ou ligar o karaokê: alinha à linha de agora
+      });
       return;
     }
     untrack(atualizarKaraoke);
-    if (tocando) return aCadaQuadro(atualizarKaraoke);
+    if (tocando) return aCadaQuadro(quadro);
+    // Pausado só rola depois de um pedido (salto, zoom, desenho novo): pausar, ou rolar à mão, não leva a tela de volta sozinho.
+    if (pendente) {
+      const id = requestAnimationFrame(() => rolarSePreciso(false));
+      return () => cancelAnimationFrame(id);
+    }
   });
 </script>
 
