@@ -5,8 +5,8 @@
   import Aviso from "./Aviso.svelte";
   import { biblioteca, type Compassos } from "./biblioteca.svelte";
   import type { Tom } from "./partituras/tipos";
-  import { compassoDoPonto } from "./compassos";
-  import { acesasDoPonto, indexarNotas, mesmasNotas, temNotas, type Acesa, type NotaDoDesenho } from "./notas";
+  import { DestaqueDaPartitura } from "./destaqueDaPartitura";
+  import { RolagemDaPartitura } from "./rolagemDaPartitura";
   import { reproducao } from "./reproducao.svelte";
   import Estado from "./Estado.svelte";
   import { traduzirErro } from "./erros";
@@ -15,11 +15,7 @@
   import { CONSULTA_PAISAGEM, ESCALAS_PARTITURA, ZOOM_PADRAO, escalaDoZoom, limitarZoom, varianteDaTela, type EstadoPartitura, type Variante } from "./partitura";
   import { lerZoomPartitura, salvarZoomPartitura } from "./preferencias";
   import ControleDeTamanho from "./ControleDeTamanho.svelte";
-  import { andarCurva, criarCurva, removerCurva, type CurvaAcesa } from "./partituraCurva";
-  import { aCadaQuadro, criarBarra, criarHalo, criarRetangulo, medirCaixa, sistemasDosCompassos } from "./partituraDestaque";
-  import { FOLGA_REM, alvoDaRolagem, alvoHorizontal, faixaUtil, mapaDeLinhas, precisaDecidir } from "./rolagemPartitura";
-  import { pausaAcabou, zerar as esquecerRolagemManual } from "./rolagemManual";
-  import { revisaoDaRolagemDoApp } from "./trocaRapida";
+  import { aCadaQuadro } from "./partituraDestaque";
 
   // O painel da aba Partitura (I-08). Com a partitura do hino instalada, mostra o SVG que o Rust entrega (já conferido na
   // importação e de novo na leitura) embutido na página, para seguir o tema; sem nenhuma partitura instalada, avisa e leva a Ajustes.
@@ -85,178 +81,22 @@
     void carregar(v);
   });
 
-  // --- Karaokê: destaca o compasso que toca. O destaque é um retângulo desenhado ATRÁS do compasso (primeiro filho do `g.measure`, que é o
-  // N-ésimo do SVG: a ordem escrita, a mesma dos índices que o conversor emite), então vale em qualquer tema: as notas ficam por cima.
-  // Os elementos SVG em si são feitos em `partituraDestaque.ts`; aqui fica o que está aceso e quando limpar. ---
+  // --- Karaokê: destaca o compasso que toca e as notas que soam (em `destaqueDaPartitura.ts`) e leva a tela até lá (em `rolagemDaPartitura.ts`). Aqui fica o que é reativo e quando limpar. ---
   let folha = $state<HTMLDivElement>();
-  let compassoAceso = -1; // o índice destacado agora (não reativo: só o DOM muda)
-  let retangulo: SVGRectElement | null = null;
-  let barra: SVGLineElement | null = null; // a linha dourada à esquerda do compasso que toca (como a barra da estrofe da vez na letra)
-  // I-26, por nota: cada nota e pausa do SVG traz o instante em que soa dentro do compasso (`data-t` e `data-f`, ver `notas.ts`). As
-  // soando agora ganham um halo dourado ATRÁS (a nota fica na cor do tema), e o retângulo do compasso vira só um fundo mais fraco.
-  let indiceNotas: NotaDoDesenho<Element>[][] | null = null; // lido do SVG na primeira vez que se precisa
-  let notasAcesas: NotaDoDesenho<Element>[] = [];
-  let aureolas: SVGEllipseElement[] = [];
-  let porNota = false; // o SVG traz o tempo das notas (uma partitura de um pacote antigo não traz: fica só o compasso)
-  let curvasAcesas: CurvaAcesa[] = [];
-  let curvasPedidas: NotaDoDesenho<Element>[] = []; // as curvas da última chamada, mesmo as que não puderam ser desenhadas (senão uma ignorada refaria tudo a cada quadro)
-  // I-56, a rolagem: o que decide para onde a tela vai (as contas estão em `rolagemPartitura.ts`; aqui, o estado e as medidas). Nada disto é reativo.
-  let compassoAtual: number | null = null; // o compasso que toca agora (a rolagem lê daqui, no laço de quadros)
-  let linhas: number[] | null = null; // a linha de música de cada compasso, montada uma vez por SVG
-  let linhaAlinhada: number | null = null; // a linha a que a tela já foi levada (separada de `compassoAceso`: a virada de `porNota` limpa o destaque, não a rolagem)
-  let compassoAlinhado: number | null = null; // o mesmo, na horizontal (por compasso)
-  let pendente = false; // algo (zoom, salto, voltar à aba, SVG novo, retomar) pede para decidir de novo, mesmo na mesma linha
-  let revisaoDoSalto: number | null = null;
-  let revisaoDoApp = revisaoDaRolagemDoApp();
-  let tocandoAntes = false;
-  let gatilho = $state(0); // acorda o efeito do karaokê quando o zoom muda (pausado, nada mais o faria)
   const reduzirMovimento = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const destaque = new DestaqueDaPartitura(() => folha, reduzirMovimento);
+  const rolagem = new RolagemDaPartitura(() => folha, () => destaque.compassoAtual);
+  let gatilho = $state(0); // acorda o efeito do karaokê quando o zoom muda (pausado, nada mais o faria)
 
-  function limparCurvas() {
-    for (const c of curvasAcesas) removerCurva(c);
-    curvasAcesas = [];
-    curvasPedidas = [];
+  /** Relê onde o hino está e põe o destaque do compasso e das notas nesse ponto. */
+  function atualizarKaraoke() {
+    destaque.atualizar(compassos, reproducao.ponto(numero));
   }
 
-  function limparNotas() {
-    limparCurvas();
-    limparHalos();
-  }
-
-  function limparHalos() {
-    for (const a of aureolas) a.remove();
-    aureolas = [];
-    notasAcesas = [];
-  }
-
-  function limparMarcas() {
-    retangulo?.remove();
-    retangulo = null;
-    barra?.remove();
-    barra = null;
-  }
-
-  function limparDestaque() {
-    limparMarcas();
-    compassoAceso = -1;
-    limparNotas();
-  }
-
-  /** Põe o halo nas notas que soam agora e tira o das que pararam; a luz da ligadura anda a cada chamada. Só recria o desenho quando o conjunto muda. */
-  function destacarNotas(acesas: Acesa<Element>[]) {
-    destacarCurvas(acesas.filter((a) => a.n.ligadura));
-    const novas = acesas.filter((a) => !a.n.ligadura).map((a) => a.n);
-    if (mesmasNotas(novas, notasAcesas)) return;
-    limparHalos();
-    notasAcesas = novas;
-    for (const { el } of novas) {
-      const halo = criarHalo(el);
-      if (halo) aureolas.push(halo);
-    }
-  }
-
-  function destacarCurvas(curvas: Acesa<Element>[]) {
-    const mesmas = curvas.length === curvasPedidas.length && curvas.every((c, i) => c.n === curvasPedidas[i]);
-    if (!mesmas) {
-      limparCurvas();
-      curvasPedidas = curvas.map((c) => c.n);
-      for (const { n } of curvas) {
-        const nova = criarCurva(n);
-        if (nova) curvasAcesas.push(nova);
-      }
-    }
-    for (const c of curvasAcesas) andarCurva(c, curvas.find((x) => x.n === c.n)?.local ?? c.n.f, reduzirMovimento);
-  }
-
-  /** Marca o compasso: o fundo (só sem o tempo das notas) e a barra dourada, ambos atrás das notas. */
-  function marcarCompasso(medida: SVGGElement, caixa: DOMRect) {
-    const folga = Math.min(caixa.width, caixa.height) * 0.04;
-    // O fundo (retângulo) só existe quando a partitura NÃO traz o tempo das notas (pacote antigo): lá ele é o único destaque. Com o tempo das notas,
-    // o compasso é mostrado só pela barra dourada à esquerda, e o halo da nota fica sozinho (o fundo o apagava).
-    let ancora: Element | null = null;
-    if (!porNota) {
-      retangulo = criarRetangulo(caixa, folga);
-      medida.insertBefore(retangulo, medida.firstChild);
-      ancora = retangulo;
-    }
-    barra = criarBarra(caixa, folga);
-    medida.insertBefore(barra, ancora ? ancora.nextSibling : medida.firstChild); // atrás das notas: primeiro filho, ou logo depois do retângulo
-  }
-
-  function destacar(indice: number | null) {
-    const alvo = indice ?? -1;
-    if (alvo === compassoAceso) return;
-    limparMarcas();
-    compassoAceso = alvo;
-    compassoAtual = indice;
-    if (indice === null || !folha) return;
-    const medida = folha.querySelectorAll<SVGGElement>("svg g.measure")[indice];
-    const caixa = medida ? medirCaixa(medida) : null; // sem o compasso (índice fora do desenho) ou sem layout (painel escondido): não destaca
-    if (!medida || !caixa || caixa.width === 0 || caixa.height === 0) return;
-    marcarCompasso(medida, caixa);
-  }
-
-  /** Leva a tela à linha de agora: a linha no topo da área útil (ou ao topo da página, na linha 0), a menos que ela e a seguinte já caibam. */
-  function rolarVertical(linha: number) {
-    if (!folha) return;
-    // Sem `g.system` no desenho, cada compasso é a própria linha.
-    const unidades = folha.querySelectorAll("svg g.system");
-    const el = (unidades.length ? unidades : folha.querySelectorAll("svg g.measure"));
-    const atual = el[linha]?.getBoundingClientRect();
-    if (!atual || atual.height === 0) return; // sem layout (painel escondido)
-    const doc = document.documentElement;
-    const alvo = alvoDaRolagem({
-      linha,
-      atual,
-      seguinte: el[linha + 1]?.getBoundingClientRect() ?? null,
-      faixa: faixaUtil(),
-      scrollY: window.scrollY,
-      scrollMax: doc.scrollHeight - window.innerHeight,
-      folga: FOLGA_REM * (parseFloat(getComputedStyle(doc).fontSize) || 16),
-    });
-    // Sem `behavior`: a suavidade (ou o corte seco, com "reduzir movimento") vem do CSS (movimento.css).
-    if (alvo !== null) window.scrollTo({ top: alvo });
-  }
-
-  /** Com zoom acima de 100% o compasso pode sair da região para os lados: rola só a `.rolagem`, por compasso. */
-  function rolarHorizontal(indice: number) {
-    const regiao = folha?.parentElement;
-    const medida = folha?.querySelectorAll("svg g.measure")[indice];
-    if (!regiao || !medida) return;
-    const alvo = alvoHorizontal({ compasso: medida.getBoundingClientRect(), regiao: regiao.getBoundingClientRect(), scrollLeft: regiao.scrollLeft, scrollMaxX: regiao.scrollWidth - regiao.clientWidth });
-    if (alvo !== null) regiao.scrollTo({ left: alvo });
-  }
-
-  /**
-   * A decisão da rolagem. Só roda dentro do laço de quadros (ou num quadro depois de um salto ou do zoom, pausado), nunca no passo síncrono que a aba e a retomada
-   * cancelam; custa duas comparações enquanto nada muda e só mede o layout quando há o que decidir. Tocando, espera a pausa depois de a pessoa rolar à mão e então
-   * leva a tela à linha de AGORA.
-   */
-  function rolarSePreciso(tocando: boolean) {
-    const indice = compassoAtual;
-    if (indice === null || !folha) return;
-    linhas ??= mapaDeLinhas(sistemasDosCompassos(folha));
-    const linha = linhas[indice] ?? null;
-    const vertical = precisaDecidir({ linha, linhaAlinhada, pendente });
-    const horizontal = precisaDecidir({ linha: indice, linhaAlinhada: compassoAlinhado, pendente });
-    if (!vertical && !horizontal) return;
-    if (tocando && !pausaAcabou(performance.now())) return; // a próxima passada tenta de novo
-    if (vertical && linha !== null) rolarVertical(linha);
-    if (horizontal) rolarHorizontal(indice);
-    linhaAlinhada = linha;
-    compassoAlinhado = indice;
-    pendente = false;
-  }
-
-  /** Um quadro com o hino tocando: o destaque e, se o app rolou a página por conta própria (aba, retomada), marca a decisão; depois a rolagem. */
+  /** Um quadro com o hino tocando: o destaque e depois a rolagem. */
   function quadro() {
     atualizarKaraoke();
-    const doApp = revisaoDaRolagemDoApp();
-    if (doApp !== revisaoDoApp) {
-      revisaoDoApp = doApp;
-      pendente = true; // o karaokê vence a rolagem lembrada
-    }
-    rolarSePreciso(true);
+    rolagem.noQuadro();
   }
 
   // O SVG foi trocado (outra versão, ou lido de novo): o retângulo e o índice guardados eram do DOM antigo.
@@ -264,43 +104,16 @@
     void carga;
     void folha;
     untrack(() => {
-      retangulo = null;
-      barra = null;
-      compassoAceso = -1;
-      linhas = null; // o mapa de linhas era do DOM antigo
-      linhaAlinhada = null;
-      compassoAlinhado = null;
-      pendente = true;
-      // Os halos, as curvas e as notas lidas eram do DOM antigo.
-      aureolas = [];
-      curvasAcesas = [];
-      curvasPedidas = [];
-      notasAcesas = [];
-      indiceNotas = null;
-      porNota = false;
+      destaque.reiniciar();
+      rolagem.reiniciar();
     });
   });
-
-  /** Relê onde o hino está e põe o destaque do compasso e das notas nesse ponto. */
-  function atualizarKaraoke() {
-    const ponto = reproducao.ponto(numero);
-    if (!folha) return;
-    // O índice das notas vem ANTES do destaque do compasso: com tempo por nota o compasso não leva o fundo.
-    indiceNotas ??= indexarNotas(folha.querySelectorAll("svg g.measure"));
-    const tem = temNotas(indiceNotas);
-    if (tem !== porNota) {
-      porNota = tem;
-      limparDestaque(); // trocou o jeito de mostrar o compasso: refaz do zero
-    }
-    destacar(compassoDoPonto(compassos, ponto));
-    destacarNotas(tem ? acesasDoPonto(compassos, ponto, indiceNotas) : []);
-  }
 
   // Mudar o zoom muda a altura das linhas: realinha (hoje o compasso podia sair da tela até a próxima troca).
   $effect(() => {
     void escala;
     untrack(() => {
-      pendente = true;
+      rolagem.pedir();
       gatilho++;
     });
   });
@@ -313,19 +126,8 @@
     const tocando = reproducao.estado === "tocando";
     void reproducao.atual;
     void gatilho;
-    // Um salto (arrastar a barra, pausar e retomar): zera a pausa da rolagem manual e alinha na hora, tocando ou pausado.
     const salto = reproducao.revisaoDoPonto;
-    untrack(() => {
-      const saltou = revisaoDoSalto !== null && salto !== revisaoDoSalto;
-      if (saltou) {
-        esquecerRolagemManual();
-        pendente = true;
-      }
-      revisaoDoSalto = salto;
-      if (tocando && !tocandoAntes) pendente = true; // retomar: leva a tela à linha de agora (esperando o resto da pausa, se houver)
-      if (!tocando && tocandoAntes && !saltou) pendente = false; // pausar não leva a tela a lugar nenhum
-      tocandoAntes = tocando;
-    });
+    untrack(() => rolagem.aoMudarOEstado(salto, tocando));
     // Pausado, a posição só muda quando a pessoa arrasta a barra de progresso (o store anda o `decorrido`): relê então. Tocando, o laço de quadros
     // abaixo já lê o relógio do áudio, e depender do `decorrido` (que anda a cada 200 ms) só recriaria o laço à toa.
     if (!tocando) {
@@ -334,19 +136,16 @@
     }
     if (!ligado) {
       untrack(() => {
-        limparDestaque();
-        compassoAtual = null;
-        linhaAlinhada = null;
-        compassoAlinhado = null;
-        pendente = true; // voltar à aba, ou ligar o karaokê: alinha à linha de agora
+        destaque.desligar();
+        rolagem.desligar();
       });
       return;
     }
     untrack(atualizarKaraoke);
     if (tocando) return aCadaQuadro(quadro);
     // Pausado só rola depois de um pedido (salto, zoom, desenho novo): pausar, ou rolar à mão, não leva a tela de volta sozinho.
-    if (pendente) {
-      const id = requestAnimationFrame(() => rolarSePreciso(false));
+    if (rolagem.pedido) {
+      const id = requestAnimationFrame(() => rolagem.rolarSePreciso(false));
       return () => cancelAnimationFrame(id);
     }
   });
