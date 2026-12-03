@@ -95,8 +95,12 @@ def main(argv: list[str]) -> int:
     versao = next(iter(versoes.values()))[0]
     print(f"OK: {versao} em todos os arquivos" + (f" e na tag {args.tag}" if args.tag else ""))
     if os.environ.get("GITHUB_OUTPUT"):
-        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-            f.write(f"versao={versao}\n")
+        try:
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                f.write(f"versao={versao}\n")
+        except OSError as erro:
+            print(f"erro: não consegui gravar GITHUB_OUTPUT: {erro}", file=sys.stderr)
+            return 2
     return 0
 
 

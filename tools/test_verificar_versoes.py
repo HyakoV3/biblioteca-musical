@@ -45,8 +45,7 @@ def test_diverge_no_project_yml(tmp_path):
     p = raiz / mod.YML
     p.write_text(re.sub(r"(CFBundleShortVersionString: )\S+", r"\g<1>9.9.9", p.read_text()))
     erros = mod.conferir(mod.ler_versoes(raiz))
-    assert erros and "iguais" in erros[0]
-    assert mod.conferir(mod.ler_versoes(raiz))
+    assert erros and "iguais" in erros[0] and "project.yml CFBundleShortVersionString=9.9.9" in erros[0]
 
 
 def test_diverge_no_android(tmp_path):
@@ -68,3 +67,16 @@ def test_main_sai_com_1_na_divergencia(tmp_path, monkeypatch):
     p.write_text(p.read_text().replace('CFBundleVersion: "', 'CFBundleVersion: "9.', 1))
     monkeypatch.setattr(mod, "RAIZ", raiz)
     assert mod.main([]) == 1
+
+
+def test_falha_ao_gravar_github_output_sai_com_2(tmp_path, monkeypatch):
+    monkeypatch.setattr(mod, "RAIZ", RAIZ)
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "nao-existe" / "saida"))
+    assert mod.main([]) == 2
+
+
+def test_grava_a_versao_em_github_output(tmp_path, monkeypatch):
+    saida = tmp_path / "saida"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(saida))
+    assert mod.main([]) == 0
+    assert saida.read_text().startswith("versao=")
