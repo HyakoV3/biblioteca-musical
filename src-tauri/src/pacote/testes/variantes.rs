@@ -274,28 +274,32 @@ fn os_limites_contam_os_dois_arquivos_de_cada_hino() {
     aceita_no_limite_e_recusa_abaixo(
         &d,
         &z,
-        &Limites {
-            entradas: 4,
-            ..pequenos()
-        },
-        &Limites {
-            entradas: 3,
-            ..pequenos()
-        },
+        (
+            &Limites {
+                entradas: 4,
+                ..pequenos()
+            },
+            &Limites {
+                entradas: 3,
+                ..pequenos()
+            },
+        ),
         "zip_muitos_arquivos",
     );
     let total = (SVG.len() * 2 + SVG_LARGO.len() * 2) as u64;
     aceita_no_limite_e_recusa_abaixo(
         &d,
         &z,
-        &Limites {
-            descompactado: total,
-            ..pequenos()
-        },
-        &Limites {
-            descompactado: total - 1,
-            ..pequenos()
-        },
+        (
+            &Limites {
+                descompactado: total,
+                ..pequenos()
+            },
+            &Limites {
+                descompactado: total - 1,
+                ..pequenos()
+            },
+        ),
         "zip_descompactado_grande",
     );
     std::fs::remove_dir_all(&d).ok();
