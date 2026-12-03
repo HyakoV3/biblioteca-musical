@@ -1,7 +1,6 @@
 package app.bibliotecamusical
 
 import android.os.SystemClock
-import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import java.lang.ref.WeakReference
@@ -10,32 +9,22 @@ import java.lang.ref.WeakReference
  * Ponte entre o JavaScript do app e o serviço de reprodução (I-22), exposta à WebView como `window.BmServico`. O app só carrega conteúdo
  * local, e a ponte só aceita um título de hino (texto) e o pedido de ligar ou desligar o serviço; não lê nada do aparelho.
  * Os métodos chegam em uma thread da WebView, então tudo o que mexe no Android passa para a thread principal.
+ * Os métodos que consultam ou ajustam o aparelho (fone, tela, estado do áudio) vêm de `PonteDoAparelho`, que também aparece em `window.BmServico`.
  */
-class PonteServico(private val atividade: MainActivity, webView: WebView) {
+class PonteServico(atividade: MainActivity, webView: WebView) : PonteDoAparelho(atividade) {
     private val controle = ControleDoServico(atividade)
 
     init {
         // A notificação do serviço tem o botão "Parar": o toque avisa o JavaScript, que para o hino de verdade (`reproducao.parar()`). O campo é
-        // estático e sobrevive à Activity, então só guarda uma referência FRACA da WebView; a `MainActivity` o limpa em `onDestroy` (ver `soltar`).
+        // estático e sobrevive à Activity, então só guarda uma referência FRACA da WebView; a `MainActivity` o limpa em `onDestroy` (`AvisosDoServico.soltar`).
         val fraca = WeakReference(webView)
-        ServicoAudio.aoPararGravacao = { avisarJs(fraca, "__bmGravacaoParadaPelaNotificacao") }
-        ServicoAudio.aoPararMetronomo = { avisarJs(fraca, "__bmMetronomoParadoPelaNotificacao") }
-        ServicoAudio.aoFalharMetronomo = { avisarJs(fraca, "__bmServicoDoMetronomoFalhou") }
-        ServicoAudio.aoFalhar = { avisarJs(fraca, "__bmServicoDeGravacaoFalhou") }
-        ServicoAudio.aoParar = { avisarJs(fraca, "__bmParadoPelaNotificacao") }
-        ServicoAudio.aoAlternar = { avisarJs(fraca, "__bmAlternadoPelaNotificacao") }
-        ServicoAudio.aoIrPara = { ms -> avisarJsComNumero(fraca, "__bmIrParaPelaNotificacao", ms / 1000.0) }
-    }
-
-    /** Solta o aviso do botão "Parar" quando a Activity é destruída (ela e a WebView não podem ficar presas a um campo estático). */
-    fun soltar() {
-        ServicoAudio.aoParar = null
-        ServicoAudio.aoPararGravacao = null
-        ServicoAudio.aoFalhar = null
-        ServicoAudio.aoPararMetronomo = null
-        ServicoAudio.aoFalharMetronomo = null
-        ServicoAudio.aoAlternar = null
-        ServicoAudio.aoIrPara = null
+        AvisosDoServico.aoPararGravacao = { avisarJs(fraca, "__bmGravacaoParadaPelaNotificacao") }
+        AvisosDoServico.aoPararMetronomo = { avisarJs(fraca, "__bmMetronomoParadoPelaNotificacao") }
+        AvisosDoServico.aoFalharMetronomo = { avisarJs(fraca, "__bmServicoDoMetronomoFalhou") }
+        AvisosDoServico.aoFalhar = { avisarJs(fraca, "__bmServicoDeGravacaoFalhou") }
+        AvisosDoServico.aoParar = { avisarJs(fraca, "__bmParadoPelaNotificacao") }
+        AvisosDoServico.aoAlternar = { avisarJs(fraca, "__bmAlternadoPelaNotificacao") }
+        AvisosDoServico.aoIrPara = { ms -> avisarJsComNumero(fraca, "__bmIrParaPelaNotificacao", ms / 1000.0) }
     }
 
     @JavascriptInterface
@@ -129,45 +118,6 @@ class PonteServico(private val atividade: MainActivity, webView: WebView) {
             ServicoAudio.gravando = false
             controle.desligarSeOcioso()
         }
-    }
-
-    /** Há fone ligado (com fio, USB ou Bluetooth)? Com ele o hino pode tocar durante a gravação sem entrar no microfone. */
-    @JavascriptInterface
-    fun temFone(): Boolean {
-        return SaidaDeAudio.temFone(atividade)
-    }
-
-    /**
-     * Mantém a tela acesa (`FLAG_KEEP_SCREEN_ON` da janela) enquanto `ligar` for verdadeiro; falso devolve a tela ao tempo do sistema.
-     * A janela só aceita a mudança na thread principal.
-     */
-    @JavascriptInterface
-    fun manterTela(ligar: Boolean) {
-        atividade.runOnUiThread {
-            try {
-                if (ligar) atividade.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                else atividade.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            } catch (e: Exception) {
-                android.util.Log.w("bm", "não deu para mexer na tela ligada", e)
-            }
-        }
-    }
-
-    /**
-     * O estado do áudio do aparelho em JSON (volume de mídia e o máximo, mudo, modo, mídia tocando, tipos das saídas), para o diagnóstico de som. Sem nomes de aparelhos.
-     */
-    @JavascriptInterface
-    fun estadoDoAudio(): String {
-        return SaidaDeAudio.estado(atividade)
-    }
-
-    /**
-     * De onde o som sai agora: "usb" (fone ou cabo com conversor na USB-C), "fio" (3,5 mm), "bluetooth" ou "alto-falante". Com várias saídas
-     * ligadas vale a ordem do Android (USB, depois fio, depois Bluetooth). O app escolhe o modo de áudio POR rota (as rotas estalam diferente).
-     */
-    @JavascriptInterface
-    fun rotaDeSaida(): String {
-        return SaidaDeAudio.rota(atividade)
     }
 }
 
