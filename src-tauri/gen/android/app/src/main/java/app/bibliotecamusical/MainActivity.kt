@@ -8,7 +8,6 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 
 class MainActivity : TauriActivity() {
-  private var ponte: PonteServico? = null
   private var compartilhar: PonteCompartilhar? = null
   private var webView: WebView? = null
 
@@ -37,9 +36,7 @@ class MainActivity : TauriActivity() {
     }
     // Quando o serviço de áudio acaba com o app ainda em segundo plano, garante que a WebView esteja pausada (senão o JavaScript e a renderização gastariam bateria à toa).
     ServicoAudio.aoOcioso = { runOnUiThread { pausarSeOcioso() } }
-    val nova = PonteServico(this, webView)
-    ponte = nova
-    webView.addJavascriptInterface(nova, "BmServico")
+    webView.addJavascriptInterface(PonteServico(this, webView), "BmServico")
     // A ponte de compartilhar uma gravação (Gravador): `window.BmCompartilhar`, abre a folha de compartilhamento do sistema.
     val outra = PonteCompartilhar(this)
     outra.limparAntigos() // cópias de gravações enviadas numa sessão anterior não ficam no cache sem prazo
@@ -72,8 +69,7 @@ class MainActivity : TauriActivity() {
   override fun onDestroy() {
     ServicoAudio.aoOcioso = null
     webView = null
-    ponte?.soltar()
-    ponte = null
+    AvisosDoServico.soltar()
     compartilhar?.soltar()
     compartilhar = null
     // Fechar o app de vez (não uma recriação por rotação) leva a WebView, e com ela o som: o serviço e a notificação não ficam sobrando.

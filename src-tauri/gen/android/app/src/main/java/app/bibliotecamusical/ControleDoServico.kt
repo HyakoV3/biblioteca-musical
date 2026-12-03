@@ -64,8 +64,8 @@ internal class ControleDoServico(private val atividade: MainActivity) {
         ServicoAudio.tocando = false
         ServicoAudio.gravando = false
         ServicoAudio.metronomo = false
-        if (eraGravacao) ServicoAudio.aoFalhar?.invoke()
-        if (eraMetronomo) ServicoAudio.aoFalharMetronomo?.invoke()
+        if (eraGravacao) AvisosDoServico.aoFalhar?.invoke()
+        if (eraMetronomo) AvisosDoServico.aoFalharMetronomo?.invoke()
     }
 
     /** Android 13 em diante: sem a permissão o serviço roda, mas a notificação (e o botão "Parar") não aparece. Pede uma vez por abertura do app. */

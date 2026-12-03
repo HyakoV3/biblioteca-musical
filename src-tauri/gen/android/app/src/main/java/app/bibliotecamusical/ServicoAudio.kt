@@ -11,7 +11,7 @@ import android.os.IBinder
  * segundo plano (I-22). Quem o liga e desliga é o JavaScript, pela ponte `BmServico` (ver `PonteServico.kt`): liga ao começar a tocar
  * (o toque em "tocar" deixa o app visível, que é o que o Android 12 em diante exige para iniciar um serviço em primeiro plano) e desliga ao
  * pausar, parar ou terminar. O som em si continua sendo gerado na WebView; o serviço só segura o processo e a CPU (WAKE_LOCK parcial).
- * A notificação mostra o título do hino e o botão "Parar", que avisa o JavaScript (`aoParar`).
+ * A notificação mostra o título do hino e o botão "Parar", que avisa o JavaScript (`AvisosDoServico.aoParar`).
  */
 class ServicoAudio : Service() {
     companion object {
@@ -34,10 +34,6 @@ class ServicoAudio : Service() {
         @Volatile
         var posicaoEm: Long = 0
 
-        /** O Android pediu para ir a um ponto do hino (arrastar a barra da notificação): avisa o JavaScript, que salta (`reproducao.irPara`). Em milissegundos. */
-        @Volatile
-        var aoIrPara: ((Long) -> Unit)? = null
-
         /** A ponte avisa que o progresso mudou: o serviço vivo atualiza só a sessão de mídia, sem refazer a notificação. */
         @Volatile
         var aoMudarProgresso: (() -> Unit)? = null
@@ -47,10 +43,6 @@ class ServicoAudio : Service() {
             posicaoMs = -1
             duracaoMs = 0
         }
-
-        /** Avisa o JavaScript que a pessoa tocou em "Parar" na notificação (definido pela ponte; nulo com o app fechado). */
-        @Volatile
-        var aoParar: (() -> Unit)? = null
 
         /**
          * `startForegroundService` obriga o serviço a chamar `startForeground` em poucos segundos; se a parada chegasse antes (tocar e pausar logo em
@@ -96,36 +88,16 @@ class ServicoAudio : Service() {
         /** Algo de mídia está pausado (a notificação fica, com "Tocar"). */
         fun pausadoAlgum(): Boolean = hinoPausado || metronomoPausado
 
-        /** Avisa o JavaScript que a pessoa tocou em "Tocar ou Pausar" na notificação ou no fone (definido pela ponte; o JavaScript decide e devolve o estado). */
-        @Volatile
-        var aoAlternar: (() -> Unit)? = null
-
         /** Título do hino que toca (a notificação o mostra enquanto `tocando`); o da gravação é o nome do app. */
         var tituloAtual = ""
 
         /** O serviço existe (criado e ainda não destruído): aí um pedido de atualização usa `startService`, que também vale com o app em segundo plano. */
         var ativo = false
-
-        /** O Android recusou subir o serviço de gravação: avisa o JavaScript, que deixa de contar com a proteção (definido pela ponte). */
-        @Volatile
-        var aoFalhar: (() -> Unit)? = null
-
-        /** Avisa o JavaScript que a pessoa tocou em "Parar" na notificação com o metrônomo ligado (definido pela ponte; nulo com o app fechado). */
-        @Volatile
-        var aoPararMetronomo: (() -> Unit)? = null
-
-        /** O Android recusou subir o serviço do metrônomo: avisa o JavaScript, que para e mostra o aviso. */
-        @Volatile
-        var aoFalharMetronomo: (() -> Unit)? = null
-
-        /** Avisa o JavaScript que a pessoa tocou em "Parar" na notificação durante uma gravação (definido pela ponte; nulo com o app fechado). */
-        @Volatile
-        var aoPararGravacao: (() -> Unit)? = null
     }
 
     private val trava by lazy { TravaDeCpu(this) }
     private val notificacao by lazy { NotificacaoServico(this) }
-    private val sessaoPreguicosa = lazy { SessaoDeMidia(this, this::alternarPeloFone, this::pararPelaNotificacao, { ms -> aoIrPara?.invoke(ms) }) }
+    private val sessaoPreguicosa = lazy { SessaoDeMidia(this, this::alternarPeloFone, this::pararPelaNotificacao, { ms -> AvisosDoServico.aoIrPara?.invoke(ms) }) }
     private val sessao by sessaoPreguicosa
 
     override fun onCreate() {
@@ -186,9 +158,9 @@ class ServicoAudio : Service() {
 
     /** O toque em "Parar" na notificação: avisa o JavaScript, zera o que o serviço segurava e se encerra. */
     private fun pararPelaNotificacao() {
-        aoParar?.invoke()
-        aoPararGravacao?.invoke()
-        aoPararMetronomo?.invoke()
+        AvisosDoServico.aoParar?.invoke()
+        AvisosDoServico.aoPararGravacao?.invoke()
+        AvisosDoServico.aoPararMetronomo?.invoke()
         tocando = false
         gravando = false
         metronomo = false
@@ -205,7 +177,7 @@ class ServicoAudio : Service() {
             return
         }
         if (gravando) return
-        val aviso = aoAlternar
+        val aviso = AvisosDoServico.aoAlternar
         if (aviso == null) {
             // A ponte foi solta (Activity destruída): ninguém responderia ao botão. Derruba a notificação em vez de deixar um "Tocar" morto.
             android.util.Log.w("bm", "Tocar ou Pausar sem a ponte do JavaScript; encerrando o serviço")
@@ -245,8 +217,8 @@ class ServicoAudio : Service() {
             tocando = false
             gravando = false
             metronomo = false
-            if (eraGravacao) aoFalhar?.invoke()
-            if (eraMetronomo) aoFalharMetronomo?.invoke()
+            if (eraGravacao) AvisosDoServico.aoFalhar?.invoke()
+            if (eraMetronomo) AvisosDoServico.aoFalharMetronomo?.invoke()
             stopSelf()
             return false
         }
