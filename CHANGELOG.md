@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.3.30] (2026-12-02)
+
+### Mudanças
+
+#### Novidades
+
+* segunda etapa com um trecho do soprano captado pelo microfone (I-57) (#406)
+* rolagem proativa por linha de música, com a linha tocada no topo (I-56) (#426)
+
+#### Correções
+
+* mantém no release (R8) os métodos @JavascriptInterface das pontes, inclusive os herdados (#428)
+* arrastar a barra de progresso não conta como rolagem manual (a letra esperava 4 s para acompanhar) (#401)
+* o texto da tela Sobre passa a citar o Diagnóstico de som como uso do microfone (#400)
+
+#### Código
+
+* reduz os WARN do Tezcat em bump, partituras e timbres (#435)
+* zera os FAIL do Tezcat em Partitura.svelte (#445)
+* zera o FAIL do Tezcat em normalizar e separa o que se guarda (#441)
+* reduz os WARN do Tezcat na página, extraindo o karaokê para funções puras (#443)
+* zera os FAIL do Tezcat em contextoPronto e na contagem de métodos (#442)
+
+… e mais 38 mudança(s).
+
+<!-- tezcat: bibliotecamusical v0.3.30 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ⚠️ **SRP** (Single Responsibility Principle) — 42 aviso(s).
+* ❌ **OCP** (Open/Closed Principle) — 5 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 8 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.6/100** — 605/613 classe(s) aprovada(s), 8 reprovada(s).
+
 ## [0.3.29] (2026-12-02)
 
 ### Mudanças
