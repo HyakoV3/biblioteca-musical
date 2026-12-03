@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import hinarioJson from "../src-tauri/exemplo/hinario.json";
 import {
-  BLOCOS_MINIMOS_POR_NOTA, CONTROLE_HZ, TRECHO_DO_DIAGNOSTICO, blocosDaNota, frequenciaDaNota, frequenciasDaNota, frequenciasDoTrecho, juntarNotas, medirNota, PICO_DO_APP_MIN_DBFS, TONS_HZ, goertzelDbfs, juntarTons, medirPiso, medirTom, percentil, picoDbfs, razaoDoRelogio, rmsDbfs, silencioDigital, veredito,
-  type BlocoDeMusica, type EntradaDoVeredito, type MedidaDaNota, type MedidaDoTom, type ResultadoDaMusica,
+  CONTROLE_HZ, PICO_DO_APP_MIN_DBFS, TONS_HZ, goertzelDbfs, juntarTons, medirPiso, medirTom, percentil, picoDbfs, razaoDoRelogio, rmsDbfs, silencioDigital, veredito,
+  type EntradaDoVeredito, type MedidaDoTom,
 } from "../src/lib/diagnosticoSom";
+import {
+  BLOCOS_MINIMOS_POR_NOTA, TRECHO_DO_DIAGNOSTICO, blocosDaNota, frequenciaDaNota, frequenciasDaNota, frequenciasDoTrecho, juntarNotas, medirNota,
+  type BlocoDeMusica, type MedidaDaNota, type ResultadoDaMusica,
+} from "../src/lib/diagnosticoSomNotas";
 
 // Sinais sintéticos e determinísticos (PRNG com semente): nenhum teste depende de áudio real.
 function prng(semente: number) {
@@ -244,35 +248,35 @@ describe("medirNota e juntarNotas (taxa 48 kHz)", () => {
   const blocosDe = (midi: number, opcoes = {}) => Array.from({ length: 6 }, (_, i) => bloco(midi, i, opcoes));
 
   it("a soma dos 3 harmônicos com ruído de -80 dBFS: detectada, com SNR alta", () => {
-    const m = medirNota(blocosDe(71), taxa, 71, TRANSP, piso);
+    const m = medirNota({ blocos: blocosDe(71), taxa: taxa, midi: 71, transposicao: TRANSP, piso: piso });
     expect(m.resultado).toBe("detectada");
     expect(m.snrDb!).toBeGreaterThan(30);
     expect(m.controle).toBe(false);
   });
   it("sem a fundamental (caixinha que não reproduz o grave) continua detectada pelos outros harmônicos", () => {
-    expect(medirNota(blocosDe(71, { harmonicos: [2, 3] }), taxa, 71, TRANSP, piso).resultado).toBe("detectada");
-    expect(medirNota(blocosDe(71, { harmonicos: [3] }), taxa, 71, TRANSP, piso).resultado).toBe("detectada");
+    expect(medirNota({ blocos: blocosDe(71, { harmonicos: [2, 3] }), taxa: taxa, midi: 71, transposicao: TRANSP, piso: piso }).resultado).toBe("detectada");
+    expect(medirNota({ blocos: blocosDe(71, { harmonicos: [3] }), taxa: taxa, midi: 71, transposicao: TRANSP, piso: piso }).resultado).toBe("detectada");
   });
   it("a nota deslocada de um semitom NÃO conta (a vizinhança relativa e o piso por frequência a recusam)", () => {
-    for (const semitons of [1, -1]) expect(medirNota(blocosDe(71, { semitons }), taxa, 71, TRANSP, piso).resultado, `${semitons}`).toBe("nao");
+    for (const semitons of [1, -1]) expect(medirNota({ blocos: blocosDe(71, { semitons }), taxa: taxa, midi: 71, transposicao: TRANSP, piso: piso }).resultado, `${semitons}`).toBe("nao");
   });
   it("só ruído, ou um tom fraco demais, não é nota", () => {
-    expect(medirNota(blocosDe(71, { harmonicos: [] }), taxa, 71, TRANSP, piso).resultado).toBe("nao");
-    expect(medirNota(blocosDe(71, { db: -85 }), taxa, 71, TRANSP, piso).resultado).toBe("nao"); // abaixo de -75 dBFS
+    expect(medirNota({ blocos: blocosDe(71, { harmonicos: [] }), taxa: taxa, midi: 71, transposicao: TRANSP, piso: piso }).resultado).toBe("nao");
+    expect(medirNota({ blocos: blocosDe(71, { db: -85 }), taxa: taxa, midi: 71, transposicao: TRANSP, piso: piso }).resultado).toBe("nao"); // abaixo de -75 dBFS
   });
   it("o controle no trítono que também volta marca a nota (o que passou pode ser ruído)", () => {
     const f0 = frequenciaDaNota(71, TRANSP);
-    const m = medirNota(blocosDe(71, { extra: [f0 * Math.SQRT2] }), taxa, 71, TRANSP, piso);
+    const m = medirNota({ blocos: blocosDe(71, { extra: [f0 * Math.SQRT2] }), taxa: taxa, midi: 71, transposicao: TRANSP, piso: piso });
     expect(m.resultado).toBe("detectada");
     expect(m.controle).toBe(true);
   });
   it("sem piso medido nenhuma nota é dada como ouvida", () => {
     const semPiso = medirPiso([], taxa, frequenciasDoTrecho());
-    expect(medirNota(blocosDe(71), taxa, 71, TRANSP, semPiso).resultado).toBe("nao");
+    expect(medirNota({ blocos: blocosDe(71), taxa: taxa, midi: 71, transposicao: TRANSP, piso: semPiso }).resultado).toBe("nao");
   });
   it("com menos de 2 blocos a nota fica sem_janela", () => {
     expect(BLOCOS_MINIMOS_POR_NOTA).toBe(2);
-    expect(medirNota(blocosDe(71).slice(0, 1), taxa, 71, TRANSP, piso)).toMatchObject({ resultado: "sem_janela", nivelDb: null, snrDb: null });
+    expect(medirNota({ blocos: blocosDe(71).slice(0, 1), taxa: taxa, midi: 71, transposicao: TRANSP, piso: piso })).toMatchObject({ resultado: "sem_janela", nivelDb: null, snrDb: null });
   });
 
   it("blocosDaNota descarta os blocos que atravessam a borda (ataque, eco da anterior e solta)", () => {
