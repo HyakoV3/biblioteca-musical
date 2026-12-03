@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-27, I-30, I-39, I-40, I-42, I-43, I-44, I-45, I-46, I-47, I-48, I-50, I-51 e I-52). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-41, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-27, I-30, I-39, I-40, I-42, I-43, I-44, I-45, I-46, I-47, I-48, I-50, I-51, I-52 e I-59). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-41, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`roadmap-implementadas.md`](roadmap-implementadas.md); os textos originais completos estão em
@@ -1076,6 +1076,52 @@ Misturar o som **filtrado** com o **original** (seco e molhado) antes do gravado
 - 0 FAIL e média acima de 90 no Python, com o baseline só encolhendo.
 - Nenhuma mudança na saída gerada (hash igual antes e depois) e `python3 -m unittest` verde.
 - A decisão sobre `content/…/pipeline` e sobre o bloco do release registrada em `tezcat.toml` e em `docs/tezcat-violacoes.md`.
+
+---
+
+## I-59 — Mashup de áudios: juntar várias gravações da mesma música num só
+
+- **Status:** anotada (viabilidade avaliada, sem código)
+- **Origem:** o responsável, 2026-12-03: tocar um instrumento que faz Soprano e Contralto, cantar por cima, pedir a um amigo o Baixo e o Tenor, e "com os 5 áudios unificar tudo".
+- **Prioridade:** a definir
+
+### O problema
+Hoje cada gravação é um arquivo isolado. Quem monta o hino em partes (um instrumento, a voz, um amigo) só consegue ouvir uma de cada vez ou juntar tudo fora do app, num editor de áudio.
+
+### O que se deseja
+Escolher de 2 a 6 gravações da biblioteca (ou importadas), alinhá-las no tempo, ajustar o volume de cada uma e gerar **um arquivo só** (mix), que entra na biblioteca como uma gravação nova e pode ser compartilhada como as outras.
+
+### Veredito: viável, e o difícil não é misturar, é alinhar
+- **Misturar é fácil e local.** `decodeAudioData` + `OfflineAudioContext` somam as faixas com um ganho por faixa; o resultado sai em WAV (codificador pequeno, sem dependência) ou é regravado em ogg/opus/m4a pelo `MediaRecorder`. Tudo no aparelho, sem rede, no espírito do app.
+- **Alinhar é o risco.** Duas gravações feitas separadas não começam no mesmo instante e, em Bluetooth, o que se ouve no fone chega 100 a 300 ms atrasado, então quem canta ou toca "em cima do guia" fica fora do tempo em relação ao que o app tocou. Três caminhos, do mais barato ao mais robusto:
+  1. **Ajuste manual** (obrigatório de qualquer forma): mostrar a forma de onda de cada faixa e deixar arrastar ou dar passos de 10 ms, com um botão "ouvir junto". Cobre a gravação de outra pessoa.
+  2. **Guia em comum:** quando as faixas foram feitas **ouvindo o mesmo guia** do app (hino ou metrônomo no fone, a Gravação com contexto da I-38), guardar na gravação **o instante, dentro do arquivo, em que o guia começou** (`inicioDoGuiaMs`, campo opcional em `MetaGravacao`). O alinhamento automático vira uma subtração; sobra só a latência do fone (calibrável uma vez, ou "use fone com fio").
+  3. **Marca sonora de entrada:** uma contagem ou bipe no começo de cada gravação para o amigo (que grava em outro celular, sem o app) e para o ajuste fino por correlação da contagem. Só vale se for barato.
+- **Memória.** Quatro minutos em mono a 48 kHz, em float, são ~46 MB por faixa decodificada; 5 faixas passam de 200 MB num aparelho modesto. Mitigar: decodificar em mono, rebaixar para 24 a 32 kHz no mix (a voz e os instrumentos do hinário cabem) e liberar cada faixa depois de somada.
+- **Níveis.** Faixas gravadas com filtros e volumes diferentes (I-48) pedem normalização por faixa e um limitador no fim, senão a soma distorce.
+
+### Perguntas em aberto
+1. As faixas do amigo vêm **de dentro do app** (ele grava num celular com o app e manda o arquivo) ou de **qualquer gravador**? Isso exige **importar áudio** (hoje não há) e aceitar m4a/ogg/webm/mp3.
+2. O mix guarda só o resultado ou também **a lista de faixas e ajustes** (para reabrir e refazer)? Guardar a lista é mais útil e custa um campo `mix` em `MetaGravacao`.
+3. Privacidade: a voz de outra pessoa entra no arquivo; o app só avisa que o consentimento é de quem grava, ou não diz nada?
+4. Limite de faixas e de duração (sugestão: 6 faixas, 8 minutos).
+5. Fica na tela das gravações (junto do player, `ideia-player-das-gravacoes.md`) ou numa tela própria?
+
+### Impacto técnico (hipóteses)
+- Função pura de mix (entrada: faixas com deslocamento em ms e ganho; saída: buffer) testável sem áudio real, com sinais sintéticos (senoides) e conferência de amplitude e de deslocamento.
+- `MetaGravacao` ganha, opcionais, `inicioDoGuiaMs` (gravações novas) e `mix` (origem do arquivo gerado); gravações antigas seguem válidas.
+- O instante do guia sai do `Gravador`/`GravacaoEmCurso` (hoje o relógio de 250 ms e o início do hino já existem); medir o atraso real entre "tocar" e "primeiro pedaço do arquivo".
+- Importar áudio é uma frente à parte (seletor de arquivo, limites de tamanho, formatos); pode ser a **fase 1** se o foco for gravar com o app dos dois lados.
+
+### Fases sugeridas
+1. Misturar gravações da própria biblioteca com ajuste manual e volume por faixa; sai WAV.
+2. Guardar `inicioDoGuiaMs` nas gravações novas e alinhar sozinho as que partilham o guia.
+3. Importar o áudio do amigo e a marca sonora de entrada.
+
+### Critérios de aceitação (propostos)
+- Duas faixas sintéticas com deslocamento conhecido saem alinhadas dentro de 10 ms.
+- Mix de 5 faixas de 4 minutos sem travar num aparelho modesto (Redmi) e sem estourar a memória.
+- O arquivo gerado abre no player e compartilha como qualquer gravação, e o app continua sem rede.
 
 ---
 
