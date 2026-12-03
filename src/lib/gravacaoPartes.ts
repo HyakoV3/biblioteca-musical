@@ -5,19 +5,20 @@ import type { Dependencias } from "./gravacaoEmCursoDeps";
 export class PartesDaGravacao {
   private partes: ParteTocada[] = [];
   private vezFinal: number | undefined;
-  private doHino = false;
+  private numero: number | undefined;
 
   /** Começa de novo para uma gravação cujo contexto de início é `inicio`; só hino gera lista. */
   zerar(inicio: ContextoGravacao | null): void {
     this.partes = [];
     this.vezFinal = undefined;
-    this.doHino = inicio?.origem === "hino";
+    this.numero = inicio?.origem === "hino" ? inicio.hino?.numero : undefined;
   }
 
   /** Anota a parte que toca agora (quando toca alguma). Chamada no começo, a cada tique do relógio e ao parar. */
   amostrar(ler: Dependencias["partesDoHino"]): void {
-    if (!ler || !this.doHino) return;
-    const { parte, vezFinal } = ler();
+    if (!ler || this.numero === undefined) return;
+    const { parte, numero, vezFinal } = ler();
+    if (numero !== this.numero) return; // outro hino (ou parte avulsa) tocando durante a gravação não conta
     this.partes = acrescentarParte(this.partes, parte);
     if (vezFinal !== undefined) this.vezFinal = vezFinal;
   }

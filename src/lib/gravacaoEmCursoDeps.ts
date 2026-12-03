@@ -64,7 +64,7 @@ export type Dependencias = {
   armazenamento: Pick<typeof gravacoes, "salvar" | "abrirSessao" | "guardarPedaco" | "descartarSessao" | "recuperarSessoes">;
   lerContexto: () => ContextoGravacao | null;
   /** Qual parte do hino toca agora ("intro" ou o número da vez; nulo se nada toca) e qual vez é o final do hino, se ele tem final. Ausente nos falsos dos testes: nada a observar. */
-  partesDoHino?: () => { parte: ParteTocada | null; vezFinal?: number };
+  partesDoHino?: () => AmostraDeParte;
   foneConectado: () => boolean;
   /** Sem fone, um som de cada vez: o hino e o metrônomo calam antes de gravar (o alto-falante entraria no microfone). */
   calarSons: () => void;
@@ -122,10 +122,14 @@ export function lerContextoReal(): ContextoGravacao | null {
   });
 }
 
+/** Uma leitura do que toca: a parte, de qual hino (para ignorar outro hino aberto durante a gravação) e qual vez é o final. */
+export type AmostraDeParte = { parte: ParteTocada | null; numero?: number; vezFinal?: number };
+
 /** A parte do hino que toca agora e qual vez é o final (a última, se o hino tem final), para registrar por que partes a gravação passou. */
-export function partesDoHinoReais(): { parte: ParteTocada | null; vezFinal?: number } {
+export function partesDoHinoReais(): AmostraDeParte {
   const atual = reproducao.atual;
-  return { parte: reproducao.parteTocando, ...(atual?.comFinal ? { vezFinal: atual.total } : {}) };
+  if (!atual || atual.parte !== "tudo") return { parte: null }; // nada toca, ou toca uma parte só: não é o hino inteiro
+  return { parte: reproducao.parteTocando, numero: atual.numero, ...(atual.comFinal ? { vezFinal: atual.total } : {}) };
 }
 
 const paginaEscondida = () => typeof document !== "undefined" && document.hidden;

@@ -131,7 +131,7 @@ describe("gravação em curso", () => {
     it("guarda, na ordem, introdução, 1ª, 2ª e o final, e qual vez é o final", async () => {
       const percurso: ("intro" | number | null)[] = ["intro", "intro", 1, 1, 2, 2, 3, null];
       let i = 0;
-      const { c, armazenamento } = montar({ lerContexto: doHino, partesDoHino: () => ({ parte: percurso[Math.min(i++, percurso.length - 1)], vezFinal: 3 }) });
+      const { c, armazenamento } = montar({ lerContexto: doHino, partesDoHino: () => ({ parte: percurso[Math.min(i++, percurso.length - 1)], numero: 10, vezFinal: 3 }) });
       await c.iniciar("desligado");
       await vi.advanceTimersByTimeAsync(250 * 6);
       await c.parar();
@@ -141,14 +141,26 @@ describe("gravação em curso", () => {
     });
 
     it("uma parte só fica registrada; sem parte tocando, nada é inventado", async () => {
-      const um = montar({ lerContexto: doHino, partesDoHino: () => ({ parte: 1 }) });
+      const um = montar({ lerContexto: doHino, partesDoHino: () => ({ parte: 1, numero: 10 }) });
       await um.c.iniciar("desligado");
       await um.c.parar();
       expect(guardado(um.armazenamento)?.hino?.partesTocadas).toEqual([1]);
-      const nenhum = montar({ lerContexto: doHino, partesDoHino: () => ({ parte: null }) });
+      const nenhum = montar({ lerContexto: doHino, partesDoHino: () => ({ parte: null, numero: 10 }) });
       await nenhum.c.iniciar("desligado");
       await nenhum.c.parar();
       expect(guardado(nenhum.armazenamento)?.hino?.partesTocadas).toBeUndefined();
+    });
+
+    it("outro hino (ou parte avulsa) tocando durante a gravação não entra na lista nem muda o final", async () => {
+      const lidas = [{ parte: 1, numero: 10 }, { parte: 3, numero: 11, vezFinal: 4 }, { parte: 4, numero: 11, vezFinal: 4 }, { parte: 2, numero: 10 }];
+      let i = 0;
+      const { c, armazenamento } = montar({ lerContexto: doHino, partesDoHino: () => lidas[Math.min(i++, lidas.length - 1)]! });
+      await c.iniciar("desligado");
+      await vi.advanceTimersByTimeAsync(250 * 3);
+      await c.parar();
+      const h = guardado(armazenamento)?.hino;
+      expect(h?.partesTocadas).toEqual([1, 2]);
+      expect(h?.vezFinal).toBeUndefined();
     });
 
     it("metrônomo e dependência ausente não geram lista", async () => {
