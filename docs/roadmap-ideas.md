@@ -1493,6 +1493,43 @@ Misturar o som **filtrado** com o **original** (seco e molhado) antes do gravado
 
 ---
 
+## I-53 — Partituras por instrumento (tom), com a opção de baixar vários
+
+- **Status:** em implementação (2026-12-01): os 6 pacotes estão publicados (Dó já existia) e o app (Rust por tom, manifesto, Ajustes e a aba Partitura) está na branch `feat/partituras-por-tom`. Antes: rascunho (2026-11-30). Os **4 pacotes de partituras já foram gerados e publicados** (Si♭, Lá, Mi♭ 2s e Fá, em `biblioteca-musical-pacotes`); falta o app deixar a pessoa escolher e baixar vários. O texto completo, com a ideia, o espaço em disco (cerca de 130 MB por tom instalado) e **todos os locais impactados**, está em [`ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md).
+- **Origem:** o responsável, 2026-11-30.
+
+## I-54 — Escolha múltipla das partituras, troca de instrumento no hino e aviso de atualização
+
+- **Status:** feita (2026-12-01), junto do I-53, na branch `feat/partituras-selecao-e-atualizacao`.
+- **Origem:** o responsável, 2026-12-01 (depois de testar o rc19).
+- **O que mudou:** (1) **Ajustes → Partituras:** a lista de 7 instrumentos tem uma caixa de seleção em cada linha (no lugar de um botão Baixar por linha) e **um botão único** embaixo ("Baixar (38 MB)", "Atualizar (19 MB)" ou "Baixar e atualizar (57 MB)"), que baixa os marcados e atualiza os desatualizados, um de cada vez (para no primeiro erro). Remover continua por linha, com a confirmação. (2) **Aba Partitura do hino:** botões com os instrumentos instalados que têm aquele hino (marcado = o que aparece, lembrado no aparelho) e um "+" que leva a Ajustes. (3) **Aviso de atualização:** o app guarda o SHA-256 do pacote que instalou de cada tom (`localStorage`, chave `partituras.versoes`) e compara com o do manifesto embutido: se for outro, a linha diz "Atualização disponível" e o botão único oferece Atualizar. Instalação anterior ao aviso (sem registro) conta como desatualizada, uma vez. As partituras embutidas do exemplo não entram.
+- **Ajuste (rc21, 2026-12-01):** depois de testar o rc20, a lista de 7 linhas ainda era comprida. O card Partituras virou um **resumo** ("Instaladas: Dó, Si♭", "Atualização disponível: …", "Mostrar partitura em") com o botão **Gerenciar instrumentos…**, que abre a lista com as caixas de seleção e o botão único. A lista abre sozinha enquanto nada está instalado e durante um download ou erro.
+- **Ajuste (rc23, 2026-12-01):** o botão "Gerenciar instrumentos…" virou um **chevron** (para baixo fechada, para cima aberta) na linha do título, na mesma coluna dos chevrons dos cartões; o resumo ficou **numa linha** ("Instaladas: Dó · ● 1 atualização") e um **segundo ⓘ** (só com pacote novo) explica quais instrumentos e o que a atualização faz; a caixa de seleção virou um **interruptor (toggle) no desenho do ToggleSwitch do PrimeVue 4** (tema Aura: 2,5 × 1,5 rem, miolo de 1 rem, cores em `tema.css`).
+- **Limite conhecido:** a fonte da versão é o manifesto **embutido** no app, então o aviso só aparece depois de uma versão nova do app com o manifesto atualizado (o fluxo "publicar o pacote → `montar-manifesto-partituras.py --aplicar` → versão do app" já existia). Avisar sem atualizar o app exigiria um manifesto remoto (uma consulta pequena por dia), deixado para depois.
+
+## I-55 — Landing page em bibliotecamusical.app (domínio, DNS e certificado)
+
+- **Status:** em andamento (2026-12-01): domínio comprado e **DNS pronto e propagado**; o site (landing e política em pt, en e es) está pronto no repositório `biblioteca-musical-landingpage`; falta o deploy, o certificado e a caixa de e-mail do contato.
+- **Origem:** o responsável, 2026-12-01 (handoff do DNS).
+- **Prioridade:** a definir; destrava a URL da política de privacidade (exigida pela Play Console) e a página de download do APK.
+
+### O que já está feito
+- **Domínio:** `bibliotecamusical.app`, comprado e com o **DNS pronto e propagado** (conferido em resolvedores públicos).
+- **Sem e-mail por enquanto:** o domínio foi configurado só para a landing page, então ainda **não envia nem recebe e-mail**. O contato público da política de privacidade (`contato@bibliotecamusical.app`) depende de criar a caixa e os registros de e-mail.
+- **Detalhes de infraestrutura** (onde o DNS roda, como mexer na zona, runbooks) ficam **fora deste repositório**, que é público: estão no repositório privado de infraestrutura do responsável.
+
+### O que falta
+1. **Cadastrar o domínio no Dokploy** da landing, com `bibliotecamusical.app` e `www`; o Traefik emite o certificado Let's Encrypt.
+2. **Certificado antes de divulgar:** o `.app` é HSTS preloaded, então só abre por HTTPS e **sem certificado válido o site não carrega**.
+3. **Decidir o redirecionamento** de `www` para o raiz (ou o contrário); hoje os dois resolvem para o servidor.
+4. **Publicar a landing e a política de privacidade** (o site está pronto no repositório `HyakoV3/biblioteca-musical-landingpage`; falta o deploy e a caixa de e-mail do contato) e, no app, mostrar o endereço na tela Sobre quando a página estiver no ar (vale um release).
+
+### Observações
+- Domínio novo, **separado** do projeto antigo BibliotecaMusical-CCB.
+- O ID do app (`app.bibliotecamusical`) é este domínio ao contrário (decidido em 2026-12-01; ver `roadmap-pendencias.md`).
+
+---
+
 ## I-56 — Rolagem proativa da partitura no karaokê (linha tocada no topo)
 
 - **Status:** anotada e revisada (2026-12-02); falta decidir a data de implementar. Uma revisão técnica de um Opus conferiu o desenho no código e nos SVGs (cópia fora do repositório) e corrigiu a primeira versão desta ideia: os itens abaixo já a incorporam.
@@ -1612,43 +1649,6 @@ O conjunto de vereditos cresce, e quem lê o `/1` não conhece os códigos novos
 ## Modelo para novas ideias
 
 ```markdown
-
----
-
-## I-53 — Partituras por instrumento (tom), com a opção de baixar vários
-
-- **Status:** em implementação (2026-12-01): os 6 pacotes estão publicados (Dó já existia) e o app (Rust por tom, manifesto, Ajustes e a aba Partitura) está na branch `feat/partituras-por-tom`. Antes: rascunho (2026-11-30). Os **4 pacotes de partituras já foram gerados e publicados** (Si♭, Lá, Mi♭ 2s e Fá, em `biblioteca-musical-pacotes`); falta o app deixar a pessoa escolher e baixar vários. O texto completo, com a ideia, o espaço em disco (cerca de 130 MB por tom instalado) e **todos os locais impactados**, está em [`ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md).
-- **Origem:** o responsável, 2026-11-30.
-
-## I-54 — Escolha múltipla das partituras, troca de instrumento no hino e aviso de atualização
-
-- **Status:** feita (2026-12-01), junto do I-53, na branch `feat/partituras-selecao-e-atualizacao`.
-- **Origem:** o responsável, 2026-12-01 (depois de testar o rc19).
-- **O que mudou:** (1) **Ajustes → Partituras:** a lista de 7 instrumentos tem uma caixa de seleção em cada linha (no lugar de um botão Baixar por linha) e **um botão único** embaixo ("Baixar (38 MB)", "Atualizar (19 MB)" ou "Baixar e atualizar (57 MB)"), que baixa os marcados e atualiza os desatualizados, um de cada vez (para no primeiro erro). Remover continua por linha, com a confirmação. (2) **Aba Partitura do hino:** botões com os instrumentos instalados que têm aquele hino (marcado = o que aparece, lembrado no aparelho) e um "+" que leva a Ajustes. (3) **Aviso de atualização:** o app guarda o SHA-256 do pacote que instalou de cada tom (`localStorage`, chave `partituras.versoes`) e compara com o do manifesto embutido: se for outro, a linha diz "Atualização disponível" e o botão único oferece Atualizar. Instalação anterior ao aviso (sem registro) conta como desatualizada, uma vez. As partituras embutidas do exemplo não entram.
-- **Ajuste (rc21, 2026-12-01):** depois de testar o rc20, a lista de 7 linhas ainda era comprida. O card Partituras virou um **resumo** ("Instaladas: Dó, Si♭", "Atualização disponível: …", "Mostrar partitura em") com o botão **Gerenciar instrumentos…**, que abre a lista com as caixas de seleção e o botão único. A lista abre sozinha enquanto nada está instalado e durante um download ou erro.
-- **Ajuste (rc23, 2026-12-01):** o botão "Gerenciar instrumentos…" virou um **chevron** (para baixo fechada, para cima aberta) na linha do título, na mesma coluna dos chevrons dos cartões; o resumo ficou **numa linha** ("Instaladas: Dó · ● 1 atualização") e um **segundo ⓘ** (só com pacote novo) explica quais instrumentos e o que a atualização faz; a caixa de seleção virou um **interruptor (toggle) no desenho do ToggleSwitch do PrimeVue 4** (tema Aura: 2,5 × 1,5 rem, miolo de 1 rem, cores em `tema.css`).
-- **Limite conhecido:** a fonte da versão é o manifesto **embutido** no app, então o aviso só aparece depois de uma versão nova do app com o manifesto atualizado (o fluxo "publicar o pacote → `montar-manifesto-partituras.py --aplicar` → versão do app" já existia). Avisar sem atualizar o app exigiria um manifesto remoto (uma consulta pequena por dia), deixado para depois.
-
-## I-55 — Landing page em bibliotecamusical.app (domínio, DNS e certificado)
-
-- **Status:** em andamento (2026-12-01): domínio comprado e **DNS pronto e propagado**; o site (landing e política em pt, en e es) está pronto no repositório `biblioteca-musical-landingpage`; falta o deploy, o certificado e a caixa de e-mail do contato.
-- **Origem:** o responsável, 2026-12-01 (handoff do DNS).
-- **Prioridade:** a definir; destrava a URL da política de privacidade (exigida pela Play Console) e a página de download do APK.
-
-### O que já está feito
-- **Domínio:** `bibliotecamusical.app`, comprado e com o **DNS pronto e propagado** (conferido em resolvedores públicos).
-- **Sem e-mail por enquanto:** o domínio foi configurado só para a landing page, então ainda **não envia nem recebe e-mail**. O contato público da política de privacidade (`contato@bibliotecamusical.app`) depende de criar a caixa e os registros de e-mail.
-- **Detalhes de infraestrutura** (onde o DNS roda, como mexer na zona, runbooks) ficam **fora deste repositório**, que é público: estão no repositório privado de infraestrutura do responsável.
-
-### O que falta
-1. **Cadastrar o domínio no Dokploy** da landing, com `bibliotecamusical.app` e `www`; o Traefik emite o certificado Let's Encrypt.
-2. **Certificado antes de divulgar:** o `.app` é HSTS preloaded, então só abre por HTTPS e **sem certificado válido o site não carrega**.
-3. **Decidir o redirecionamento** de `www` para o raiz (ou o contrário); hoje os dois resolvem para o servidor.
-4. **Publicar a landing e a política de privacidade** (o site está pronto no repositório `HyakoV3/biblioteca-musical-landingpage`; falta o deploy e a caixa de e-mail do contato) e, no app, mostrar o endereço na tela Sobre quando a página estiver no ar (vale um release).
-
-### Observações
-- Domínio novo, **separado** do projeto antigo BibliotecaMusical-CCB.
-- O ID do app (`app.bibliotecamusical`) é este domínio ao contrário (decidido em 2026-12-01; ver `roadmap-pendencias.md`).
 
 ---
 
