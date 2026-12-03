@@ -40,6 +40,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-37** | Busca inteligente | feita, a testar no aparelho | [`../ideia-busca-inteligente.md`](ideia-busca-inteligente.md), `src/lib/busca-*.ts`, PR #177 |
 | **I-38** | Gravar com contexto | feita | [`../ideia-gravacao-com-contexto.md`](ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, PRs #180 e #233 |
 | **I-41** | Suavizar o "Qual nota é essa?" | feita; ajustar os números no aparelho | [`../ideia-suavizar-afinador.md`](ideia-suavizar-afinador.md), `src/lib/suavizador.ts`, PR #186 |
+| **I-48** | Registrar o filtro de ruído que valeu na gravação | feita | `src/lib/gravacoes-registros.ts` (`MetaGravacao.filtro`, `SessaoAberta.filtro`), `src/lib/gravacaoEmCurso.svelte.ts`, `src/lib/contexto-texto.ts` (`linhaDoFiltro`, `textoDoEnvio`), `src/lib/ItemGravacao.svelte`, `tests/contexto.test.ts`, `tests/gravacaoEmCurso.test.ts` |
 | **I-49** | Troca rápida entre o hino e o Gravador | feita (fases B e D, botão flutuante arrastável) | `src/lib/BotaoTroca.svelte`, `src/lib/lugarDoHino.svelte.ts`, `src/lib/GravarComHino.svelte`, PRs #304, #305, #307 e #308 |
 | **I-53 e I-54** | Partituras por instrumento, escolha múltipla e aviso de atualização | feita (rc19 a rc23) | [`../ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](pacote-de-partituras.md), `src/lib/partituras/`, PRs #341 e #344 |
 | **I-55** | Site em bibliotecamusical.app | feita e no ar | repositório `HyakoV3/biblioteca-musical-landingpage`, PR #366 (Sobre) |
@@ -252,7 +253,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
   andamento e tom); o card mostra e o envio leva um texto curto em pt, en ou es (texto do envio, nome do arquivo e área de transferência).
 - **Onde:** [`../ideia-gravacao-com-contexto.md`](ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, `src/lib/contexto-texto.ts`,
   `tests/contexto.test.ts`. **PRs #180 e #233.**
-- **Pendente:** registrar o filtro de ruído usado (I-48); qual canal o professor de fato vê em cada app de mensagem.
+- **Pendente:** qual canal o professor de fato vê em cada app de mensagem.
 
 ## I-41 — Suavizar o movimento do "Qual nota é essa?"
 - **O que virou:** um suavizador puro (média exponencial dos cents, `τ` = 150 ms, salta na troca de nota e na volta do silêncio), uma

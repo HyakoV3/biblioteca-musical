@@ -1,5 +1,6 @@
 // O TEXTO do contexto de uma gravação (I-38): as linhas (na tela do app), o Markdown enviado e o resumo do card. Puro: recebe o tradutor pronto. Os dados e a leitura ficam em contexto.ts.
 
+import { ehFiltroDeRuido, type FiltroDeRuido } from "./filtroDeRuido";
 import type { Idioma } from "./i18n/index.svelte";
 import { tipoDaVoz } from "./instrumentos";
 import { nomeDaTonalidade, type Notacao } from "./notacao";
@@ -93,10 +94,21 @@ export function linhasDoContexto(c: ContextoGravacao, t: Tradutor, idioma: strin
   return [];
 }
 
+/** A linha do filtro de ruído que valeu na gravação (I-48), com o nome que Ajustes e o Gravador usam (Baixo, Médio, Alto); sem filtro, "Sem filtro de ruído". Gravação antiga, sem o dado, não tem a linha. */
+export function linhaDoFiltro(filtro: FiltroDeRuido | undefined, t: Tradutor): LinhaDoContexto[] {
+  if (!filtro || !ehFiltroDeRuido(filtro)) return [];
+  return [{ texto: filtro === "desligado" ? t("ctx.sem_filtro") : t("ctx.filtro", { nome: t(`gravador.ruido_${filtro}`) }) }];
+}
+
 /** O texto em Markdown (só `*negrito*`, `_itálico_` e `- ` de lista: o que os apps de mensagem entendem), no idioma de `t`. Linhas que não se aplicam não aparecem. */
 export function textoDoContexto(c: ContextoGravacao, t: Tradutor, idioma: string, notacao: Notacao = "auto"): string {
+  return textoDoEnvio(c, t, idioma, { notacao });
+}
+
+/** O texto enviado: o do contexto e, no fim, a linha do filtro de ruído que valeu na gravação (I-48), quando se sabe qual foi. */
+export function textoDoEnvio(c: ContextoGravacao, t: Tradutor, idioma: string, { notacao = "auto", filtro }: { notacao?: Notacao; filtro?: FiltroDeRuido } = {}): string {
   const linhas: string[] = [`*${t("ctx.titulo")}*`];
-  for (const l of linhasDoContexto(c, t, idioma, { paraMarkdown: true, notacao })) linhas.push(`- ${l.texto}${l.nota ? ` _(${l.nota})_` : ""}`);
+  for (const l of [...linhasDoContexto(c, t, idioma, { paraMarkdown: true, notacao }), ...linhaDoFiltro(filtro, t)]) linhas.push(`- ${l.texto}${l.nota ? ` _(${l.nota})_` : ""}`);
   if (c.mudouDurante) linhas.push(`_${t("ctx.mudou")}_`);
   return linhas.join("\n");
 }

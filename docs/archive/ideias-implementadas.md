@@ -154,3 +154,35 @@ Uma segunda etapa, **só com a caixinha e o microfone do próprio celular** (nad
 - Testes com sinais sintéticos cobrem cada veredito (não tocou, gravou mudo, gravou sem a nota, nota fora da tolerância, tudo certo).
 - O áudio gravado, se guardado, nunca é enviado sem ação da pessoa.
 - Calibrado em pelo menos dois aparelhos reais (o Motorola e o Redmi já usados na fase 1).
+
+## I-48 — Registrar o nível de filtragem na gravação (em `MetaGravacao`, fora do contexto)
+
+- **Status (ao ser feita, 2026-12-03):** implementada; os pontos abaixo foram decididos assim: a linha aparece também com o filtro **desligado** ("Sem filtro de ruído") e o nome é o de Ajustes e do Gravador (Baixo, Médio, Alto). Status anterior: anotada e **revisada** (2026-11-27, subagente Opus): o filtro a registrar é o **efetivo**, num campo próprio de `MetaGravacao`, fora do `contexto`.
+- **Origem:** o responsável, 2026-11-27, ao testar o envio da gravação com contexto: "anota aí, no contexto gravar o nível de filtragem".
+- **Prioridade:** a definir.
+
+### O problema
+
+O contexto da gravação (I-38, `contexto.ts`) diz o que tocava no fone (metrônomo ou hino), mas não diz **como o som foi captado**. Quem recebe o áudio não sabe se havia filtro de ruído, e o filtro muda o que se ouve: o Médio e o Alto são feitos para voz falada e podem abafar notas longas de instrumento e vozes em coro (`gravador.ruido_aviso`).
+
+### O que se deseja
+
+Guardar, **junto da gravação** (campo próprio de `MetaGravacao`, não dentro do `contexto`), o filtro de ruído que **de fato valeu** (`desligado`, `android`, `rnnoise` ou `gtcrn`, de `filtroDeRuido.ts`) e mostrá-lo como mais uma linha do texto enviado e do card, por exemplo "Filtro de ruído: desligado" ou "Filtro de ruído: Médio (RNNoise)".
+
+### Perguntas em aberto
+
+1. ~~Registrar também quando não há metrônomo nem hino?~~ **Resolvida pela revisão:** o `contexto` é nulo sem fone ou sem nada tocando (`contexto.ts:64-100`) e `contextoValido` só aceita `origem` metrônomo ou hino, então o filtro **não cabe dentro do contexto**; vai em `MetaGravacao` e vale para toda gravação. Resta decidir se a linha aparece também quando não há contexto.
+2. Mostrar a linha também com o filtro **desligado** (é a informação de que o som está fiel), ou só quando ligado?
+3. O nome na tela: o de Ajustes ("Médio", "Alto") ou o técnico (RNNoise, GTCRN)?
+
+### Impacto técnico (hipóteses)
+
+- `MetaGravacao` (`gravacoes.ts:10`) ganha um campo opcional `filtro` (só acrescentar; gravações antigas não o têm). **Gravar o filtro efetivo, não o escolhido:** o filtro pode falhar e a gravação seguir sem ele (`gravador.ts:252-254`, `filtroFalhou` em `Gravador.svelte:108`); registrar o escolhido mentiria. O "android" pode não se aplicar no aparelho: conferir com `track.getSettings()`.
+- `linhasDoContexto` e `textoDoContexto` (ou um texto à parte, já que não há contexto sem fone) ganham a linha; chaves novas em pt, en e es. O valor vem do que o gravador aplicou ao começar, não de `preferencias`.
+- O filtro vale para a gravação inteira (a escolha só vale na próxima), então não entra em `mudouDurante`.
+
+### Critérios de aceitação (propostos)
+
+- Uma gravação feita com cada filtro mostra a linha certa no card e no texto enviado.
+- Gravações antigas continuam abrindo, sem a linha.
+- Teste unitário de `contexto.ts` para o campo e para a linha, nos 3 idiomas.

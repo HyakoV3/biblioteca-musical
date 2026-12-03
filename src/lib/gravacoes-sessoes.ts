@@ -1,6 +1,7 @@
 // As sessões de gravação (AND-002): o registro que abre, os pedaços que chegam e a recuperação do que ficou aberto se o app caiu.
 
 import type { ContextoGravacao } from "./contexto";
+import type { FiltroDeRuido } from "./filtroDeRuido";
 import { pedido, transacao } from "./gravacoes-banco";
 import { ConsultasDasGravacoes } from "./gravacoes-consultas";
 import { faixaDaSessao, guardarArquivo, metaRecuperada, novoId, removerSessao } from "./gravacoes-registros";
@@ -8,9 +9,9 @@ import type { MetaGravacao, SessaoAberta } from "./gravacoes-registros";
 
 export class SessoesDasGravacoes extends ConsultasDasGravacoes {
   /** Abre uma sessão de gravação (AND-002): daqui em diante os pedaços entram por `guardarPedaco`. Devolve o id da sessão. */
-  async abrirSessao(tipo: string, contexto?: ContextoGravacao | null): Promise<string> {
+  async abrirSessao(tipo: string, contexto?: ContextoGravacao | null, filtro?: FiltroDeRuido): Promise<string> {
     const banco = await this.banco();
-    const sessao: SessaoAberta = { id: novoId(), criadaEm: Date.now(), tipo, ...(contexto ? { contexto } : {}) };
+    const sessao: SessaoAberta = { id: novoId(), criadaEm: Date.now(), tipo, ...(contexto ? { contexto } : {}), ...(filtro ? { filtro } : {}) };
     await transacao(banco, ["sessoes"], "readwrite", (t) => {
       t.objectStore("sessoes").put(sessao);
     });

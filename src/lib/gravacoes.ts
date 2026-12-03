@@ -4,6 +4,7 @@
 // A conexão, o esquema do banco e a transação ficam em `gravacoes-banco.ts`; os registros e as peças puras, em `gravacoes-registros.ts`; este arquivo reexporta o que é público deles.
 
 import type { ContextoGravacao } from "./contexto";
+import type { FiltroDeRuido } from "./filtroDeRuido";
 import { rastro } from "./gravador";
 import { pedido, transacao } from "./gravacoes-banco";
 import { SessoesDasGravacoes } from "./gravacoes-sessoes";
@@ -28,6 +29,8 @@ export type EntradaDeGravacao = {
   tipo: string;
   segundos: number;
   contexto?: ContextoGravacao | null;
+  /** O filtro de ruído que de fato valeu (I-48). */
+  filtro?: FiltroDeRuido;
   /** A sessão de recuperação de onde a gravação veio dos pedaços: sai na mesma transação. */
   sessao?: string | null;
 };
@@ -38,14 +41,14 @@ export class Gravacoes extends SessoesDasGravacoes {
    * no CI, o `put` de um Blob feito pelo MediaRecorder nunca confirmava (o gravador entregava o arquivo e o armazenamento ficava mudo). A leitura entende os
    * dois formatos, então o que já estava guardado como Blob continua tocando.
    */
-  async salvar({ blob, tipo, segundos, contexto, sessao }: EntradaDeGravacao): Promise<MetaGravacao> {
+  async salvar({ blob, tipo, segundos, contexto, filtro, sessao }: EntradaDeGravacao): Promise<MetaGravacao> {
     const comeco = performance.now();
     rastro(`lendo os ${blob.size} bytes do arquivo`);
     const dados = await blob.arrayBuffer();
     rastro(`bytes lidos em ${Math.round(performance.now() - comeco)} ms; abrindo o armazenamento`);
     const banco = await this.banco();
     rastro(`armazenamento pronto em ${Math.round(performance.now() - comeco)} ms`);
-    const meta = novaMeta(blob, tipo, segundos, contexto);
+    const meta = novaMeta(blob, tipo, segundos, { contexto, filtro });
     // Com `sessao` (a gravação que veio dos pedaços), a sessão sai NA MESMA transação: se o app cair entre uma coisa e outra, a próxima abertura não recupera uma segunda cópia do que já está guardado.
     if (sessao) this.encerradas.add(sessao);
     await transacao(banco, sessao ? ["meta", "blobs", "sessoes", "pedacos"] : ["meta", "blobs"], "readwrite", (t) => {

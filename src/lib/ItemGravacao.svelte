@@ -2,7 +2,7 @@
   import { onDestroy, tick } from "svelte";
   import { Confirmacao } from "./confirmacao.svelte";
   import { compartilharGravacao, contextoFoiCopiado, nomeDoArquivo, podeCompartilhar, tipoSemCodec } from "./compartilhar";
-  import { contextoValido, linhasDoContexto, resumoDoContexto, textoDoContexto } from "./contexto";
+  import { contextoValido, linhaDoFiltro, linhasDoContexto, resumoDoContexto, textoDoEnvio as montarTextoDoEnvio } from "./contexto";
   import { corrigirDuracao, formatarTamanho, formatarTempo, nomeDoFormato } from "./gravador";
   import { gravacoes, type MetaGravacao, type Mudancas } from "./gravacoes";
   import { i18n } from "./i18n/index.svelte";
@@ -129,10 +129,10 @@
   let contextoCopiado = $state(false);
   const sePodeEnviar = podeCompartilhar();
   const contexto = $derived(contextoValido(meta.contexto));
-  const textoDoEnvio = $derived(contexto ? textoDoContexto(contexto, tr, i18n.idioma, notacao.atual) : "");
+  const textoDoEnvio = $derived(contexto ? montarTextoDoEnvio(contexto, tr, i18n.idioma, { notacao: notacao.atual, filtro: meta.filtro }) : "");
   /** O resumo de uma linha no card e as linhas completas ao abrir (as mesmas do texto enviado, sem a formatação). */
   const resumo = $derived(contexto ? resumoDoContexto(contexto, tr) : "");
-  const linhasContexto = $derived(contexto ? linhasDoContexto(contexto, tr, i18n.idioma, { notacao: notacao.atual }) : []);
+  const linhasContexto = $derived(contexto ? [...linhasDoContexto(contexto, tr, i18n.idioma, { notacao: notacao.atual }), ...linhaDoFiltro(meta.filtro, tr)] : []);
   /** O diálogo de envio só existe no DOM enquanto está aberto (com muitas gravações, um `<dialog>` por item pesaria à toa). */
   let dialogoAberto = $state(false);
   let dialogo = $state<HTMLDialogElement | null>(null);

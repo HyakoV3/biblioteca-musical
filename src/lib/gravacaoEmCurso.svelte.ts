@@ -48,6 +48,8 @@ export class GravacaoEmCurso {
   private ocupadoAgora = false;
   /** O contexto do instante em que a gravação começou; ao parar (lido ANTES de qualquer espera), vira o contexto guardado, com a marca de que algo mudou, se mudou. */
   private contextoDoInicio: ContextoGravacao | null = null;
+  /** O filtro de ruído que de fato valeu nesta gravação (se o escolhido não carregou, "desligado"): vai para o registro da gravação (I-48). */
+  private filtroAplicado: FiltroDeRuido = "desligado";
   /** As partes do hino por que a gravação passou (introdução e cada vez), na ordem; entram no contexto guardado ao parar. */
   private readonly partes: PartesDaGravacao = novasPartesDaGravacao();
   private ouvintes: (() => void)[] = [];
@@ -106,13 +108,14 @@ export class GravacaoEmCurso {
     }
     // O microfone chegou e a pessoa ainda quer gravar: liga o estado, a medição, a sessão de recuperação e os ouvintes.
     this.contextoDoInicio = d.lerContexto();
+    this.filtroAplicado = pedido.filtroFalhou ? "desligado" : filtro;
     this.partes.zerar(this.contextoDoInicio);
     this.partes.amostrar(this.d.partesDoHino);
     this.gravando = true;
     this.protegida = protegida;
     this.exigirServico = opcoes.exigirServico === true;
     this.medicao.iniciar();
-    this.sessoes.abrir(this.gravador, this.contextoDoInicio);
+    this.sessoes.abrir(this.gravador, this.contextoDoInicio, this.filtroAplicado);
     this.ouvintes.push(...ligarOuvintes(d, this));
     return { cancelada: false, erro: null, filtroFalhou: pedido.filtroFalhou };
   }
@@ -137,7 +140,7 @@ export class GravacaoEmCurso {
       entregarResultado(this, { tipo: "vazia" });
       return;
     }
-    entregarResultado(this, await guardarGravacao(this.d, this.sessoes, { nova, contexto, sessao }));
+    entregarResultado(this, await guardarGravacao(this.d, this.sessoes, { nova, contexto, filtro: this.filtroAplicado, sessao }));
   }
 
   /** A aba do Gravador saiu de cena: cancela um pedido de microfone que esperava, ou para a gravação, e DEVOLVE o microfone. O que já foi gravado fica. */

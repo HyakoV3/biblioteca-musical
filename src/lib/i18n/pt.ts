@@ -341,6 +341,8 @@ export const pt = {
   "ctx.parte_intro": "Parte: introdução",
   "ctx.parte_vez": "Parte: vez {n}",
   "ctx.mudou": "Os valores são do início.",
+  "ctx.sem_filtro": "Sem filtro de ruído",
+  "ctx.filtro": "Filtro de ruído: {nome}",
   "ctx.partes_tocadas": "Partes tocadas: {lista}",
   "ctx.item_intro": "introdução",
   "ctx.item_vez": "{n}ª vez",

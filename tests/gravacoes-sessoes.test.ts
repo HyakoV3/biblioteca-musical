@@ -28,6 +28,16 @@ describe("gravação em pedaços e recuperação (AND-002)", () => {
     expect(await depois.recuperarSessoes()).toEqual([]); // e não recupera duas vezes
   });
 
+  it("a sessão recuperada leva o filtro de ruído da gravação (I-48)", async () => {
+    const fabrica = new IDBFactory();
+    const antes = new Gravacoes(() => fabrica);
+    const id = await antes.abrirSessao("audio/webm", null, "gtcrn");
+    await antes.guardarPedaco(id, 0, pedaco(1));
+    await antes.fechar();
+    const [meta] = await new Gravacoes(() => fabrica).recuperarSessoes();
+    expect(meta?.filtro).toBe("gtcrn");
+  });
+
   it("a gravação em curso (a de `excluir`) não é tratada como sobra", async () => {
     const g = novo();
     const id = await g.abrirSessao("audio/webm");

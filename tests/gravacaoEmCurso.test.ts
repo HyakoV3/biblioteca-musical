@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GravacaoEmCurso, guardarComPrazo, type Dependencias, type Resultado } from "../src/lib/gravacaoEmCurso.svelte";
+import type { FiltroDeRuido } from "../src/lib/filtroDeRuido";
 import type { Gravacao, Gravador } from "../src/lib/gravador";
 import { LimiteEstourado, type MetaGravacao } from "../src/lib/gravacoes";
 
@@ -17,9 +18,11 @@ class GravadorFalso {
   falhaAoIniciar: unknown = null;
   entregue: Gravacao | null = gravacao();
   soltou = 0;
-  async iniciar() {
+  /** Se preenchido, é o filtro que "de fato valeu" (um neural que não carregou devolve "desligado"); senão vale o pedido. */
+  aplicado: FiltroDeRuido | null = null;
+  async iniciar(opcoes: { filtro?: FiltroDeRuido } = {}) {
     if (this.falhaAoIniciar) throw this.falhaAoIniciar;
-    return "desligado" as const;
+    return this.aplicado ?? opcoes.filtro ?? "desligado";
   }
   async parar() {
     return this.entregue;
@@ -104,7 +107,7 @@ describe("gravação em curso", () => {
     expect(c.gravando).toBe(true);
     expect(c.protegida).toBe(true);
     expect(chamadas).toEqual(["ligar"]);
-    expect(armazenamento.abrirSessao).toHaveBeenCalledWith("audio/webm", null);
+    expect(armazenamento.abrirSessao).toHaveBeenCalledWith("audio/webm", null, "desligado");
     await vi.advanceTimersByTimeAsync(0);
     g.aoPedaco?.(0, new Blob([new Uint8Array(1)]));
     g.aoPedaco?.(1, new Blob([new Uint8Array(1)]));
@@ -172,6 +175,34 @@ describe("gravação em curso", () => {
       await sem.c.iniciar("desligado");
       await sem.c.parar();
       expect(guardado(sem.armazenamento)?.hino?.partesTocadas).toBeUndefined();
+    });
+  });
+
+  describe("filtro de ruído que valeu (I-48)", () => {
+    const guardadoCom = (a: { salvar: { mock: { calls: unknown[][] } } }) => (a.salvar.mock.calls[0] as unknown as [{ filtro?: FiltroDeRuido }])[0].filtro;
+
+    it("grava o filtro escolhido junto da gravação e na sessão de recuperação", async () => {
+      const { c, armazenamento } = montar();
+      await c.iniciar("rnnoise");
+      expect((armazenamento.abrirSessao.mock.calls[0] as unknown as [string, unknown, FiltroDeRuido])[2]).toBe("rnnoise");
+      await c.parar();
+      expect(guardadoCom(armazenamento)).toBe("rnnoise");
+    });
+
+    it("um filtro que não carregou conta como desligado (registrar o escolhido mentiria)", async () => {
+      const { c, g, armazenamento } = montar();
+      g.aplicado = "desligado";
+      const r = await c.iniciar("gtcrn");
+      expect(r.filtroFalhou).toBe("gtcrn");
+      await c.parar();
+      expect(guardadoCom(armazenamento)).toBe("desligado");
+    });
+
+    it("sem filtro, grava \"desligado\" (o dado existe: o som está fiel)", async () => {
+      const { c, armazenamento } = montar();
+      await c.iniciar("desligado");
+      await c.parar();
+      expect(guardadoCom(armazenamento)).toBe("desligado");
     });
   });
 

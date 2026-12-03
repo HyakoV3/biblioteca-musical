@@ -1,6 +1,7 @@
 // As sessões de recuperação (AND-002) da gravação em curso e o guardar com prazo: os pedaços vão sendo guardados numa sessão, e uma queda do app deixa o que já foi gravado.
 // Separado de `gravacaoEmCurso.svelte.ts`.
 import type { ContextoGravacao } from "./contexto";
+import type { FiltroDeRuido } from "./filtroDeRuido";
 import type { Dependencias, Resultado } from "./gravacaoEmCursoDeps";
 import { guardarComPrazo } from "./gravacaoEmCursoDeps";
 import { rastro, type Gravacao, type Gravador } from "./gravador";
@@ -16,9 +17,9 @@ export class SessoesDeRecuperacao {
   constructor(private readonly armazenamento: () => Dependencias["armazenamento"]) {}
 
   /** Abre a sessão de recuperação e liga o gravador a ela: cada pedaço que chega (um por segundo) é guardado na hora. Falhar aqui não atrapalha a gravação. */
-  abrir(gravador: Gravador, contexto: ContextoGravacao | null): void {
+  abrir(gravador: Gravador, contexto: ContextoGravacao | null, filtro: FiltroDeRuido): void {
     const armazenamento = this.armazenamento();
-    const aberta = armazenamento.abrirSessao(gravador.tipo || "audio/webm", contexto).then(
+    const aberta = armazenamento.abrirSessao(gravador.tipo || "audio/webm", contexto, filtro).then(
       (id): string | null => id,
       (e) => {
         console.warn("gravador: não foi possível abrir a sessão de recuperação", e);
@@ -63,17 +64,18 @@ export class SessoesDeRecuperacao {
 export type Parada = {
   nova: Gravacao;
   contexto: ContextoGravacao | null;
+  filtro: FiltroDeRuido;
   sessao: Sessao;
 };
 
 /** Guarda a gravação (com prazo). Se não der, ela fica à mão (na tela do Gravador, se há uma) e a sessão de recuperação NÃO é apagada: a próxima abertura do app ainda a recupera. */
 export async function guardarGravacao(d: Dependencias, sessoes: SessoesDeRecuperacao, parada: Parada): Promise<Resultado> {
-  const { nova, contexto, sessao } = parada;
+  const { nova, contexto, filtro, sessao } = parada;
   rastro(`guardando ${nova.bytes} bytes`);
   const comeco = d.agora();
   // A sessão sai na MESMA transação que guarda a gravação (se o app cair no meio, nada fica duplicado na próxima abertura).
   const idDaSessao = sessao ? await sessao : null;
-  const r = await guardarComPrazo(d.armazenamento.salvar({ blob: nova.blob, tipo: nova.tipo, segundos: nova.segundos, contexto, sessao: idDaSessao }));
+  const r = await guardarComPrazo(d.armazenamento.salvar({ blob: nova.blob, tipo: nova.tipo, segundos: nova.segundos, contexto, filtro, sessao: idDaSessao }));
   if (r.guardada) {
     rastro(`guardada em ${Math.round(d.agora() - comeco)} ms`);
     URL.revokeObjectURL(nova.url); // o arquivo já está no armazenamento; a lista o lê de lá quando a pessoa tocar em Ouvir
