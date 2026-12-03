@@ -2,6 +2,7 @@
 // `Gravador.svelte`: a tela inicial é desmontada ao abrir um hino, e, com o serviço do Android assumindo a gravação, ela TEM de seguir (como o clique do metrônomo, que também vive fora da tela).
 // O componente só mostra o estado e, quando existe, recebe o resultado em `aoTerminar` (para pôr a gravação nova na lista). Sem componente por perto, o resultado vira o aviso `perdida`.
 import { marcarMudanca, type ContextoGravacao } from "./contexto";
+import { novasPartesDaGravacao, type PartesDaGravacao } from "./gravacaoPartes";
 import type { FiltroDeRuido } from "./filtroDeRuido";
 import { Gravador } from "./gravador";
 import { SessoesDeRecuperacao, guardarGravacao } from "./gravacaoSessoes";
@@ -47,13 +48,15 @@ export class GravacaoEmCurso {
   private ocupadoAgora = false;
   /** O contexto do instante em que a gravação começou; ao parar (lido ANTES de qualquer espera), vira o contexto guardado, com a marca de que algo mudou, se mudou. */
   private contextoDoInicio: ContextoGravacao | null = null;
+  /** As partes do hino por que a gravação passou (introdução e cada vez), na ordem; entram no contexto guardado ao parar. */
+  private readonly partes: PartesDaGravacao = novasPartesDaGravacao();
   private ouvintes: (() => void)[] = [];
   private deps: Dependencias | null;
 
   constructor(deps?: Dependencias) {
     this.deps = deps ?? null;
     this.gravador = this.d.criarGravador();
-    this.medicao = new Medicao(this, this.gravador, () => this.d.agora());
+    this.medicao = new Medicao(this, this.gravador, () => this.d.agora(), () => this.partes.amostrar(this.d.partesDoHino));
     // A gravação parou sozinha (o sistema tirou o microfone, o gravador falhou): guarda o que já foi gravado, em vez de a tela seguir "gravando".
     this.gravador.aoInterromper = () => {
       if (this.gravando) void this.parar();
@@ -103,6 +106,8 @@ export class GravacaoEmCurso {
     }
     // O microfone chegou e a pessoa ainda quer gravar: liga o estado, a medição, a sessão de recuperação e os ouvintes.
     this.contextoDoInicio = d.lerContexto();
+    this.partes.zerar(this.contextoDoInicio);
+    this.partes.amostrar(this.d.partesDoHino);
     this.gravando = true;
     this.protegida = protegida;
     this.exigirServico = opcoes.exigirServico === true;
@@ -114,7 +119,8 @@ export class GravacaoEmCurso {
 
   async parar(): Promise<void> {
     if (!this.gravando) return; // outra parada já está em andamento
-    const contexto = marcarMudanca(this.contextoDoInicio, this.d.lerContexto()); // antes de qualquer espera: o que mudar enquanto o arquivo fecha não conta
+    this.partes.amostrar(this.d.partesDoHino);
+    const contexto = this.partes.aplicar(marcarMudanca(this.contextoDoInicio, this.d.lerContexto())); // antes de qualquer espera: o que mudar enquanto o arquivo fecha não conta
     // O lado síncrono da parada: tira a gravação de cena (relógio, estado, serviço, ouvintes); a sessão de recuperação dela passa a "fechando".
     const sessao = this.sessoes.fechar();
     this.tentativa++;

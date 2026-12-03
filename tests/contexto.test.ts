@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contextoValido, limparParaMarkdown, linhasDoContexto, marcarMudanca, montarContexto, resumoDoContexto, textoDoContexto, type Entrada } from "../src/lib/contexto";
+import { acrescentarParte, comPartesTocadas, contextoValido, limparParaMarkdown, linhasDoContexto, marcarMudanca, montarContexto, resumoDoContexto, textoDoContexto, type Entrada, type ParteTocada } from "../src/lib/contexto";
 import { pt } from "../src/lib/i18n/pt";
 import { en } from "../src/lib/i18n/en";
 import { es } from "../src/lib/i18n/es";
@@ -114,7 +114,7 @@ describe("textoDoContexto", () => {
     expect(t).not.toContain("sem ");
     expect(t).toContain("Transposição: −2 semitons");
     expect(t).toContain("Parte: vez 2");
-    expect(t).toContain("_Algo mudou durante a gravação");
+    expect(t).toContain("_Os valores são do início.");
   });
   it("título sem caracteres de formatação", () => {
     expect(limparParaMarkdown("A *bela* _voz_ ~x~ `y`")).toBe("A bela voz x y");
@@ -179,5 +179,69 @@ describe("linhas e resumo do contexto (o card da gravação)", () => {
     expect(resumoDoContexto(montarContexto({ ...base, hino: hino({ andamento: 60, transposicao: 1 }) })!, pt_)).toBe("hino 10 · 60 bpm · +1 semitom");
     expect(resumoDoContexto(montarContexto({ ...base, hino: hino({ transposicao: -2 }) })!, pt_)).toBe("hino 10 · 69 bpm · −2 semitons");
     expect(resumoDoContexto(montarContexto({ ...base, metronomo: { ligado: true, bpm: 65, compasso: 4 } })!, pt_)).toBe("metrônomo, 65 bpm");
+  });
+});
+
+describe("partes tocadas durante a gravação", () => {
+  const doHino = () => montarContexto({ ...base, hino: hino() })!;
+
+  it("acrescentarParte: ordem da primeira vez; repetida ou nula não muda nada", () => {
+    let partes: ParteTocada[] = [];
+    for (const p of ["intro", "intro", 1, null, 1, 2, "intro", 3] as (ParteTocada | null)[]) partes = acrescentarParte(partes, p);
+    expect(partes).toEqual(["intro", 1, 2, 3]);
+    expect(acrescentarParte(partes, 2)).toBe(partes);
+  });
+
+  it("comPartesTocadas só vale para o hino tocado inteiro, com partes, e não altera o original", () => {
+    const c = doHino();
+    const com = comPartesTocadas(c, ["intro", 1, 2], 2)!;
+    expect(com.hino?.partesTocadas).toEqual(["intro", 1, 2]);
+    expect(com.hino?.vezFinal).toBe(2);
+    expect(c.hino?.partesTocadas).toBeUndefined();
+    expect(comPartesTocadas(c, [])).toBe(c);
+    expect(comPartesTocadas(null, [1])).toBeNull();
+    const metro = montarContexto({ ...base, metronomo: { ligado: true, bpm: 65, compasso: 4 } })!;
+    expect(comPartesTocadas(metro, [1])).toBe(metro);
+    const sozinha = montarContexto({ ...base, hino: hino({ parte: 2 }) })!;
+    expect(comPartesTocadas(sozinha, [2])).toBe(sozinha);
+  });
+
+  it("a linha fica abaixo do andamento e acima do tom do hino, com o final no fim", () => {
+    const c = comPartesTocadas(doHino(), ["intro", 1, 2, 3], 3)!;
+    const linhas = linhasDoContexto(c, tr(pt), "pt");
+    const textos = linhas.map((l) => JSON.stringify(l));
+    const i = textos.findIndex((x) => x.includes("Andamento"));
+    expect(textos[i + 1]).toContain("Partes tocadas: introdução, 1ª vez, 2ª vez e final");
+    expect(textos[i + 2]).toContain("Tom do hino");
+  });
+
+  it("sem final marcado a última vez é uma vez comum; sem partes não há linha", () => {
+    const c = comPartesTocadas(doHino(), [1, 2])!;
+    expect(textoDoContexto(c, tr(pt), "pt")).toContain("Partes tocadas: 1ª vez e 2ª vez");
+    expect(textoDoContexto(doHino(), tr(pt), "pt")).not.toContain("Partes tocadas");
+  });
+
+  it("sai nos três idiomas", () => {
+    const c = comPartesTocadas(doHino(), ["intro", 1, 2], 2)!;
+    expect(textoDoContexto(c, tr(pt), "pt")).toContain("Partes tocadas: introdução, 1ª vez e final");
+    expect(textoDoContexto(c, tr(en), "en")).toContain("Parts played: introduction, time 1, and final");
+    expect(textoDoContexto(c, tr(es), "es")).toContain("Partes tocadas: introducción, 1.ª vez y final");
+  });
+
+  it("o aviso de mudança diz só que os valores são do início", () => {
+    const c = { ...doHino(), mudouDurante: true };
+    expect(textoDoContexto(c, tr(pt), "pt")).toContain("Os valores são do início.");
+    expect(textoDoContexto(c, tr(en), "en")).toContain("The values are from the start.");
+    expect(textoDoContexto(c, tr(es), "es")).toContain("Los valores son los del inicio.");
+  });
+
+  it("a lista não gera falso 'mudou durante' e a validação a aceita ou recusa", () => {
+    const inicio = doHino();
+    const c = comPartesTocadas(marcarMudanca(inicio, doHino()), ["intro", 1], 1)!;
+    expect(c.mudouDurante).toBeUndefined();
+    expect(contextoValido(JSON.parse(JSON.stringify(c)))?.hino?.partesTocadas).toEqual(["intro", 1]);
+    expect(contextoValido({ ...c, hino: { ...c.hino!, partesTocadas: ["intro", "x"] } })).toBeNull();
+    expect(contextoValido({ ...c, hino: { ...c.hino!, vezFinal: "2" } })).toBeNull();
+    expect(contextoValido(inicio)?.hino?.partesTocadas).toBeUndefined();
   });
 });

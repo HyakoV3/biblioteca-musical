@@ -3,7 +3,7 @@
 import type { Idioma } from "./i18n/index.svelte";
 import { tipoDaVoz } from "./instrumentos";
 import { nomeDaTonalidade, type Notacao } from "./notacao";
-import type { ContextoGravacao, ContextoHino, ContextoMetronomo } from "./contexto";
+import type { ContextoGravacao, ContextoHino, ContextoMetronomo, ParteTocada } from "./contexto";
 
 export type Tradutor = (chave: string, p?: Record<string, string | number>) => string;
 
@@ -59,6 +59,13 @@ function linhaDoAndamento(h: ContextoHino, { t }: Ambiente): LinhaDoContexto {
   return { texto: t("ctx.andamento", { bpm: h.andamento }), ...(h.andamentoOriginal !== undefined ? { nota: t("ctx.original", { bpm: h.andamentoOriginal }) } : {}) };
 }
 
+/** "Partes tocadas: introdução, 1ª vez, 2ª vez e final": só quando a gravação passou por alguma parte do hino tocado inteiro. O final é a vez que o hino marca como final (a 3ª ou a 4ª, conforme o hino). */
+function linhaDasPartesTocadas(h: ContextoHino, { t, idioma }: Ambiente): LinhaDoContexto[] {
+  if (h.parte !== "tudo" || !h.partesTocadas?.length) return [];
+  const nome = (p: ParteTocada) => (p === "intro" ? t("ctx.item_intro") : p === h.vezFinal ? t("ctx.item_final") : t("ctx.item_vez", { n: p }));
+  return [{ texto: t("ctx.partes_tocadas", { lista: lista(h.partesTocadas.map(nome), idioma) }) }];
+}
+
 function linhaDaParte(parte: ContextoHino["parte"], t: Tradutor): LinhaDoContexto[] {
   if (parte === "intro") return [{ texto: t("ctx.parte_intro") }];
   if (typeof parte === "number") return [{ texto: t("ctx.parte_vez", { n: parte }) }];
@@ -67,7 +74,8 @@ function linhaDaParte(parte: ContextoHino["parte"], t: Tradutor): LinhaDoContext
 
 function linhasDoHino(h: ContextoHino, amb: Ambiente): LinhaDoContexto[] {
   const { t, idioma, notacao, limpo } = amb;
-  const linhas: LinhaDoContexto[] = [{ texto: t("ctx.com_hino", { numero: h.numero, titulo: limpo(h.titulo) }) }, linhaDasVozes(h, amb), linhaDoAndamento(h, amb)];
+  // Abaixo do andamento e acima do tom do hino.
+  const linhas: LinhaDoContexto[] = [{ texto: t("ctx.com_hino", { numero: h.numero, titulo: limpo(h.titulo) }) }, linhaDasVozes(h, amb), linhaDoAndamento(h, amb), ...linhaDasPartesTocadas(h, amb)];
   if (h.tonalidade) linhas.push({ texto: t("ctx.tom", { tom: limpo(nomeDaTonalidade(h.tonalidade, idioma as Idioma, notacao)) }) });
   if (h.transposicao !== 0) linhas.push({ texto: t("ctx.transposicao", descreverTransposicao(h.transposicao, t)) });
   return [...linhas, ...linhaDaParte(h.parte, t)];

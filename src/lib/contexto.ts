@@ -26,8 +26,15 @@ export type ContextoHino = {
   andamentoOriginal?: number;
   /** "tudo", "intro" ou o número da vez. */
   parte: "tudo" | "intro" | number;
+  /** Só em "tudo": as partes por que a gravação passou, na ordem em que apareceram ("intro" e o número de cada vez). Acrescentado ao PARAR; não entra na comparação do "mudou durante". */
+  partesTocadas?: ParteTocada[];
+  /** O número da vez que é o final do hino (a última, quando o hino tem final); sem ele, nenhuma vez é o final. */
+  vezFinal?: number;
   vozes: { nome: string; tocando: boolean }[];
 };
+
+/** Uma parte do hino que tocou durante a gravação: a introdução ou o número da vez. */
+export type ParteTocada = "intro" | number;
 
 export type ContextoGravacao = {
   v: number;
@@ -36,7 +43,7 @@ export type ContextoGravacao = {
   origem: "metronomo" | "hino";
   metronomo?: ContextoMetronomo;
   hino?: ContextoHino;
-  /** Algo mudou (andamento, vozes, hino parou) depois de a gravação começar: os valores acima são os do início. */
+  /** Algo mudou (andamento, vozes, hino parou) depois de a gravação começar: os valores acima são os do início (a tela diz "Os valores são do início."). */
   mudouDurante?: boolean;
 };
 
@@ -110,6 +117,17 @@ export function marcarMudanca(inicio: ContextoGravacao | null, fim: ContextoGrav
   return fim !== null && JSON.stringify(base) === JSON.stringify(semMarca(fim)) ? base : { ...base, mudouDurante: true };
 }
 
+/** Acrescenta `parte` ao fim da lista se ela ainda não passou (a ordem é a da primeira vez em que cada parte tocou). Nulo (nada tocando) não muda nada. Devolve a MESMA lista quando nada muda. */
+export function acrescentarParte(partes: ParteTocada[], parte: ParteTocada | null): ParteTocada[] {
+  return parte === null || partes.includes(parte) ? partes : [...partes, parte];
+}
+
+/** Põe no contexto do hino as partes por que a gravação passou (só quando ele tocava "tudo"; tocada sozinha, a parte já está em `parte`). Sem partes, o contexto fica como está. */
+export function comPartesTocadas(c: ContextoGravacao | null, partes: ParteTocada[], vezFinal?: number): ContextoGravacao | null {
+  if (!c || c.origem !== "hino" || !c.hino || c.hino.parte !== "tudo" || partes.length === 0) return c;
+  return { ...c, hino: { ...c.hino, partesTocadas: [...partes], ...(vezFinal !== undefined ? { vezFinal } : {}) } };
+}
+
 const finito = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 
 function metronomoValido(m: ContextoGravacao["metronomo"]): boolean {
@@ -128,6 +146,8 @@ function hinoValido(h: ContextoGravacao["hino"]): boolean {
     (h.tonalidade === undefined || typeof h.tonalidade === "string") &&
     (h.andamentoOriginal === undefined || finito(h.andamentoOriginal)) &&
     (h.parte === "tudo" || h.parte === "intro" || finito(h.parte)) &&
+    (h.partesTocadas === undefined || (Array.isArray(h.partesTocadas) && h.partesTocadas.every((p) => p === "intro" || finito(p)))) &&
+    (h.vezFinal === undefined || finito(h.vezFinal)) &&
     Array.isArray(h.vozes) &&
     h.vozes.every(vozValida)
   );
