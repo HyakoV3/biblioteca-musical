@@ -4,6 +4,7 @@ name: release
 #  - Tag `vX.Y.Z` (ex.: v0.3.1): compila, confere, cria o GitHub Release com APK, AAB e SHA256SUMS
 #    (e, se a variável ENVIAR_PLAY_STORE for "true", envia o AAB das tags FINAIS à faixa interna da Play Store como rascunho; exige o segredo PLAY_SERVICE_ACCOUNT_JSON).
 #    Tag com sufixo (v0.3.1-rc1) vira pré-lançamento.
+#    O job `ios` (ios-aparelho.yml) gera o .ipa SEM assinatura, anexado ao release se ficar pronto (não segura o Android; ver docs/release-e-apk-no-github.md).
 #  - Sob demanda (Actions > release > Run workflow): compila um APK de TESTE, só como artefato do job (não cria release).
 # Segredos (Settings > Secrets and variables > Actions), todos fora do repositório:
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD   (chave de envio, obrigatórios na tag)
@@ -206,10 +207,19 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+  # O .ipa sem assinatura do iOS (sideload; ver docs/ios-instalar-no-iphone.md). Mesmo workflow do ios-aparelho.yml, sem duplicar passos. Roda em paralelo ao Android,
+  # só em tag, num runner macOS, e NUNCA segura o release: o `publicar` roda mesmo se este job falhar, estourar o tempo (30 min) ou for cancelado.
+  ios:
+    name: iOS (.ipa sem assinatura)
+    if: (github.event_name == 'push' && github.ref_type == 'tag')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ios-aparelho.yml
+
   publicar:
     name: GitHub Release
-    if: (github.event_name == 'push' && github.ref_type == 'tag')
-    needs: android
+    if: ${{ !cancelled() && (github.event_name == 'push' && github.ref_type == 'tag') && needs.android.result == 'success' }}
+    needs: [android, ios]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -220,6 +230,27 @@ jobs:
           pattern: bibliotecamusical-*
           merge-multiple: true
           path: saida
+      # Release imutável: o .ipa tem de estar aqui ANTES do `gh release create`. Sem o artefato (iOS falhou, estourou o tempo ou foi pulado), o release sai só com o Android.
+      - name: Baixar o .ipa do iOS (se existir)
+        id: ipa
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-ipa-sem-assinatura
+          path: ipa
+      - name: Juntar o .ipa ao release (arquivo e SHA256SUMS), ou avisar que faltou
+        env:
+          VERSAO: ${{ needs.android.outputs.versao }}
+        run: |
+          set -euo pipefail
+          ipa="bibliotecamusical-$VERSAO-sem-assinatura.ipa"
+          if [ -f "ipa/$ipa" ] && unzip -tq "ipa/$ipa" > /dev/null; then
+            cp "ipa/$ipa" saida/
+            (cd saida && sha256sum "$ipa" >> SHA256SUMS && cat SHA256SUMS)
+            echo "ipa=$ipa" >> "$GITHUB_ENV"
+          else
+            echo "::warning::o .ipa do iOS não está disponível (job iOS: ${{ needs.ios.result }}); o release sai só com o APK e o AAB"
+          fi
       - name: Criar o release (pré-lançamento se a tag tiver sufixo, como v0.3.1-rc1)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -236,7 +267,9 @@ jobs:
             echo "::error::não consegui consultar o release ${GITHUB_REF_NAME}: $saida"
             exit 1
           fi
-          gh release create "${GITHUB_REF_NAME}" saida/* --verify-tag --title "Biblioteca Musical ${GITHUB_REF_NAME#v}" --generate-notes $pre
+          notas="O APK e o AAB são assinados. Os hashes estão em SHA256SUMS."
+          if [ -n "${ipa:-}" ]; then notas="$notas O .ipa do iPhone NÃO está assinado e exige sideload (Sideloadly, AltStore ou Xcode): https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/ios-instalar-no-iphone.md"; fi
+          gh release create "${GITHUB_REF_NAME}" saida/* --verify-tag --title "Biblioteca Musical ${GITHUB_REF_NAME#v}" --generate-notes --notes "$notas" $pre
 
   play:
     name: Play Store (faixa interna, rascunho)
