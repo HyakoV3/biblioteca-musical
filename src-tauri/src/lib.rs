@@ -42,7 +42,12 @@ async fn importar_partituras(
     tom: String,
     ao_progresso: tauri::ipc::Channel<ProgressoInstalacao>,
 ) -> Result<pacote::Importacao, String> {
-    pacote::importar_base64_progresso(&pasta_conteudo(&app)?, &zip, &tom, &mut |feito, total| {
+    let dir = pasta_conteudo(&app)?;
+    let destino = pacote::Destino {
+        dir: &dir,
+        tom: &tom,
+    };
+    pacote::importar_base64_progresso(destino, &zip, &mut |feito, total| {
         // Se a interface já não escuta, o aviso se perde sem problema: a importação segue.
         let _ = ao_progresso.send(ProgressoInstalacao { feito, total });
     })

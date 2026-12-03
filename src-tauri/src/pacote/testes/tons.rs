@@ -6,7 +6,7 @@ use crate::pacote::*;
 
 /// Importa o pacote de `pacote_ok` (hinos 1 e 283) no tom dado.
 fn importar_no_tom(d: &std::path::Path, tom: &str, bytes: &[u8]) -> Importacao {
-    importar_base64_progresso(d, &base64_de(bytes), tom, &mut |_, _| {}).unwrap()
+    importar_base64_progresso(Destino { dir: d, tom }, &base64_de(bytes), &mut |_, _| {}).unwrap()
 }
 
 fn base64_de(bytes: &[u8]) -> String {
@@ -83,8 +83,12 @@ fn tom_desconhecido_e_recusado_sem_tocar_no_disco() {
         "outro",
         "mi♭",
     ] {
-        let e = importar_base64_progresso(&d, &base64_de(&pacote_ok()), ruim, &mut |_, _| {})
-            .unwrap_err();
+        let e = importar_base64_progresso(
+            Destino { dir: &d, tom: ruim },
+            &base64_de(&pacote_ok()),
+            &mut |_, _| {},
+        )
+        .unwrap_err();
         assert_eq!(codigo(&e), "tom_invalido", "{ruim:?}");
         assert_eq!(
             codigo(&leitura::ler_partitura(&d, 1, false, ruim).unwrap_err()),
