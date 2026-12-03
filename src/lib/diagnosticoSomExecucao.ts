@@ -16,6 +16,7 @@ export function novaExecucao(d: Deps, c: Controle): Execucao {
     tons: [],
     acustico: "pulado",
     musica: { resultado: "pulado", motivo: "tons" },
+    laco: { resultado: "pulado", motivo: "tons" },
     veredito: "inconclusivo",
     nativo: d.nativo(),
   };

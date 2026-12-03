@@ -163,7 +163,8 @@ Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
 - [ ] **I-53 e I-54 (partituras por tom):** o aviso de atualização só aparece com uma versão nova do app (sem manifesto remoto, ver a **I-25**).
 - [ ] **I-55 (site):** a página de download do APK no site, se for desejada.
 - [ ] **I-56 (rolagem da partitura):** ver no aparelho a suavidade no WebView, a barra de gestos, o arrasto e inércia do dedo, o TalkBack e a rotação.
-- [ ] **I-57 (diagnóstico de som, etapa da música):** rodar a etapa nos dois aparelhos (Motorola e Redmi) com o rc30 e calibrar os limiares; o som gravado ficou de fora.
+- [ ] **I-57 (diagnóstico de som, etapa da música):** rodar a etapa nos dois aparelhos (Motorola e Redmi) com o rc30 e calibrar os limiares; o laço de gravação da I-58 (próximo item) cobre o som gravado.
+- [ ] **I-58 (diagnóstico de som, fase 2: gravar e detectar):** rodar o laço (nota Lá5 gravada pelo Gravador e lida pelo detector do Afinador) no Motorola e no Redmi e calibrar `TOLERANCIA_CENTS`, `LEITURAS_CORRETAS_MIN`, `FRACAO_CORRETA_MIN` e `GRAVADO_MUDO_PICO_DBFS`; ver a caixinha tampada, o volume em 0, 30 e 100%, o fone ligado e o iPhone (`audioSession` e MP4/AAC); guardar o áudio gravado para ouvir e compartilhar (opcional da ideia, só a pedido da pessoa) não foi feito.
 - [ ] **Outras ideias soltas:** botão **"Atualizar"** do hinário (ver a **I-25** em [`roadmap-ideas.md`](roadmap-ideas.md)); o estalo ao bloquear a tela e o hino 86 estão na seção 8.
 
 ## 8. Operação: servidor dos pacotes, entrega do APK e testes no aparelho

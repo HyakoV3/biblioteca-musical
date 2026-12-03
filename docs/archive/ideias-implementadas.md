@@ -116,3 +116,41 @@ O conjunto de vereditos cresce, e quem lê o `/1` não conhece os códigos novos
 - **e2e (Chrome com microfone falso e `--mute-audio`):** pode passar a clicar em "Rodar teste" e conferir que o fluxo termina, que o JSON tem o formato `/2` e `musica` com resultado válido, e que nenhuma faixa fica `live`. Não valida a detecção, porque a saída não volta ao microfone falso.
 - **Só no aparelho:** a calibração (SNR das notas, latência real, efeito do cancelamento de eco), o tempo de partida do segundo contexto, `outputLatency` mal informado e chamada recebida no meio. O emulador tem microfone mudo: o teste para em `mic_mudo` e a etapa nem roda.
 
+## I-58 — Diagnóstico de som, fase 2: o app grava a si mesmo e confere se detecta
+
+- **Status:** implementada (2026-12-03), branch `feat/diagnostico-fase-2`; falta calibrar os limiares e ver no aparelho (o áudio gravado para ouvir/compartilhar, o item 6, ficou de fora)
+- **Origem:** pedido do Eduardo, 2026-12-03 ("o teste era simples e ficamos de fazer uma segunda fase": tocar o beep, gravar pelo próprio microfone e ver se detecta, usando o microfone e a caixinha do celular). A ideia não tinha sido registrada antes.
+- **Prioridade:** a definir
+
+### O problema
+A fase 1 do diagnóstico (Ajustes, 0.3.27; com a música da I-57 na 0.3.30) prova que o aparelho **emite** sons pela caixinha e que o microfone os **capta**: três bipes e as 8 notas do soprano, medidos por Goertzel contra o piso de ruído. É um teste simples de propósito. O que ele **não** exercita é o caminho real dos recursos que dependem do microfone: **gravar** (o `MediaRecorder` do Gravador, com o formato que o aparelho escolhe) e **detectar a altura** (o detector do Afinador e do Karaokê). Hipótese a conferir: um aparelho pode passar a fase 1 com `tudo_ok` e ainda assim falhar ao gravar ou ao afinar (formato sem suporte, filtro do microfone, permissão, sessão de áudio no iOS).
+
+### O que se deseja
+Uma segunda etapa, **só com a caixinha e o microfone do próprio celular** (nada externo), que feche o laço do jeito que a pessoa usa o app:
+1. **Tocar** uma nota conhecida pela caixinha.
+2. **Gravar** o que o microfone ouve pelo **mesmo caminho do Gravador** (`gravacaoMicrofone.ts`, `recorderDoGravador.ts`), no formato que o aparelho oferece.
+3. **Conferir a gravação:** decodificar o arquivo e ver se a nota está lá (a mesma medida da fase 1, agora sobre o que foi gravado).
+4. **Conferir a detecção:** passar a captação pelo **detector do Afinador** (`detector.ts`) e ver se ele acusa a nota certa, dentro de uma tolerância em cents.
+5. **Dizer no relatório** o que falhou e onde (não tocou, não gravou, gravou mudo, gravou mas não detectou), em novos campos do relatório do diagnóstico (versão `/3`), com mensagem em pt, en e es.
+6. Opcional, ficou de fora na I-57: **guardar o áudio gravado** para a pessoa ouvir e compartilhar junto com o relatório, só no aparelho e só quando ela pedir.
+
+### Perguntas em aberto
+- "Detecta" quer dizer o detector de altura do Afinador (`detector.ts`) ou só a medida Goertzel sobre o arquivo gravado? Proposta: as duas, em sequência, para separar "não gravou direito" de "gravou, mas o detector não reconhece".
+- Qual nota tocar? A caixinha de um celular barato rende pouco abaixo de ~800 Hz (por isso os bipes da fase 1), e o detector é pensado para voz e instrumentos. A nota precisa servir às duas coisas; calibrar no aparelho.
+- Guardar o áudio? Se sim, a pessoa decide a cada teste, e nada é enviado pelo app.
+- Com **fone** ligado a caixinha não toca: a etapa se aplica, é pulada ou usa o fone como saída?
+- No **iOS**, o `getUserMedia` só grava com a sessão de áudio em `play-and-record` (achado da sonda, #455): a etapa precisa definir a sessão antes de gravar e restaurá-la depois.
+- Quanto tempo a mais é aceitável? A fase 1 já dura alguns segundos; esta pode ser opcional ("Teste completo").
+
+### Impacto técnico (hipóteses)
+- Reaproveitar `diagnosticoSomAudio.ts`, `diagnosticoSomExecucao.ts` e `diagnosticoSomFase.ts`, mais `gravacaoMicrofone.ts`, `recorderDoGravador.ts` e `detector.ts`; a análise pura fica em módulo próprio, testável com sinais sintéticos no Vitest.
+- Nenhuma dependência nova nem rede; o áudio gravado para o teste não sai do aparelho.
+- Textos novos em `src/lib/i18n/{pt,en,es}.ts`; o relatório sobe de versão sem quebrar a leitura do `/2`.
+- Tezcat do código novo sem FAIL (módulos pequenos, como nas I-56 e I-57).
+
+### Critérios de aceitação (propostos)
+- Com a caixinha e o microfone normais, a etapa toca, grava e detecta a nota, e o relatório diz `tudo_ok` para o laço completo.
+- Com o microfone tapado ou o volume em zero, o relatório aponta **em qual passo** o laço quebrou.
+- Testes com sinais sintéticos cobrem cada veredito (não tocou, gravou mudo, gravou sem a nota, nota fora da tolerância, tudo certo).
+- O áudio gravado, se guardado, nunca é enviado sem ação da pessoa.
+- Calibrado em pelo menos dois aparelhos reais (o Motorola e o Redmi já usados na fase 1).

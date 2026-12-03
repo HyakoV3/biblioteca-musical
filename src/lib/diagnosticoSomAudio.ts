@@ -33,13 +33,17 @@ export async function relogio(ctx: AudioContext, d: Deps, c: Controle) {
   return razaoDoRelogio(ctx.currentTime - c0, (d.agora() - r0) / 1000);
 }
 
-/** Agenda um tom que começa em `inicio` (s do relógio do contexto) e dura `TOM_MS`, ligado a `destino`. */
-function agendarTom(cadeia: { ctx: AudioContext; destino: AudioNode }, hz: number, inicio: number) {
+/** Um tom a agendar: a frequência, o início (s do relógio do contexto) e a duração (ms). */
+type Tom = { hz: number; inicio: number; ms: number };
+
+/** Agenda o tom `t`, ligado a `destino`. */
+function agendarTom(cadeia: { ctx: AudioContext; destino: AudioNode }, t: Tom) {
   const { ctx, destino } = cadeia;
+  const { hz, inicio } = t;
   const osc = ctx.createOscillator();
   osc.frequency.value = hz;
   const g = ctx.createGain();
-  const fim = inicio + TOM_MS / 1000;
+  const fim = inicio + t.ms / 1000;
   const r = RAMPA_MS / 1000;
   g.gain.setValueAtTime(0, inicio);
   g.gain.linearRampToValueAtTime(AMPLITUDE, inicio + r);
@@ -70,7 +74,8 @@ export function montarSaida(ctx: AudioContext) {
   analisador.connect(ctx.destination);
   const buf = new Float32Array(analisador.fftSize);
   return {
-    tom: (hz: number, inicio: number) => agendarTom({ ctx, destino: mestre }, hz, inicio),
+    /** `ms`: a duração do tom (`TOM_MS` nos bipes; a nota do laço de gravação é mais longa). */
+    tom: (hz: number, inicio: number, ms: number = TOM_MS) => agendarTom({ ctx, destino: mestre }, { hz, inicio, ms }),
     pico: () => picoDoAnalisador(analisador, buf),
   };
 }

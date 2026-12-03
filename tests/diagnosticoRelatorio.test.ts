@@ -118,9 +118,9 @@ describe("a lista guardada", () => {
     expect(montarRelatorio(entrada({ quando: "2026-12-02T14:00:00.000Z" })).quando).toBe("2026-12-02T14:00:00.000Z");
     expect(montarRelatorio(entrada({ quando: "2026-12-02T14:00:00.000Z".repeat(3) })).quando).toBe("");
   });
-  it("o arquivo tem o formato /2, o app e a data", () => {
+  it("o arquivo tem o formato /3, o app e a data", () => {
     expect(arquivoDeDiagnostico([rel(1)], "0.3.26", "2026-12-02T15:00:00.000Z")).toMatchObject({ formato: FORMATO_DO_DIAGNOSTICO, app: "0.3.26", exportadoEm: "2026-12-02T15:00:00.000Z" });
-    expect(FORMATO_DO_DIAGNOSTICO).toMatch(/\/2$/);
+    expect(FORMATO_DO_DIAGNOSTICO).toMatch(/\/3$/);
   });
 });
 
@@ -187,3 +187,34 @@ describe("o campo musica (formato /2)", () => {
   });
 });
 
+describe("o campo laco (formato /3, fase 2)", () => {
+  const laco = { resultado: "detector_nao_reconheceu", formato: "webm (opus)", sessaoAntes: "auto", segundos: 2.46, bytes: 31000, nivelDb: -31.24, snrDb: 41.3, rmsDb: -44.1, leituras: 12, corretas: 1, midiDetectado: 81, centsMediana: 38.44 };
+
+  it("passa só números e rótulos da lista branca", () => {
+    const r = montarRelatorio(entrada({ laco: { ...laco, label: "Fone do João", deviceId: "x", erro: "Fone do João" } }));
+    expect(r.laco).toMatchObject({ resultado: "detector_nao_reconheceu", formato: "webm (opus)", sessaoAntes: "auto", segundos: 2.5, bytes: 31000, nivelDb: -31.2, leituras: 12, corretas: 1, midiDetectado: 81, centsMediana: 38.4 });
+    expect(r.laco!.erro).toBeUndefined();
+    const texto = JSON.stringify(r);
+    for (const proibido of ["Fone do João", "deviceId", "label"]) expect(texto, proibido).not.toContain(proibido);
+  });
+
+  it("recusa formato e sessão fora do padrão, e resultado desconhecido", () => {
+    const r = montarRelatorio(entrada({ laco: { ...laco, formato: "audio/webm; codecs=opus <script>", sessaoAntes: "Fone do João" } }));
+    expect(r.laco).toMatchObject({ formato: null, sessaoAntes: null });
+    expect(montarRelatorio(entrada({ laco: { resultado: "talvez" } })).laco).toBeNull();
+    expect(montarRelatorio(entrada({ laco: "texto" })).laco).toBeNull();
+  });
+
+  it("os vereditos do laço pulado (tons, fone) são aceitos", () => {
+    expect(montarRelatorio(entrada({ laco: { resultado: "pulado", motivo: "fone" } })).laco).toMatchObject({ resultado: "pulado", motivo: "fone" });
+    expect(montarRelatorio(entrada({ laco: { resultado: "pulado", motivo: "tons" } })).laco).toMatchObject({ motivo: "tons" });
+  });
+
+  it("relatório do formato /2 (sem laco) é lido com laco: null, e o /3 sobrevive à ida e volta", () => {
+    const antigo = montarRelatorio(entrada({}));
+    const [lido] = relatoriosDoTexto(JSON.stringify([{ ...antigo, laco: undefined }]));
+    expect(lido!.laco).toBeNull();
+    const novo = montarRelatorio(entrada({ laco }));
+    expect(relatoriosDoTexto(JSON.stringify([novo]))[0]).toEqual(novo);
+  });
+});

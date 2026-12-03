@@ -2,10 +2,12 @@
 // e só números, textos de uma lista fechada e booleanos; nenhum identificador do aparelho (deviceId, groupId), nenhum nome de dispositivo (label: um fone Bluetooth pode ter o nome da pessoa),
 // o userAgent inteiro (traz o build do aparelho) nem amostras de áudio. Nada sai do app sem a folha de compartilhar do sistema.
 import type { Acustico, CodigoDoVeredito, EstadoDoContexto, EstadoDoMic, MedidaDoTom, Ouviu } from "./diagnosticoSom";
+import type { LacoDoDiagnostico } from "./diagnosticoLacoTipos";
+import { laco } from "./diagnosticoRelatorioLaco";
 import type { MusicaDoDiagnostico } from "./diagnosticoSomNotas";
 import { ACUSTICOS, ESTADOS, ISO, MICS, MODELO, MUSICAS, NOTAS_DA_MUSICA, RESULTADOS, SAIDAS, SO_NUMEROS, VEREDITOS, bool, campo, doConjunto, num, obj, rotulo, type Cru } from "./diagnosticoRelatorioCampos";
 
-export const FORMATO_DO_DIAGNOSTICO = "bibliotecamusical-diagnostico/2";
+export const FORMATO_DO_DIAGNOSTICO = "bibliotecamusical-diagnostico/3"; // /3 (fase 2, I-58): campo `laco`; o /2 (sem ele) segue legível
 
 /** O que se aproveita do userAgent: o modelo, o Android e o Chrome do WebView, sem o build (`Build/TP1A…`), que ajuda a identificar o aparelho. */
 export type AparelhoResumido = { modelo: string | null; android: string | null; webview: string | null };
@@ -42,6 +44,8 @@ export type EntradaDoRelatorio = {
   acustico: Acustico;
   /** A segunda etapa (um trecho de música do app captado pelo microfone); ausente em quem não a rodou. */
   musica?: MusicaDoDiagnostico | null;
+  /** A terceira etapa (fase 2, I-58): a nota tocada, gravada pelo caminho do Gravador, conferida no arquivo e no detector do Afinador; ausente em quem não a rodou. */
+  laco?: LacoDoDiagnostico | null;
   veredito: CodigoDoVeredito;
   nativo: EstadoNativo | null;
 };
@@ -126,6 +130,8 @@ function normalizar(x: Cru, aparelho: AparelhoResumido) {
     acustico: doConjunto(x.acustico, ACUSTICOS) ?? "inconclusivo",
     // Relatórios do formato /1 não têm `musica`: lidos com null. Só entra o que está na lista branca.
     musica: musica(x.musica),
+    // Relatórios dos formatos /1 e /2 não têm `laco`: lidos com null.
+    laco: laco(x.laco),
     veredito: doConjunto(x.veredito, VEREDITOS) ?? "inconclusivo",
     nativo: x.nativo ? nativo(obj(x.nativo)) : null,
   };

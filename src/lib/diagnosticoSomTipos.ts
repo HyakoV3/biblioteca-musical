@@ -3,6 +3,7 @@
 
 import type { Opcoes, Voz } from "./agendamento";
 import type { EntradaDoRelatorio, EstadoNativo } from "./diagnosticoRelatorio";
+import type { Captacao } from "./diagnosticoLacoTipos";
 import type { EstadoDoMic, Ouviu } from "./diagnosticoSom";
 
 /** Quanto o `resume()` pode demorar (ms) e quanto se observa o relógio do contexto (ms). */
@@ -29,7 +30,7 @@ export const MUSICA_PARTIDA_MS = 1500;
 /** Folga (ms) sobre a duração do trecho antes de desistir por tempo, caso o relógio do player ande mais devagar que o real. */
 export const MUSICA_FOLGA_MS = 4000;
 
-export type Passo = "preparando" | "bipe" | "pergunta" | "silencio" | "tons" | "musica" | "repetindo" | "pronto";
+export type Passo = "preparando" | "bipe" | "pergunta" | "silencio" | "tons" | "musica" | "laco_gravando" | "laco_conferindo" | "repetindo" | "pronto";
 
 /** O que a etapa da música usa do sintetizador: uma instância PRÓPRIA (nunca o player global do hino, para não parar um hino pausado nem ligar a notificação de mídia). */
 export type PlayerDoDiagnostico = {
@@ -47,6 +48,8 @@ export type Deps = {
   /** O contexto SEM opções (o padrão do navegador): se o tom falha no modo escolhido, repete-se com ele para achar a causa. */
   contextoPadrao: () => AudioContext;
   pedirMicrofone: () => Promise<MediaStream>;
+  /** O gravador do Gravador, a decodificação do arquivo e a sessão de áudio do iOS, para o laço de gravação (fase 2, I-58). Uma captação NOVA por chamada. */
+  captacao: () => Captacao;
   /** Cria o player da etapa da música (no app, `new Sintetizador()`); injetável para testar com um player falso. */
   criarPlayer: () => PlayerDoDiagnostico;
   /** Relógio real em ms (performance.now). */

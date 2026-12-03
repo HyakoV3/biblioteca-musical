@@ -5,7 +5,7 @@
 //
 // Ordem (e por quê): 1) contexto pelo MESMO `criarContexto()` do hino (o modo de buffer da rota pode ser justamente o que falha), com prazo no `resume()` e o relógio conferido contra o real;
 // 2) o bipe SEM microfone e a pergunta "ouviu?" (a orelha da pessoa é o sensor mais confiável, e abrir o microfone pode mudar a rota ou o volume do Android); 3) só então o microfone, que
-// mede o silêncio e escuta os tons. Nada é gravado: só números saem daqui. Tudo que se abriu é fechado no `finally`.
+// mede o silêncio e escuta os tons. Só números saem daqui: o áudio gravado pelo laço da fase 2 fica na memória, é medido e descartado. Tudo que se abriu é fechado no `finally`.
 
 import { TONS_HZ, type Acustico } from "./diagnosticoSom";
 import { frequenciasDoTrecho } from "./diagnosticoSomNotas";
@@ -14,6 +14,7 @@ import { fecharTudo, novaExecucao, vereditoDe } from "./diagnosticoSomExecucao";
 import { montarSaida, relogio, subir } from "./diagnosticoSomAudio";
 import { fase, type Fase } from "./diagnosticoSomFase";
 import { abrirMicrofone, estadoDoMic, registrarAjustes } from "./diagnosticoSomMicrofone";
+import { etapaDoLaco } from "./diagnosticoSomLaco";
 import { musica, type AlvoDaMusica } from "./diagnosticoSomMusica";
 import { Cancelado, LEITURA_MS, TOM_MS, checar, type Controle, type Deps, type Execucao } from "./diagnosticoSomTipos";
 
@@ -93,7 +94,7 @@ async function etapaDaMusica(x: Execucao, alvo: AlvoDaMusica) {
   }
 }
 
-/** 2) o microfone: silêncio e tons, a repetição com o contexto padrão (se o tom não voltou) e a música (se os tons foram detectados). */
+/** 2) o microfone: silêncio e tons, a repetição com o contexto padrão (se o tom não voltou), a música e o laço de gravação (se os tons foram detectados). */
 async function medirComMicrofone(x: Execucao, ctx: AudioContext, stream: MediaStream) {
   const { d, c } = x;
   const faixa = registrarAjustes(x, stream);
@@ -104,7 +105,15 @@ async function medirComMicrofone(x: Execucao, ctx: AudioContext, stream: MediaSt
   x.entrada.mic.pisoRmsDb = f.piso.rmsDb;
   x.mic = estadoDoMic(faixa?.muted === true, f.silencio);
   x.entrada.contexto.repeticaoPadrao = await repetirComPadrao(x, stream, f);
-  if (f.acustico === "detectado") await etapaDaMusica(x, { ctx, stream, piso: f.piso });
+  if (f.acustico !== "detectado") return;
+  await etapaDaMusica(x, { ctx, stream, piso: f.piso });
+  await etapaDoGravador(x, ctx, stream);
+}
+
+/** A terceira etapa (fase 2, I-58): o microfone do teste já cumpriu o papel e é solto ANTES, para o gravador abrir o dele (o iOS não entrega dois microfones ao mesmo tempo). */
+async function etapaDoGravador(x: Execucao, ctx: AudioContext, stream: MediaStream) {
+  stream.getTracks().forEach((t) => t.stop());
+  await etapaDoLaco(x, ctx);
 }
 
 /** Depois que o app provou que gera som: o bipe, a pergunta "ouviu?" e, na caixinha, o microfone. */
@@ -117,6 +126,7 @@ async function escutar(x: Execucao, ctx: AudioContext) {
   if (!saidaEhCaixinha(x)) {
     x.entrada.acustico = "pulado";
     x.entrada.musica = { resultado: "pulado", motivo: "fone" };
+    x.entrada.laco = { resultado: "pulado", motivo: "fone" };
     return;
   }
   const stream = await abrirMicrofone(x);
