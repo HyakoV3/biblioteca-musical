@@ -1,7 +1,8 @@
 // A lista branca do relatório do diagnóstico de som, nas peças pequenas: os validadores de um campo (número, booleano, texto de uma lista fechada, rótulo) e as listas fechadas. Nada de texto
 // livre passa por aqui. O uso está em `diagnosticoRelatorio.ts`.
 
-import type { ResultadoDaNota, ResultadoDoTom } from "./diagnosticoSom";
+import type { ResultadoDoTom } from "./diagnosticoSom";
+import type { ResultadoDaNota } from "./diagnosticoSomNotas";
 
 export const num = (v: unknown, casas = 2): number | null => (typeof v === "number" && Number.isFinite(v) ? Math.round(v * 10 ** casas) / 10 ** casas : null);
 export const bool = (v: unknown): boolean | null => (typeof v === "boolean" ? v : null);

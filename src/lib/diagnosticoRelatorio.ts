@@ -1,7 +1,8 @@
 // O relatório do diagnóstico de som (Ajustes): o que o teste guarda e o arquivo .json que a pessoa compartilha. PRIVACIDADE POR CONSTRUÇÃO: `montarRelatorio` copia só campos conhecidos, um a um,
 // e só números, textos de uma lista fechada e booleanos; nenhum identificador do aparelho (deviceId, groupId), nenhum nome de dispositivo (label: um fone Bluetooth pode ter o nome da pessoa),
 // o userAgent inteiro (traz o build do aparelho) nem amostras de áudio. Nada sai do app sem a folha de compartilhar do sistema.
-import type { Acustico, CodigoDoVeredito, EstadoDoContexto, EstadoDoMic, MedidaDoTom, MusicaDoDiagnostico, Ouviu } from "./diagnosticoSom";
+import type { Acustico, CodigoDoVeredito, EstadoDoContexto, EstadoDoMic, MedidaDoTom, Ouviu } from "./diagnosticoSom";
+import type { MusicaDoDiagnostico } from "./diagnosticoSomNotas";
 import { ACUSTICOS, ESTADOS, ISO, MICS, MODELO, MUSICAS, NOTAS_DA_MUSICA, RESULTADOS, SAIDAS, SO_NUMEROS, VEREDITOS, bool, campo, doConjunto, num, obj, rotulo, type Cru } from "./diagnosticoRelatorioCampos";
 
 export const FORMATO_DO_DIAGNOSTICO = "bibliotecamusical-diagnostico/2";

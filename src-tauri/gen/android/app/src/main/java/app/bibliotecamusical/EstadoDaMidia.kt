@@ -1,5 +1,8 @@
 package app.bibliotecamusical
 
+import android.media.MediaMetadata
+import android.media.session.PlaybackState
+
 /** O que o serviço está segurando agora (um retrato dos campos de `ServicoAudio`), para as funções puras abaixo decidirem sem tocar no serviço. */
 internal data class EstadoDoServico(val gravando: Boolean, val tocando: Boolean, val metronomo: Boolean, val pausado: Boolean)
 
@@ -31,3 +34,21 @@ internal fun progressoConhecido(posicaoMs: Long, duracaoMs: Long): Boolean = pos
 /** A posição de partida da barra, sempre dentro do hino: nunca negativa nem além da duração (a barra do Android estranha valores fora disso). */
 internal fun posicaoLimitada(posicaoMs: Long, duracaoMs: Long): Long = posicaoMs.coerceIn(0L, maxOf(duracaoMs, 0L))
 
+/** A bolinha da barra só anda com o HINO tocando: um hino pausado (mesmo com a gravação ou o metrônomo soando) fica parado. */
+internal fun velocidadeDaBarra(progresso: Boolean, hinoTocando: Boolean): Float = if (progresso && hinoTocando) 1f else 0f
+
+private const val ACOES_DE_MIDIA = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP
+
+/** As ações da sessão: sem o botão de alternar (gravação) só o stop vale; arrastar a barra só vale com o progresso conhecido (o hino): no metrônomo não há para onde ir. */
+internal fun acoesDeMidia(botoes: List<BotaoMidia>, progresso: Boolean): Long {
+    val base = if (BotaoMidia.ALTERNAR in botoes) ACOES_DE_MIDIA else PlaybackState.ACTION_STOP
+    return base or (if (progresso) PlaybackState.ACTION_SEEK_TO else 0L)
+}
+
+/** Os metadados da sessão: o título e, só com o progresso conhecido (`duracao` não nulo), a duração. */
+internal fun metadadosDaSessao(titulo: String, duracao: Long?): MediaMetadata {
+    val metadados = MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, titulo)
+    // Sem a duração o Android não desenha o fim da barra; com ela e com o estado "tocando" ele mesmo faz a bolinha andar a partir da posição e do instante em que ela valia.
+    if (duracao != null) metadados.putLong(MediaMetadata.METADATA_KEY_DURATION, duracao)
+    return metadados.build()
+}
