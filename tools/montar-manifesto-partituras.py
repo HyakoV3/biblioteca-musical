@@ -61,14 +61,18 @@ def _ler(saida: Path) -> dict | None:
         return None
 
 
-def principal() -> int:
+def _argumentos():
     ap = argparse.ArgumentParser(description="Escreve o manifesto dos pacotes de partituras (um por tom).")
     ap.add_argument("link")
     ap.add_argument("pacote", type=Path)
     ap.add_argument("--tom", required=True, choices=TONS)
     ap.add_argument("--saida", type=Path, default=PADRAO)
     flag_aplicar(ap)
-    a = ap.parse_args()
+    return ap.parse_args()
+
+
+def principal() -> int:
+    a = _argumentos()
     try:
         entrada = montar(a.link, a.pacote, a.tom)
         manifesto = juntar(_ler(a.saida), entrada)

@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import SplitResult, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from manifesto.pacote import Regras, montar_pacote, principal_pacote, validar_https  # noqa: E402
+from manifesto.pacote import Comando, Regras, montar_pacote, principal_pacote, validar_https  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 PADRAO = RAIZ / "src" / "lib" / "hinario" / "manifesto.json"
@@ -64,7 +64,7 @@ def montar(link: str, arquivo: Path) -> dict:
 
 
 def principal() -> int:
-    return principal_pacote("Escreve o manifesto do hinário baixável.", "hinario", PADRAO, montar)
+    return principal_pacote(Comando("Escreve o manifesto do hinário baixável.", "hinario", PADRAO), montar)
 
 
 if __name__ == "__main__":
