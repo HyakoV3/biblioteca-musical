@@ -24,9 +24,13 @@ def vozes_do_hino(hino: dict, pasta: Path) -> list[Voz]:
     defs = _definicoes(hino, pasta)
     vozes = [ler_voz(defs[n]) for n in hino["vozes_ly"]]
     _completar(vozes, ler_global(defs["global"]) if "global" in defs else Voz([]))
+    _conferir_duracoes(hino, vozes)
+    return vozes
+
+
+def _conferir_duracoes(hino: dict, vozes: list[Voz]) -> None:
     if len({v.total for v in vozes}) != 1:
         raise ErroFonte(f"{hino['ly']}: as vozes não têm a mesma duração: {[str(v.total) for v in vozes]}")
-    return vozes
 
 
 def _completar(vozes: list[Voz], glob: Voz) -> None:
