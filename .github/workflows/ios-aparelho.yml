@@ -47,17 +47,11 @@ jobs:
           rustup toolchain install   # a versão exata de rust-toolchain.toml
           rustup target add aarch64-apple-ios
 
-      # O `tauri ios init` gera o projeto Xcode a partir do `project.yml` (XcodeGen) e usa o CocoaPods; instala só o que faltar na imagem.
-      # As versões ficam registradas no log, para a build ser rastreável. Visto no primeiro run verde: XcodeGen 2.48.0 (instalado pelo brew) e CocoaPods já na imagem. O Homebrew
-      # não tem fórmula versionada do XcodeGen; fixar a versão fica para quando o iOS entrar no fluxo de release (assinado), com um Brewfile ou um binário conferido por hash.
-      - name: Ferramentas do projeto Xcode
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      # O projeto Xcode já está versionado (src-tauri/gen/apple), então o XcodeGen NÃO é necessário aqui (só o `tauri ios init` o usa). O CocoaPods vem na imagem do runner;
+      # não se instala nada por brew neste job (cadeia de suprimentos): se faltar, o job falha. As versões ficam no log.
+      - name: Ferramentas do projeto Xcode (só conferir, sem instalar)
         run: |
-          command -v xcodegen > /dev/null || brew install xcodegen || { echo "::error::brew não conseguiu instalar o xcodegen (rede, limite de requisições ou fórmula mudou)"; exit 1; }
-          command -v pod > /dev/null || brew install cocoapods || { echo "::error::brew não conseguiu instalar o cocoapods"; exit 1; }
-          echo "xcodegen $(xcodegen --version | tr '\n' ' ')"
+          command -v pod > /dev/null || { echo "::error::CocoaPods não está na imagem do runner (este job não instala nada por brew)"; exit 1; }
           echo "cocoapods $(pod --version)"
 
       - run: npm ci
