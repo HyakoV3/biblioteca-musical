@@ -80,3 +80,28 @@ export function marcaEm(marcas: Marca[], batida: number): Marca | null {
   while (lo > 0 && Math.abs(marcas[lo - 1].t - marcas[lo].t) < EPS) lo--;
   return marcas[lo];
 }
+
+/** O trecho aceso na letra: a estrofe, a linha e o pedaço (`de..ate`) da linha. */
+export type Aceso = { estrofe: number; linha: number; de: number; ate: number };
+
+/** Dois destaques são o mesmo trecho? (Para a tela só mexer no estado quando algo mudou.) */
+export function mesmoAceso(a: Aceso | null, b: Aceso | null): boolean {
+  return a?.estrofe === b?.estrofe && a?.linha === b?.linha && a?.de === b?.de && a?.ate === b?.ate;
+}
+
+/**
+ * O trecho aceso no ponto `p` da música (`parte`, em batidas e se é a passada do final), ou `null` na introdução ou antes da primeira marca. As marcas de cada vez se calculam uma vez por
+ * (passada, estrofe) e ficam em `cache` até trocar de hino.
+ */
+export function acesoNoPonto(cache: Map<string, Marca[]>, sinc: Sincronia, p: { parte: "intro" | number; batida: number; final: boolean }): Aceso | null {
+  if (p.parte === "intro") return null;
+  const usaFinal = p.final && !!sinc.final;
+  const chave = `${usaFinal ? "f" : "n"}${p.parte}`;
+  let marcas = cache.get(chave);
+  if (!marcas) {
+    marcas = marcasDaVez(usaFinal ? sinc.final! : sinc.normal, p.parte);
+    cache.set(chave, marcas);
+  }
+  const m = marcaEm(marcas, p.batida);
+  return m ? { estrofe: m.estrofe, linha: m.linha, de: m.de, ate: m.ate } : null;
+}

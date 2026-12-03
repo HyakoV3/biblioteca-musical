@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { marcaEm, marcasDaVez, sincroniaCombina, type EstrofeSinc, type Sincronia } from "../src/lib/karaoke";
+import { acesoNoPonto, marcaEm, marcasDaVez, mesmoAceso, sincroniaCombina, type EstrofeSinc, type Sincronia } from "../src/lib/karaoke";
 
 // Letra fictícia: estrofe 1 com duas linhas ("bala" e "um"), estrofe 2 com "la lá" e "dois".
 const letra = ["1. bala", "um", "", "2. la lá", "dois"];
@@ -74,5 +74,40 @@ describe("marcasDaVez e marcaEm", () => {
       { estrofe: 3, linhas: [[[0, 0, 1]]] },
     ];
     expect(marcaEm(marcasDaVez(empate, 3), 5)?.estrofe).toBe(1);
+  });
+});
+
+describe("acesoNoPonto e mesmoAceso", () => {
+  it("na introdução não há trecho aceso", () => {
+    expect(acesoNoPonto(new Map(), s, { parte: "intro", batida: 3, final: false })).toBeNull();
+  });
+
+  it("acha o trecho da vez e guarda as marcas no cache, por passada e por estrofe", () => {
+    const cache = new Map();
+    expect(acesoNoPonto(cache, s, { parte: 1, batida: 1.5, final: false })).toEqual({ estrofe: 1, linha: 0, de: 2, ate: 4 });
+    expect([...cache.keys()]).toEqual(["n1"]);
+    expect(acesoNoPonto(cache, s, { parte: 2, batida: 0, final: false })).toEqual({ estrofe: 2, linha: 0, de: 0, ate: 2 });
+    expect([...cache.keys()]).toEqual(["n1", "n2"]);
+  });
+
+  it("antes da primeira marca devolve null", () => {
+    expect(acesoNoPonto(new Map(), s, { parte: 1, batida: -1, final: false })).toBeNull();
+  });
+
+  it("usa a sincronia do final só na passada do final e só se o hino a traz", () => {
+    const comFinal: Sincronia = { ...s, final: [{ estrofe: 2, linhas: [[[0, 0, 4]]] }] };
+    const cache = new Map();
+    expect(acesoNoPonto(cache, comFinal, { parte: 2, batida: 0, final: true })).toEqual({ estrofe: 2, linha: 0, de: 0, ate: 4 });
+    expect([...cache.keys()]).toEqual(["f2"]);
+    expect(acesoNoPonto(new Map(), s, { parte: 2, batida: 0, final: true })).toEqual({ estrofe: 2, linha: 0, de: 0, ate: 2 }); // sem final: cai na normal
+  });
+
+  it("mesmoAceso compara os quatro campos e trata null", () => {
+    const a = { estrofe: 1, linha: 0, de: 0, ate: 2 };
+    expect(mesmoAceso(null, null)).toBe(true);
+    expect(mesmoAceso(a, { ...a })).toBe(true);
+    expect(mesmoAceso(a, null)).toBe(false);
+    expect(mesmoAceso(a, { ...a, ate: 3 })).toBe(false);
+    expect(mesmoAceso(a, { ...a, linha: 1 })).toBe(false);
   });
 });
