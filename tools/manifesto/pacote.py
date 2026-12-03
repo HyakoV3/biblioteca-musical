@@ -49,16 +49,23 @@ def gravar_manifesto(saida: Path, manifesto: dict) -> None:
     saida.write_text(json.dumps(manifesto, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def principal_pacote(descricao: str, argumento: str, padrao: Path, montar: Montar) -> int:
+class Comando(NamedTuple):
+    """A linha de comando de um script de manifesto: a descrição, o nome do argumento do arquivo e a saída padrão."""
+    descricao: str
+    argumento: str
+    padrao: Path
+
+
+def principal_pacote(comando: Comando, montar: Montar) -> int:
     """A linha de comando `LINK ARQUIVO [--saida X] [--aplicar]`: monta e resume; só grava com `--aplicar` (sem ele, simula). Devolve o código de saída (2 se o link, o arquivo ou a gravação não servem)."""
-    ap = argparse.ArgumentParser(description=descricao)
+    ap = argparse.ArgumentParser(description=comando.descricao)
     ap.add_argument("link")
-    ap.add_argument(argumento, type=Path)
-    ap.add_argument("--saida", type=Path, default=padrao)
+    ap.add_argument(comando.argumento, type=Path)
+    ap.add_argument("--saida", type=Path, default=comando.padrao)
     flag_aplicar(ap)
     a = ap.parse_args()
     try:
-        manifesto = montar(a.link, getattr(a, argumento))
+        manifesto = montar(a.link, getattr(a, comando.argumento))
         p = manifesto["pacote"]
         resumo = f"{a.saida}: {p['bytes']:,} bytes, sha256 {p['sha256'][:12]}…"
         if not aplicar_ou_simular(a.aplicar, f"gravaria o manifesto em {resumo}"):
