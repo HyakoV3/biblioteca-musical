@@ -122,11 +122,11 @@ jobs:
           openssl version
           # cifras antigas (3DES/SHA1): o `security import` do macOS recusa o PKCS12 padrão do OpenSSL 3 ("MAC verification failed")
           openssl pkcs12 -export -inkey k.pem -in c.pem -out c.p12 -passout "pass:$senha" -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
-          security create-keychain -p "$senha" teste.keychain
-          security set-keychain-settings teste.keychain
-          security unlock-keychain -p "$senha" teste.keychain
-          security import c.p12 -k teste.keychain -P "$senha" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple: -s -k "$senha" teste.keychain > /dev/null
+          security create-keychain -p "$senha" "$RUNNER_TEMP/teste.keychain"
+          security set-keychain-settings "$RUNNER_TEMP/teste.keychain"
+          security unlock-keychain -p "$senha" "$RUNNER_TEMP/teste.keychain"
+          security import c.p12 -k "$RUNNER_TEMP/teste.keychain" -P "$senha" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$senha" "$RUNNER_TEMP/teste.keychain" > /dev/null
           rm -rf reassinar && mkdir reassinar && unzip -q "$GITHUB_WORKSPACE/$IPA" -d reassinar
           alvo=$(ls -d reassinar/Payload/*.app)
           # 1) ad hoc (sem certificado): prova que o pacote aceita ser assinado
@@ -147,7 +147,7 @@ jobs:
           else
             echo "::warning::a assinatura com o certificado autoassinado não funcionou neste runner (o ad hoc passou)"
           fi
-          security delete-keychain teste.keychain || true
+          security delete-keychain "$RUNNER_TEMP/teste.keychain" || true
           rm -rf reassinar reassinar2 k.pem c.pem c.p12
 
       - name: Guardar o .ipa sem assinatura (artefato, 7 dias)
