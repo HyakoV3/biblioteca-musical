@@ -52,11 +52,6 @@ def razao(a, b):
     return (la + 0.05) / (lb + 0.05)
 
 
-def meta_alto_contraste(minimo):
-    """Meta do modo alto contraste (AAA): 7:1 onde o normal pede 4,5:1 (texto) e 4,5:1 onde pede 3:1 (componentes)."""
-    return 7.0 if minimo >= 4.5 else 4.5
-
-
 def tokens_da_folha(texto, m):
     """Tokens de cor (#rrggbb) do bloco que abre em `m`; {} se o bloco contém outros blocos (ex.: @media) ou não tem token."""
     fim = texto.find("}", m.end())
@@ -66,8 +61,9 @@ def tokens_da_folha(texto, m):
     return dict(re.findall(r"--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;", texto[m.end() : fim]))
 
 
-def guardar_tokens(estilos, alto, pilha, tokens):
-    """Põe os tokens de um bloco no alto contraste ou no estilo (claro ou escuro) a que o seletor se refere."""
+def guardar_tokens(destinos, pilha, tokens):
+    """Põe os tokens de um bloco no alto contraste ou no estilo a que o seletor se refere. `destinos` = (estilos, alto)."""
+    estilos, alto = destinos
     # O bloco do alto contraste é UM bloco próprio. Os escuros "do sistema" só o citam dentro de :not(...), e esses
     # ficam em @media, então o que o identifica é o seletor ser exatamente :root[data-tema="alto-contraste"].
     if re.fullmatch(r':root\[data-tema="alto-contraste"\]', pilha[-1]):
@@ -98,7 +94,7 @@ def ler_tokens(texto):
         pilha.append(m.group(1).strip())
         tokens = tokens_da_folha(texto, m)
         if tokens:
-            guardar_tokens(estilos, alto, pilha, tokens)
+            guardar_tokens((estilos, alto), pilha, tokens)
     return estilos, alto
 
 
@@ -132,8 +128,9 @@ def paletas_finais(estilos, nome_estilo, est):
     return claro, escuro
 
 
-def avaliar_par(fg, bg, minimo, paleta):
+def avaliar_par(par, paleta):
     """(razão ou None se falta token, passou?)."""
+    fg, bg, minimo, _ = par
     if fg not in paleta or bg not in paleta:
         return None, False
     r = razao(paleta[fg], paleta[bg])
@@ -170,10 +167,9 @@ def conferir_estilo(claro, escuro, markdown):
     imprimir = imprimir_par_markdown if markdown else imprimir_par_texto
     falhas = 0
     for par in PARES:
-        fg, bg, minimo, _ = par
         linha = []
         for nome, paleta in (("claro", claro), ("escuro", escuro)):
-            r, ok = avaliar_par(fg, bg, minimo, paleta)
+            r, ok = avaliar_par(par, paleta)
             falhas += 0 if ok else 1
             linha.append((nome, r, ok))
         imprimir(par, linha)
@@ -202,7 +198,7 @@ def imprimir_par_alto(par, resultado, markdown):
 def conferir_par_alto(par, alto, markdown):
     """Confere e imprime um par do alto contraste; devolve 1 se falhou (ou faltou token), senão 0."""
     fg, bg, minimo, _ = par
-    meta = meta_alto_contraste(minimo)
+    meta = 7.0 if minimo >= 4.5 else 4.5  # AAA: 7:1 onde o normal pede 4,5:1 (texto) e 4,5:1 onde pede 3:1 (componentes)
     if fg not in alto or bg not in alto:
         print(f"ERRO (alto-contraste): falta o token {fg if fg not in alto else bg}.")
         return 1
@@ -221,23 +217,24 @@ def conferir_alto_contraste(alto, markdown):
     return sum(conferir_par_alto(par, alto, markdown) for par in PARES)
 
 
-def main():
-    markdown = "--markdown" in sys.argv
-    estilos, alto = ler_tokens(CSS.read_text(encoding="utf-8"))
+def conferir_estilos(estilos, markdown):
+    """Confere a estrutura e os pares de cada estilo; devolve quantos problemas deu."""
     falhas = 0
-
-    if "normal" not in estilos:
-        print("ERRO: falta o estilo normal (o :root padrão).")
-        sys.exit(1)
-
     for nome_estilo, est in estilos.items():
         falhas += erros_do_estilo(nome_estilo, est)
         claro, escuro = paletas_finais(estilos, nome_estilo, est)
         cabecalho_do_estilo(nome_estilo, markdown)
         falhas += conferir_estilo(claro, escuro, markdown)
+    return falhas
 
-    falhas += conferir_alto_contraste(alto, markdown)
 
+def main():
+    markdown = "--markdown" in sys.argv
+    estilos, alto = ler_tokens(CSS.read_text(encoding="utf-8"))
+    if "normal" not in estilos:
+        print("ERRO: falta o estilo normal (o :root padrão).")
+        sys.exit(1)
+    falhas = conferir_estilos(estilos, markdown) + conferir_alto_contraste(alto, markdown)
     if not markdown:
         print("\nTudo dentro da meta." if falhas == 0 else f"\n{falhas} problema(s) encontrado(s).")
     sys.exit(0 if falhas == 0 else 1)
