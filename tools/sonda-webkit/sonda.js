@@ -68,11 +68,15 @@ async function sondar() {
     try {
       if (!ctx.audioWorklet) return { status: "fail", detalhe: "ctx.audioWorklet ausente" };
       const url = URL.createObjectURL(new Blob(["registerProcessor('p', class extends AudioWorkletProcessor { process(){ return true } })"], { type: "text/javascript" }));
-      await ctx.audioWorklet.addModule(url);
+      try {
+        await ctx.audioWorklet.addModule(url);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
       new AudioWorkletNode(ctx, "p");
       return { status: "ok", detalhe: "addModule(blob:) e AudioWorkletNode" };
     } finally {
-      ctx.close();
+      await ctx.close();
     }
   });
   await teste("WebAssembly", () => sim(typeof WebAssembly === "object", typeof WebAssembly));
@@ -104,7 +108,9 @@ async function sondar() {
   });
   await teste("OfflineAudioContext", () => sim(typeof OfflineAudioContext !== "undefined" || typeof webkitOfflineAudioContext !== "undefined", ""));
   await teste("Web Worker (blob:)", () => new Promise((res, rej) => {
-    const w = new Worker(URL.createObjectURL(new Blob(["postMessage(1)"], { type: "text/javascript" })));
+    const url = URL.createObjectURL(new Blob(["postMessage(1)"], { type: "text/javascript" }));
+    const w = new Worker(url);
+    URL.revokeObjectURL(url);
     w.onmessage = () => { w.terminate(); res({ status: "ok", detalhe: "" }); };
     w.onerror = (e) => rej(new Error(e.message || "erro no worker"));
   }));

@@ -7,6 +7,7 @@ O WebKit guarda o localStorage em SQLite (tabela ItemTable); os valores são tex
 
 import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
 
 CHAVE = "bm-sonda-relatorio"
@@ -15,12 +16,12 @@ for arq in raiz.rglob("*"):
     if not arq.is_file() or arq.suffix not in {".localstorage", ".sqlite3", ".db", ""} or arq.stat().st_size == 0:
         continue
     try:
-        con = sqlite3.connect(f"file:{arq}?mode=ro", uri=True)
-        for valor, in con.execute("SELECT value FROM ItemTable WHERE key = ?", (CHAVE,)):
-            texto = valor.decode("utf-16-le") if isinstance(valor, bytes) else str(valor)
-            print(texto)
+        with closing(sqlite3.connect(f"file:{arq}?mode=ro", uri=True)) as con:
+            linhas = con.execute("SELECT value FROM ItemTable WHERE key = ?", (CHAVE,)).fetchall()
+        for valor, in linhas:
+            print(valor.decode("utf-16-le") if isinstance(valor, bytes) else str(valor))
             sys.exit(0)
-    except sqlite3.Error:
+    except (sqlite3.Error, UnicodeDecodeError):
         continue
 print(f"localStorage com {CHAVE} não encontrado em {raiz}", file=sys.stderr)
 sys.exit(1)

@@ -100,14 +100,6 @@ jobs:
           [ -d src-tauri/gen/apple ] || npm run tauri -- ios init --ci
           npm run tauri -- ios build --target aarch64-sim --debug --no-sign --ci --config "$(cat sonda-config.json)"
 
-      - name: Prova de que o bundle embutido é o da sonda
-        run: |
-          app=$(ls -d src-tauri/gen/apple/build/arm64-sim/*.app | head -1)
-          echo "app: $app"
-          # os assets vão dentro do binário Rust; a marca da sonda tem de estar nele, e o `<title>` do app, não
-          grep -c "BM_SONDA_WEBKIT_MARCADOR" "$app/$(basename "$app" .app)" || true
-          grep -c "Biblioteca Musical</title>" "$app/$(basename "$app" .app)" || true
-
       - name: Simulador, instalação e execução da sonda
         run: |
           mkdir -p saida
@@ -115,9 +107,10 @@ jobs:
           echo "runtime: $runtime"
           echo "$runtime" | sed -E 's/^iOS ([0-9.]+).*/\1/' > saida/ios-versao.txt
           xcrun simctl list devices available | grep -i iphone | head -5
-          udid=$(xcrun simctl list devices available | grep -i "iPhone" | grep -v -i "se " | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          udid=$(xcrun simctl list devices available | grep -i "iPhone" | grep -v -i "se " | head -1 | sed -nE 's/.*\(([0-9A-F-]{36})\).*/\1/p')
+          [ -n "$udid" ] || { echo "::error::Nenhum iPhone disponível no simulador"; exit 1; }
           echo "dispositivo: $udid"
-          xcrun simctl boot "$udid" || true
+          xcrun simctl boot "$udid" || echo "::warning::boot retornou erro (talvez já iniciado)"
           xcrun simctl bootstatus "$udid" -b
           app=$(ls -d src-tauri/gen/apple/build/arm64-sim/*.app | head -1)
           xcrun simctl install "$udid" "$app"
@@ -140,7 +133,8 @@ jobs:
           fi
           echo "---- log do ouvinte"; cat saida/ouvinte.log
           echo "---- canal: $(cat saida/canal.txt 2> /dev/null)"
-          echo "UDID=$udid" >> "$GITHUB_ENV"
+          # A prova de que o bundle é o da sonda: só a página da sonda gera este relatório (o app normal não o produz)
+          [ -s saida/relatorio.json ] || { echo "::error::Nenhum relatório da sonda chegou (nem por POST, nem pelo localStorage)"; exit 1; }
 
       - name: Resumo (tabela funciona / não funciona)
         if: always()

@@ -5,6 +5,7 @@
 
 GET /ping responde 200 (a sonda testa se o fetch ao host passa). Sai sozinho depois do relatório (ou do tempo limite de 600 s)."""
 
+import os
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -12,6 +13,7 @@ from pathlib import Path
 
 SAIDA = Path(sys.argv[1])
 PORTA = int(sys.argv[2]) if len(sys.argv) > 2 else 8765
+LIMITE = 1 << 20  # 1 MiB: o relatório tem poucos KB
 
 
 class Ouvinte(BaseHTTPRequestHandler):
@@ -32,10 +34,21 @@ class Ouvinte(BaseHTTPRequestHandler):
         self.wfile.write(b"ok")
 
     def do_POST(self):
-        corpo = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        try:
+            tamanho = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            tamanho = -1
+        if not 0 <= tamanho <= LIMITE:
+            self.send_response(413 if tamanho > LIMITE else 400)
+            self._cors()
+            self.end_headers()
+            return
+        corpo = self.rfile.read(tamanho)
         print(f"POST {self.path} {len(corpo)} bytes", flush=True)
         if self.path == "/relatorio":
-            SAIDA.write_bytes(corpo)
+            tmp = SAIDA.with_name(SAIDA.name + ".tmp")
+            tmp.write_bytes(corpo)
+            os.replace(tmp, SAIDA)  # atômico: quem faz polling nunca lê o arquivo pela metade
             threading.Thread(target=self.server.shutdown, daemon=True).start()
         self.send_response(200)
         self._cors()
