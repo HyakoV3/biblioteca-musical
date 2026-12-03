@@ -63,3 +63,21 @@ const SONDAS_AUDIO = [
   ["WebAssembly SIMD", wasmSimd],
   ["navigator.audioSession", sessaoDeAudio],
 ];
+
+// Chama o getUserMedia DE VERDADE (sem gesto do usuário e sem como tocar no prompt do sistema): registra o que vier, sem fingir sucesso. Fica por último no relatório.
+const ESPERA_DO_GETUSERMEDIA_MS = 5000;
+const SEM_RESPOSTA = Symbol("sem resposta");
+async function getUserMediaChamada() {
+  if (!navigator.mediaDevices?.getUserMedia) return falha("navigator.mediaDevices.getUserMedia ausente");
+  let espera;
+  const tempo = new Promise((res) => { espera = setTimeout(() => res(SEM_RESPOSTA), ESPERA_DO_GETUSERMEDIA_MS); });
+  const chamada = navigator.mediaDevices.getUserMedia({ audio: true }).then((fluxo) => ({ fluxo }), (erro) => ({ erro }));
+  const r = await Promise.race([chamada, tempo]);
+  clearTimeout(espera);
+  if (r === SEM_RESPOSTA) return falha(`sem resposta em ${ESPERA_DO_GETUSERMEDIA_MS / 1000} s (prompt de permissão pendente ou ignorado)`);
+  if (r.erro) return falha(`${r.erro.name}: ${r.erro.message}`);
+  const faixas = r.fluxo.getAudioTracks().map((f) => `${f.label || "sem rótulo"} (${f.readyState})`).join(", ");
+  r.fluxo.getTracks().forEach((f) => f.stop());
+  return ok(`obteve o fluxo: ${faixas}`);
+}
+const SONDAS_AUDIO_GUM = [["getUserMedia (chamada real)", getUserMediaChamada]];

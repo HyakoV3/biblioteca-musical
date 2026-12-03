@@ -9,6 +9,7 @@ const GRUPOS = [
   ["sonda-armazenamento.js", () => SONDAS_ARMAZENAMENTO],
   ["sonda-audio.js", () => SONDAS_AUDIO],
   ["sonda-sistema.js", () => SONDAS_SISTEMA],
+  ["sonda-audio.js (getUserMedia)", () => SONDAS_AUDIO_GUM], // por último: os itens anteriores seguem na mesma ordem
 ];
 async function sondarGrupo(arquivo, obter) {
   let lista;
