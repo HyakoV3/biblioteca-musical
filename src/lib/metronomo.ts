@@ -9,6 +9,7 @@
 import { JANELA, JANELA_ESCONDIDA, agendar, compassoValido, limitarBpm, novoEstado } from "./metronomoAgenda";
 import { cancelarAgendados, soarClique, type Agendado } from "./metronomoClique";
 import { LeituraDoMetronomo } from "./metronomoLeitura";
+import { aoPerderAudio, devolverContexto, podar } from "./metronomoPoda";
 import { Vigia } from "./metronomoVigia";
 import { criarContexto } from "./saidaAudio";
 
@@ -101,23 +102,22 @@ export class Metronomo extends LeituraDoMetronomo {
     this.parar();
     const ctx = this.ctx;
     this.ctx = null;
-    if (ctx) {
-      ctx.onstatechange = null;
-      if (ctx.state !== "closed") setTimeout(() => void ctx.close().catch(() => {}), 150);
-    }
+    devolverContexto(ctx);
   }
 
   private ligar(ctx: AudioContext): void {
     this.vigia.desligar();
     this.recomecar();
     this._ligado = true;
-    ctx.onstatechange = () => {
-      // O sistema tirou o áudio com o metrônomo ligado: para e avisa, sem tentar `resume()` sozinho (sem gesto, falha).
-      if (ctx.state !== "running" && this._ligado && this.ctx === ctx) {
+    // O sistema tirou o áudio com o metrônomo ligado: para e avisa, sem tentar `resume()` sozinho (sem gesto, falha).
+    aoPerderAudio(
+      ctx,
+      () => this._ligado && this.ctx === ctx,
+      () => {
         this.parar();
         this.aoInterromper?.();
-      }
-    };
+      },
+    );
     this.olharAdiante();
     // Ao esconder a página o navegador freia os temporizadores: o vigia agenda já a janela grande, antes do próximo (atrasado) tick.
     this.vigia.ligar();
@@ -146,14 +146,9 @@ export class Metronomo extends LeituraDoMetronomo {
       this.agendados.push(soarClique(ctx, c, this.cliquesPorCompasso));
       this.fila.push(c);
     }
-    this.podar(ctx.currentTime);
-  }
-
-  /** Poda o que já soou e não serve mais: só a fila das últimas batidas importa para a bolinha. */
-  private podar(agora: number): void {
-    const limite = agora - 2;
-    this.agendados = this.agendados.filter((a) => a.tempo > limite);
-    if (this.fila.length > 16) this.fila = this.fila.slice(-16);
+    const podado = podar(this.agendados, this.fila, ctx.currentTime);
+    this.agendados = podado.agendados;
+    this.fila = podado.fila;
   }
 
   private cancelar(): void {
