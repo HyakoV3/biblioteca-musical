@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  CHAVE_DIAGNOSTICOS, FORMATO_DO_DIAGNOSTICO, MAXIMO_DE_DIAGNOSTICOS, acrescentarRelatorio, apagarDiagnosticos, arquivoDeDiagnostico, lerDiagnosticos, montarRelatorio, relatoriosDoTexto,
-  resumirUserAgent, salvarDiagnosticos, type EntradaDoRelatorio,
-} from "../src/lib/diagnosticoRelatorio";
+import { FORMATO_DO_DIAGNOSTICO, arquivoDeDiagnostico, montarRelatorio, resumirUserAgent, type EntradaDoRelatorio } from "../src/lib/diagnosticoRelatorio";
+import { CHAVE_DIAGNOSTICOS, MAXIMO_DE_DIAGNOSTICOS, acrescentarRelatorio, apagarDiagnosticos, lerDiagnosticos, relatoriosDoTexto, salvarDiagnosticos } from "../src/lib/diagnosticoRelatorioGuardado";
 
 const UA = "Mozilla/5.0 (Linux; Android 13; 23028RN4DG Build/TP1A.220624.014; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.6099.230 Mobile Safari/537.36";
 
@@ -84,7 +82,7 @@ describe("a lista guardada", () => {
     expect(l[0]!.quando).toContain("14:08");
   });
   it("o teto de caracteres descarta os mais velhos, mas nunca o recém-guardado", () => {
-    const l = acrescentarRelatorio([rel(1), rel(2), rel(3)], rel(4), 5, 100);
+    const l = acrescentarRelatorio([rel(1), rel(2), rel(3)], rel(4), { maximo: 5, maxCaracteres: 100 });
     expect(l).toHaveLength(1);
     expect(l[0]!.quando).toContain("14:04");
   });
