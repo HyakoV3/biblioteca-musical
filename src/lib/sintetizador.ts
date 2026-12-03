@@ -6,10 +6,8 @@ import { chaveAtual, criarContexto } from "./saidaAudio";
 import { INSTRUMENTOS, PADRAO, type SinteticoId } from "./instrumentos";
 import { ehRealista, sinteticoEquivalente } from "./realista";
 import { Gravados, type InstrumentoGravado } from "./gravados";
+import { carregarGravados, montarCadeia, retomarOuSuspender } from "./sintetizadorApoio";
 import { agendarGravada, agendarSintetizada, notasAPartirDe, type Cena, type Nota, type Opcoes, type Voz } from "./agendamento";
-
-/** Quanto o `resume()` do contexto de áudio pode demorar antes de o hino desistir e avisar (ms). */
-const PRAZO_DO_AUDIO_MS = 1500;
 
 export { agendarNota, frequencia } from "./sintese-nota";
 export { notasAPartirDe, type Nota, type Opcoes, type Voz } from "./agendamento";
@@ -80,62 +78,15 @@ export class Sintetizador {
       this.ctx = criarContexto();
       this.chaveDoCtx = chave;
     }
-    // Em iOS/WebView o áudio só inicia após um gesto do usuário (clique em "Tocar"). O `resume()` pode nunca resolver (WebView com o áudio travado) ou resolver com o contexto
-    // ainda suspenso: com prazo, e conferindo o estado, o hino AVISA ("player.erro_audio") em vez de ficar mudo em silêncio, como o metrônomo já faz.
     // O contexto desta chamada fica numa constante: durante a espera (até o prazo) outra chamada pode trocar ou descartar `this.ctx`, e aqui só mexemos no que é nosso.
     const meu = this.ctx;
-    if (!partida.pausado) {
-      let motivo: unknown;
-      let temporizador: ReturnType<typeof setTimeout> | undefined;
-      try {
-        await Promise.race([
-          meu.resume().catch((e: unknown) => void (motivo = e)),
-          new Promise((r) => (temporizador = setTimeout(r, PRAZO_DO_AUDIO_MS))),
-        ]);
-      } finally {
-        clearTimeout(temporizador); // o caso normal (resume() rápido) não deixa um temporizador de 1,5 s pendurado a cada Tocar
-      }
-      if (meu.state !== "running") {
-        if (this.ctx === meu) this.descartarContexto(); // o contexto morto não serve a uma nova tentativa: o próximo "Tocar" cria outro
-        else void meu.close().catch(() => {}); // outra chamada já trocou o contexto: só fecha o nosso, sem tocar no dela
-        throw new Error("o contexto de áudio não está rodando", { cause: motivo });
-      }
+    const falha = await retomarOuSuspender(meu, partida);
+    if (falha) {
+      if (this.ctx === meu) this.descartarContexto(); // o contexto morto não serve a uma nova tentativa: o próximo "Tocar" cria outro
+      else void meu.close().catch(() => {}); // outra chamada já trocou o contexto: só fecha o nosso, sem tocar no dela
+      throw new Error("o contexto de áudio não está rodando", { cause: falha.motivo });
     }
-    const ctx = meu;
-    // Pedido de um ponto COM o hino pausado (arrastar a barra depois de trocar de saída): o contexto novo nasce rodando, e a tela diz "pausado".
-    if (partida.pausado && ctx.state === "running") await ctx.suspend();
-    return ctx;
-  }
-
-  /** Compressor no fim da cadeia (várias vozes somadas não estouram o volume), o volume mestre e um ganho por voz. */
-  private montarCadeia(ctx: AudioContext, vozes: Voz[], volumes: number[]): GainNode[] {
-    const compressor = ctx.createDynamicsCompressor();
-    compressor.connect(ctx.destination);
-    const mestre = ctx.createGain();
-    mestre.gain.value = 0.9;
-    mestre.connect(compressor);
-    this.mestre = mestre;
-    // Todas as vozes são agendadas; silenciar é só baixar o volume da voz (vale ao vivo).
-    // `ganhos` fica em referência LOCAL: `parar()` (que zera `this.ganhos`) pode rodar durante o carregamento dos sons gravados.
-    const ganhos = vozes.map((_, i) => {
-      const g = ctx.createGain();
-      g.gain.value = volumes[i] ?? 1;
-      g.connect(mestre);
-      return g;
-    });
-    this.ganhos = ganhos;
-    return ganhos;
-  }
-
-  /** Instrumentos gravados: carrega antes de marcar o início (a primeira vez demora; depois ficam guardados). `null` na voz que toca sintetizada. */
-  private carregarGravados(ctx: AudioContext, vozes: Voz[], opcoes: Opcoes, ganhos: GainNode[]): Promise<(InstrumentoGravado | null)[]> {
-    return Promise.all(
-      vozes.map((_, i) => {
-        const pedido = opcoes.instrumentos[i];
-        // Se o som gravado não carregar (pacote removido, sem arquivo), a voz toca na síntese padrão.
-        return pedido && ehRealista(pedido) ? this.reais.carregar(ctx, pedido, i, ganhos[i]).catch(() => null) : null;
-      }),
-    );
+    return meu;
   }
 
   /**
@@ -145,12 +96,14 @@ export class Sintetizador {
   async tocar(vozes: Voz[], opcoes: Opcoes, partida: Partida = {}): Promise<number> {
     this.parar();
     const ctx = await this.contextoPronto(partida);
-    const ganhos = this.montarCadeia(ctx, vozes, opcoes.volumes);
+    const { mestre, ganhos } = montarCadeia(ctx, vozes, opcoes.volumes);
+    this.mestre = mestre;
+    this.ganhos = ganhos;
 
     const seg = 60 / Math.max(opcoes.andamento, 1); // segundos por batida
     const aPartirDe = Math.max(0, partida.aPartirDe ?? 0);
     this.base = aPartirDe * seg;
-    const reais = await this.carregarGravados(ctx, vozes, opcoes, ganhos);
+    const reais = await carregarGravados(this.reais, ctx, { vozes, opcoes, ganhos });
     this.origensAtuais = reais.map((r) => (r ? "gravado" : "sintetizado"));
     this.inicio = ctx.currentTime + ATRASO_INICIAL;
     const cena: Cena = { ctx, opcoes, aPartirDe, seg, inicio: this.inicio, ondas: this.ondas };
