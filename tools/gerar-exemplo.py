@@ -122,6 +122,15 @@ def entrada_mscx(t: Path) -> Path:
     return entrada
 
 
+def regravar_svg(pasta: Path, novos: dict[str, bytes]) -> None:
+    """Esvazia exemplo/partituras/ e grava os SVG novos."""
+    pasta.mkdir(exist_ok=True)
+    for velho in pasta.glob("*"):
+        velho.unlink()
+    for nome, dados in novos.items():
+        (pasta / nome).write_bytes(dados)
+
+
 def gerar_svg(conferir: bool) -> bool:
     """Põe os SVG em exemplo/partituras/ (ou confere que são os mesmos)."""
     with tempfile.TemporaryDirectory() as t:
@@ -131,11 +140,7 @@ def gerar_svg(conferir: bool) -> bool:
         return False
     if conferir:
         return novos == {p.name: p.read_bytes() for p in pasta.glob("*.svg")}
-    pasta.mkdir(exist_ok=True)
-    for velho in pasta.glob("*"):
-        velho.unlink()
-    for nome, dados in novos.items():
-        (pasta / nome).write_bytes(dados)
+    regravar_svg(pasta, novos)
     return True
 
 
@@ -163,8 +168,13 @@ def principal(argv: list[str]) -> int:
     if not a.conferir and not a.aplicar:
         return simular(a.partituras)
     ok = executar(a.conferir, a.partituras)
-    print(("em dia" if a.conferir else "gravado") if ok else "falhou ou fora de dia", file=sys.stdout if ok else sys.stderr)
+    relatar(a.conferir, ok)
     return 0 if ok else 1
+
+
+def relatar(conferir: bool, ok: bool) -> None:
+    """Diz o resultado: em dia ou gravado (stdout), ou falhou (stderr)."""
+    print(("em dia" if conferir else "gravado") if ok else "falhou ou fora de dia", file=sys.stdout if ok else sys.stderr)
 
 
 def relativo(p: Path) -> str:
