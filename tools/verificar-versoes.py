@@ -79,7 +79,9 @@ def conferir(versoes: dict[str, list[str]], tag: str | None = None) -> list[str]
     """Lista de problemas (vazia = tudo certo)."""
     erros = [e for e in (_erro_do_valor(r, v) for r, v in versoes.items()) if e]
     erros = erros or _erro_de_divergencia(versoes)
-    return erros or _erro_da_tag(tag, next(iter(versoes.values()))[0])
+    if erros or tag is None:
+        return erros
+    return _erro_da_tag(tag, next(iter(versoes.values()))[0])
 
 
 def _gravar_saida(versao: str) -> int:
@@ -96,9 +98,12 @@ def _gravar_saida(versao: str) -> int:
     return 0
 
 
-def _mostrar(versoes: dict[str, list[str]], erros: list[str]) -> None:
+def _mostrar_valores(versoes: dict[str, list[str]]) -> None:
     for rotulo, valores in versoes.items():
         print(f"{rotulo} = {', '.join(valores) or '(não achei)'}")
+
+
+def _mostrar_erros(erros: list[str]) -> None:
     prefixo = "::error::" if os.environ.get("GITHUB_ACTIONS") else "ERRO: "
     for e in erros:
         print(f"{prefixo}{e}", file=sys.stderr)
@@ -113,8 +118,9 @@ def main(argv: list[str]) -> int:
     except (OSError, ValueError, AttributeError) as erro:
         print(f"erro: não consegui ler as versões: {erro}", file=sys.stderr)
         return 2
+    _mostrar_valores(versoes)  # antes de conferir: se algo quebrar, os valores lidos já estão no log
     erros = conferir(versoes, args.tag or None)
-    _mostrar(versoes, erros)
+    _mostrar_erros(erros)
     if erros:
         return 1
     versao = next(iter(versoes.values()))[0]
