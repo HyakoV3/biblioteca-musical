@@ -12,6 +12,7 @@
   import { est } from "./reproducaoEstado.svelte";
   import { criarContexto, lerModo, rotaAtual } from "./saidaAudio";
   import { estadoDoAudio } from "./servico";
+  import { Sintetizador } from "./sintetizador";
 
   // O conteúdo do cartão "Diagnóstico de som" (Ajustes): explica, roda o teste (só quando a pessoa toca), mostra o resultado em palavras e deixa compartilhar o arquivo .json ou copiar. O teste em si
   // está em `diagnosticoSomTeste.ts` e a conta em `diagnosticoSom.ts`; aqui só a tela. Nada é gravado: só números. Não roda com gravação, hino, metrônomo ou "Qual nota" ativos (não os para sozinho:
@@ -38,6 +39,7 @@
   const deps = (): Deps => ({
     criarContexto,
     contextoPadrao: () => new AudioContext(),
+    criarPlayer: () => new Sintetizador(), // uma instância PRÓPRIA: o player global do hino não se toca (pararia um hino pausado)
     pedirMicrofone: () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }),
     agora: () => performance.now(),
     esperar: (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -71,7 +73,8 @@
               resolve(o);
             };
           }),
-        cancelado: () => cancelou,
+        // O teste agora passa de ~10 s com o microfone ligado: se algo que ele não pode dividir (hino tocando, gravação, metrônomo, escuta) começar no meio, cancela.
+        cancelado: () => cancelou || bloqueio !== null,
       });
       if (!entrada) {
         aviso = { tipo: "info", texto: t("diag.cancelado") };
@@ -145,7 +148,7 @@
   /** O tipo da saída (a lista branca só deixa passar estes quatro) na língua da tela, pelas mesmas chaves do resumo da Saída de áudio. */
   const nomeDaSaida = (s: string) => t(`saida.rota_curta.${s as "alto-falante" | "fio" | "usb" | "bluetooth"}`);
   const nomeDoVeredito = (c: CodigoDoVeredito) => t(`diag.veredito.${c}`);
-  const descDoVeredito = (c: CodigoDoVeredito) => t(`diag.veredito_desc.${c}`);
+  const descDoVeredito = (r: Relatorio) => (r.veredito === "tudo_ok" && r.musica?.resultado === "detectada" ? t("diag.veredito_desc.tudo_ok_musica") : t(`diag.veredito_desc.${r.veredito}`));
 </script>
 
 <p class="meta">{t("diag.explica")}</p>
@@ -173,13 +176,20 @@
 {#if ultimo && !rodando}
   <div class="resultado" id="diag-resultado" data-veredito={ultimo.veredito}>
     <h3 class="titulo-resultado">{nomeDoVeredito(ultimo.veredito)}</h3>
-    <p class="meta">{descDoVeredito(ultimo.veredito)}</p>
+    <p class="meta">{descDoVeredito(ultimo)}</p>
     <ul class="detalhes">
       {#if ultimo.nativo?.volumeMidia !== null && ultimo.nativo?.volumeMidia !== undefined && ultimo.nativo.volumeMaximo}
         <li>{t("diag.det_volume", { v: ultimo.nativo.volumeMidia, max: ultimo.nativo.volumeMaximo })}</li>
       {/if}
       {#if ultimo.nativo?.mudo}<li>{t("diag.det_mudo")}</li>{/if}
       {#if ultimo.nativo && ultimo.nativo.saidas.length}<li>{t("diag.det_saidas", { lista: ultimo.nativo.saidas.map(nomeDaSaida).join(", ") })}</li>{/if}
+      {#if ultimo.musica && (ultimo.musica.resultado === "detectada" || ultimo.musica.resultado === "parcial" || ultimo.musica.resultado === "nao")}
+        <li>{t("diag.det_musica", { x: ultimo.musica.detectadas ?? 0, y: ultimo.musica.validas ?? 0 })}</li>
+      {:else if ultimo.musica?.resultado === "erro"}
+        <li>{t("diag.det_musica_erro")}</li>
+      {:else if ultimo.musica?.resultado === "inconclusivo"}
+        <li>{t(ultimo.musica.erro === "interrompido" ? "diag.det_musica_interrompida" : "diag.det_musica_inconclusiva")}</li>
+      {/if}
       {#if ultimo.contexto.repeticaoPadrao === "detectado"}<li>{t("diag.det_repeticao")}</li>{/if}
     </ul>
     <p class="meta">{t("diag.privacidade")}</p>
