@@ -336,8 +336,8 @@
     "value": 16
   },
   "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::Clean/Método::rodar": {
-    "severity": "FAIL",
-    "value": 37
+    "severity": "WARN",
+    "value": 23
   },
   "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::Clean/Nesting::apagar": {
     "severity": "WARN",
@@ -352,12 +352,8 @@
     "value": 2
   },
   "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::Clean/Nesting::rodar": {
-    "severity": "FAIL",
-    "value": 4
-  },
-  "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 153
+    "value": 3
   },
   "src/lib/Gravador.svelte::Gravador::Clean/Nesting::aoGuardarDepois": {
     "severity": "WARN",
@@ -706,6 +702,10 @@
   "src/lib/diagnosticoSomAudio.ts::diagnosticoSomAudio::Clean/Params::relogio": {
     "severity": "WARN",
     "value": 3
+  },
+  "src/lib/diagnosticoSomDeps.ts::diagnosticoSomDeps::Clean/Nesting::depsDoApp": {
+    "severity": "WARN",
+    "value": 2
   },
   "src/lib/diagnosticoSomExecucao.ts::diagnosticoSomExecucao::Clean/Nesting::fecharTudo": {
     "severity": "WARN",
@@ -2783,21 +2783,13 @@
     "severity": "WARN",
     "value": 4
   },
-  "tools/sonda-webkit/sonda.js::sonda::Clean/Método::sondar": {
-    "severity": "FAIL",
-    "value": 108
+  "tools/sonda-webkit/sonda-sistema.js::sonda-sistema::Clean/Nesting::compartilharArquivos": {
+    "severity": "WARN",
+    "value": 2
   },
-  "tools/sonda-webkit/sonda.js::sonda::Clean/Nesting::finalizar": {
+  "tools/sonda-webkit/sonda.js::sonda::Clean/Nesting::enviarAoOuvinte": {
     "severity": "WARN",
     "value": 3
-  },
-  "tools/sonda-webkit/sonda.js::sonda::Clean/Nesting::sondar": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/sonda-webkit/sonda.js::sonda::OCP::sondar": {
-    "severity": "FAIL",
-    "value": 9
   },
   "tools/test_analisar_timbres.py::test_analisar_timbres::Clean/Params::_escrever_amostras": {
     "severity": "WARN",
