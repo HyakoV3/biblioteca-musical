@@ -7,9 +7,15 @@ on:
   pull_request:
     paths:
       - "tools/sonda-webkit/**"
+      - "src-tauri/Info.ios.plist"
       - ".github/workflows/ios-sonda.yml"
       - "docs/ios-sonda-webkit.md"
   workflow_dispatch:
+    inputs:
+      sem_info_ios:
+        description: "Controle: apaga o src-tauri/Info.ios.plist antes de compilar (sem NSMicrophoneUsageDescription), para ver se o mediaDevices some"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,6 +52,7 @@ jobs:
     env:
       # Tentativa com/sem o ajuste de rede local do iOS (ATS) no Info.plist só da sonda. "0" = sem; "1" = NSAllowsLocalNetworking.
       ATS_REDE_LOCAL: "0"
+      SEM_INFO_IOS: ${{ inputs.sem_info_ios }}   # controle do workflow_dispatch (booleano, nunca texto livre)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,14 +88,16 @@ jobs:
         run: |
           mkdir sonda-dist
           cp tools/sonda-webkit/index.html tools/sonda-webkit/sonda*.js sonda-dist/
+          if [ "$SEM_INFO_IOS" = "true" ]; then
+            # o Info.plist versionado do projeto já traz as chaves (a CLI as gravou lá): o controle tira de lá também
+            rm -f src-tauri/Info.ios.plist
+            plist=src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist
+            /usr/libexec/PlistBuddy -c "Delete :NSMicrophoneUsageDescription" -c "Delete :UIBackgroundModes" "$plist"
+            echo "CONTROLE: sem Info.ios.plist e sem as chaves no Info.plist do projeto"
+          fi
           if [ "$ATS_REDE_LOCAL" = "1" ]; then
-            cat > src-tauri/Info.ios.plist <<'EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
-          </dict></plist>
-          EOF
+            # acrescenta ao src-tauri/Info.ios.plist do repositório (microfone e áudio em segundo plano), sem trocá-lo
+            /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" src-tauri/Info.ios.plist
           fi
           cat > sonda-config.json <<'EOF'
           {"build":{"beforeBuildCommand":"","frontendDist":"../sonda-dist"},"app":{"withGlobalTauri":true,"security":{"csp":null}}}
@@ -99,6 +108,16 @@ jobs:
         run: |
           [ -d src-tauri/gen/apple ] || npm run tauri -- ios init --ci
           npm run tauri -- ios build --target aarch64-sim --debug --no-sign --ci --config "$(cat sonda-config.json)"
+
+      - name: Conferir o Info.plist que entrou no .app (a CLI junta o src-tauri/Info.ios.plist)
+        if: ${{ !inputs.sem_info_ios }}
+        run: |
+          app=$(ls -d src-tauri/gen/apple/build/arm64-sim/*.app 2> /dev/null | head -1)
+          [ -n "$app" ] || { echo "::error::o build não gerou o .app em src-tauri/gen/apple/build/arm64-sim"; exit 1; }
+          plutil -p "$app/Info.plist" | grep -E "NSMicrophoneUsageDescription|UIBackgroundModes|NSAppTransportSecurity|CFBundleShortVersionString|CFBundleVersion" -A2 || true
+          plutil -extract NSMicrophoneUsageDescription raw "$app/Info.plist" > /dev/null || { echo "::error::NSMicrophoneUsageDescription não chegou ao Info.plist do .app"; exit 1; }
+          plutil -extract UIBackgroundModes json -o - "$app/Info.plist" | grep -q '"audio"' || { echo "::error::UIBackgroundModes sem audio no Info.plist do .app"; exit 1; }
+          if [ "$ATS_REDE_LOCAL" = "1" ]; then plutil -extract NSAppTransportSecurity.NSAllowsLocalNetworking raw "$app/Info.plist" | grep -qx true || { echo "::error::NSAllowsLocalNetworking não chegou ao Info.plist do .app"; exit 1; }; fi
 
       - name: Simulador, instalação e execução da sonda
         run: |

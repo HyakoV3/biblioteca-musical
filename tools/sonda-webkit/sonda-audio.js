@@ -3,6 +3,17 @@
 const TIPOS_DE_GRAVACAO = ["audio/ogg;codecs=opus", "audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/mp4;codecs=mp4a.40.2", "audio/aac", "audio/wav"];
 const tipoDeGravacao = (tipo) => () => (typeof MediaRecorder === "undefined" ? falha("sem MediaRecorder") : sim(MediaRecorder.isTypeSupported(tipo), ""));
 const getUserMediaExiste = () => sim(!!navigator.mediaDevices?.getUserMedia, `mediaDevices=${!!navigator.mediaDevices}; isSecureContext=${window.isSecureContext}; webkitGetUserMedia=${typeof navigator.webkitGetUserMedia}`);
+function mediaDevicesDiagnostico() {
+  const nomes = (o) => Object.getOwnPropertyNames(o).filter((n) => /media|device|mic|capture|rtc/i.test(n)).join(",");
+  return ok([
+    `"mediaDevices" in navigator=${"mediaDevices" in navigator}`,
+    `typeof MediaDevices=${typeof MediaDevices}`,
+    `typeof MediaStream=${typeof MediaStream}`,
+    `typeof RTCPeerConnection=${typeof RTCPeerConnection}`,
+    `Navigator.prototype[${nomes(Object.getPrototypeOf(navigator))}]`,
+    `protocolo=${location.protocol}`,
+  ].join("; "));
+}
 async function audioContext() {
   if (!AC) return falha("sem AudioContext");
   const ctx = new AC();
@@ -45,6 +56,7 @@ const SONDAS_AUDIO = [
   ["MediaRecorder (existência)", () => sim(typeof MediaRecorder !== "undefined", typeof MediaRecorder)],
   ...TIPOS_DE_GRAVACAO.map((tipo) => [`MediaRecorder.isTypeSupported(${tipo})`, tipoDeGravacao(tipo)]),
   ["getUserMedia (existência)", getUserMediaExiste],
+  ["mediaDevices (diagnóstico)", mediaDevicesDiagnostico],
   ["AudioContext", audioContext],
   ["AudioWorklet", audioWorklet],
   ["WebAssembly", () => sim(typeof WebAssembly === "object", typeof WebAssembly)],

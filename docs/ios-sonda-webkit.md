@@ -18,7 +18,7 @@ Valores vistos no log do CI (run 47004395996). O user agent do WebKit é congela
 | Cache API com chave relativa (vira `tauri://`) | **não funciona**: `Request url is not HTTP/HTTPS` (as chaves do app precisam ser `https://`) |
 | IndexedDB (Blob) | funciona; `storage.persist()` devolveu `false`; quota ~10 GB no simulador |
 | MediaRecorder | existe; `webm;codecs=opus`, `webm`, `mp4` e `mp4;codecs=mp4a.40.2` suportados; `ogg/opus`, `aac` e `wav` não |
-| `getUserMedia` | `navigator.mediaDevices` **ausente** em duas rodadas, com `isSecureContext=true` e sem `webkitGetUserMedia` (causa não determinada: pode ser limite do simulador ou da configuração do WKWebView; falta testar com `NSMicrophoneUsageDescription` e em aparelho) |
+| `getUserMedia` | **sem** `NSMicrophoneUsageDescription`: `navigator.mediaDevices` **ausente** (duas rodadas, `isSecureContext=true`, sem `webkitGetUserMedia`). **Com** `src-tauri/Info.ios.plist` (microfone + `UIBackgroundModes: audio`), run 47112834369 (PR #451): `mediaDevices=true`, `MediaDevices`, `MediaStream` e `RTCPeerConnection` presentes; só a **existência** foi medida (a sonda não chama `getUserMedia`, então o pedido de permissão e a captura real seguem sem prova) |
 | AudioContext / AudioWorklet / OfflineAudioContext | funcionam (`AudioContext` nasce `suspended`) |
 | WebAssembly e SIMD | funcionam |
 | `navigator.audioSession` | existe; aceita `type = "playback"` |
@@ -30,7 +30,14 @@ Valores vistos no log do CI (run 47004395996). O user agent do WebKit é congela
 ## Limites (não concluir além disto)
 - Simulador não reproduz tela bloqueada, interruptor de silêncio, Bluetooth nem microfone real: **áudio em segundo plano continua só testável em aparelho**.
 - "Só com iOS ≥ X" exige rodar em mais de um runtime; esta rodada mediu só o iOS 26.5. O `MediaRecorder` em WebM é esperado só a partir de versões recentes do iOS, mas isso não foi medido aqui.
-- `getUserMedia` e `wakeLock` precisam de conferência em aparelho antes de qualquer decisão.
+- `getUserMedia` (captura e permissão de verdade) e `wakeLock` precisam de conferência em aparelho antes de qualquer decisão.
 
 ## Próximos passos
-Rodar em outros runtimes (se a imagem tiver), e testar `getUserMedia` com `NSMicrophoneUsageDescription` no `Info.ios.plist`; conferir se as chaves de `caches` do app são `https://`; fazer o pico no aparelho (plano do iOS).
+Rodar em outros runtimes (se a imagem tiver); conferir se as chaves de `caches` do app são `https://`; fazer o pico no aparelho (plano do iOS).
+
+## `navigator.mediaDevices` e o `Info.ios.plist` (PR #451)
+- A CLI do Tauri (`tauri ios build`) junta, nesta ordem, o `Info.plist` do projeto, `src-tauri/Info.plist`, `src-tauri/Info.ios.plist` e `bundle.iOS.infoPlist`, e grava o resultado de volta em `src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist` (por isso o arquivo versionado já traz as chaves do `Info.ios.plist`; o `ios-pr.yml` avisa se a árvore ficar suja).
+- Conferido no log do CI: o `Info.plist` do `.app` tem `NSMicrophoneUsageDescription` e `UIBackgroundModes = [audio]`.
+- Hipótese que o resultado sustenta: o WKWebView só expõe `navigator.mediaDevices` quando o app declara o uso do microfone; sem a chave, a API some em vez de falhar na chamada. A rodada de controle (`workflow_dispatch` com `sem_info_ios`, que apaga o `Info.ios.plist` antes de compilar) confirma ou desmente a causa (resultado abaixo).
+- Texto do `NSMicrophoneUsageDescription`: um só, em português. A localização (`InfoPlist.strings` em `pt.lproj`, `en.lproj`, `es.lproj`) exige alterar o `project.pbxproj` versionado (grupo de variantes e fase de recursos) e o `CFBundleLocalizations`, o que não dá para provar sem Xcode; fica como pendência.
+- Falta o aparelho: o pedido de permissão do iOS, a captura real, o áudio com a tela bloqueada (`UIBackgroundModes`) e a revisão da Apple sobre esse modo.
