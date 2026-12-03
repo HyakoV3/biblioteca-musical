@@ -1,7 +1,7 @@
 name: ios-aparelho
 
 # Compila o app para o APARELHO (aarch64-apple-ios, arm64), SEM assinatura e SEM conta da Apple, e empacota o .app num .ipa (Payload/<app>.app dentro de um zip),
-# subido só como ARTEFATO do workflow (retenção curta; nada vai para release nem para loja). O .ipa sem assinatura não instala sozinho: quem tem um iPhone e um Mac o assina
+# subido como ARTEFATO do workflow (retenção curta). Também é chamado pelo release.yml (`workflow_call`), que anexa o .ipa ao GitHub Release das tags; aqui nada é publicado. O .ipa sem assinatura não instala sozinho: quem tem um iPhone e um Mac o assina
 # com o Apple ID dele (Sideloadly, AltStore) ou abre o projeto no Xcode. Passo a passo: docs/ios-instalar-no-iphone.md. Nenhum segredo é usado.
 on:
   pull_request:
@@ -12,6 +12,7 @@ on:
       - "rust-toolchain.toml"
       - ".github/workflows/ios-aparelho.yml"
   workflow_dispatch:
+  workflow_call:   # chamado pelo release.yml, só em tag (o artefato `ios-ipa-sem-assinatura` é o que o job `publicar` anexa ao release)
 
 permissions:
   contents: read
@@ -24,7 +25,7 @@ jobs:
   aparelho:
     name: iOS (aparelho, .ipa sem assinatura)
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 30   # curto de propósito: no release, uma falha do iOS não pode segurar o Android (o job publicar segue sem o .ipa)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,6 +35,11 @@ jobs:
           node-version: 22   # sem `cache: npm`, como no release
 
       # A Apple exige o Xcode 26 (SDK do iOS 26) para enviar apps; escolhe-se o mais novo da série 26 de forma explícita, sem depender do padrão da imagem.
+      # Android e iOS na mesma versão (e, numa tag, a tag bate com ela): o mesmo script do ci.yml e do release.yml, ANTES de compilar.
+      - name: Versão (Android = iOS, e a tag)
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then python3 tools/verificar-versoes.py --tag "$GITHUB_REF_NAME"; else python3 tools/verificar-versoes.py; fi
+
       - name: Xcode 26
         run: |
           ls -d /Applications/Xcode*.app || true   # só diagnóstico: a falta de Xcode é tratada (com mensagem clara) logo abaixo

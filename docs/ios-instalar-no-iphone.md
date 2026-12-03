@@ -1,11 +1,13 @@
 # Instalar o app no iPhone sem conta paga da Apple (sideload)
 
+**Onde baixar:** na página de **Releases** do repositório, em cada versão (tag `v*`), o arquivo `bibliotecamusical-<versão>-sem-assinatura.ipa`, sem precisar de login; o hash está no `SHA256SUMS` do release (`shasum -a 256 -c` ou `sha256sum`). Se a execução do iOS falhar numa tag, o release sai sem o `.ipa` (o Android não espera por ele): nesse caso rode o `ios-aparelho.yml` sob demanda e baixe o artefato.
+
 O workflow `ios-aparelho.yml` compila o app para o aparelho (arm64) **sem assinatura** e guarda o resultado como artefato (`ios-ipa-sem-assinatura`, 7 dias, em Actions, na execução do workflow): `bibliotecamusical-<versão>-sem-assinatura.ipa` e o `.sha256` (confira com `shasum -a 256 -c`). Não há release, loja nem segredo. O `.ipa` sem assinatura **não instala sozinho**: é preciso assiná-lo com o seu Apple ID, num Mac, por um dos caminhos abaixo.
 
 > O que o CI prova (log do job): o `.app` sai, é arm64 (`lipo`/`file`), da plataforma IOS e não do simulador (`vtool`), o `Info.plist` tem a mesma versão do Android, `MinimumOSVersion`, `NSMicrophoneUsageDescription` e `UIBackgroundModes = [audio]`, o `.ipa` passa em `unzip -t` com `Payload/<app>.app` na raiz, e a reassinatura de teste é aceita: primeiro ad hoc (`codesign --force --sign -`) e depois com um certificado autoassinado descartável, assinado pelo hash (`codesign --force --sign <hash>`), com `codesign --verify --deep --strict` passando (run 47144823220). A cópia reassinada é descartada, não é guardada nem instalável: serve só para provar que o pacote é reassinável. O pacote sai **sem assinatura** de propósito. O que **só o aparelho** prova: que instala, abre, pede o microfone e toca com a tela bloqueada.
 
 ## Caminho 1: Sideloadly (ou AltStore) com Apple ID gratuito
-1. Baixe o `.ipa` do artefato (Actions, execução, "ios-ipa-sem-assinatura") e descompacte o zip do artefato.
+1. Baixe o `.ipa` da página de Releases (ou, em build de teste, do artefato "ios-ipa-sem-assinatura" em Actions, que vem dentro de um zip).
 2. No iPhone: **Ajustes, Privacidade e Segurança, Modo Desenvolvedor**, ligar e reiniciar (o item só aparece depois que um app de desenvolvedor é instalado ou o aparelho é ligado ao Mac).
 3. Ligue o iPhone ao Mac por cabo e confie no computador.
 4. Abra o Sideloadly, escolha o `.ipa`, entre com o seu Apple ID e instale (o AltStore faz o mesmo pelo AltServer).

@@ -4,7 +4,7 @@ O workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml) c
 
 | Gatilho | O que gera | Para quê |
 |---|---|---|
-| **Tag `vX.Y.Z`** (ex.: `v0.3.1`) | APK **e AAB assinados** com a chave de envio, `SHA256SUMS` e o **GitHub Release** com tudo anexado | Distribuir uma versão |
+| **Tag `vX.Y.Z`** (ex.: `v0.3.1`) | APK **e AAB assinados** com a chave de envio, o **`.ipa` do iPhone sem assinatura** (sideload; ver abaixo), `SHA256SUMS` e o **GitHub Release** com tudo anexado | Distribuir uma versão |
 | **Tag com sufixo** (`v0.3.1-rc1`) | O mesmo, mas o release sai como **pré-lançamento** | **Entregar um APK de teste aos testadores** (substitui o zip numerado do Nextcloud, que deixou de ser usado) |
 | **Sob demanda** (Actions → release → Run workflow) | APK de **teste** com chave descartável de 3 dias, só como artefato do job (baixar exige entrar no GitHub). **Mesmo com os segredos cadastrados, esta execução nunca vê a chave de envio**: só as tags usam os segredos | Conferir o que está na `main` ou numa branch |
 
@@ -94,7 +94,11 @@ Os APKs do GitHub saem **só com o pacote de exemplo embutido** (5 hinos de dom�
 
 - **arm64 e armv7** (`--target aarch64 armv7`), a partir do `v0.3.24-rc25`: o armv7 existe porque alguns aparelhos de 64 bits rodam o sistema em 32 bits (o **Galaxy A13** de um testador aparecia como "não compatível" no Play com o app só arm64). O passo "Reunir, conferir" falha se faltar uma das duas pastas `lib/` no APK ou no AAB. Emuladores x86 continuam sem suporte no release (para o emulador, ver `docs/apk-de-teste.md`).
 - O alinhamento de 16 KB das bibliotecas nativas (exigido pela Play Store em Android 15 ou mais) é **conferido com um aviso** (`zipalign -c -P 16 4`), que não derruba o release; o fluxo manual dos APKs de teste já alinha com `zipalign -P 16 4`.
-- iOS **não** entra neste fluxo: depende da conta paga da Apple e de um Mac (ver `docs/roadmap-pendencias.md`, seção 2). Hoje o iOS só tem o `ios-pr.yml` (compila para o simulador, sem assinatura, nas PRs que mexem em `src-tauri/**`); o projeto Xcode gerado está versionado em `src-tauri/gen/apple` (sem `build/`, `Externals/`, `Pods/` nem `assets/`, que o build refaz).
+- **iOS (`.ipa` sem assinatura):** a tag também gera `bibliotecamusical-<versão>-sem-assinatura.ipa` (a versão da tag, sem o sufixo `-rcN`, como o APK), anexado ao GitHub Release e somado no `SHA256SUMS`. Não há conta paga da Apple: o `.ipa` **não está assinado** e exige sideload (Sideloadly, AltStore ou Xcode, com o Apple ID do próprio usuário; passo a passo em `docs/ios-instalar-no-iphone.md`). Como funciona:
+  - O job `ios` do `release.yml` chama o `ios-aparelho.yml` (`workflow_call`, o mesmo que roda nas PRs e sob demanda), num runner macOS, em paralelo ao Android. Antes de compilar, `tools/verificar-versoes.py --tag` confere que o iOS está na mesma versão do Android e da tag. Sem segredo algum e com permissão só de leitura.
+  - **O iOS nunca segura o Android.** O job tem tempo máximo de 30 minutos, e o `publicar` roda mesmo se o `ios` falhar ou estourar o tempo (`if: !cancelled() && android == success`; o `play` também usa resultados explícitos, para o iOS não pular o envio do AAB). Release é imutável (não se anexa arquivo depois), então o `.ipa` tem de estar pronto antes do `gh release create`: o `publicar` baixa o artefato `ios-ipa-sem-assinatura`, confere com `unzip -t` e o anexa; se faltar, solta um `::warning::` no log e o release sai só com APK e AAB. Uma fila longa do runner macOS atrasa o release (o `publicar` espera o `ios` terminar), e o GitHub não permite cancelar só um job: cancelar a execução cancela tudo, inclusive o release. O recurso é esperar, ou, se o runner macOS estiver parado, apagar a tag e refazê-la depois.
+  - Fora da tag, o `.ipa` sai como artefato do `ios-aparelho.yml` (PRs que mexem em `src-tauri/**` e sob demanda), por 7 dias.
+  - O projeto Xcode gerado está versionado em `src-tauri/gen/apple` (sem `build/`, `Externals/`, `Pods/` nem `assets/`, que o build refaz). Enviar à TestFlight/App Store continua dependendo da conta paga da Apple (ver `docs/roadmap-pendencias.md`, seção 2).
 
 ## Para ligar (estado e o que falta)
 
