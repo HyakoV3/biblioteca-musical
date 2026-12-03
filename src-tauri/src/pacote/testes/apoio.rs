@@ -67,22 +67,21 @@ pub(super) fn pacote_ok() -> Vec<u8> {
 
 pub(super) fn arquivos(dir: &Path) -> Vec<String> {
     let mut v = Vec::new();
-    fn anda(base: &Path, p: &Path, v: &mut Vec<String>) {
-        for e in std::fs::read_dir(p).into_iter().flatten().flatten() {
-            let caminho = e.path();
-            v.push(
-                caminho
-                    .strip_prefix(base)
-                    .unwrap()
-                    .to_string_lossy()
-                    .into_owned(),
-            );
-            if caminho.is_dir() {
-                anda(base, &caminho, v);
-            }
-        }
+    let mut pendentes = vec![dir.to_path_buf()];
+    while let Some(p) = pendentes.pop() {
+        let filhos: Vec<_> = std::fs::read_dir(&p)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .collect();
+        v.extend(
+            filhos
+                .iter()
+                .map(|c| c.strip_prefix(dir).unwrap().to_string_lossy().into_owned()),
+        );
+        pendentes.extend(filhos.into_iter().filter(|c| c.is_dir()));
     }
-    anda(dir, dir, &mut v);
     v.sort();
     v
 }
@@ -97,12 +96,11 @@ pub(super) fn pequenos() -> Limites {
     }
 }
 
-/// O mesmo zip importado com um limite no valor exato (aceito) e com um limite logo abaixo (recusado com o código dado).
+/// O mesmo zip importado com um limite no valor exato (aceito) e com um limite logo abaixo (recusado com o código dado); `limites` é o par (aceito, recusado).
 pub(super) fn aceita_no_limite_e_recusa_abaixo(
     d: &Path,
     z: &[u8],
-    aceito: &Limites,
-    recusado: &Limites,
+    (aceito, recusado): (&Limites, &Limites),
     codigo_esperado: &str,
 ) {
     assert!(importar_zip_com(d, z, aceito).is_ok());

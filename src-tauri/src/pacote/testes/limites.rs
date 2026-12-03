@@ -36,14 +36,16 @@ fn arquivos_demais() {
     aceita_no_limite_e_recusa_abaixo(
         &d,
         &z,
-        &Limites {
-            entradas: 3,
-            ..pequenos()
-        },
-        &Limites {
-            entradas: 2,
-            ..pequenos()
-        },
+        (
+            &Limites {
+                entradas: 3,
+                ..pequenos()
+            },
+            &Limites {
+                entradas: 2,
+                ..pequenos()
+            },
+        ),
         "zip_muitos_arquivos",
     );
     std::fs::remove_dir_all(&d).ok();
@@ -57,14 +59,16 @@ fn total_descompactado_alto_demais_recusa_antes_de_descompactar() {
     aceita_no_limite_e_recusa_abaixo(
         &d,
         &z,
-        &Limites {
-            descompactado: total,
-            ..pequenos()
-        },
-        &Limites {
-            descompactado: total - 1,
-            ..pequenos()
-        },
+        (
+            &Limites {
+                descompactado: total,
+                ..pequenos()
+            },
+            &Limites {
+                descompactado: total - 1,
+                ..pequenos()
+            },
+        ),
         "zip_descompactado_grande",
     );
     std::fs::remove_dir_all(&d).ok();
