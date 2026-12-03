@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OPUS_WEBM_AO_VIVO, bytesDe } from "./fixtures/opus";
-import { BYTES_POR_PEDACO, apagarCopiasEnviadas, compartilharGravacao, contextoFoiCopiado, nomeDoArquivo, podeCompartilhar, tipoSemCodec } from "../src/lib/compartilhar";
+import { BYTES_POR_PEDACO, apagarCopiasEnviadas, baixarArquivo, compartilharGravacao, contextoFoiCopiado, nomeDoArquivo, podeCompartilhar, tipoSemCodec } from "../src/lib/compartilhar";
 
 afterEach(() => {
   delete (globalThis as Record<string, unknown>).BmCompartilhar;
@@ -159,5 +159,43 @@ describe("apagar as cópias enviadas (cache do Android)", () => {
   it("se a ponte lança, devolve false em vez de quebrar o Apagar todas", () => {
     (globalThis as Record<string, unknown>).BmCompartilhar = { limparTudo: () => { throw new Error("x"); } };
     expect(apagarCopiasEnviadas()).toBe(false);
+  });
+});
+
+describe("baixarArquivo", () => {
+  it("se o clique falha, o endereço temporário ainda é desfeito", () => {
+    vi.useFakeTimers();
+    try {
+      const link = { href: "", download: "", click: vi.fn(() => { throw new Error("clique"); }) };
+      vi.stubGlobal("document", { createElement: vi.fn(() => link) });
+      const revogar = vi.fn();
+      vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:preso"), revokeObjectURL: revogar });
+      expect(() => baixarArquivo(new Blob(["{}"]), "d.json")).toThrow("clique");
+      vi.advanceTimersByTime(10000);
+      expect(revogar).toHaveBeenCalledWith("blob:preso");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("baixa por um link temporário com o nome certo e o desfaz depois de 10 s", () => {
+    vi.useFakeTimers();
+    try {
+      const link = { href: "", download: "", click: vi.fn() };
+      vi.stubGlobal("document", { createElement: vi.fn(() => link) });
+      const criar = vi.fn(() => "blob:teste");
+      const revogar = vi.fn();
+      vi.stubGlobal("URL", { createObjectURL: criar, revokeObjectURL: revogar });
+      const blob = new Blob(["{}"], { type: "application/json" });
+      baixarArquivo(blob, "diagnostico.json");
+      expect(criar).toHaveBeenCalledWith(blob);
+      expect(link).toMatchObject({ href: "blob:teste", download: "diagnostico.json" });
+      expect(link.click).toHaveBeenCalledTimes(1);
+      expect(revogar).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(10000);
+      expect(revogar).toHaveBeenCalledWith("blob:teste");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

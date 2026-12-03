@@ -3,17 +3,15 @@
   import Aviso from "./Aviso.svelte";
   import { arquivoDeDiagnostico, montarRelatorio, type Relatorio } from "./diagnosticoRelatorio";
   import { apagarDiagnosticos, acrescentarRelatorio, lerDiagnosticos, salvarDiagnosticos } from "./diagnosticoRelatorioGuardado";
-  import { rodarDiagnostico, type Deps, type Passo } from "./diagnosticoSomTeste";
+  import { depsDoApp } from "./diagnosticoSomDeps";
+  import { rodarDiagnostico, type Controle, type Passo } from "./diagnosticoSomTeste";
   import type { CodigoDoVeredito, Ouviu } from "./diagnosticoSom";
   import { emCurso } from "./gravacaoEmCurso.svelte";
-  import { compartilharGravacao, podeCompartilhar } from "./compartilhar";
+  import { baixarArquivo, compartilharGravacao, podeCompartilhar } from "./compartilhar";
   import { escutaDoMicrofone } from "./escutaDoMicrofone.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { metronomo } from "./metronomo.svelte";
   import { est } from "./reproducaoEstado.svelte";
-  import { criarContexto, lerModo, rotaAtual } from "./saidaAudio";
-  import { estadoDoAudio } from "./servico";
-  import { Sintetizador } from "./sintetizador";
 
   // O conteúdo do cartão "Diagnóstico de som" (Ajustes): explica, roda o teste (só quando a pessoa toca), mostra o resultado em palavras e deixa compartilhar o arquivo .json ou copiar. O teste em si
   // está em `diagnosticoSomTeste.ts` e a conta em `diagnosticoSom.ts`; aqui só a tela. Nada é gravado: só números. Não roda com gravação, hino, metrônomo ou "Qual nota" ativos (não os para sozinho:
@@ -37,23 +35,28 @@
   );
   $effect(() => aoMudar?.(relatorios.length));
 
-  const deps = (): Deps => ({
-    criarContexto,
-    contextoPadrao: () => new AudioContext(),
-    criarPlayer: () => new Sintetizador(), // uma instância PRÓPRIA: o player global do hino não se toca (pararia um hino pausado)
-    pedirMicrofone: () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }),
-    agora: () => performance.now(),
-    esperar: (ms) => new Promise((r) => setTimeout(r, ms)),
-    nativo: estadoDoAudio,
-    userAgent: navigator.userAgent,
-    app: { versao: __APP_VERSAO__, commit: __APP_COMMIT__ },
-    modo: () => lerModo(rotaAtual()),
-    rota: () => rotaAtual(),
-  });
-
   const aoEsconder = () => {
     if (document.hidden) cancelar();
   };
+
+  /** Mostra "Ouviu o bipe?" e espera a resposta (`cancelar` e a saída da tela a respondem com `null`). */
+  const perguntarOuviu = () =>
+    new Promise<Ouviu>((resolve) => {
+      responder?.(null); // uma pergunta ainda aberta não fica sem resposta
+      perguntando = true;
+      responder = (o) => {
+        perguntando = false;
+        responder = null;
+        resolve(o);
+      };
+    });
+
+  const controle = (): Controle => ({
+    aoPasso: (p) => (passo = p),
+    perguntarOuviu,
+    // O teste agora passa de ~10 s com o microfone ligado: se algo que ele não pode dividir (hino tocando, gravação, metrônomo, escuta) começar no meio, cancela.
+    cancelado: () => cancelou || bloqueio !== null,
+  });
 
   async function rodar() {
     if (rodando || bloqueio) return;
@@ -63,26 +66,12 @@
     rodando = true;
     document.addEventListener("visibilitychange", aoEsconder);
     try {
-      const entrada = await rodarDiagnostico(deps(), {
-        aoPasso: (p) => (passo = p),
-        perguntarOuviu: () =>
-          new Promise<Ouviu>((resolve) => {
-            perguntando = true;
-            responder = (o) => {
-              perguntando = false;
-              responder = null;
-              resolve(o);
-            };
-          }),
-        // O teste agora passa de ~10 s com o microfone ligado: se algo que ele não pode dividir (hino tocando, gravação, metrônomo, escuta) começar no meio, cancela.
-        cancelado: () => cancelou || bloqueio !== null,
-      });
+      const entrada = await rodarDiagnostico(depsDoApp(), controle());
       if (!entrada) {
         aviso = { tipo: "info", texto: t("diag.cancelado") };
         return;
       }
-      const novo = montarRelatorio(entrada);
-      relatorios = acrescentarRelatorio(relatorios, novo);
+      relatorios = acrescentarRelatorio(relatorios, montarRelatorio(entrada));
       if (!salvarDiagnosticos(relatorios)) aviso = { tipo: "erro", texto: t("diag.erro_guardar") };
     } finally {
       document.removeEventListener("visibilitychange", aoEsconder);
@@ -115,11 +104,7 @@
         if ((await compartilharGravacao(blob, nome, t("diag.titulo"))) === "erro") throw new Error("compartilhar");
         return;
       }
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = nome;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      baixarArquivo(blob, nome);
     } catch (e) {
       console.warn("diagnóstico: não deu para compartilhar", e);
       aviso = { tipo: "erro", texto: t("diag.erro_compartilhar") };
