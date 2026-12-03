@@ -1,9 +1,9 @@
 // O relatório do diagnóstico de som (Ajustes): o que o teste guarda e o arquivo .json que a pessoa compartilha. PRIVACIDADE POR CONSTRUÇÃO: `montarRelatorio` copia só campos conhecidos, um a um,
 // e só números, textos de uma lista fechada e booleanos; nenhum identificador do aparelho (deviceId, groupId), nenhum nome de dispositivo (label: um fone Bluetooth pode ter o nome da pessoa),
 // o userAgent inteiro (traz o build do aparelho) nem amostras de áudio. Nada sai do app sem a folha de compartilhar do sistema.
-import type { Acustico, CodigoDoVeredito, EstadoDoContexto, EstadoDoMic, MedidaDoTom, Ouviu, ResultadoDoTom } from "./diagnosticoSom";
+import type { Acustico, CodigoDoVeredito, EstadoDoContexto, EstadoDoMic, MedidaDoTom, MusicaDoDiagnostico, Ouviu, ResultadoDaNota, ResultadoDoTom } from "./diagnosticoSom";
 
-export const FORMATO_DO_DIAGNOSTICO = "bibliotecamusical-diagnostico/1";
+export const FORMATO_DO_DIAGNOSTICO = "bibliotecamusical-diagnostico/2";
 export const CHAVE_DIAGNOSTICOS = "diagnostico.relatorios";
 /** Quantos relatórios ficam guardados (os mais novos) e o teto de tamanho do que se grava. */
 export const MAXIMO_DE_DIAGNOSTICOS = 5;
@@ -42,6 +42,8 @@ export type EntradaDoRelatorio = {
   mic: { estado: EstadoDoMic; permissao: string | null; muted: boolean | null; readyState: string | null; echoCancellation: boolean | null; noiseSuppression: boolean | null; autoGainControl: boolean | null; sampleRate: number | null; pisoRmsDb: number | null };
   tons: MedidaDoTom[];
   acustico: Acustico;
+  /** A segunda etapa (um trecho de música do app captado pelo microfone); ausente em quem não a rodou. */
+  musica?: MusicaDoDiagnostico | null;
   veredito: CodigoDoVeredito;
   nativo: EstadoNativo | null;
 };
@@ -57,7 +59,9 @@ const ESTADOS = ["running", "suspended", "interrupted", "closed", "desconhecido"
 const MICS = ["ok", "mudo", "quase_mudo", "sem_dados", "pulado"] as const;
 const ACUSTICOS = ["detectado", "fraco", "nao", "inconclusivo", "pulado"] as const;
 const RESULTADOS: readonly ResultadoDoTom[] = ["detectado", "fraco", "nao"];
-const VEREDITOS = ["tudo_ok", "contexto_nao_sobe", "relogio_parado", "app_nao_gerou", "pessoa_nao_ouviu", "pessoa_nao_ouviu_mic_ouviu", "mic_mudo", "mic_nao_ouve", "inconclusivo_eco", "inconclusivo"] as const;
+const VEREDITOS = ["tudo_ok", "contexto_nao_sobe", "relogio_parado", "app_nao_gerou", "pessoa_nao_ouviu", "pessoa_nao_ouviu_mic_ouviu", "mic_mudo", "mic_nao_ouve", "inconclusivo_eco", "musica_nao_chega", "musica_parcial", "inconclusivo"] as const;
+const MUSICAS = ["detectada", "parcial", "nao", "inconclusivo", "pulado", "erro"] as const;
+const NOTAS_DA_MUSICA: readonly ResultadoDaNota[] = ["detectada", "fraca", "nao", "sem_janela"];
 const SAIDAS = ["alto-falante", "fio", "usb", "bluetooth"] as const;
 
 export type Relatorio = ReturnType<typeof normalizar>;
@@ -112,6 +116,8 @@ function normalizar(x: Cru, aparelho: AparelhoResumido) {
       return { hz: num(o.hz, 0), nivelDb: num(o.nivelDb, 1), snrDb: num(o.snrDb, 1), resultado: doConjunto(o.resultado, RESULTADOS) ?? "nao" };
     }),
     acustico: doConjunto(x.acustico, ACUSTICOS) ?? "inconclusivo",
+    // Relatórios do formato /1 não têm `musica`: lidos com null. Só entra o que está na lista branca.
+    musica: musica(x.musica),
     veredito: doConjunto(x.veredito, VEREDITOS) ?? "inconclusivo",
     nativo: n
       ? {
@@ -123,6 +129,27 @@ function normalizar(x: Cru, aparelho: AparelhoResumido) {
           saidas: (Array.isArray(n.saidas) ? n.saidas : []).map((s) => doConjunto(s, SAIDAS)).filter((s): s is (typeof SAIDAS)[number] => s !== null).slice(0, 4),
         }
       : null,
+  };
+}
+
+function musica(bruto: unknown) {
+  const resultado = doConjunto(obj(bruto).resultado, MUSICAS);
+  if (!resultado) return null;
+  const o = obj(bruto);
+  return {
+    resultado,
+    motivo: doConjunto(o.motivo, ["tons", "fone"] as const),
+    erro: doConjunto(o.erro, ["contexto", "interrompido"] as const),
+    origem: doConjunto(o.origem, ["sintetizado", "gravado"] as const),
+    instrumento: typeof o.instrumento === "string" && /^[a-z0-9_]{1,32}$/i.test(o.instrumento) ? o.instrumento : null, // o id do instrumento tem sublinhado ("orgao_principal"), que `rotulo` não aceita
+    transposicao: num(o.transposicao, 0),
+    andamento: num(o.andamento, 0),
+    detectadas: num(o.detectadas, 0),
+    validas: num(o.validas, 0),
+    notas: (Array.isArray(o.notas) ? o.notas : []).slice(0, 8).map((t) => {
+      const n = obj(t);
+      return { midi: num(n.midi, 0), nivelDb: num(n.nivelDb, 1), snrDb: num(n.snrDb, 1), resultado: doConjunto(n.resultado, NOTAS_DA_MUSICA) ?? "nao" };
+    }),
   };
 }
 

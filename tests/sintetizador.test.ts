@@ -261,6 +261,48 @@ describe("Sintetizador", () => {
   });
 });
 
+describe("fechar() e origens() (o diagnóstico de som usa uma instância própria)", () => {
+  it("fechar() para as fontes e fecha o contexto, e o Sintetizador volta a funcionar depois", async () => {
+    const s = new Sintetizador();
+    await s.tocar(vozes, op(60));
+    const ctx = reg.ctxs[0];
+    s.fechar();
+    expect(ctx.state).toBe("closed");
+    expect(s.audivel()).toBe(0);
+    await s.tocar(vozes, op(60)); // um contexto novo
+    expect(reg.ctxs).toHaveLength(2);
+  });
+  it("fechar() sem nunca ter tocado não lança, e pode ser repetido", () => {
+    const s = new Sintetizador();
+    expect(() => {
+      s.fechar();
+      s.fechar();
+    }).not.toThrow();
+    expect(reg.ctxs).toHaveLength(0);
+  });
+  it("fechar() de uma instância não toca no contexto de outra", async () => {
+    const a = new Sintetizador();
+    const b = new Sintetizador();
+    await a.tocar(vozes, op(60));
+    await b.tocar(vozes, op(60));
+    b.fechar();
+    expect(reg.ctxs[0].state).toBe("running");
+    expect(reg.ctxs[1].state).toBe("closed");
+  });
+  it("origens() diz o que tocou em cada voz: sintetizado, inclusive quando o gravado pedido não carregou", async () => {
+    const s = new Sintetizador();
+    expect(s.origens()).toEqual([]);
+    await s.tocar(vozes, op(60));
+    expect(s.origens()).toEqual(["sintetizado"]);
+    // um gravado que não carrega (sem pacote nem arquivo): a falha é engolida e a voz cai na síntese, mas agora fica visível
+    await s.tocar(vozes, op(60, { instrumentos: ["real_orgao_tirantes"] }));
+    expect(s.origens()).toEqual(["sintetizado"]);
+    const copia = s.origens();
+    copia.push("gravado");
+    expect(s.origens()).toEqual(["sintetizado"]); // devolve uma cópia
+  });
+});
+
 describe("sinteticoParaTocar (AUD-003)", () => {
   it("o gravado que falhou cai no sintetizado equivalente, não no órgão principal", () => {
     expect(sinteticoParaTocar("real_flauta")).toBe("flauta");

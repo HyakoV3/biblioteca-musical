@@ -59,6 +59,8 @@ export class Sintetizador {
   private base = 0;
   /** O atraso de saída que valia no instante da pausa (ver `audivel`). */
   private latenciaNaPausa = 0;
+  /** De onde veio o som de cada voz no último `tocar`: "gravado" se o instrumento gravado carregou, "sintetizado" se não (inclusive quando a carga falhou e a voz caiu na síntese). */
+  private origensAtuais: ("sintetizado" | "gravado")[] = [];
 
   /** Fecha o contexto de uma saída que a pessoa deixou: as ondas e os instrumentos gravados nasceram nele e não servem a outro. */
   private descartarContexto(): void {
@@ -149,6 +151,7 @@ export class Sintetizador {
     const aPartirDe = Math.max(0, partida.aPartirDe ?? 0);
     this.base = aPartirDe * seg;
     const reais = await this.carregarGravados(ctx, vozes, opcoes, ganhos);
+    this.origensAtuais = reais.map((r) => (r ? "gravado" : "sintetizado"));
     this.inicio = ctx.currentTime + ATRASO_INICIAL;
     const cena: Cena = { ctx, opcoes, aPartirDe, seg, inicio: this.inicio, ondas: this.ondas };
 
@@ -165,6 +168,17 @@ export class Sintetizador {
       }
     });
     return this.base + fim;
+  }
+
+  /** O que de fato tocou em cada voz no último `tocar` (a falha de um som gravado é engolida e a voz cai na síntese: aqui se vê). */
+  origens(): ("sintetizado" | "gravado")[] {
+    return [...this.origensAtuais];
+  }
+
+  /** Para tudo e fecha o contexto de áudio (o `parar()` sozinho o deixa aberto, para o próximo hino). Para quem cria uma instância própria e a descarta, como o diagnóstico de som. */
+  fechar(): void {
+    this.parar();
+    this.descartarContexto();
   }
 
   /** Segundos tocados desde o início do hino (congela durante a pausa). */
