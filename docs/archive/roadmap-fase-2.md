@@ -1,10 +1,10 @@
 # Roadmap da fase 2: do protótipo ao uso real
 
-> **Arquivado em 2026-12-02.** Texto original, mantido como registro. O que foi entregue está resumido em [`roadmap-implementadas.md`](roadmap-implementadas.md) (seção "Fases 1 e 2") e o que continua aberto foi para a seção 12 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md). Os itens `[ ]` abaixo podem estar desatualizados: vale o que está nesses dois arquivos.
+> **Arquivado em 2026-12-02.** Texto original, mantido como registro. O que foi entregue está resumido em [`roadmap-implementadas.md`](../roadmap-implementadas.md) (seção "Fases 1 e 2") e o que continua aberto foi para a seção 12 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md). Os itens `[ ]` abaixo podem estar desatualizados: vale o que está nesses dois arquivos.
 
 Continua o [`roadmap-uxui-inicial.md`](roadmap-uxui-inicial.md) (fase 1, fechada em 2026-11-14: 5 etapas de UX
 validadas e APK de teste aprovado). Ideias abertas: [`roadmap-ideas.md`](../roadmap-ideas.md); ideias já implementadas, com
-onde está cada uma: [`archive/roadmap-implementadas.md`](roadmap-implementadas.md).
+onde está cada uma: [`roadmap-implementadas.md`](../roadmap-implementadas.md).
 
 Legenda: `[x]` feito · `[ ]` a fazer · **(depende de ...)** o que bloqueia o item.
 
@@ -81,7 +81,7 @@ sem estalos; a licença de cada som está registrada; e o app base não cresceu.
 
 - [x] Primeiro teste: `tools/gerar-partituras.py` gera o SVG (MuseScore 4 → MusicXML → Verovio) e o timemap de cada hino; medido
       nos 5 hinos de amostra (~400 KB cada, ~36 MB num zip de 480). Decisões do responsável em
-      [`archive/roadmap-implementadas.md`](roadmap-implementadas.md), I-08. **A aba está na PR 3.**
+      [`roadmap-implementadas.md`](../roadmap-implementadas.md), I-08. **A aba está na PR 3.**
 - [x] Pacote de **vários arquivos** (`.zip`) na importação, no lugar do JSON único (limite atual de 20 MB). **Feito (PR 2):
       `hinario.json` + `partituras/hino-N.svg`, com limpeza do SVG, nomes exatos e limites. Depois (2026-11-16) o zip passou a ser só de
       partituras e a importação manual saiu: o card Partituras em Ajustes baixa o pacote (ver `pacote-de-partituras.md`).**
@@ -138,4 +138,4 @@ Pedidas pelo responsável depois do primeiro teste; entraram nos RC 0.3.x e pass
 
 Entram conforme o retorno dos testes: repetir um trecho em laço (I-16), pular uma parte inteira (I-18) e outras. A I-19 (letra), a I-22 (tela bloqueada) e as ferramentas da Etapa 6 já estão feitas. As abertas estão em [`roadmap-ideas.md`](../roadmap-ideas.md). As ideias **já
 implementadas** (estilos de cor, botão da parte que enche de dourado e outras) estão em
-[`archive/roadmap-implementadas.md`](roadmap-implementadas.md).
+[`roadmap-implementadas.md`](../roadmap-implementadas.md).

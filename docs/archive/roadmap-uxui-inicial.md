@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Arquivado em 2026-12-02.** Texto original, mantido como registro. O que foi entregue está resumido em [`roadmap-implementadas.md`](roadmap-implementadas.md) (seção "Fases 1 e 2") e o que continua aberto foi para a seção 12 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md). Os itens `[ ]` abaixo podem estar desatualizados: vale o que está nesses dois arquivos.
+> **Arquivado em 2026-12-02.** Texto original, mantido como registro. O que foi entregue está resumido em [`roadmap-implementadas.md`](../roadmap-implementadas.md) (seção "Fases 1 e 2") e o que continua aberto foi para a seção 12 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md). Os itens `[ ]` abaixo podem estar desatualizados: vale o que está nesses dois arquivos.
 
 Projeto **não oficial**, gratuito e de código aberto (MIT). Sem vínculo com a Congregação Cristã no Brasil.
 Este documento é a referência de prioridades. Atualize-o ao concluir uma etapa ou mudar uma decisão.
@@ -8,7 +8,7 @@ Este documento é a referência de prioridades. Atualize-o ao concluir uma etapa
 Legenda: `[x]` feito · `[ ]` a fazer · **(a validar)** decisão ainda não confirmada pelo responsável.
 
 Ideias e pedidos que ainda não entraram no plano: [`roadmap-ideas.md`](../roadmap-ideas.md); as já implementadas, em
-[`archive/roadmap-implementadas.md`](roadmap-implementadas.md).
+[`roadmap-implementadas.md`](../roadmap-implementadas.md).
 A fase 1 (UX) está **concluída**; a continuação está em [`roadmap-fase-2.md`](roadmap-fase-2.md).
 
 ---

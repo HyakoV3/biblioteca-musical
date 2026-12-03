@@ -1,7 +1,7 @@
 # Pendências fora do produto
 
 O que falta além das funções do app: publicação, automação (CI/CD), revisão de código e testes, e (seção 12) o que ficou aberto das fases 1 e 2 do produto. As fases 1 e 2 estão arquivadas em [`archive/roadmap-fase-2.md`](archive/roadmap-fase-2.md) e [`archive/roadmap-uxui-inicial.md`](archive/roadmap-uxui-inicial.md); as ideias abertas, em [`roadmap-ideas.md`](roadmap-ideas.md); as já implementadas, no sumário
-[`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md).
+[`roadmap-implementadas.md`](roadmap-implementadas.md).
 
 Legenda: `[x]` feito · `[ ]` a fazer · **(depende de ...)** o que bloqueia o item.
 
@@ -98,11 +98,11 @@ mesmo conjunto de fluxos que o responsável já usa em outros projetos.
 Feito: **karaokê, fase A** (a letra acompanhando a música), os **timbres sintetizados** (I-15), a **troca dos sons
 gravados para o GeneralUser GS**, os **créditos e licenças** em Ajustes e o teste das 4 vozes gravadas no celular. Depois:
 partitura (I-08) e, por último, o conteúdo completo. Detalhes
-em [`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md) (seção "Fases 1 e 2") e, para o que continua aberto, na seção 12 abaixo.
+em [`roadmap-implementadas.md`](roadmap-implementadas.md) (seção "Fases 1 e 2") e, para o que continua aberto, na seção 12 abaixo.
 
 ## 7. Pendências vindas das ideias já implementadas
 
-O que ficou em aberto **dentro** de ideias concluídas (a ideia em si está em [`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md)).
+O que ficou em aberto **dentro** de ideias concluídas (a ideia em si está em [`roadmap-implementadas.md`](roadmap-implementadas.md)).
 Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
 
 - [ ] **I-01 (passada do final):** ouvir o hino 457 (final e introdução) e conferir. Outras estruturas (três casas de volta, D.C.,
@@ -222,7 +222,7 @@ O app já foi criado na Play Console e um primeiro AAB foi enviado (por isso o I
 
 ## 12. O que ficou aberto das fases 1 e 2 (consolidado em 2026-12-02)
 
-Os roadmaps das fases 1 e 2 foram arquivados ([`archive/roadmap-uxui-inicial.md`](archive/roadmap-uxui-inicial.md), [`archive/roadmap-fase-2.md`](archive/roadmap-fase-2.md)); o que já foi feito está em [`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md). Aqui só entra o que continua aberto, sem repetir o que as seções acima já cobrem. Itens que os textos antigos davam como abertos mas **já estão feitos** (autorização do transcritor, chave de assinatura própria, hospedagem dos sons e do pacote no repositório público `biblioteca-musical-pacotes`, ícone adaptativo com camada monocromática, "ver o ícone no emulador") ficaram de fora.
+Os roadmaps das fases 1 e 2 foram arquivados ([`archive/roadmap-uxui-inicial.md`](archive/roadmap-uxui-inicial.md), [`archive/roadmap-fase-2.md`](archive/roadmap-fase-2.md)); o que já foi feito está em [`roadmap-implementadas.md`](roadmap-implementadas.md). Aqui só entra o que continua aberto, sem repetir o que as seções acima já cobrem. Itens que os textos antigos davam como abertos mas **já estão feitos** (autorização do transcritor, chave de assinatura própria, hospedagem dos sons e do pacote no repositório público `biblioteca-musical-pacotes`, ícone adaptativo com camada monocromática, "ver o ícone no emulador") ficaram de fora.
 
 **Testes com pessoas e no aparelho**
 - [ ] **Aplicar o roteiro de teste de uso** (`docs/teste-de-uso.md`) com 3 a 5 músicos, com o APK de teste, e corrigir o que dois ou mais repetirem (bloqueios primeiro). **(depende do responsável)** Os testadores do teste fechado do Play e o do Redmi 12C são o começo disso.

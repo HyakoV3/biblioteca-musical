@@ -4,7 +4,7 @@ Aqui estão, **sem alterações de texto**, as seções de [`../roadmap-ideas.md
 implementadas (pedido, perguntas, decisões, o que foi feito e o que se descobriu pelo caminho), movidas em 2026-11-16 para o
 arquivo de ideias ficar só com o que está aberto. Só os caminhos relativos dos links foram ajustados à nova pasta.
 
-**Para saber o que foi implementado e onde está**, comece pelo sumário [`roadmap-implementadas.md`](roadmap-implementadas.md).
+**Para saber o que foi implementado e onde está**, comece pelo sumário [`roadmap-implementadas.md`](../roadmap-implementadas.md).
 Como são textos de época, alguns números envelheceram (por exemplo, a I-07 fala do banco FluidR3, trocado pelo GeneralUser GS;
 a I-11 fala de 13 ícones e a I-15 de um `timbres.json` de 28 KB); o sumário traz os valores atuais.
 
@@ -1118,7 +1118,7 @@ O que se aprendeu, e que a ferramenta já faz:
 > **Arquivada em 2026-11-20:** feita (fase B): o compasso que toca fica com a barra dourada, e o karaokê por nota (I-26) acende cada nota; ver o sumário.
 
 
-- **Status:** **escolhida como a próxima frente** pelo responsável (2026-11-16); **passo 0 (medição) feito**; **etapa 1 (os dados) feita**: o conversor emite `compassos` e o app os lê (`docs/FORMATO.md`); **etapa 2 (a interface) feita e testada no celular pelo responsável (APK 025/026: "funcionou")**: o compasso que toca fica destacado na aba Partitura, com rolagem e o mesmo botão do karaokê da letra. **Ele esperava a NOTA, e não o compasso**: o cursor por nota virou a **I-26** (a **fase A**, o karaokê na letra, está feita: ver [`archive/roadmap-implementadas.md`](roadmap-implementadas.md))
+- **Status:** **escolhida como a próxima frente** pelo responsável (2026-11-16); **passo 0 (medição) feito**; **etapa 1 (os dados) feita**: o conversor emite `compassos` e o app os lê (`docs/FORMATO.md`); **etapa 2 (a interface) feita e testada no celular pelo responsável (APK 025/026: "funcionou")**: o compasso que toca fica destacado na aba Partitura, com rolagem e o mesmo botão do karaokê da letra. **Ele esperava a NOTA, e não o compasso**: o cursor por nota virou a **I-26** (a **fase A**, o karaokê na letra, está feita: ver [`roadmap-implementadas.md`](../roadmap-implementadas.md))
 - **Origem:** sugestão do responsável: um karaokê "tanto na letra das músicas como nas partituras".
 - **Prioridade:** depende da I-08 (aba Partitura)
 

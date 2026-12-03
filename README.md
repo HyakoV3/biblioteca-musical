@@ -52,7 +52,7 @@ próprio faz a conversão na sua máquina e publica o arquivo para o app baixar 
 
 ## Roadmap
 
-O que já foi **entregue** está em [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md). O que **falta**
+O que já foi **entregue** está em [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md). O que **falta**
 (testes com músicos, publicação, CI/CD, revisão, conteúdo completo, direitos e iOS) está em
 [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md), e as ideias futuras, em [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md).
 
