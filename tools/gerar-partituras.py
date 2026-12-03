@@ -129,7 +129,7 @@ def gerar_hino(lote: Lote, n: int, mscx: Path):
     versões que NESTA rodada não foram pedidas (`--so-retrato`) são apagadas da pasta de saída, para não sobrar uma paisagem de uma rodada
     anterior ao lado de um retrato novo."""
     xml = lote.trabalho / f"hino-{n}.musicxml"
-    motivo = mscx_para_musicxml(lote.musescore, mscx, xml, lote.tempo)
+    motivo = mscx_para_musicxml(lote.musescore, (mscx, xml), lote.tempo)
     if motivo:
         raise ErroHino(motivo)
     arquivos = {}
@@ -238,7 +238,7 @@ def principal() -> int:
     if not verovio:
         return 2
     if not a.aplicar:
-        simular(a.entrada, a.saida, hinos, versoes(a.largura, None if a.so_retrato else a.largura_paisagem))
+        simular((a.entrada, a.saida), hinos, versoes(a.largura, None if a.so_retrato else a.largura_paisagem))
     if not aplicar_ou_simular(a.aplicar, f"gravaria os SVG e timemaps dos {len(hinos)} hino(s) em {a.saida}"):
         return 0
     return gerar_tudo(a, entrada, hinos, verovio)

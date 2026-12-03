@@ -73,18 +73,18 @@ class UltimasLinhas(unittest.TestCase):
 
 
 class MscxParaMusicxml(unittest.TestCase):
-    def falso(self, conteudo=None, codigo=0, erro="", saida=""):
+    def falso(self, conteudo=None, codigo=0, **textos):
         """Um subprocess.run falso: escreve (ou não) o arquivo do -o e devolve um resultado."""
         def run(cmd, **k):
             if conteudo is not None:
                 Path(cmd[cmd.index("-o") + 1]).write_text(conteudo)
-            return subprocess.CompletedProcess(cmd, codigo, stdout=saida, stderr=erro)
+            return subprocess.CompletedProcess(cmd, codigo, stdout=textos.get("saida", ""), stderr=textos.get("erro", ""))
         return run
 
     def chama(self, run, tempo=5):
         with tempfile.TemporaryDirectory() as t:
             with mock.patch.object(subprocess, "run", run):
-                return g.mscx_para_musicxml(["mscore"], Path("x.mscx"), Path(t) / "saida.musicxml", tempo)
+                return g.mscx_para_musicxml(["mscore"], (Path("x.mscx"), Path(t) / "saida.musicxml"), tempo)
 
     def test_sucesso_devolve_none(self):
         self.assertIsNone(self.chama(self.falso("<score/>")))

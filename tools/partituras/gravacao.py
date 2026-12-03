@@ -38,8 +38,9 @@ def apagar_versoes_nao_pedidas(saida: Path, n: int, versoes_: list):
             (saida / f"hino-{n}{sufixo}{extensao}").unlink(missing_ok=True)
 
 
-def simular(entrada: Path, saida: Path, hinos: list, versoes_: list):
-    """Diz o que seria gerado (hinos achados e arquivos de saída), sem rodar o MuseScore nem o Verovio e sem criar nada."""
+def simular(pastas: tuple, hinos: list, versoes_: list):
+    """Diz o que seria gerado (hinos achados e arquivos de saída), sem rodar o MuseScore nem o Verovio e sem criar nada. `pastas` = (entrada, saida)."""
+    entrada, saida = pastas
     nomes = [f"hino-N{sufixo}{extensao}" for sufixo, _ in versoes_ for extensao in EXTENSOES]
     print(f"{len(hinos)} hino(s) achado(s) em {entrada}: hino-{hinos[0][0]}.mscx ... hino-{hinos[-1][0]}.mscx")
     print(f"por hino, {len(nomes)} arquivos em {saida}: {', '.join(nomes)}")

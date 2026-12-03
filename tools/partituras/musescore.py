@@ -37,8 +37,9 @@ def ultimas_linhas(texto: str, quantas: int = 3) -> str:
     return " | ".join(linhas[-quantas:])
 
 
-def mscx_para_musicxml(musescore: list, mscx: Path, destino: Path, tempo: int = TEMPO_LIMITE):
-    """Roda o MuseScore. Devolve None se o MusicXML saiu, ou o motivo da falha (texto)."""
+def mscx_para_musicxml(musescore: list, arquivos: tuple, tempo: int = TEMPO_LIMITE):
+    """Roda o MuseScore em `arquivos` = (mscx, destino). Devolve None se o MusicXML saiu, ou o motivo da falha (texto)."""
+    mscx, destino = arquivos
     ambiente = dict(os.environ, QT_QPA_PLATFORM="offscreen")
     try:
         r = subprocess.run([*musescore, "-o", str(destino), str(mscx)], env=ambiente, capture_output=True, text=True,
