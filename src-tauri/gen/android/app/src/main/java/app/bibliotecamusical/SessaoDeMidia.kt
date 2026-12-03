@@ -45,14 +45,14 @@ internal class SessaoDeMidia(contexto: Context, private val alternar: (Boolean) 
         // Durante a GRAVAÇÃO a notificação só tem "Parar": mesmo com um hino ativo nos fones, nada de barra nem de arrastar (e `alternarPelaNotificacao` já a ignora).
         val progresso = !ServicoAudio.gravando && progressoConhecido(ServicoAudio.posicaoMs, duracao)
         sessao.setMetadata(metadadosDaSessao(titulo, if (progresso) duracao else null))
-        sessao.setPlaybackState(estadoDaReproducao(botoes, progresso))
+        sessao.setPlaybackState(estadoDaReproducao(botoes, progresso, duracao))
         sessao.isActive = true
     }
 
-    private fun estadoDaReproducao(botoes: List<BotaoMidia>, progresso: Boolean): PlaybackState {
+    private fun estadoDaReproducao(botoes: List<BotaoMidia>, progresso: Boolean, duracao: Long): PlaybackState {
         val tocandoAgora = ServicoAudio.gravando || somSaindo(ServicoAudio.tocando, ServicoAudio.metronomo)
         val estado = if (tocandoAgora) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED
-        val posicao = if (progresso) posicaoLimitada(ServicoAudio.posicaoMs, ServicoAudio.duracaoMs) else PlaybackState.PLAYBACK_POSITION_UNKNOWN
+        val posicao = if (progresso) posicaoLimitada(ServicoAudio.posicaoMs, duracao) else PlaybackState.PLAYBACK_POSITION_UNKNOWN
         val velocidade = velocidadeDaBarra(progresso, ServicoAudio.tocando)
         val quando = if (ServicoAudio.posicaoEm > 0) ServicoAudio.posicaoEm else SystemClock.elapsedRealtime()
         return PlaybackState.Builder().setActions(acoesDeMidia(botoes, progresso)).setState(estado, posicao, velocidade, quando).build()
