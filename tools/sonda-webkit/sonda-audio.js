@@ -67,7 +67,8 @@ const SONDAS_AUDIO = [
 // Chama o getUserMedia DE VERDADE (sem gesto do usuário e sem como tocar no prompt do sistema): registra o que vier, sem fingir sucesso. Fica por último no relatório.
 const ESPERA_DO_GETUSERMEDIA_MS = 5000;
 const SEM_RESPOSTA = Symbol("sem resposta");
-async function getUserMediaChamada() {
+async function getUserMediaChamada(tipoDaSessao) {
+  if (tipoDaSessao && "audioSession" in navigator) navigator.audioSession.type = tipoDaSessao; // o item "navigator.audioSession" deixou a sessão em 'playback', que não captura
   if (!navigator.mediaDevices?.getUserMedia) return falha("navigator.mediaDevices.getUserMedia ausente");
   let espera;
   const tempo = new Promise((res) => { espera = setTimeout(() => res(SEM_RESPOSTA), ESPERA_DO_GETUSERMEDIA_MS); });
@@ -80,4 +81,7 @@ async function getUserMediaChamada() {
   r.fluxo.getTracks().forEach((f) => f.stop());
   return ok(`obteve o fluxo: ${faixas}`);
 }
-const SONDAS_AUDIO_GUM = [["getUserMedia (chamada real)", getUserMediaChamada]];
+const SONDAS_AUDIO_GUM = [
+  ["getUserMedia (chamada real)", () => getUserMediaChamada(null)],
+  ["getUserMedia (chamada real, audioSession play-and-record)", () => getUserMediaChamada("play-and-record")],
+];
