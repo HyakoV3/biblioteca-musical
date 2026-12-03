@@ -69,42 +69,89 @@ jobs:
       - name: Compilar para o aparelho (arm64, sem assinatura)
         run: npm run tauri -- ios build --target aarch64 --no-sign --archive-only --ci
 
-      - name: Achar o .app do aparelho e conferir (arquitetura e Info.plist)
+      - name: Achar o .app do aparelho e conferir (arquitetura, plataforma e Info.plist)
         run: |
-          find src-tauri/gen/apple/build -maxdepth 6 -name "*.app" -o -maxdepth 6 -name "*.xcarchive" -o -maxdepth 6 -name "*.ipa" | sort
+          find src-tauri/gen/apple/build \( -name "*.app" -o -name "*.xcarchive" -o -name "*.ipa" \) -maxdepth 6 | sort
           app=$(find src-tauri/gen/apple/build -name "*.app" -path "*Products/Applications*" | head -1)
           [ -n "$app" ] || app=$(find src-tauri/gen/apple/build -name "*.app" -not -path "*arm64-sim*" | head -1)
           [ -n "$app" ] || { echo "::error::o build de aparelho não deixou nenhum .app em src-tauri/gen/apple/build"; exit 1; }
           echo "app: $app"
           exe="$app/$(plutil -extract CFBundleExecutable raw "$app/Info.plist")"
+          echo "---- lipo -info / file"
           lipo -info "$exe"
           file "$exe"
           lipo -info "$exe" | grep -q "arm64" || { echo "::error::o executável não é arm64"; exit 1; }
-          vtool -show-build "$exe" | grep -E "platform|minos|sdk" || true
-          vtool -show-build "$exe" | grep -q "platform IOS$" || { echo "::error::o executável não é para o aparelho (plataforma IOS)"; exit 1; }
-          plutil -p "$app/Info.plist" | grep -E "NSMicrophoneUsageDescription|UIBackgroundModes|CFBundleShortVersionString|CFBundleVersion|CFBundleIdentifier" -A2 || true
+          lipo -info "$exe" | grep -q "x86_64" && { echo "::error::o executável tem x86_64 (simulador)"; exit 1; }
+          echo "---- vtool -show-build"
+          vtool -show-build "$exe"
+          vtool -show-build "$exe" | grep -q "platform IOS$" || { echo "::error::o executável não é da plataforma IOS (aparelho)"; exit 1; }
+          echo "---- Info.plist"
+          plutil -p "$app/Info.plist" | grep -E "CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion|NSMicrophoneUsageDescription|UIBackgroundModes|CFBundleSupportedPlatforms|DTPlatformName" -A2 || true
+          versao=$(node -p "require('./package.json').version")
+          for chave in CFBundleShortVersionString CFBundleVersion; do
+            v=$(plutil -extract "$chave" raw "$app/Info.plist")
+            [ "$v" = "$versao" ] || { echo "::error::$chave=$v, mas o Android (package.json) está em $versao"; exit 1; }
+          done
+          plutil -extract CFBundleIdentifier raw "$app/Info.plist"
+          plutil -extract MinimumOSVersion raw "$app/Info.plist" > /dev/null || { echo "::error::sem MinimumOSVersion"; exit 1; }
           plutil -extract NSMicrophoneUsageDescription raw "$app/Info.plist" > /dev/null || { echo "::error::sem NSMicrophoneUsageDescription"; exit 1; }
           plutil -extract UIBackgroundModes json -o - "$app/Info.plist" | grep -q '"audio"' || { echo "::error::UIBackgroundModes sem audio"; exit 1; }
+          echo "---- codesign -dv (a ausência de assinatura é o esperado)"
+          codesign -dv "$app" 2>&1 || true
           echo "APP=$app" >> "$GITHUB_ENV"
+          echo "VERSAO=$versao" >> "$GITHUB_ENV"
 
-      - name: Empacotar o .ipa (Payload/<app>.app dentro de um zip)
+      - name: Empacotar o .ipa (Payload/<app>.app na raiz do zip) e conferir
         run: |
+          ipa="bibliotecamusical-$VERSAO-sem-assinatura.ipa"
           mkdir -p ipa/Payload
           cp -R "$APP" ipa/Payload/
-          (cd ipa && zip -qry ../biblioteca-musical-sem-assinatura.ipa Payload)
-          unzip -l biblioteca-musical-sem-assinatura.ipa | head -15
-          ls -l biblioteca-musical-sem-assinatura.ipa
-          shasum -a 256 biblioteca-musical-sem-assinatura.ipa
+          (cd ipa && zip -qry "../$ipa" Payload)
+          echo "---- unzip -t"
+          unzip -tq "$ipa"
+          echo "---- unzip -l (raiz e Info.plist)"
+          unzip -l "$ipa" | head -12
+          unzip -Z1 "$ipa" | grep -E '^Payload/[^/]+\.app/Info\.plist$' || { echo "::error::Payload/<app>.app/Info.plist não está na raiz do zip"; exit 1; }
+          [ "$(unzip -Z1 "$ipa" | grep -vc '^Payload/')" = 0 ] || { echo "::error::há arquivos fora de Payload/ no zip"; exit 1; }
+          ls -l "$ipa"
+          shasum -a 256 "$ipa" | tee "$ipa.sha256"
+          echo "IPA=$ipa" >> "$GITHUB_ENV"
 
-      - name: Guardar o .ipa (artefato, 3 dias)
+      # Prova que o pacote aceita ser reassinado (é o que o Sideloadly e o Xcode fazem), com um certificado AUTOASSINADO criado na hora, num chaveiro temporário.
+      # É só um teste: o resultado não é instalável, não é guardado e nada disso é segredo. Se este passo falhar, não derruba o .ipa (mas aparece no log).
+      - name: Teste de reassinatura (certificado autoassinado descartável)
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP"
+          senha=$(uuidgen)
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 1 -subj "/CN=Teste Reassinatura" \
+            -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=critical,codeSigning"
+          openssl pkcs12 -export -inkey k.pem -in c.pem -out c.p12 -passout "pass:$senha"
+          security create-keychain -p "$senha" teste.keychain
+          security set-keychain-settings teste.keychain
+          security unlock-keychain -p "$senha" teste.keychain
+          security import c.p12 -k teste.keychain -P "$senha" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$senha" teste.keychain > /dev/null
+          rm -rf reassinar && mkdir reassinar && unzip -q "$GITHUB_WORKSPACE/$IPA" -d reassinar
+          alvo=$(ls -d reassinar/Payload/*.app)
+          codesign --force --sign "Teste Reassinatura" --keychain "$RUNNER_TEMP/teste.keychain" --timestamp=none "$alvo"
+          codesign --verify --deep --strict --verbose=2 "$alvo"
+          codesign -dv "$alvo" 2>&1 | head -8
+          echo "OK: o pacote aceitou codesign --force --sign (cópia descartada, não guardada)"
+          security delete-keychain teste.keychain || true
+          rm -rf reassinar k.pem c.pem c.p12
+
+      - name: Guardar o .ipa sem assinatura (artefato, 7 dias)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-ipa-sem-assinatura
-          path: biblioteca-musical-sem-assinatura.ipa
-          retention-days: 3
+          path: |
+            ${{ env.IPA }}
+            ${{ env.IPA }}.sha256
+          retention-days: 7
           if-no-files-found: error
 
-      - name: Guardar o log do build e o projeto, se falhou
+      - name: Guardar o projeto e o log do build, se falhou
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
