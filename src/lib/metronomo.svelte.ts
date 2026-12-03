@@ -131,18 +131,12 @@ class EstadoMetronomo {
   }
 
   /** Posição do pêndulo (0 esquerda, 1 direita). */
-  posicao(): number | null {
-    return this.nucleo.posicaoPendulo();
-  }
+  readonly posicao = (): number | null => this.nucleo.posicaoPendulo();
 
   /** O lado do clique mais recente (0 esquerda, 1 direita). */
-  lado(): 0 | 1 | null {
-    return this.nucleo.ladoAceso();
-  }
+  readonly lado = (): 0 | 1 | null => this.nucleo.ladoAceso();
 
-  tempoAceso(): number | null {
-    return this.nucleo.tempoAcesoAgora();
-  }
+  readonly tempoAceso = (): number | null => this.nucleo.tempoAcesoAgora();
 }
 
 export const metronomo = new EstadoMetronomo();

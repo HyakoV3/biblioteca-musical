@@ -26,20 +26,31 @@ export function adicionarRecente(lista: readonly Recente[], item: Recente): Rece
   return [item, ...sem].slice(0, RECENTES_MAX);
 }
 
+/** Lê a lista de recentes guardada: descarta o que for inválido e acomoda (sem repetir, no máximo `RECENTES_MAX`) na ordem em que foi guardada. */
+function lerRecentes(bruto: unknown): Recente[] {
+  if (!Array.isArray(bruto)) return [];
+  let lista: Recente[] = [];
+  for (const r of bruto) {
+    const ok = lerRecente(r);
+    if (ok) lista = adicionarRecente(lista.slice().reverse(), ok).reverse().slice(0, RECENTES_MAX);
+  }
+  return lista;
+}
+
+/** Cada campo valida a si mesmo: devolve o valor lido ou `undefined` (então vale o padrão). */
+const LEITORES: { [K in keyof PrefMetronomo]: (v: unknown) => PrefMetronomo[K] | undefined } = {
+  bpm: (v) => (ehNumero(v) ? limitarBpm(v) : undefined),
+  compasso: (v) => (compassoValido(v) ? v : undefined),
+  porTempo: (v) => (typeof v === "boolean" ? v : undefined),
+  recentes: (v) => (Array.isArray(v) ? lerRecentes(v) : undefined),
+};
+
 export function normalizarPref(bruto: unknown): PrefMetronomo {
   const p = prefPadrao();
   if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return p;
   const o = bruto as Record<string, unknown>;
-  if (ehNumero(o.bpm)) p.bpm = limitarBpm(o.bpm);
-  if (compassoValido(o.compasso)) p.compasso = o.compasso;
-  if (typeof o.porTempo === "boolean") p.porTempo = o.porTempo;
-  if (Array.isArray(o.recentes)) {
-    for (const r of o.recentes) {
-      const ok = lerRecente(r);
-      if (ok) p.recentes = adicionarRecente(p.recentes.slice().reverse(), ok).reverse().slice(0, RECENTES_MAX);
-    }
-  }
-  return p;
+  const campo = <K extends keyof PrefMetronomo>(chave: K): PrefMetronomo[K] => LEITORES[chave](o[chave]) ?? p[chave];
+  return { bpm: campo("bpm"), compasso: campo("compasso"), porTempo: campo("porTempo"), recentes: campo("recentes") };
 }
 
 export function lerMetronomo(): PrefMetronomo {
