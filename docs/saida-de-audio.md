@@ -24,7 +24,7 @@ Por isso o cartão mostra o que **valeu**: taxa de amostragem, `baseLatency` e `
 
 ## Como funciona
 
-- **Android (`PonteServico.rotaDeSaida()`):** olha as saídas ligadas (`AudioManager.getDevices`) e devolve `usb` (fone ou dispositivo USB), `fio` (3,5 mm), `bluetooth`
+- **Android (`PonteDoAparelho.rotaDeSaida()`, herdada pela `PonteServico`):** olha as saídas ligadas (`AudioManager.getDevices`) e devolve `usb` (fone ou dispositivo USB), `fio` (3,5 mm), `bluetooth`
   (A2DP, SCO ou BLE) ou `alto-falante`. Com várias ligadas, vale essa ordem. Fora do Android, ou num APK sem a função, o app trata como alto-falante.
 - **`src/lib/saidaAudio.ts`:** rota, modos, preferências validadas ao ler, `criarContexto()` (cai no contexto padrão se o navegador recusar a opção: o som nunca deixa de
   tocar por causa disto) e a chave `rota:modo`.

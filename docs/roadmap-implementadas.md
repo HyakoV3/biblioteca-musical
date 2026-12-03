@@ -44,6 +44,8 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-53 e I-54** | Partituras por instrumento, escolha múltipla e aviso de atualização | feita (rc19 a rc23) | [`../ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](pacote-de-partituras.md), `src/lib/partituras/`, PRs #341 e #344 |
 | **I-55** | Site em bibliotecamusical.app | feita e no ar | repositório `HyakoV3/biblioteca-musical-landingpage`, PR #366 (Sobre) |
 | **I-34** | Distribuição pelo GitHub: release do app por tag e pacotes em Releases | feita (o responsável deu por implementada em 2026-12-02); o que sobrou está em Pendente | [`release-e-apk-no-github.md`](release-e-apk-no-github.md), [`pacote-do-hinario.md`](pacote-do-hinario.md), [`pacote-de-partituras.md`](pacote-de-partituras.md), [`pacote-de-sons.md`](pacote-de-sons.md), `.github/workflows/release.yml`, `src-tauri/capabilities/default.json`, PRs #135, #156, #158, #163 |
+| **I-56** | Rolagem proativa da partitura no karaokê (linha tocada no topo) | feita (PR #426); a ver no aparelho | `src/lib/rolagemPartitura.ts`, `src/lib/rolagemManual.ts`, `src/lib/Partitura.svelte`, `src/lib/partituraDestaque.ts`, `tests/rolagemPartitura.test.ts`, PRs #401 e #426 |
+| **I-57** | Diagnóstico de som: segunda etapa com um trecho do soprano captado pelo microfone | feita (PR #406); a calibrar e ver no aparelho | `src/lib/diagnosticoSom.ts`, `src/lib/diagnosticoSomTeste.ts`, `src/lib/diagnosticoRelatorio.ts`, `src/lib/DiagnosticoSom.svelte`, `src/lib/sintetizador.ts` (`fechar()` e `origens()`), PR #406 |
 
 ---
 
@@ -289,6 +291,17 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 - **O que virou:** o app sai por **tag** `v*` (`release.yml`: APK e AAB assinados com a chave própria, `SHA256SUMS`, conferência de certificado, permissões, 16 KB, arm64 e armv7, pré-lançamento automático para `-rcN`; 29 pré-lançamentos, de `v0.3.0-rc1` a `v0.3.29-rc29`). Sons, hinário e as partituras dos 7 tons saem de Releases do repositório público `HyakoV3/biblioteca-musical-pacotes`, com URL por arquivo e nome pelo SHA-256; o app só libera esse caminho e deixou de usar o File Browser. O envio à Play Store está escrito no workflow (só em tag final). O iOS compila para o simulador no CI (fase A, #385).
 - **Onde:** [`release-e-apk-no-github.md`](release-e-apk-no-github.md), [`pacote-do-hinario.md`](pacote-do-hinario.md), [`pacote-de-partituras.md`](pacote-de-partituras.md), [`pacote-de-sons.md`](pacote-de-sons.md), `.github/workflows/release.yml`, `.github/workflows/ios-pr.yml`, `src-tauri/capabilities/default.json`. **PRs #135, #156, #158, #163 e #385.**
 - **Pendente:** o release `indice` com os manifestos e o app lendo-o ao abrir (I-25; sem ele, trocar um pacote exige versão nova do app); `tools/publicar-pacote.sh` (a publicação é à mão); a tag final sem `-rc` (o envio automático à Play nunca rodou); decidir se o nome do APK segue sem o commit; o README e a descrição do repositório de pacotes ainda dizem que hinário e partituras estão num servidor próprio (falso desde 2026-11-24); uma cópia dos pacotes fora desta máquina; o iOS além do simulador (depende da conta Apple ou da decisão por PWA).
+
+
+## I-56 — Rolagem proativa da partitura no karaokê
+- **O que virou:** a aba Partitura rola **por linha de música** (`g.system`): ao entrar numa linha nova, a linha tocada vai para o topo da área útil (folga de 0,5 rem), e a linha 0 leva ao topo da página em qualquer troca de linha. Não rola se a linha atual e a seguinte cabem; respeita 4 s de pausa depois de rolagem manual (arrastar a barra de progresso não conta); salto alinha na hora; a horizontal continua por compasso; zoom realinha.
+- **Onde:** `src/lib/rolagemPartitura.ts`, `src/lib/rolagemManual.ts`, `src/lib/Partitura.svelte`, `src/lib/partituraDestaque.ts`, `src/lib/trocaRapida.ts`, `tests/rolagemPartitura.test.ts`, `tests/rolagemManual.test.ts`, `tests/e2e/karaoke.mjs`. **PRs #401 e #426.**
+- **Pendente:** só no aparelho: a suavidade no WebView, as alturas reais com recorte e barra de gestos, o arrasto e a inércia do dedo, o desempenho em aparelho fraco, o TalkBack e a rotação. A aba Letra não adotou "linha no topo" (fora do escopo).
+
+## I-57 — Diagnóstico de som: segunda etapa com um trecho do soprano
+- **O que virou:** depois dos 3 bipes detectados, o teste toca as 8 primeiras notas do soprano da Ode à Alegria (constante no código, uma oitava acima, no órgão sintetizado) por uma instância própria do sintetizador e mede no microfone, em até 3 harmônicos por nota, quantas chegam. Vereditos novos `musica_nao_chega`, `musica_parcial` e `inconclusivo_eco`; o relatório sobe para `bibliotecamusical-diagnostico/2`, com o campo `musica`.
+- **Onde:** `src/lib/diagnosticoSom.ts`, `src/lib/diagnosticoSomTeste.ts`, `src/lib/diagnosticoRelatorio.ts`, `src/lib/DiagnosticoSom.svelte`, `src/lib/sintetizador.ts`, `src/lib/i18n/{pt,en,es}.ts`, `tests/diagnosticoSom*.test.ts`. **PR #406** (rc30).
+- **Pendente:** a calibração dos limiares só no aparelho (o Motorola edge 30 pro e o Redmi passaram os bipes com folga, mas ninguém rodou ainda a etapa da música); o tempo de partida do segundo `AudioContext`; o efeito do cancelamento de eco; uma chamada recebida no meio do teste. O som gravado ficou de fora da primeira versão.
 
 ---
 

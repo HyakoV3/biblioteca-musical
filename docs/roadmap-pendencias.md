@@ -162,8 +162,8 @@ Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
 - [ ] **I-49 (troca rápida):** o arrasto por toque só se prova no celular; a colisão com a faixa "Gravando" não é tratada.
 - [ ] **I-53 e I-54 (partituras por tom):** o aviso de atualização só aparece com uma versão nova do app (sem manifesto remoto, ver a **I-25**).
 - [ ] **I-55 (site):** a página de download do APK no site, se for desejada.
-- [ ] **I-56 (rolagem proativa da partitura no karaokê):** anotada e revisada em 2026-12-02; falta decidir a data de implementar. Ver a **I-56** em [`roadmap-ideas.md`](roadmap-ideas.md).
-- [ ] **I-57 (diagnóstico de som: segunda etapa tocando um trecho do soprano e captando pelo microfone):** anotada e revisada em 2026-12-02; falta decidir a data e **calibrar com mais de um aparelho** (hoje só há o Motorola). Ver a **I-57** em [`roadmap-ideas.md`](roadmap-ideas.md).
+- [ ] **I-56 (rolagem da partitura):** ver no aparelho a suavidade no WebView, a barra de gestos, o arrasto e inércia do dedo, o TalkBack e a rotação.
+- [ ] **I-57 (diagnóstico de som, etapa da música):** rodar a etapa nos dois aparelhos (Motorola e Redmi) com o rc30 e calibrar os limiares; o som gravado ficou de fora.
 - [ ] **Outras ideias soltas:** botão **"Atualizar"** do hinário (ver a **I-25** em [`roadmap-ideas.md`](roadmap-ideas.md)); o estalo ao bloquear a tela e o hino 86 estão na seção 8.
 
 ## 8. Operação: servidor dos pacotes, entrega do APK e testes no aparelho

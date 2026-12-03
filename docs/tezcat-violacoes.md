@@ -1,5 +1,32 @@
 # Catálogo de violações do Tezcat (perfil strict)
 
+## Estado em 2026-12-03 (o que vale hoje)
+
+Medido com `tzt . --profile strict --no-baseline` na `main` (`content/` fica de fora, ver `tezcat.toml`). **O catálogo abaixo é histórico** (2026-11-27): descreve a dívida de antes das refatorações de 2026-12-02 e 2026-12-03 e não deve ser lido como a lista de pendências.
+
+| | 2026-11-27 | 2026-12-03 |
+|---|---:|---:|
+| FAIL | 183 | **2** |
+| WARN | 489 | 779 (agora contando TS, Python, Rust, Kotlin e JS juntos, com mais arquivos medidos) |
+| Nota média | 92,1 (TS) a 67,0 (Rust) | **97,7** (602 unidades; 600 aprovadas) |
+
+Nota média por linguagem hoje: Kotlin 98,2 · TS 98,2 · Python 98,8 · Rust 96,1 · Svelte 96,0.
+
+**FAIL que restam (2):** (o do `DiagnosticoSom.svelte` saiu no PR #444, depois da medição desta tabela)
+- `tools/sonda-webkit/sonda.js`: OCP e Clean/Método (a sonda do WKWebView para o iOS, código novo; ainda não refatorado).
+
+**WARN por tipo (779):** Clean/Params 290 · Clean/Nesting 251 · OCP 73 · Clean/Método 71 · Clean/Tamanho 43 · SRP 42 · DIP 7 · Clean/Template 1. A maior parte está **exatamente no limiar** (3 parâmetros, nesting 2, 4 ramos) e vale 0 ponto: pelo critério deste catálogo, não compensa tratar. O que custa ponto de verdade é módulo grande e SRP, que só se resolvem dividindo o módulo.
+
+**Menores notas (onde olhar primeiro):** `testes_compassos.rs` (72), `svg::testes` (73), `diagnosticoSom.ts` (75), `sonda.js` (76), `gerar-partituras.py` (77, a 1 linha do limite de FAIL), `DiagnosticoSom.svelte` (77), `QualNota.svelte` (78), `ItemGravacao.svelte` (78), `reproducao.svelte.ts` (78).
+
+**O que foi feito:** FAIL zerados em Kotlin (`PonteServico`, `ServicoAudio`, `SessaoDeMidia`), Rust (`pacote`), Svelte/TS (`partituras`, `servico`, `metronomo*`, `ajustes`, diagnóstico, sintetizador, página do hino) e Python de `tools/`. As mudanças foram feitas sem alterar comportamento (PRs `refactor/tezcat-*`).
+
+**Baseline:** `tezcat-baseline.json` foi regravado em 2026-12-03 com este estado, e `content/*` entrou em `skip_files` no `tezcat.toml` (o pipeline do hinário é ignorado pelo Git e não é código do app).
+
+---
+
+## Catálogo histórico de 2026-11-27
+
 **Gerado em 2026-11-27** com `tzt . --profile strict --no-baseline` na `main` (`539dcbd` mais a #236). É a dívida inteira, **sem o baseline**: ela bate com as **671** entradas de `tezcat-baseline.json` (as 672 violações aqui colapsam em 671 chaves, porque a chave `arquivo::unidade::princípio::método` junta duas). Ficam de fora os scripts de `content/hinario-480/pipeline/`, que o Git ignora e o Tezcat varre mesmo assim.
 
 **Meta (2026-11-27):** resolver **todas as violações FAIL** e as **WARN que valem a pena**, em Kotlin, Svelte/TypeScript e Rust, nos princípios **SRP, OCP e Clean Code**, até a nota média de cada linguagem passar de 90. Python (as ferramentas em `tools/`) fica fora da meta, mas está catalogado.
