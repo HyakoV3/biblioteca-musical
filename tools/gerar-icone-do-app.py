@@ -84,12 +84,7 @@ def raio_maximo(img: Image.Image) -> float:
     alfa = img.getchannel("A").tobytes()
     w, h = img.size
     cx, cy = (w - 1) / 2, (h - 1) / 2
-    maior = 0.0
-    for i, a in enumerate(alfa):
-        if a > 8:
-            d = (i % w - cx) ** 2 + (i // w - cy) ** 2
-            if d > maior:
-                maior = d
+    maior = max(((i % w - cx) ** 2 + (i // w - cy) ** 2 for i, a in enumerate(alfa) if a > 8), default=0.0)
     return maior ** 0.5
 
 
@@ -133,8 +128,9 @@ def sem_alfa(pasta: Path, cor: str) -> int:
     return n
 
 
-def desenhar_camadas(pasta: Path, cabecalho: str, placa, simbolo) -> dict:
-    """Desenha o ícone completo e só o símbolo (SVG -> PNG grande, no Inkscape). Devolve {nome: imagem}."""
+def desenhar_camadas(pasta: Path, partes: tuple) -> dict:
+    """Desenha o ícone completo e só o símbolo (SVG -> PNG grande, no Inkscape). `partes` = (cabecalho, placa, simbolo), de `separar_camadas`. Devolve {nome: imagem}."""
+    cabecalho, placa, simbolo = partes
     camadas = {"completo": placa + simbolo, "simbolo": simbolo}
     imagens = {}
     for nome, caminhos in camadas.items():
@@ -162,7 +158,7 @@ def gerar(cabecalho: str, placa, simbolo) -> int:
     cor_placa = placa[1][0]
     with tempfile.TemporaryDirectory(prefix="bm-icones-") as t:
         pasta = Path(t)
-        padrao = gravar_fontes(pasta, desenhar_camadas(pasta, cabecalho, placa, simbolo), cor_placa)
+        padrao = gravar_fontes(pasta, desenhar_camadas(pasta, (cabecalho, placa, simbolo)), cor_placa)
         r = subprocess.run(["npx", "tauri", "icon", str(pasta / "manifesto.json")], cwd=RAIZ, capture_output=True, text=True)
         sys.stdout.write(r.stdout)
         if r.returncode != 0:
