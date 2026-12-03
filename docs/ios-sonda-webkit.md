@@ -14,10 +14,11 @@ Valores vistos no log do CI (run 47004395996). O user agent do WebKit é congela
 | Recurso | Resultado |
 |---|---|
 | Contexto seguro em `tauri://localhost` | funciona (`isSecureContext=true`) |
-| Cache API com chave relativa (vira `tauri://`) | **não funciona**: `Request url is not HTTP/HTTPS`; ver a linha com chave `https://` na rodada seguinte |
+| Cache API com chave `https://` | funciona (open/put/match/delete; run 47006791639) |
+| Cache API com chave relativa (vira `tauri://`) | **não funciona**: `Request url is not HTTP/HTTPS` (as chaves do app precisam ser `https://`) |
 | IndexedDB (Blob) | funciona; `storage.persist()` devolveu `false`; quota ~10 GB no simulador |
 | MediaRecorder | existe; `webm;codecs=opus`, `webm`, `mp4` e `mp4;codecs=mp4a.40.2` suportados; `ogg/opus`, `aac` e `wav` não |
-| `getUserMedia` | `navigator.mediaDevices` **ausente** neste teste (investigar: pode ser limite do simulador ou da configuração do WKWebView do Tauri) |
+| `getUserMedia` | `navigator.mediaDevices` **ausente** em duas rodadas, com `isSecureContext=true` e sem `webkitGetUserMedia` (causa não determinada: pode ser limite do simulador ou da configuração do WKWebView; falta testar com `NSMicrophoneUsageDescription` e em aparelho) |
 | AudioContext / AudioWorklet / OfflineAudioContext | funcionam (`AudioContext` nasce `suspended`) |
 | WebAssembly e SIMD | funcionam |
 | `navigator.audioSession` | existe; aceita `type = "playback"` |
@@ -32,4 +33,4 @@ Valores vistos no log do CI (run 47004395996). O user agent do WebKit é congela
 - `getUserMedia` e `wakeLock` precisam de conferência em aparelho antes de qualquer decisão.
 
 ## Próximos passos
-Rodar em outros runtimes (se a imagem tiver), e testar `getUserMedia` com `NSMicrophoneUsageDescription` no `Info.ios.plist`; reavaliar o uso de `caches` do app no iOS (chaves precisam ser `https://`); fazer o pico no aparelho (plano do iOS).
+Rodar em outros runtimes (se a imagem tiver), e testar `getUserMedia` com `NSMicrophoneUsageDescription` no `Info.ios.plist`; conferir se as chaves de `caches` do app são `https://`; fazer o pico no aparelho (plano do iOS).
