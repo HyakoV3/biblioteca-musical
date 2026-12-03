@@ -91,8 +91,8 @@ def escolher_arquivos(entrada: Path, instrumentos):
     return arquivos
 
 
-def preparar_instrumento(arq: Path, saida: Path, faixa, gravar=True):
-    """Corta um instrumento à faixa, grava em `saida` (só se `gravar`), confere a releitura e imprime o resumo. Devolve a linha do manifesto."""
+def _cortar_e_conferir(arq: Path, faixa):
+    """Lê o instrumento, mantém as notas da faixa e confere a releitura do texto gerado. Devolve (todas, mantidas, dados)."""
     minimo, maximo = faixa
     instrumento = nome_do_instrumento(arq)
     todas = ler_como_o_smplr(arq.read_text(encoding="utf-8"))
@@ -103,8 +103,16 @@ def preparar_instrumento(arq: Path, saida: Path, faixa, gravar=True):
     # confere relendo do jeito do smplr: as mesmas notas, com os mesmos dados
     if ler_como_o_smplr(texto) != mantidas:
         sys.exit(f"{instrumento}: o arquivo gravado não bate com o original")
-    dados = texto.encode("utf-8")
-    if gravar:
+    return todas, mantidas, texto.encode("utf-8")
+
+
+def preparar_instrumento(arq: Path, saida, faixa):
+    """Corta um instrumento à faixa, grava em `saida` (só se não for None), confere a releitura e imprime o resumo. Devolve a linha do manifesto."""
+    instrumento = nome_do_instrumento(arq)
+    if saida is not None:
+        saida.mkdir(parents=True, exist_ok=True)
+    todas, mantidas, dados = _cortar_e_conferir(arq, faixa)
+    if saida is not None:
         (saida / arq.name).write_bytes(dados)
     print(f"{instrumento:14} {len(todas):3} -> {len(mantidas):3} notas | {arq.stat().st_size/1e6:5.2f} MB -> {len(dados)/1e6:5.2f} MB")
     return {
@@ -116,22 +124,23 @@ def preparar_instrumento(arq: Path, saida: Path, faixa, gravar=True):
     }
 
 
-def main():
-    args = ler_argumentos()
-    arquivos = escolher_arquivos(args.entrada, args.instrumentos)
-    saida = args.saida.expanduser()
-    if args.aplicar:
-        saida.mkdir(parents=True, exist_ok=True)
-
-    lista = [preparar_instrumento(arq, saida, args.faixa, args.aplicar) for arq in arquivos]
-    nomes = ", ".join(a["instrumento"] for a in lista)
-    if not aplicar_ou_simular(args.aplicar, f"prepararia {len(lista)} instrumento(s) ({nomes}) em {saida}, mais o manifesto.json"):
-        return
-
+def _gravar_manifesto(args, lista, saida):
     manifesto = {"versao": 1, "pacote": args.pacote, "banco": args.banco, "faixa": list(args.faixa), "arquivos": lista}
     (saida / "manifesto.json").write_text(json.dumps(manifesto, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     total = sum(a["bytes"] for a in lista)
     print(f"{len(lista)} arquivo(s), {total/1e6:.2f} MB no total, manifesto em {saida / 'manifesto.json'}")
+
+
+def main():
+    args = ler_argumentos()
+    arquivos = escolher_arquivos(args.entrada, args.instrumentos)
+    saida = args.saida.expanduser()
+    gravar_em = saida if args.aplicar else None
+    lista = [preparar_instrumento(arq, gravar_em, args.faixa) for arq in arquivos]
+    nomes = ", ".join(a["instrumento"] for a in lista)
+    if not aplicar_ou_simular(args.aplicar, f"prepararia {len(lista)} instrumento(s) ({nomes}) em {saida}, mais o manifesto.json"):
+        return
+    _gravar_manifesto(args, lista, saida)
 
 
 if __name__ == "__main__":
