@@ -49,11 +49,20 @@ def _vigas(pecas: list[Peca], grupo: Fraction) -> list[str]:
     """Para cada peça, o XML das vigas: notas de colcheia e semicolcheia vizinhas no mesmo grupo de pulso."""
     tipos = [_tipo_de_viga(p) for p in pecas]
     chaves = [(p.inicio // grupo) if t else None for p, t in zip(pecas, tipos)]
-    return [_vigas_da_nota(t, _vizinho(tipos, chaves, k, k - 1), _vizinho(tipos, chaves, k, k + 1)) if t else "" for k, t in enumerate(tipos)]
+    return [_viga_da_peca((tipos, chaves), k) for k in range(len(tipos))]
 
 
-def _vizinho(tipos: list, chaves: list, k: int, outro: int) -> str | None:
+def _viga_da_peca(grupos: tuple, k: int) -> str:
+    """O XML das vigas da peça `k` (vazio se ela não leva viga); `grupos` = (tipos de viga, chaves de grupo de pulso) de todas as peças."""
+    tipos = grupos[0]
+    if not tipos[k]:
+        return ""
+    return _vigas_da_nota(tipos[k], _vizinho(grupos, k, k - 1), _vizinho(grupos, k, k + 1))
+
+
+def _vizinho(grupos: tuple, k: int, outro: int) -> str | None:
     """O tipo de viga da peça `outro`, se ela existe e está no mesmo grupo de pulso que a `k`."""
+    tipos, chaves = grupos
     mesmo = 0 <= outro < len(tipos) and chaves[outro] == chaves[k]
     return tipos[outro] if mesmo else None
 
@@ -62,14 +71,18 @@ def _liga(p: Peca, k: int, total: int) -> tuple[str, str]:
     """(elementos <tie>, notações <tied>) de uma figura."""
     fim = p.liga_de_antes or k > 0
     ini = k < total - 1 or p.liga_adiante
-    tie = ('<tie type="stop"/>' if fim else "") + ('<tie type="start"/>' if ini else "")
-    tied = ('<tied type="stop"/>' if fim else "") + ('<tied type="start"/>' if ini else "")
-    return tie, (f"<notations>{tied}</notations>" if tied else "")
+    tied = _marcas_de_liga("tied", fim, ini)
+    return _marcas_de_liga("tie", fim, ini), (f"<notations>{tied}</notations>" if tied else "")
 
 
-def _pausa(p: Peca, voz: int, base: str, escrita: str) -> str:
+def _marcas_de_liga(tag: str, fim: bool, ini: bool) -> str:
+    return (f'<{tag} type="stop"/>' if fim else "") + (f'<{tag} type="start"/>' if ini else "")
+
+
+def _pausa(p: Peca, voz: int, duracao: str) -> str:
+    """Uma pausa; `duracao` = os elementos <duration>, <voice> e <type> já prontos."""
     invisivel = ' print-object="no"' if p.evento.tipo == "s" else ""
-    return f"<note{invisivel}><rest/>{base}{escrita}<staff>{PAUTA_DA_VOZ[voz]}</staff></note>"
+    return f"<note{invisivel}><rest/>{duracao}<staff>{PAUTA_DA_VOZ[voz]}</staff></note>"
 
 
 def _nota(p: Peca, voz: int, vigas: str) -> str:
@@ -80,7 +93,7 @@ def _nota(p: Peca, voz: int, vigas: str) -> str:
         base = f"<duration>{int(valor * DIVISOES)}</duration>"
         escrita = f"<voice>{voz + 1}</voice><type>{tipo}</type>" + "<dot/>" * pontos
         if p.evento.tipo != "n":
-            saida.append(_pausa(p, voz, base, escrita))
+            saida.append(_pausa(p, voz, base + escrita))
             continue
         tie, tied = _liga(p, k, len(figs))
         haste = f"<stem>{HASTE_DA_VOZ[voz]}</stem><staff>{PAUTA_DA_VOZ[voz]}</staff>"

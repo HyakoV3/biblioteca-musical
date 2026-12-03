@@ -3,44 +3,11 @@
 // WebView como `window.BmServico`. Fora do Android (navegador, computador, testes) a ponte não existe e tudo aqui não faz nada.
 
 import { passoDoServico, type PassoDoServico } from "./servicoPasso";
-import type { EstadoNativo as EstadoNativoDoAudio } from "./diagnosticoRelatorio";
+import { desligarPelaPonte, ligarPelaPonte, ponte, registrarAviso, type Ponte } from "./servicoPonte";
 
-type Ponte = { iniciar(titulo: string): void; parar(): void; iniciarGravacao?(): void; pararGravacao?(): void; temFone?(): boolean; rotaDeSaida?(): string; estadoDoAudio?(): string; progresso?(posicaoMs: number, duracaoMs: number): void; manterTela?(ligar: boolean): void; iniciarMetronomo?(): void; pararMetronomo?(): void; pausar?(quem: "hino" | "metronomo"): void };
-
-const ponte = (): Ponte | null => (globalThis as { BmServico?: Ponte }).BmServico ?? null;
+export { estadoDoAudio } from "./servicoEstadoAudio";
 
 let ligadoCom: string | null = null;
-
-/** Registra em `globalThis[chave]` o aviso que o Android chama; devolve a função que o remove (só se ainda for o mesmo). */
-function registrarAviso<A extends unknown[] = []>(chave: string, quando: (...args: A) => void): () => void {
-  const g = globalThis as unknown as Record<string, ((...args: A) => void) | undefined>;
-  g[chave] = quando;
-  return () => {
-    if (g[chave] === quando) delete g[chave];
-  };
-}
-
-/** Pede à ponte que ligue um serviço pelo método `metodo`: `true` se o Android o assumiu; sem a ponte, com ponte antiga ou com falha, `false` (a falha vai para o console). */
-function ligarPelaPonte(metodo: "iniciarGravacao" | "iniciarMetronomo", quem: string): boolean {
-  try {
-    const p = ponte();
-    if (!p?.[metodo]) return false;
-    p[metodo]();
-    return true;
-  } catch (e) {
-    console.warn(`servico: a ponte do serviço ${quem} falhou`, e);
-    return false;
-  }
-}
-
-/** Pede à ponte que solte um serviço pelo método `metodo`; uma falha vai para o console e nunca propaga. */
-function desligarPelaPonte(metodo: "pararGravacao" | "pararMetronomo", quem: string): void {
-  try {
-    ponte()?.[metodo]?.();
-  } catch (e) {
-    console.warn(`servico: a ponte do serviço ${quem} falhou`, e);
-  }
-}
 
 /** O que o serviço sabe do hino: o título com que foi ligado e se está pausado (a notificação fica, com o botão "Tocar"). */
 let hinoPausadoNoServico = false;
@@ -57,17 +24,26 @@ export function sincronizarServico(tocando: boolean, titulo: string, pausado = f
   }
 }
 
-/**
- * Manda o passo à ponte e guarda o que o serviço sabe agora. Ao pausar, uma ponte sem `pausar` (APK antigo) solta o serviço como antes.
- */
+/** O que cada passo faz na ponte (e o que o serviço passa a saber do título). Ao pausar, uma ponte sem `pausar` (APK antigo) solta o serviço como antes. */
+const ACOES: Record<Exclude<PassoDoServico, "nada">, (p: Ponte | null, titulo: string) => void> = {
+  ligar: (p, titulo) => {
+    p?.iniciar(titulo);
+    ligadoCom = titulo;
+  },
+  pausar: (p) => {
+    if (p?.pausar) p.pausar("hino");
+    else p?.parar();
+  },
+  parar: (p) => {
+    p?.parar();
+    ligadoCom = null;
+  },
+};
+
+/** Manda o passo à ponte e guarda o que o serviço sabe agora. */
 function aplicarPasso(passo: PassoDoServico, titulo: string): void {
   if (passo === "nada") return;
-  const p = ponte();
-  if (passo === "ligar") p?.iniciar(titulo);
-  else if (passo === "pausar" && p?.pausar) p.pausar("hino");
-  else p?.parar();
-  if (passo === "ligar") ligadoCom = titulo;
-  if (passo === "parar") ligadoCom = null;
+  ACOES[passo](ponte(), titulo);
   hinoPausadoNoServico = passo === "pausar";
 }
 
@@ -162,33 +138,6 @@ export function manterTelaLigada(ligar: boolean): void {
     ponte()?.manterTela?.(ligar);
   } catch (e) {
     console.warn("servico: a ponte da tela ligada falhou", e);
-  }
-}
-
-/**
- * O estado do áudio do Android para o diagnóstico de som (volume de mídia, mudo, modo, mídia tocando, tipos das saídas), ou `null` fora do Android, num APK antigo (sem o método) ou se a ponte falhar.
- * O JSON é lido com desconfiança: cada campo só vale com o tipo certo, e o resto vira `null`/vazio. Quem usa passa o resultado pela lista branca do relatório.
- */
-export function estadoDoAudio(): EstadoNativoDoAudio | null {
-  try {
-    const bruto = ponte()?.estadoDoAudio?.();
-    if (typeof bruto !== "string") return null;
-    const v: unknown = JSON.parse(bruto);
-    if (!v || typeof v !== "object" || Array.isArray(v)) return null;
-    const o = v as Record<string, unknown>;
-    const n = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : null);
-    const b = (x: unknown) => (typeof x === "boolean" ? x : null);
-    return {
-      volumeMidia: n(o.volumeMidia),
-      volumeMaximo: n(o.volumeMaximo),
-      mudo: b(o.mudo),
-      modo: n(o.modo),
-      tocandoMidia: b(o.tocandoMidia),
-      saidas: Array.isArray(o.saidas) ? o.saidas.filter((s): s is string => typeof s === "string") : [],
-    };
-  } catch (e) {
-    console.warn("servico: não deu para ler o estado do áudio", e);
-    return null;
   }
 }
 

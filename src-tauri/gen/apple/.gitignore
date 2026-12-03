@@ -1,0 +1,17 @@
+# Gerado a cada build (o `tauri ios build` refaz): nada disso entra no Git
+build/
+Externals/
+Pods/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.DS_Store
+
+# Cópia dos recursos do frontend (vem de `frontendDist`)
+/assets/
+
+# Assinatura: nunca versionar
+*.p12
+*.mobileprovision
+*.cer
+*.p8

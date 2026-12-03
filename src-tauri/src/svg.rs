@@ -20,14 +20,14 @@
 //!  - o `<svg>` raiz, que é o que o layout da página enxerga, não pode ter `class` (puxaria uma regra do app, por exemplo
 //!    `position:fixed`) nem `transform`, e sai sempre com `overflow="hidden"` (o desenho não passa por cima da interface).
 
+mod escrita;
 mod listas;
 mod valores;
 
 use crate::hinario::erro;
-use listas::{ATRIBUTOS, COM_TEXTO, ELEMENTOS};
-use roxmltree::{Attribute, Document, Node, NodeType, ParsingOptions};
+use escrita::escrever;
+use roxmltree::{Document, Node, NodeType, ParsingOptions};
 use std::collections::HashMap;
-use valores::{escapar, valor_final};
 
 /// Nós (elementos, textos...) que um SVG pode ter. Um hino grande do Verovio tem cerca de 20 mil.
 pub const LIMITE_NOS: u32 = 300_000;
@@ -103,116 +103,6 @@ fn sem_use_encadeado(doc: &Document) -> Result<(), String> {
         }
     }
     Ok(())
-}
-
-fn escrever(no: Node, nivel: usize, saida: &mut String) -> Result<(), String> {
-    let nome = conferir_elemento(no, nivel)?;
-    saida.push('<');
-    saida.push_str(nome);
-    if nivel == 0 {
-        saida.push_str(&format!(" xmlns=\"{NS_SVG}\""));
-    }
-    escrever_atributos(no, nome, nivel, saida)?;
-    if nivel == 0 {
-        saida.push_str(" overflow=\"hidden\"");
-    }
-    saida.push('>');
-    escrever_filhos(no, nome, nivel, saida)?;
-    saida.push_str("</");
-    saida.push_str(nome);
-    saida.push('>');
-    Ok(())
-}
-
-/// Profundidade, espaço de nomes e lista de elementos permitidos. Devolve o nome do elemento.
-fn conferir_elemento<'a>(no: Node<'a, '_>, nivel: usize) -> Result<&'a str, String> {
-    if nivel > LIMITE_PROFUNDIDADE {
-        return Err(erro("svg_fundo", &[]));
-    }
-    let nome = no.tag_name().name();
-    if no.tag_name().namespace() != Some(NS_SVG) {
-        return Err(erro("svg_espaco", &[nome.to_string()]));
-    }
-    if !ELEMENTOS.contains(&nome) {
-        return Err(erro("svg_elemento", &[nome.to_string()]));
-    }
-    Ok(nome)
-}
-
-fn escrever_atributos(
-    no: Node,
-    nome: &str,
-    nivel: usize,
-    saida: &mut String,
-) -> Result<(), String> {
-    for a in no.attributes() {
-        let completo = nome_do_atributo(&a, nome)?;
-        if !ATRIBUTOS.contains(&completo.as_str()) {
-            return Err(erro("svg_atributo", &[completo, nome.to_string()]));
-        }
-        if nivel == 0 && !atributo_do_raiz(&completo)? {
-            continue;
-        }
-        let valor = valor_final(&completo, a.value())
-            .map_err(|m| erro("svg_valor", &[completo.clone(), nome.to_string(), m]))?;
-        saida.push(' ');
-        saida.push_str(&completo);
-        saida.push_str("=\"");
-        escapar(&valor, true, saida);
-        saida.push('"');
-    }
-    Ok(())
-}
-
-/// O nome do atributo como sai na página: sem espaço de nomes, ou `xml:...`. Outro espaço de nomes é recusado.
-fn nome_do_atributo(a: &Attribute, elemento: &str) -> Result<String, String> {
-    match a.namespace() {
-        None => Ok(a.name().to_string()),
-        Some(NS_XML) => Ok(format!("xml:{}", a.name())),
-        Some(_) => Err(erro(
-            "svg_atributo_espaco",
-            &[a.name().to_string(), elemento.to_string()],
-        )),
-    }
-}
-
-/// Regras do `<svg>` raiz: `overflow` é decidido pelo app (falso: pula o atributo), `class` e `transform` são recusados.
-fn atributo_do_raiz(completo: &str) -> Result<bool, String> {
-    match completo {
-        "overflow" => Ok(false),
-        "class" | "transform" => Err(erro("svg_atributo_raiz", &[completo.to_string()])),
-        _ => Ok(true),
-    }
-}
-
-fn escrever_filhos(no: Node, nome: &str, nivel: usize, saida: &mut String) -> Result<(), String> {
-    for filho in no.children() {
-        match filho.node_type() {
-            // O CSS do pacote é descartado (ver o cabeçalho): quem o escreveu não decide nada na página.
-            NodeType::Element if is_style(filho) => {}
-            NodeType::Element => escrever(filho, nivel + 1, saida)?,
-            NodeType::Text => escrever_texto(filho.text().unwrap_or(""), nome, saida)?,
-            NodeType::Comment => return Err(erro("svg_comentario", &[])),
-            NodeType::PI => return Err(erro("svg_instrucao", &[])),
-            NodeType::Root => {}
-        }
-    }
-    Ok(())
-}
-
-/// Em `<text>` e `<tspan>` o espaço entre os filhos é mantido (faz parte de como o texto é desenhado); nos demais, só pode haver espaço.
-fn escrever_texto(texto: &str, nome: &str, saida: &mut String) -> Result<(), String> {
-    if COM_TEXTO.contains(&nome) {
-        escapar(texto, false, saida);
-    } else if !texto.trim().is_empty() {
-        return Err(erro("svg_texto", &[nome.to_string()]));
-    }
-    Ok(())
-}
-
-/// `<style>` do espaço de nomes do SVG (um `<style>` de outro espaço de nomes não é descartado: é recusado em `escrever`).
-fn is_style(no: Node) -> bool {
-    no.tag_name().name() == "style" && no.tag_name().namespace() == Some(NS_SVG)
 }
 
 #[cfg(test)]

@@ -10,9 +10,8 @@ fn copia_de_outra_camada(a: &Silaba, b: &Silaba) -> bool {
     (a.t - b.t).abs() < EPS && a.voz != b.voz && a.texto == b.texto
 }
 
-/// Os índices das sílabas de uma estrofe, em ordem de tempo e sem a cópia da mesma sílaba vinda de outra camada
-/// (como `montar_letra` faz).
-fn sequencia(silabas: &[Silaba], verso: u32) -> Vec<usize> {
+/// Os índices das sílabas de uma estrofe, em ordem de tempo (e de voz, no mesmo instante).
+fn indices_por_tempo(silabas: &[Silaba], verso: u32) -> Vec<usize> {
     let mut idx: Vec<usize> = (0..silabas.len())
         .filter(|&i| silabas[i].verso == verso)
         .collect();
@@ -22,8 +21,14 @@ fn sequencia(silabas: &[Silaba], verso: u32) -> Vec<usize> {
             .total_cmp(&silabas[b].t)
             .then(silabas[a].voz.cmp(&silabas[b].voz))
     });
+    idx
+}
+
+/// Os índices das sílabas de uma estrofe, em ordem de tempo e sem a cópia da mesma sílaba vinda de outra camada
+/// (como `montar_letra` faz).
+fn sequencia(silabas: &[Silaba], verso: u32) -> Vec<usize> {
     let mut seq: Vec<usize> = vec![];
-    for i in idx {
+    for i in indices_por_tempo(silabas, verso) {
         if let Some(&u) = seq.last()
             && copia_de_outra_camada(&silabas[i], &silabas[u])
         {
@@ -86,25 +91,29 @@ fn aviso_do_primeiro(c: &Correcao, achados: usize) -> String {
     }
 }
 
+/// O aviso de uma correção que não achou onde se aplicar: nenhuma ocorrência, ou menos do que a pedida (`pedida`, `achadas`).
+fn nao_aplicada(quem: &str, procurado: &[String], (pedida, achadas): (usize, usize)) -> String {
+    let texto = procurado.join(" ");
+    if achadas == 0 {
+        format!(
+            "correção NÃO aplicada ({quem}): não achei as sílabas \"{texto}\"; confira o texto no arquivo de partitura (é o texto da sílaba, antes de qualquer conserto)"
+        )
+    } else {
+        format!(
+            "correção NÃO aplicada ({quem}): pedi a ocorrência {pedida} de \"{texto}\", mas há só {achadas}"
+        )
+    }
+}
+
 /// Aplica UMA correção e devolve o aviso dela (aplicada ou não).
 fn aplicar_uma(silabas: &mut [Silaba], numero: u32, c: &Correcao) -> String {
     let seq = sequencia(silabas, c.estrofe - 1);
     let (procurado, descricao) = procurado_e_descricao(&c.acao);
     let achados = achar(silabas, &seq, procurado);
     let quem = format!("hino {numero}, estrofe {}", c.estrofe);
-    if achados.is_empty() {
-        return format!(
-            "correção NÃO aplicada ({quem}): não achei as sílabas \"{}\"; confira o texto no arquivo de partitura (é o texto da sílaba, antes de qualquer conserto)",
-            procurado.join(" ")
-        );
-    }
     let escolhida = c.ocorrencia.unwrap_or(1);
-    let Some(&inicio) = achados.get(escolhida - 1) else {
-        return format!(
-            "correção NÃO aplicada ({quem}): pedi a ocorrência {escolhida} de \"{}\", mas há só {}",
-            procurado.join(" "),
-            achados.len()
-        );
+    let Some(&inicio) = escolhida.checked_sub(1).and_then(|i| achados.get(i)) else {
+        return nao_aplicada(&quem, procurado, (escolhida, achados.len()));
     };
     efetivar(silabas, &seq, inicio, &c.acao);
     let extra = aviso_do_primeiro(c, achados.len());

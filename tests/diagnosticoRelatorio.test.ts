@@ -120,9 +120,9 @@ describe("a lista guardada", () => {
     expect(montarRelatorio(entrada({ quando: "2026-12-02T14:00:00.000Z" })).quando).toBe("2026-12-02T14:00:00.000Z");
     expect(montarRelatorio(entrada({ quando: "2026-12-02T14:00:00.000Z".repeat(3) })).quando).toBe("");
   });
-  it("o arquivo tem o formato /1, o app e a data", () => {
+  it("o arquivo tem o formato /2, o app e a data", () => {
     expect(arquivoDeDiagnostico([rel(1)], "0.3.26", "2026-12-02T15:00:00.000Z")).toMatchObject({ formato: FORMATO_DO_DIAGNOSTICO, app: "0.3.26", exportadoEm: "2026-12-02T15:00:00.000Z" });
-    expect(FORMATO_DO_DIAGNOSTICO).toMatch(/\/1$/);
+    expect(FORMATO_DO_DIAGNOSTICO).toMatch(/\/2$/);
   });
 });
 
@@ -148,3 +148,44 @@ describe("armazenamento", () => {
     expect(apagarDiagnosticos()).toBe(false); // e que NÃO apagou
   });
 });
+
+describe("o campo musica (formato /2)", () => {
+  const musica = {
+    resultado: "detectada", origem: "sintetizado", instrumento: "orgao_principal", transposicao: 12, andamento: 80, detectadas: 8, validas: 8,
+    notas: Array.from({ length: 8 }, (_, i) => ({ midi: 71 + i, nivelDb: -41.234, snrDb: 38.76, resultado: "detectada" })),
+  };
+  it("passa pela lista branca com os números arredondados", () => {
+    const r = montarRelatorio(entrada({ musica, veredito: "tudo_ok" }));
+    expect(r.musica).toMatchObject({ resultado: "detectada", motivo: null, erro: null, origem: "sintetizado", instrumento: "orgao_principal", transposicao: 12, andamento: 80, detectadas: 8, validas: 8 });
+    expect(r.musica!.notas).toHaveLength(8);
+    expect(r.musica!.notas[0]).toEqual({ midi: 71, nivelDb: -41.2, snrDb: 38.8, resultado: "detectada" });
+  });
+  it("motivo e erro entram só se forem da lista fechada", () => {
+    expect(montarRelatorio(entrada({ musica: { resultado: "pulado", motivo: "fone" } })).musica).toMatchObject({ resultado: "pulado", motivo: "fone" });
+    expect(montarRelatorio(entrada({ musica: { resultado: "erro", erro: "contexto" } })).musica).toMatchObject({ resultado: "erro", erro: "contexto" });
+    expect(montarRelatorio(entrada({ musica: { resultado: "erro", erro: "Fone do João", motivo: "outro" } })).musica).toMatchObject({ erro: null, motivo: null });
+  });
+  it("campos a mais somem, a lista de notas é limitada a 8 e um resultado fora da lista derruba o campo", () => {
+    const r = montarRelatorio(entrada({ musica: { ...musica, label: "Fone do João", instrumento: "Fone do João", notas: [...musica.notas, ...musica.notas].map((n) => ({ ...n, deviceId: "x" })) } }));
+    const texto = JSON.stringify(r);
+    expect(texto).not.toContain("Fone do João");
+    expect(texto).not.toContain("deviceId");
+    expect(r.musica!.instrumento).toBeNull();
+    expect(r.musica!.notas).toHaveLength(8);
+    expect(montarRelatorio(entrada({ musica: { resultado: "talvez" } })).musica).toBeNull();
+    expect(montarRelatorio(entrada({ musica: "texto" })).musica).toBeNull();
+  });
+  it("relatório sem musica (o /1 antigo guardado) é lido com musica: null, e os vereditos novos são aceitos", () => {
+    const antigo = montarRelatorio(entrada());
+    expect(antigo.musica).toBeNull();
+    const [lido] = relatoriosDoTexto(JSON.stringify([{ ...antigo, musica: undefined }]));
+    expect(lido!.musica).toBeNull();
+    expect(montarRelatorio(entrada({ veredito: "musica_nao_chega" })).veredito).toBe("musica_nao_chega");
+    expect(montarRelatorio(entrada({ veredito: "musica_parcial" })).veredito).toBe("musica_parcial");
+  });
+  it("um relatório com música sobrevive à ida e volta", () => {
+    const r = montarRelatorio(entrada({ musica }));
+    expect(relatoriosDoTexto(JSON.stringify([r]))[0]).toEqual(r);
+  });
+});
+

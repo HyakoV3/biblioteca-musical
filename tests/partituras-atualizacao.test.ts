@@ -90,6 +90,17 @@ describe("desatualizada", () => {
   });
 });
 
+describe("as guardas do download", () => {
+  it("sem hinário instalado ou só com o exemplo, não baixa nada", async () => {
+    m.biblioteca.pacote = null;
+    await partituras.de("sib")!.baixar();
+    instalados([], true);
+    await partituras.de("sib")!.baixar();
+    expect(m.baixarEInstalar).not.toHaveBeenCalled();
+    expect(versoes.de("sib")).toBeUndefined();
+  });
+});
+
 describe("a ação única", () => {
   it("marcar e desmarcar; instalados não contam como a baixar", () => {
     partituras.marcar("re", true);

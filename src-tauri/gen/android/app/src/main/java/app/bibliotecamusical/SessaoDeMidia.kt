@@ -40,7 +40,7 @@ internal class SessaoDeMidia(contexto: Context, private val alternar: (Boolean) 
 
     /** Reflete o estado atual (título e se há som saindo); sem o botão de alternar (gravação), só o stop vale. */
     fun atualizar(titulo: String) {
-        val botoes = botoesDaNotificacao(ServicoAudio.gravando, ServicoAudio.tocando, ServicoAudio.metronomo, ServicoAudio.pausadoAlgum())
+        val botoes = botoesDaNotificacao(estadoDoServico())
         val duracao = ServicoAudio.duracaoMs
         // Durante a GRAVAÇÃO a notificação só tem "Parar": mesmo com um hino ativo nos fones, nada de barra nem de arrastar (e `alternarPelaNotificacao` já a ignora).
         val progresso = !ServicoAudio.gravando && progressoConhecido(ServicoAudio.posicaoMs, duracao)

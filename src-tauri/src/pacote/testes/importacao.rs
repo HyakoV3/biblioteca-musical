@@ -49,9 +49,11 @@ fn importar_avisa_o_andamento_da_primeira_a_ultima_partitura() {
     let z = zip_de(&arquivos);
     let texto = STANDARD.encode(&z);
     let mut avisos: Vec<(u32, u32)> = Vec::new();
-    importar_base64_progresso(&d, &texto, "do", &mut |feito, total| {
-        avisos.push((feito, total))
-    })
+    importar_base64_progresso(
+        Destino { dir: &d, tom: "do" },
+        &texto,
+        &mut |feito, total| avisos.push((feito, total)),
+    )
     .unwrap();
     assert_eq!(avisos, vec![(0, 25), (10, 25), (20, 25), (25, 25)]);
     std::fs::remove_dir_all(&d).ok();

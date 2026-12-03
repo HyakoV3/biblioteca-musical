@@ -36,16 +36,7 @@ pub(super) fn listar_svgs(
     let mut declarado: u64 = 0;
     for i in 0..zip.len() {
         let f = zip.by_index_raw(i).map_err(invalido)?;
-        // Um nome que não é UTF-8 válido nunca é um dos nomes exatos aceitos.
-        let nome = match f.name() {
-            Ok(n) => n.into_owned(),
-            Err(_) => {
-                return Err(erro(
-                    "zip_inesperado",
-                    &[curto(&String::from_utf8_lossy(f.name_raw()))],
-                ));
-            }
-        };
+        let nome = nome_utf8(&f)?;
         let tipo = classificar(&nome).ok_or_else(|| erro("zip_inesperado", &[curto(&nome)]))?;
         declarado = declarado.saturating_add(f.size());
         if let Entrada::Svg(n, v) = tipo {
@@ -59,6 +50,16 @@ pub(super) fn listar_svgs(
         return Err(erro("partituras_nenhuma", &[]));
     }
     Ok(svgs)
+}
+
+/// O nome da entrada. Um nome que não é UTF-8 válido nunca é um dos nomes exatos aceitos.
+fn nome_utf8(f: &zip::read::ZipFile<'_, Cursor<&[u8]>>) -> Result<String, String> {
+    f.name().map(|n| n.into_owned()).map_err(|_| {
+        erro(
+            "zip_inesperado",
+            &[curto(&String::from_utf8_lossy(f.name_raw()))],
+        )
+    })
 }
 
 /// Só estes nomes valem num pacote. O número é o canônico (sem zero à esquerda, de 1 a 9 dígitos).

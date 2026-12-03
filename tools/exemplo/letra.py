@@ -26,25 +26,30 @@ class Alinhador:
 
     def __init__(self, alvos: list[Peca]):
         self.alvos, self.letras, self.fins = alvos, {}, set()
+        self.continua = False  # a palavra da última marca segue na próxima nota
 
-    def estrofe(self, numero: int, versos: list[list[str]]) -> None:
+    def _conferir_total(self, numero: int, versos: list[list[str]]) -> None:
         total = sum(len(v) for v in versos)
         if total != len(self.alvos):
             raise ErroFonte(f"estrofe {numero + 1}: {total} marcas (sílabas e '_') para {len(self.alvos)} notas com sílaba")
-        k, continua = 0, False
+
+    def estrofe(self, numero: int, versos: list[list[str]]) -> None:
+        self._conferir_total(numero, versos)
+        k, self.continua = 0, False
         for verso in versos:
             for marca in verso:
-                continua = self._marca(numero, self.alvos[k], marca, continua)
+                self._marca(numero, self.alvos[k], marca)
                 k += 1
             self.fins.add(id(self.alvos[k - 1]))
-        if continua:
+        if self.continua:
             raise ErroFonte(f"estrofe {numero + 1}: palavra aberta no fim da estrofe")
 
-    def _marca(self, numero: int, peca: Peca, marca: str, continua: bool) -> bool:
+    def _marca(self, numero: int, peca: Peca, marca: str) -> None:
+        """Põe a sílaba na peça e guarda em `continua` se a palavra segue na próxima nota (`_` não muda nada)."""
         if marca == "_":
-            return continua
-        self.letras[id(peca)] = self.letras.get(id(peca), "") + _lirica(numero, marca, continua)
-        return marca.endswith("-")
+            return
+        self.letras[id(peca)] = self.letras.get(id(peca), "") + _lirica(numero, marca, self.continua)
+        self.continua = marca.endswith("-")
 
 
 def alinhar(estrofes: list[list[list[str]]], medidas: list[Medida]) -> tuple[dict, set]:

@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { rodarDiagnostico, permissaoDoErro, type Controle, type Deps, type Passo } from "../src/lib/diagnosticoSomTeste";
 import type { EstadoNativo } from "../src/lib/diagnosticoRelatorio";
 import type { Ouviu } from "../src/lib/diagnosticoSom";
+import type { Opcoes, Voz } from "../src/lib/agendamento";
 
 // Um mundo falso com RELÓGIO VIRTUAL: `esperar` só avança o tempo. Os tons que o executor agenda ficam registrados, e o "microfone" gera amostras sintéticas (ruído de sala + o tom que estiver tocando,
 // se o cenário diz que o microfone ouve): é o Goertzel de verdade que decide cada cenário.
+// A música: o player falso agenda as notas pelo relógio virtual e o "microfone" soma 3 harmônicos da nota que estiver soando (se `ouve`), só nas primeiras `notasOuvidas`.
+type CenarioMusica = { ouve?: boolean; notasOuvidas?: number; tocarLanca?: boolean; pararEmS?: number; semitons?: number; origem?: "sintetizado" | "gravado" };
 type Cenario = { micOuve: boolean; micMudo: boolean; appGera: boolean; estado: string; relogioParado: boolean; partidaMs: number };
 const padrao: Cenario = { micOuve: true, micMudo: false, appGera: true, estado: "running", relogioParado: false, partidaMs: 0 };
 
@@ -19,12 +22,14 @@ function prng(semente: number) {
   };
 }
 
-function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rota?: string; nativo?: EstadoNativo | null; ouviu?: Ouviu; negarMicrofone?: boolean; cancelarEm?: Passo } = {}) {
+function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rota?: string; nativo?: EstadoNativo | null; ouviu?: Ouviu; negarMicrofone?: boolean; cancelarEm?: Passo; musica?: CenarioMusica } = {}) {
   let agoraMs = 0;
   const ruido = prng(7);
-  const log = { microfonePedido: 0, faixasParadas: 0, ctxFechados: 0, perguntas: 0, passos: [] as Passo[] };
+  const log = { playersCriados: 0, playersFechados: 0, playersParados: 0, microfonePedido: 0, faixasParadas: 0, ctxFechados: 0, perguntas: 0, passos: [] as Passo[] };
   const criados: { cenario: Cenario; tons: { hz: number; ini: number }[] }[] = [];
   let micFonte: unknown = null;
+  const cm = opcoes.musica ?? {};
+  let tocando: { t0: number; notas: { ini: number; fim: number; f: number }[] } | null = null;
 
   const novoContexto = (indice: number) => {
     const cenario: Cenario = { ...padrao, ...(cenarios[Math.min(indice, cenarios.length - 1)] ?? {}) };
@@ -71,7 +76,15 @@ function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rot
             const tt = agora - (buf.length - i) / 48000;
             const tom = info.tons.find((t) => tt >= t.ini && tt <= t.ini + 0.5);
             const r = (ruido() * 2 - 1) * 0.0001 * Math.sqrt(3); // ~-80 dBFS
-            buf[i] = r + (tom && cenario.micOuve ? 0.05 * Math.sin(2 * Math.PI * tom.hz * tt) : 0);
+            let x = r + (tom && cenario.micOuve ? 0.05 * Math.sin(2 * Math.PI * tom.hz * tt) : 0);
+            if (tocando && cm.ouve !== false) {
+              const k = tocando.notas.findIndex((n) => tt >= tocando!.t0 + n.ini && tt <= tocando!.t0 + n.fim);
+              if (k >= 0 && k < (cm.notasOuvidas ?? 99)) {
+                const f = tocando.notas[k]!.f * 2 ** ((cm.semitons ?? 0) / 12);
+                for (let h = 1; h <= 3; h++) x += (0.01 / h) * Math.sin(2 * Math.PI * h * f * tt);
+              }
+            }
+            buf[i] = x;
           }
         },
       }),
@@ -87,6 +100,23 @@ function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rot
     stop: () => void log.faixasParadas++,
   };
   const deps: Deps = {
+    criarPlayer: () => {
+      log.playersCriados++;
+      let t0Ms = 0;
+      return {
+        tocar: async (vozes: Voz[], op: Opcoes) => {
+          if (cm.tocarLanca) throw new Error("o contexto de áudio não está rodando");
+          const seg = 60 / op.andamento;
+          t0Ms = agoraMs;
+          tocando = { t0: agoraMs / 1000, notas: vozes[0]!.notas.map(([ini, dur, midi]) => ({ ini: ini * seg, fim: (ini + dur) * seg, f: 440 * 2 ** ((midi + op.transposicao - 69) / 12) })) };
+          return 6;
+        },
+        audivel: () => (tocando ? Math.max(0, Math.min((agoraMs - t0Ms) / 1000, cm.pararEmS ?? Infinity)) : 0),
+        parar: () => void log.playersParados++,
+        fechar: () => void log.playersFechados++,
+        origens: () => [cm.origem ?? "sintetizado"],
+      };
+    },
     criarContexto: () => novoContexto(n++),
     contextoPadrao: () => novoContexto(n++),
     pedirMicrofone: async () => {
@@ -128,9 +158,14 @@ describe("rodarDiagnostico", () => {
     expect(r!.contexto.razaoRelogio).toBeCloseTo(1, 1);
     expect(r!.contexto.picoDoAppDb).toBeGreaterThan(-10);
     expect(r!.mic).toMatchObject({ estado: "ok", permissao: "concedida", echoCancellation: false });
-    expect(m.log.passos).toEqual(["preparando", "bipe", "pergunta", "silencio", "tons", "pronto"]);
+    expect(m.log.passos).toEqual(["preparando", "bipe", "pergunta", "silencio", "tons", "musica", "pronto"]);
     expect(m.log.faixasParadas).toBe(1);
     expect(m.log.ctxFechados).toBe(1);
+    expect(r!.musica).toMatchObject({ resultado: "detectada", origem: "sintetizado", instrumento: "orgao_principal", transposicao: 12, andamento: 80, detectadas: 8, validas: 8 });
+    expect(r!.musica!.notas!.map((x) => x.midi)).toEqual([71, 71, 72, 74, 74, 72, 71, 69]);
+    expect(r!.musica!.notas!.every((x) => x.resultado === "detectada")).toBe(true);
+    expect(m.log.playersCriados).toBe(1);
+    expect(m.log.playersFechados).toBe(1);
   });
 
   it("a pergunta vem ANTES de o microfone abrir", async () => {
@@ -304,6 +339,129 @@ describe("rodarDiagnostico", () => {
     expect(r!.contexto.repeticaoPadrao ?? null).toBeNull();
     expect(r!.veredito).toBe("mic_nao_ouve");
     expect(m.log.faixasParadas).toBe(1);
+  });
+
+  describe("a segunda etapa (música)", () => {
+    it("a música não chega ao microfone (sem eco aplicado): musica_nao_chega", async () => {
+      const m = mundo([{}], { musica: { ouve: false } });
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r!.acustico).toBe("detectado");
+      expect(r!.musica).toMatchObject({ resultado: "nao", detectadas: 0, validas: 8 });
+      expect(r!.veredito).toBe("musica_nao_chega");
+    });
+
+    it("a música não chega e o aparelho aplicou cancelamento de eco: inconclusivo_eco", async () => {
+      const m = mundo([{}], { musica: { ouve: false } });
+      const pedir = m.deps.pedirMicrofone;
+      m.deps.pedirMicrofone = async () => {
+        const s = await pedir();
+        (s.getAudioTracks()[0] as unknown as { getSettings: () => object }).getSettings = () => ({ echoCancellation: true, noiseSuppression: false, autoGainControl: false, sampleRate: 48000 });
+        return s;
+      };
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r!.mic.echoCancellation).toBe(true);
+      expect(r!.veredito).toBe("inconclusivo_eco");
+    });
+
+    it("só 5 das 8 notas chegam: parcial → musica_parcial", async () => {
+      const m = mundo([{}], { musica: { notasOuvidas: 5 } });
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r!.musica).toMatchObject({ resultado: "parcial", detectadas: 5, validas: 8 });
+      expect(r!.veredito).toBe("musica_parcial");
+    });
+
+    it("a música soa um semitom fora: as notas não batem (nao)", async () => {
+      const m = mundo([{}], { musica: { semitons: 1 } });
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r!.musica!.resultado).toBe("nao");
+      expect(r!.veredito).toBe("musica_nao_chega");
+    });
+
+    it("o tocar lança (o contexto do player não sobe): erro \"contexto\" → musica_nao_chega, e o player é fechado", async () => {
+      const m = mundo([{}], { musica: { tocarLanca: true } });
+      const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      aviso.mockRestore();
+      expect(r!.musica).toMatchObject({ resultado: "erro", erro: "contexto" });
+      expect(r!.veredito).toBe("musica_nao_chega");
+      expect(m.log.playersFechados).toBe(1);
+    });
+
+    it("o audivel() para no meio (mais de 300 ms): inconclusivo com erro \"interrompido\" e o veredito segue tudo_ok", async () => {
+      const m = mundo([{}], { musica: { pararEmS: 2 } });
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r!.musica).toMatchObject({ resultado: "inconclusivo", erro: "interrompido" });
+      expect(r!.veredito).toBe("tudo_ok");
+      expect(m.log.playersParados).toBe(1);
+      expect(m.log.playersFechados).toBe(1);
+    });
+
+    it("o microfone muta no meio da música: inconclusivo (interrompido), sem culpar a síntese do app", async () => {
+      const m = mundo();
+      const pedir = m.deps.pedirMicrofone;
+      m.deps.pedirMicrofone = async () => {
+        const s = await pedir();
+        Object.defineProperty(s.getAudioTracks()[0], "muted", { get: () => m.log.passos.includes("musica") });
+        return s;
+      };
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r!.musica).toMatchObject({ resultado: "inconclusivo", erro: "interrompido" });
+      expect(r!.veredito).toBe("tudo_ok");
+    });
+
+    it("cancelar com o tocar lançando devolve null (não vira erro da música)", async () => {
+      const m = mundo([{}], { musica: { tocarLanca: true } });
+      m.controle.cancelado = () => m.log.passos.includes("musica");
+      expect(await rodarDiagnostico(m.deps, m.controle)).toBeNull();
+    });
+
+    it("gate fechado: sem os tons detectados a etapa é pulada com o motivo \"tons\" e nenhum player nasce", async () => {
+      const m = mundo([{ micOuve: false }]);
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r!.musica).toEqual({ resultado: "pulado", motivo: "tons" });
+      expect(m.log.playersCriados).toBe(0);
+    });
+
+    it("com fone ou Bluetooth: pulado com o motivo \"fone\"", async () => {
+      const m = mundo([{}], { rota: "bluetooth", nativo: { volumeMidia: 5, volumeMaximo: 15, mudo: false, modo: 0, tocandoMidia: false, saidas: ["bluetooth"] } });
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r!.musica).toEqual({ resultado: "pulado", motivo: "fone" });
+      expect(m.log.playersCriados).toBe(0);
+    });
+
+    it("cancelar durante a música fecha o player, o microfone e o contexto, e devolve null", async () => {
+      const m = mundo([{}], { cancelarEm: "musica" });
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r).toBeNull();
+      expect(m.log.playersFechados).toBe(1);
+      expect(m.log.faixasParadas).toBe(1);
+      expect(m.log.ctxFechados).toBe(1);
+    });
+
+    it("cancelar com o tocar ainda pendente fecha o player (registrado ANTES do await)", async () => {
+      const m = mundo();
+      let cancelou = false;
+      m.controle.cancelado = () => cancelou;
+      const criar = m.deps.criarPlayer;
+      m.deps.criarPlayer = () => {
+        const p = criar();
+        const tocar = p.tocar;
+        p.tocar = async (v, o) => {
+          const x = await tocar(v, o);
+          cancelou = true;
+          return x;
+        };
+        return p;
+      };
+      expect(await rodarDiagnostico(m.deps, m.controle)).toBeNull();
+      expect(m.log.playersFechados).toBe(1);
+    });
+
+    it("o som gravado que falhou aparece na origem do relatório", async () => {
+      const m = mundo([{}], { musica: { origem: "gravado" } });
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r!.musica!.origem).toBe("gravado");
+    });
   });
 
   it("cancelado antes de começar: null, e nada foi aberto", async () => {

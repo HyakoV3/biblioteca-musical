@@ -1,0 +1,113 @@
+//! Os arquivos de uma conversão (ver `cli.rs`): lista os `.mscx`, converte cada um e junta os avisos.
+
+use super::numero_do_arquivo;
+use crate::conversao::converter_com;
+use crate::correcoes::Correcoes;
+use crate::modelo::Hino;
+use crate::partes::nomes_satb;
+use crate::validacao::validar;
+use std::path::{Path, PathBuf};
+
+/// Os arquivos a converter: as entradas, com cada pasta trocada pelos `.mscx` que há dentro (em ordem).
+pub(super) fn listar_arquivos(entradas: Vec<PathBuf>) -> Result<Vec<PathBuf>, String> {
+    let mut arquivos = vec![];
+    for e in entradas {
+        if e.is_dir() {
+            arquivos.extend(mscx_da_pasta(&e)?);
+        } else {
+            arquivos.push(e);
+        }
+    }
+    Ok(arquivos)
+}
+
+/// Os `.mscx` de uma pasta, em ordem. Uma entrada que não pode ser lida é um erro (o hino sumiria do hinário sem aviso).
+pub(super) fn mscx_da_pasta(pasta: &Path) -> Result<Vec<PathBuf>, String> {
+    let falha = |x: std::io::Error| format!("{}: {x}", pasta.display());
+    let mut dentro = std::fs::read_dir(pasta)
+        .map_err(falha)?
+        .map(|x| x.map(|x| x.path()).map_err(falha))
+        .collect::<Result<Vec<_>, String>>()?;
+    dentro.retain(|p| p.extension().is_some_and(|x| x == "mscx"));
+    dentro.sort();
+    Ok(dentro)
+}
+
+/// Os hinos convertidos e os avisos de cada arquivo (inclusive os dos ignorados).
+#[derive(Default)]
+pub(super) struct Resultado {
+    pub hinos: Vec<Hino>,
+    pub avisos_por_arquivo: Vec<(PathBuf, Vec<String>)>,
+}
+
+impl Resultado {
+    pub(super) fn avisar(&mut self, arquivo: PathBuf, avisos: Vec<String>) {
+        self.avisos_por_arquivo.push((arquivo, avisos));
+    }
+}
+
+/// O que vale para todos os arquivos de uma conversão: as correções da letra e se os nomes das vozes são renomeados.
+#[derive(Clone, Copy)]
+pub(super) struct Conversao<'a> {
+    pub correcoes: &'a Correcoes,
+    pub renomear: bool,
+}
+
+pub(super) fn converter_arquivo(arq: &Path, n: u32, conversao: Conversao) -> Result<Hino, String> {
+    let Conversao {
+        correcoes,
+        renomear,
+    } = conversao;
+    let xml = std::fs::read_to_string(arq).map_err(|e| format!("{}: {e}", arq.display()))?;
+    let ajustes = correcoes.get(&n).map(Vec::as_slice).unwrap_or(&[]);
+    let mut h = converter_com(&xml, n, ajustes).map_err(|e| format!("{}: {e}", arq.display()))?;
+    validar(&h).map_err(|e| format!("{}: {e}", arq.display()))?;
+    if renomear {
+        nomes_satb(&mut h);
+    }
+    for a in &h.avisos {
+        eprintln!("aviso: {}: {a}", arq.display());
+    }
+    Ok(h)
+}
+
+pub(super) fn converter_arquivos(
+    arquivos: Vec<PathBuf>,
+    conversao: Conversao,
+) -> Result<Resultado, String> {
+    let mut resultado = Resultado::default();
+    for arq in arquivos {
+        let Some(n) = numero_do_arquivo(&arq) else {
+            eprintln!(
+                "aviso: {} ignorado (nome fora do padrão hino-<número>.mscx)",
+                arq.display()
+            );
+            let aviso = "ignorado (nome fora do padrão hino-<número>.mscx)".to_string();
+            resultado.avisar(arq, vec![aviso]);
+            continue;
+        };
+        let h = converter_arquivo(&arq, n, conversao)?;
+        resultado.avisar(arq, h.avisos.clone());
+        resultado.hinos.push(h);
+    }
+    resultado.hinos.sort_by_key(|h| h.numero);
+    Ok(resultado)
+}
+
+/// Avisa das correções que são de um hino que não está nesta conversão.
+pub(super) fn avisar_correcoes_sem_hino(correcoes: &Correcoes, resultado: &mut Resultado) {
+    let sem_hino: Vec<u32> = correcoes
+        .keys()
+        .filter(|n| !resultado.hinos.iter().any(|h| h.numero == **n))
+        .copied()
+        .collect();
+    for n in sem_hino {
+        eprintln!(
+            "aviso: há correções para o hino {n}, mas não há arquivo hino-{n}.mscx nesta conversão"
+        );
+        resultado.avisar(
+            PathBuf::from(format!("hino-{n}.mscx")),
+            vec!["há correções para este hino, mas não há arquivo nesta conversão".to_string()],
+        );
+    }
+}

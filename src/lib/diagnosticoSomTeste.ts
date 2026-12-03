@@ -5,7 +5,8 @@
 // 2) o bipe SEM microfone e a pergunta "ouviu?" (a orelha da pessoa é o sensor mais confiável, e abrir o microfone pode mudar a rota ou o volume do Android); 3) só então o microfone, que
 // mede o silêncio e escuta os tons. Nada é gravado: só números saem daqui. Tudo que se abriu é fechado no `finally`.
 
-import { CONTROLE_HZ, TONS_HZ, juntarTons, medirPiso, medirTom, razaoDoRelogio, silencioDigital, veredito, type Acustico, type EstadoDoContexto, type EstadoDoMic, type MedidaDoTom, type Ouviu, type Piso } from "./diagnosticoSom";
+import { CONTROLE_HZ, TONS_HZ, TRECHO_DO_DIAGNOSTICO, blocosDaNota, frequenciasDoTrecho, juntarNotas, juntarTons, medirNota, medirPiso, medirTom, razaoDoRelogio, silencioDigital, veredito, type Acustico, type BlocoDeMusica, type EstadoDoContexto, type EstadoDoMic, type MedidaDoTom, type MusicaDoDiagnostico, type Ouviu, type Piso } from "./diagnosticoSom";
+import type { Nota, Opcoes, Voz } from "./agendamento";
 import type { EntradaDoRelatorio, EstadoNativo } from "./diagnosticoRelatorio";
 
 /** Quanto o `resume()` pode demorar (ms) e quanto se observa o relógio do contexto (ms). */
@@ -25,13 +26,33 @@ export const LEITURA_MS = 60;
 /** Tamanho do bloco lido do microfone (amostras): 4096 = ~85 ms a 48 kHz. */
 export const BLOCO = 4096;
 
-export type Passo = "preparando" | "bipe" | "pergunta" | "silencio" | "tons" | "repetindo" | "pronto";
+/** A música para de andar (o `audivel()` do player parado) por mais que isto (ms): o teste desiste, sem inventar um resultado. */
+export const MUSICA_PARADA_MS = 300;
+/** Quanto o `audivel()` pode demorar a sair de 0 depois do `tocar` (partida da saída de áudio), em ms. */
+export const MUSICA_PARTIDA_MS = 1500;
+/** Folga (ms) sobre a duração do trecho antes de desistir por tempo, caso o relógio do player ande mais devagar que o real. */
+export const MUSICA_FOLGA_MS = 4000;
+
+export type Passo = "preparando" | "bipe" | "pergunta" | "silencio" | "tons" | "musica" | "repetindo" | "pronto";
+
+/** O que a etapa da música usa do sintetizador: uma instância PRÓPRIA (nunca o player global do hino, para não parar um hino pausado nem ligar a notificação de mídia). */
+export type PlayerDoDiagnostico = {
+  tocar: (vozes: Voz[], opcoes: Opcoes) => Promise<number>;
+  /** O tempo OUVIDO (s), descontada a latência de saída: a mesma régua do karaokê. */
+  audivel: () => number;
+  parar: () => void;
+  /** Para e fecha o contexto de áudio do player. */
+  fechar: () => void;
+  origens: () => ("sintetizado" | "gravado")[];
+};
 
 export type Deps = {
   criarContexto: () => AudioContext;
   /** O contexto SEM opções (o padrão do navegador): se o tom falha no modo escolhido, repete-se com ele para achar a causa. */
   contextoPadrao: () => AudioContext;
   pedirMicrofone: () => Promise<MediaStream>;
+  /** Cria o player da etapa da música (no app, `new Sintetizador()`); injetável para testar com um player falso. */
+  criarPlayer: () => PlayerDoDiagnostico;
   /** Relógio real em ms (performance.now). */
   agora: () => number;
   esperar: (ms: number) => Promise<void>;
@@ -139,7 +160,7 @@ function montarSaida(ctx: AudioContext) {
 type Fase = { piso: Piso; tons: MedidaDoTom[]; controle: MedidaDoTom; acustico: Acustico; picoDoApp: number; silencio: ReturnType<typeof silencioDigital> };
 
 /** Mede o silêncio e escuta os tons, num contexto que já roda, com o microfone `stream`. */
-async function fase(ctx: AudioContext, stream: MediaStream, d: Deps, c: Controle, aoPasso: (p: Passo) => void): Promise<Fase> {
+async function fase(ctx: AudioContext, stream: MediaStream, d: Deps, c: Controle, aoPasso: (p: Passo) => void, freqsExtras: readonly number[] = []): Promise<Fase> {
   const saida = montarSaida(ctx);
   const fonte = ctx.createMediaStreamSource(stream);
   const mic = ctx.createAnalyser();
@@ -159,7 +180,8 @@ async function fase(ctx: AudioContext, stream: MediaStream, d: Deps, c: Controle
     await d.esperar(LEITURA_MS);
     silencio.push(ler());
   }
-  const piso = medirPiso(silencio, taxa, [...TONS_HZ, CONTROLE_HZ]);
+  // As frequências da música entram no piso AGORA: `medirTom` e `medirNota` dão "nao" para frequência sem piso medido.
+  const piso = medirPiso(silencio, taxa, [...TONS_HZ, CONTROLE_HZ, ...freqsExtras]);
   const todoOSilencio = new Float32Array(silencio.length * BLOCO);
   silencio.forEach((b, i) => todoOSilencio.set(b, i * BLOCO));
 
@@ -189,6 +211,89 @@ async function fase(ctx: AudioContext, stream: MediaStream, d: Deps, c: Controle
 }
 
 /**
+ * A segunda etapa: toca um trecho do soprano (síntese, instância própria do sintetizador) e mede o microfone em blocos alinhados pelo `audivel()` do player. `player.fechar` é registrado em
+ * `abertos` ANTES do `await tocar`, para o cancelamento (e o `finally`) o fecharem mesmo no meio. Só o cancelamento lança; o resto vira um resultado.
+ */
+async function musica(ctx: AudioContext, stream: MediaStream, piso: Piso, d: Deps, c: Controle, abertos: Peca[]): Promise<MusicaDoDiagnostico> {
+  const trecho = TRECHO_DO_DIAGNOSTICO;
+  const base = { instrumento: trecho.instrumento, transposicao: trecho.transposicao, andamento: trecho.andamento };
+  c.aoPasso("musica");
+  const player = d.criarPlayer();
+  abertos.push({ fechar: () => player.fechar() });
+  const fonte = ctx.createMediaStreamSource(stream);
+  const mic = ctx.createAnalyser();
+  mic.fftSize = BLOCO;
+  fonte.connect(mic);
+  const taxa = ctx.sampleRate;
+  const seg = 60 / trecho.andamento;
+  const fim = Math.max(...trecho.notas.map(([ini, dur]) => (ini + dur) * seg));
+  const vozes: Voz[] = [{ nome: "Soprano", notas: trecho.notas.map(([ini, dur, midi]): Nota => [ini, dur, midi]) }];
+  const opcoes: Opcoes = { andamento: trecho.andamento, transposicao: trecho.transposicao, instrumentos: [trecho.instrumento], volumes: [1] };
+  try {
+    await player.tocar(vozes, opcoes);
+  } catch (e) {
+    checar(c); // um cancelamento no meio (app em segundo plano) não vira "erro" da síntese
+    console.warn("diagnóstico de som: o player da música não tocou", e);
+    return { resultado: "erro", erro: "contexto", ...base };
+  }
+  checar(c);
+
+  const blocos: BlocoDeMusica[] = [];
+  const t0 = d.agora();
+  let desde = t0; // quando o `audivel()` andou pela última vez
+  let anterior = 0;
+  for (;;) {
+    checar(c);
+    await d.esperar(LEITURA_MS);
+    const b = new Float32Array(BLOCO);
+    mic.getFloatTimeDomainData(b);
+    const aud = player.audivel();
+    const agora = d.agora();
+    if (aud > 0) {
+      if (aud > anterior + 1e-3) {
+        anterior = aud;
+        desde = agora;
+        // a janela do bloco é a REAL: as BLOCO amostras mais recentes, que terminam agora (`aud`). Só entra se o relógio andou: senão o bloco levaria o rótulo de tempo do anterior.
+        blocos.push({ amostras: b, ini: aud - BLOCO / taxa, fim: aud });
+      } else {
+        if (anterior === 0) desde = agora; // a primeira leitura audível pode ser ~0: a contagem da parada começa aqui, não em t0
+        if (aud < fim && agora - desde > MUSICA_PARADA_MS) {
+          player.parar();
+          return { resultado: "inconclusivo", erro: "interrompido", origem: origemDe(player), ...base };
+        }
+      }
+      if (aud >= fim) break;
+    } else if (agora - t0 > MUSICA_PARTIDA_MS) {
+      player.parar();
+      return { resultado: "inconclusivo", erro: "interrompido", origem: origemDe(player), ...base };
+    }
+    if (agora - t0 > fim * 1000 + MUSICA_FOLGA_MS) {
+      player.parar();
+      return { resultado: "inconclusivo", erro: "interrompido", origem: origemDe(player), ...base };
+    }
+  }
+  player.parar();
+  checar(c); // cancelar durante a última leitura não deixa salvar um veredito da síntese
+  // O microfone pode ter morrido (outro app o tomou) ou mutado depois dos bipes: sem entrada não se culpa a síntese do app.
+  const faixa = stream.getAudioTracks()[0];
+  const todo = new Float32Array(blocos.length * BLOCO);
+  blocos.forEach((x, i) => todo.set(x.amostras as ArrayLike<number>, i * BLOCO));
+  if (faixa?.muted === true || faixa?.readyState === "ended" || silencioDigital(todo) !== "nao") return { resultado: "inconclusivo", erro: "interrompido", origem: origemDe(player), ...base };
+  const medidas = trecho.notas.map(([ini, dur, midi]) => medirNota(blocosDaNota(blocos, ini * seg, (ini + dur) * seg), taxa, midi, trecho.transposicao, piso));
+  const j = juntarNotas(medidas, piso);
+  return {
+    resultado: j.resultado,
+    origem: origemDe(player),
+    detectadas: j.detectadas,
+    validas: j.validas,
+    notas: medidas.map(({ midi, nivelDb, snrDb, resultado }) => ({ midi, nivelDb, snrDb, resultado })),
+    ...base,
+  };
+}
+
+const origemDe = (p: PlayerDoDiagnostico): "sintetizado" | "gravado" => (p.origens().includes("gravado") ? "gravado" : "sintetizado");
+
+/**
  * Roda o teste inteiro. Devolve a entrada do relatório, ou `null` se foi cancelado. Nunca lança por causa do áudio: o que falha vira um código no veredito. Tudo que abriu (contextos, faixas
  * do microfone) é fechado no `finally`.
  */
@@ -212,6 +317,7 @@ export async function rodarDiagnostico(d: Deps, c: Controle): Promise<EntradaDoR
     mic: { estado: "pulado", permissao: null, muted: null, readyState: null, echoCancellation: null, noiseSuppression: null, autoGainControl: null, sampleRate: null, pisoRmsDb: null },
     tons: [],
     acustico: "pulado",
+    musica: { resultado: "pulado", motivo: "tons" },
     veredito: "inconclusivo",
     nativo: d.nativo(),
   };
@@ -285,7 +391,7 @@ export async function rodarDiagnostico(d: Deps, c: Controle): Promise<EntradaDoR
           entrada.mic.sampleRate = typeof ajustes.sampleRate === "number" ? ajustes.sampleRate : null;
           eco = entrada.mic.echoCancellation;
 
-          const f = await fase(ctx, aberta, d, c, c.aoPasso);
+          const f = await fase(ctx, aberta, d, c, c.aoPasso, frequenciasDoTrecho());
           // O resultado principal fica registrado ANTES da repetição: se ela falhar, a medição que já deu certo não se perde.
           entrada.tons = f.tons;
           entrada.acustico = f.acustico;
@@ -306,13 +412,24 @@ export async function rodarDiagnostico(d: Deps, c: Controle): Promise<EntradaDoR
             }
           }
           entrada.contexto.repeticaoPadrao = repeticao;
+          // A segunda etapa só roda com os tons detectados (então não há repetição pendente): ela prova que a SÍNTESE do app chega, não só o bipe.
+          if (f.acustico === "detectado") {
+            try {
+              entrada.musica = await musica(ctx, aberta, f.piso, d, c, abertos);
+            } catch (e) {
+              if (e instanceof Cancelado) throw e;
+              console.warn("diagnóstico de som: a etapa da música falhou", e);
+              entrada.musica = { resultado: "inconclusivo" };
+            }
+          }
         }
       } else {
         entrada.acustico = "pulado";
+        entrada.musica = { resultado: "pulado", motivo: "fone" };
       }
     }
     entrada.mic.estado = mic;
-    entrada.veredito = veredito({ estado: entrada.contexto.estado, relogioOk, picoDoApp, ouviu: entrada.ouviu, acustico: entrada.acustico, mic, ecoAplicado: eco });
+    entrada.veredito = veredito({ estado: entrada.contexto.estado, relogioOk, picoDoApp, ouviu: entrada.ouviu, acustico: entrada.acustico, mic, ecoAplicado: eco, musica: entrada.musica?.resultado ?? null });
     c.aoPasso("pronto");
     return entrada;
   } catch (e) {
@@ -320,7 +437,7 @@ export async function rodarDiagnostico(d: Deps, c: Controle): Promise<EntradaDoR
     // O áudio falhou de um jeito que não previmos: o relatório sai com o que há (estado desconhecido), em vez de a tela travar sem resposta.
     console.warn("diagnóstico de som: o teste falhou", e);
     entrada.mic.estado = mic;
-    entrada.veredito = veredito({ estado: entrada.contexto.estado, relogioOk, picoDoApp, ouviu: entrada.ouviu, acustico: entrada.acustico, mic, ecoAplicado: eco });
+    entrada.veredito = veredito({ estado: entrada.contexto.estado, relogioOk, picoDoApp, ouviu: entrada.ouviu, acustico: entrada.acustico, mic, ecoAplicado: eco, musica: entrada.musica?.resultado ?? null });
     return entrada;
   } finally {
     fechar();

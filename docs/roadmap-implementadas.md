@@ -34,6 +34,16 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-24** | Ajustes em cartões, com o cartão Conteúdo | feita | `src/lib/Cartao.svelte`, `src/lib/LinhaPacote.svelte`, `src/routes/ajustes/+page.svelte` |
 | **I-26** | Karaokê na partitura por nota | feita e testada no celular (APK 044 e 045) | [`../FORMATO.md`](FORMATO.md) ("Notas na partitura"), `src/lib/notas.ts`, `src/lib/Partitura.svelte`, `tools/gerar-partituras.py`, `tests/e2e/karaoke.mjs`, PRs #82, #86, #88 a #95 |
 | **I-28** | Abas na tela inicial (Hinos, Afinador, Gravador) | feita | `src/lib/Abas.svelte`, `src/routes/+page.svelte` |
+| **I-29** | Filtro de ruído no Gravador | feita e testada no aparelho; a intensidade segue na I-51 | `src/lib/RuidoGravador.svelte`, `src/lib/filtroDeRuido.ts`, `src/lib/filtroNeuralNoGravador.ts`, PRs #189 e #193 |
+| **I-31** | Servir hinário e partituras pelo GitHub | feita dentro da I-34; o nginx de reserva não foi feito | [`../pacote-do-hinario.md`](pacote-do-hinario.md), `src-tauri/capabilities/default.json`, PRs #156, #158 e #163 |
+| **I-32 e I-35** | Afinador que ouve e diz a nota | feita; calibrar no aparelho | [`../ideia-detectar-nota-tocada.md`](ideia-detectar-nota-tocada.md), `src/lib/QualNota.svelte`, `src/lib/detector.ts`, PRs #172, #180 e #188 |
+| **I-37** | Busca inteligente | feita, a testar no aparelho | [`../ideia-busca-inteligente.md`](ideia-busca-inteligente.md), `src/lib/busca-*.ts`, PR #177 |
+| **I-38** | Gravar com contexto | feita | [`../ideia-gravacao-com-contexto.md`](ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, PRs #180 e #233 |
+| **I-41** | Suavizar o "Qual nota é essa?" | feita; ajustar os números no aparelho | [`../ideia-suavizar-afinador.md`](ideia-suavizar-afinador.md), `src/lib/suavizador.ts`, PR #186 |
+| **I-49** | Troca rápida entre o hino e o Gravador | feita (fases B e D, botão flutuante arrastável) | `src/lib/BotaoTroca.svelte`, `src/lib/lugarDoHino.svelte.ts`, `src/lib/GravarComHino.svelte`, PRs #304, #305, #307 e #308 |
+| **I-53 e I-54** | Partituras por instrumento, escolha múltipla e aviso de atualização | feita (rc19 a rc23) | [`../ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](pacote-de-partituras.md), `src/lib/partituras/`, PRs #341 e #344 |
+| **I-55** | Site em bibliotecamusical.app | feita e no ar | repositório `HyakoV3/biblioteca-musical-landingpage`, PR #366 (Sobre) |
+| **I-34** | Distribuição pelo GitHub: release do app por tag e pacotes em Releases | feita (o responsável deu por implementada em 2026-12-02); o que sobrou está em Pendente | [`release-e-apk-no-github.md`](release-e-apk-no-github.md), [`pacote-do-hinario.md`](pacote-do-hinario.md), [`pacote-de-partituras.md`](pacote-de-partituras.md), [`pacote-de-sons.md`](pacote-de-sons.md), `.github/workflows/release.yml`, `src-tauri/capabilities/default.json`, PRs #135, #156, #158, #163 |
 
 ---
 
@@ -202,6 +212,83 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 - **O que virou (2026-11-24):** os blocos **Coro** e **Final** da aba Letra aparecem em **negrito**, como no hinário impresso. Só o app (CSS `.estrofe.coro-final p`); o hinário e os pacotes não mudaram. O negrito vale antes de a sílaba acender, então o karaokê não muda a largura do texto.
 - **Onde:** `src/routes/hino/[numero]/+page.svelte`. Texto original em [`ideias-implementadas.md`](archive/ideias-implementadas.md).
 - **Pendente:** ver no celular o contraste nos temas (Alto contraste) e se o negrito atrapalha o destaque da sílaba que soa.
+
+## I-29 — Filtro de ruído no Gravador
+- **O que virou:** a escolha **Reduzir ruído** do Gravador é uma pílula só, com **Desligado · Baixo · Médio · Alto** e o nome técnico numa linha
+  miúda (Baixo = filtro do Android, Médio = RNNoise, Alto = GTCRN, os dois últimos por AudioWorklet + WebAssembly, empacotados, sem rede).
+  Desligado por padrão e lembrado em `prefs.reduzir-ruido`. Se o filtro falha, grava sem ele e avisa. Testado no aparelho (2026-11-27):
+  roda, não sai mudo, e o Alto filtra mais que o Médio.
+- **Onde:** `src/lib/RuidoGravador.svelte`, `src/lib/filtroDeRuido.ts`, `src/lib/filtroNeuralNoGravador.ts`, `src/lib/gravador.ts`,
+  `tests/filtroDeRuido.test.ts`, `tests/gravadorFiltro.test.ts`. **PRs #189 e #193** (a opção 1 entrou antes, no `4f90588`).
+- **Pendente:** o Médio e o Alto abafam notas longas de instrumento (I-51); o custo de CPU e de bateria não foi medido.
+
+## I-31 — Servir hinário e partituras pelo GitHub
+- **O que virou:** consolidada na I-34. Hinário, partituras e sons saem de Releases do repositório público
+  `HyakoV3/biblioteca-musical-pacotes`, com URL por arquivo; o app só libera esse caminho e deixou de usar o File Browser.
+- **Onde:** [`../pacote-do-hinario.md`](pacote-do-hinario.md), [`../pacote-de-partituras.md`](pacote-de-partituras.md),
+  [`../pacote-de-sons.md`](pacote-de-sons.md), `src-tauri/capabilities/default.json`, `src/lib/*/manifesto.json`. **PRs #156, #158 e #163.**
+- **Pendente:** o nginx no Vidar (`bm.driit.co`) como reserva não foi feito (opcional); a cópia dos pacotes fora do GitHub.
+
+## I-32 e I-35 — Afinador: ouvir e dizer a nota
+- **O que virou:** o card **"Qual nota é essa?"** no Afinador ouve o microfone e mostra a nota no centro de um pêndulo de vizinhas
+  (a nota de baixo e a de cima), com os cents na bola. Detector `pitchy` com mediana, regra de oitava e histerese; instrumentos que
+  transpõem (Si♭, Mi♭, Fá) já na primeira versão. Dar o tom continua funcionando sem a permissão. Fecha a etapa 2 da I-13.
+- **Onde:** [`../ideia-detectar-nota-tocada.md`](ideia-detectar-nota-tocada.md), `src/lib/QualNota.svelte`, `src/lib/detector.ts`,
+  `src/lib/escuta.ts`, `src/lib/afinador.ts`, `tests/detector.test.ts`, `tests/escuta.test.ts`. **PRs #172, #180 (v0.3.3-rc4) e #188.**
+- **Pendente:** calibrar com gravações reais do responsável; fone Bluetooth; comparar com a nota da partitura (a futura I-36). Achados da revisão de 2026-12-02: o **metrônomo continua tocando quando "Ouvir" liga** (`QualNota.svelte` para o hino e o tom, não o metrônomo; sem fone vira nota falsa no medidor [I]) e não há e2e que toque em "Ouvir"; a histerese da palavra "afinado" fica para a I-50; o app já sabe se há fone (`foneConectado()`), o que reabre "ouvir com o tom soando, de fone" (decisão do responsável).
+
+## I-37 — Busca inteligente
+- **O que virou:** a busca acha por número (o exato fica no topo, o prefixo vem limitado), título, autoria, palavras da letra e tom (por
+  botões), com o índice guardado; o número deixa de ser a chave única antes de entrar um segundo acervo.
+- **Onde:** [`../ideia-busca-inteligente.md`](ideia-busca-inteligente.md), `src/lib/busca-hinos.ts`, `src/lib/busca-texto.ts`,
+  `src/lib/busca-tom.ts`, `src/lib/busca-normalizar.ts`, `tests/busca-hinos.test.ts`. **PR #177** (índice guardado na #211).
+- **Pendente:** testar no aparelho com o hinário completo.
+
+## I-38 — Gravar com contexto
+- **O que virou:** cada gravação guarda um `contexto` versionado do que tocava no fone ao começar (metrônomo ou hino, com vozes,
+  andamento e tom); o card mostra e o envio leva um texto curto em pt, en ou es (texto do envio, nome do arquivo e área de transferência).
+- **Onde:** [`../ideia-gravacao-com-contexto.md`](ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, `src/lib/contexto-texto.ts`,
+  `tests/contexto.test.ts`. **PRs #180 e #233.**
+- **Pendente:** registrar o filtro de ruído usado (I-48); qual canal o professor de fato vê em cada app de mensagem.
+
+## I-41 — Suavizar o movimento do "Qual nota é essa?"
+- **O que virou:** um suavizador puro (média exponencial dos cents, `τ` = 150 ms, salta na troca de nota e na volta do silêncio), uma
+  transição de ~60 ms só na bola, o número com zona morta de 1,5 cent e o leitor de tela com o mesmo valor calmo.
+- **Onde:** [`../ideia-suavizar-afinador.md`](ideia-suavizar-afinador.md), `src/lib/suavizador.ts`, `src/lib/QualNota.svelte`,
+  `tests/suavizador.test.ts`. **PR #186.**
+- **Pendente:** ajustar os números no aparelho (trompete); a mediana maior e a histerese da palavra, só se o responsável pedir.
+
+## I-49 — Troca rápida entre o hino e o Gravador
+- **O que virou:** um **botão flutuante de troca rápida** (⇄) leva do hino ao Gravador e volta ao mesmo hino, na mesma aba e rolagem (fase B);
+  no painel Ouvir, o círculo da pílula **[ Tocar hino | ● ]** toca e grava num toque, com o contexto garantido e o retorno "Guardada · Ver no
+  Gravador" (fase D). O botão arrasta por toque longo e encaixa em 6 posições, com a escolha também em Ajustes (cartão próprio); aparece
+  também no Metrônomo.
+- **Onde:** `src/lib/BotaoTroca.svelte`, `src/lib/trocaRapida.ts`, `src/lib/posicaoTroca.ts`, `src/lib/arrastoTroca.ts`, `src/lib/espacoLivre.ts`,
+  `src/lib/lugarDoHino.svelte.ts`, `src/lib/GravarComHino.svelte`, `src/lib/gravarComOHino.ts`, `src/lib/RetornoDaGravacao.svelte`,
+  `tests/trocaRapida.test.ts`, `tests/posicaoTroca.test.ts`, `tests/lugarDoHino.test.ts`, `tests/gravarComOHino.test.ts`.
+  **PRs #304, #305, #307, #308, #312, #319, #333 e #376.**
+- **Pendente:** o arrasto por toque só se prova no celular; a colisão com a faixa "Gravando" não é tratada.
+
+## I-53 e I-54 — Partituras por instrumento, escolha múltipla e aviso de atualização
+- **O que virou:** um pacote de partituras por tom (Dó, Ré, Mi♭ 2s, Fá, Sol, Lá e Si♭, os 480 hinos em cada um), publicados no
+  `biblioteca-musical-pacotes`. Em Ajustes, um resumo com chevron abre a lista com interruptores e um botão único que baixa e atualiza.
+  Na aba Partitura, botões trocam o instrumento sem sair do hino. O app guarda o SHA-256 instalado de cada tom e avisa "Atualização
+  disponível" quando o manifesto embutido traz outro.
+- **Onde:** [`../ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](pacote-de-partituras.md),
+  `src/lib/partituras/` (`manifesto.json`, `versoes.svelte.ts`, `escolha.svelte.ts`, `armaduras.json`), `tests/partituras-atualizacao.test.ts`,
+  `tests/escolha-do-tom.test.ts`. **PRs #341, #344, #347, #355, #358 e #362.**
+- **Pendente:** o aviso só aparece com uma versão nova do app (sem manifesto remoto: I-25); confirmar com o Enéias a autorização dos 6 tons além do Dó (I-30).
+
+## I-55 — Site em bibliotecamusical.app
+- **O que virou:** o domínio `bibliotecamusical.app` com certificado, `www` redirecionando para o raiz, a landing e a política de privacidade
+  em pt, en e es (repositório `HyakoV3/biblioteca-musical-landingpage`); o app mostra o site e o contato no Sobre.
+- **Onde:** repositório da landing; `src/routes/ajustes/+page.svelte` (seção Privacidade). **PR #366** (v0.3.24-rc24). A infraestrutura fica fora deste repositório.
+- **Pendente:** o teste de envio e recebimento da caixa `contato@`; [I] a página de download do APK no site.
+
+## I-34 — Distribuição pelo GitHub: APK e pacotes
+- **O que virou:** o app sai por **tag** `v*` (`release.yml`: APK e AAB assinados com a chave própria, `SHA256SUMS`, conferência de certificado, permissões, 16 KB, arm64 e armv7, pré-lançamento automático para `-rcN`; 29 pré-lançamentos, de `v0.3.0-rc1` a `v0.3.29-rc29`). Sons, hinário e as partituras dos 7 tons saem de Releases do repositório público `HyakoV3/biblioteca-musical-pacotes`, com URL por arquivo e nome pelo SHA-256; o app só libera esse caminho e deixou de usar o File Browser. O envio à Play Store está escrito no workflow (só em tag final). O iOS compila para o simulador no CI (fase A, #385).
+- **Onde:** [`release-e-apk-no-github.md`](release-e-apk-no-github.md), [`pacote-do-hinario.md`](pacote-do-hinario.md), [`pacote-de-partituras.md`](pacote-de-partituras.md), [`pacote-de-sons.md`](pacote-de-sons.md), `.github/workflows/release.yml`, `.github/workflows/ios-pr.yml`, `src-tauri/capabilities/default.json`. **PRs #135, #156, #158, #163 e #385.**
+- **Pendente:** o release `indice` com os manifestos e o app lendo-o ao abrir (I-25; sem ele, trocar um pacote exige versão nova do app); `tools/publicar-pacote.sh` (a publicação é à mão); a tag final sem `-rc` (o envio automático à Play nunca rodou); decidir se o nome do APK segue sem o commit; o README e a descrição do repositório de pacotes ainda dizem que hinário e partituras estão num servidor próprio (falso desde 2026-11-24); uma cópia dos pacotes fora desta máquina; o iOS além do simulador (depende da conta Apple ou da decisão por PWA).
 
 ---
 
