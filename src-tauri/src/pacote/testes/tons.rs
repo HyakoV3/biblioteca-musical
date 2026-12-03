@@ -27,13 +27,13 @@ fn dois_tons_convivem_cada_um_na_sua_pasta() {
     assert_eq!(lido.partituras["mib-2s"], vec![2]);
     assert!(!lido.partituras.contains_key("do"));
     // cada tom lê a sua partitura, e o que não instalou é erro
-    assert!(disco::ler_partitura(&d, 1, false, "sib").is_ok());
+    assert!(leitura::ler_partitura(&d, 1, false, "sib").is_ok());
     assert_eq!(
-        codigo(&disco::ler_partitura(&d, 1, false, "mib-2s").unwrap_err()),
+        codigo(&leitura::ler_partitura(&d, 1, false, "mib-2s").unwrap_err()),
         "sem_partitura"
     );
     assert_eq!(
-        codigo(&disco::ler_partitura(&d, 1, false, "fa").unwrap_err()),
+        codigo(&leitura::ler_partitura(&d, 1, false, "fa").unwrap_err()),
         "sem_partitura"
     );
     std::fs::remove_dir_all(&d).ok();
@@ -87,7 +87,7 @@ fn tom_desconhecido_e_recusado_sem_tocar_no_disco() {
             .unwrap_err();
         assert_eq!(codigo(&e), "tom_invalido", "{ruim:?}");
         assert_eq!(
-            codigo(&disco::ler_partitura(&d, 1, false, ruim).unwrap_err()),
+            codigo(&leitura::ler_partitura(&d, 1, false, ruim).unwrap_err()),
             "tom_invalido"
         );
         assert_eq!(
