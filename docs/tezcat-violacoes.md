@@ -1,20 +1,20 @@
 # Catálogo de violações do Tezcat (perfil strict)
 
-## Estado em 2026-12-03 (o que vale hoje)
+## Estado em 2026-12-03 (o que vale hoje; medido de novo depois do PR de FAIL do iOS)
 
 Medido com `tzt . --profile strict --no-baseline` na `main` (`content/` fica de fora, ver `tezcat.toml`). **O catálogo abaixo é histórico** (2026-11-27): descreve a dívida de antes das refatorações de 2026-12-02 e 2026-12-03 e não deve ser lido como a lista de pendências.
 
 | | 2026-11-27 | 2026-12-03 |
 |---|---:|---:|
-| FAIL | 183 | **0** |
-| WARN | 489 | 781 (agora contando TS, Python, Rust, Kotlin e JS juntos, com mais arquivos medidos) |
-| Nota média | 92,1 (TS) a 67,0 (Rust) | **97,8** (607 unidades; **607 aprovadas**) |
+| FAIL | 183 | **0** (a #450 e a #452 tinham trazido 3, em 2 arquivos; zerados de novo) |
+| WARN | 489 | 794 (agora contando TS, Python, Rust, Kotlin e JS juntos, com mais arquivos medidos) |
+| Nota média | 92,1 (TS) a 67,0 (Rust) | **97,8** (619 unidades; **619 aprovadas**) |
 
 Nota média por linguagem hoje: Kotlin 98,2 · TS 98,2 · Python 98,8 · JS 99,4 · Rust 96,1 · Svelte 96,4.
 
-**FAIL que restam: nenhum.** Os dois últimos eram de `tools/sonda-webkit/sonda.js` (OCP e Clean/Método em `sondar()`) e saíram no PR #449: a função de 108 linhas virou uma tabela de sondas e o módulo se dividiu em 5 arquivos por assunto (nota 76 para 97 a 100). O relatório da sonda continua com os mesmos 28 itens na mesma ordem.
+**FAIL que restam: nenhum.** (Em 2026-12-03, na `main` com a #450 e a #452, o Tezcat mediu 3 FAIL em 2 arquivos, 618 unidades, nota 97,7: `tools/verificar-versoes.py`, com `conferir` e `main` acima de 6 ramos, e `tests/gravador.test.ts`, com 509 linhas. Saíram quebrando `conferir` e `main` em funções menores e movendo os casos do iOS para `tests/gravadorIos.test.ts`; medido depois: 0 FAIL, 619 unidades, nota 97,8.) Os dois últimos eram de `tools/sonda-webkit/sonda.js` (OCP e Clean/Método em `sondar()`) e saíram no PR #449: a função de 108 linhas virou uma tabela de sondas e o módulo se dividiu em 5 arquivos por assunto (nota 76 para 97 a 100). O relatório da sonda continua com os mesmos 28 itens na mesma ordem.
 
-**WARN por tipo (781):** Clean/Params 290 · Clean/Nesting 253 · OCP 73 · Clean/Método 72 · Clean/Tamanho 42 · SRP 42 · DIP 7 · Clean/Template 1 · Rust/Unwrap 1. A maior parte está **exatamente no limiar** (3 parâmetros, nesting 2, 4 ramos) e vale 0 ponto: pelo critério deste catálogo, não compensa tratar. O que custa ponto de verdade é módulo grande e SRP, que só se resolvem dividindo o módulo.
+**WARN por tipo (781, medido antes da #450 e da #452; hoje o total é 794):** Clean/Params 290 · Clean/Nesting 253 · OCP 73 · Clean/Método 72 · Clean/Tamanho 42 · SRP 42 · DIP 7 · Clean/Template 1 · Rust/Unwrap 1. A maior parte está **exatamente no limiar** (3 parâmetros, nesting 2, 4 ramos) e vale 0 ponto: pelo critério deste catálogo, não compensa tratar. O que custa ponto de verdade é módulo grande e SRP, que só se resolvem dividindo o módulo.
 
 **Menores notas (onde olhar primeiro):** `disco::tests` (72) e `testes_compassos::tests` (72), `svg::testes` (73), `diagnosticoSom.ts` (75), `testes_disco::tests` e `variantes::tests` (76), `gerar-partituras.py` (77), `ItemGravacao.svelte` (78). São módulos de teste grandes ou arquivos longos: só sobem dividindo o arquivo, sem mudança de comportamento.
 

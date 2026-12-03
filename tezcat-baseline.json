@@ -355,6 +355,10 @@
     "severity": "WARN",
     "value": 3
   },
+  "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::SRP::": {
+    "severity": "WARN",
+    "value": 15
+  },
   "src/lib/Gravador.svelte::Gravador::Clean/Nesting::aoGuardarDepois": {
     "severity": "WARN",
     "value": 2
@@ -653,7 +657,11 @@
   },
   "src/lib/diagnosticoRelatorio.ts::diagnosticoRelatorio::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 151
+    "value": 157
+  },
+  "src/lib/diagnosticoRelatorioLaco.ts::diagnosticoRelatorioLaco::Clean/Método::laco": {
+    "severity": "WARN",
+    "value": 21
   },
   "src/lib/diagnosticoSom.ts::diagnosticoSom::Clean/Método::medirTom": {
     "severity": "WARN",
@@ -703,6 +711,14 @@
     "severity": "WARN",
     "value": 3
   },
+  "src/lib/diagnosticoSomDeps.ts::diagnosticoSomDeps::Clean/Método::captacaoDoApp": {
+    "severity": "WARN",
+    "value": 25
+  },
+  "src/lib/diagnosticoSomDeps.ts::diagnosticoSomDeps::Clean/Nesting::captacaoDoApp": {
+    "severity": "WARN",
+    "value": 3
+  },
   "src/lib/diagnosticoSomDeps.ts::diagnosticoSomDeps::Clean/Nesting::depsDoApp": {
     "severity": "WARN",
     "value": 2
@@ -726,6 +742,18 @@
   "src/lib/diagnosticoSomFase.ts::diagnosticoSomFase::Clean/Params::escutarTons": {
     "severity": "WARN",
     "value": 3
+  },
+  "src/lib/diagnosticoSomLaco.ts::diagnosticoSomLaco::Clean/Método::laco": {
+    "severity": "WARN",
+    "value": 22
+  },
+  "src/lib/diagnosticoSomLaco.ts::diagnosticoSomLaco::Clean/Nesting::laco": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomLaco.ts::diagnosticoSomLaco::Clean/Params::decodificar": {
+    "severity": "WARN",
+    "value": 4
   },
   "src/lib/diagnosticoSomMicrofone.ts::diagnosticoSomMicrofone::Clean/Nesting::abrirMicrofone": {
     "severity": "WARN",
@@ -779,6 +807,10 @@
     "severity": "WARN",
     "value": 3
   },
+  "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Params::etapaDoGravador": {
+    "severity": "WARN",
+    "value": 3
+  },
   "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Params::medirComMicrofone": {
     "severity": "WARN",
     "value": 3
@@ -789,7 +821,7 @@
   },
   "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 154
+    "value": 164
   },
   "src/lib/escuta.ts::Escuta::Clean/Método::iniciar": {
     "severity": "WARN",
@@ -1677,7 +1709,7 @@
   },
   "tests/diagnosticoSomTeste.test.ts::diagnosticoSomTeste.test::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 351
+    "value": 426
   },
   "tests/estilos.test.ts::estilos.test::Clean/Nesting::executar": {
     "severity": "WARN",
@@ -2783,6 +2815,14 @@
     "severity": "WARN",
     "value": 4
   },
+  "tools/sonda-webkit/sonda-audio.js::sonda-audio::Clean/Nesting::pedirMicrofone": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/sonda-webkit/sonda-audio.js::sonda-audio::SRP::": {
+    "severity": "WARN",
+    "value": 15
+  },
   "tools/sonda-webkit/sonda-sistema.js::sonda-sistema::Clean/Nesting::compartilharArquivos": {
     "severity": "WARN",
     "value": 2
@@ -3114,5 +3154,17 @@
   "tools/verificar-traducoes.py::verificar-traducoes::OCP::problemas_de_plural": {
     "severity": "WARN",
     "value": 4
+  },
+  "tools/verificar-versoes.py::verificar-versoes::Clean/Nesting::_gravar_saida": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/verificar-versoes.py::verificar-versoes::Clean/Params::_mostrar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/verificar-versoes.py::verificar-versoes::Clean/Params::conferir": {
+    "severity": "WARN",
+    "value": 3
   }
 }
