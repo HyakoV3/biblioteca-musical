@@ -20,6 +20,8 @@ export class Medicao {
     private readonly alvo: AlvoDaMedicao,
     private readonly fonte: FonteDeNivel,
     private readonly agora: () => number,
+    /** Chamado a cada tique do relógio (4 vezes por segundo): quem precisa observar o app enquanto grava, sem outro temporizador. */
+    private readonly aoTique?: () => void,
   ) {}
 
   iniciar(): void {
@@ -27,7 +29,10 @@ export class Medicao {
     const alvo = this.alvo;
     alvo.decorrido = 0;
     const comeco = agora();
-    this.relogio = setInterval(() => (alvo.decorrido = (agora() - comeco) / 1000), 250);
+    this.relogio = setInterval(() => {
+      alvo.decorrido = (agora() - comeco) / 1000;
+      this.aoTique?.();
+    }, 250);
     this.detector.reiniciar(agora());
     this.medidor = setInterval(() => this.medir(), 80);
   }

@@ -123,6 +123,46 @@ describe("gravação em curso", () => {
     expect(armazenamento.descartarSessao).not.toHaveBeenCalled(); // a sessão já saiu na própria transação de `salvar`
   });
 
+  describe("partes do hino por que a gravação passou", () => {
+    type Ctx = import("../src/lib/contexto").ContextoGravacao;
+    const doHino = (): Ctx => ({ v: 1, fone: true, origem: "hino", hino: { numero: 10, titulo: "Hino fictício", transposicao: 0, andamento: 69, parte: "tudo", vozes: [{ nome: "Soprano", tocando: true }] } });
+    const guardado = (a: { salvar: { mock: { calls: unknown[][] } } }) => (a.salvar.mock.calls[0] as unknown as [{ contexto: Ctx | null }])[0].contexto;
+
+    it("guarda, na ordem, introdução, 1ª, 2ª e o final, e qual vez é o final", async () => {
+      const percurso: ("intro" | number | null)[] = ["intro", "intro", 1, 1, 2, 2, 3, null];
+      let i = 0;
+      const { c, armazenamento } = montar({ lerContexto: doHino, partesDoHino: () => ({ parte: percurso[Math.min(i++, percurso.length - 1)], vezFinal: 3 }) });
+      await c.iniciar("desligado");
+      await vi.advanceTimersByTimeAsync(250 * 6);
+      await c.parar();
+      const h = guardado(armazenamento)?.hino;
+      expect(h?.partesTocadas).toEqual(["intro", 1, 2, 3]);
+      expect(h?.vezFinal).toBe(3);
+    });
+
+    it("uma parte só fica registrada; sem parte tocando, nada é inventado", async () => {
+      const um = montar({ lerContexto: doHino, partesDoHino: () => ({ parte: 1 }) });
+      await um.c.iniciar("desligado");
+      await um.c.parar();
+      expect(guardado(um.armazenamento)?.hino?.partesTocadas).toEqual([1]);
+      const nenhum = montar({ lerContexto: doHino, partesDoHino: () => ({ parte: null }) });
+      await nenhum.c.iniciar("desligado");
+      await nenhum.c.parar();
+      expect(guardado(nenhum.armazenamento)?.hino?.partesTocadas).toBeUndefined();
+    });
+
+    it("metrônomo e dependência ausente não geram lista", async () => {
+      const metro = montar({ lerContexto: () => ({ v: 1, fone: true, origem: "metronomo", metronomo: { bpm: 65, cliques: 4, familia: "simples", tempos: 4 } }), partesDoHino: () => ({ parte: 1 }) });
+      await metro.c.iniciar("desligado");
+      await metro.c.parar();
+      expect(guardado(metro.armazenamento)?.hino).toBeUndefined();
+      const sem = montar({ lerContexto: doHino });
+      await sem.c.iniciar("desligado");
+      await sem.c.parar();
+      expect(guardado(sem.armazenamento)?.hino?.partesTocadas).toBeUndefined();
+    });
+  });
+
   it("sem fone, calar os sons antes de gravar; com fone, não", async () => {
     const sem = montar({ foneConectado: () => false });
     await sem.c.iniciar("desligado");

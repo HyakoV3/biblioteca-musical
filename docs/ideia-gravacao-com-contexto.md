@@ -79,6 +79,7 @@ Um objeto `contexto`, guardado **junto da gravação**, com versão. Só dados *
 A pessoa pode **mudar o andamento**, **tirar uma voz** ou **parar o hino** enquanto grava. Opções:
 
 - **v1 (proposta):** guardar o **estado no instante em que a gravação começa** e uma marca `mudouDurante: true` se algo mudou (o texto diz "no início da gravação"). Barato e honesto.
+- **Feito (partes tocadas):** com o hino tocado **inteiro**, o app amostra a cada 250 ms qual parte está tocando e guarda, na ordem da primeira vez, `hino.partesTocadas` (`"intro"` ou o número da vez) e `hino.vezFinal` (a vez que é o final, quando o hino tem final). O texto mostra "Partes tocadas: introdução, 1ª vez, 2ª vez e final" **abaixo do andamento e acima do tom do hino**. A lista não conta como mudança (não gera `mudouDurante`), e o aviso de mudança agora diz só "Os valores são do início." Hino tocado numa parte só não repete a lista (a parte já está em `parte`). Uma gravação recuperada de sessão interrompida traz só o contexto do início, sem a lista.
 - **v2:** uma **linha do tempo** `eventos: [{ "t": 12.4, "tipo": "voz", "nome": "Contralto", "tocando": false }, …]` (segundos desde o início). Mais fiel, mais código e mais para o professor ler; só vale se o professor pedir.
 - Também registrar **se o hino chegou ao fim** enquanto gravava (a gravação seguiu depois dele?).
 
