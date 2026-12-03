@@ -37,16 +37,26 @@ def nome_no_zip(n: int, paisagem: bool) -> str:
     return f"partituras/hino-{n}{'-paisagem' if paisagem else ''}.svg"
 
 
+def _acrescentar_svg(z: zipfile.ZipFile, chave, caminho):
+    """Põe um SVG no zip com data e permissões fixas (é o que torna o zip reproduzível)."""
+    n, paisagem = chave
+    info = zipfile.ZipInfo(nome_no_zip(n, paisagem), DATA_FIXA)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = 0o644 << 16
+    z.writestr(info, Path(caminho).read_bytes(), compresslevel=9)
+
+
+def _gravar_zip(arquivo: Path, svgs: dict):
+    with zipfile.ZipFile(arquivo, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for chave in sorted(svgs):
+            _acrescentar_svg(z, chave, svgs[chave])
+
+
 def escrever_zip(destino: Path, svgs: dict):
     """Grava o zip com os SVG, por hino e com o retrato antes da paisagem. Reproduzível. `svgs` é {(número, paisagem): caminho}."""
     tmp = destino.with_name(destino.name + ".tmp")
     try:
-        with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-            for (n, paisagem) in sorted(svgs):
-                info = zipfile.ZipInfo(nome_no_zip(n, paisagem), DATA_FIXA)
-                info.compress_type = zipfile.ZIP_DEFLATED
-                info.external_attr = 0o644 << 16
-                z.writestr(info, Path(svgs[(n, paisagem)]).read_bytes(), compresslevel=9)
+        _gravar_zip(tmp, svgs)
         tmp.replace(destino)
     finally:
         tmp.unlink(missing_ok=True)
@@ -85,13 +95,26 @@ def descricao(saida: Path, svgs: dict) -> str:
     return f"montaria {saida} com {len(svgs)} SVG: {nomes}"
 
 
-def principal() -> int:
+def _argumentos():
     ap = argparse.ArgumentParser(description="Monta o pacote .zip de partituras (partituras/hino-N.svg e hino-N-paisagem.svg).")
     ap.add_argument("svgs", type=Path)
     ap.add_argument("saida", type=Path)
     flag_aplicar(ap)
-    a = ap.parse_args()
+    return ap.parse_args()
 
+
+def _montar(a, svgs: dict) -> int:
+    """Simula (sem --aplicar) ou grava o zip e imprime o resumo."""
+    if not aplicar_ou_simular(a.aplicar, descricao(a.saida, svgs)):
+        return 0
+    a.saida.parent.mkdir(parents=True, exist_ok=True)
+    escrever_zip(a.saida, svgs)
+    print(resumo(a.saida, svgs))
+    return 0
+
+
+def principal() -> int:
+    a = _argumentos()
     if not a.svgs.is_dir():
         print(f"erro: {a.svgs} não é uma pasta", file=sys.stderr)
         return 2
@@ -100,12 +123,7 @@ def principal() -> int:
     if not svgs:
         print(f"erro: nenhum hino-<número>.svg em {a.svgs}", file=sys.stderr)
         return 2
-    if not aplicar_ou_simular(a.aplicar, descricao(a.saida, svgs)):
-        return 0
-    a.saida.parent.mkdir(parents=True, exist_ok=True)
-    escrever_zip(a.saida, svgs)
-    print(resumo(a.saida, svgs))
-    return 0
+    return _montar(a, svgs)
 
 
 if __name__ == "__main__":
