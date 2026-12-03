@@ -88,7 +88,13 @@ jobs:
         run: |
           mkdir sonda-dist
           cp tools/sonda-webkit/index.html tools/sonda-webkit/sonda.js sonda-dist/
-          if [ "$SEM_INFO_IOS" = "true" ]; then rm -f src-tauri/Info.ios.plist; echo "CONTROLE: sem src-tauri/Info.ios.plist"; fi
+          if [ "$SEM_INFO_IOS" = "true" ]; then
+            # o Info.plist versionado do projeto já traz as chaves (a CLI as gravou lá): o controle tira de lá também
+            rm -f src-tauri/Info.ios.plist
+            plist=src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist
+            /usr/libexec/PlistBuddy -c "Delete :NSMicrophoneUsageDescription" -c "Delete :UIBackgroundModes" "$plist"
+            echo "CONTROLE: sem Info.ios.plist e sem as chaves no Info.plist do projeto"
+          fi
           if [ "$ATS_REDE_LOCAL" = "1" ]; then
             # acrescenta ao src-tauri/Info.ios.plist do repositório (microfone e áudio em segundo plano), sem trocá-lo
             /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" src-tauri/Info.ios.plist
