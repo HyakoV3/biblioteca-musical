@@ -97,7 +97,8 @@ class ServicoAudio : Service() {
 
     private val trava by lazy { TravaDeCpu(this) }
     private val notificacao by lazy { NotificacaoServico(this) }
-    private val sessaoPreguicosa = lazy { SessaoDeMidia(this, this::alternarPeloFone, this::pararPelaNotificacao, { ms -> AvisosDoServico.aoIrPara?.invoke(ms) }) }
+    // O play ou o pause do fone só vale se muda o estado (play com o som saindo, ou pause sem som, não faz nada).
+    private val sessaoPreguicosa = lazy { SessaoDeMidia(this, { querTocar -> if (querTocar != somSaindo(tocando, metronomo)) alternarPelaNotificacao() }, this::pararPelaNotificacao, { ms -> AvisosDoServico.aoIrPara?.invoke(ms) }) }
     private val sessao by sessaoPreguicosa
 
     override fun onCreate() {
@@ -109,37 +110,33 @@ class ServicoAudio : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACAO_PARAR) {
-            pararPelaNotificacao()
-            return START_NOT_STICKY
+        when (intent?.action) {
+            ACAO_PARAR -> pararPelaNotificacao()
+            ACAO_ALTERNAR -> alternarPelaNotificacao()
+            else -> subirEmPrimeiroPlano()
         }
-        if (intent?.action == ACAO_ALTERNAR) {
-            alternarPelaNotificacao()
-            return START_NOT_STICKY
-        }
+        // Se o sistema matar o processo, o hino já se perdeu: não faz sentido ressuscitar o serviço sem som.
+        return START_NOT_STICKY
+    }
+
+    private fun subirEmPrimeiroPlano() {
         ativo = true
-        if (!entrarEmPrimeiroPlano()) return START_NOT_STICKY
+        if (!entrarEmPrimeiroPlano()) return
         aguardandoPrimeiroPlano = false
         if (paradaPendente) {
             // A pessoa já tinha pausado ou parado enquanto o serviço subia: agora que ele chamou `startForeground`, pode sair sem derrubar o app.
             paradaPendente = false
             encerrar()
-            return START_NOT_STICKY
+            return
         }
         trava.segurar()
-        // Se o sistema matar o processo, o hino já se perdeu: não faz sentido ressuscitar o serviço sem som.
-        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         aoMudarProgresso = null
         esquecerProgresso()
         ativo = false
-        tocando = false
-        gravando = false
-        metronomo = false
-        hinoPausado = false
-        metronomoPausado = false
+        zerarEstadoDaMidia()
         if (sessaoPreguicosa.isInitialized()) sessao.liberar()
         trava.soltar()
         try {
@@ -161,11 +158,7 @@ class ServicoAudio : Service() {
         AvisosDoServico.aoParar?.invoke()
         AvisosDoServico.aoPararGravacao?.invoke()
         AvisosDoServico.aoPararMetronomo?.invoke()
-        tocando = false
-        gravando = false
-        metronomo = false
-        hinoPausado = false
-        metronomoPausado = false
+        zerarEstadoDaMidia()
         tituloAtual = ""
         encerrar()
     }
@@ -190,11 +183,6 @@ class ServicoAudio : Service() {
         aviso.invoke()
     }
 
-    /** O play ou o pause do fone: só vale se muda o estado (play com o som saindo, ou pause sem som, não faz nada). */
-    private fun alternarPeloFone(querTocar: Boolean) {
-        if (querTocar != somSaindo(tocando, metronomo)) alternarPelaNotificacao()
-    }
-
     /** Chama `startForeground` com a notificação do estado atual. Devolve false se o Android recusou (o serviço já se encerrou). */
     private fun entrarEmPrimeiroPlano(): Boolean {
         val titulo = notificacao.titulo()
@@ -205,20 +193,7 @@ class ServicoAudio : Service() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(ID_NOTIFICACAO, pronta, tipoDoServico()) else startForeground(ID_NOTIFICACAO, pronta)
             return true
         } catch (e: Exception) {
-            // O Android recusou (ForegroundServiceStartNotAllowedException no 12+, SecurityException sem a permissão do tipo de mídia, restrição
-            // do fabricante): o hino segue tocando como antes, só sem a proteção, e o app não cai.
-            android.util.Log.w("bm", "startForeground recusado; o hino segue sem o serviço", e)
-            aguardandoPrimeiroPlano = false
-            paradaPendente = false
-            val eraGravacao = gravando
-            val eraMetronomo = metronomo
-            hinoPausado = false
-            metronomoPausado = false
-            tocando = false
-            gravando = false
-            metronomo = false
-            if (eraGravacao) AvisosDoServico.aoFalhar?.invoke()
-            if (eraMetronomo) AvisosDoServico.aoFalharMetronomo?.invoke()
+            registrarRecusaDoPrimeiroPlano(e)
             stopSelf()
             return false
         }
@@ -230,4 +205,29 @@ private fun tipoDoServico(): Int {
     var tipo = if (ServicoAudio.tocando || ServicoAudio.metronomo || !ServicoAudio.gravando) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
     if (ServicoAudio.gravando) tipo = tipo or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
     return tipo
+}
+
+/** Zera o que o serviço segurava: hino, gravação e metrônomo, tocando ou pausados. */
+private fun zerarEstadoDaMidia() {
+    ServicoAudio.tocando = false
+    ServicoAudio.gravando = false
+    ServicoAudio.metronomo = false
+    ServicoAudio.hinoPausado = false
+    ServicoAudio.metronomoPausado = false
+}
+
+/**
+ * O Android recusou o `startForeground` (ForegroundServiceStartNotAllowedException no 12+, SecurityException sem a permissão do tipo de mídia,
+ * restrição do fabricante): o hino segue tocando como antes, só sem a proteção, e o app não cai. Zera o estado e avisa o JavaScript do que era
+ * gravação ou metrônomo. Quem chama encerra o serviço.
+ */
+private fun registrarRecusaDoPrimeiroPlano(e: Exception) {
+    android.util.Log.w("bm", "startForeground recusado; o hino segue sem o serviço", e)
+    ServicoAudio.aguardandoPrimeiroPlano = false
+    ServicoAudio.paradaPendente = false
+    val eraGravacao = ServicoAudio.gravando
+    val eraMetronomo = ServicoAudio.metronomo
+    zerarEstadoDaMidia()
+    if (eraGravacao) AvisosDoServico.aoFalhar?.invoke()
+    if (eraMetronomo) AvisosDoServico.aoFalharMetronomo?.invoke()
 }
