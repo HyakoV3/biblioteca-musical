@@ -45,6 +45,14 @@ class TesteTroca(unittest.TestCase):
         with self.assertRaises(SystemExit):
             bump.trocar("sem versão aqui", self.regra("package.json"), "0.3.10")
 
+    def test_projeto_xcode_troca_as_duas_chaves_de_versao(self):
+        yml = "        CFBundleShortVersionString: 0.3.9\n        CFBundleVersion: \"0.3.9\"\n        outra: 0.3.9\n"
+        novo = bump.trocar(yml, self.regra("src-tauri/gen/apple/project.yml"), "0.3.10")
+        self.assertEqual(novo, "        CFBundleShortVersionString: 0.3.10\n        CFBundleVersion: \"0.3.10\"\n        outra: 0.3.9\n")
+        plist = "\t<key>CFBundleShortVersionString</key>\r\n\t<string>0.3.9</string>\r\n\t<key>CFBundleVersion</key>\r\n\t<string>0.3.9</string>\r\n"
+        novo = bump.trocar(plist, self.regra("src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist"), "0.3.10")
+        self.assertEqual(novo.count("0.3.10"), 2)
+
     def test_acha_todas_as_ocorrencias_nos_arquivos_reais_do_repositorio(self):
         """Só lê: pega mudança de formato dos arquivos antes do dia do release, e não depois de gravar metade."""
         plano = bump.planejar(bump.versao_atual(), "999.0.0")

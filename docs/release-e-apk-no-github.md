@@ -94,7 +94,7 @@ Os APKs do GitHub saem **só com o pacote de exemplo embutido** (5 hinos de dom�
 
 - **arm64 e armv7** (`--target aarch64 armv7`), a partir do `v0.3.24-rc25`: o armv7 existe porque alguns aparelhos de 64 bits rodam o sistema em 32 bits (o **Galaxy A13** de um testador aparecia como "não compatível" no Play com o app só arm64). O passo "Reunir, conferir" falha se faltar uma das duas pastas `lib/` no APK ou no AAB. Emuladores x86 continuam sem suporte no release (para o emulador, ver `docs/apk-de-teste.md`).
 - O alinhamento de 16 KB das bibliotecas nativas (exigido pela Play Store em Android 15 ou mais) é **conferido com um aviso** (`zipalign -c -P 16 4`), que não derruba o release; o fluxo manual dos APKs de teste já alinha com `zipalign -P 16 4`.
-- iOS **não** entra neste fluxo: depende da conta paga da Apple e de um Mac (ver `docs/roadmap-pendencias.md`, seção 2).
+- iOS **não** entra neste fluxo: depende da conta paga da Apple e de um Mac (ver `docs/roadmap-pendencias.md`, seção 2). Hoje o iOS só tem o `ios-pr.yml` (compila para o simulador, sem assinatura, nas PRs que mexem em `src-tauri/**`); o projeto Xcode gerado está versionado em `src-tauri/gen/apple` (sem `build/`, `Externals/`, `Pods/` nem `assets/`, que o build refaz).
 
 ## Para ligar (estado e o que falta)
 
