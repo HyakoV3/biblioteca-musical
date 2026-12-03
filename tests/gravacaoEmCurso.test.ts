@@ -198,6 +198,19 @@ describe("gravação em curso", () => {
       expect(guardadoCom(armazenamento)).toBe("desligado");
     });
 
+    it("um iniciar que termina enquanto o arquivo anterior ainda fecha não troca o filtro da gravação que parou", async () => {
+      const { c, g, armazenamento } = montar();
+      await c.iniciar("rnnoise");
+      let fechar: (v: Gravacao | null) => void = () => {};
+      g.parar = () => new Promise<Gravacao | null>((r) => (fechar = r));
+      const parada = c.parar(); // o arquivo fica "fechando"
+      await vi.advanceTimersByTimeAsync(0);
+      await c.iniciar("gtcrn"); // uma nova gravação começa nesse meio-tempo
+      fechar(gravacao());
+      await parada;
+      expect(guardadoCom(armazenamento)).toBe("rnnoise");
+    });
+
     it("sem filtro, grava \"desligado\" (o dado existe: o som está fiel)", async () => {
       const { c, armazenamento } = montar();
       await c.iniciar("desligado");

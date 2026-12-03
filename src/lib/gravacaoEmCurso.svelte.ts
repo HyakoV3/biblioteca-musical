@@ -124,6 +124,7 @@ export class GravacaoEmCurso {
     if (!this.gravando) return; // outra parada já está em andamento
     this.partes.amostrar(this.d.partesDoHino);
     const contexto = this.partes.aplicar(marcarMudanca(this.contextoDoInicio, this.d.lerContexto())); // antes de qualquer espera: o que mudar enquanto o arquivo fecha não conta
+    const filtro = this.filtroAplicado; // idem: um `iniciar` que termine enquanto o arquivo fecha não pode trocar o filtro desta gravação
     // O lado síncrono da parada: tira a gravação de cena (relógio, estado, serviço, ouvintes); a sessão de recuperação dela passa a "fechando".
     const sessao = this.sessoes.fechar();
     this.tentativa++;
@@ -140,7 +141,7 @@ export class GravacaoEmCurso {
       entregarResultado(this, { tipo: "vazia" });
       return;
     }
-    entregarResultado(this, await guardarGravacao(this.d, this.sessoes, { nova, contexto, filtro: this.filtroAplicado, sessao }));
+    entregarResultado(this, await guardarGravacao(this.d, this.sessoes, { nova, contexto, filtro, sessao }));
   }
 
   /** A aba do Gravador saiu de cena: cancela um pedido de microfone que esperava, ou para a gravação, e DEVOLVE o microfone. O que já foi gravado fica. */
