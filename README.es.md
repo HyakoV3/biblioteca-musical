@@ -18,21 +18,14 @@ El código se escribió desde cero: no se copió código ni archivos de otras ap
 
 ## Funciones
 
-- **Escuchar:** el himno completo (introducción, cada vez de la letra y el final, con pausa entre las partes) o solo una parte. La parte que está sonando queda resaltada. Pausar, cambiar el tempo, el tono o el instrumento y continuar desde el mismo punto.
-- **Voces:** volumen propio, silenciar y elegir el instrumento de cada voz (órganos, flauta, clarinete, trompeta, saxo, trombón, tuba, cuerdas y otros).
-- **Tempo** de 1 en 1 y de 5 en 5 bpm, y **transposición** en semitonos.
-- **Sonidos grabados (opcional):** por defecto el sonido se sintetiza en el aparato. En Ajustes se puede descargar un paquete de instrumentos grabados (GeneralUser GS, de S. Christian Collins, con licencia propia que permite redistribuir; vea [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md)), verificado por SHA-256 y usado sin conexión después. El paquete no está en el repositorio ni en la app. Detalles en [`docs/pacote-de-sons.md`](docs/pacote-de-sons.md).
-- **Lista de himnos** con búsqueda por número, título, autoría, verso o tono; el **último himno abierto** queda marcado y hay el atajo **Continuar donde lo dejaste**.
-- **Letra** con las estrofas (el coro y el final en negrita), en pestañas en la parte de abajo de la pantalla (al costado, con el celular acostado), con el **karaoke** encendiendo cada sílaba.
-- **Partitura** de cada himno (opcional, descargada en Ajustes), con el compás y la nota que está sonando resaltados.
-- **Afinador:** da el tono (La 440 u otra nota, con temporizador), recuerda las últimas notas usadas y, en "¿Qué nota es esta?", escucha el micrófono y dice la nota que usted toca, con los cents y las vecinas (y la nota que se lee en instrumentos que transponen, como la trompeta en Si♭).
-- **Grabador:** graba su voz o su instrumento (sigue grabando con la pantalla bloqueada; la opción **Reducir ruido** (Apagado, Bajo, Medio o Alto: el filtro de Android, el RNNoise y el GTCRN, que corren en el propio aparato) viene desactivada por defecto), guarda en el aparato, permite buscar, filtrar, renombrar y marcar como favoritas las grabaciones, y comparte por la hoja del sistema. La grabación sale como **Ogg/Opus (`.ogg`)**, que WhatsApp y Telegram aceptan como audio ([`docs/ideia-enviar-audio-por-app.md`](docs/ideia-enviar-audio-por-app.md)). Con auriculares se puede grabar escuchando un himno.
-- **Metrónomo:** de 30 a 240 bpm, compases simples (2, 3, 4) y compuestos (6, 9, 12), péndulo que va y vuelve; sigue con la pantalla bloqueada y recuerda los últimos usados.
-- **Salida de audio:** en Ajustes, la salida en uso (altavoz, auriculares con cable, USB-C o Bluetooth) y cuatro modos, **Automático y buffer alto, medio y bajo**, guardados por salida, con las medidas de lo que funcionó, para quien oye chasquidos en los auriculares ([`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
-- **Pantalla encendida:** un botón en la pantalla del himno (el ojo) mantiene la pantalla encendida mientras suena el himno.
-- **Apariencia:** modo automático, claro, oscuro o de alto contraste, combinado con tres estilos de color (Normal, Pergamino y Marino y oro), con contraste verificado ([`docs/design-tokens.md`](docs/design-tokens.md)).
-- Interfaz en portugués, español e inglés, lista para nuevos idiomas ([`docs/TRADUCOES.md`](docs/TRADUCOES.md)).
-- Accesibilidad: áreas táctiles de al menos 44 px, contraste verificado, respeto por "reducir movimiento".
+- **Escuchar:** el himno completo o solo una parte, con volumen, instrumento y tempo por voz, y transposición de tono.
+- **Leer:** letra con karaoke y partitura con el compás que está sonando resaltado (la partitura es opcional, descargada en Ajustes).
+- **Buscar:** por número, título, autoría, verso o tono, con el atajo **Continuar donde lo dejaste**.
+- **Practicar:** afinador (da el tono y dice la nota que usted toca), metrónomo y grabador, que siguen con la pantalla bloqueada.
+- **Sonido:** sintetizado en el aparato por defecto, con un paquete opcional de instrumentos grabados y control de la salida de audio ([`docs/pacote-de-sons.md`](docs/pacote-de-sons.md), [`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
+- **Para todos:** claro, oscuro y alto contraste, en portugués, español e inglés, con áreas táctiles de 44 px ([`docs/design-tokens.md`](docs/design-tokens.md), [`docs/TRADUCOES.md`](docs/TRADUCOES.md)).
+
+Todos los detalles están en [`docs/funcionalidades.md`](docs/funcionalidades.md) (en portugués).
 
 ## Conversor de partituras
 

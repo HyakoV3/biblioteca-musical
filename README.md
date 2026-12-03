@@ -24,26 +24,14 @@ O código foi escrito do zero: nenhum código ou arquivo de outros aplicativos f
 
 ## Recursos
 
-- **Ouvir:** o hino todo (introdução, cada vez da letra e o final, com pausa entre as partes) ou só uma parte. A parte
-  que está soando fica em destaque. Pausar, trocar o andamento, o tom ou o instrumento e continuar do mesmo ponto.
-- **Vozes:** volume próprio, silenciar e escolher o instrumento de cada voz (órgãos, flauta, clarinete, trompete,
-  sax, trombone, tuba, cordas e outros).
-- **Andamento** de 1 em 1 e de 5 em 5 bpm, e **transposição** em semitons.
-- **Sons gravados (opcional):** por padrão o som é sintetizado no aparelho. Em Ajustes dá para baixar um pacote de
-  instrumentos gravados (GeneralUser GS, de S. Christian Collins, com licença própria que permite redistribuir; ver [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md)), conferido por SHA-256 e usado offline depois. O pacote não está no
-  repositório nem no app. Detalhes em [`docs/pacote-de-sons.md`](docs/pacote-de-sons.md).
-- **Lista de hinos** com busca por número, título, autoria, verso ou tom; o **último hino aberto** fica marcado e há o atalho **Continuar de onde parou**.
-- **Letra** com as estrofes (o coro e o final em negrito), em abas na parte de baixo da tela (ao lado, com o celular deitado), com o **karaokê** acendendo cada sílaba.
-- **Partitura** de cada hino (opcional, baixada em Ajustes), com o compasso e a nota que está soando em destaque.
-- **Afinador:** dá o tom (Lá 440 ou outra nota, com temporizador), lembra as últimas notas usadas e, em "Qual nota é essa?", ouve o microfone e diz a nota que você toca, com os cents e as vizinhas (e a nota que se lê em instrumentos que transpõem, como o trompete em Si♭).
-- **Gravador:** grava a sua voz ou o seu instrumento (segue gravando com a tela bloqueada; a escolha **Reduzir ruído** (Desligado, Baixo, Médio ou Alto: o filtro do Android, o RNNoise e o GTCRN, que rodam no próprio aparelho) vem desligada por padrão), guarda no aparelho, deixa achar, filtrar, renomear e favoritar as gravações, e compartilha pela folha do sistema. A gravação sai como **Ogg/Opus (`.ogg`)**, que o WhatsApp e o Telegram aceitam como áudio ([`docs/ideia-enviar-audio-por-app.md`](docs/ideia-enviar-audio-por-app.md)). Com fone, dá para gravar ouvindo um hino.
-- **Metrônomo:** de 30 a 240 bpm, compassos simples (2, 3, 4) e compostos (6, 9, 12), pêndulo que vai e volta; segue com a tela bloqueada e lembra os últimos usados.
-- **Saída de áudio:** em Ajustes, a saída em uso (alto-falante, fone com fio, USB-C ou Bluetooth) e quatro modos, **Automático e buffer alto, médio e baixo**, guardados por saída, com as medidas do que valeu, para quem ouve estalos no fone ([`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
-- **Tela ligada:** um botão na tela do hino (o olho) mantém a tela acesa enquanto o hino toca.
-- **Aparência:** modo automático, claro, escuro ou alto contraste, combinado com três estilos de cor (Normal, Pergaminho e Marinho e
-  ouro), com contraste conferido ([`docs/design-tokens.md`](docs/design-tokens.md)).
-- Interface em português, espanhol e inglês, pronta para novos idiomas ([`docs/TRADUCOES.md`](docs/TRADUCOES.md)).
-- Acessibilidade: alvos de toque de pelo menos 44 px, contraste conferido, respeito a "reduzir movimento".
+- **Ouvir:** o hino todo ou só uma parte, com volume, instrumento e andamento por voz, e transposição de tom.
+- **Ler:** letra com karaokê e partitura com o compasso que está soando em destaque (a partitura é opcional, baixada em Ajustes).
+- **Buscar:** por número, título, autoria, verso ou tom, com o atalho **Continuar de onde parou**.
+- **Praticar:** afinador (dá o tom e diz a nota que você toca), metrônomo e gravador, que seguem com a tela bloqueada.
+- **Som:** sintetizado no aparelho por padrão, com um pacote opcional de instrumentos gravados e controle da saída de áudio ([`docs/pacote-de-sons.md`](docs/pacote-de-sons.md), [`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
+- **Para todos:** claro, escuro e alto contraste, em português, espanhol e inglês, com alvos de toque de 44 px ([`docs/design-tokens.md`](docs/design-tokens.md), [`docs/TRADUCOES.md`](docs/TRADUCOES.md)).
+
+Todos os detalhes estão em [`docs/funcionalidades.md`](docs/funcionalidades.md).
 
 ## Conversor de partituras
 
