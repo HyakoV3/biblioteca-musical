@@ -6,7 +6,7 @@ name: ios-pr
 on:
   pull_request:
     paths:
-      - "src-tauri/**"
+      - "src-tauri/**"   # inclui src-tauri/gen/apple/**, o projeto Xcode versionado
       - "package.json"
       - "package-lock.json"
       - "rust-toolchain.toml"
@@ -68,6 +68,12 @@ jobs:
 
       - name: Compilar para o simulador (sem assinatura)
         run: npm run tauri -- ios build --target aarch64-sim --debug --no-sign --ci
+
+      # Só aviso: se a CLI reescrever algo versionado em gen/apple (versão no project.yml/Info.plist, por exemplo), o diff aparece aqui e o projeto versionado precisa ser atualizado.
+      - name: Conferir se o build mexeu no projeto versionado
+        run: |
+          git status --short -- src-tauri/gen/apple
+          if [ -n "$(git status --porcelain -- src-tauri/gen/apple)" ]; then echo "::warning::O build alterou arquivos versionados de src-tauri/gen/apple (ver o diff abaixo)"; git --no-pager diff -- src-tauri/gen/apple | head -200; fi
 
       # O projeto gerado e o .app (só para inspeção): é daqui que sai o que versionar em `src-tauri/gen/apple`, sem precisar de um Mac.
       - name: Guardar o projeto gerado e o .app
