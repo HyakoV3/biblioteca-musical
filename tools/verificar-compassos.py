@@ -71,16 +71,20 @@ def versoes_do_hino(n, svgs: dict) -> dict:
     return {paisagem: svgs.get((n, paisagem)) for paisagem in (False, True)}
 
 
+def contagem_de_compassos(versoes: dict) -> dict:
+    """{paisagem: compassos do SVG} só das versões que existem."""
+    return {p: compassos_do_svg(t) for p, t in versoes.items() if t is not None}
+
+
 def conferir_hino(hino: dict, svgs: dict) -> tuple:
     """(problemas, estado) de um hino; estado é None (sem `compassos`), "sem_svg" ou "conferido"."""
     n = hino.get("numero")
     maior = maior_indice(hino.get("compassos") or {})
     if maior is None:
         return [], None
-    versoes = versoes_do_hino(n, svgs)
-    if all(v is None for v in versoes.values()):
+    contagem = contagem_de_compassos(versoes_do_hino(n, svgs))
+    if not contagem:
         return [], "sem_svg"
-    contagem = {p: compassos_do_svg(t) for p, t in versoes.items() if t is not None}
     return problemas_do_hino(n, maior, contagem), "conferido"
 
 
@@ -101,6 +105,12 @@ def ler_entrada(argv):
     return hinario, ler_svgs(Path(argv[2]))
 
 
+def imprimir_problemas(problemas):
+    print(f"\n{len(problemas)} problema(s):")
+    for p in problemas:
+        print("  -", p)
+
+
 def main(argv):
     if len(argv) != 3:
         print(__doc__, file=sys.stderr)
@@ -115,9 +125,7 @@ def main(argv):
     problemas, conferidos, sem_svg = verificar(hinario, svgs)
     print(f"hinos conferidos: {conferidos} | com `compassos` e sem SVG: {sem_svg}")
     if problemas:
-        print(f"\n{len(problemas)} problema(s):")
-        for p in problemas:
-            print("  -", p)
+        imprimir_problemas(problemas)
         return 1
     print("Compassos consistentes com as partituras.")
     return 0
