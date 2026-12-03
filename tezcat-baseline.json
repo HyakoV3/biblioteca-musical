@@ -3,29 +3,37 @@
     "severity": "WARN",
     "value": 2
   },
-  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::Clean/Método::comecar": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/EnvioDeAudio.kt::EnvioDeAudio::Clean/Params::abrirFolha": {
     "severity": "WARN",
-    "value": 20
+    "value": 3
   },
-  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::Clean/Params::abrirFolha": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/MainActivity.kt::MainActivity::SRP::": {
+    "severity": "WARN",
+    "value": 8
+  },
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/NotificacaoServico.kt::NotificacaoServico::SRP::": {
+    "severity": "WARN",
+    "value": 8
+  },
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::OCP::enviarComTexto": {
     "severity": "WARN",
     "value": 4
   },
-  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 192
-  },
   "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::SRP::": {
-    "severity": "WARN",
-    "value": 9
-  },
-  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteServico.kt::PonteServico::SRP::": {
     "severity": "WARN",
     "value": 10
   },
-  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/ServicoAudio.kt::ServicoAudio::Clean/Método::entrarEmPrimeiroPlano": {
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteServico.kt::PonteServico::Clean/Nesting::pausar": {
     "severity": "WARN",
-    "value": 24
+    "value": 2
+  },
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteServico.kt::PonteServico::Clean/Params::avisarJsComNumero": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteServico.kt::PonteServico::SRP::": {
+    "severity": "WARN",
+    "value": 8
   },
   "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/ServicoAudio.kt::ServicoAudio::Clean/Params::onStartCommand": {
     "severity": "WARN",
@@ -33,7 +41,19 @@
   },
   "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/ServicoAudio.kt::ServicoAudio::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 169
+    "value": 234
+  },
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/ServicoAudio.kt::ServicoAudio::SRP::": {
+    "severity": "WARN",
+    "value": 11
+  },
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/SessaoDeMidia.kt::SessaoDeMidia::Clean/Params::estadoDaReproducao": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/SessaoDeMidia.kt::SessaoDeMidia::SRP::": {
+    "severity": "WARN",
+    "value": 8
   },
   "src-tauri/gen/android/buildSrc/src/main/java/app/bibliotecamusical/kotlin/BuildTask.kt::BuildTask::Clean/Método::assemble": {
     "severity": "WARN",
@@ -47,9 +67,13 @@
     "severity": "WARN",
     "value": 3
   },
+  "src-tauri/src/exemplo.rs::exemplo::Clean/Nesting::ler_partitura_do_app": {
+    "severity": "WARN",
+    "value": 2
+  },
   "src-tauri/src/exemplo.rs::exemplo::Clean/Params::ler_partitura_do_app": {
     "severity": "WARN",
-    "value": 3
+    "value": 4
   },
   "src-tauri/src/hinario.rs::hinario::Clean/Nesting::carregar": {
     "severity": "WARN",
@@ -61,7 +85,7 @@
   },
   "src-tauri/src/hinario.rs::hinario::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 196
+    "value": 197
   },
   "src-tauri/src/hinario/leitura.rs::leitura::Clean/Método::ler": {
     "severity": "WARN",
@@ -77,15 +101,19 @@
   },
   "src-tauri/src/lib.rs::lib::Clean/Params::importar_partituras": {
     "severity": "WARN",
-    "value": 3
+    "value": 4
   },
   "src-tauri/src/lib.rs::lib::Clean/Params::ler_partitura": {
     "severity": "WARN",
-    "value": 3
+    "value": 4
   },
   "src-tauri/src/pacote.rs::pacote::Clean/Método::importar_zip_com_progresso": {
     "severity": "WARN",
-    "value": 27
+    "value": 26
+  },
+  "src-tauri/src/pacote.rs::pacote::Clean/Params::hinos_do_tom": {
+    "severity": "WARN",
+    "value": 3
   },
   "src-tauri/src/pacote.rs::pacote::Clean/Params::importar_base64_com": {
     "severity": "WARN",
@@ -93,7 +121,7 @@
   },
   "src-tauri/src/pacote.rs::pacote::Clean/Params::importar_base64_com_progresso": {
     "severity": "WARN",
-    "value": 4
+    "value": 3
   },
   "src-tauri/src/pacote.rs::pacote::Clean/Params::importar_base64_progresso": {
     "severity": "WARN",
@@ -105,59 +133,55 @@
   },
   "src-tauri/src/pacote.rs::pacote::Clean/Params::importar_zip_com_progresso": {
     "severity": "WARN",
-    "value": 4
+    "value": 3
   },
-  "src-tauri/src/pacote.rs::pacote::Clean/Params::preparar_ou_limpar": {
+  "src-tauri/src/pacote.rs::pacote::Clean/Params::ler_partitura_do": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src-tauri/src/pacote.rs::pacote::Clean/Params::montar_pacote": {
     "severity": "WARN",
     "value": 3
   },
   "src-tauri/src/pacote.rs::pacote::Clean/Params::resultado": {
     "severity": "WARN",
-    "value": 4
-  },
-  "src-tauri/src/pacote.rs::pacote::Clean/Params::trocar_pastas": {
-    "severity": "WARN",
     "value": 3
   },
   "src-tauri/src/pacote.rs::pacote::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 175
+    "value": 203
   },
-  "src-tauri/src/pacote/disco.rs::disco::Clean/Método::ler_partitura": {
-    "severity": "WARN",
-    "value": 28
-  },
-  "src-tauri/src/pacote/disco.rs::disco::Clean/Método::numeros": {
+  "src-tauri/src/pacote/disco.rs::disco::Clean/Método::migrar": {
     "severity": "WARN",
     "value": 24
   },
-  "src-tauri/src/pacote/disco.rs::disco::Clean/Nesting::ler_partitura": {
+  "src-tauri/src/pacote/disco.rs::disco::Clean/Método::numeros": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "src-tauri/src/pacote/disco.rs::disco::Clean/Nesting::alinhar": {
     "severity": "WARN",
     "value": 2
   },
-  "src-tauri/src/pacote/disco.rs::disco::Clean/Nesting::numeros": {
+  "src-tauri/src/pacote/disco.rs::disco::Clean/Nesting::instaladas_sem": {
     "severity": "WARN",
     "value": 2
   },
-  "src-tauri/src/pacote/disco.rs::disco::Clean/Params::ler_partitura": {
+  "src-tauri/src/pacote/disco.rs::disco::Clean/Params::instaladas_sem": {
     "severity": "WARN",
     "value": 3
   },
-  "src-tauri/src/pacote/disco.rs::disco::Clean/Params::ler_variante": {
+  "src-tauri/src/pacote/disco.rs::disco::Clean/Params::numeros": {
     "severity": "WARN",
     "value": 3
   },
   "src-tauri/src/pacote/disco.rs::disco::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 156
-  },
-  "src-tauri/src/pacote/disco.rs::disco::OCP::ler_partitura": {
-    "severity": "WARN",
-    "value": 4
+    "value": 166
   },
   "src-tauri/src/pacote/entradas.rs::entradas::Clean/Método::listar_svgs": {
     "severity": "WARN",
-    "value": 29
+    "value": 20
   },
   "src-tauri/src/pacote/entradas.rs::entradas::Clean/Nesting::listar_svgs": {
     "severity": "WARN",
@@ -167,35 +191,51 @@
     "severity": "WARN",
     "value": 3
   },
-  "src-tauri/src/pacote/entradas.rs::entradas::OCP::listar_svgs": {
+  "src-tauri/src/pacote/instalacao.rs::instalacao::Clean/Método::instalar_tom": {
     "severity": "WARN",
-    "value": 4
+    "value": 20
   },
-  "src-tauri/src/pacote/preparo.rs::preparo::Clean/Método::decidir": {
+  "src-tauri/src/pacote/instalacao.rs::instalacao::Clean/Params::instalar_tom": {
     "severity": "WARN",
-    "value": 21
+    "value": 3
   },
-  "src-tauri/src/pacote/preparo.rs::preparo::Clean/Método::preparar": {
+  "src-tauri/src/pacote/instalacao.rs::instalacao::Clean/Params::preparar_ou_limpar": {
     "severity": "WARN",
-    "value": 21
+    "value": 3
   },
-  "src-tauri/src/pacote/preparo.rs::preparo::Clean/Método::tratar": {
+  "src-tauri/src/pacote/instalacao.rs::instalacao::Clean/Params::trocar_pastas": {
     "severity": "WARN",
-    "value": 21
+    "value": 3
   },
-  "src-tauri/src/pacote/preparo.rs::preparo::Clean/Nesting::preparar": {
+  "src-tauri/src/pacote/leitura.rs::leitura::Clean/Método::ler_partitura": {
+    "severity": "WARN",
+    "value": 25
+  },
+  "src-tauri/src/pacote/leitura.rs::leitura::Clean/Nesting::ler_partitura": {
     "severity": "WARN",
     "value": 2
   },
-  "src-tauri/src/pacote/preparo.rs::preparo::Clean/Nesting::tratar": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src-tauri/src/pacote/preparo.rs::preparo::Clean/Params::decidir": {
+  "src-tauri/src/pacote/leitura.rs::leitura::Clean/Params::ler_partitura": {
     "severity": "WARN",
     "value": 4
   },
-  "src-tauri/src/pacote/preparo.rs::preparo::Clean/Params::ler_texto": {
+  "src-tauri/src/pacote/leitura.rs::leitura::Clean/Params::ler_variante": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src-tauri/src/pacote/preparo.rs::Trabalho::Clean/Método::decidir": {
+    "severity": "WARN",
+    "value": 23
+  },
+  "src-tauri/src/pacote/preparo.rs::Trabalho::Clean/Método::tratar": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "src-tauri/src/pacote/preparo.rs::Trabalho::Clean/Nesting::tratar_todas": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src-tauri/src/pacote/preparo.rs::Trabalho::OCP::tratar": {
     "severity": "WARN",
     "value": 4
   },
@@ -207,37 +247,9 @@
     "severity": "WARN",
     "value": 3
   },
-  "src-tauri/src/pacote/preparo.rs::preparo::Clean/Params::tratar": {
+  "src-tauri/src/pacote/testes/apoio.rs::apoio::Clean/Params::aceita_no_limite_e_recusa_abaixo": {
     "severity": "WARN",
     "value": 4
-  },
-  "src-tauri/src/pacote/preparo.rs::preparo::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 151
-  },
-  "src-tauri/src/pacote/preparo.rs::preparo::OCP::tratar": {
-    "severity": "WARN",
-    "value": 4
-  },
-  "src-tauri/src/pacote/testes/apoio.rs::apoio::Clean/Método::arquivos": {
-    "severity": "WARN",
-    "value": 21
-  },
-  "src-tauri/src/pacote/testes/apoio.rs::apoio::Clean/Nesting::arquivos": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src-tauri/src/pacote/testes/apoio.rs::apoio::Clean/Nesting::zip_de": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src-tauri/src/pacote/testes/apoio.rs::apoio::Rust/Unwrap::zip_de": {
-    "severity": "WARN",
-    "value": 4
-  },
-  "src-tauri/src/pacote/testes/disco.rs::disco::Rust/Unwrap::estraga_a_marca": {
-    "severity": "WARN",
-    "value": 2
   },
   "src-tauri/src/pacote/testes/nomes.rs::nomes::tests::Clean/Método::classifica_so_os_nomes_exatos": {
     "severity": "WARN",
@@ -247,15 +259,11 @@
     "severity": "WARN",
     "value": 3
   },
+  "src-tauri/src/pacote/testes/tons.rs::tons::Clean/Params::importar_no_tom": {
+    "severity": "WARN",
+    "value": 3
+  },
   "src-tauri/src/svg.rs::svg::Clean/Nesting::elementos_por_id": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src-tauri/src/svg.rs::svg::Clean/Nesting::escrever_atributos": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src-tauri/src/svg.rs::svg::Clean/Nesting::escrever_filhos": {
     "severity": "WARN",
     "value": 2
   },
@@ -267,26 +275,6 @@
     "severity": "WARN",
     "value": 2
   },
-  "src-tauri/src/svg.rs::svg::Clean/Params::escrever": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src-tauri/src/svg.rs::svg::Clean/Params::escrever_atributos": {
-    "severity": "WARN",
-    "value": 4
-  },
-  "src-tauri/src/svg.rs::svg::Clean/Params::escrever_filhos": {
-    "severity": "WARN",
-    "value": 4
-  },
-  "src-tauri/src/svg.rs::svg::Clean/Params::escrever_texto": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src-tauri/src/svg.rs::svg::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 217
-  },
   "src-tauri/src/svg.rs::svg::testes::Clean/Nesting::svgs_gerados_passam_na_limpeza": {
     "severity": "WARN",
     "value": 4
@@ -294,6 +282,34 @@
   "src-tauri/src/svg.rs::svg::testes::Clean/Tamanho::": {
     "severity": "WARN",
     "value": 497
+  },
+  "src-tauri/src/svg/escrita.rs::escrita::Clean/Método::escrever_atributos": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "src-tauri/src/svg/escrita.rs::escrita::Clean/Nesting::escrever_atributos": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src-tauri/src/svg/escrita.rs::escrita::Clean/Nesting::escrever_filhos": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src-tauri/src/svg/escrita.rs::escrita::Clean/Params::escrever": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src-tauri/src/svg/escrita.rs::escrita::Clean/Params::escrever_atributos": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src-tauri/src/svg/escrita.rs::escrita::Clean/Params::escrever_filhos": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src-tauri/src/svg/escrita.rs::escrita::Clean/Params::escrever_texto": {
+    "severity": "WARN",
+    "value": 3
   },
   "src-tauri/src/svg/valores.rs::valores::Clean/Nesting::escapar": {
     "severity": "WARN",
@@ -313,11 +329,35 @@
   },
   "src/lib/Afinador.svelte::Afinador::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 169
+    "value": 172
   },
   "src/lib/Afinador.svelte::Afinador::SRP::": {
     "severity": "WARN",
     "value": 16
+  },
+  "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::Clean/Método::rodar": {
+    "severity": "FAIL",
+    "value": 37
+  },
+  "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::Clean/Nesting::apagar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::Clean/Nesting::compartilhar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::Clean/Nesting::copiar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::Clean/Nesting::rodar": {
+    "severity": "FAIL",
+    "value": 4
+  },
+  "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 153
   },
   "src/lib/Gravador.svelte::Gravador::Clean/Nesting::aoGuardarDepois": {
     "severity": "WARN",
@@ -325,47 +365,15 @@
   },
   "src/lib/Gravador.svelte::Gravador::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 212
+    "value": 208
   },
   "src/lib/Gravador.svelte::Gravador::SRP::": {
     "severity": "WARN",
     "value": 19
   },
-  "src/lib/gravadorChave.ts::gravadorChave::Clean/Nesting::criarChaveDe": {
+  "src/lib/GravarCom.svelte::GravarCom::OCP::aoTocar": {
     "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/gravadorFoco.ts::gravadorFoco::Clean/Params::recuperarFoco": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src/lib/gravadorLinhas.ts::gravadorLinhas::Clean/Nesting::calcularFixadas": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/gravadorLinhas.ts::gravadorLinhas::Clean/Nesting::montarLinhas": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/gravadorLinhas.ts::gravadorLinhas::Clean/Params::rotuloDoGrupo": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src/lib/gravadorLista.svelte.ts::ListaDeGravacoes::Clean/Nesting::carregarTudo": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/gravadorLista.svelte.ts::ListaDeGravacoes::Clean/Params::receber": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src/lib/gravadorLista.svelte.ts::ListaDeGravacoes::SRP::": {
-    "severity": "WARN",
-    "value": 11
-  },
-  "src/lib/gravadorLista.svelte.ts::gravadorLista.svelte::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 163
+    "value": 5
   },
   "src/lib/ItemGravacao.svelte::ItemGravacao::Clean/Método::ouvir": {
     "severity": "WARN",
@@ -389,7 +397,7 @@
   },
   "src/lib/ItemGravacao.svelte::ItemGravacao::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 230
+    "value": 227
   },
   "src/lib/ItemGravacao.svelte::ItemGravacao::OCP::enviar": {
     "severity": "WARN",
@@ -403,7 +411,11 @@
     "severity": "WARN",
     "value": 21
   },
-  "src/lib/Partitura.svelte::Partitura::Clean/Nesting::destacarCurvas": {
+  "src/lib/Partitura.svelte::Partitura::Clean/Método::$effect@L123": {
+    "severity": "WARN",
+    "value": 29
+  },
+  "src/lib/Partitura.svelte::Partitura::Clean/Nesting::$effect@L123": {
     "severity": "WARN",
     "value": 2
   },
@@ -413,13 +425,17 @@
   },
   "src/lib/Partitura.svelte::Partitura::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 233
+    "value": 152
+  },
+  "src/lib/Partitura.svelte::Partitura::OCP::$effect@L123": {
+    "severity": "WARN",
+    "value": 4
   },
   "src/lib/Partitura.svelte::Partitura::SRP::": {
     "severity": "WARN",
-    "value": 21
+    "value": 15
   },
-  "src/lib/Player.svelte::Player::Clean/Nesting::$effect@L42": {
+  "src/lib/Player.svelte::Player::Clean/Nesting::$effect@L44": {
     "severity": "WARN",
     "value": 2
   },
@@ -429,7 +445,7 @@
   },
   "src/lib/Player.svelte::Player::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 166
+    "value": 170
   },
   "src/lib/Player.svelte::Player::SRP::": {
     "severity": "WARN",
@@ -445,7 +461,7 @@
   },
   "src/lib/QualNota.svelte::QualNota::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 171
+    "value": 178
   },
   "src/lib/QualNota.svelte::QualNota::OCP::iniciar": {
     "severity": "WARN",
@@ -453,7 +469,7 @@
   },
   "src/lib/QualNota.svelte::QualNota::SRP::": {
     "severity": "WARN",
-    "value": 17
+    "value": 18
   },
   "src/lib/afinador.ts::afinador::Clean/Nesting::leituraComHisterese": {
     "severity": "WARN",
@@ -475,9 +491,85 @@
     "severity": "WARN",
     "value": 2
   },
+  "src/lib/agendamento.ts::agendamento::Clean/Nesting::agendarGravada": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/agendamento.ts::agendamento::Clean/Params::agendarGravada": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/agendamento.ts::agendamento::Clean/Params::agendarSintetizada": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/agendamento.ts::agendamento::Clean/Params::quando": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/ajustesLembrado.ts::ajustesLembrado::Clean/Nesting::ouvintesDoAcordeao": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/ajustesTextos.ts::ajustesTextos::Clean/Params::estadoDoTom": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/ajustesTextos.ts::ajustesTextos::Clean/Params::textoDoDownload": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/ajustesTextos.ts::ajustesTextos::SRP::": {
+    "severity": "WARN",
+    "value": 16
+  },
+  "src/lib/alvoDoAlternar.ts::alvoDoAlternar::Clean/Params::alvoDoAlternar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/arrastoTroca.ts::arrastoTroca::Clean/Método::arrastavel": {
+    "severity": "WARN",
+    "value": 23
+  },
+  "src/lib/arrastoTroca.ts::arrastoTroca::Clean/Nesting::arrastavel": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/barrasDoSistema.ts::barrasDoSistema::Clean/Nesting::aplicarBarras": {
+    "severity": "WARN",
+    "value": 2
+  },
   "src/lib/biblioteca.svelte.ts::biblioteca.svelte::Clean/Nesting::importarPartituras": {
     "severity": "WARN",
     "value": 2
+  },
+  "src/lib/biblioteca.svelte.ts::biblioteca.svelte::Clean/Params::importarPartituras": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/biblioteca.svelte.ts::biblioteca.svelte::Clean/Params::lerPartitura": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/busca-hinos.ts::busca-hinos::Clean/Nesting::buscarNumero": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/busca-hinos.ts::busca-hinos::Clean/Nesting::indexar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/busca-hinos.ts::busca-hinos::Clean/Params::buscarNumero": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/busca-texto.ts::busca-texto::Clean/Params::destacar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/busca-texto.ts::busca-texto::Clean/Params::pontuar": {
+    "severity": "WARN",
+    "value": 3
   },
   "src/lib/cabem.ts::cabem::Clean/Params::quantosCabem": {
     "severity": "WARN",
@@ -531,9 +623,173 @@
     "severity": "WARN",
     "value": 150
   },
+  "src/lib/controleTamanho.ts::controleTamanho::Clean/Params::propsControleTamanho": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/controleTamanho.ts::controleTamanho::Clean/Params::rotulosControleTamanho": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/destaqueDaPartitura.ts::CurvasAcesas::Clean/Nesting::destacar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/destaqueDaPartitura.ts::DestaqueDaPartitura::SRP::": {
+    "severity": "WARN",
+    "value": 10
+  },
   "src/lib/detector.ts::Estabilizador::SRP::": {
     "severity": "WARN",
     "value": 10
+  },
+  "src/lib/diagnosticoRelatorio.ts::diagnosticoRelatorio::Clean/Nesting::musica": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoRelatorio.ts::diagnosticoRelatorio::Clean/Nesting::normalizar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoRelatorio.ts::diagnosticoRelatorio::Clean/Params::arquivoDeDiagnostico": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoRelatorio.ts::diagnosticoRelatorio::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 151
+  },
+  "src/lib/diagnosticoSom.ts::diagnosticoSom::Clean/Método::medirTom": {
+    "severity": "WARN",
+    "value": 21
+  },
+  "src/lib/diagnosticoSom.ts::diagnosticoSom::Clean/Params::goertzelDbfs": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoSom.ts::diagnosticoSom::Clean/Params::juntarTons": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoSom.ts::diagnosticoSom::Clean/Params::medirPiso": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoSom.ts::diagnosticoSom::Clean/Params::medirTom": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/diagnosticoSom.ts::diagnosticoSom::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 243
+  },
+  "src/lib/diagnosticoSom.ts::diagnosticoSom::OCP::medirTom": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/diagnosticoSom.ts::diagnosticoSom::OCP::silencioDigital": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/diagnosticoSom.ts::diagnosticoSom::SRP::": {
+    "severity": "WARN",
+    "value": 18
+  },
+  "src/lib/diagnosticoSomAudio.ts::diagnosticoSomAudio::Clean/Nesting::montarSaida": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomAudio.ts::diagnosticoSomAudio::Clean/Nesting::subir": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomAudio.ts::diagnosticoSomAudio::Clean/Params::relogio": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoSomExecucao.ts::diagnosticoSomExecucao::Clean/Nesting::fecharTudo": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomExecucao.ts::diagnosticoSomExecucao::Clean/Nesting::novaExecucao": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomFase.ts::diagnosticoSomFase::Clean/Nesting::escutarTons": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomFase.ts::diagnosticoSomFase::Clean/Params::escutarTom": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoSomFase.ts::diagnosticoSomFase::Clean/Params::escutarTons": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoSomMicrofone.ts::diagnosticoSomMicrofone::Clean/Nesting::abrirMicrofone": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomMusica.ts::diagnosticoSomMusica::Clean/Método::musica": {
+    "severity": "WARN",
+    "value": 28
+  },
+  "src/lib/diagnosticoSomMusica.ts::diagnosticoSomMusica::Clean/Nesting::musica": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomMusica.ts::diagnosticoSomMusica::Clean/Nesting::registrarAudivel": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomMusica.ts::diagnosticoSomMusica::OCP::avaliar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/diagnosticoSomNotas.ts::diagnosticoSomNotas::Clean/Params::blocosDaNota": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoSomNotas.ts::diagnosticoSomNotas::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 169
+  },
+  "src/lib/diagnosticoSomNotas.ts::diagnosticoSomNotas::SRP::": {
+    "severity": "WARN",
+    "value": 15
+  },
+  "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Método::rodarDiagnostico": {
+    "severity": "WARN",
+    "value": 24
+  },
+  "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Nesting::escutar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Nesting::etapaDaMusica": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Nesting::prepararContexto": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Nesting::repetirComPadrao": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Params::medirComMicrofone": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Params::repetirComPadrao": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/diagnosticoSomTeste.ts::diagnosticoSomTeste::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 154
   },
   "src/lib/escuta.ts::Escuta::Clean/Método::iniciar": {
     "severity": "WARN",
@@ -555,17 +811,29 @@
     "severity": "WARN",
     "value": 3
   },
-  "src/lib/gravacaoEmCurso.svelte.ts::GravacaoEmCurso::Clean/Método::iniciar": {
+  "src/lib/filtroNeuralNoGravador.ts::filtroNeuralNoGravador::Clean/Método::ligarFiltroNeural": {
     "severity": "WARN",
-    "value": 23
+    "value": 20
   },
-  "src/lib/gravacaoEmCurso.svelte.ts::GravacaoEmCurso::Clean/Nesting::alternar": {
+  "src/lib/filtroNeuralNoGravador.ts::filtroNeuralNoGravador::Clean/Nesting::ligarFiltroNeural": {
     "severity": "WARN",
     "value": 2
   },
-  "src/lib/gravacaoEmCurso.svelte.ts::GravacaoEmCurso::Clean/Nesting::iniciar": {
+  "src/lib/filtroNeuralNoGravador.ts::filtroNeuralNoGravador::Clean/Params::carregarFiltro": {
     "severity": "WARN",
-    "value": 2
+    "value": 3
+  },
+  "src/lib/filtroNeuralNoGravador.ts::filtroNeuralNoGravador::Clean/Params::ligarFiltroNeural": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/filtroNeuralNoGravador.ts::filtroNeuralNoGravador::OCP::carregarFiltro": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/gravacaoEmCurso.svelte.ts::GravacaoEmCurso::Clean/Método::parar": {
+    "severity": "WARN",
+    "value": 21
   },
   "src/lib/gravacaoEmCurso.svelte.ts::GravacaoEmCurso::Clean/Nesting::parar": {
     "severity": "WARN",
@@ -575,13 +843,61 @@
     "severity": "WARN",
     "value": 3
   },
-  "src/lib/gravacaoEmCurso.svelte.ts::GravacaoEmCurso::OCP::iniciar": {
-    "severity": "WARN",
-    "value": 4
-  },
   "src/lib/gravacaoEmCurso.svelte.ts::GravacaoEmCurso::SRP::": {
     "severity": "WARN",
     "value": 11
+  },
+  "src/lib/gravacaoEmCursoDeps.ts::gravacaoEmCursoDeps::Clean/Método::hinoTocandoParaContexto": {
+    "severity": "WARN",
+    "value": 21
+  },
+  "src/lib/gravacaoEmCursoDeps.ts::gravacaoEmCursoDeps::Clean/Nesting::guardarComPrazo": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravacaoEmCursoDeps.ts::gravacaoEmCursoDeps::Clean/Nesting::hinoTocandoParaContexto": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravacaoEmCursoDeps.ts::gravacaoEmCursoDeps::Clean/Nesting::lerContextoReal": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravacaoEmCursoDeps.ts::gravacaoEmCursoDeps::Clean/Params::servicoRecusado": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/gravacaoEmCursoDeps.ts::gravacaoEmCursoDeps::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 184
+  },
+  "src/lib/gravacaoEmCursoDeps.ts::gravacaoEmCursoDeps::OCP::entregarResultado": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/gravacaoMicrofone.ts::gravacaoMicrofone::Clean/Método::ligarOuvintes": {
+    "severity": "WARN",
+    "value": 22
+  },
+  "src/lib/gravacaoMicrofone.ts::gravacaoMicrofone::Clean/Params::pedirMicrofone": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/gravacaoMicrofone.ts::gravacaoMicrofone::OCP::ligarOuvintes": {
+    "severity": "WARN",
+    "value": 5
+  },
+  "src/lib/gravacaoSessoes.ts::gravacaoSessoes::Clean/Método::guardarGravacao": {
+    "severity": "WARN",
+    "value": 26
+  },
+  "src/lib/gravacaoSessoes.ts::gravacaoSessoes::Clean/Nesting::guardarGravacao": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravacaoSessoes.ts::gravacaoSessoes::Clean/Params::guardarGravacao": {
+    "severity": "WARN",
+    "value": 3
   },
   "src/lib/gravacoes-banco.ts::gravacoes-banco::Clean/Nesting::abrirUma": {
     "severity": "WARN",
@@ -611,6 +927,18 @@
     "severity": "WARN",
     "value": 4
   },
+  "src/lib/gravacoes-consultas.ts::ConsultasDasGravacoes::Clean/Nesting::blob": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravacoes-consultas.ts::ConsultasDasGravacoes::Clean/Nesting::listar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravacoes-consultas.ts::ConsultasDasGravacoes::Clean/Nesting::resumo": {
+    "severity": "WARN",
+    "value": 2
+  },
   "src/lib/gravacoes-registros.ts::gravacoes-registros::Clean/Nesting::metaRecuperada": {
     "severity": "WARN",
     "value": 3
@@ -635,19 +963,11 @@
     "severity": "WARN",
     "value": 4
   },
-  "src/lib/gravacoes-consultas.ts::ConsultasDasGravacoes::Clean/Nesting::blob": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/gravacoes-consultas.ts::ConsultasDasGravacoes::Clean/Nesting::listar": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/gravacoes-consultas.ts::ConsultasDasGravacoes::Clean/Nesting::resumo": {
-    "severity": "WARN",
-    "value": 2
-  },
   "src/lib/gravacoes-sessoes.ts::SessoesDasGravacoes::Clean/Nesting::abrirSessao": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravacoes-sessoes.ts::SessoesDasGravacoes::Clean/Nesting::guardarPedaco": {
     "severity": "WARN",
     "value": 2
   },
@@ -666,26 +986,6 @@
   "src/lib/gravacoes.ts::gravacoes::Clean/Params::formatarData": {
     "severity": "WARN",
     "value": 3
-  },
-  "src/lib/filtroNeuralNoGravador.ts::filtroNeuralNoGravador::Clean/Método::ligarFiltroNeural": {
-    "severity": "WARN",
-    "value": 20
-  },
-  "src/lib/filtroNeuralNoGravador.ts::filtroNeuralNoGravador::Clean/Nesting::ligarFiltroNeural": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/filtroNeuralNoGravador.ts::filtroNeuralNoGravador::Clean/Params::carregarFiltro": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src/lib/filtroNeuralNoGravador.ts::filtroNeuralNoGravador::Clean/Params::ligarFiltroNeural": {
-    "severity": "WARN",
-    "value": 4
-  },
-  "src/lib/filtroNeuralNoGravador.ts::filtroNeuralNoGravador::OCP::carregarFiltro": {
-    "severity": "WARN",
-    "value": 4
   },
   "src/lib/gravador.ts::Gravador::Clean/Método::comecar": {
     "severity": "WARN",
@@ -707,41 +1007,65 @@
     "severity": "WARN",
     "value": 11
   },
-  "src/lib/medidorDoGravador.ts::MedidorDoGravador::Clean/Nesting::abrir": {
+  "src/lib/gravadorChave.ts::gravadorChave::Clean/Nesting::criarChaveDe": {
     "severity": "WARN",
     "value": 2
   },
-  "src/lib/medidorDoGravador.ts::MedidorDoGravador::DIP::": {
+  "src/lib/gravadorFoco.ts::gravadorFoco::Clean/Params::recuperarFoco": {
     "severity": "WARN",
     "value": 3
   },
-  "src/lib/recorderDoGravador.ts::recorderDoGravador::Clean/Método::pararEEntregar": {
+  "src/lib/gravadorLinhas.ts::gravadorLinhas::Clean/Nesting::calcularFixadas": {
     "severity": "WARN",
-    "value": 24
+    "value": 2
   },
-  "src/lib/recorderDoGravador.ts::recorderDoGravador::Clean/Params::guardarPedaco": {
+  "src/lib/gravadorLinhas.ts::gravadorLinhas::Clean/Nesting::montarLinhas": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravadorLinhas.ts::gravadorLinhas::Clean/Params::rotuloDoGrupo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/gravadorLista.svelte.ts::ListaDeGravacoes::Clean/Nesting::carregarTudo": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravadorLista.svelte.ts::ListaDeGravacoes::Clean/Params::receber": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/gravadorLista.svelte.ts::ListaDeGravacoes::SRP::": {
+    "severity": "WARN",
+    "value": 11
+  },
+  "src/lib/gravadorLista.svelte.ts::gravadorLista.svelte::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 163
+  },
+  "src/lib/gravados.ts::Gravados::Clean/Nesting::criar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravados.ts::Gravados::Clean/Params::carregar": {
     "severity": "WARN",
     "value": 4
   },
-  "src/lib/recorderDoGravador.ts::recorderDoGravador::Clean/Params::ligarOuvintes": {
+  "src/lib/gravados.ts::Gravados::Clean/Params::criar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/gravarComOHino.ts::gravarComOHino::Clean/Nesting::gravarComOHino": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/gravarComOHino.ts::gravarComOHino::OCP::decidirGravarComOHino": {
     "severity": "WARN",
     "value": 4
   },
-  "tests/gravadorFiltro.test.ts::gravadorFiltro.test::Clean/Nesting::preparar": {
+  "src/lib/gravarComOHino.ts::gravarComOHino::OCP::gravarComOHino": {
     "severity": "WARN",
-    "value": 3
-  },
-  "src/lib/hinario/hinario.svelte.ts::hinario.svelte::Clean/Método::baixar": {
-    "severity": "WARN",
-    "value": 29
-  },
-  "src/lib/hinario/hinario.svelte.ts::hinario.svelte::Clean/Nesting::baixar": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src/lib/hinario/hinario.svelte.ts::hinario.svelte::Clean/Nesting::remover": {
-    "severity": "WARN",
-    "value": 3
+    "value": 4
   },
   "src/lib/hinario/texto.ts::texto::Clean/Nesting::textoDoHinario": {
     "severity": "WARN",
@@ -759,6 +1083,34 @@
     "severity": "WARN",
     "value": 4
   },
+  "src/lib/importacao.svelte.ts::importacao.svelte::Clean/Nesting::baixar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/importacao.svelte.ts::importacao.svelte::Clean/Nesting::criarImportacao": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/importacao.svelte.ts::importacao.svelte::Clean/Nesting::executar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/importacao.svelte.ts::importacao.svelte::Clean/Nesting::publico": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/importacao.svelte.ts::importacao.svelte::Clean/Nesting::remover": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/importacao.svelte.ts::importacao.svelte::Clean/Params::baixar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/importacao.svelte.ts::importacao.svelte::Clean/Params::executar": {
+    "severity": "WARN",
+    "value": 3
+  },
   "src/lib/karaoke.ts::karaoke::Clean/Nesting::confere": {
     "severity": "WARN",
     "value": 3
@@ -766,6 +1118,10 @@
   "src/lib/karaoke.ts::karaoke::Clean/Nesting::marcasDaVez": {
     "severity": "WARN",
     "value": 3
+  },
+  "src/lib/karaokeNaTela.ts::karaokeNaTela::Clean/Nesting::rolarAteALinha": {
+    "severity": "WARN",
+    "value": 2
   },
   "src/lib/letra.ts::letra::Clean/Método::estrofes": {
     "severity": "WARN",
@@ -779,6 +1135,18 @@
     "severity": "WARN",
     "value": 169
   },
+  "src/lib/lugarDoHino.svelte.ts::lugarDoHino.svelte::Clean/Params::guardarLugar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/medidorDoGravador.ts::MedidorDoGravador::Clean/Nesting::abrir": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/medidorDoGravador.ts::MedidorDoGravador::DIP::": {
+    "severity": "WARN",
+    "value": 3
+  },
   "src/lib/metaGravacao.ts::metaGravacao::Clean/Nesting::normalizarMeta": {
     "severity": "WARN",
     "value": 2
@@ -789,15 +1157,11 @@
   },
   "src/lib/metronomo.svelte.ts::EstadoMetronomo::SRP::": {
     "severity": "WARN",
-    "value": 11
+    "value": 10
   },
-  "src/lib/metronomo.ts::Metronomo::Clean/Nesting::fechar": {
+  "src/lib/metronomo.ts::Metronomo::Clean/Método::olharAdiante": {
     "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/metronomo.ts::Metronomo::Clean/Nesting::ligar": {
-    "severity": "WARN",
-    "value": 2
+    "value": 20
   },
   "src/lib/metronomo.ts::Metronomo::SRP::": {
     "severity": "WARN",
@@ -813,7 +1177,11 @@
   },
   "src/lib/metronomoLeitura.ts::LeituraDoMetronomo::SRP::": {
     "severity": "WARN",
-    "value": 8
+    "value": 11
+  },
+  "src/lib/metronomoPoda.ts::metronomoPoda::Clean/Params::podar": {
+    "severity": "WARN",
+    "value": 3
   },
   "src/lib/metronomoPosicao.ts::metronomoPosicao::Clean/Params::posicaoDoPendulo": {
     "severity": "WARN",
@@ -822,14 +1190,6 @@
   "src/lib/metronomoPosicao.ts::metronomoPosicao::Clean/Params::progressoNoCompasso": {
     "severity": "WARN",
     "value": 4
-  },
-  "src/lib/metronomoPrefs.ts::metronomoPrefs::Clean/Nesting::normalizarPref": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/metronomoPrefs.ts::metronomoPrefs::OCP::normalizarPref": {
-    "severity": "WARN",
-    "value": 5
   },
   "src/lib/notacao.ts::notacao::Clean/Params::nomeDaNotaPorExtenso": {
     "severity": "WARN",
@@ -895,6 +1255,10 @@
     "severity": "WARN",
     "value": 4
   },
+  "src/lib/partitura.ts::partitura::Clean/Params::partituraDoHino": {
+    "severity": "WARN",
+    "value": 3
+  },
   "src/lib/partituraCurva.ts::partituraCurva::Clean/Método::criarCurva": {
     "severity": "WARN",
     "value": 21
@@ -931,21 +1295,37 @@
     "severity": "WARN",
     "value": 4
   },
-  "src/lib/partituras/partituras.svelte.ts::partituras.svelte::Clean/Método::baixar": {
+  "src/lib/partituras/loja.svelte.ts::loja.svelte::Clean/Método::criarLoja": {
     "severity": "WARN",
-    "value": 24
+    "value": 29
   },
-  "src/lib/partituras/partituras.svelte.ts::partituras.svelte::Clean/Nesting::baixar": {
+  "src/lib/partituras/loja.svelte.ts::loja.svelte::Clean/Nesting::criarLoja": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/partituras/loja.svelte.ts::loja.svelte::Clean/Params::baixarPacote": {
     "severity": "WARN",
     "value": 3
   },
-  "src/lib/partituras/partituras.svelte.ts::partituras.svelte::Clean/Nesting::remover": {
+  "src/lib/partituras/loja.svelte.ts::loja.svelte::SRP::": {
+    "severity": "WARN",
+    "value": 15
+  },
+  "src/lib/partituras/tonalidade.ts::tonalidade::Clean/Params::tonalidadeNoTom": {
     "severity": "WARN",
     "value": 3
   },
-  "src/lib/partituras/partituras.svelte.ts::partituras.svelte::OCP::baixar": {
+  "src/lib/partituras/versoes.svelte.ts::versoes.svelte::Clean/Nesting::ler": {
     "severity": "WARN",
-    "value": 4
+    "value": 2
+  },
+  "src/lib/posicaoTroca.ts::posicaoTroca::Clean/Nesting::maisProxima": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/posicaoTroca.ts::posicaoTroca::Clean/Nesting::normalizarPosicao": {
+    "severity": "WARN",
+    "value": 3
   },
   "src/lib/preferencias-leitura.ts::preferencias-leitura::Clean/Nesting::salvarZoomPartitura": {
     "severity": "WARN",
@@ -962,6 +1342,82 @@
   "src/lib/preferencias-voz.ts::preferencias-voz::OCP::lerVoz": {
     "severity": "WARN",
     "value": 4
+  },
+  "src/lib/recorderDoGravador.ts::recorderDoGravador::Clean/Método::pararEEntregar": {
+    "severity": "WARN",
+    "value": 24
+  },
+  "src/lib/recorderDoGravador.ts::recorderDoGravador::Clean/Params::guardarPedaco": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/recorderDoGravador.ts::recorderDoGravador::Clean/Params::ligarOuvintes": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/reproducao.svelte.ts::reproducao.svelte::Clean/Método::iniciarSom": {
+    "severity": "WARN",
+    "value": 25
+  },
+  "src/lib/reproducao.svelte.ts::reproducao.svelte::Clean/Params::iniciarSom": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/reproducao.svelte.ts::reproducao.svelte::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 155
+  },
+  "src/lib/reproducao.svelte.ts::reproducao.svelte::SRP::": {
+    "severity": "WARN",
+    "value": 18
+  },
+  "src/lib/reproducaoAgenda.svelte.ts::reproducaoAgenda.svelte::Clean/Método::irPara": {
+    "severity": "WARN",
+    "value": 22
+  },
+  "src/lib/reproducaoAgenda.svelte.ts::reproducaoAgenda.svelte::Clean/Nesting::reagendar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/reproducaoAgenda.svelte.ts::reproducaoAgenda.svelte::OCP::continuar": {
+    "severity": "WARN",
+    "value": 5
+  },
+  "src/lib/reproducaoAgenda.svelte.ts::reproducaoAgenda.svelte::OCP::irPara": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/reproducaoPlano.ts::reproducaoPlano::Clean/Params::parteTocandoDe": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/reproducaoPlano.ts::reproducaoPlano::Clean/Params::planejar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/reproducaoPlano.ts::reproducaoPlano::Clean/Params::pontoDoHino": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/rolagemDaPartitura.ts::RolagemDaPartitura::Clean/Método::rolarVertical": {
+    "severity": "WARN",
+    "value": 21
+  },
+  "src/lib/rolagemDaPartitura.ts::RolagemDaPartitura::OCP::rolarSePreciso": {
+    "severity": "WARN",
+    "value": 5
+  },
+  "src/lib/rolagemDaPartitura.ts::RolagemDaPartitura::SRP::": {
+    "severity": "WARN",
+    "value": 9
+  },
+  "src/lib/rolagemManual.ts::rolagemManual::Clean/Nesting::instalar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/rolagemManual.ts::rolagemManual::Clean/Params::pausaAcabou": {
+    "severity": "WARN",
+    "value": 3
   },
   "src/lib/ruido.ts::ruido::Clean/Nesting::criarFiltro": {
     "severity": "WARN",
@@ -983,6 +1439,10 @@
     "severity": "WARN",
     "value": 2
   },
+  "src/lib/servico.ts::servico::Clean/Params::sincronizarServico": {
+    "severity": "WARN",
+    "value": 3
+  },
   "src/lib/servico.ts::servico::Clean/Tamanho::": {
     "severity": "WARN",
     "value": 161
@@ -990,6 +1450,38 @@
   "src/lib/servico.ts::servico::SRP::": {
     "severity": "WARN",
     "value": 18
+  },
+  "src/lib/sintese-nota.ts::sintese-nota::Clean/Método::agendarNota": {
+    "severity": "WARN",
+    "value": 20
+  },
+  "src/lib/sintese-nota.ts::sintese-nota::Clean/Params::agendarNota": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/sintese-nota.ts::sintese-nota::Clean/Params::ondaDaNota": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/sintetizador.ts::Sintetizador::Clean/Nesting::contextoPronto": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "src/lib/sintetizador.ts::Sintetizador::OCP::contextoPronto": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "src/lib/sintetizador.ts::Sintetizador::SRP::": {
+    "severity": "WARN",
+    "value": 10
+  },
+  "src/lib/sintetizador.ts::sintetizador::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 188
+  },
+  "src/lib/sintetizadorApoio.ts::sintetizadorApoio::Clean/Params::montarCadeia": {
+    "severity": "WARN",
+    "value": 3
   },
   "src/lib/sons/armazenamento.ts::armazenamento::Clean/Método::listar": {
     "severity": "WARN",
@@ -1075,6 +1567,10 @@
     "severity": "WARN",
     "value": 4
   },
+  "src/lib/tema.svelte.ts::tema.svelte::Clean/Params::aplicarAtributo": {
+    "severity": "WARN",
+    "value": 3
+  },
   "src/lib/timbres.ts::timbres::Clean/Nesting::perfilDaNota": {
     "severity": "WARN",
     "value": 2
@@ -1090,6 +1586,14 @@
   "src/lib/tom.ts::TomSustentado::SRP::": {
     "severity": "WARN",
     "value": 8
+  },
+  "src/lib/trocaRapida.ts::trocaRapida::Clean/Params::destinoDaTroca": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "src/lib/trocaRapida.ts::trocaRapida::Clean/Params::visivelAoRolar": {
+    "severity": "WARN",
+    "value": 3
   },
   "src/lib/vezes.ts::vezes::Clean/Nesting::montarTudo": {
     "severity": "WARN",
@@ -1127,69 +1631,33 @@
     "severity": "WARN",
     "value": 4
   },
-  "src/routes/ajustes/+page.svelte::ajustes/+page::Clean/Nesting::remover": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src/routes/ajustes/+page.svelte::ajustes/+page::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 199
-  },
   "src/routes/ajustes/+page.svelte::ajustes/+page::Clean/Template::": {
     "severity": "WARN",
-    "value": 292
-  },
-  "src/routes/ajustes/+page.svelte::ajustes/+page::SRP::": {
-    "severity": "WARN",
-    "value": 17
-  },
-  "src/routes/hino/[numero]/+page.svelte::hino/[numero]/+page::Clean/Método::$effect@L117": {
-    "severity": "WARN",
-    "value": 26
-  },
-  "src/routes/hino/[numero]/+page.svelte::hino/[numero]/+page::Clean/Método::$effect@L167": {
-    "severity": "WARN",
-    "value": 25
-  },
-  "src/routes/hino/[numero]/+page.svelte::hino/[numero]/+page::Clean/Nesting::$effect@L117": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/routes/hino/[numero]/+page.svelte::hino/[numero]/+page::Clean/Nesting::$effect@L167": {
-    "severity": "WARN",
-    "value": 2
+    "value": 294
   },
   "src/routes/hino/[numero]/+page.svelte::hino/[numero]/+page::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 229
-  },
-  "src/routes/hino/[numero]/+page.svelte::hino/[numero]/+page::OCP::$effect@L117": {
-    "severity": "WARN",
-    "value": 4
-  },
-  "src/routes/hino/[numero]/+page.svelte::hino/[numero]/+page::OCP::$effect@L167": {
-    "severity": "WARN",
-    "value": 5
-  },
-  "src/routes/hino/[numero]/+page.svelte::hino/[numero]/+page::OCP::atualizarKaraoke": {
-    "severity": "WARN",
-    "value": 4
+    "value": 204
   },
   "src/routes/hino/[numero]/+page.svelte::hino/[numero]/+page::SRP::": {
     "severity": "WARN",
-    "value": 18
+    "value": 17
   },
-  "tests/amostras.ts::amostras::Clean/Nesting::hinoComFinal": {
+  "tests/afinador.test.ts::afinador.test::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 2
+    "value": 314
+  },
+  "tests/ajustesTextos.test.ts::ajustesTextos.test::Clean/Nesting::m": {
+    "severity": "WARN",
+    "value": 3
   },
   "tests/amostras.ts::amostras::Clean/Params::escada": {
     "severity": "WARN",
     "value": 4
   },
-  "tests/apoio-gravacoes.ts::apoio-gravacoes::Clean/Nesting::fabricaMuda": {
+  "tests/apoio-diagnostico.ts::apoio-diagnostico::Clean/Nesting::novoContexto": {
     "severity": "WARN",
-    "value": 2
+    "value": 4
   },
   "tests/busca-hinos.test.ts::busca-hinos.test::Clean/Tamanho::": {
     "severity": "WARN",
@@ -1199,13 +1667,25 @@
     "severity": "WARN",
     "value": 4
   },
+  "tests/diagnosticoSom.test.ts::diagnosticoSom.test::Clean/Params::ruido": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tests/diagnosticoSom.test.ts::diagnosticoSom.test::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 317
+  },
+  "tests/diagnosticoSomTeste.test.ts::diagnosticoSomTeste.test::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 351
+  },
   "tests/estilos.test.ts::estilos.test::Clean/Nesting::executar": {
     "severity": "WARN",
     "value": 3
   },
   "tests/gravacaoEmCurso.test.ts::gravacaoEmCurso.test::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 308
+    "value": 395
   },
   "tests/gravador.test.ts::gravador.test::Clean/Nesting::preparar": {
     "severity": "WARN",
@@ -1215,17 +1695,53 @@
     "severity": "WARN",
     "value": 491
   },
+  "tests/gravadorFiltro.test.ts::gravadorFiltro.test::Clean/Nesting::preparar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tests/gravarComOHino.test.ts::gravarComOHino.test::Clean/Params::atores": {
+    "severity": "WARN",
+    "value": 3
+  },
   "tests/metronomo.test.ts::metronomo.test::Clean/Nesting::ganhoFalso": {
     "severity": "WARN",
     "value": 3
   },
   "tests/metronomo.test.ts::metronomo.test::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 403
+    "value": 469
+  },
+  "tests/partituras-atualizacao.test.ts::partituras-atualizacao.test::Clean/Nesting::m": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tests/rolagemPartitura.test.ts::rolagemPartitura.test::Clean/Nesting::tela": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tests/rolagemPartitura.test.ts::rolagemPartitura.test::Clean/Params::tela": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tests/servico.test.ts::servico.test::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 325
+  },
+  "tests/sintetizador-caracterizacao.test.ts::sintetizador-caracterizacao.test::Clean/Nesting::no": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tests/sintetizador-caracterizacao.test.ts::sintetizador-caracterizacao.test::Clean/Nesting::param": {
+    "severity": "WARN",
+    "value": 3
   },
   "tests/sintetizador.test.ts::FakeCtx::Clean/Nesting::createBiquadFilter": {
     "severity": "WARN",
     "value": 3
+  },
+  "tests/sintetizador.test.ts::sintetizador.test::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 365
   },
   "tests/sons-baixar.test.ts::sons-baixar.test::Clean/Nesting::corpo": {
     "severity": "WARN",
@@ -1235,177 +1751,93 @@
     "severity": "WARN",
     "value": 3
   },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Método::analisar_nota": {
-    "severity": "FAIL",
-    "value": 44
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Método::calibrar": {
-    "severity": "WARN",
-    "value": 26
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Método::comparar_niveis": {
-    "severity": "FAIL",
-    "value": 33
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Método::comparar_orgaos": {
-    "severity": "FAIL",
-    "value": 46
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Método::corte_de_abertura": {
-    "severity": "WARN",
-    "value": 21
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Método::espectro_harmonico": {
-    "severity": "WARN",
-    "value": 26
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Método::main": {
-    "severity": "FAIL",
-    "value": 59
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Método::medir_distancia": {
-    "severity": "WARN",
-    "value": 28
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Método::nivel_do_instrumento": {
-    "severity": "WARN",
-    "value": 21
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Nesting::analisar_nota": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Nesting::calibrar": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Nesting::comparar_orgaos": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Nesting::corte_de_abertura": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Nesting::espectro_harmonico": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Nesting::main": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Nesting::medir_distancia": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Nesting::nivel_do_instrumento": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Params::amplitudes_em": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Params::corte_de_abertura": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Params::espectro_harmonico": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Params::nivel_do_instrumento": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Params::rms_janelas": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/analisar-timbres.py::analisar-timbres::Clean/Tamanho::": {
-    "severity": "FAIL",
-    "value": 515
-  },
-  "tools/analisar-timbres.py::analisar-timbres::OCP::analisar_nota": {
-    "severity": "FAIL",
-    "value": 8
-  },
-  "tools/analisar-timbres.py::analisar-timbres::OCP::calibrar": {
-    "severity": "FAIL",
-    "value": 6
-  },
-  "tools/analisar-timbres.py::analisar-timbres::OCP::comparar_niveis": {
-    "severity": "FAIL",
-    "value": 9
-  },
-  "tools/analisar-timbres.py::analisar-timbres::OCP::comparar_orgaos": {
-    "severity": "FAIL",
-    "value": 14
-  },
-  "tools/analisar-timbres.py::analisar-timbres::OCP::espectro_harmonico": {
-    "severity": "WARN",
-    "value": 5
-  },
-  "tools/analisar-timbres.py::analisar-timbres::OCP::interpolar": {
-    "severity": "FAIL",
-    "value": 8
-  },
   "tools/analisar-timbres.py::analisar-timbres::OCP::main": {
-    "severity": "FAIL",
-    "value": 17
-  },
-  "tools/analisar-timbres.py::analisar-timbres::OCP::medir_distancia": {
     "severity": "WARN",
-    "value": 5
+    "value": 4
   },
-  "tools/analisar-timbres.py::analisar-timbres::OCP::nivel_do_instrumento": {
-    "severity": "FAIL",
-    "value": 6
-  },
-  "tools/analisar-timbres.py::analisar-timbres::SRP::": {
-    "severity": "FAIL",
-    "value": 23
-  },
-  "tools/baixar-sons-gm.py::baixar-sons-gm::Clean/Método::main": {
+  "tools/aplicar.py::aplicar::Clean/Params::aplicar_ou_simular": {
     "severity": "WARN",
-    "value": 24
+    "value": 3
   },
-  "tools/baixar-sons-gm.py::baixar-sons-gm::Clean/Nesting::main": {
+  "tools/baixar-sons-gm.py::baixar-sons-gm::Clean/Nesting::_baixar_todos": {
     "severity": "WARN",
     "value": 2
   },
-  "tools/baixar-sons-gm.py::baixar-sons-gm::OCP::main": {
+  "tools/bump.py::bump::Clean/Método::regras": {
     "severity": "WARN",
-    "value": 5
+    "value": 20
   },
-  "tools/contraste.py::contraste::Clean/Método::ler_tokens": {
-    "severity": "FAIL",
-    "value": 36
+  "tools/bump.py::bump::Clean/Nesting::gravar": {
+    "severity": "WARN",
+    "value": 2
   },
-  "tools/contraste.py::contraste::Clean/Método::main": {
-    "severity": "FAIL",
-    "value": 86
+  "tools/bump.py::bump::Clean/Params::concluir": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/bump.py::bump::Clean/Params::mostrar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/bump.py::bump::Clean/Params::trocar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/bump.py::bump::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 208
+  },
+  "tools/bump.py::bump::SRP::": {
+    "severity": "WARN",
+    "value": 15
+  },
+  "tools/contraste.py::contraste::Clean/Nesting::conferir_estilo": {
+    "severity": "WARN",
+    "value": 2
   },
   "tools/contraste.py::contraste::Clean/Nesting::ler_tokens": {
     "severity": "WARN",
     "value": 2
   },
-  "tools/contraste.py::contraste::Clean/Nesting::main": {
-    "severity": "FAIL",
-    "value": 4
+  "tools/contraste.py::contraste::Clean/Params::conferir_estilo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/contraste.py::contraste::Clean/Params::conferir_par_alto": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/contraste.py::contraste::Clean/Params::guardar_tokens": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/contraste.py::contraste::Clean/Params::imprimir_par_alto": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/contraste.py::contraste::Clean/Params::paletas_finais": {
+    "severity": "WARN",
+    "value": 3
   },
   "tools/contraste.py::contraste::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 186
+    "value": 245
   },
-  "tools/contraste.py::contraste::OCP::ler_tokens": {
-    "severity": "FAIL",
-    "value": 7
+  "tools/contraste.py::contraste::OCP::conferir_estilo": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/contraste.py::contraste::OCP::conferir_par_alto": {
+    "severity": "WARN",
+    "value": 4
   },
   "tools/contraste.py::contraste::OCP::main": {
-    "severity": "FAIL",
-    "value": 32
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/contraste.py::contraste::SRP::": {
+    "severity": "WARN",
+    "value": 18
   },
   "tools/exemplo/compassos.py::_Divisor::Clean/Nesting::evento": {
     "severity": "WARN",
@@ -1429,15 +1861,15 @@
   },
   "tools/exemplo/letra.py::Alinhador::Clean/Params::_marca": {
     "severity": "WARN",
-    "value": 4
-  },
-  "tools/exemplo/letra.py::Alinhador::OCP::estrofe": {
-    "severity": "WARN",
-    "value": 5
+    "value": 3
   },
   "tools/exemplo/letra.py::letra::Clean/Params::_lirica": {
     "severity": "WARN",
     "value": 3
+  },
+  "tools/exemplo/lilypond.py::_Leitor::OCP::_evento": {
+    "severity": "WARN",
+    "value": 4
   },
   "tools/exemplo/lilypond.py::_Leitor::OCP::passo": {
     "severity": "WARN",
@@ -1445,7 +1877,7 @@
   },
   "tools/exemplo/lilypond.py::lilypond::Clean/Nesting::_bloco": {
     "severity": "WARN",
-    "value": 3
+    "value": 2
   },
   "tools/exemplo/lilypond.py::lilypond::Clean/Nesting::_comando": {
     "severity": "WARN",
@@ -1467,21 +1899,9 @@
     "severity": "WARN",
     "value": 3
   },
-  "tools/exemplo/lilypond.py::lilypond::Clean/Params::_nota": {
-    "severity": "WARN",
-    "value": 4
-  },
   "tools/exemplo/lilypond.py::lilypond::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 247
-  },
-  "tools/exemplo/lilypond.py::lilypond::OCP::_bloco": {
-    "severity": "WARN",
-    "value": 4
-  },
-  "tools/exemplo/lilypond.py::lilypond::OCP::_nota": {
-    "severity": "WARN",
-    "value": 4
+    "value": 243
   },
   "tools/exemplo/lilypond.py::lilypond::OCP::_resolver_ligaduras": {
     "severity": "WARN",
@@ -1489,11 +1909,7 @@
   },
   "tools/exemplo/lilypond.py::lilypond::SRP::": {
     "severity": "WARN",
-    "value": 17
-  },
-  "tools/exemplo/montagem.py::montagem::OCP::vozes_do_hino": {
-    "severity": "WARN",
-    "value": 5
+    "value": 16
   },
   "tools/exemplo/mscx.py::mscx::Clean/Nesting::_figura": {
     "severity": "WARN",
@@ -1505,9 +1921,13 @@
   },
   "tools/exemplo/mscx.py::mscx::Clean/Params::_medida": {
     "severity": "WARN",
-    "value": 4
+    "value": 3
   },
   "tools/exemplo/mscx.py::mscx::Clean/Params::_pauta": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/exemplo/mscx.py::mscx::Clean/Params::_pecas": {
     "severity": "WARN",
     "value": 3
   },
@@ -1518,10 +1938,6 @@
   "tools/exemplo/mscx.py::mscx::OCP::_figura": {
     "severity": "WARN",
     "value": 4
-  },
-  "tools/exemplo/mscx.py::mscx::OCP::_medida": {
-    "severity": "WARN",
-    "value": 5
   },
   "tools/exemplo/musicxml.py::musicxml::Clean/Nesting::_nota": {
     "severity": "WARN",
@@ -1535,13 +1951,17 @@
     "severity": "WARN",
     "value": 3
   },
+  "tools/exemplo/musicxml.py::musicxml::Clean/Params::_marcas_de_liga": {
+    "severity": "WARN",
+    "value": 3
+  },
   "tools/exemplo/musicxml.py::musicxml::Clean/Params::_nota": {
     "severity": "WARN",
     "value": 3
   },
   "tools/exemplo/musicxml.py::musicxml::Clean/Params::_pausa": {
     "severity": "WARN",
-    "value": 4
+    "value": 3
   },
   "tools/exemplo/musicxml.py::musicxml::Clean/Params::_vigas_da_nota": {
     "severity": "WARN",
@@ -1549,23 +1969,23 @@
   },
   "tools/exemplo/musicxml.py::musicxml::Clean/Params::_vizinho": {
     "severity": "WARN",
-    "value": 4
+    "value": 3
   },
   "tools/exemplo/musicxml.py::musicxml::Clean/Params::montar": {
     "severity": "WARN",
     "value": 3
   },
-  "tools/exemplo/musicxml.py::musicxml::OCP::_liga": {
-    "severity": "WARN",
-    "value": 5
-  },
   "tools/exemplo/musicxml.py::musicxml::OCP::_vigas": {
     "severity": "WARN",
-    "value": 5
+    "value": 4
   },
   "tools/exemplo/musicxml.py::musicxml::OCP::_vigas_da_nota": {
     "severity": "WARN",
     "value": 4
+  },
+  "tools/exemplo/musicxml.py::musicxml::SRP::": {
+    "severity": "WARN",
+    "value": 15
   },
   "tools/gerar-exemplo.py::gerar-exemplo::Clean/Nesting::com_titulos": {
     "severity": "WARN",
@@ -1579,45 +1999,37 @@
     "severity": "WARN",
     "value": 2
   },
+  "tools/gerar-exemplo.py::gerar-exemplo::Clean/Params::argumentos_do_gerador": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/gerar-exemplo.py::gerar-exemplo::Clean/Params::regravar_svg": {
+    "severity": "WARN",
+    "value": 3
+  },
   "tools/gerar-exemplo.py::gerar-exemplo::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 171
-  },
-  "tools/gerar-exemplo.py::gerar-exemplo::OCP::gerar_svg": {
-    "severity": "WARN",
-    "value": 5
+    "value": 220
   },
   "tools/gerar-exemplo.py::gerar-exemplo::OCP::gravar": {
     "severity": "WARN",
     "value": 4
   },
-  "tools/gerar-exemplo.py::gerar-exemplo::OCP::principal": {
+  "tools/gerar-exemplo.py::gerar-exemplo::OCP::simular": {
     "severity": "WARN",
     "value": 4
   },
-  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Método::gerar": {
-    "severity": "FAIL",
-    "value": 33
-  },
-  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Método::principal": {
+  "tools/gerar-exemplo.py::gerar-exemplo::SRP::": {
     "severity": "WARN",
-    "value": 20
-  },
-  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Método::separar_camadas": {
-    "severity": "WARN",
-    "value": 22
+    "value": 18
   },
   "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Nesting::gerar": {
     "severity": "WARN",
     "value": 2
   },
-  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Nesting::principal": {
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Nesting::problema_no_ambiente": {
     "severity": "WARN",
     "value": 2
-  },
-  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Nesting::raio_maximo": {
-    "severity": "WARN",
-    "value": 3
   },
   "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Nesting::sem_alfa": {
     "severity": "WARN",
@@ -1631,63 +2043,35 @@
     "severity": "WARN",
     "value": 3
   },
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Params::gravar_fontes": {
+    "severity": "WARN",
+    "value": 3
+  },
   "tools/gerar-icone-do-app.py::gerar-icone-do-app::Clean/Tamanho::": {
     "severity": "WARN",
-    "value": 227
+    "value": 245
   },
   "tools/gerar-icone-do-app.py::gerar-icone-do-app::OCP::desenhar": {
     "severity": "WARN",
     "value": 4
   },
   "tools/gerar-icone-do-app.py::gerar-icone-do-app::OCP::principal": {
-    "severity": "FAIL",
-    "value": 6
+    "severity": "WARN",
+    "value": 4
   },
-  "tools/gerar-icone-do-app.py::gerar-icone-do-app::OCP::separar_camadas": {
-    "severity": "FAIL",
-    "value": 6
+  "tools/gerar-icone-do-app.py::gerar-icone-do-app::SRP::": {
+    "severity": "WARN",
+    "value": 17
   },
   "tools/gerar-partituras.py::gerar-partituras::Clean/Método::gerar_hino": {
-    "severity": "FAIL",
-    "value": 38
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Método::marcar_notas": {
-    "severity": "FAIL",
-    "value": 65
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Método::principal": {
-    "severity": "FAIL",
-    "value": 44
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Método::tempos_do_desenho": {
     "severity": "WARN",
     "value": 24
   },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Método::tempos_no_compasso": {
-    "severity": "WARN",
-    "value": 23
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Nesting::achar_musescore": {
-    "severity": "WARN",
-    "value": 2
-  },
   "tools/gerar-partituras.py::gerar-partituras::Clean/Nesting::gerar_hino": {
     "severity": "WARN",
-    "value": 3
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Nesting::gravar": {
-    "severity": "WARN",
     "value": 2
   },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Nesting::inicios_absolutos": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Nesting::marcar_notas": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Nesting::principal": {
+  "tools/gerar-partituras.py::gerar-partituras::Clean/Nesting::gerar_tudo": {
     "severity": "WARN",
     "value": 2
   },
@@ -1695,169 +2079,137 @@
     "severity": "WARN",
     "value": 2
   },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Nesting::tempos_do_desenho": {
+  "tools/gerar-partituras.py::gerar-partituras::Clean/Params::desenhar_versao": {
     "severity": "WARN",
-    "value": 3
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Nesting::tempos_no_compasso": {
-    "severity": "FAIL",
     "value": 4
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Params::achar_musescore": {
-    "severity": "WARN",
-    "value": 3
   },
   "tools/gerar-partituras.py::gerar-partituras::Clean/Params::gerar_hino": {
-    "severity": "FAIL",
-    "value": 9
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Params::marcar_notas": {
     "severity": "WARN",
     "value": 3
   },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Params::mscx_para_musicxml": {
+  "tools/gerar-partituras.py::gerar-partituras::Clean/Params::gerar_tudo": {
     "severity": "WARN",
     "value": 4
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Params::processar": {
-    "severity": "FAIL",
-    "value": 8
-  },
-  "tools/gerar-partituras.py::gerar-partituras::Clean/Params::tempos_do_desenho": {
-    "severity": "WARN",
-    "value": 3
   },
   "tools/gerar-partituras.py::gerar-partituras::Clean/Tamanho::": {
-    "severity": "FAIL",
-    "value": 429
-  },
-  "tools/gerar-partituras.py::gerar-partituras::OCP::achar_musescore": {
     "severity": "WARN",
-    "value": 5
+    "value": 249
   },
-  "tools/gerar-partituras.py::gerar-partituras::OCP::gerar_hino": {
-    "severity": "FAIL",
-    "value": 10
-  },
-  "tools/gerar-partituras.py::gerar-partituras::OCP::gravar": {
+  "tools/gerar-partituras.py::gerar-partituras::OCP::gerar_tudo": {
     "severity": "WARN",
     "value": 4
   },
-  "tools/gerar-partituras.py::gerar-partituras::OCP::marcar_notas": {
-    "severity": "FAIL",
-    "value": 13
-  },
-  "tools/gerar-partituras.py::gerar-partituras::OCP::mscx_para_musicxml": {
+  "tools/gerar-partituras.py::gerar-partituras::OCP::hinos_da_pasta": {
     "severity": "WARN",
     "value": 4
   },
   "tools/gerar-partituras.py::gerar-partituras::OCP::principal": {
-    "severity": "FAIL",
-    "value": 9
-  },
-  "tools/gerar-partituras.py::gerar-partituras::OCP::processar": {
-    "severity": "FAIL",
-    "value": 8
-  },
-  "tools/gerar-partituras.py::gerar-partituras::OCP::tempos_do_desenho": {
-    "severity": "FAIL",
-    "value": 8
-  },
-  "tools/gerar-partituras.py::gerar-partituras::OCP::tempos_no_compasso": {
-    "severity": "FAIL",
-    "value": 7
-  },
-  "tools/gerar-partituras.py::gerar-partituras::SRP::": {
     "severity": "WARN",
-    "value": 21
+    "value": 5
   },
-  "tools/montar-manifesto-hinario.py::montar-manifesto-hinario::Clean/Método::montar": {
+  "tools/icone_svg.py::icone_svg::OCP::achar_grupo": {
     "severity": "WARN",
-    "value": 23
+    "value": 4
   },
-  "tools/montar-manifesto-hinario.py::montar-manifesto-hinario::OCP::montar": {
-    "severity": "FAIL",
-    "value": 7
-  },
-  "tools/montar-manifesto-sons.py::montar-manifesto-sons::Clean/Método::main": {
-    "severity": "FAIL",
-    "value": 46
-  },
-  "tools/montar-manifesto-sons.py::montar-manifesto-sons::Clean/Método::montar_pacotes": {
+  "tools/manifesto/pacote.py::pacote::Clean/Nesting::principal_pacote": {
     "severity": "WARN",
-    "value": 27
+    "value": 2
   },
-  "tools/montar-manifesto-sons.py::montar-manifesto-sons::Clean/Nesting::main": {
+  "tools/manifesto/pacote.py::pacote::Clean/Params::manifesto_do_pacote": {
     "severity": "WARN",
     "value": 3
+  },
+  "tools/manifesto/pacote.py::pacote::Clean/Params::montar_pacote": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/montar-manifesto-partituras.py::montar-manifesto-partituras::Clean/Nesting::principal": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/montar-manifesto-partituras.py::montar-manifesto-partituras::Clean/Params::montar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/montar-manifesto-partituras.py::montar-manifesto-partituras::OCP::juntar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/montar-manifesto-sons.py::montar-manifesto-sons::Clean/Nesting::_ler_grupo": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/montar-manifesto-sons.py::montar-manifesto-sons::Clean/Nesting::_ler_tamanhos_zip": {
+    "severity": "WARN",
+    "value": 2
   },
   "tools/montar-manifesto-sons.py::montar-manifesto-sons::Clean/Nesting::montar_pacotes": {
     "severity": "WARN",
     "value": 2
   },
+  "tools/montar-manifesto-sons.py::montar-manifesto-sons::Clean/Params::_montar_pacote": {
+    "severity": "WARN",
+    "value": 3
+  },
   "tools/montar-manifesto-sons.py::montar-manifesto-sons::Clean/Params::montar_pacotes": {
     "severity": "WARN",
     "value": 3
   },
-  "tools/montar-manifesto-sons.py::montar-manifesto-sons::OCP::main": {
-    "severity": "FAIL",
-    "value": 13
+  "tools/montar-manifesto-sons.py::montar-manifesto-sons::OCP::_arquivos_do_id": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/montar-manifesto-sons.py::montar-manifesto-sons::OCP::_montar_pacote": {
+    "severity": "WARN",
+    "value": 4
   },
   "tools/montar-manifesto-sons.py::montar-manifesto-sons::OCP::montar_pacotes": {
-    "severity": "FAIL",
-    "value": 12
+    "severity": "WARN",
+    "value": 4
   },
-  "tools/montar-pacote.py::montar-pacote::Clean/Método::principal": {
-    "severity": "FAIL",
-    "value": 31
+  "tools/montar-pacote.py::montar-pacote::Clean/Nesting::_gravar_zip": {
+    "severity": "WARN",
+    "value": 2
   },
-  "tools/montar-pacote.py::montar-pacote::Clean/Nesting::escrever_zip": {
+  "tools/montar-pacote.py::montar-pacote::Clean/Nesting::coletar_svgs": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/montar-pacote.py::montar-pacote::Clean/Nesting::descartar_paisagens_orfas": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/montar-pacote.py::montar-pacote::Clean/Params::_acrescentar_svg": {
     "severity": "WARN",
     "value": 3
   },
-  "tools/montar-pacote.py::montar-pacote::Clean/Nesting::principal": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/montar-pacote.py::montar-pacote::OCP::principal": {
-    "severity": "FAIL",
-    "value": 9
-  },
-  "tools/mscx2json/src/cli.rs::Opcoes::Clean/Método::ler": {
-    "severity": "WARN",
-    "value": 23
-  },
-  "tools/mscx2json/src/cli.rs::Opcoes::Clean/Nesting::ler": {
-    "severity": "WARN",
-    "value": 2
-  },
   "tools/mscx2json/src/cli.rs::cli::Clean/Método::executar_conversao": {
     "severity": "WARN",
-    "value": 27
-  },
-  "tools/mscx2json/src/cli.rs::cli::Clean/Nesting::converter_arquivos": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/mscx2json/src/cli.rs::cli::Clean/Nesting::listar_arquivos": {
-    "severity": "WARN",
-    "value": 2
+    "value": 28
   },
   "tools/mscx2json/src/cli.rs::cli::Clean/Nesting::relatorio_de_avisos": {
     "severity": "WARN",
     "value": 2
   },
-  "tools/mscx2json/src/cli.rs::cli::Clean/Params::converter_arquivo": {
+  "tools/mscx2json/src/cli/arquivos.rs::arquivos::Clean/Nesting::converter_arquivos": {
     "severity": "WARN",
-    "value": 4
+    "value": 2
   },
-  "tools/mscx2json/src/cli.rs::cli::Clean/Params::converter_arquivos": {
+  "tools/mscx2json/src/cli/arquivos.rs::arquivos::Clean/Nesting::listar_arquivos": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/mscx2json/src/cli/arquivos.rs::arquivos::Clean/Params::converter_arquivo": {
     "severity": "WARN",
     "value": 3
   },
-  "tools/mscx2json/src/cli.rs::cli::Clean/Tamanho::": {
+  "tools/mscx2json/src/cli/opcoes.rs::Opcoes::Clean/Método::ler": {
     "severity": "WARN",
-    "value": 224
+    "value": 23
+  },
+  "tools/mscx2json/src/cli/opcoes.rs::Opcoes::Clean/Nesting::ler": {
+    "severity": "WARN",
+    "value": 2
   },
   "tools/mscx2json/src/conclusao.rs::Leitura::Clean/Método::montar_hino": {
     "severity": "WARN",
@@ -1887,27 +2239,11 @@
     "severity": "WARN",
     "value": 3
   },
-  "tools/mscx2json/src/coro.rs::coro::Clean/Método::dona_do_resto": {
-    "severity": "WARN",
-    "value": 23
-  },
-  "tools/mscx2json/src/coro.rs::coro::Clean/Método::refrao_com_estrofe_trocada": {
-    "severity": "WARN",
-    "value": 22
-  },
   "tools/mscx2json/src/coro.rs::coro::Clean/Método::separar_o_coro": {
     "severity": "WARN",
     "value": 22
   },
-  "tools/mscx2json/src/coro.rs::coro::Clean/Método::separar_o_final": {
-    "severity": "WARN",
-    "value": 23
-  },
   "tools/mscx2json/src/coro.rs::coro::Clean/Nesting::instante_do_coro": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/mscx2json/src/coro.rs::coro::Clean/Nesting::separar_o_final": {
     "severity": "WARN",
     "value": 2
   },
@@ -1915,9 +2251,17 @@
     "severity": "WARN",
     "value": 3
   },
-  "tools/mscx2json/src/coro.rs::coro::Clean/Tamanho::": {
+  "tools/mscx2json/src/coro/final_da_letra.rs::final_da_letra::Clean/Método::separar_o_final": {
     "severity": "WARN",
-    "value": 195
+    "value": 23
+  },
+  "tools/mscx2json/src/coro/final_da_letra.rs::final_da_letra::Clean/Nesting::separar_o_final": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/mscx2json/src/coro/refrao.rs::refrao::Clean/Método::refrao_com_estrofe_trocada": {
+    "severity": "WARN",
+    "value": 22
   },
   "tools/mscx2json/src/correcoes.rs::correcoes::testes::Clean/Params::s": {
     "severity": "WARN",
@@ -1926,14 +2270,6 @@
   "tools/mscx2json/src/correcoes.rs::correcoes::testes::Clean/Tamanho::": {
     "severity": "WARN",
     "value": 341
-  },
-  "tools/mscx2json/src/correcoes/aplicacao.rs::aplicacao::Clean/Método::aplicar_uma": {
-    "severity": "WARN",
-    "value": 23
-  },
-  "tools/mscx2json/src/correcoes/aplicacao.rs::aplicacao::Clean/Método::sequencia": {
-    "severity": "WARN",
-    "value": 21
   },
   "tools/mscx2json/src/correcoes/aplicacao.rs::aplicacao::Clean/Nesting::efetivar": {
     "severity": "WARN",
@@ -1960,6 +2296,10 @@
     "value": 4
   },
   "tools/mscx2json/src/correcoes/aplicacao.rs::aplicacao::Clean/Params::ligar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/mscx2json/src/correcoes/aplicacao.rs::aplicacao::Clean/Params::nao_aplicada": {
     "severity": "WARN",
     "value": 3
   },
@@ -1999,13 +2339,9 @@
     "severity": "WARN",
     "value": 20
   },
-  "tools/mscx2json/src/leitura.rs::Leitura::Clean/Método::nova": {
-    "severity": "WARN",
-    "value": 22
-  },
   "tools/mscx2json/src/leitura.rs::Leitura::Clean/Método::percorrer_fonte": {
     "severity": "WARN",
-    "value": 21
+    "value": 20
   },
   "tools/mscx2json/src/leitura.rs::Leitura::Clean/Nesting::ler_compassos": {
     "severity": "WARN",
@@ -2051,18 +2387,6 @@
     "severity": "WARN",
     "value": 2
   },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Nesting::fecha_asterisco": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Nesting::fecha_asteriscos_na_respiracao": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Nesting::notas_do_acorde": {
-    "severity": "WARN",
-    "value": 2
-  },
   "tools/mscx2json/src/percurso.rs::percurso::Clean/Nesting::percorrer": {
     "severity": "WARN",
     "value": 2
@@ -2070,34 +2394,6 @@
   "tools/mscx2json/src/percurso.rs::percurso::Clean/Nesting::ritmo": {
     "severity": "WARN",
     "value": 2
-  },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Nesting::silabas_do_acorde": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Params::acorde": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Params::asterisco": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Params::fecha_asterisco": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Params::fecha_asteriscos_na_respiracao": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Params::marcador": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Params::pausa": {
-    "severity": "WARN",
-    "value": 3
   },
   "tools/mscx2json/src/percurso.rs::percurso::Clean/Params::percorrer": {
     "severity": "WARN",
@@ -2107,25 +2403,57 @@
     "severity": "WARN",
     "value": 3
   },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Params::silabas_do_acorde": {
-    "severity": "WARN",
-    "value": 3
-  },
   "tools/mscx2json/src/percurso.rs::percurso::Clean/Params::tuplo": {
     "severity": "WARN",
     "value": 3
-  },
-  "tools/mscx2json/src/percurso.rs::percurso::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 244
   },
   "tools/mscx2json/src/percurso.rs::percurso::OCP::ritmo": {
     "severity": "WARN",
     "value": 4
   },
-  "tools/mscx2json/src/recortes.rs::recortes::Clean/Método::selecionar": {
+  "tools/mscx2json/src/percurso/acordes.rs::acordes::Clean/Nesting::notas_do_acorde": {
     "severity": "WARN",
-    "value": 20
+    "value": 2
+  },
+  "tools/mscx2json/src/percurso/acordes.rs::acordes::Clean/Nesting::silabas_do_acorde": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/mscx2json/src/percurso/acordes.rs::acordes::Clean/Params::acorde": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/mscx2json/src/percurso/acordes.rs::acordes::Clean/Params::pausa": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/mscx2json/src/percurso/acordes.rs::acordes::Clean/Params::silabas_do_acorde": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/mscx2json/src/percurso/marcadores.rs::marcadores::Clean/Nesting::fecha_asterisco": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/mscx2json/src/percurso/marcadores.rs::marcadores::Clean/Nesting::fecha_asteriscos_na_respiracao": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/mscx2json/src/percurso/marcadores.rs::marcadores::Clean/Params::asterisco": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/mscx2json/src/percurso/marcadores.rs::marcadores::Clean/Params::fecha_asterisco": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/mscx2json/src/percurso/marcadores.rs::marcadores::Clean/Params::fecha_asteriscos_na_respiracao": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/mscx2json/src/percurso/marcadores.rs::marcadores::Clean/Params::marcador": {
+    "severity": "WARN",
+    "value": 3
   },
   "tools/mscx2json/src/recortes.rs::recortes::Clean/Nesting::compassos_da_passada": {
     "severity": "WARN",
@@ -2139,17 +2467,21 @@
     "severity": "WARN",
     "value": 2
   },
+  "tools/mscx2json/src/recortes.rs::recortes::Clean/Params::montar_passada": {
+    "severity": "WARN",
+    "value": 3
+  },
   "tools/mscx2json/src/recortes.rs::recortes::Clean/Params::selecionar": {
     "severity": "WARN",
     "value": 3
   },
-  "tools/mscx2json/src/saida.rs::saida::Clean/Método::para_json": {
-    "severity": "WARN",
-    "value": 27
-  },
   "tools/mscx2json/src/saida.rs::saida::Clean/Params::cabecalho": {
     "severity": "WARN",
     "value": 3
+  },
+  "tools/mscx2json/src/saida.rs::saida::Clean/Params::campo_opcional": {
+    "severity": "WARN",
+    "value": 4
   },
   "tools/mscx2json/src/sincronia.rs::sincronia::Clean/Método::estrofes_da_passada": {
     "severity": "WARN",
@@ -2175,14 +2507,6 @@
     "severity": "WARN",
     "value": 3
   },
-  "tools/mscx2json/src/testes_apoio.rs::testes_apoio::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 168
-  },
-  "tools/mscx2json/src/testes_apoio.rs::testes_apoio::SRP::": {
-    "severity": "WARN",
-    "value": 17
-  },
   "tools/mscx2json/src/testes_compassos.rs::testes_compassos::tests::Clean/Método::final_descartado_nao_deixa_compassos_do_final": {
     "severity": "WARN",
     "value": 72
@@ -2190,10 +2514,6 @@
   "tools/mscx2json/src/testes_coro.rs::testes_coro::Clean/Params::silaba_em": {
     "severity": "WARN",
     "value": 3
-  },
-  "tools/mscx2json/src/testes_final.rs::testes_final::Clean/Método::medidas_do_final_descartado": {
-    "severity": "WARN",
-    "value": 24
   },
   "tools/mscx2json/src/testes_final.rs::testes_final::Clean/Params::comp_com_letra": {
     "severity": "WARN",
@@ -2206,10 +2526,6 @@
   "tools/mscx2json/src/testes_leitura.rs::testes_leitura::tests::Clean/Nesting::letra_por_estrofe_com_silabas_e_quebra_na_respiracao": {
     "severity": "WARN",
     "value": 3
-  },
-  "tools/mscx2json/src/testes_saida.rs::testes_saida::Rust/Unwrap::hinario_das_fixtures": {
-    "severity": "WARN",
-    "value": 2
   },
   "tools/mscx2json/src/testes_sincronia.rs::testes_sincronia::Clean/Params::comp_com_silaba": {
     "severity": "WARN",
@@ -2287,37 +2603,213 @@
     "severity": "WARN",
     "value": 3
   },
-  "tools/mscx2json/src/xml.rs::xml::Clean/Método::texto_de_estilo": {
+  "tools/mscx2json/src/xml.rs::xml::Clean/Nesting::texto_completo": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/mscx2json/src/xml.rs::xml::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 152
+  },
+  "tools/mscx2json/src/xml.rs::xml::SRP::": {
+    "severity": "WARN",
+    "value": 15
+  },
+  "tools/mudancas.py::mudancas::Clean/Método::inserir": {
     "severity": "WARN",
     "value": 20
   },
-  "tools/mscx2json/src/xml.rs::xml::Clean/Nesting::liga_fim": {
+  "tools/mudancas.py::mudancas::Clean/Nesting::preencher_historico": {
     "severity": "WARN",
     "value": 2
   },
-  "tools/mscx2json/src/xml.rs::xml::Clean/Nesting::liga_inicio": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "tools/mscx2json/src/xml.rs::xml::Clean/Nesting::texto_completo": {
+  "tools/mudancas.py::mudancas::Clean/Params::avisar_sem_tag": {
     "severity": "WARN",
     "value": 3
   },
-  "tools/mscx2json/src/xml.rs::xml::Clean/Nesting::texto_de_estilo": {
+  "tools/mudancas.py::mudancas::Clean/Tamanho::": {
+    "severity": "WARN",
+    "value": 164
+  },
+  "tools/mudancas.py::mudancas::OCP::inserir": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/mudancas.py::mudancas::OCP::pendentes": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/mudancas.py::mudancas::OCP::secoes": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/mudancas.py::mudancas::SRP::": {
+    "severity": "WARN",
+    "value": 16
+  },
+  "tools/partituras/gravacao.py::gravacao::Clean/Nesting::apagar_versoes_nao_pedidas": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/partituras/gravacao.py::gravacao::Clean/Nesting::gravar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/partituras/gravacao.py::gravacao::Clean/Params::apagar_versoes_nao_pedidas": {
     "severity": "WARN",
     "value": 3
   },
-  "tools/preparar-sons.py::preparar-sons::Clean/Método::main": {
-    "severity": "FAIL",
-    "value": 52
+  "tools/partituras/gravacao.py::gravacao::Clean/Params::simular": {
+    "severity": "WARN",
+    "value": 3
   },
-  "tools/preparar-sons.py::preparar-sons::Clean/Nesting::main": {
+  "tools/partituras/gravacao.py::gravacao::OCP::gravar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/partituras/marcacao.py::marcacao::Clean/Nesting::_agrupar_pedacos": {
     "severity": "WARN",
     "value": 2
+  },
+  "tools/partituras/marcacao.py::marcacao::Clean/Nesting::_dividir_entre_pedacos": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/partituras/marcacao.py::marcacao::Clean/Nesting::_marcar_elementos": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/partituras/marcacao.py::marcacao::Clean/Nesting::_tempo_das_curvas": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/partituras/marcacao.py::marcacao::Clean/Params::_com_tempo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/marcacao.py::marcacao::Clean/Params::_dividir_entre_pedacos": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/marcacao.py::marcacao::Clean/Params::_tempo_das_curvas": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/marcacao.py::marcacao::Clean/Params::marcar_notas": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/marcacao.py::marcacao::OCP::_tempo_das_curvas": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/partituras/musescore.py::musescore::Clean/Nesting::achar_musescore": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/partituras/musescore.py::musescore::Clean/Params::achar_musescore": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/musescore.py::musescore::Clean/Params::mscx_para_musicxml": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/musescore.py::musescore::OCP::mscx_para_musicxml": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/partituras/tempos.py::tempos::Clean/Nesting::_fechar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/partituras/tempos.py::tempos::Clean/Nesting::inicios_absolutos": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/partituras/tempos.py::tempos::Clean/Nesting::tempos_no_compasso": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/partituras/tempos.py::tempos::Clean/Params::_duracao_da_expressao": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/tempos.py::tempos::Clean/Params::_fechar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/tempos.py::tempos::Clean/Params::_ids_do_evento": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/tempos.py::tempos::Clean/Params::_ligadura": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/tempos.py::tempos::Clean/Params::tempos_do_desenho": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/partituras/tempos.py::tempos::OCP::_ligadura": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/preparar-sons.py::preparar-sons::Clean/Params::_gravar_manifesto": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/preparar-sons.py::preparar-sons::Clean/Params::preparar_instrumento": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/preparar-sons.py::preparar-sons::OCP::_cortar_e_conferir": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/preparar-sons.py::preparar-sons::OCP::filtrar_pedidos": {
+    "severity": "WARN",
+    "value": 4
   },
   "tools/preparar-sons.py::preparar-sons::OCP::main": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/sonda-webkit/ouvinte.py::Ouvinte::Clean/Método::do_POST": {
+    "severity": "WARN",
+    "value": 21
+  },
+  "tools/sonda-webkit/ouvinte.py::Ouvinte::OCP::do_POST": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/sonda-webkit/sonda.js::sonda::Clean/Método::sondar": {
     "severity": "FAIL",
-    "value": 12
+    "value": 108
+  },
+  "tools/sonda-webkit/sonda.js::sonda::Clean/Nesting::finalizar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/sonda-webkit/sonda.js::sonda::Clean/Nesting::sondar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/sonda-webkit/sonda.js::sonda::OCP::sondar": {
+    "severity": "FAIL",
+    "value": 9
+  },
+  "tools/test_analisar_timbres.py::test_analisar_timbres::Clean/Params::_escrever_amostras": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_gerar_exemplo.py::test_gerar_exemplo::Clean/Params::test_sem_aplicar_simula_e_nao_grava_nada": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_gerar_exemplo.py::test_gerar_exemplo::Clean/Params::test_simulacao_com_partituras_falha_sem_verovio": {
+    "severity": "WARN",
+    "value": 3
   },
   "tools/test_gerar_icone_do_app.py::Principal::Clean/Nesting::test_svg_que_nao_e_o_esperado_sai_com_codigo_2": {
     "severity": "WARN",
@@ -2332,34 +2824,22 @@
     "value": 3
   },
   "tools/test_gerar_partituras.py::GerarHino::Clean/Params::roda": {
-    "severity": "FAIL",
-    "value": 5
+    "severity": "WARN",
+    "value": 3
   },
   "tools/test_gerar_partituras.py::GerarHino::Clean/Params::roda_sobre": {
     "severity": "WARN",
     "value": 3
   },
-  "tools/test_gerar_partituras.py::Gravar::Clean/Nesting::test_falha_na_escrita_no_meio_nao_deixa_arquivo_nem_temporario": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tools/test_gerar_partituras.py::MscxParaMusicxml::Clean/Params::falso": {
-    "severity": "WARN",
-    "value": 4
-  },
   "tools/test_gerar_partituras.py::test_gerar_partituras::Clean/Params::falso": {
-    "severity": "FAIL",
-    "value": 9
-  },
-  "tools/test_gerar_partituras.py::test_gerar_partituras::Clean/Params::run": {
     "severity": "WARN",
     "value": 3
-  },
-  "tools/test_gerar_partituras.py::test_gerar_partituras::Clean/Tamanho::": {
-    "severity": "FAIL",
-    "value": 630
   },
   "tools/test_montar_manifesto_hinario.py::test_montar_manifesto_hinario::Clean/Params::_hinario": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_montar_manifesto_hinario.py::test_montar_manifesto_hinario::Clean/Params::test_saida_que_nao_da_para_gravar_sai_com_erro_e_codigo_2": {
     "severity": "WARN",
     "value": 3
   },
@@ -2375,7 +2855,11 @@
     "severity": "WARN",
     "value": 3
   },
-  "tools/test_montar_pacote.py::Manifesto::Clean/Nesting::test_link_ruim_e_arquivo_que_nao_e_zip_dao_erro": {
+  "tools/test_montar_pacote.py::Manifesto::Clean/Nesting::test_escreve_o_arquivo_e_o_app_le_de_volta": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_montar_pacote.py::Manifesto::Clean/Nesting::test_link_ruim_tom_ruim_e_arquivo_que_nao_e_zip_dao_erro": {
     "severity": "WARN",
     "value": 3
   },
@@ -2383,41 +2867,205 @@
     "severity": "WARN",
     "value": 3
   },
-  "tools/verificar-compassos.py::verificar-compassos::Clean/Método::main": {
+  "tools/test_partituras_gravacao.py::Gravar::Clean/Nesting::test_falha_na_escrita_no_meio_nao_deixa_arquivo_nem_temporario": {
     "severity": "WARN",
-    "value": 22
+    "value": 3
   },
-  "tools/verificar-compassos.py::verificar-compassos::Clean/Método::verificar": {
+  "tools/test_partituras_musescore.py::AcharMusescore::Clean/Nesting::test_flatpak_que_trava_ou_nao_executa_vale_como_nao_instalado": {
     "severity": "WARN",
-    "value": 25
+    "value": 3
+  },
+  "tools/test_partituras_musescore.py::MscxParaMusicxml::Clean/Params::falso": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_partituras_musescore.py::test_partituras_musescore::Clean/Params::falha": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_partituras_musescore.py::test_partituras_musescore::Clean/Params::run": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_preparar_sons.py::test_preparar_sons::Clean/Params::banco": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_simulacao_padrao.py::test_simulacao_padrao::Clean/Params::_baixar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_simulacao_padrao.py::test_simulacao_padrao::Clean/Params::_manifesto_esperado": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_simulacao_padrao.py::test_simulacao_padrao::Clean/Params::_rodar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_simulacao_padrao.py::test_simulacao_padrao::Clean/Params::test_baixar_sons_gm_baixa_igual_com_a_flag": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/test_simulacao_padrao.py::test_simulacao_padrao::Clean/Params::test_baixar_sons_gm_simula_sem_a_flag": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_simulacao_padrao.py::test_simulacao_padrao::Clean/Params::test_baixar_sons_gm_simulacao_respeita_o_que_ja_existe": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_simulacao_padrao.py::test_simulacao_padrao::Clean/Params::test_manifesto_de_pacote_grava_igual_com_a_flag": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_simulacao_partituras.py::test_simulacao_partituras::Clean/Params::test_gerar_partituras_com_aplicar_e_igual_ao_codigo_anterior": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_simulacao_partituras.py::test_simulacao_partituras::Clean/Params::test_montar_pacote_com_aplicar_e_igual_ao_codigo_anterior": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/test_simulacao_partituras.py::test_simulacao_partituras::Clean/Params::test_simulacao_falha_sem_verovio_como_a_execucao_real": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/audio.py::audio::Clean/Params::rms_janelas": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/distancia.py::distancia::Clean/Params::_candidatas": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/distancia.py::distancia::Clean/Params::_notas_fora_das_ancoras": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/distancia.py::distancia::OCP::interpolar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/timbres/espectro.py::espectro::Clean/Nesting::_amplitudes_dos_harmonicos": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/timbres/espectro.py::espectro::Clean/Nesting::corte_de_abertura": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/timbres/espectro.py::espectro::Clean/Params::_amplitudes_dos_harmonicos": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/espectro.py::espectro::Clean/Params::_erro_do_corte": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/espectro.py::espectro::Clean/Params::_fracao_fora_dos_harmonicos": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/espectro.py::espectro::Clean/Params::amplitudes_em": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/espectro.py::espectro::Clean/Params::banda": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/espectro.py::espectro::Clean/Params::espectro_harmonico": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/espectro.py::espectro::Clean/Params::fundamental_medida": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/espectro.py::espectro::Clean/Params::pico_perto": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/gerar.py::gerar::Clean/Nesting::gerar": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/timbres/gerar.py::gerar::Clean/Nesting::medir_ancoras": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/timbres/gerar.py::gerar::Clean/Params::_medir_ancora": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/gerar.py::gerar::Clean/Params::gerar": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/gerar.py::gerar::Clean/Params::medir_ancoras": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/gerar.py::gerar::OCP::gerar": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/timbres/gerar.py::gerar::OCP::medir_ancoras": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/timbres/niveis.py::niveis::Clean/Params::_ganho_para_o_alvo": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/niveis.py::niveis::Clean/Params::_gravar_ganhos": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/niveis.py::niveis::Clean/Params::_niveis_da_nota": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/niveis.py::niveis::Clean/Params::nivel_do_instrumento": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/niveis.py::niveis::OCP::nivel_do_instrumento": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/timbres/nota.py::nota::Clean/Nesting::_tempo_de_abertura": {
+    "severity": "WARN",
+    "value": 2
+  },
+  "tools/timbres/nota.py::nota::Clean/Params::_tempo_de_abertura": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/nota.py::nota::Clean/Params::_tempo_de_ataque": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/timbres/orgaos.py::orgaos::OCP::_mostrar_perfil_gravado": {
+    "severity": "WARN",
+    "value": 4
   },
   "tools/verificar-compassos.py::verificar-compassos::Clean/Nesting::ler_svgs": {
     "severity": "WARN",
     "value": 2
   },
-  "tools/verificar-compassos.py::verificar-compassos::Clean/Nesting::main": {
+  "tools/verificar-compassos.py::verificar-compassos::Clean/Nesting::problemas_do_hino": {
     "severity": "WARN",
     "value": 2
   },
-  "tools/verificar-compassos.py::verificar-compassos::Clean/Nesting::verificar": {
+  "tools/verificar-compassos.py::verificar-compassos::Clean/Params::problemas_do_hino": {
     "severity": "WARN",
     "value": 3
   },
-  "tools/verificar-compassos.py::verificar-compassos::OCP::ler_svgs": {
-    "severity": "FAIL",
-    "value": 7
-  },
-  "tools/verificar-compassos.py::verificar-compassos::OCP::main": {
+  "tools/verificar-compassos.py::verificar-compassos::OCP::problemas_do_hino": {
     "severity": "WARN",
     "value": 4
-  },
-  "tools/verificar-compassos.py::verificar-compassos::OCP::verificar": {
-    "severity": "FAIL",
-    "value": 12
-  },
-  "tools/verificar-movimento.py::verificar-movimento::Clean/Método::main": {
-    "severity": "FAIL",
-    "value": 30
   },
   "tools/verificar-movimento.py::verificar-movimento::Clean/Nesting::blocos": {
     "severity": "WARN",
@@ -2427,7 +3075,11 @@
     "severity": "WARN",
     "value": 2
   },
-  "tools/verificar-movimento.py::verificar-movimento::Clean/Nesting::verificar_movimento_css": {
+  "tools/verificar-movimento.py::verificar-movimento::Clean/Params::problema_de_transition": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/verificar-movimento.py::verificar-movimento::Clean/Params::problema_do_achado": {
     "severity": "WARN",
     "value": 3
   },
@@ -2436,43 +3088,39 @@
     "value": 4
   },
   "tools/verificar-movimento.py::verificar-movimento::OCP::main": {
-    "severity": "FAIL",
-    "value": 10
-  },
-  "tools/verificar-movimento.py::verificar-movimento::OCP::verificar_movimento_css": {
-    "severity": "FAIL",
-    "value": 6
-  },
-  "tools/verificar-traducoes.py::verificar-traducoes::Clean/Método::main": {
     "severity": "WARN",
-    "value": 29
-  },
-  "tools/verificar-traducoes.py::verificar-traducoes::Clean/Nesting::main": {
-    "severity": "FAIL",
     "value": 4
   },
+  "tools/verificar-movimento.py::verificar-movimento::OCP::problema_do_achado": {
+    "severity": "WARN",
+    "value": 4
+  },
+  "tools/verificar-traducoes.py::verificar-traducoes::Clean/Params::problema_de_parametros": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/verificar-traducoes.py::verificar-traducoes::Clean/Params::problemas_de_chaves": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/verificar-traducoes.py::verificar-traducoes::Clean/Params::problemas_de_parametros": {
+    "severity": "WARN",
+    "value": 3
+  },
+  "tools/verificar-traducoes.py::verificar-traducoes::Clean/Params::problemas_do_idioma": {
+    "severity": "WARN",
+    "value": 3
+  },
   "tools/verificar-traducoes.py::verificar-traducoes::OCP::main": {
-    "severity": "FAIL",
-    "value": 16
-  },
-  "src/lib/busca-hinos.ts::busca-hinos::Clean/Nesting::buscarNumero": {
     "severity": "WARN",
-    "value": 2
+    "value": 4
   },
-  "src/lib/busca-hinos.ts::busca-hinos::Clean/Nesting::indexar": {
+  "tools/verificar-traducoes.py::verificar-traducoes::OCP::problemas_de_parametros": {
     "severity": "WARN",
-    "value": 2
+    "value": 4
   },
-  "src/lib/busca-hinos.ts::busca-hinos::Clean/Params::buscarNumero": {
+  "tools/verificar-traducoes.py::verificar-traducoes::OCP::problemas_de_plural": {
     "severity": "WARN",
-    "value": 3
-  },
-  "src/lib/busca-texto.ts::busca-texto::Clean/Params::destacar": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src/lib/busca-texto.ts::busca-texto::Clean/Params::pontuar": {
-    "severity": "WARN",
-    "value": 3
+    "value": 4
   }
 }

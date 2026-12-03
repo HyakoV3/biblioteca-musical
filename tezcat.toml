@@ -11,4 +11,6 @@ skip_files = [
   "src/lib/i18n/pt.ts",
   "src/lib/i18n/en.ts",
   "src/lib/i18n/es.ts",
+  # Pipeline de conversão do hinário (`content/` é ignorado pelo Git e não faz parte do código do app).
+  "content/*",
 ]
