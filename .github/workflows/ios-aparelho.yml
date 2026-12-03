@@ -129,12 +129,26 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -s -k "$senha" teste.keychain > /dev/null
           rm -rf reassinar && mkdir reassinar && unzip -q "$GITHUB_WORKSPACE/$IPA" -d reassinar
           alvo=$(ls -d reassinar/Payload/*.app)
-          codesign --force --sign "Teste Reassinatura" --keychain "$RUNNER_TEMP/teste.keychain" --timestamp=none "$alvo"
+          # 1) ad hoc (sem certificado): prova que o pacote aceita ser assinado
+          codesign --force --sign - "$alvo"
           codesign --verify --deep --strict --verbose=2 "$alvo"
-          codesign -dv "$alvo" 2>&1 | head -8
-          echo "OK: o pacote aceitou codesign --force --sign (cópia descartada, não guardada)"
+          echo "OK: o pacote aceitou codesign --force --sign - (ad hoc)"
+          # 2) com o certificado autoassinado, pelo hash (o chaveiro temporário entra na lista de busca e o certificado é confiado só para assinar código)
+          security list-keychains -d user -s "$RUNNER_TEMP/teste.keychain" $(security list-keychains -d user | tr -d '"')
+          hash=$(security find-identity -p codesigning "$RUNNER_TEMP/teste.keychain" | awk '/Teste Reassinatura/ {print $2; exit}')
+          echo "identidade: ${hash:-nenhuma}"
+          security add-trusted-cert -r trustRoot -p codeSign -k "$RUNNER_TEMP/teste.keychain" c.pem || echo "::warning::não foi possível confiar o certificado autoassinado"
+          rm -rf reassinar2 && mkdir reassinar2 && unzip -q "$GITHUB_WORKSPACE/$IPA" -d reassinar2
+          alvo2=$(ls -d reassinar2/Payload/*.app)
+          if [ -n "$hash" ] && codesign --force --sign "$hash" --keychain "$RUNNER_TEMP/teste.keychain" --timestamp=none "$alvo2"; then
+            codesign --verify --deep --strict --verbose=2 "$alvo2"
+            codesign -dv "$alvo2" 2>&1 | head -8
+            echo "OK: o pacote aceitou codesign --force --sign com o certificado autoassinado"
+          else
+            echo "::warning::a assinatura com o certificado autoassinado não funcionou neste runner (o ad hoc passou)"
+          fi
           security delete-keychain teste.keychain || true
-          rm -rf reassinar k.pem c.pem c.p12
+          rm -rf reassinar reassinar2 k.pem c.pem c.p12
 
       - name: Guardar o .ipa sem assinatura (artefato, 7 dias)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
