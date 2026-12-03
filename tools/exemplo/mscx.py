@@ -34,17 +34,25 @@ def _cabecalho(idx: int, ctx: dict) -> str:
     return cab + (f"<Tempo><tempo>{ctx['andamento'] / 60:.6f}</tempo></Tempo>" if idx == 0 else "")
 
 
-def _medida(i: int, idx: int, m: Medida, ctx: dict) -> str:
+def _pecas(idx: int, m: Medida, ctx: dict) -> str:
+    """As figuras da medida; só a pauta 0 (o soprano) leva a letra e as respirações."""
     corpo = ""
     for p in m.pecas:
         corpo += _figura(p, ctx["letras"].get(id(p), "") if idx == 0 else "")
         corpo += "<Breath/>" if idx == 0 and id(p) in ctx["fins"] else ""
+    return corpo
+
+
+def _medida(posicao: tuple, m: Medida, ctx: dict) -> str:
+    """A medida `i` da pauta `idx` (`posicao` = (i, idx))."""
+    i, idx = posicao
+    corpo = _pecas(idx, m, ctx)
     tam = "" if m.usado == ctx["medida"] else f' len="{m.usado.numerator}/{m.usado.denominator * 4}"'
     return f"      <Measure{tam}><voice>{_cabecalho(idx, ctx) if i == 0 else ''}{corpo}</voice></Measure>"
 
 
 def _pauta(idx: int, medidas: list[Medida], ctx: dict) -> str:
-    linhas = [_medida(i, idx, m, ctx) for i, m in enumerate(medidas)]
+    linhas = [_medida((i, idx), m, ctx) for i, m in enumerate(medidas)]
     return f'    <Staff id="{idx + 1}">\n' + "\n".join(linhas) + "\n    </Staff>"
 
 
