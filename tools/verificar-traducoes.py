@@ -39,16 +39,16 @@ def problemas_de_chaves(c, d, ref):
     return problemas
 
 
-def problema_de_parametros(c, k, valor_ref, valor):
-    """Mensagem se os parâmetros {x} do texto diferem dos da referência; None se iguais."""
+def problema_de_parametros(onde, valor_ref, valor):
+    """Mensagem se os parâmetros {x} do texto diferem dos da referência; None se iguais. `onde` = "idioma: 'chave'"."""
     if parametros(valor_ref) == parametros(valor):
         return None
-    return f"{c}: {k!r} tem parâmetros {parametros(valor)}, esperado {parametros(valor_ref)}"
+    return f"{onde} tem parâmetros {parametros(valor)}, esperado {parametros(valor_ref)}"
 
 
 def problemas_de_parametros(c, d, ref):
     """Textos de um idioma cujos parâmetros diferem dos do português (só nas chaves comuns)."""
-    achados = (problema_de_parametros(c, k, v, d[k]) for k, v in ref.items() if k in d)
+    achados = (problema_de_parametros(f"{c}: {k!r}", v, d[k]) for k, v in ref.items() if k in d)
     return [p for p in achados if p]
 
 
@@ -67,20 +67,27 @@ def problemas_do_idioma(c, d, ref):
     return problemas + problemas_de_plural(c, d)
 
 
+def listar_problemas(problemas):
+    """Imprime os problemas e encerra com código 1."""
+    print(f"\n{len(problemas)} problema(s):")
+    for p in problemas:
+        print("  -", p)
+    sys.exit(1)
+
+
+def imprimir_resumo(codigos, dicts):
+    print(f"idiomas: {', '.join(codigos)} | chaves por idioma: {', '.join(f'{c} {len(d)}' for c, d in dicts.items())}")
+
+
 def main():
     codigos = codigos_de_idioma()
     dicts = {c: ler(c) for c in codigos}
     ref = dicts[REFERENCIA]
-    problemas = []
-    for c, d in dicts.items():
-        problemas += problemas_do_idioma(c, d, ref)
+    problemas = [p for c, d in dicts.items() for p in problemas_do_idioma(c, d, ref)]
 
-    print(f"idiomas: {', '.join(codigos)} | chaves por idioma: {', '.join(f'{c} {len(d)}' for c, d in dicts.items())}")
+    imprimir_resumo(codigos, dicts)
     if problemas:
-        print(f"\n{len(problemas)} problema(s):")
-        for p in problemas:
-            print("  -", p)
-        sys.exit(1)
+        listar_problemas(problemas)
     print("Traduções consistentes.")
 
 
