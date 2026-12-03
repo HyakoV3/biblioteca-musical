@@ -70,6 +70,8 @@ jobs:
       # Se divergir, o diff aparece aqui e o artefato `ios-gen-apple` traz o projeto regenerado, para copiar para o repositório.
       - name: Projeto Xcode versionado em dia com o project.yml
         run: |
+          # Externals e assets não são versionados (o build os refaz), mas o XcodeGen exige que existam; o `tauri ios init` também os cria antes de gerar
+          mkdir -p src-tauri/gen/apple/Externals src-tauri/gen/apple/assets
           (cd src-tauri/gen/apple && xcodegen generate --spec project.yml)
           if [ -n "$(git status --porcelain --untracked-files=no -- src-tauri/gen/apple)" ]; then
             echo "::error::src-tauri/gen/apple não bate com o que o XcodeGen gera do project.yml (ver o diff)"
