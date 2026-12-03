@@ -341,6 +341,8 @@ export const en: Dicionario = {
   "ctx.parte_intro": "Part: introduction",
   "ctx.parte_vez": "Part: time {n}",
   "ctx.mudou": "The values are from the start.",
+  "ctx.sem_filtro": "No noise filter",
+  "ctx.filtro": "Noise filter: {nome}",
   "ctx.partes_tocadas": "Parts played: {lista}",
   "ctx.item_intro": "introduction",
   "ctx.item_vez": "time {n}",

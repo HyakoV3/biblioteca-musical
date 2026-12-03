@@ -2,7 +2,7 @@
 // curto em Markdown, no idioma da tela, para ir abaixo do áudio quando a pessoa o envia (ao professor, por exemplo). Tudo aqui é puro e testado; quem lê o estado do app é o Gravador.
 // Aqui ficam os DADOS (montar, comparar, validar); o texto vem de contexto-texto.ts e é reexportado, para que os imports não mudem.
 
-export { limparParaMarkdown, linhasDoContexto, resumoDoContexto, textoDoContexto, type LinhaDoContexto, type OpcoesDasLinhas, type Tradutor } from "./contexto-texto";
+export { limparParaMarkdown, linhaDoFiltro, linhasDoContexto, resumoDoContexto, textoDoContexto, textoDoEnvio, type LinhaDoContexto, type OpcoesDasLinhas, type Tradutor } from "./contexto-texto";
 
 export const VERSAO_DO_CONTEXTO = 1;
 

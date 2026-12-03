@@ -2,10 +2,11 @@
 // o que entra e sai de cada depósito dentro de uma transação, as mudanças de nome e estrela, e a varredura de um cursor. Nada aqui abre o banco.
 
 import type { ContextoGravacao } from "./contexto";
+import type { FiltroDeRuido } from "./filtroDeRuido";
 import { limparTitulo, normalizarMeta } from "./metaGravacao";
 
-/** Campos opcionais: `contexto` (I-38) só existe nas gravações feitas ouvindo o metrônomo ou um hino no fone; `titulo` e `favorita` (I-39) só quando a pessoa renomeia ou marca a estrela. As antigas não os têm (acrescentar campos não muda o banco). */
-export type MetaGravacao = { id: string; criadaEm: number; segundos: number; tipo: string; bytes: number; contexto?: ContextoGravacao; titulo?: string; favorita?: boolean };
+/** Campos opcionais: `filtro` (I-48) é o filtro de ruído que de fato valeu na gravação (um filtro que não carregou conta como "desligado"; as gravações antigas não o têm); `contexto` (I-38) só existe nas gravações feitas ouvindo o metrônomo ou um hino no fone; `titulo` e `favorita` (I-39) só quando a pessoa renomeia ou marca a estrela. As antigas não os têm (acrescentar campos não muda o banco). */
+export type MetaGravacao = { id: string; criadaEm: number; segundos: number; tipo: string; bytes: number; contexto?: ContextoGravacao; titulo?: string; favorita?: boolean; filtro?: FiltroDeRuido };
 /** O que a pessoa pode mudar numa gravação: o nome (nulo ou vazio volta ao nome padrão) e a estrela. */
 export type Mudancas = { titulo?: string | null; favorita?: boolean };
 /** Onde a página anterior terminou: a próxima começa logo depois (da mais nova para a mais antiga). */
@@ -14,7 +15,7 @@ export type Pagina = { itens: MetaGravacao[]; temMais: boolean };
 export type Resumo = { quantidade: number; bytes: number };
 
 /** Uma gravação que começou e ainda não foi fechada: se o app cair, é o que `recuperarSessoes` transforma em gravação guardada. */
-export type SessaoAberta = { id: string; criadaEm: number; tipo: string; contexto?: ContextoGravacao };
+export type SessaoAberta = { id: string; criadaEm: number; tipo: string; contexto?: ContextoGravacao; filtro?: FiltroDeRuido };
 
 export const novoId = (): string => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -33,7 +34,7 @@ export function removerSessao(t: IDBTransaction, sessao: string): void {
   t.objectStore("pedacos").delete(faixaDaSessao(sessao));
 }
 
-export function novaMeta(blob: Blob, tipo: string, segundos: number, contexto?: ContextoGravacao | null): MetaGravacao {
+export function novaMeta(blob: Blob, tipo: string, segundos: number, { contexto, filtro }: { contexto?: ContextoGravacao | null; filtro?: FiltroDeRuido } = {}): MetaGravacao {
   return {
     id: novoId(),
     criadaEm: Date.now(),
@@ -41,6 +42,7 @@ export function novaMeta(blob: Blob, tipo: string, segundos: number, contexto?: 
     tipo,
     bytes: blob.size,
     ...(contexto ? { contexto } : {}),
+    ...(filtro ? { filtro } : {}),
   };
 }
 
@@ -53,6 +55,7 @@ export function metaRecuperada(s: SessaoAberta, pedacos: number, bytes: number):
     tipo: s.tipo,
     bytes,
     ...(s.contexto ? { contexto: { ...s.contexto, mudouDurante: true } } : {}),
+    ...(s.filtro ? { filtro: s.filtro } : {}),
   };
 }
 

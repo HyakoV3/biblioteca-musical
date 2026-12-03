@@ -341,6 +341,8 @@ export const es: Dicionario = {
   "ctx.parte_intro": "Parte: introducción",
   "ctx.parte_vez": "Parte: vez {n}",
   "ctx.mudou": "Los valores son los del inicio.",
+  "ctx.sem_filtro": "Sin filtro de ruido",
+  "ctx.filtro": "Filtro de ruido: {nome}",
   "ctx.partes_tocadas": "Partes tocadas: {lista}",
   "ctx.item_intro": "introducción",
   "ctx.item_vez": "{n}.ª vez",

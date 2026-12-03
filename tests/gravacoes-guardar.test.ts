@@ -15,6 +15,18 @@ describe("gravações guardadas", () => {
     expect(p.temMais).toBe(false);
   });
 
+  it("guarda o filtro de ruído que valeu (I-48); sem ele (gravação antiga), o registro não ganha o campo", async () => {
+    const g = novo();
+    const com = await g.salvar({ blob: audio(10), tipo: "audio/webm", segundos: 1, filtro: "rnnoise" });
+    const desligado = await g.salvar({ blob: audio(10), tipo: "audio/webm", segundos: 1, filtro: "desligado" });
+    const sem = await g.salvar({ blob: audio(10), tipo: "audio/webm", segundos: 1 });
+    expect(com.filtro).toBe("rnnoise");
+    expect(desligado.filtro).toBe("desligado"); // "desligado" é um dado (o som está fiel), não ausência
+    expect(sem).not.toHaveProperty("filtro");
+    const itens = await g.listarTodas();
+    expect(itens.find((i) => i.id === com.id)?.filtro).toBe("rnnoise");
+  });
+
   it("guarda o contexto (I-38) quando há; sem ele, o registro não ganha o campo", async () => {
     const g = novo();
     const contexto = { v: 1, fone: true, origem: "metronomo", metronomo: { bpm: 65, cliques: 4, familia: "simples", tempos: 4 } } as const;

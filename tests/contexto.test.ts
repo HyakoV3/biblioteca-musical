@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acrescentarParte, comPartesTocadas, contextoValido, limparParaMarkdown, linhasDoContexto, marcarMudanca, montarContexto, resumoDoContexto, textoDoContexto, type Entrada, type ParteTocada } from "../src/lib/contexto";
+import { acrescentarParte, comPartesTocadas, contextoValido, limparParaMarkdown, linhaDoFiltro, linhasDoContexto, marcarMudanca, montarContexto, resumoDoContexto, textoDoContexto, textoDoEnvio, type Entrada, type ParteTocada } from "../src/lib/contexto";
 import { pt } from "../src/lib/i18n/pt";
 import { en } from "../src/lib/i18n/en";
 import { es } from "../src/lib/i18n/es";
@@ -243,5 +243,33 @@ describe("partes tocadas durante a gravação", () => {
     expect(contextoValido({ ...c, hino: { ...c.hino!, partesTocadas: ["intro", "x"] } })).toBeNull();
     expect(contextoValido({ ...c, hino: { ...c.hino!, vezFinal: "2" } })).toBeNull();
     expect(contextoValido(inicio)?.hino?.partesTocadas).toBeUndefined();
+  });
+});
+
+describe("filtro de ruído na gravação (I-48)", () => {
+  const doHino = () => montarContexto({ ...base, hino: hino() })!;
+
+  it("o nome é o de Ajustes (Baixo, Médio, Alto) e sem filtro diz que não há", () => {
+    const texto = (f: Parameters<typeof linhaDoFiltro>[0], d = pt) => linhaDoFiltro(f, tr(d)).map((l) => l.texto);
+    expect(texto("desligado")).toEqual(["Sem filtro de ruído"]);
+    expect(texto("android")).toEqual(["Filtro de ruído: Baixo"]);
+    expect(texto("rnnoise")).toEqual(["Filtro de ruído: Médio"]);
+    expect(texto("gtcrn")).toEqual(["Filtro de ruído: Alto"]);
+    expect(texto("desligado", en)).toEqual(["No noise filter"]);
+    expect(texto("rnnoise", en)).toEqual([`Noise filter: ${en["gravador.ruido_rnnoise"]}`]);
+    expect(texto("desligado", es)).toEqual(["Sin filtro de ruido"]);
+  });
+
+  it("gravação antiga (sem o dado) ou valor estranho não tem a linha", () => {
+    expect(linhaDoFiltro(undefined, tr(pt))).toEqual([]);
+    expect(linhaDoFiltro("x" as never, tr(pt))).toEqual([]);
+  });
+
+  it("o texto enviado traz a linha por último, antes do aviso de mudança; sem filtro o texto não muda", () => {
+    const c = { ...doHino(), mudouDurante: true };
+    const com = textoDoEnvio(c, tr(pt), "pt", { filtro: "rnnoise" }).split("\n");
+    expect(com.slice(-2)).toEqual(["- Filtro de ruído: Médio", "_Os valores são do início._"]);
+    expect(textoDoContexto(c, tr(pt), "pt")).toBe(textoDoEnvio(c, tr(pt), "pt"));
+    expect(textoDoContexto(c, tr(pt), "pt")).not.toContain("filtro");
   });
 });
