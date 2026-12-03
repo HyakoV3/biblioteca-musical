@@ -67,22 +67,16 @@ jobs:
             printf '%s\n' "$runs" | grep -Fxq "success"$'\t'"$nome" || { echo "::error::o check \"$nome\" não passou neste commit (ou ainda roda): espere o CI da main terminar e reexecute"; exit 1; }
           done
 
-      - name: Versão (a tag tem que bater com package.json, Cargo.toml e tauri.conf.json)
+      - name: Versão (a tag tem que bater com package.json, Cargo.toml, tauri.conf.json, Info.plist e project.yml)
         id: versao
         run: |
-          pkg=$(node -p "require('./package.json').version")
-          tauri=$(node -p "require('./src-tauri/tauri.conf.json').version")
-          cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
-          echo "package.json=$pkg tauri.conf.json=$tauri Cargo.toml=$cargo"
-          # só X.Y.Z: o valor vem de um arquivo do repositório e vai para nomes de arquivo e scripts
-          printf '%s' "$pkg" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::a versão '$pkg' não é X.Y.Z"; exit 1; }
-          [ "$pkg" = "$tauri" ] && [ "$pkg" = "$cargo" ] || { echo "::error::as três versões precisam ser iguais"; exit 1; }
+          # Só X.Y.Z (o valor vai para nomes de arquivo e scripts); Android e iOS na mesma versão. O sufixo de pré-lançamento
+          # (v0.3.1-rc1) não conta: a tag tem que começar pela versão dos arquivos (v0.3.1). Grava `versao` em GITHUB_OUTPUT.
           if [ "${GITHUB_REF_TYPE}" = tag ]; then
-            # O sufixo de pré-lançamento (v0.3.1-rc1) não conta: a tag tem que começar pela versão dos três arquivos (v0.3.1).
-            base="${GITHUB_REF_NAME#v}"; base="${base%%-*}"
-            [ "$base" = "$pkg" ] || { echo "::error::a tag ${GITHUB_REF_NAME} não bate com a versão v$pkg"; exit 1; }
+            python3 tools/verificar-versoes.py --tag "$GITHUB_REF_NAME"
+          else
+            python3 tools/verificar-versoes.py
           fi
-          echo "versao=$pkg" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
