@@ -81,6 +81,9 @@ def regras(antiga: str) -> list[Regra]:
         Regra("src-tauri/Cargo.toml", rf'(\[package\]{QL}name = "bibliotecamusical"{QL}version = "){a}(")'),
         Regra("src-tauri/tauri.conf.json", rf'^(  "version": "){a}(")'),
         Regra("src-tauri/Cargo.lock", rf'(name = "bibliotecamusical"{QL}version = "){a}(")'),
+        # Projeto Xcode versionado (CI do iOS): a versão fica no project.yml (que o XcodeGen lê) e no Info.plist gerado.
+        Regra("src-tauri/gen/apple/project.yml", rf'^(        CFBundle(?:ShortVersionString|Version): "?){a}("?)(?=\r?$)', 2),
+        Regra("src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist", rf"(<key>CFBundle(?:ShortVersionString|Version)</key>{QL}\t<string>){a}(</string>)", 2),
         Regra("README.md", rf"(versão ){a}(\))"),
         Regra("README.en.md", rf"(version ){a}(\))"),
         Regra("README.es.md", rf"(versión ){a}(\))"),

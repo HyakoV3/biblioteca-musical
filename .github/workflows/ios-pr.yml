@@ -71,9 +71,10 @@ jobs:
 
       # Só aviso: se a CLI reescrever algo versionado em gen/apple (versão no project.yml/Info.plist, por exemplo), o diff aparece aqui e o projeto versionado precisa ser atualizado.
       - name: Conferir se o build mexeu no projeto versionado
+        if: always()   # roda também quando o build falha, que é quando o diff mais ajuda
         run: |
-          git status --short -- src-tauri/gen/apple
-          if [ -n "$(git status --porcelain -- src-tauri/gen/apple)" ]; then echo "::warning::O build alterou arquivos versionados de src-tauri/gen/apple (ver o diff abaixo)"; git --no-pager diff -- src-tauri/gen/apple | head -200; fi
+          git status --short -- src-tauri/gen/apple   # inclui os não rastreados, só para o log
+          if [ -n "$(git status --porcelain --untracked-files=no -- src-tauri/gen/apple)" ]; then echo "::warning::O build alterou arquivos versionados de src-tauri/gen/apple (ver o diff abaixo)"; git --no-pager diff -- src-tauri/gen/apple | head -200; fi
 
       # O projeto gerado e o .app (só para inspeção): é daqui que sai o que versionar em `src-tauri/gen/apple`, sem precisar de um Mac.
       - name: Guardar o projeto gerado e o .app
