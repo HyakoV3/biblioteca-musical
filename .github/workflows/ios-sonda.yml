@@ -80,7 +80,7 @@ jobs:
       - name: Preparar o bundle da sonda e a configuração só dela
         run: |
           mkdir sonda-dist
-          cp tools/sonda-webkit/index.html tools/sonda-webkit/sonda.js sonda-dist/
+          cp tools/sonda-webkit/index.html tools/sonda-webkit/sonda*.js sonda-dist/
           if [ "$ATS_REDE_LOCAL" = "1" ]; then
             cat > src-tauri/Info.ios.plist <<'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
