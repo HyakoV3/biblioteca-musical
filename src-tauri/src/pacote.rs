@@ -19,6 +19,7 @@
 
 mod disco;
 mod entradas;
+mod leitura;
 mod preparo;
 mod tipos;
 
@@ -33,7 +34,8 @@ use std::path::Path;
 use tipos::{gravar, invalido};
 use zip::ZipArchive;
 
-pub use disco::{alinhar, instaladas, ler_partitura, remover_partituras, remover_todas};
+pub use disco::{alinhar, instaladas, remover_partituras, remover_todas};
+pub use leitura::ler_partitura;
 pub use tipos::{Importacao, Limites, TOM_PADRAO, conferir_tom};
 // Só os testes usam estas formas curtas (tom Dó): o app sempre diz o tom.
 
@@ -46,7 +48,7 @@ pub fn numeros(dir: &Path, id: &str) -> Result<Vec<u32>, String> {
 /// A partitura do hino no tom Dó (forma curta usada pelos testes).
 #[cfg(test)]
 pub fn ler_partitura_do(dir: &Path, numero: u32, paisagem: bool) -> Result<String, String> {
-    disco::ler_partitura(dir, numero, paisagem, TOM_PADRAO)
+    leitura::ler_partitura(dir, numero, paisagem, TOM_PADRAO)
 }
 
 /// Importa o pacote que a interface manda como **texto base64**. Os bytes não podem ir como corpo binário da chamada: no Android o
