@@ -1923,3 +1923,439 @@ Ao reabrir o app, oferecer "continuar de onde parou": o último hino aberto e, s
   nos temas (alto contraste) e se o negrito atrapalha o destaque da sílaba que soa.
 
 ---
+
+---
+
+# Movidas de `roadmap-ideas.md` em 2026-12-02 (texto original, sem alterações)
+
+## I-29 — Filtro de ruído no Gravador (tipo Krisp)
+
+- **Status:** anotada. **Pílula de filtros feita (2026-11-25, RC6):** a caixa virou a escolha **Desligado · Android · RNNoise · GTCRN** (`prefs.reduzir-ruido` guarda o nome; o antigo "1" vira Android). RNNoise e GTCRN rodam no aparelho por AudioWorklet + WebAssembly (`@sapphi-red/web-noise-suppressor`, tudo empacotado, nada baixado); se o filtro falhar, grava sem ele e avisa. O **DeepFilterNet3** foi trocado pelo **GTCRN** porque o pacote do DFN3 baixa o modelo de um CDN de terceiros. **Testado no aparelho do responsável (2026-11-27):** o AudioWorklet **roda** no WebView, a gravação **não sai muda**, e o custo de CPU e bateria **não foi medido** (sem problema percebido). Qualidade: Desligado deixa o ruído de fundo; **Baixo** some com o fundo e corta levemente notas longas; **Médio** corta notas longas de forma média; **Alto**, de forma agressiva: **o Alto filtra mais forte que o Médio** (a ordem dos nomes está certa). O Médio e o Alto abafam demais as notas longas de instrumento: ver a I-51 (ajuste fino de compilação, ainda em rascunho). **Nomes na tela (2026-11-26):** a escolha é uma pílula só, com **Desligado · Baixo · Médio · Alto** e o nome técnico numa linha miúda embaixo (Baixo = filtro do Android, Médio = RNNoise, Alto = GTCRN). Essa ordem por força era um palpite (o GTCRN é um modelo maior) e **foi confirmada no aparelho** (2026-11-27): o Alto soa mais forte que o Médio. Histórico: **Opção 1 feita (2026-11-24):** o Gravador tem a caixa **Reduzir ruído** (desligada por padrão, lembrada em `prefs.reduzir-ruido`), que liga `noiseSuppression: true` do aparelho na PRÓXIMA gravação. **Respondido no aparelho do responsável (2026-11-27):** o Baixo (a opção 1, o filtro do Android) tira o fundo e corta levemente as notas longas; as opções 2 e 3 já estão na pílula como Médio (RNNoise) e Alto (GTCRN; o DeepFilterNet3 foi trocado por ele). O medidor lê o mesmo fluxo filtrado (a ressalva "o medidor lê o sinal cru" só vale para as opções 2 e 3).
+- **Origem:** pedido do responsável, 2026-11-19: "um filtro de som tipo Krisp; ele é de graça? dá uma verificada".
+- **Prioridade:** a definir (depois de o Gravador estar estável no aparelho: ver a **I-03**, já implementada, em `roadmap-implementadas.md`).
+
+### O problema
+Quem grava em casa ou no ensaio capta ventilador, trânsito, conversa ao fundo e chiado de microfone. Para mandar o áudio ao instrutor (botão **Enviar**), um fundo mais limpo ajuda a ouvir a voz ou o instrumento.
+
+### O Krisp é de graça? (verificado 2026-11-19, só por pesquisa; **confirmar na fonte oficial antes de decidir**)
+- **O aplicativo** do Krisp tem um plano gratuito limitado (as fontes citam cerca de **60 min por dia** de cancelamento de ruído; uma fonte fala só em teste de 7 dias). Isso é um app **para o computador e o celular**, não algo que dê para **embutir** no nosso app.
+- **Para embutir** existe o **Krisp SDK** (C, JavaScript/WASM, Python, Node, Go, Rust). Ele é **comercial**, com preço e licença **à parte** (planos para desenvolvedores e empresas, sob contato); **não achei preço nem um plano gratuito para desenvolvedores**. É código fechado, e o app é de teste fechado, sem receita e sem servidor: **não serve** sem acordo comercial.
+- Conclusão: **o Krisp em si não é uma opção gratuita para este app.** As opções abaixo fazem o mesmo trabalho sem custo.
+
+### O que se deseja
+Uma opção **"Reduzir ruído"** no Gravador, **desligada por padrão**, que grave com o ruído de fundo atenuado, **sem enviar áudio para fora do aparelho** (tudo local, como o resto do app).
+
+### Alternativas gratuitas (a escolher)
+1. **Supressão de ruído do próprio navegador/Android.** Hoje o app a **desliga de propósito** (`getUserMedia` com `noiseSuppression: false`, `echoCancellation: false`, `autoGainControl: false`, em `src/lib/gravador.ts`) para o áudio sair fiel. Ligar `noiseSuppression: true` é **uma linha**, sem biblioteca, sem peso no APK. Qualidade varia por aparelho (usa o filtro do sistema ou do WebRTC) e **não dá para ajustar**.
+2. **RNNoise em WebAssembly** (rede neural pequena, **licença BSD**, feita para voz; há pacotes prontos para o navegador, como `@sapphi-red/web-noise-suppressor`, MIT, e o `@shiguredo/noise-suppression`, Apache-2.0, cujo `.wasm` do RNNoise tem aviso de licença próprio). Roda num `AudioWorklet` entre o microfone e o `MediaRecorder`, **local e offline**, com custo pequeno de CPU e de tamanho. Qualidade boa para fala. Conferir a manutenção do pacote (uma fonte diz que há projetos parados desde 2024) e **guardar o aviso de licença** no app.
+3. **DeepFilterNet3** (rede neural aberta, **licença Apache-2.0 ou MIT**, a **mais próxima do Krisp em qualidade para fala** entre as gratuitas; o RNNoise é mais leve e mais simples, mas de qualidade menor). Há pacotes prontos para o navegador que rodam em `AudioWorklet` + WebAssembly (por exemplo `deepfilternet3-noise-filter`, feito para o LiveKit; pede Chrome 91+ e suporte a SIMD no WASM). Custo: modelo maior e mais CPU que o RNNoise, o que pesa em celular fraco e na bateria. **Não achei comparação direta de qualidade e de latência entre DeepFilterNet3, RNNoise e Krisp**: só um teste no aparelho do responsável decide. Verificar a licença no repositório oficial (a informação veio de pacotes de terceiros).
+
+**Variação de momento (vale para qualquer das três):** **filtrar depois**, sobre a gravação guardada, em vez de ao vivo. A gravação original **fica intacta** e a pessoa gera uma cópia limpa e compara. É mais seguro para a qualidade e mais trabalho (decodificar, processar, recodificar em Opus), e ocupa o dobro de espaço. Não é uma quarta tecnologia: é *quando* o filtro roda.
+
+### Comparação das três opções (qualitativa, 2026-11-19)
+
+Notas tiradas da pesquisa e do que se sabe dessas tecnologias; **não achei teste lado a lado** entre elas. Só um teste no aparelho do responsável decide. A numeração é a da lista de alternativas acima; "filtrar depois" não entra na tabela porque é uma variação de momento, que vale para qualquer das três.
+
+| | **1. Filtro do Android/navegador** | **2. RNNoise (WASM)** | **3. DeepFilterNet3 (WASM)** |
+|---|---|---|---|
+| **Custo** | Grátis | Grátis | Grátis |
+| **Licença** | Já faz parte do sistema | BSD (pacotes de navegador em MIT ou Apache-2.0) | Apache-2.0 ou MIT (conferir no repositório oficial) |
+| **Qualidade para fala** | Média, varia por aparelho | Boa | A melhor das três, perto do Krisp |
+| **Ruído constante** (ventilador, chiado) | Bom | Bom | Muito bom |
+| **Ruído variável** (conversa, trânsito) | Fraco a médio | Médio | Melhor |
+| **Peso no APK** | Nenhum | Pequeno | Maior (modelo maior) |
+| **CPU e bateria** | Baixo (feito pelo sistema) | Baixo (cerca de 10 ms de atraso) | Mais alto: pesa em celular fraco |
+| **Esforço para implementar** | Uma linha (`noiseSuppression: true`) | Médio: `AudioWorklet` entre o microfone e o gravador | Médio a alto: igual ao RNNoise, mais teste de desempenho |
+| **Dá para ajustar** | Não | Pouco | Pouco |
+| **Funciona offline** | Sim | Sim | Sim |
+| **Risco para música** (notas longas de instrumento) | Médio | Médio a alto (feito para fala) | Médio a alto (feito para fala) |
+| **Quando escolher** | Primeiro teste, sem custo nenhum | Se a opção 1 não bastar | Se o RNNoise ainda ficar fraco e o celular aguentar |
+
+**Para decidir:** voz em casa, a 1 pode bastar e a 3 é o teto de qualidade. Instrumento ou coro: nenhuma é segura; vale manter o **original** e gerar uma **cópia limpa** para comparar. Celular fraco ou bateria: ficar na 1 ou na 2. **Não se sabe** o quanto a 3 é melhor que a 2 no celular do responsável nem quanto pesa na bateria.
+
+### Risco principal: é um app de **música**, não de reunião
+Esses filtros foram feitos para **fala** e tratam som contínuo e estável como ruído. **Notas longas de instrumento** (órgão, violino, flauta) e vozes em coro podem sair **apagadas ou "aguadas"**. Por isso: desligado por padrão, rótulo claro, e, se possível, **ouvir antes e depois** (filtrar depois faz isso naturalmente). O **medidor** deve continuar lendo o sinal **original**, para o aviso de "sem som" não depender do filtro.
+
+### Perguntas em aberto
+1. O uso é para **voz** (cantar, falar) ou também **instrumento**? Se for instrumento, vale mais **filtrar depois** (ouvir os dois) do que o filtro ao vivo.
+2. Começar pela opção **1** (uma linha, ver se já basta no celular do responsável), depois o **RNNoise** (2) e, se ainda ficar fraco, o **DeepFilterNet3** (3)?
+3. Filtrar **ao vivo** (o que se grava já sai limpo) ou **depois** (cópia limpa ao lado da original)?
+4. O **Afinador** nunca usa o filtro (precisa do som cru)? (Hipótese: sim.)
+5. A escolha fica lembrada nos Ajustes ou por gravação?
+
+### Impacto técnico (hipóteses, a verificar)
+- `src/lib/gravador.ts`: o fluxo do microfone passaria por um nó de filtro (`AudioWorkletNode`) até um `MediaStreamAudioDestinationNode`, que alimenta o `MediaRecorder`; o `AnalyserNode` do medidor liga no microfone **cru**.
+- Pacote do filtro e do `.wasm` no front (sem CDN, o app funciona offline), carregados **só ao ligar a opção**; teste de peso do APK.
+- Teste: o filtro com um sinal de ruído branco sintético (a energia cai) e com um tom puro (a energia se mantém), no Vitest; no Chrome de teste, `--use-fake-device-for-media-stream`.
+- i18n nos 3 idiomas; licença do filtro em `docs/` e na tela "Sobre".
+
+### Critérios de aceitação (propostos)
+- Há uma opção **Reduzir ruído**, desligada por padrão; ligada, uma gravação com ventilador ao fundo sai nitidamente mais limpa **no aparelho do responsável**.
+- Uma nota longa de instrumento ou o canto continuam audíveis e sem distorção evidente (teste de ouvido, ligado e desligado).
+- Nada sai do aparelho; funciona offline.
+- O medidor e o aviso de "sem som" continuam como hoje.
+- O Afinador não muda.
+
+## I-31 — Servir hinário e partituras em produção (GitHub, com nginx no Vidar como reserva)
+
+- **Status:** anotada, **rascunho** (2026-11-19). **Consolidada na [I-34](#i-34--distribuição-pelo-github-apk-ios-futuro-sons-gravados-partituras-e-hinário)** (2026-11-20), que junta esta ideia, o APK por tag e o iOS.
+- **Origem:** o responsável, 2026-11-19: "quando for para produção de fato, subir nginx com compose para servir esses dados do Vidar"; endereço provável **`bm.driit.co`** ou **`bibliotecamusical.driit.co`**.
+- **Prioridade:** a definir (depende da autorização do Enéias, I-30)
+
+### O problema
+Hoje os pacotes (partituras e sons) saem de um link público do File Browser (`fb.hm.hv2.xyz`), que baixa a **pasta inteira em zip** e não é feito para servir arquivo. Com o hinário completo (hinário ~4 MB, partituras ~20 MB em zip, sons 38 MB) e publicação de verdade, o servidor precisa de endereço próprio e estável.
+
+### O que se deseja
+**Principal: GitHub Releases** (ver a seção abaixo). **Reserva opcional:** um **nginx num `docker-compose`, no Vidar**, servindo só arquivos estáticos: o hinário, os pacotes de partituras (por faixa de 100 hinos, ver I-30) e os sons, com os manifestos. Endereço **`bm.driit.co`** (curto) ou **`bibliotecamusical.driit.co`** (claro).
+
+### Alternativa gratuita: servir de dentro do GitHub (ideia do responsável, 2026-11-19)
+Dá para hospedar os pacotes **sem servidor**, em um **repositório público só dos pacotes** (separado do código, para o CI e o histórico do código ficarem sem conteúdo de terceiros):
+- **GitHub Releases (a melhor):** até **2 GiB por arquivo**, sem cota de banda declarada, URL estável por arquivo (`github.com/<dono>/<repo>/releases/download/<tag>/partituras-001.zip`, ou `releases/latest/download/…`), sem zip de pasta. Cabem folgados o hinário (~4 MB), as partituras (~19 MB) e os sons (38 MB).
+- **GitHub Pages:** site de até 1 GB e ~100 GB/mês de banda (limite flexível), com **domínio personalizado** (`bm.driit.co` poderia apontar para ele).
+- **Não servem:** `raw.githubusercontent.com` (limita requisições, é para texto pequeno), **Git LFS** (1 GB/mês de banda) e **repositório privado** (o app não sabe se autenticar).
+- **No app:** `capabilities/default.json` passa a liberar `github.com` e o domínio para onde ele redireciona os downloads (`objects.githubusercontent.com`; a verificar), o que pede **APK novo**; o SHA-256 do manifesto continua valendo.
+- **O que decide é a autorização do Enéias (I-30):** publicar num repositório público é **distribuir** o trabalho dele (hoje "todos os direitos reservados") e o GitHub pode derrubar o conteúdo se houver reclamação. A regra vigente (nada de terceiros em *release* público) vale até ele autorizar.
+- **Decisão do responsável (2026-11-19): servir pelo GitHub, que fica melhor que o servidor próprio** (sem custo nem manutenção, mais banda e disponibilidade). **GitHub Releases é o principal**; o **nginx no Vidar vira reserva opcional** (bm.driit.co), caso o conteúdo seja derrubado ou o GitHub mude as regras. **Riscos:** ponto único (uma reclamação de direitos derruba o repositório inteiro, então **guardar uma cópia local dos pacotes**) e a **autorização do Enéias antes de publicar**. O app poderia tentar um endereço e cair no outro (a verificar; hoje o manifesto tem um endereço só).
+
+### Perguntas em aberto
+0. **Reserva:** vale subir o nginx no Vidar como segunda fonte (e o app cair nele), ou só o GitHub e uma cópia guardada?
+1. **Nome do domínio:** `bm.driit.co` ou `bibliotecamusical.driit.co`?
+2. **Acesso:** público, ou atrás de alguma proteção? O app não sabe pedir senha; o conteúdo é de terceiros (I-30), então a **autorização do Enéias** decide se pode ser público.
+3. **Onde vive o proxy reverso e o TLS** no Vidar (já há um, ou o compose traz o seu)?
+4. **Cache e ETag:** o nginx entrega `ETag`/`Last-Modified`, o que ajuda a atualização automática de pacotes (I-25).
+5. **Estrutura de pastas e nomes** estáveis (`/partituras/partituras-<sha8>.zip`, `/sons/`, `/hinario/`), em vez do zip de pasta do File Browser; o app hoje acha o zip de dentro pelo nome.
+
+### Impacto técnico (hipóteses, a verificar)
+- `src-tauri/capabilities/default.json` hoje só libera `https://fb.hm.hv2.xyz/*`: o endereço novo entra ali e nos manifestos (`src/lib/partituras/manifesto.json`, `src/lib/sons/manifesto.json`), o que pede **APK novo**.
+- Com arquivo servido direto (não zip de pasta), o app pode baixar o arquivo certo sem abrir o zip de fora.
+- Compose enxuto: `nginx:alpine`, um volume só-leitura com os pacotes, cabeçalhos de cache, `Content-Type` correto, sem listagem de diretório.
+- Nada de conteúdo de terceiros no Git nem no CI (regra vigente).
+
+### Critérios de aceitação (propostos)
+- O app baixa hinário, partituras e sons do endereço novo, conferindo tamanho e SHA-256 do manifesto.
+- Trocar um pacote no servidor não exige mexer no compose.
+- O endereço não lista diretórios nem expõe nada além dos pacotes.
+
+## I-32 — Afinador: ouvir e medir (etapa 2 da I-13)
+
+- **Status:** anotada (2026-11-20). A etapa 1 (dar o tom) está feita e arquivada ([`roadmap-implementadas.md`](../roadmap-implementadas.md), I-13); o texto completo da especificação
+  (decisões, esboço da tela, critérios de aceitação da etapa 2) está em [`archive/ideias-implementadas.md`](ideias-implementadas.md), seção I-13.
+- **Origem:** pedido do responsável, 2026-11-14: com **fone de ouvido**, escutar a voz ou o instrumento e mostrar num **medidor** se a nota está **baixa ou alta**.
+- **Prioridade:** a definir
+- **O que falta:** o teste do microfone no aparelho (permissões, fone com fio e Bluetooth), o detector de altura (`pitchy`), os filtros e o ponteiro do medidor; **dar o tom continua funcionando** se a permissão for negada.
+  O `afinador.ts` já tem as contas de cents (`centsEntre`, `notaMaisProxima`).
+
+## I-34 — Distribuição pelo GitHub: APK, iOS (futuro), sons gravados, partituras e hinário
+
+- **Status:** anotada, **rascunho** (2026-11-20). **Sons gravados feitos (2026-11-24):** estão no repositório público `HyakoV3/biblioteca-musical-pacotes` (Release `sons-a9501573`) e o app baixa de lá ([`pacote-de-sons.md`](../pacote-de-sons.md)); hinário e partituras seguem no servidor até a autorização do Enéias. **Em andamento (2026-11-24):** o **workflow de release do app** está escrito ([`release-e-apk-no-github.md`](../release-e-apk-no-github.md)) e falta ligar a chave e os segredos; os pacotes seguem o plano **dividido**: **sons gravados** num repositório público de pacotes (a licença do banco permite), **hinário e partituras no servidor** até haver autorização do Enéias (um repositório público seria distribuição pública de conteúdo de terceiros). Junta o que estava espalhado: a **I-31** (servir hinário e partituras pelo GitHub Releases, com o nginx no Vidar como reserva),
+  [`release-e-apk-no-github.md`](../release-e-apk-no-github.md) (o APK por tag), a nota "Depois: GitHub Releases" de [`pacote-de-sons.md`](../pacote-de-sons.md) e o iOS de
+  [`roadmap-pendencias.md`](../roadmap-pendencias.md) (seção 2). Do que está aqui, **só os nomes dos arquivos foram feitos** (ver "Nome dos arquivos" abaixo); o resto não roda ainda.
+- **Origem:** o responsável, 2026-11-19 (servir pelo GitHub, "melhor que o servidor próprio") e 2026-11-20 ("fazer release também, vários dias sem release"; "disponibilizar os pacotes no GitHub:
+  APK, iOS no futuro, sons gravados, partituras").
+- **Prioridade:** a definir. **Trava de tudo o que é conteúdo:** a **autorização do Enéias** (I-30). O que é só código (o APK sem hinos) não depende dela.
+
+### O problema
+Hoje cada coisa sai de um lugar: o APK de teste vai para o Nextcloud, na mão (sem o hinário embutido desde o 060: o hinário é **baixado** de uma pasta própria do File Browser, `BibliotecaMusicalHinario`, ver [`pacote-do-hinario.md`](../pacote-do-hinario.md)); as partituras e os sons saem de um **link público do File Browser** que baixa a **pasta inteira em zip**
+(`fb.hm.hv2.xyz`, ~500 KB/s); e **não há tag nem release** (a versão é `0.3.0` em todos os zips). Não há endereço estável por arquivo, nem jeito de uma pessoa de fora instalar o app sem pedir o zip ao responsável.
+
+### O que se deseja
+**Um só lugar, o GitHub, para tudo o que o app e as pessoas baixam**, em dois tipos de release:
+
+| Tipo | Onde | Tag (exemplo) | O que leva |
+|---|---|---|---|
+| **Release do app** | repositório do código | `v0.4.0` (pré-lançamento enquanto for `0.x`) | **APK assinado, sem hinos embutidos**, com o SHA-256; no futuro o **iOS** (build do CI para TestFlight) |
+| **Release de conteúdo** | **repositório público só dos pacotes** (nome a definir, por exemplo `biblioteca-musical-pacotes`), separado do código para o CI e o histórico do código ficarem sem conteúdo de terceiros | `partituras-006`, `sons-orgao-001`, `hinario-001` | o `.zip` do pacote, o manifesto e o SHA-256 |
+
+- **URL estável por arquivo:** `github.com/<dono>/<repo>/releases/download/<tag>/<arquivo>`, sem zip de pasta (o app deixa de abrir o zip de fora). Até **2 GiB por arquivo**, sem cota de banda declarada: o hinário (~4 MB),
+  as partituras (~19 MB) e os sons (~38 MB) cabem folgados.
+- **Atualização automática (I-25):** um release fixo `indice` guarda os manifestos (`partituras.json`, `sons.json`, `hinario.json`), trocados a cada publicação; o app lê esse índice ao abrir e oferece o pacote novo.
+  Sem isso, trocar de pacote exige **APK novo** (o manifesto vai dentro do app, como hoje).
+- **Quem publica o conteúdo é a máquina do responsável, não o CI:** o conteúdo é de terceiros e **nunca entra no CI**. Um script local (`tools/publicar-pacote.sh`: gera o manifesto, `gh release create`, baixa de volta e confere o SHA-256)
+  faz o envio; o GitHub só hospeda. O CI fica só com o **APK sem hinos** (`apk.yml`, de [`release-e-apk-no-github.md`](../release-e-apk-no-github.md)).
+- **iOS (futuro):** o GitHub tem máquinas macOS (de graça em repositório público), então o CI consegue **compilar**; **instalar** exige a conta do **Apple Developer Program** (~US$ 99 por ano), com certificado e perfil nos segredos.
+  Sem a conta só sai build de simulador. A alternativa é uma **PWA** instalável. Fica fora desta ideia até haver conta.
+
+### Nome dos arquivos: o fim do commit, e não um número (pedido do responsável, 2026-11-20; **feito em 2026-11-22, PR #135**)
+**Feito:** os zips de APK de teste são `BibliotecaMusical-teste-<commit7>.zip` (a partir do 072; a tabela de `docs/apk-de-teste.md` é por commit) e os pacotes baixáveis levam o SHA-256 no nome (`hinario-<sha8>.json`, `partituras-<sha8>.zip`). **Ficou diferente do proposto:** o nome do pacote usa só o início do SHA-256 (sem o commit do gerador), porque as fontes não estão no Git. **Falta:** o nome `<versão>-<commit>` do release no GitHub (ainda não há release).
+O responsável **não gosta da numeração sequencial** dos zips de teste (`...-teste-045.zip`) e prefere **terminar o nome com o final do commit que os gerou**. Proposta:
+- **APK:** `BibliotecaMusical-<versão>-<commit curto>.zip` (por exemplo `BibliotecaMusical-0.4.0-038df34.zip`), e o mesmo no release do GitHub. O nome diz de que commit o APK saiu, sem tabela de números.
+- **Só com a árvore limpa:** um APK compilado com mudanças sem commit (hoje o commit sai com `+`, por exemplo `038df34+`) **não teria nome válido**; é uma vantagem: o que se entrega é sempre reproduzível a partir de um commit.
+- **Pacotes de conteúdo:** o conteúdo também depende das **fontes** (`.mscx`), que não estão no Git; então o nome leva o commit do **gerador** e, para ficar inequívoco, o início do SHA-256 do zip
+  (por exemplo `partituras-<commit>-<sha8>.zip`). O manifesto continua guardando o SHA-256 inteiro.
+- **Combina com a I-27:** Ajustes já mostra `Versão (commit)`; com o commit no nome do arquivo, quem testa confere o APK instalado com o nome do zip, e a I-27 (mostrar qual APK está instalado) fica quase resolvida.
+- **O que muda:** `docs/apk-de-teste.md` (a tabela deixa de ser por número e passa a ser por commit, mais recente primeiro), a pasta do Nextcloud (manter só os 5 mais recentes (eram 10 até 2026-11-22) continua valendo) e, nos pacotes, `tools/montar-pacote.py` e `tools/montar-manifesto-partituras.py` (hoje o nome vem do argumento). Os zips antigos (003 a 006) ficam como estão no servidor.
+
+### Por que isto também resolve um limite de hoje (2026-11-23)
+Hoje o link público do servidor entrega a **pasta inteira em zip** (não há link por arquivo), e o app recusa zip acima de **100 MiB**: cada pacote novo
+de partituras (~19 MB) aproxima do teto, e em 2026-11-22 o download das partituras quebrou por isso (ver [`roadmap-pendencias.md`](../roadmap-pendencias.md), seção 8).
+Com os pacotes em **GitHub Releases** o link é **por arquivo** (a URL de cada versão é estável), o app baixa só o arquivo do manifesto e o limite da
+pasta deixa de existir. **Ideia ligada:** baixar **o arquivo** e não a pasta, mesmo no servidor atual: o app **já aceita** link de arquivo (`zipConferido` em `src/lib/partituras/baixar.ts`); bastaria o servidor oferecê-lo e o manifesto apontar para ele (APK novo).
+
+### Passos propostos (nesta ordem)
+0. **Autorização do Enéias** registrada (só para os releases de conteúdo). Sem ela, **só o release do app**, sem hinos.
+1. **Release do app sem conteúdo:** subir a versão (`0.4.0`) nos três arquivos, notas da versão, tag como **pré-lançamento**, sem APK (já combinado com o responsável: "ainda não", 2026-11-20).
+2. **Chave de assinatura própria** (criada e guardada pelo responsável; segredos no GitHub) e o `apk.yml`: primeiro só sob demanda (`workflow_dispatch`), depois por tag, anexando o APK e o SHA-256; testar com `v0.4.0-rc1`.
+3. **Repositório de pacotes** + `tools/publicar-pacote.sh`: publicar o pacote de partituras (hoje `partituras-fcb6ca0f.zip`), o hinário (`hinario-eca41c3f.json`) e os sons; manifestos do app apontando para as URLs novas; `capabilities/default.json` libera `github.com` e o domínio de onde ele redireciona os downloads
+   (`objects.githubusercontent.com`, a verificar). Pede **APK novo**. Manter o servidor atual como **espelho** durante a troca.
+4. **Índice e atualização (I-25):** o release `indice` e o app lendo-o ao abrir.
+5. **iOS:** só depois de a conta da Apple existir.
+
+### Riscos
+- **Ponto único:** uma reclamação de direitos derruba o repositório de pacotes inteiro. **Guardar cópia** de todos os zips (o servidor atual e/ou o nginx no Vidar, `bm.driit.co`, como reserva opcional da I-31).
+- **Direitos:** publicar num repositório público é **distribuir** o trabalho do Enéias (hoje "todos os direitos reservados"); a regra vigente ("nada de terceiros em release público") vale até ele autorizar.
+- **APK com a chave de depuração** não atualiza por cima de outro APK do responsável: só o release com a chave própria serve a quem não é o responsável.
+- **Perder a chave própria** impede atualizar o app para sempre: guardar em dois lugares.
+
+### Perguntas em aberto
+1. **Nome e dono** do repositório de pacotes (a conta pessoal ou uma organização).
+2. **Repositório separado ou o mesmo?** Separado é o recomendado (CI e histórico do código sem conteúdo de terceiros); o mesmo seria mais simples, com tags por prefixo.
+3. **Domínio** próprio na frente (`bm.driit.co` apontando para o GitHub Pages) ou a URL do GitHub direto.
+4. **Só arm64** (o que os zips de teste já usam) ou também x86_64 (emulador) no APK do release?
+5. **O que o Enéias autoriza** (uso, redistribuição, crédito)? Define se os pacotes podem ser públicos.
+6. **Hinário no release:** vai como pacote próprio (`hinario-<sha8>.json`, como hoje no servidor) ou embutido no APK? Hoje o hinário embutido é só de teste fechado.
+7. **Nome dos pacotes:** o commit do gerador mais o início do SHA-256 (proposta acima) ou só o commit? O pacote muda também quando mudam as fontes, que não estão no Git.
+
+### Critérios de aceitação (propostos)
+- Uma pessoa de fora instala o app só com o link do release, e o app baixa o que precisar, conferindo o **SHA-256** do manifesto.
+- Trocar um pacote não exige APK novo (com o índice) nem mexer em servidor.
+- O release do app **não leva nenhum hino** e o CI nunca vê conteúdo de terceiros.
+- Há cópia de todos os pacotes fora do GitHub.
+
+## I-35 — Tocar uma nota e o app dizer qual é (sem escolher o instrumento)
+
+- **Status:** **implementada na v1** (2026-11-25, `v0.3.3-rc4`): detector `pitchy` com mediana, regra de oitava e histerese, card "Qual nota é essa?", instrumentos que transpõem; falta calibrar com gravações reais do responsável e testar no aparelho. Texto original: rascunho revisado (2026-11-24). Expande a **I-32**: o centro da tela passa a ser o **nome da nota**, com a transposição (Si♭, Mi♭, Fá) já na primeira versão, mostrada **sem a pessoa escolher** (como o Band Toolbox).
+- **Origem:** pedido do responsável, 2026-11-24.
+- **Prioridade:** a definir
+- **Medidor (pedido do responsável, 2026-11-24):** um **pêndulo de vizinhas**, como o do Metrônomo: no centro a nota que soa, à esquerda a nota logo abaixo, à direita a logo acima, e a bola mostra os cents.
+- **Onde está o desenho:** [`ideia-detectar-nota-tocada.md`](../ideia-detectar-nota-tocada.md) (outros apps, a tela, a transposição, faixa e janela, comportamento, etapas e perguntas). A conta da janela de 2048 amostras da I-13 estava errada para baixo: dois períodos cabem até ~47 Hz, e não ~65 Hz.
+
+## I-41 — Suavizar o movimento do "Qual nota é essa?"
+
+- **Status:** **primeira fatia implementada** (2026-11-25): suavizador puro (`suavizador.ts`, `τ` = 150 ms), transição de ~60 ms só na bola, número com zona morta de 1,5 cent e leitor de tela com o mesmo valor calmo. **Falta ajustar os números no aparelho** (APK de teste com o trompete) e, só se ele pedir, a mediana maior e a histerese da palavra. O texto completo, com o pipeline de hoje, a pesquisa, a proposta, os testes e as perguntas, está em [`ideia-suavizar-afinador.md`](../ideia-suavizar-afinador.md).
+- **Origem:** o responsável, 2026-11-25: a bola e os números do "Qual nota é essa?" se movem rápido demais, como a barra do gravador. Paga uma dívida do I-35 (que prometia o número de cents suavizado).
+- **Prioridade:** a definir.
+- **Em uma frase:** um suavizador puro com estado (média exponencial simétrica dos cents, `τ` ≈ 150 ms a ajustar no aparelho; salta na troca de nota e na volta do silêncio; segura no "congelada"), mais uma transição curta de CSS só na bola (que já resolve o "reduzir movimento"), o número com zona morta de 1,5 cent e o leitor de tela com o mesmo valor calmo.
+
+## I-37 — Busca inteligente (número, autoria, letra e tom; vários acervos)
+
+- **Status:** **implementada** (PR #177, 2026-11-25; a testar no aparelho). Antes: rascunho revisado. O texto completo, com a pesquisa, os números do hinário e as perguntas, está em [`ideia-busca-inteligente.md`](../ideia-busca-inteligente.md).
+- **Origem:** o responsável, 2026-11-25: a busca só acha por número exato e por trecho do título; deve achar por número de forma esperta ("1" ajuda a chegar no 1, 10, 100), por autoria, por letra e por tom, e preparar-se para o Hinário 4 e outras bibliotecas.
+- **Prioridade:** a definir.
+- **Em uma frase:** o exato do número fica fixo no topo e o prefixo vem limitado; a letra só com palavras (curtas inteiras, a partir de 3 letras por início de palavra); o tom por botões; e o número deixa de ser a chave única do app antes de entrar um segundo acervo.
+
+## I-38 — Gravar com contexto (o que tocava no fone: metrônomo ou hino)
+
+- **Status:** **implementada** (PR #180, 2026-11-25; vai no RC4, a testar no aparelho). Antes: rascunho. O texto completo, com a pesquisa, o modelo JSON, o texto para o professor, os canais de envio e as perguntas, está em [`ideia-gravacao-com-contexto.md`](../ideia-gravacao-com-contexto.md).
+- **Origem:** o responsável, 2026-11-25: ao gravar ouvindo o metrônomo ou um hino no fone, o app deve guardar isso (etiquetas em JSON) para o aluno dizer ao professor, no envio, "tocando com metrônomo 65 bpm, quaternário simples" ou "hino 10, vozes soprano, tenor e baixo, 60 bpm, +1 semitom".
+- **Prioridade:** a definir.
+- **Em uma frase:** guardar um `contexto` versionado junto de cada gravação (instantâneo do início), gerar daí um texto curto em pt/en/es e levá-lo no envio (`EXTRA_TEXT`, nome do arquivo e `OpusTags`), com o canal que o professor de fato vê decidido por teste no aparelho.
+
+## I-49 — Troca rápida entre o hino e o Gravador (e gravar sem sair do hino)
+
+- **Status:** **decidida em 2026-11-28: duas fases, a B e depois a D** (rascunhos na seção "Decisão", abaixo). A C fica fora do plano. Nada implementado ainda.
+- **Origem:** o responsável, 2026-11-27: "preciso de um fastswitch entre estar dentro do hino e o gravador e vice-versa, ou algum tipo de abordagem para iniciar a gravação dentro do hino; e já é possível iniciar pelo miniplayer".
+- **Prioridade:** a definir.
+
+### O problema
+
+Quem pratica um hino com o fone ouve o hino na tela do hino (aba Ouvir) e grava na aba **Gravador**, da tela inicial. Para gravar, a pessoa sai do hino, vai ao Gravador, toca em Gravar (o contexto do hino entra sozinho) e volta ao hino para seguir. Cada ida e volta perde o lugar (rolagem, aba, a vez do hino) e custa vários toques, justo na hora em que as mãos estão no instrumento.
+
+### Como é hoje (conferido no código, 2026-11-27)
+
+- A gravação em curso é **uma só para o app** (`gravacaoEmCurso.svelte.ts`, `emCurso`): ela segue com a tela do hino aberta, e a faixa "● Gravando 0:34 · Parar" (`AvisoGravando.svelte`) já aparece na tela do hino (`hino/[numero]/+page.svelte:298`) e nas abas da tela inicial, menos no Gravador.
+- Começar a gravar é `emCurso.alternar(filtro)` / `emCurso.iniciar(filtro)`; **só o `Gravador.svelte` inicia** (`Gravador.svelte:105`). `QualNota` e `Metronomo` apenas leem o estado ou param a gravação (`QualNota.svelte:69,114`, `Metronomo.svelte:69`). O filtro de ruído vem de `preferencias`.
+- O miniplayer (`Miniplayer.svelte:45-58`) tem Tocar/Pausar, o título (link para `/hino/N`) e Parar; **não tem botão de gravar**, nem a notificação do Android (só Parar, `ServicoAudio.kt:217`). O que o responsável chama de "iniciar pelo miniplayer" é, provavelmente, que o miniplayer **aparece sobre a aba Gravador** (só some no painel Ouvir do próprio hino, `Miniplayer.svelte:14`): toca-se o hino por ele e aperta-se Gravar ali, sem entrar no hino.
+- **Metade da B já existe:** o título do miniplayer volta ao hino em 1 toque, e o Voltar do hino usa `history.back()` (`navegacao.ts:13`), que reabre `inicio.aba` (pode ser o Gravador, `inicio.svelte.ts:5`). O que falta é a aba e a rolagem do hino, que são estado local do componente e voltam a Ouvir/topo ao montar de novo (`hino/[numero]/+page.svelte:198,205,217-218`).
+- A gravação **só segue** com a tela do hino aberta quando está `protegida`, isto é, com o serviço do Android ligado (`gravacaoEmCurso.svelte.ts:188,261-264`). O `Gravador` fica sempre montado na tela inicial; se a gravação começou no hino sem `protegida` e a pessoa volta a outra aba, o efeito chama `emCurso.sair()` e **para a gravação** (`Gravador.svelte:375-382`).
+- Gravar a partir do hino deixa `aoTerminar` nulo: a gravação guardada não avisa ninguém, e uma que falha vira `perdida`, que só aparece na tela inicial (`gravacaoEmCurso.svelte.ts:341-349`, `+page.svelte:135`).
+- Com o hino **pausado** no início, o contexto sai nulo (`lerContextoReal`): a gravação fica sem contexto.
+- O contexto da gravação (I-38) só existe com **fone**; sem fone o hino para ao gravar.
+- As abas do hino (`Ouvir | Letra | Partitura`, esta quando há) usam o mesmo componente `Abas.svelte`; a proposta C chegaria a **4 abas** (`+page.svelte:43`).
+
+### Propostas
+
+**A. Botão Gravar no próprio hino (começar sem sair).** Um botão ● no cabeçalho ou no painel Ouvir do hino liga `emCurso.alternar`. A pessoa continua no hino; a faixa de gravando e o Parar já existem. O contexto do hino entra como hoje.
+- *Prós:* menor mudança (reaproveita `emCurso` e `AvisoGravando`); um toque; não perde o lugar.
+- *Contras:* o resultado (ouvir, enviar, renomear) só aparece no Gravador; sem fone o botão precisa explicar que o hino vai parar; mais um botão no cabeçalho, que já tem o karaokê.
+
+**B. Atalhos de ida e volta com memória do lugar.** No hino, "Ir ao Gravador"; no Gravador, um chip "Voltar ao hino 10" (o último hino aberto ou o do contexto da gravação em curso), que devolve a pessoa à mesma aba e rolagem.
+- *Prós:* resolve a ida **e** a volta com o Gravador completo; não mexe no motor de gravação.
+- *Contras:* ainda troca de tela (mesmo que com um toque); precisa guardar o hino e a posição de forma confiável (ao matar o app, sem hino lembrado, o chip some).
+
+**C. Aba "Gravar" dentro do hino (`Ouvir | Letra | Gravar`).** Um painel enxuto com o botão Gravar, o medidor, o tempo e a última gravação deste hino (ouvir e enviar). A lista completa continua no Gravador.
+- *Prós:* gravar, conferir e enviar sem deixar o hino; combina com o contexto (as gravações do hino ficam juntas); usa o padrão de abas que já existe.
+- *Contras:* o maior trabalho (duplica parte do `Gravador.svelte` e do `ItemGravacao.svelte`); mais uma aba em tela pequena (20 rem); risco de duas telas mostrarem a mesma gravação em estados diferentes.
+
+**D. "Gravar com este hino" (um toque: tocar e gravar).** Variante da A, proposta pela revisão: o botão dá play no hino **e** começa a gravar no mesmo toque, e o contexto (I-38) fica garantido. Sem isso, se o hino estiver pausado quando a gravação começa, a gravação sai sem contexto.
+- *Prós:* é o caso de uso real (praticar com o hino no fone); contexto sempre certo.
+- *Contras:* esconde duas ações num botão (precisa de um rótulo claro); sem fone, o hino não pode tocar junto.
+
+### Recomendação (a rever pelo responsável) — superada pela Decisão de 2026-11-28, abaixo
+
+> Esta recomendação (A na forma da D) foi substituída: o plano agora é a **B primeiro e depois a D**. Fica aqui como registro do raciocínio.
+
+Começar pela **A, na forma da D** (gravar com o hino, em um toque), mais o que falta da **B**: guardar a aba e a rolagem do hino fora do componente (como `inicio` faz) e tornar visível o caminho do miniplayer. Antes de ligar o botão, resolver duas regras que a revisão apontou: o que fazer quando o serviço do Android recusa (avisar ou bloquear, para a gravação não parar sozinha ao trocar de aba) e dar um **retorno ao parar** (um aviso "Guardada · Ver no Gravador"), porque hoje gravar no hino termina em silêncio. Deixar a **C** para depois. Sem fone, preferência da revisão: manter o botão habilitado, com o aviso de que o hino vai parar.
+
+### Decisão (2026-11-28): duas fases, B e depois D
+
+O responsável pediu rascunhar a **B** e, depois, a **D**, para fechar o problema. A B resolve **já** a perda do lugar (aba, rolagem, hino) a cada ida e volta; a D tira a troca de tela do próprio ato de gravar. A B vem primeiro porque é pequena e segura, e porque a memória do lugar que ela cria é a base da D. A **C** (aba Gravar dentro do hino) fica fora do plano: só entra se, depois da D, fizer falta ver e enviar a gravação sem sair do hino.
+
+> As referências de linha das seções acima são de 2026-11-27. Desde então o `Gravador.svelte` e a gravação em curso foram divididos em módulos menores (limpeza do Tezcat): procure pelos **nomes** (`emCurso`, `protegida`, `AvisoGravando`, `inicio`), não pelas linhas.
+
+#### Fase 1: B, atalhos de ida e volta com memória do lugar
+
+**O que a pessoa vê**
+
+- No hino, um botão **Gravador** (ícone de microfone) leva à tela inicial já na aba Gravador.
+- No Gravador, um chip **Voltar ao hino N** (número e nome curto) reabre o último hino aberto **na aba e na rolagem em que estava**, e o Voltar do hino continua devolvendo à aba da tela inicial de onde veio (comportamento de hoje, que já funciona: `usarVoltar` usa `history.back()` e `inicio.aba` reabre a aba certa).
+
+**Regras propostas**
+
+- **Memória do lugar fora do componente.** Hoje a aba do hino (`aba`) e a rolagem de cada aba são estado local da página do hino e voltam ao começo quando ela é montada de novo. Um módulo `.svelte.ts` guarda o **último hino, a aba e a rolagem de cada aba**, no mesmo molde de `inicio.svelte.ts`: vale durante o uso do app; ao abri-lo de novo começa limpo. Este módulo é a peça que a Fase 2 reaproveita.
+- **Quando o chip aparece:** sempre que houver hino lembrado nesta sessão (proposta; responde à pergunta 4, e é o caso comum: o chip não deve sumir só porque a gravação ainda não começou). Some ao reiniciar o app.
+- **Gravação em curso ao trocar de tela:** a gravação **só segue** fora do Gravador quando está `protegida` (serviço de áudio do Android ligado). Sem o serviço (navegador, desktop), sair da aba Gravador **para a gravação**. Proposta: nesses ambientes, enquanto grava, o chip e o botão "Gravador" do hino avisam antes ("sair daqui para a gravação"), em vez de parar em silêncio. No Android com o serviço, nada muda: a faixa "Gravando · Parar" (`AvisoGravando`) já aparece no hino.
+- **Não mexe** no motor de gravação, no contexto (I-38) nem no miniplayer.
+
+**Onde mexe (hipóteses)**
+
+- Novo módulo de estado do hino lembrado (aba, rolagem por aba, número).
+- `src/routes/hino/[numero]/+page.svelte`: gravar e restaurar `aba` e a rolagem pelo módulo; o botão **Gravador**.
+- A tela inicial ou o `Gravador.svelte`: o chip **Voltar ao hino**.
+- Textos pt/en/es (rótulo do botão, rótulo do chip, o aviso de "sair para a gravação" e o nome acessível de cada um).
+
+**Critérios de aceitação**
+
+- Do hino, um toque abre o Gravador; do Gravador, um toque volta ao **mesmo hino, na mesma aba e na mesma rolagem**.
+- Vale para as três abas (Ouvir, Letra, Partitura) e para a aba que não existe no hino (sem partitura importada): nunca restaura uma aba que o hino não tem.
+- Reiniciar o app limpa a memória; o chip não aparece sem hino lembrado.
+- Com a gravação em curso e o serviço ligado, a gravação **sobrevive** à ida e à volta; sem o serviço, a pessoa é avisada antes e a gravação não para em silêncio.
+- Alvos de toque de pelo menos 2,75 rem, nomes acessíveis em pt, en e es, tudo cabe em 20 rem.
+- Teste do módulo de estado (guardar, restaurar, limpar); a troca real de telas se confere no aparelho.
+
+**Fora da Fase 1:** botão Gravar dentro do hino, tocar e gravar num toque, retorno ao parar.
+
+#### Fase 2: D, "Gravar com este hino" (tocar e gravar num toque)
+
+**O que a pessoa vê**
+
+- No painel **Ouvir** do hino, um botão **Gravar com este hino**: dá play no hino **e** começa a gravar no mesmo toque, com o contexto (I-38) garantido. Para parar, o mesmo botão ou o **Parar** da faixa de gravando, que já aparece no hino.
+- Ao parar, um retorno **"Guardada · Ver no Gravador"**; uma gravação que se perdeu também é avisada fora da tela inicial (hoje `perdida` só aparece lá, e gravar no hino termina em silêncio porque `aoTerminar` fica nulo).
+
+**Regras propostas (respondem às perguntas 2, 3, 5 e 6 abaixo; o responsável confirma ou muda)**
+
+- **Sem fone:** o botão continua habilitado, mas vira só **Gravar**, **sem tocar o hino** (o hino sairia pelo alto-falante e entraria no microfone), com uma linha explicando por quê. O contexto da gravação só existe com fone (I-38), como hoje.
+- **Hino pausado no início:** o botão toca o hino e a gravação sai **com** contexto (hoje, com o hino pausado, o contexto sai nulo).
+- **Serviço do Android recusa:** avisar e **não iniciar** (ou bloquear o botão), para a gravação não parar sozinha ao trocar de aba. É a regra que a revisão marcou como obrigatória antes de ligar o botão.
+- **"Qual nota é essa?" ouvindo o microfone:** o botão fica desabilitado, com a explicação.
+- **Onde cabe em 20 rem:** no painel Ouvir, junto do controle de tocar; **não** no cabeçalho, que já leva o andamento e o karaokê.
+- **Leitor de tela:** anuncia que a gravação começou e que foi guardada.
+- **Notificação de mídia (I-47):** com o hino tocando e a gravação em curso, a notificação mostra os dois estados e **nunca esconde o Parar da gravação**; a gravação continua só com Parar (não responde aos botões do fone).
+
+**Onde mexe (hipóteses)**
+
+- `src/routes/hino/[numero]/+page.svelte`: o botão e a decisão do que fazer.
+- A regra de decisão (fone? serviço? "Qual nota" ouvindo? hino pausado?) numa **função pura** com testes, no molde de `foraDaVistaVertical` (`src/lib/partituraDestaque.ts`).
+- `gravacaoEmCurso.svelte.ts`: iniciar com o hino já tocando, contexto garantido, e um `aoTerminar` que avise o retorno.
+- `AvisoGravando.svelte` ou um aviso novo "Guardada · Ver no Gravador"; textos pt/en/es.
+- Reaproveita a memória do lugar da Fase 1 (o "Ver no Gravador" leva ao Gravador e o chip traz de volta).
+
+**Riscos**
+
+- Hino e microfone ao mesmo tempo: com fone aberto ou mal encaixado o som vaza para a gravação.
+- Dois estados de áudio em um botão: o rótulo precisa dizer as duas coisas, e a notificação não pode confundi-las.
+- Em segundo plano, a gravação depende do serviço do Android e do `AudioContext`; só se confere no aparelho.
+
+**Critérios de aceitação**
+
+- Do hino com o fone ligado, gravar e parar em no máximo **2 toques**, sem sair da tela.
+- Gravar com o hino pausado **toca o hino** e a gravação sai **com contexto**.
+- Uma gravação iniciada no hino **sobrevive** à volta a qualquer aba e à troca de tela; se o serviço recusar, a pessoa é avisada e a gravação não para sozinha.
+- Ao parar, aparece **"Guardada · Ver no Gravador"**; uma gravação perdida também é avisada fora da tela inicial.
+- A gravação em curso nunca fica sem o **Parar** visível (no hino, na faixa e na notificação).
+- Sem fone, o botão grava sem tocar o hino e explica por quê.
+- Alvos de toque de pelo menos 2,75 rem, nomes acessíveis em pt, en e es, e tudo cabe em 20 rem.
+- Testes da função de decisão; o restante (fone, serviço, tela bloqueada) se confere no aparelho.
+
+**Depende de:** Fase 1 (memória do lugar) e, para a parte da notificação, da I-47 testada no aparelho.
+
+### Ajuste (2026-11-28): botão flutuante
+
+A pedido do responsável, a faixa **Gravador** do hino e o chip **Voltar ao hino** do Gravador (Fases 1 e 2 acima) foram trocados por **um botão flutuante de troca rápida** (`BotaoTroca.svelte`, montado no layout). Motivo: a faixa gastava uma linha de tela em 20 rem, e o chip só aparecia depois de abrir um hino.
+
+- Redondo, pequeno, no canto direito, acima da barra de abas e do miniplayer; ícone de duas setas (⇄) com um selo minúsculo do destino (microfone no hino, nota no Gravador); sem texto visível, com o destino no nome acessível.
+- Esconde ao rolar para baixo e volta ao rolar para cima (sempre visível no topo). A regra (`trocaRapida.ts`) é pura e testada.
+- No hino aparece sempre (leva ao Gravador). Na tela inicial só na aba Gravador e só com hino lembrado presente no hinário instalado (reabre no mesmo lugar).
+- Mantido o aviso de "sair para a gravação" (sem o serviço do Android): um balão junto ao botão, com "Parar e voltar ao hino" e "Ficar no Gravador".
+- A posição era fixa no canto direito; a Fase 3 (abaixo) a tornou escolhível.
+
+### Fase 3: botão arrastável (feita, 2026-11-28)
+
+- **Encaixe em 6 posições** (2 lados × 3 alturas); o botão sempre para numa delas. Padrão: direita, baixa. A lógica pura está em `posicaoTroca.ts` (posições dado o espaço livre, mais próxima, validação do valor guardado, regra do toque longo), testada em `tests/posicaoTroca.test.ts`.
+- **Arrastar por toque longo** (450 ms parado, tolerância de 0,5 rem; vibração curta se houver): `arrastoTroca.ts`, Pointer Events com captura. O toque curto continua trocando de tela e a rolagem não é disputada (o `touch-action` só é desligado depois do toque longo). Durante o arrasto aparecem as 6 posições (`AlvosDaTroca.svelte`), a mais próxima destacada; ao soltar, encaixa (animação só sem "reduzir movimento", em `movimento.css`).
+- **Alternativa sem arrastar** em Ajustes > Aparência: lado (esquerda/direita) e altura (alta/média/baixa), no mesmo estado (`posicaoTroca.svelte.ts`, guardado em `troca.posicao`).
+- **Geometria** (`espacoLivre.ts`): mede o espaço livre em rem (barra de abas, miniplayer, trilho lateral do celular deitado, áreas seguras, cabeçalho reservado de 3,5 rem) e reencaixa ao girar ou quando o miniplayer aparece. O balão do aviso se ancora ao lado do botão (e desce na posição alta).
+- **Ficou de fora:** posição livre (as 6 bastaram); colisão com a faixa "Gravando" (as posições só descontam barra de abas e miniplayer); nenhuma conferência em aparelho: o arrasto por toque só se prova no celular.
+
+### Perguntas em aberto
+
+1. O caminho "pelo miniplayer" é o descrito acima (miniplayer sobre a aba Gravador)? O responsável confirma?
+2. Sem fone, o botão Gravar no hino deve **parar o hino** e gravar, ou ficar desabilitado com a explicação?
+3. Ao parar a gravação dentro do hino, o que a pessoa vê: só a faixa some, ou aparece um aviso "Gravação guardada · Ouvir"?
+4. O chip "Voltar ao hino" vale só durante a gravação, ou sempre que houve um hino aberto há pouco?
+5. E se o **Qual nota é essa?** estiver ouvindo o microfone: o botão Gravar no hino fica desabilitado?
+6. Na largura de 20 rem, onde cabe o botão, com o cabeçalho do hino já ocupado pelas ações de andamento e pelo karaokê?
+
+### Impacto técnico (hipóteses)
+
+- A: `emCurso` já vive fora da tela; falta o botão (`Icone` de microfone/ponto), a regra do fone e os textos nos 3 idiomas.
+- B: guardar o último hino e a aba (`navegacao.ts`/`inicio.svelte.ts` já guardam a aba da tela inicial); o hino precisa restaurar rolagem e aba.
+- C: extrair do `Gravador.svelte` um painel reutilizável; testes e2e para a troca de aba com gravação em curso.
+
+### Critérios de aceitação (propostos)
+
+- Do hino com o fone ligado, gravar e parar em no máximo 2 toques, sem sair da tela.
+- Voltar do Gravador ao hino deixa a aba Ouvir e a posição como estavam.
+- Alvos de toque de pelo menos 2,75 rem, nomes acessíveis em pt, en e es, e tudo cabe em 20 rem.
+- A gravação em curso nunca fica sem o Parar visível.
+- Uma gravação iniciada no hino **sobrevive** à volta a qualquer aba e à troca de tela.
+- Se o serviço do Android recusar, a pessoa é avisada (ou o botão é bloqueado); a gravação não para sozinha.
+- Ao parar, aparece um retorno ("Guardada · Ver no Gravador"); uma gravação perdida também é avisada fora da tela inicial.
+- Voltar do Gravador ao hino preserva a rolagem, além da aba.
+- O leitor de tela anuncia que a gravação começou.
+- Gravar com o hino pausado toca o hino e a gravação sai com contexto.
+
+## I-53 — Partituras por instrumento (tom), com a opção de baixar vários
+
+- **Status:** em implementação (2026-12-01): os 6 pacotes estão publicados (Dó já existia) e o app (Rust por tom, manifesto, Ajustes e a aba Partitura) está na branch `feat/partituras-por-tom`. Antes: rascunho (2026-11-30). Os **4 pacotes de partituras já foram gerados e publicados** (Si♭, Lá, Mi♭ 2s e Fá, em `biblioteca-musical-pacotes`); falta o app deixar a pessoa escolher e baixar vários. O texto completo, com a ideia, o espaço em disco (cerca de 130 MB por tom instalado) e **todos os locais impactados**, está em [`ideia-partituras-por-instrumento.md`](../ideia-partituras-por-instrumento.md).
+- **Origem:** o responsável, 2026-11-30.
+
+## I-54 — Escolha múltipla das partituras, troca de instrumento no hino e aviso de atualização
+
+- **Status:** feita (2026-12-01), junto do I-53, na branch `feat/partituras-selecao-e-atualizacao`.
+- **Origem:** o responsável, 2026-12-01 (depois de testar o rc19).
+- **O que mudou:** (1) **Ajustes → Partituras:** a lista de 7 instrumentos tem uma caixa de seleção em cada linha (no lugar de um botão Baixar por linha) e **um botão único** embaixo ("Baixar (38 MB)", "Atualizar (19 MB)" ou "Baixar e atualizar (57 MB)"), que baixa os marcados e atualiza os desatualizados, um de cada vez (para no primeiro erro). Remover continua por linha, com a confirmação. (2) **Aba Partitura do hino:** botões com os instrumentos instalados que têm aquele hino (marcado = o que aparece, lembrado no aparelho) e um "+" que leva a Ajustes. (3) **Aviso de atualização:** o app guarda o SHA-256 do pacote que instalou de cada tom (`localStorage`, chave `partituras.versoes`) e compara com o do manifesto embutido: se for outro, a linha diz "Atualização disponível" e o botão único oferece Atualizar. Instalação anterior ao aviso (sem registro) conta como desatualizada, uma vez. As partituras embutidas do exemplo não entram.
+- **Ajuste (rc21, 2026-12-01):** depois de testar o rc20, a lista de 7 linhas ainda era comprida. O card Partituras virou um **resumo** ("Instaladas: Dó, Si♭", "Atualização disponível: …", "Mostrar partitura em") com o botão **Gerenciar instrumentos…**, que abre a lista com as caixas de seleção e o botão único. A lista abre sozinha enquanto nada está instalado e durante um download ou erro.
+- **Ajuste (rc23, 2026-12-01):** o botão "Gerenciar instrumentos…" virou um **chevron** (para baixo fechada, para cima aberta) na linha do título, na mesma coluna dos chevrons dos cartões; o resumo ficou **numa linha** ("Instaladas: Dó · ● 1 atualização") e um **segundo ⓘ** (só com pacote novo) explica quais instrumentos e o que a atualização faz; a caixa de seleção virou um **interruptor (toggle) no desenho do ToggleSwitch do PrimeVue 4** (tema Aura: 2,5 × 1,5 rem, miolo de 1 rem, cores em `tema.css`).
+- **Limite conhecido:** a fonte da versão é o manifesto **embutido** no app, então o aviso só aparece depois de uma versão nova do app com o manifesto atualizado (o fluxo "publicar o pacote → `montar-manifesto-partituras.py --aplicar` → versão do app" já existia). Avisar sem atualizar o app exigiria um manifesto remoto (uma consulta pequena por dia), deixado para depois.
+
+## I-55 — Landing page em bibliotecamusical.app (domínio, DNS e certificado)
+
+- **Status:** em andamento (2026-12-01): domínio comprado e **DNS pronto e propagado**; o site (landing e política em pt, en e es) está pronto no repositório `biblioteca-musical-landingpage`; falta o deploy, o certificado e a caixa de e-mail do contato.
+- **Origem:** o responsável, 2026-12-01 (handoff do DNS).
+- **Prioridade:** a definir; destrava a URL da política de privacidade (exigida pela Play Console) e a página de download do APK.
+
+### O que já está feito
+- **Domínio:** `bibliotecamusical.app`, comprado e com o **DNS pronto e propagado** (conferido em resolvedores públicos).
+- **Sem e-mail por enquanto:** o domínio foi configurado só para a landing page, então ainda **não envia nem recebe e-mail**. O contato público da política de privacidade (`contato@bibliotecamusical.app`) depende de criar a caixa e os registros de e-mail.
+- **Detalhes de infraestrutura** (onde o DNS roda, como mexer na zona, runbooks) ficam **fora deste repositório**, que é público: estão no repositório privado de infraestrutura do responsável.
+
+### O que falta
+1. **Cadastrar o domínio no Dokploy** da landing, com `bibliotecamusical.app` e `www`; o Traefik emite o certificado Let's Encrypt.
+2. **Certificado antes de divulgar:** o `.app` é HSTS preloaded, então só abre por HTTPS e **sem certificado válido o site não carrega**.
+3. **Decidir o redirecionamento** de `www` para o raiz (ou o contrário); hoje os dois resolvem para o servidor.
+4. **Publicar a landing e a política de privacidade** (o site está pronto no repositório `HyakoV3/biblioteca-musical-landingpage`; falta o deploy e a caixa de e-mail do contato) e, no app, mostrar o endereço na tela Sobre quando a página estiver no ar (vale um release).
+
+### Observações
+- Domínio novo, **separado** do projeto antigo BibliotecaMusical-CCB.
+- O ID do app (`app.bibliotecamusical`) é este domínio ao contrário (decidido em 2026-12-01; ver `roadmap-pendencias.md`).
+

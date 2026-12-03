@@ -155,6 +155,13 @@ Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
 - [ ] **I-51 (intensidade dos filtros de ruído):** suavizar o Médio e o Alto com uma escala interna de 1 a 12, ajuste de compilação, sem mudar a tela; ver a **I-51** em [`roadmap-ideas.md`](roadmap-ideas.md) (rascunho revisado; falta decidir se a escala vale em dB).
 - [ ] **I-03 (Gravador):** renomear a gravação e ligá-la a um hino; o fone Bluetooth (atraso); confirmar no aparelho a gravação em segundo plano e com o hino no fone.
 - [ ] **I-20 (Metrônomo), como futuro:** o gauge de ponteiro e os compassos irregulares 5 e 7, com agrupamentos.
+- [ ] **I-29 (Reduzir ruído), o que sobrou:** o Médio e o Alto abafam notas longas de instrumento (ver a **I-51**); o custo de CPU e de bateria não foi medido.
+- [ ] **I-31 e I-34 (distribuição pelo GitHub), o que sobrou:** o release `indice` e o app lendo-o ao abrir (**I-25**); `tools/publicar-pacote.sh`; a tag final sem `-rc` (o envio automático à Play nunca rodou); decidir se o nome do APK segue sem o commit; corrigir o README e a descrição do repositório de pacotes (dizem que hinário e partituras estão num servidor próprio, falso desde 2026-11-24); uma cópia dos pacotes fora desta máquina; o iOS além do simulador (conta Apple ou PWA).
+- [ ] **I-32 e I-35 (afinador que ouve):** o metrônomo continua tocando quando "Ouvir" liga (parar sem fone, função pura testável) e falta um e2e que toque em "Ouvir"; calibrar com gravações reais; decidir "ouvir com o tom soando, de fone" (o app já sabe se há fone).
+- [ ] **I-37, I-38 e I-41:** testar no aparelho com o hinário completo (busca), saber qual canal o professor vê em cada app de mensagem (contexto) e ajustar os números do suavizador no trompete.
+- [ ] **I-49 (troca rápida):** o arrasto por toque só se prova no celular; a colisão com a faixa "Gravando" não é tratada.
+- [ ] **I-53 e I-54 (partituras por tom):** o aviso de atualização só aparece com uma versão nova do app (sem manifesto remoto, ver a **I-25**).
+- [ ] **I-55 (site):** a página de download do APK no site, se for desejada.
 - [ ] **I-56 (rolagem proativa da partitura no karaokê):** anotada e revisada em 2026-12-02; falta decidir a data de implementar. Ver a **I-56** em [`roadmap-ideas.md`](roadmap-ideas.md).
 - [ ] **I-57 (diagnóstico de som: segunda etapa tocando um trecho do soprano e captando pelo microfone):** anotada e revisada em 2026-12-02; falta decidir a data e **calibrar com mais de um aparelho** (hoje só há o Motorola). Ver a **I-57** em [`roadmap-ideas.md`](roadmap-ideas.md).
 - [ ] **Outras ideias soltas:** botão **"Atualizar"** do hinário (ver a **I-25** em [`roadmap-ideas.md`](roadmap-ideas.md)); o estalo ao bloquear a tela e o hino 86 estão na seção 8.
