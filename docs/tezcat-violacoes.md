@@ -20,7 +20,7 @@ Nota média por linguagem hoje: Kotlin 98,2 · TS 98,2 · Python 98,8 · JS 99,4
 
 **O que foi feito:** FAIL zerados em Kotlin (`PonteServico`, `ServicoAudio`, `SessaoDeMidia`), Rust (`pacote`), Svelte/TS (`partituras`, `servico`, `metronomo*`, `ajustes`, diagnóstico, sintetizador, página do hino) e Python de `tools/`. As mudanças foram feitas sem alterar comportamento (PRs `refactor/tezcat-*`).
 
-**Baseline:** `tezcat-baseline.json` foi regravado em 2026-12-03 com este estado, e `content/*` entrou em `skip_files` no `tezcat.toml` (o pipeline do hinário é ignorado pelo Git e não é código do app).
+**Baseline:** `tezcat-baseline.json` foi regravado em 2026-12-03 com este estado (as 781 violações WARN colapsam em **779 chaves** `arquivo::unidade::princípio::método`: duas violações do mesmo princípio no mesmo método, ou métodos de mesmo nome na mesma unidade, dividem a chave), e `content/*` entrou em `skip_files` no `tezcat.toml` (o pipeline do hinário é ignorado pelo Git e não é código do app).
 
 ---
 
