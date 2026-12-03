@@ -24,6 +24,7 @@
   import { hinario } from "#lib/hinario/hinario.svelte";
   import DiagnosticoSom from "#lib/DiagnosticoSom.svelte";
   import CartaoSaida from "#lib/CartaoSaida.svelte";
+  import CartaoGravacao from "#lib/CartaoGravacao.svelte";
   import CartoesSobre from "#lib/CartoesSobre.svelte";
   import Segmentado from "#lib/Segmentado.svelte";
   import { NOTACOES, NUMERACOES } from "#lib/notacao";
@@ -284,6 +285,10 @@
 
   <section>
     <CartaoSaida aoAlternar={esquecerOsLembrados} />
+  </section>
+
+  <section>
+    <CartaoGravacao aoAlternar={esquecerOsLembrados} />
   </section>
 
   <section>
