@@ -54,26 +54,54 @@ def ler_versoes(raiz: Path) -> dict[str, list[str]]:
     }
 
 
+def _erro_do_valor(rotulo: str, valores: list[str]) -> str | None:
+    """O problema de UM arquivo (quantidade ou formato), ou None."""
+    if len(valores) != 1:
+        return f"{rotulo}: esperava 1 versão, achei {len(valores)}"
+    return None if SEMVER.fullmatch(valores[0]) else f"{rotulo}: '{valores[0]}' não é X.Y.Z"
+
+
+def _erro_da_tag(tag: str | None, versao: str) -> list[str]:
+    if tag is None or tag.removeprefix("v").split("-")[0] == versao:
+        return []
+    return [f"a tag {tag} não bate com a versão v{versao}"]
+
+
+def _erro_de_divergencia(versoes: dict[str, list[str]]) -> list[str]:
+    """Android e iOS (todos os arquivos) precisam ter a mesma versão."""
+    if len({v[0] for v in versoes.values()}) <= 1:
+        return []
+    detalhe = "; ".join(f"{r}={v[0]}" for r, v in versoes.items())
+    return [f"as versões do Android e do iOS precisam ser iguais ({detalhe})"]
+
+
 def conferir(versoes: dict[str, list[str]], tag: str | None = None) -> list[str]:
     """Lista de problemas (vazia = tudo certo)."""
-    erros = []
+    erros = [e for e in (_erro_do_valor(r, v) for r, v in versoes.items()) if e]
+    erros = erros or _erro_de_divergencia(versoes)
+    return erros or _erro_da_tag(tag, next(iter(versoes.values()))[0])
+
+
+def _gravar_saida(versao: str) -> int:
+    """Grava `versao=` em GITHUB_OUTPUT, se existir (0 ok, 2 se não conseguir gravar)."""
+    destino = os.environ.get("GITHUB_OUTPUT")
+    if not destino:
+        return 0
+    try:
+        with open(destino, "a", encoding="utf-8") as f:
+            f.write(f"versao={versao}\n")
+    except OSError as erro:
+        print(f"erro: não consegui gravar GITHUB_OUTPUT: {erro}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def _mostrar(versoes: dict[str, list[str]], erros: list[str]) -> None:
     for rotulo, valores in versoes.items():
-        if len(valores) != 1:
-            erros.append(f"{rotulo}: esperava 1 versão, achei {len(valores)}")
-        elif not SEMVER.fullmatch(valores[0]):
-            erros.append(f"{rotulo}: '{valores[0]}' não é X.Y.Z")
-    if erros:
-        return erros
-    unicas = {v[0] for v in versoes.values()}
-    if len(unicas) > 1:
-        detalhe = "; ".join(f"{r}={v[0]}" for r, v in versoes.items())
-        return [f"as versões do Android e do iOS precisam ser iguais ({detalhe})"]
-    if tag is not None:
-        base = tag.removeprefix("v").split("-")[0]
-        versao = next(iter(unicas))
-        if base != versao:
-            erros.append(f"a tag {tag} não bate com a versão v{versao}")
-    return erros
+        print(f"{rotulo} = {', '.join(valores) or '(não achei)'}")
+    prefixo = "::error::" if os.environ.get("GITHUB_ACTIONS") else "ERRO: "
+    for e in erros:
+        print(f"{prefixo}{e}", file=sys.stderr)
 
 
 def main(argv: list[str]) -> int:
@@ -85,23 +113,13 @@ def main(argv: list[str]) -> int:
     except (OSError, ValueError, AttributeError) as erro:
         print(f"erro: não consegui ler as versões: {erro}", file=sys.stderr)
         return 2
-    for rotulo, valores in versoes.items():
-        print(f"{rotulo} = {', '.join(valores) or '(não achei)'}")
     erros = conferir(versoes, args.tag or None)
-    for e in erros:
-        print(f"::error::{e}" if os.environ.get("GITHUB_ACTIONS") else f"ERRO: {e}", file=sys.stderr)
+    _mostrar(versoes, erros)
     if erros:
         return 1
     versao = next(iter(versoes.values()))[0]
     print(f"OK: {versao} em todos os arquivos" + (f" e na tag {args.tag}" if args.tag else ""))
-    if os.environ.get("GITHUB_OUTPUT"):
-        try:
-            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-                f.write(f"versao={versao}\n")
-        except OSError as erro:
-            print(f"erro: não consegui gravar GITHUB_OUTPUT: {erro}", file=sys.stderr)
-            return 2
-    return 0
+    return _gravar_saida(versao)
 
 
 if __name__ == "__main__":
