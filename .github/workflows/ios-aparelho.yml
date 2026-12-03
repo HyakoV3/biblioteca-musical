@@ -124,6 +124,7 @@ jobs:
       # Prova que o pacote aceita ser reassinado (é o que o Sideloadly e o Xcode fazem), com um certificado AUTOASSINADO criado na hora, num chaveiro temporário.
       # É só um teste: o resultado não é instalável, não é guardado e nada disso é segredo. Se falhar, o job falha: o pacote tem de aceitar ser reassinado.
       - name: Teste de reassinatura (certificado autoassinado descartável)
+        timeout-minutes: 5   # um pedido de senha/confiança do chaveiro não pode travar o job
         run: |
           cd "$RUNNER_TEMP"
           senha=$(uuidgen)
@@ -143,14 +144,13 @@ jobs:
           codesign --force --sign - "$alvo"
           codesign --verify --deep --strict --verbose=2 "$alvo"
           echo "OK: o pacote aceitou codesign --force --sign - (ad hoc)"
-          # 2) com o certificado autoassinado, pelo hash (o chaveiro temporário entra na lista de busca e o certificado é confiado só para assinar código)
+          # 2) com o certificado autoassinado, pelo hash (o chaveiro temporário entra na lista de busca)
           security list-keychains -d user -s "$RUNNER_TEMP/teste.keychain" $(security list-keychains -d user | tr -d '"')
           hash=$(security find-identity -p codesigning "$RUNNER_TEMP/teste.keychain" | awk '/Teste Reassinatura/ {print $2; exit}')
           echo "identidade: ${hash:-nenhuma}"
-          security add-trusted-cert -r trustRoot -p codeSign -k "$RUNNER_TEMP/teste.keychain" c.pem || echo "::warning::não foi possível confiar o certificado autoassinado"
           rm -rf reassinar2 && mkdir reassinar2 && unzip -q "$GITHUB_WORKSPACE/$IPA" -d reassinar2
           alvo2=$(ls -d reassinar2/Payload/*.app)
-          if [ -n "$hash" ] && codesign --force --sign "$hash" --keychain "$RUNNER_TEMP/teste.keychain" --timestamp=none "$alvo2"; then
+          if [ -n "$hash" ] && perl -e 'alarm 60; exec @ARGV' codesign --force --sign "$hash" --keychain "$RUNNER_TEMP/teste.keychain" --timestamp=none "$alvo2"; then
             codesign --verify --deep --strict --verbose=2 "$alvo2"
             codesign -dv "$alvo2" 2>&1 | head -8
             echo "OK: o pacote aceitou codesign --force --sign com o certificado autoassinado"
