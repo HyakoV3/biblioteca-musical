@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import Aviso from "./Aviso.svelte";
-  import { apagarDiagnosticos, acrescentarRelatorio, arquivoDeDiagnostico, lerDiagnosticos, montarRelatorio, salvarDiagnosticos, type Relatorio } from "./diagnosticoRelatorio";
+  import { arquivoDeDiagnostico, montarRelatorio, type Relatorio } from "./diagnosticoRelatorio";
+  import { apagarDiagnosticos, acrescentarRelatorio, lerDiagnosticos, salvarDiagnosticos } from "./diagnosticoRelatorioGuardado";
   import { depsDoApp } from "./diagnosticoSomDeps";
   import { rodarDiagnostico, type Controle, type Passo } from "./diagnosticoSomTeste";
   import type { CodigoDoVeredito, Ouviu } from "./diagnosticoSom";

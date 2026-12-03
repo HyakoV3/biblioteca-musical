@@ -14,15 +14,16 @@
   import { i18n } from "#lib/i18n/index.svelte"; import { tituloDoHino } from "#lib/titulo";
   import AndamentoDoTopo from "#lib/AndamentoDoTopo.svelte";
   import { estrofes } from "#lib/letra";
-  import { marcaEm, marcasDaVez, sincroniaCombina, type Marca } from "#lib/karaoke";
+  import { acesoNoPonto, mesmoAceso, sincroniaCombina, type Aceso, type Marca } from "#lib/karaoke";
+  import { aCadaQuadro, rolarAteALinha } from "#lib/karaokeNaTela";
   import { usarVoltar } from "#lib/navegacao";
   import { rolarPeloApp } from "#lib/trocaRapida";
   import GravarComHino from "#lib/GravarComHino.svelte";
   import RetornoDaGravacao from "#lib/RetornoDaGravacao.svelte";
   import { guardarLugar, retomarLugar, type AbaDoHino } from "#lib/lugarDoHino.svelte";
   import Partitura from "#lib/Partitura.svelte";
-  import { partituraDoHino, temAbaPartitura, tonsInstalados } from "#lib/partitura"; import { partituras } from "#lib/partituras/partituras.svelte"; import type { Tom } from "#lib/partituras/tipos"; import { escolhaDoTom } from "#lib/partituras/escolha.svelte"; import { tonalidadeNoTom } from "#lib/partituras/tonalidade"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
-  import { ESPERA_ROLAGEM_MANUAL_MS, instalar, ultimaEm } from "#lib/rolagemManual";
+  import { partituraDoHino, temAbaPartitura, tonsInstalados } from "#lib/partitura"; import { partituras } from "#lib/partituras/partituras.svelte"; import type { Tom } from "#lib/partituras/tipos"; import { escolhaDoTom } from "#lib/partituras/escolha.svelte"; import { tonalidadeNoTom } from "#lib/partituras/tonalidade";
+  import { instalar } from "#lib/rolagemManual";
   import Player from "#lib/Player.svelte";
   import { propsControleTamanho, rotulosControleTamanho } from "#lib/controleTamanho";
   import { ESCALAS_LETRA, PASSO_PADRAO, escalaDoPasso, limitarPasso, type Alinhamento } from "#lib/leitura";
@@ -100,7 +101,6 @@
   const karaokeAtivo = $derived(karaoke && sincroniaOk);
   // Karaokê da partitura (I-12, fase B): o hino traz os compassos (o conversor os emite) e há o que tocar. O liga/desliga é o MESMO da letra.
   const compassosOk = $derived(!!hino?.compassos && temAudio);
-  type Aceso = { estrofe: number; linha: number; de: number; ate: number };
   let aceso = $state<Aceso | null>(null);
 
   // As marcas de cada vez, calculadas uma vez por (passada, estrofe) e guardadas até trocar de hino.
@@ -114,21 +114,8 @@
   function atualizarKaraoke() {
     const sinc = hino?.sincronia;
     const p = karaokeAtivo && hino && sinc ? reproducao.ponto(hino.numero) : null;
-    if (!p || p.parte === "intro" || !sinc) {
-      if (aceso !== null) aceso = null;
-      return;
-    }
-    const usaFinal = p.final && !!sinc.final;
-    const chave = `${usaFinal ? "f" : "n"}${p.parte}`;
-    let marcas = marcasPorVez.get(chave);
-    if (!marcas) {
-      marcas = marcasDaVez(usaFinal ? sinc.final! : sinc.normal, p.parte);
-      marcasPorVez.set(chave, marcas);
-    }
-    const m = marcaEm(marcas, p.batida);
-    const novo: Aceso | null = m ? { estrofe: m.estrofe, linha: m.linha, de: m.de, ate: m.ate } : null;
-    const a = aceso;
-    if (novo?.estrofe !== a?.estrofe || novo?.linha !== a?.linha || novo?.de !== a?.de || novo?.ate !== a?.ate) aceso = novo;
+    const novo = p && sinc ? acesoNoPonto(marcasPorVez, sinc, p) : null;
+    if (!mesmoAceso(novo, aceso)) aceso = novo;
   }
 
   // Enquanto toca, lê o relógio do áudio a cada quadro (o `decorrido` do store só anda a cada 200 ms). Parado ou
@@ -139,9 +126,7 @@
     const estado = reproducao.estado;
     void reproducao.atual;
     if (!vendo) {
-      untrack(() => {
-        if (aceso !== null) aceso = null;
-      });
+      untrack(() => (aceso = null));
       return;
     }
     // Pausado, a posição só muda quando a pessoa arrasta a barra: relê então (como a partitura). Tocando, o laço de quadros abaixo já lê o relógio.
@@ -150,42 +135,20 @@
       void reproducao.revisaoDoPonto;
     }
     untrack(atualizarKaraoke);
-    if (estado !== "tocando") return;
-    let id = 0;
-    const quadro = () => {
-      atualizarKaraoke();
-      id = requestAnimationFrame(quadro);
-    };
-    id = requestAnimationFrame(quadro);
-    return () => cancelAnimationFrame(id);
+    if (estado === "tocando") return aCadaQuadro(atualizarKaraoke);
   });
 
-  // Rola até a linha só quando ela muda e só se não estiver à vista (entre a barra de cima e as de baixo). A rolagem
-  // é suave só se a pessoa não pediu menos movimento (regra `scroll-behavior` em movimento.css).
+  // Rola até a linha só quando ela muda e só se não estiver à vista (ver `rolarAteALinha`).
   let ultimaLinha = "";
   // Depois de a pessoa rolar por conta própria (roda, toque ou teclas), a rolagem automática espera um pouco: o destaque segue, a tela não. Os ouvintes
   // ficam instalados enquanto a página existe; a letra e a partitura leem o mesmo carimbo (em `rolagemManual.ts`).
   $effect(() => instalar());
   $effect(() => {
     const a = aceso;
-    if (!a) {
-      ultimaLinha = "";
-      return;
-    }
-    const chave = `${a.estrofe}-${a.linha}`;
+    const chave = a ? `${a.estrofe}-${a.linha}` : "";
     if (chave === ultimaLinha) return;
     ultimaLinha = chave;
-    const el = document.getElementById(`linha-${chave}`);
-    if (!el) return;
-    const rolar = () => {
-      if (foraDaVistaVertical(el.getBoundingClientRect())) el.scrollIntoView({ block: "center" });
-    };
-    const restante = ESPERA_ROLAGEM_MANUAL_MS - (performance.now() - ultimaEm());
-    if (restante <= 0) return rolar();
-    // A pessoa rolou há pouco: espera o resto da pausa e então leva a tela à linha de AGORA (a de antes já ficou para trás). Se o destaque andar
-    // antes disso, este efeito roda de novo e o temporizador é desfeito.
-    const id = setTimeout(rolar, restante);
-    return () => clearTimeout(id);
+    if (a) return rolarAteALinha(chave);
   });
 
   function alternarKaraoke() {
