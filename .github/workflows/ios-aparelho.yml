@@ -118,15 +118,16 @@ jobs:
           echo "IPA=$ipa" >> "$GITHUB_ENV"
 
       # Prova que o pacote aceita ser reassinado (é o que o Sideloadly e o Xcode fazem), com um certificado AUTOASSINADO criado na hora, num chaveiro temporário.
-      # É só um teste: o resultado não é instalável, não é guardado e nada disso é segredo. Se este passo falhar, não derruba o .ipa (mas aparece no log).
+      # É só um teste: o resultado não é instalável, não é guardado e nada disso é segredo. Se falhar, o job falha: o pacote tem de aceitar ser reassinado.
       - name: Teste de reassinatura (certificado autoassinado descartável)
-        continue-on-error: true
         run: |
           cd "$RUNNER_TEMP"
           senha=$(uuidgen)
           openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 1 -subj "/CN=Teste Reassinatura" \
             -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=critical,codeSigning"
-          openssl pkcs12 -export -inkey k.pem -in c.pem -out c.p12 -passout "pass:$senha"
+          openssl version
+          # cifras antigas (3DES/SHA1): o `security import` do macOS recusa o PKCS12 padrão do OpenSSL 3 ("MAC verification failed")
+          openssl pkcs12 -export -inkey k.pem -in c.pem -out c.p12 -passout "pass:$senha" -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
           security create-keychain -p "$senha" teste.keychain
           security set-keychain-settings teste.keychain
           security unlock-keychain -p "$senha" teste.keychain
