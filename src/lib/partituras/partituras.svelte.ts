@@ -4,7 +4,7 @@
 import { biblioteca } from "../biblioteca.svelte";
 import { tomAtivo, tonsInstalados } from "../partitura";
 import { escolhaDoTom } from "./escolha.svelte";
-import { criarLoja, type LojaDoTom } from "./loja.svelte";
+import { FASES_OCUPADAS, criarLoja, type LojaDoTom } from "./loja.svelte";
 import { MANIFESTO } from "./manifesto";
 import type { Tom } from "./tipos";
 
@@ -50,7 +50,7 @@ export const partituras = {
   },
   /** Algum tom está baixando, conferindo ou instalando agora? */
   get ocupado(): boolean {
-    return lojas.some((l) => ["baixando", "conferindo", "instalando"].includes(l.andamento.fase));
+    return lojas.some((l) => FASES_OCUPADAS.includes(l.andamento.fase));
   },
   /** Os tons com alguma partitura instalada (inclusive as embutidas do exemplo, que são o tom Dó), na ordem dos tons. */
   get instalados(): Tom[] {

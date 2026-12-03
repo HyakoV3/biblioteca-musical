@@ -2,12 +2,14 @@
 import { biblioteca, type Recusada } from "../biblioteca.svelte";
 import { criarImportacao } from "../importacao.svelte";
 import { instalando } from "../instalando.svelte";
+import type { Andamento } from "./baixar";
 import type { PacoteDoTom, Tom } from "./tipos";
 import { desatualizado, versoes } from "./versoes.svelte";
 
 type Importacao = ReturnType<typeof criarImportacao>;
 
-const FASES_OCUPADAS = ["baixando", "conferindo", "instalando"];
+/** Tipada pela fase do andamento: um nome de fase errado ou renomeado não compila. */
+export const FASES_OCUPADAS: readonly Andamento["fase"][] = ["baixando", "conferindo", "instalando"];
 
 /** Algum download de partituras está em andamento nesta importação? */
 export const importacaoOcupada = (importacao: Importacao): boolean => FASES_OCUPADAS.includes(importacao.andamento.fase);
