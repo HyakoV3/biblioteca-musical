@@ -1094,11 +1094,17 @@ Escolher de 2 a 6 gravações da biblioteca (ou importadas), alinhá-las no temp
 ### Veredito: viável, e o difícil não é misturar, é alinhar
 - **Misturar é fácil e local.** `decodeAudioData` + `OfflineAudioContext` somam as faixas com um ganho por faixa; o resultado sai em WAV (codificador pequeno, sem dependência) ou é regravado em ogg/opus/m4a pelo `MediaRecorder`. Tudo no aparelho, sem rede, no espírito do app.
 - **Alinhar é o risco.** Duas gravações feitas separadas não começam no mesmo instante e, em Bluetooth, o que se ouve no fone chega 100 a 300 ms atrasado, então quem canta ou toca "em cima do guia" fica fora do tempo em relação ao que o app tocou. Três caminhos, do mais barato ao mais robusto:
-  1. **Ajuste manual** (obrigatório de qualquer forma): mostrar a forma de onda de cada faixa e deixar arrastar ou dar passos de 10 ms, com um botão "ouvir junto". Cobre a gravação de outra pessoa.
+  1. **Ajuste manual** (obrigatório de qualquer forma, e é o que resolve o atraso do Bluetooth): cada faixa tem um deslocamento em ms, para frente ou para trás, com passos de 10 ms e atalhos de ±100 e ±200 ms, mais a forma de onda e um botão "ouvir junto". Mover uma faixa é só trocar o ponto onde ela entra na soma (custa quase nada, e o deslocamento é guardado, não aplicado ao arquivo original). Cobre também a gravação de outra pessoa.
   2. **Guia em comum:** quando as faixas foram feitas **ouvindo o mesmo guia** do app (hino ou metrônomo no fone, a Gravação com contexto da I-38), guardar na gravação **o instante, dentro do arquivo, em que o guia começou** (`inicioDoGuiaMs`, campo opcional em `MetaGravacao`). O alinhamento automático vira uma subtração; sobra só a latência do fone (calibrável uma vez, ou "use fone com fio").
   3. **Marca sonora de entrada:** uma contagem ou bipe no começo de cada gravação para o amigo (que grava em outro celular, sem o app) e para o ajuste fino por correlação da contagem. Só vale se for barato.
 - **Memória.** Quatro minutos em mono a 48 kHz, em float, são ~46 MB por faixa decodificada; 5 faixas passam de 200 MB num aparelho modesto. Mitigar: decodificar em mono, rebaixar para 24 a 32 kHz no mix (a voz e os instrumentos do hinário cabem) e liberar cada faixa depois de somada.
 - **Níveis.** Faixas gravadas com filtros e volumes diferentes (I-48) pedem normalização por faixa e um limitador no fim, senão a soma distorce.
+
+### Exportar o mix (para vídeo ou outro uso)
+O mix pronto pode sair do app para virar vídeo (a pessoa junta com uma imagem ou filmagem num editor), pelo mesmo caminho de compartilhar das gravações. Duas formas, da mais simples à mais ambiciosa:
+- **Só o áudio** (WAV ou m4a/opus), que qualquer editor de vídeo aceita. É o que a fase 1 entrega.
+- **Vídeo simples dentro do app** (áudio + capa estática ou a letra/partitura do hino na tela, gerado com `MediaRecorder` sobre um canvas). Fica como fase posterior: o suporte a vídeo no WebView muda por aparelho, e no iOS o formato gravado difere, então vale medir antes.
+Em ambos, o arquivo exportado leva o título e o número do hino; o contexto (I-38) pode virar a legenda.
 
 ### Perguntas em aberto
 1. As faixas do amigo vêm **de dentro do app** (ele grava num celular com o app e manda o arquivo) ou de **qualquer gravador**? Isso exige **importar áudio** (hoje não há) e aceitar m4a/ogg/webm/mp3.
@@ -1117,11 +1123,13 @@ Escolher de 2 a 6 gravações da biblioteca (ou importadas), alinhá-las no temp
 1. Misturar gravações da própria biblioteca com ajuste manual e volume por faixa; sai WAV.
 2. Guardar `inicioDoGuiaMs` nas gravações novas e alinhar sozinho as que partilham o guia.
 3. Importar o áudio do amigo e a marca sonora de entrada.
+4. Exportar vídeo simples (áudio + imagem ou letra), depois de medir o suporte nos aparelhos.
 
 ### Critérios de aceitação (propostos)
 - Duas faixas sintéticas com deslocamento conhecido saem alinhadas dentro de 10 ms.
 - Mix de 5 faixas de 4 minutos sem travar num aparelho modesto (Redmi) e sem estourar a memória.
 - O arquivo gerado abre no player e compartilha como qualquer gravação, e o app continua sem rede.
+- Mudar o deslocamento de uma faixa em 100 ms ou 200 ms muda o mix exatamente nessa medida, sem alterar o arquivo original.
 
 ---
 
