@@ -66,6 +66,24 @@ jobs:
         run: |
           if [ -d src-tauri/gen/apple ]; then echo "src-tauri/gen/apple já versionado; não gera de novo"; else npm run tauri -- ios init --ci; fi
 
+      # O project.pbxproj versionado tem de ser o que o XcodeGen gera do project.yml (é assim que as pastas *.lproj e o idioma-base entram no projeto, sem editar o pbxproj à mão).
+      # Só o projeto Xcode (bibliotecamusical.xcodeproj) é comparado: o XcodeGen também reescreve o Info.plist só a partir do project.yml (sem o microfone e o áudio em
+      # segundo plano, que a CLI do Tauri junta depois, a partir do src-tauri/Info.ios.plist); por isso o Info.plist versionado é restaurado logo em seguida.
+      # Se o projeto divergir, o diff aparece aqui e o artefato `ios-gen-apple` traz o projeto regenerado, para copiar para o repositório. A versão do XcodeGen fica no log.
+      - name: Projeto Xcode versionado em dia com o project.yml
+        run: |
+          # Externals e assets não são versionados (o build os refaz), mas o XcodeGen exige que existam; o `tauri ios init` também os cria antes de gerar
+          mkdir -p src-tauri/gen/apple/Externals src-tauri/gen/apple/assets
+          xcodegen --version
+          (cd src-tauri/gen/apple && xcodegen generate --spec project.yml)
+          git checkout -- src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist
+          if [ -n "$(git status --porcelain -- src-tauri/gen/apple/bibliotecamusical.xcodeproj)" ]; then
+            echo "::error::o projeto Xcode versionado não bate com o que o XcodeGen gera do project.yml (ver o diff)"
+            git status --short -- src-tauri/gen/apple/bibliotecamusical.xcodeproj
+            git --no-pager diff -- src-tauri/gen/apple/bibliotecamusical.xcodeproj | head -300
+            exit 1
+          fi
+
       - name: Compilar para o simulador (sem assinatura)
         run: npm run tauri -- ios build --target aarch64-sim --debug --no-sign --ci
 
@@ -76,6 +94,21 @@ jobs:
           plutil -p "$app/Info.plist" | grep -E "NSMicrophoneUsageDescription|UIBackgroundModes|CFBundleShortVersionString|CFBundleVersion" -A2 || true
           plutil -extract NSMicrophoneUsageDescription raw "$app/Info.plist" > /dev/null || { echo "::error::NSMicrophoneUsageDescription não chegou ao Info.plist do .app"; exit 1; }
           plutil -extract UIBackgroundModes json -o - "$app/Info.plist" | grep -q '"audio"' || { echo "::error::UIBackgroundModes sem audio no Info.plist do .app"; exit 1; }
+
+      - name: Textos do microfone localizados (pt, en, es) no .app
+        run: |
+          app=$(ls -d src-tauri/gen/apple/build/arm64-sim/*.app 2> /dev/null | head -1)
+          [ -n "$app" ] || { echo "::error::o build não gerou o .app em src-tauri/gen/apple/build/arm64-sim"; exit 1; }
+          find "$app" -name "InfoPlist.strings" | sort
+          plutil -extract CFBundleLocalizations json -o - "$app/Info.plist" || true
+          for l in pt en es; do
+            arq="$app/$l.lproj/InfoPlist.strings"
+            [ -f "$arq" ] || { echo "::error::$l.lproj/InfoPlist.strings não está no .app"; exit 1; }
+            txt=$(plutil -extract NSMicrophoneUsageDescription raw "$arq" 2> /dev/null) || true
+            echo "$l: $txt"
+            [ -n "$txt" ] || { echo "::error::$l.lproj sem NSMicrophoneUsageDescription (ou vazio)"; exit 1; }
+            plutil -extract CFBundleLocalizations json -o - "$app/Info.plist" | grep -q "\"$l\"" || { echo "::error::CFBundleLocalizations sem $l"; exit 1; }
+          done
 
       # Só aviso: se a CLI reescrever algo versionado em gen/apple (versão no project.yml/Info.plist, por exemplo), o diff aparece aqui e o projeto versionado precisa ser atualizado.
       - name: Conferir se o build mexeu no projeto versionado
