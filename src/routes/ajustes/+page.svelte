@@ -288,14 +288,14 @@
   </section>
 
   <section>
-    <CartaoGravacao aoAlternar={esquecerOsLembrados} />
-  </section>
-
-  <section>
     <!-- O diagnóstico de som: roda só quando a pessoa toca, e o resultado é um arquivo que ela escolhe se compartilha. Fica logo depois da Saída de áudio, que é onde se olha quando o som não sai. -->
     <Cartao name="ajustes" id="cartao-diagnostico" titulo={t("diag.titulo")} resumo={diagnosticoN ? t("diag.resumo_n", { n: diagnosticoN }) : t("diag.resumo_vazio")} bind:aberto={diagnosticoAberto} aoAlternar={esquecerOsLembrados}>
       <DiagnosticoSom aoMudar={(n) => (diagnosticoN = n)} />
     </Cartao>
+  </section>
+
+  <section>
+    <CartaoGravacao aoAlternar={esquecerOsLembrados} />
   </section>
 
   <!-- Conteúdo: o hinário, as partituras e os sons gravados no mesmo desenho de linha (LinhaPacote). -->

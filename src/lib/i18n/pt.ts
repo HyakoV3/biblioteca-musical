@@ -423,6 +423,7 @@ export const pt = {
   "gravarhino.guardada_anuncio": "Gravação guardada.",
   "gravarhino.ver_no_gravador": "Ver no Gravador",
   "gravarhino.nao_avisar": "Não avisar mais",
+  "gravarhino.aviso_desligado": "Aviso desligado. Para ligar de novo: Ajustes, Gravação.",
   "hino.nao_encontrado": "Hino não encontrado.",
   "hino.estrofe": "Estrofe {n}",
   "hino.coro": "Coro",

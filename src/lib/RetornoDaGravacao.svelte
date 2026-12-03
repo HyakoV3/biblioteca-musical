@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, tick } from "svelte";
   import Aviso from "./Aviso.svelte";
   import { avisoGuardada } from "./avisoGuardada.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
@@ -14,17 +14,34 @@
   // (a gravação parada em Ajustes, por exemplo), a menos que haja gravação em curso.
   if (!emCurso.gravando) emCurso.guardada = false;
   onDestroy(() => (emCurso.guardada = false));
+
+  // "Não avisar mais" muda uma preferência guardada, então o próprio aviso vira a confirmação (e leva o foco, que senão cairia no <body> junto com o botão apertado) até a pessoa dizer "Entendi".
+  let confirmou = $state(false);
+  let confirmacao = $state<HTMLElement>();
+  $effect(() => {
+    if (!emCurso.guardada) confirmou = false;
+  });
+  async function naoAvisarMais() {
+    avisoGuardada.definir(false);
+    confirmou = true;
+    await tick();
+    confirmacao?.focus();
+  }
 </script>
 
-<p class="so-leitor" role="status">{emCurso.guardada ? t("gravarhino.guardada_anuncio") : ""}</p>
-{#if emCurso.guardada && avisoGuardada.ligado}
+<p class="so-leitor" role="status">{emCurso.guardada && (avisoGuardada.ligado || confirmou) ? t(confirmou ? "gravarhino.aviso_desligado" : "gravarhino.guardada_anuncio") : emCurso.guardada ? t("gravarhino.guardada_anuncio") : ""}</p>
+{#if emCurso.guardada && (avisoGuardada.ligado || confirmou)}
   <Aviso tipo="sucesso">
-    <span id="gravacao-guardada">{t("gravarhino.guardada")}</span>
+    {#if confirmou}
+      <span id="aviso-desligado" tabindex="-1" bind:this={confirmacao}>{t("gravarhino.aviso_desligado")}</span>
+    {:else}
+      <span id="gravacao-guardada">{t("gravarhino.guardada")}</span>
+    {/if}
     {#snippet acao()}
       <span class="botoes">
-        <button class="botao" onclick={irAoGravador}>{t("gravarhino.ver_no_gravador")}</button>
+        {#if !confirmou}<button class="botao" onclick={irAoGravador}>{t("gravarhino.ver_no_gravador")}</button>{/if}
         <button class="botao" onclick={() => (emCurso.guardada = false)}>{t("gravador.fechar_aviso")}</button>
-        <button class="botao" onclick={() => { avisoGuardada.definir(false); emCurso.guardada = false; }}>{t("gravarhino.nao_avisar")}</button>
+        {#if !confirmou}<button class="botao" onclick={naoAvisarMais}>{t("gravarhino.nao_avisar")}</button>{/if}
       </span>
     {/snippet}
   </Aviso>

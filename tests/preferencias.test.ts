@@ -258,5 +258,6 @@ describe("aviso de gravação guardada", () => {
     vi.stubGlobal("localStorage", { getItem: () => { throw new Error("x"); }, setItem: () => { throw new Error("x"); } });
     expect(lerAvisoGuardada()).toBe(true);
     expect(() => salvarAvisoGuardada(false)).not.toThrow();
+    vi.unstubAllGlobals();
   });
 });

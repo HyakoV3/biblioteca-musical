@@ -423,6 +423,7 @@ export const es: Dicionario = {
   "gravarhino.guardada_anuncio": "Grabación guardada.",
   "gravarhino.ver_no_gravador": "Ver en el Grabador",
   "gravarhino.nao_avisar": "No avisar más",
+  "gravarhino.aviso_desligado": "Aviso desactivado. Para volver a activarlo: Ajustes, Grabación.",
   "hino.nao_encontrado": "Himno no encontrado.",
   "hino.estrofe": "Estrofa {n}",
   "hino.coro": "Coro",
