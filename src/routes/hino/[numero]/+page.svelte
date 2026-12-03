@@ -22,6 +22,7 @@
   import { guardarLugar, retomarLugar, type AbaDoHino } from "#lib/lugarDoHino.svelte";
   import Partitura from "#lib/Partitura.svelte";
   import { partituraDoHino, temAbaPartitura, tonsInstalados } from "#lib/partitura"; import { partituras } from "#lib/partituras/partituras.svelte"; import type { Tom } from "#lib/partituras/tipos"; import { escolhaDoTom } from "#lib/partituras/escolha.svelte"; import { tonalidadeNoTom } from "#lib/partituras/tonalidade"; import { foraDaVistaVertical } from "#lib/partituraDestaque";
+  import { eControleDeslizante } from "#lib/rolagemManual";
   import Player from "#lib/Player.svelte";
   import { propsControleTamanho, rotulosControleTamanho } from "#lib/controleTamanho";
   import { ESCALAS_LETRA, PASSO_PADRAO, escalaDoPasso, limitarPasso, type Alinhamento } from "#lib/leitura";
@@ -167,6 +168,10 @@
   let rolagemManualEm = -Infinity;
   $effect(() => {
     const marcar = () => (rolagemManualEm = performance.now());
+    // Arrastar a barra de progresso não é rolar a letra: sem esse filtro o app esperava 4 s antes de acompanhar o ponto escolhido.
+    const tocou = (e: TouchEvent) => {
+      if (!eControleDeslizante(e.target)) marcar();
+    };
     const teclas = (e: KeyboardEvent) => {
       // Em botão, campo ou elemento editável a tecla não rola a letra (o Espaço aciona o botão; as setas mexem no campo).
       const alvo = e.target as HTMLElement | null;
@@ -174,11 +179,11 @@
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) marcar();
     };
     window.addEventListener("wheel", marcar, { passive: true });
-    window.addEventListener("touchmove", marcar, { passive: true });
+    window.addEventListener("touchmove", tocou, { passive: true });
     window.addEventListener("keydown", teclas);
     return () => {
       window.removeEventListener("wheel", marcar);
-      window.removeEventListener("touchmove", marcar);
+      window.removeEventListener("touchmove", tocou);
       window.removeEventListener("keydown", teclas);
     };
   });
