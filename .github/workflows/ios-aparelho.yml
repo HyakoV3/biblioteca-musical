@@ -111,6 +111,16 @@ jobs:
           shasum -a 256 "$ipa" | tee "$ipa.sha256"
           echo "IPA=$ipa" >> "$GITHUB_ENV"
 
+      - name: Guardar o .ipa sem assinatura (artefato, 7 dias)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-ipa-sem-assinatura
+          path: |
+            ${{ env.IPA }}
+            ${{ env.IPA }}.sha256
+          retention-days: 7
+          if-no-files-found: error
+
       # Prova que o pacote aceita ser reassinado (é o que o Sideloadly e o Xcode fazem), com um certificado AUTOASSINADO criado na hora, num chaveiro temporário.
       # É só um teste: o resultado não é instalável, não é guardado e nada disso é segredo. Se falhar, o job falha: o pacote tem de aceitar ser reassinado.
       - name: Teste de reassinatura (certificado autoassinado descartável)
@@ -149,16 +159,6 @@ jobs:
           fi
           security delete-keychain "$RUNNER_TEMP/teste.keychain" || true
           rm -rf reassinar reassinar2 k.pem c.pem c.p12
-
-      - name: Guardar o .ipa sem assinatura (artefato, 7 dias)
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ios-ipa-sem-assinatura
-          path: |
-            ${{ env.IPA }}
-            ${{ env.IPA }}.sha256
-          retention-days: 7
-          if-no-files-found: error
 
       - name: Guardar o projeto e o log do build, se falhou
         if: failure()
