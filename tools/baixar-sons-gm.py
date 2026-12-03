@@ -45,25 +45,44 @@ def _baixar(nome):
     return dados, notas
 
 
+def _arquivo_do(nome):
+    return DESTINO / f"{nome}-mp3.js"
+
+
+def _faltam_baixar(refazer):
+    """Nomes do banco que ainda não estão em DESTINO (todos, com `refazer`)."""
+    return [n for n in INSTRUMENTOS if refazer or not _arquivo_do(n).exists()]
+
+
+def _baixar_e_gravar(nome, app):
+    """Baixa um instrumento, grava em DESTINO e imprime o resumo. Devolve os bytes gravados."""
+    dados, notas = _baixar(nome)
+    _arquivo_do(nome).write_bytes(dados)
+    print(f"{nome:12} ({app:12}) {len(dados)/1e6:5.2f} MB, {len(notas)} notas")
+    return len(dados)
+
+
+def _baixar_todos(refazer):
+    """Baixa os que faltam (ou todos, com `refazer`). Devolve o total de bytes baixados."""
+    total = 0
+    for nome, app in INSTRUMENTOS.items():
+        if _arquivo_do(nome).exists() and not refazer:
+            print(f"{nome:12} já existe, pulando")
+            continue
+        total += _baixar_e_gravar(nome, app)
+    return total
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--refazer", action="store_true")
     flag_aplicar(ap)
     args = ap.parse_args()
-    faltam = [n for n in INSTRUMENTOS if args.refazer or not (DESTINO / f"{n}-mp3.js").exists()]
+    faltam = _faltam_baixar(args.refazer)
     if not aplicar_ou_simular(args.aplicar, f"baixaria {len(faltam)} de {len(INSTRUMENTOS)} arquivo(s) de {BASE} para {DESTINO}: {', '.join(faltam) or 'nenhum'}"):
         return
     DESTINO.mkdir(parents=True, exist_ok=True)
-    total = 0
-    for nome, app in INSTRUMENTOS.items():
-        destino = DESTINO / f"{nome}-mp3.js"
-        if destino.exists() and not args.refazer:
-            print(f"{nome:12} já existe, pulando")
-            continue
-        dados, notas = _baixar(nome)
-        destino.write_bytes(dados)
-        total += len(dados)
-        print(f"{nome:12} ({app:12}) {len(dados)/1e6:5.2f} MB, {len(notas)} notas")
+    total = _baixar_todos(args.refazer)
     print(f"baixados agora: {total/1e6:.1f} MB")
 
 
