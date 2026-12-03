@@ -374,6 +374,23 @@ describe("o laço de gravação (fase 2, I-58)", () => {
     expect((await rodar({ interrompe: true, gravacao: { amplitude: 0 } })).r!.laco).toMatchObject({ resultado: "inconclusivo", erro: "interrompido" });
   });
 
+  it("sem arquivo e com a gravação cortada pelo sistema: inconclusivo (interrompido), não culpa o gravador", async () => {
+    expect((await rodar({ interrompe: true, semArquivo: true })).r!.laco).toMatchObject({ resultado: "inconclusivo", erro: "interrompido", sessaoAntes: "auto" });
+  });
+
+  it("o gravador que não abre ainda registra a sessão de áudio de antes (o caso do iOS)", async () => {
+    expect((await rodar({ gravadorFalha: true, sessao: "playback" })).r!.laco).toMatchObject({ resultado: "nao_gravou", erro: "gravador", sessaoAntes: "playback" });
+  });
+
+  it("um erro da ANÁLISE (não da decodificação) vira erro genérico, não nao_gravou", async () => {
+    expect((await rodar({ decodificarLixo: true })).r!.laco).toMatchObject({ resultado: "erro" });
+  });
+
+  it("o gravador é solto ANTES de a sessão de áudio ser restaurada (também ao cancelar)", async () => {
+    expect((await rodar()).m.log.liberacao).toEqual(["gravador", "sessao"]);
+    expect((await rodar({}, {}, { cancelarEm: "laco_gravando" })).m.log.liberacao).toEqual(["gravador", "sessao"]);
+  });
+
   it("com fone o laço é pulado (a caixinha não toca) e nada é gravado", async () => {
     const { m, r } = await rodar({}, {}, { rota: "bluetooth", nativo: { volumeMidia: 7, volumeMaximo: 15, mudo: false, modo: 0, tocandoMidia: false, saidas: ["bluetooth"] } });
     expect(r!.laco).toEqual({ resultado: "pulado", motivo: "fone" });

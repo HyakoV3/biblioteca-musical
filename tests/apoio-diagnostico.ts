@@ -10,7 +10,7 @@ import { gravacaoSintetica, type Gravacao } from "./apoio-laco";
 // A música: o player falso agenda as notas pelo relógio virtual e o "microfone" soma 3 harmônicos da nota que estiver soando (se `ouve`), só nas primeiras `notasOuvidas`.
 export type CenarioMusica = { ouve?: boolean; notasOuvidas?: number; tocarLanca?: boolean; pararEmS?: number; semitons?: number; origem?: "sintetizado" | "gravado" };
 /** O laço de gravação (I-58): `gravacao` é o que o arquivo decodificado tem (veja `gravacaoSintetica`); as flags quebram um passo. `semSom`: o app não toca a nota (a saída do grafo fica muda a partir do 7º tom). */
-export type CenarioLaco = { gravacao?: Gravacao; semSom?: boolean; gravadorFalha?: boolean; semArquivo?: boolean; decodificarFalha?: boolean; interrompe?: boolean; sessao?: string | null };
+export type CenarioLaco = { gravacao?: Gravacao; semSom?: boolean; gravadorFalha?: boolean; semArquivo?: boolean; decodificarFalha?: boolean; decodificarLixo?: boolean; interrompe?: boolean; sessao?: string | null };
 export type Cenario = { micOuve: boolean; micMudo: boolean; appGera: boolean; estado: string; relogioParado: boolean; partidaMs: number };
 const padrao: Cenario = { micOuve: true, micMudo: false, appGera: true, estado: "running", relogioParado: false, partidaMs: 0 };
 
@@ -28,7 +28,7 @@ function prng(semente: number) {
 export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rota?: string; nativo?: EstadoNativo | null; ouviu?: Ouviu; negarMicrofone?: boolean; cancelarEm?: Passo; musica?: CenarioMusica; laco?: CenarioLaco } = {}) {
   let agoraMs = 0;
   const ruido = prng(7);
-  const log = { playersCriados: 0, playersFechados: 0, gravadorIniciado: 0, gravadorSolto: 0, sessaoEntrou: 0, sessaoRestaurada: 0, playersParados: 0, microfonePedido: 0, faixasParadas: 0, ctxFechados: 0, perguntas: 0, passos: [] as Passo[] };
+  const log = { playersCriados: 0, playersFechados: 0, gravadorIniciado: 0, gravadorSolto: 0, sessaoEntrou: 0, sessaoRestaurada: 0, liberacao: [] as string[], playersParados: 0, microfonePedido: 0, faixasParadas: 0, ctxFechados: 0, perguntas: 0, passos: [] as Passo[] };
   const criados: { cenario: Cenario; tons: { hz: number; ini: number }[] }[] = [];
   let micFonte: unknown = null;
   const cm = opcoes.musica ?? {};
@@ -145,15 +145,16 @@ export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: stri
           if (cl.interrompe) gravador.aoInterromper?.();
           return cl.semArquivo ? null : { blob: new Blob([new Uint8Array(64)]), tipo: "audio/webm;codecs=opus", bytes: 64, segundos: 2.5 };
         },
-        soltar: () => void log.gravadorSolto++,
+        soltar: () => void (log.gravadorSolto++, log.liberacao.push("gravador")),
       };
       return {
         gravador,
         decodificar: async () => {
           if (cl.decodificarFalha) throw new Error("não decodifica");
+          if (cl.decodificarLixo) return { amostras: null as unknown as Float32Array, taxa: 48000 };
           return gravacaoSintetica(cl.gravacao);
         },
-        sessao: { entrar: () => (log.sessaoEntrou++, { antes: cl.sessao === undefined ? "auto" : cl.sessao, restaurar: () => void log.sessaoRestaurada++ }) },
+        sessao: { entrar: () => (log.sessaoEntrou++, { antes: cl.sessao === undefined ? "auto" : cl.sessao, restaurar: () => void (log.sessaoRestaurada++, log.liberacao.push("sessao")) }) },
       };
     },
     pedirMicrofone: async () => {

@@ -5,7 +5,7 @@
 import { analisarLaco } from "./diagnosticoLacoAnalise";
 import { LACO_ANTES_MS, LACO_DEPOIS_MS, LACO_HZ, LACO_NOTA_MS, type Captacao, type LacoDoDiagnostico } from "./diagnosticoLacoTipos";
 import { montarSaida } from "./diagnosticoSomAudio";
-import { Cancelado, LEITURA_MS, checar, type Execucao } from "./diagnosticoSomTipos";
+import { Cancelado, LEITURA_MS, checar, type Controle, type Execucao } from "./diagnosticoSomTipos";
 import { nomeDoFormato } from "./gravadorTexto";
 
 /** Toca o Lá5 por `LACO_NOTA_MS`, com `LACO_ANTES_MS` de silêncio antes (o piso do ambiente gravado) e `LACO_DEPOIS_MS` depois; devolve o maior pico visto no fim do grafo do app. */
@@ -26,29 +26,38 @@ async function tocarANota(x: Execucao, ctx: AudioContext): Promise<number> {
 /** O que o laço registra do arquivo gravado: o formato (nome curto), a duração e o tamanho. */
 const doArquivo = (g: { tipo: string; segundos: number; bytes: number }) => ({ formato: nomeDoFormato(g.tipo).toLowerCase(), segundos: g.segundos, bytes: g.bytes });
 
-/** Liga o gravador e a sessão de áudio; ambos ficam em `abertos` para o cancelamento (e o `finally`) os fecharem. Devolve o tipo da sessão de antes, ou lança se o gravador não abriu. */
-async function abrirCaptacao(x: Execucao, cap: Captacao): Promise<string | null> {
-  const sessao = cap.sessao.entrar();
-  x.abertos.push({ fechar: sessao.restaurar });
+
+/** Liga a sessão de áudio e o gravador. `abertos` é fechado na ordem de inserção: o gravador entra ANTES da restauração da sessão, para o microfone ser solto primeiro (no WebKit, sair de `play-and-record` com a captura viva a interrompe). Lança se o gravador não abriu. */
+async function abrirCaptacao(x: Execucao, cap: Captacao, sessao: { restaurar: () => void }): Promise<void> {
   x.abertos.push({ fechar: () => cap.gravador.soltar() });
+  x.abertos.push({ fechar: sessao.restaurar });
   await cap.gravador.iniciar();
   checar(x.c);
-  return sessao.antes;
 }
 
-/** Decodifica o arquivo e o analisa; falha ao decodificar vira "não gravou" (o arquivo não presta). */
-async function conferir(x: Execucao, cap: Captacao, ctx: AudioContext, arquivo: { blob: Blob; bytes: number }, pico: number): Promise<Pick<LacoDoDiagnostico, "resultado" | "erro" | "nivelDb" | "snrDb" | "rmsDb" | "leituras" | "corretas" | "midiDetectado" | "centsMediana">> {
-  x.c.aoPasso("laco_conferindo");
+/** Decodifica o arquivo; nulo se ele não decodifica (o arquivo não presta). Só o cancelamento lança. */
+async function decodificar(cap: Captacao, ctx: AudioContext, blob: Blob, c: Controle) {
   try {
-    const { amostras, taxa } = await cap.decodificar(arquivo.blob, ctx);
-    checar(x.c);
-    return analisarLaco({ picoDoAppDb: pico, bytes: arquivo.bytes, amostras, taxa });
+    const audio = await cap.decodificar(blob, ctx);
+    checar(c);
+    return audio;
   } catch (e) {
     if (e instanceof Cancelado) throw e;
     console.warn("diagnóstico de som: não deu para decodificar a gravação", e);
-    return { resultado: "nao_gravou", erro: "decodificar" };
+    return null;
   }
 }
+
+/** Decodifica o arquivo e o analisa. Um erro da ANÁLISE não é do arquivo: sobe como erro genérico (`falhou`). */
+async function conferir(x: Execucao, cap: Captacao, ctx: AudioContext, arquivo: { blob: Blob; bytes: number }, pico: number): Promise<LacoDoDiagnostico> {
+  x.c.aoPasso("laco_conferindo");
+  const audio = await decodificar(cap, ctx, arquivo.blob, x.c);
+  return audio ? analisarLaco({ picoDoAppDb: pico, bytes: arquivo.bytes, ...audio }) : { resultado: "nao_gravou", erro: "decodificar" };
+}
+
+/** A gravação que o sistema cortou no meio (ligação, outro app tomou o microfone) não prova nada contra o laço: o que não deu certo vira inconclusivo. */
+const comInterrupcao = (analise: LacoDoDiagnostico, interrompido: boolean): LacoDoDiagnostico =>
+  interrompido && analise.resultado !== "ok" ? { resultado: "inconclusivo", erro: "interrompido" } : analise;
 
 /** Toca, grava e confere. Só o cancelamento lança; o resto vira um resultado do laço. */
 export async function laco(x: Execucao, ctx: AudioContext): Promise<LacoDoDiagnostico> {
@@ -56,23 +65,22 @@ export async function laco(x: Execucao, ctx: AudioContext): Promise<LacoDoDiagno
   let interrompido = false;
   cap.gravador.aoInterromper = () => (interrompido = true);
   x.c.aoPasso("laco_gravando");
-  let sessaoAntes: string | null;
+  const sessao = cap.sessao.entrar();
+  const sessaoAntes = sessao.antes;
   try {
-    sessaoAntes = await abrirCaptacao(x, cap);
+    await abrirCaptacao(x, cap, sessao);
   } catch (e) {
     checar(x.c);
     console.warn("diagnóstico de som: o gravador não abriu", e);
-    return { resultado: "nao_gravou", erro: "gravador" };
+    return { resultado: "nao_gravou", erro: "gravador", sessaoAntes };
   }
   const pico = await tocarANota(x, ctx);
   const arquivo = await cap.gravador.parar();
   checar(x.c);
-  if (!arquivo) return { resultado: "nao_gravou", sessaoAntes, ...(interrompido ? { erro: "interrompido" as const } : {}) };
-  const analise = await conferir(x, cap, ctx, arquivo, pico);
+  if (!arquivo) return { ...comInterrupcao({ resultado: "nao_gravou" }, interrompido), sessaoAntes };
+  const analise = comInterrupcao(await conferir(x, cap, ctx, arquivo, pico), interrompido);
   checar(x.c);
-  // A gravação que o sistema cortou no meio (ligação, outro app tomou o microfone) não prova nada contra o laço.
-  const resultado = interrompido && analise.resultado !== "ok" ? { resultado: "inconclusivo" as const, erro: "interrompido" as const } : analise;
-  return { ...doArquivo(arquivo), sessaoAntes, ...resultado };
+  return { ...doArquivo(arquivo), sessaoAntes, ...analise };
 }
 
 /** Um erro inesperado do laço vira `erro` (o laço é um extra: não derruba o que já se mediu); só o cancelamento sobe. */
