@@ -25,8 +25,10 @@ def _ids_do_evento(evento: dict, chaves: tuple, real) -> list:
     return [real(id_) for chave in chaves for id_ in evento.get(chave, [])]
 
 
-def _fechar(fechados: list, instante, abertas: dict, saida: dict):
-    """Os elementos que o evento fecha (já pelo id do desenho) ganham o `(início, fim)` dentro do compasso; só vale a primeira vez que soam."""
+def _fechar(fechados: list, instante, estado: tuple):
+    """Os elementos que o evento fecha (já pelo id do desenho) ganham o `(início, fim)` dentro do compasso; só vale a primeira vez que soam.
+    `estado` = (`abertas`, `saida`): o que `tempos_no_compasso` vai preenchendo."""
+    abertas, saida = estado
     for r in fechados:
         if r in abertas:
             inicio_do_compasso, inicio = abertas.pop(r)
@@ -43,7 +45,7 @@ def tempos_no_compasso(timemap: list, real) -> dict:
     saida: dict = {}
     for e in timemap:
         q = e["qstamp"]
-        _fechar(_ids_do_evento(e, CHAVES_QUE_FECHAM, real), q, abertas, saida)
+        _fechar(_ids_do_evento(e, CHAVES_QUE_FECHAM, real), q, (abertas, saida))
         if "measureOn" in e:
             medida = q
         for r in _ids_do_evento(e, CHAVES_QUE_ABREM, real):
@@ -63,11 +65,7 @@ def inicios_absolutos(timemap: list, real) -> dict:
 
 def _traducao_das_copias(tk, svg: str):
     """A função que traduz o id do `timemap` para o do desenho: nas repetições o Verovio dá cópias de cada elemento (`getExpansionIdsForElement`)."""
-    copia_para_real = {}
-    for m in ELEMENTO_COM_TEMPO.finditer(svg):
-        for c in tk.getExpansionIdsForElement(m.group(1)) or []:
-            if c:
-                copia_para_real[c] = m.group(1)
+    copia_para_real = {c: m.group(1) for m in ELEMENTO_COM_TEMPO.finditer(svg) for c in (tk.getExpansionIdsForElement(m.group(1)) or []) if c}
     return lambda i: copia_para_real.get(i, i)  # sem repetição o Verovio não devolve cópias: o id do timemap já é o do desenho
 
 
@@ -78,8 +76,9 @@ def _duracao_da_expressao(absolutos: dict, de: str, ate: str):
     return None
 
 
-def _ligadura(tk, m, real, absolutos: dict):
+def _ligadura(tk, m, tempos: tuple):
     """A ligadura do `<g>` que `m` achou: `(id da curva, nota que abre, nota que fecha)` e, se for de expressão, a duração até a nota que fecha. None se não valer."""
+    real, absolutos = tempos
     a = tk.getElementAttr(m.group(1))
     inicio, fim = (a.get("startid") or "").lstrip("#"), (a.get("endid") or "").lstrip("#")
     if not (inicio and fim):
@@ -96,5 +95,5 @@ def tempos_do_desenho(tk, svg: str, timemap: list) -> tuple:
     (`getExpansionIdsForElement`) e as ligaduras (`startid` e `endid` de cada `<g class="tie">`, como lista de `(id da curva, nota que abre, nota que fecha)`)."""
     real = _traducao_das_copias(tk, svg)
     absolutos = inicios_absolutos(timemap, real)
-    achadas = (_ligadura(tk, m, real, absolutos) for m in LIGADURA_NO_SVG.finditer(svg))
+    achadas = (_ligadura(tk, m, (real, absolutos)) for m in LIGADURA_NO_SVG.finditer(svg))
     return tempos_no_compasso(timemap, real), [l for l in achadas if l is not None]
