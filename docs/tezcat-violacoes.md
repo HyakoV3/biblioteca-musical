@@ -6,14 +6,13 @@ Medido com `tzt . --profile strict --no-baseline` na `main` (`content/` fica de 
 
 | | 2026-11-27 | 2026-12-03 |
 |---|---:|---:|
-| FAIL | 183 | **4** |
+| FAIL | 183 | **2** |
 | WARN | 489 | 779 (agora contando TS, Python, Rust, Kotlin e JS juntos, com mais arquivos medidos) |
 | Nota média | 92,1 (TS) a 67,0 (Rust) | **97,7** (602 unidades; 600 aprovadas) |
 
 Nota média por linguagem hoje: Kotlin 98,2 · TS 98,2 · Python 98,8 · Rust 96,1 · Svelte 96,0.
 
-**FAIL que restam (4):**
-- `src/lib/DiagnosticoSom.svelte`: Clean/Método e Clean/Nesting (a refatoração está no PR #444).
+**FAIL que restam (2):** (o do `DiagnosticoSom.svelte` saiu no PR #444, depois da medição desta tabela)
 - `tools/sonda-webkit/sonda.js`: OCP e Clean/Método (a sonda do WKWebView para o iOS, código novo; ainda não refatorado).
 
 **WARN por tipo (779):** Clean/Params 290 · Clean/Nesting 251 · OCP 73 · Clean/Método 71 · Clean/Tamanho 43 · SRP 42 · DIP 7 · Clean/Template 1. A maior parte está **exatamente no limiar** (3 parâmetros, nesting 2, 4 ramos) e vale 0 ponto: pelo critério deste catálogo, não compensa tratar. O que custa ponto de verdade é módulo grande e SRP, que só se resolvem dividindo o módulo.
