@@ -1,7 +1,6 @@
 package app.bibliotecamusical
 
 import android.content.Context
-import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
@@ -45,28 +44,22 @@ internal class SessaoDeMidia(contexto: Context, private val alternar: (Boolean) 
         val duracao = ServicoAudio.duracaoMs
         // Durante a GRAVAÇÃO a notificação só tem "Parar": mesmo com um hino ativo nos fones, nada de barra nem de arrastar (e `alternarPelaNotificacao` já a ignora).
         val progresso = !ServicoAudio.gravando && progressoConhecido(ServicoAudio.posicaoMs, duracao)
-        // Arrastar a barra só vale com o progresso conhecido (o hino): no metrônomo não há para onde ir.
-        val acoes = (if (BotaoMidia.ALTERNAR in botoes) ACOES_DE_MIDIA else PlaybackState.ACTION_STOP) or (if (progresso) PlaybackState.ACTION_SEEK_TO else 0L)
+        sessao.setMetadata(metadadosDaSessao(titulo, if (progresso) duracao else null))
+        sessao.setPlaybackState(estadoDaReproducao(botoes, progresso))
+        sessao.isActive = true
+    }
+
+    private fun estadoDaReproducao(botoes: List<BotaoMidia>, progresso: Boolean): PlaybackState {
         val tocandoAgora = ServicoAudio.gravando || somSaindo(ServicoAudio.tocando, ServicoAudio.metronomo)
         val estado = if (tocandoAgora) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED
-        val metadados = MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, titulo)
-        // Sem a duração o Android não desenha o fim da barra; com ela e com o estado "tocando" ele mesmo faz a bolinha andar a partir da posição e do instante em que ela valia.
-        if (progresso) metadados.putLong(MediaMetadata.METADATA_KEY_DURATION, duracao)
-        sessao.setMetadata(metadados.build())
-        val posicao = if (progresso) posicaoLimitada(ServicoAudio.posicaoMs, duracao) else PlaybackState.PLAYBACK_POSITION_UNKNOWN
-        // A bolinha só anda com o HINO tocando: um hino pausado (mesmo com a gravação ou o metrônomo soando) fica parado.
-        val velocidade = if (progresso && ServicoAudio.tocando) 1f else 0f
+        val posicao = if (progresso) posicaoLimitada(ServicoAudio.posicaoMs, ServicoAudio.duracaoMs) else PlaybackState.PLAYBACK_POSITION_UNKNOWN
+        val velocidade = velocidadeDaBarra(progresso, ServicoAudio.tocando)
         val quando = if (ServicoAudio.posicaoEm > 0) ServicoAudio.posicaoEm else SystemClock.elapsedRealtime()
-        sessao.setPlaybackState(PlaybackState.Builder().setActions(acoes).setState(estado, posicao, velocidade, quando).build())
-        sessao.isActive = true
+        return PlaybackState.Builder().setActions(acoesDeMidia(botoes, progresso)).setState(estado, posicao, velocidade, quando).build()
     }
 
     fun liberar() {
         sessao.isActive = false
         sessao.release()
-    }
-
-    private companion object {
-        const val ACOES_DE_MIDIA = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP
     }
 }
