@@ -20,13 +20,22 @@ async function sondar() {
   registrar("ambiente.userAgent", "ok", navigator.userAgent);
   registrar("ambiente.origem", "ok", `${location.href}`);
   await teste("contexto seguro (tauri://localhost)", () => sim(window.isSecureContext, `isSecureContext=${window.isSecureContext}, protocolo ${location.protocol}`));
-  await teste("Cache API", async () => {
+  await teste("Cache API (chave https://)", async () => {
     if (!("caches" in window)) return { status: "fail", detalhe: "window.caches ausente" };
     const c = await caches.open("sonda");
-    await c.put("/x", new Response("abc"));
-    const t = await (await c.match("/x")).text();
+    await c.put("https://exemplo.invalid/x", new Response("abc"));
+    const t = await (await c.match("https://exemplo.invalid/x")).text();
     await caches.delete("sonda");
-    return sim(t === "abc", "open/put/match/delete");
+    return sim(t === "abc", "open/put/match/delete com URL https");
+  });
+  await teste("Cache API (chave relativa = tauri://)", async () => {
+    const c = await caches.open("sonda2");
+    try {
+      await c.put("/x", new Response("abc"));
+      return { status: "ok", detalhe: "aceitou" };
+    } finally {
+      await caches.delete("sonda2");
+    }
   });
   await teste("IndexedDB", async () => {
     const db = await new Promise((res, rej) => { const r = indexedDB.open("sonda", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -45,7 +54,7 @@ async function sondar() {
   for (const t of ["audio/ogg;codecs=opus", "audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/mp4;codecs=mp4a.40.2", "audio/aac", "audio/wav"]) {
     await teste(`MediaRecorder.isTypeSupported(${t})`, () => (typeof MediaRecorder === "undefined" ? { status: "fail", detalhe: "sem MediaRecorder" } : sim(MediaRecorder.isTypeSupported(t), "")));
   }
-  await teste("getUserMedia (existência)", () => sim(!!navigator.mediaDevices?.getUserMedia, `mediaDevices=${!!navigator.mediaDevices}`));
+  await teste("getUserMedia (existência)", () => sim(!!navigator.mediaDevices?.getUserMedia, `mediaDevices=${!!navigator.mediaDevices}; isSecureContext=${window.isSecureContext}; webkitGetUserMedia=${typeof navigator.webkitGetUserMedia}`));
   await teste("AudioContext", async () => {
     if (!AC) return { status: "fail", detalhe: "sem AudioContext" };
     const ctx = new AC();
