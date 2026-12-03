@@ -4,10 +4,27 @@
 // simulador é a do host), (2) localStorage (arquivo no contêiner do app, lido do host) e (3) a própria tela (captura com `simctl io screenshot`).
 // Os arquivos sonda-base.js, sonda-armazenamento.js, sonda-audio.js e sonda-sistema.js são carregados antes (ver index.html) e trazem as sondas.
 
+// Um arquivo que não carregou (404, erro de sintaxe, nome repetido) não derruba os outros grupos: a falha entra no relatório com o nome do arquivo.
+const GRUPOS = [
+  ["sonda-armazenamento.js", () => SONDAS_ARMAZENAMENTO],
+  ["sonda-audio.js", () => SONDAS_AUDIO],
+  ["sonda-sistema.js", () => SONDAS_SISTEMA],
+];
+async function sondarGrupo(arquivo, obter) {
+  let lista;
+  try {
+    lista = obter();
+  } catch (e) {
+    registrar(arquivo, "fail", `não carregou: ${e}`);
+    return;
+  }
+  for (const [id, fn] of lista) await teste(id, fn);
+}
+
 async function sondar() {
   registrar("ambiente.userAgent", "ok", navigator.userAgent);
   registrar("ambiente.origem", "ok", `${location.href}`);
-  for (const [id, fn] of [...SONDAS_ARMAZENAMENTO, ...SONDAS_AUDIO, ...SONDAS_SISTEMA]) await teste(id, fn);
+  for (const [arquivo, obter] of GRUPOS) await sondarGrupo(arquivo, obter);
 }
 
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);

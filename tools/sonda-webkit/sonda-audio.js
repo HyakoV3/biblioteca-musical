@@ -40,7 +40,6 @@ function sessaoDeAudio() {
   return ok(`type inicial=${antes}; depois de gravar 'playback'=${navigator.audioSession.type}`);
 }
 
-// ---- Sistema ----
 
 const SONDAS_AUDIO = [
   ["MediaRecorder (existência)", () => sim(typeof MediaRecorder !== "undefined", typeof MediaRecorder)],
