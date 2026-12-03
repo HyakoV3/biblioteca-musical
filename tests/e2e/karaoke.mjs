@@ -2232,7 +2232,7 @@ async function principal() {
   // Diagnóstico de som: o cartão vem logo depois da Saída de áudio e o botão está habilitado (sem clicar: abriria o pedido de microfone do Chrome).
   const diag = await av(`(() => { const saida = document.getElementById('cartao-saida')?.closest('section'); const prox = saida?.nextElementSibling; const c = document.getElementById('cartao-diagnostico'); if (c && !c.open) c.querySelector('summary').click(); const b = document.getElementById('diag-rodar'); return { depoisDaSaida: !!prox && prox.contains(c), botao: !!b, habilitado: b ? !b.disabled : false, resumo: c?.querySelector('summary')?.innerText ?? '' }; })()`);
   confere(diag.depoisDaSaida && diag.botao && diag.habilitado && /No test yet|Nenhum teste|Ninguna prueba/i.test(diag.resumo), `Ajustes: o cartão Diagnóstico de som vem depois da Saída de áudio, com o botão habilitado e o resumo "nenhum teste": ${JSON.stringify(diag)}`);
-  // Diagnóstico de som, de ponta a ponta: clica em "Rodar teste" (microfone falso do Chrome, saída muda), responde "ouvi" e confere que o fluxo TERMINA, que o arquivo tem o formato /2, que `musica` traz um resultado
+  // Diagnóstico de som, de ponta a ponta: clica em "Rodar teste" (microfone falso do Chrome, saída muda), responde "ouvi" e confere que o fluxo TERMINA, que o arquivo tem o formato /3, que `musica` e `laco` trazem um resultado
   // válido e que nenhuma faixa do microfone fica ligada. NÃO valida a detecção: a saída muda não volta ao microfone falso (o resultado pode ser qualquer um dos válidos). Depois apaga o que guardou.
   const diagRodou = await av(`(async () => {
     const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -2256,10 +2256,10 @@ async function principal() {
     const r = arquivo?.relatorios?.[0];
     const apagar = resultado.querySelector(':scope > button');
     apagar.click(); await espera(50); apagar.click(); await espera(100);
-    return { terminou: true, respondeu, formato: arquivo?.formato, musica: r?.musica?.resultado ?? null, veredito: r?.veredito ?? null, faixas: faixas.length, vivas: faixas.filter((t) => t.readyState === 'live').length, guardado: localStorage.getItem('diagnostico.relatorios') };
+    return { terminou: true, respondeu, formato: arquivo?.formato, musica: r?.musica?.resultado ?? null, laco: r?.laco?.resultado ?? null, veredito: r?.veredito ?? null, faixas: faixas.length, vivas: faixas.filter((t) => t.readyState === 'live').length, guardado: localStorage.getItem('diagnostico.relatorios') };
   })()`);
-  confere(diagRodou.terminou && diagRodou.respondeu && diagRodou.formato === 'bibliotecamusical-diagnostico/2' && ['detectada', 'parcial', 'nao', 'inconclusivo', 'pulado', 'erro'].includes(diagRodou.musica) && diagRodou.faixas >= 1 && diagRodou.vivas === 0 && !diagRodou.guardado,
-    `Ajustes: "Rodar teste" termina, o arquivo é /2 com musica de resultado válido, nenhuma faixa do microfone fica ligada e apagar limpa o que foi guardado: ${JSON.stringify(diagRodou)}`);
+  confere(diagRodou.terminou && diagRodou.respondeu && diagRodou.formato === 'bibliotecamusical-diagnostico/3' && ['detectada', 'parcial', 'nao', 'inconclusivo', 'pulado', 'erro'].includes(diagRodou.musica) && ['ok', 'nao_tocou', 'nao_gravou', 'gravou_mudo', 'gravou_sem_nota', 'detector_nao_reconheceu', 'inconclusivo', 'pulado', 'erro'].includes(diagRodou.laco) && diagRodou.faixas >= 1 && diagRodou.vivas === 0 && !diagRodou.guardado,
+    `Ajustes: "Rodar teste" termina, o arquivo é /3 com musica e laco de resultado válido, nenhuma faixa do microfone fica ligada e apagar limpa o que foi guardado: ${JSON.stringify(diagRodou)}`);
   const saida2 = await av(`localStorage.getItem('prefs.saida-audio')`);
   confere(saida2 === '{}', `voltar ao automático apaga a escolha guardada: ${saida2}`);
 

@@ -14,7 +14,7 @@
   import { est } from "./reproducaoEstado.svelte";
 
   // O conteúdo do cartão "Diagnóstico de som" (Ajustes): explica, roda o teste (só quando a pessoa toca), mostra o resultado em palavras e deixa compartilhar o arquivo .json ou copiar. O teste em si
-  // está em `diagnosticoSomTeste.ts` e a conta em `diagnosticoSom.ts`; aqui só a tela. Nada é gravado: só números. Não roda com gravação, hino, metrônomo ou "Qual nota" ativos (não os para sozinho:
+  // está em `diagnosticoSomTeste.ts` e a conta em `diagnosticoSom.ts`; aqui só a tela. O áudio que o teste grava (a nota da fase 2) fica na memória e é descartado: só números são guardados. Não roda com gravação, hino, metrônomo ou "Qual nota" ativos (não os para sozinho:
   // dois sons ou dois microfones se atrapalhariam) e cancela se o app for para o fundo (a página escondida perde o microfone).
   let { aoMudar }: { aoMudar?: (n: number) => void } = $props();
 
@@ -134,6 +134,8 @@
   /** O tipo da saída (a lista branca só deixa passar estes quatro) na língua da tela, pelas mesmas chaves do resumo da Saída de áudio. */
   const nomeDaSaida = (s: string) => t(`saida.rota_curta.${s as "alto-falante" | "fio" | "usb" | "bluetooth"}`);
   const nomeDoVeredito = (c: CodigoDoVeredito) => t(`diag.veredito.${c}`);
+  /** A frase do laço de gravação (fase 2): nada se o laço não rodou por causa dos bipes; "pulado" só se explica com fone. */
+  const textoDoLaco = (l: NonNullable<Relatorio["laco"]>): string | null => (l.resultado !== "pulado" ? t(`diag.laco.${l.resultado}`) : l.motivo === "fone" ? t("diag.laco.pulado_fone") : null);
   const descDoVeredito = (r: Relatorio) => (r.veredito === "tudo_ok" && r.musica?.resultado === "detectada" ? t("diag.veredito_desc.tudo_ok_musica") : t(`diag.veredito_desc.${r.veredito}`));
 </script>
 
@@ -176,6 +178,8 @@
       {:else if ultimo.musica?.resultado === "inconclusivo"}
         <li>{t(ultimo.musica.erro === "interrompido" ? "diag.det_musica_interrompida" : "diag.det_musica_inconclusiva")}</li>
       {/if}
+      {#if ultimo.laco && textoDoLaco(ultimo.laco)}<li>{textoDoLaco(ultimo.laco)}</li>{/if}
+      {#if ultimo.laco?.formato}<li>{t("diag.det_laco_formato", { formato: ultimo.laco.formato })}</li>{/if}
       {#if ultimo.contexto.repeticaoPadrao === "detectado"}<li>{t("diag.det_repeticao")}</li>{/if}
     </ul>
     <p class="meta">{t("diag.privacidade")}</p>

@@ -3,11 +3,14 @@ import type { EstadoNativo } from "../src/lib/diagnosticoRelatorio";
 import type { Ouviu } from "../src/lib/diagnosticoSom";
 import type { Opcoes, Voz } from "../src/lib/agendamento";
 import type { Controle, Deps, Passo } from "../src/lib/diagnosticoSomTeste";
+import { gravacaoSintetica, type Gravacao } from "./apoio-laco";
 
 // Um mundo falso com RELÓGIO VIRTUAL: `esperar` só avança o tempo. Os tons que o executor agenda ficam registrados, e o "microfone" gera amostras sintéticas (ruído de sala + o tom que estiver tocando,
 // se o cenário diz que o microfone ouve): é o Goertzel de verdade que decide cada cenário.
 // A música: o player falso agenda as notas pelo relógio virtual e o "microfone" soma 3 harmônicos da nota que estiver soando (se `ouve`), só nas primeiras `notasOuvidas`.
 export type CenarioMusica = { ouve?: boolean; notasOuvidas?: number; tocarLanca?: boolean; pararEmS?: number; semitons?: number; origem?: "sintetizado" | "gravado" };
+/** O laço de gravação (I-58): `gravacao` é o que o arquivo decodificado tem (veja `gravacaoSintetica`); as flags quebram um passo. `semSom`: o app não toca a nota (a saída do grafo fica muda a partir do 7º tom). */
+export type CenarioLaco = { gravacao?: Gravacao; semSom?: boolean; gravadorFalha?: boolean; semArquivo?: boolean; decodificarFalha?: boolean; interrompe?: boolean; sessao?: string | null };
 export type Cenario = { micOuve: boolean; micMudo: boolean; appGera: boolean; estado: string; relogioParado: boolean; partidaMs: number };
 const padrao: Cenario = { micOuve: true, micMudo: false, appGera: true, estado: "running", relogioParado: false, partidaMs: 0 };
 
@@ -22,13 +25,14 @@ function prng(semente: number) {
   };
 }
 
-export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rota?: string; nativo?: EstadoNativo | null; ouviu?: Ouviu; negarMicrofone?: boolean; cancelarEm?: Passo; musica?: CenarioMusica } = {}) {
+export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rota?: string; nativo?: EstadoNativo | null; ouviu?: Ouviu; negarMicrofone?: boolean; cancelarEm?: Passo; musica?: CenarioMusica; laco?: CenarioLaco } = {}) {
   let agoraMs = 0;
   const ruido = prng(7);
-  const log = { playersCriados: 0, playersFechados: 0, playersParados: 0, microfonePedido: 0, faixasParadas: 0, ctxFechados: 0, perguntas: 0, passos: [] as Passo[] };
+  const log = { playersCriados: 0, playersFechados: 0, gravadorIniciado: 0, gravadorSolto: 0, sessaoEntrou: 0, sessaoRestaurada: 0, playersParados: 0, microfonePedido: 0, faixasParadas: 0, ctxFechados: 0, perguntas: 0, passos: [] as Passo[] };
   const criados: { cenario: Cenario; tons: { hz: number; ini: number }[] }[] = [];
   let micFonte: unknown = null;
   const cm = opcoes.musica ?? {};
+  const cl = opcoes.laco ?? {};
   let tocando: { t0: number; notas: { ini: number; fim: number; f: number }[] } | null = null;
 
   /** Soma ao `x` os 3 harmônicos da nota que estiver soando em `tt` (se a música é ouvida e a nota está entre as `notasOuvidas`). */
@@ -59,7 +63,7 @@ export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: stri
       if (!this.__mic) {
         // o fim do grafo do app: tem sinal se algum tom está tocando agora e o app gera som
         const tocando = info.tons.some((t) => agora >= t.ini && agora <= t.ini + 0.5);
-        buf.fill(tocando && cenario.appGera ? 0.5 : 0);
+        buf.fill(tocando && cenario.appGera && !(cl.semSom && info.tons.length >= 7) ? 0.5 : 0);
         return;
       }
       if (cenario.micMudo) return void buf.fill(0);
@@ -130,6 +134,28 @@ export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: stri
     },
     criarContexto: () => novoContexto(n++),
     contextoPadrao: () => novoContexto(n++),
+    captacao: () => {
+      const gravador = {
+        aoInterromper: null as (() => void) | null,
+        iniciar: async () => {
+          if (cl.gravadorFalha) throw Object.assign(new Error("sem gravação"), { name: "NotSupportedError" });
+          log.gravadorIniciado++;
+        },
+        parar: async () => {
+          if (cl.interrompe) gravador.aoInterromper?.();
+          return cl.semArquivo ? null : { blob: new Blob([new Uint8Array(64)]), tipo: "audio/webm;codecs=opus", bytes: 64, segundos: 2.5 };
+        },
+        soltar: () => void log.gravadorSolto++,
+      };
+      return {
+        gravador,
+        decodificar: async () => {
+          if (cl.decodificarFalha) throw new Error("não decodifica");
+          return gravacaoSintetica(cl.gravacao);
+        },
+        sessao: { entrar: () => (log.sessaoEntrou++, { antes: cl.sessao === undefined ? "auto" : cl.sessao, restaurar: () => void log.sessaoRestaurada++ }) },
+      };
+    },
     pedirMicrofone: async () => {
       log.microfonePedido++;
       if (opcoes.negarMicrofone) throw Object.assign(new Error("negado"), { name: "NotAllowedError" });
