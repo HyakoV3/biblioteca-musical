@@ -1081,7 +1081,7 @@ Misturar o som **filtrado** com o **original** (seco e molhado) antes do gravado
 
 ## I-56 — Rolagem proativa da partitura no karaokê (linha tocada no topo)
 
-- **Status:** implementada (2026-12-02), branch `feat/diagnostico-musica`; falta só calibrar os limiares num aparelho real (anotada e revisada antes, no mesmo dia). Uma revisão técnica de um Opus conferiu o desenho no código e nos SVGs (cópia fora do repositório) e corrigiu a primeira versão desta ideia: os itens abaixo já a incorporam.
+- **Status:** anotada e revisada (2026-12-02); falta decidir a data de implementar. Uma revisão técnica de um Opus conferiu o desenho no código e nos SVGs (cópia fora do repositório) e corrigiu a primeira versão desta ideia: os itens abaixo já a incorporam.
 - **Origem:** o responsável, 2026-12-02: "na maioria das vezes, no karaokê da partitura, sempre alinhar a linha que está sendo tocada para cima, no topo, para impedir que a gente não consiga ver as notas da próxima linha. Na primeira não precisa."
 - **Prioridade:** a definir
 
@@ -1129,7 +1129,7 @@ A letra adotar "linha no topo" depois (reaproveitando `faixaUtil` e `alvoDaRolag
 
 ## I-57 — Diagnóstico de som: segunda etapa tocando um trecho do soprano e captando pelo microfone
 
-- **Status:** anotada e revisada (2026-12-02); falta decidir a data de implementar. Uma revisão técnica de um Opus conferiu o desenho no código (cópia fora do repositório) e corrigiu quatro premissas da primeira versão desta ideia: os itens abaixo já a incorporam.
+- **Status:** implementada (2026-12-02), branch `feat/diagnostico-musica`; falta só calibrar os limiares num aparelho real (anotada e revisada antes, no mesmo dia). Uma revisão técnica de um Opus conferiu o desenho no código (cópia fora do repositório) e corrigiu quatro premissas da primeira versão desta ideia: os itens abaixo já a incorporam.
 - **Origem:** o responsável, 2026-12-02, depois do relatório do rc29 no Motorola edge 30 pro (`tudo_ok`, 3 tons detectados): "tenta tocar a música só um soprano, e captar pelo microfone para ver se vai".
 - **Prioridade:** a definir; **calibrar com mais de um aparelho** (hoje só há o Motorola), então vale esperar o relatório do Redmi 12C.
 

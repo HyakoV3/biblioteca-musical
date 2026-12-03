@@ -232,6 +232,7 @@ async function musica(ctx: AudioContext, stream: MediaStream, piso: Piso, d: Dep
   try {
     await player.tocar(vozes, opcoes);
   } catch (e) {
+    checar(c); // um cancelamento no meio (app em segundo plano) não vira "erro" da síntese
     console.warn("diagnóstico de som: o player da música não tocou", e);
     return { resultado: "erro", erro: "contexto", ...base };
   }
@@ -252,12 +253,15 @@ async function musica(ctx: AudioContext, stream: MediaStream, piso: Piso, d: Dep
       if (aud > anterior + 1e-3) {
         anterior = aud;
         desde = agora;
-      } else if (aud < fim && agora - desde > MUSICA_PARADA_MS) {
-        player.parar();
-        return { resultado: "inconclusivo", erro: "interrompido", origem: origemDe(player), ...base };
+        // a janela do bloco é a REAL: as BLOCO amostras mais recentes, que terminam agora (`aud`). Só entra se o relógio andou: senão o bloco levaria o rótulo de tempo do anterior.
+        blocos.push({ amostras: b, ini: aud - BLOCO / taxa, fim: aud });
+      } else {
+        if (anterior === 0) desde = agora; // a primeira leitura audível pode ser ~0: a contagem da parada começa aqui, não em t0
+        if (aud < fim && agora - desde > MUSICA_PARADA_MS) {
+          player.parar();
+          return { resultado: "inconclusivo", erro: "interrompido", origem: origemDe(player), ...base };
+        }
       }
-      // a janela do bloco é a REAL: as BLOCO amostras mais recentes, que terminam agora (`aud`)
-      blocos.push({ amostras: b, ini: aud - BLOCO / taxa, fim: aud });
       if (aud >= fim) break;
     } else if (agora - t0 > MUSICA_PARTIDA_MS) {
       player.parar();
@@ -269,6 +273,12 @@ async function musica(ctx: AudioContext, stream: MediaStream, piso: Piso, d: Dep
     }
   }
   player.parar();
+  checar(c); // cancelar durante a última leitura não deixa salvar um veredito da síntese
+  // O microfone pode ter morrido (outro app o tomou) ou mutado depois dos bipes: sem entrada não se culpa a síntese do app.
+  const faixa = stream.getAudioTracks()[0];
+  const todo = new Float32Array(blocos.length * BLOCO);
+  blocos.forEach((x, i) => todo.set(x.amostras as ArrayLike<number>, i * BLOCO));
+  if (faixa?.muted === true || faixa?.readyState === "ended" || silencioDigital(todo) !== "nao") return { resultado: "inconclusivo", erro: "interrompido", origem: origemDe(player), ...base };
   const medidas = trecho.notas.map(([ini, dur, midi]) => medirNota(blocosDaNota(blocos, ini * seg, (ini + dur) * seg), taxa, midi, trecho.transposicao, piso));
   const j = juntarNotas(medidas, piso);
   return {

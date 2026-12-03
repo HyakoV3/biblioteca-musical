@@ -185,8 +185,10 @@
       {#if ultimo.nativo && ultimo.nativo.saidas.length}<li>{t("diag.det_saidas", { lista: ultimo.nativo.saidas.map(nomeDaSaida).join(", ") })}</li>{/if}
       {#if ultimo.musica && (ultimo.musica.resultado === "detectada" || ultimo.musica.resultado === "parcial" || ultimo.musica.resultado === "nao")}
         <li>{t("diag.det_musica", { x: ultimo.musica.detectadas ?? 0, y: ultimo.musica.validas ?? 0 })}</li>
+      {:else if ultimo.musica?.resultado === "erro"}
+        <li>{t("diag.det_musica_erro")}</li>
       {:else if ultimo.musica?.resultado === "inconclusivo"}
-        <li>{t("diag.det_musica_inconclusiva")}</li>
+        <li>{t(ultimo.musica.erro === "interrompido" ? "diag.det_musica_interrompida" : "diag.det_musica_inconclusiva")}</li>
       {/if}
       {#if ultimo.contexto.repeticaoPadrao === "detectado"}<li>{t("diag.det_repeticao")}</li>{/if}
     </ul>

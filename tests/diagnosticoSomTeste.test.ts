@@ -396,6 +396,25 @@ describe("rodarDiagnostico", () => {
       expect(m.log.playersFechados).toBe(1);
     });
 
+    it("o microfone muta no meio da música: inconclusivo (interrompido), sem culpar a síntese do app", async () => {
+      const m = mundo();
+      const pedir = m.deps.pedirMicrofone;
+      m.deps.pedirMicrofone = async () => {
+        const s = await pedir();
+        Object.defineProperty(s.getAudioTracks()[0], "muted", { get: () => m.log.passos.includes("musica") });
+        return s;
+      };
+      const r = await rodarDiagnostico(m.deps, m.controle);
+      expect(r!.musica).toMatchObject({ resultado: "inconclusivo", erro: "interrompido" });
+      expect(r!.veredito).toBe("tudo_ok");
+    });
+
+    it("cancelar com o tocar lançando devolve null (não vira erro da música)", async () => {
+      const m = mundo([{}], { musica: { tocarLanca: true } });
+      m.controle.cancelado = () => m.log.passos.includes("musica");
+      expect(await rodarDiagnostico(m.deps, m.controle)).toBeNull();
+    });
+
     it("gate fechado: sem os tons detectados a etapa é pulada com o motivo \"tons\" e nenhum player nasce", async () => {
       const m = mundo([{ micOuve: false }]);
       const r = await rodarDiagnostico(m.deps, m.controle);
