@@ -72,6 +72,7 @@ def trocar(texto: str, regra: Regra, nova: str) -> str:
     return resultado
 
 
+# project.yml e Info.plist: projeto Xcode versionado (CI do iOS); a versão fica no project.yml (que o XcodeGen lê) e no Info.plist gerado.
 def regras(antiga: str) -> list[Regra]:
     """Cada padrão se ancora no nome do pacote: outras dependências podem ter a mesma versão do app, e `version` solto casaria com elas."""
     a = re.escape(antiga)
@@ -81,7 +82,6 @@ def regras(antiga: str) -> list[Regra]:
         Regra("src-tauri/Cargo.toml", rf'(\[package\]{QL}name = "bibliotecamusical"{QL}version = "){a}(")'),
         Regra("src-tauri/tauri.conf.json", rf'^(  "version": "){a}(")'),
         Regra("src-tauri/Cargo.lock", rf'(name = "bibliotecamusical"{QL}version = "){a}(")'),
-        # Projeto Xcode versionado (CI do iOS): a versão fica no project.yml (que o XcodeGen lê) e no Info.plist gerado.
         Regra("src-tauri/gen/apple/project.yml", rf'^(        CFBundle(?:ShortVersionString|Version): "?){a}("?)(?=\r?$)', 2),
         Regra("src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist", rf"(<key>CFBundle(?:ShortVersionString|Version)</key>{QL}\t<string>){a}(</string>)", 2),
         Regra("README.md", rf"(versão ){a}(\))"),

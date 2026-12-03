@@ -99,8 +99,10 @@ class FalsoToolkit:
 
 
 class GerarHino(unittest.TestCase):
-    def roda(self, tk, musicxml="<score/>", versoes=None, escala=40):
-        versoes = versoes if versoes is not None else [("", 700), ("-paisagem", 1200)]
+    def roda(self, tk, musicxml="<score/>", **opcoes):
+        """`opcoes`: `versoes` (padrão retrato e paisagem) e `escala` (padrão 40)."""
+        versoes = opcoes["versoes"] if opcoes.get("versoes") is not None else [("", 700), ("-paisagem", 1200)]
+        escala = opcoes.get("escala", 40)
         with tempfile.TemporaryDirectory() as t:
             trabalho, saida = Path(t) / "trab", Path(t) / "out"
             trabalho.mkdir()

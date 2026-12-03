@@ -75,8 +75,12 @@ def _mostrar_sinteticos(sinteticos):
     print("\n=== Órgãos SINTETIZADOS (tabela fixa do app; harmônico 1 = a nota = 1,00) ===")
     print(f"{'órgão':>16} | " + " ".join(f"{m:>5}x" for m in MULTIPLOS))
     for nome, tab in sinteticos.items():
-        vals = [_harmonico(tab, int(m)) if float(m).is_integer() else 0.0 for m in MULTIPLOS]
-        print(f"{nome:>16} | " + " ".join(f"{v:6.2f}" for v in vals))
+        print(_linha_sintetica(nome, tab))
+
+
+def _linha_sintetica(nome, tab):
+    vals = [_harmonico(tab, int(m)) if float(m).is_integer() else 0.0 for m in MULTIPLOS]
+    return f"{nome:>16} | " + " ".join(f"{v:6.2f}" for v in vals)
 
 
 def _mostrar_distancias(sinteticos, ref):

@@ -53,18 +53,25 @@ def distancia_espectral(tabela, medida):
     return float(np.sqrt(np.sum(w * d**2)))
 
 
-def _notas_fora_das_ancoras(amostras, lo, hi, ancoras):
-    """Notas gravadas da faixa que não são âncoras nem estão mudas: [(midi, medida dos harmônicos)]."""
+def _harmonicos_da_nota(amostra, midi):
+    """Medida dos harmônicos de uma nota gravada, ou None se ela está muda."""
+    x = decodificar(amostra)
+    env, _ = rms_janelas(x)
+    if env.max() < 1e-4:  # como no original: um NaN (amostra estragada) NÃO é descartado
+        return None
+    return analisar_nota(x, midi)["h"]
+
+
+def _notas_fora_das_ancoras(amostras, faixa, ancoras):
+    """Notas gravadas da faixa (lo, hi) que não são âncoras nem estão mudas: [(midi, medida dos harmônicos)]."""
+    medidas = [(m, _harmonicos_da_nota(amostras[m], m)) for m in _candidatas(amostras, faixa, ancoras)]
+    return [(m, h) for m, h in medidas if h is not None]
+
+
+def _candidatas(amostras, faixa, ancoras):
+    """Os midi da faixa (lo, hi) que têm amostra e não são âncora."""
     em_ancora = {a["midi"] for a in ancoras}
-    notas = []
-    for midi in range(lo, hi + 1):
-        if midi in em_ancora or midi not in amostras:
-            continue
-        x = decodificar(amostras[midi])
-        env, _ = rms_janelas(x)
-        if not env.max() < 1e-4:  # como no original: um NaN (amostra estragada) NÃO é descartado
-            notas.append((midi, analisar_nota(x, midi)["h"]))
-    return notas
+    return [m for m in range(faixa[0], faixa[1] + 1) if m not in em_ancora and m in amostras]
 
 
 def _distancias_do_instrumento(nome, ancoras):
@@ -72,7 +79,7 @@ def _distancias_do_instrumento(nome, ancoras):
     arquivo, lo, hi = INSTRUMENTOS[nome]
     amostras = ler_amostras(arquivo)
     antiga = tabela_antiga(nome)  # antes de decodificar qualquer nota, como no original: se faltar a tabela, falha logo
-    notas = _notas_fora_das_ancoras(amostras, lo, hi, ancoras)
+    notas = _notas_fora_das_ancoras(amostras, (lo, hi), ancoras)
     antes = [distancia_espectral(antiga, medida) for _, medida in notas]
     agora = [distancia_espectral(interpolar(ancoras, midi)[: len(medida)], medida) for midi, medida in notas]
     return antes, agora

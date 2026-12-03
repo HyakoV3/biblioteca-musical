@@ -30,7 +30,9 @@ def pico_perto(mag, freqs, centro):
     return float(mag[sel].max()) if sel.any() else 0.0
 
 
-def _amplitudes_dos_harmonicos(mag, freqs, f_med, n_harm):
+def _amplitudes_dos_harmonicos(espectro, f_med, n_harm):
+    """Pico de cada harmônico 1..n_harm; para antes de passar do limite de Nyquist. `espectro` = (mag, freqs)."""
+    mag, freqs = espectro
     amps = []
     for k in range(1, n_harm + 1):
         fk = f_med * k
@@ -40,8 +42,9 @@ def _amplitudes_dos_harmonicos(mag, freqs, f_med, n_harm):
     return np.array(amps)
 
 
-def _fracao_fora_dos_harmonicos(mag, freqs, f_med, n_harm):
-    """Energia fora dos harmônicos (±0,5 semitom) contra o total, até 12 kHz: o resto é ruído e inarmônico."""
+def _fracao_fora_dos_harmonicos(espectro, f_med, n_harm):
+    """Energia fora dos harmônicos (±0,5 semitom) contra o total, até 12 kHz: o resto é ruído e inarmônico. `espectro` = (mag, freqs)."""
+    mag, freqs = espectro
     perto = np.zeros(len(freqs), bool)
     for k in range(1, n_harm + 1):
         perto |= banda(freqs, f_med * k, 0.5)
@@ -52,8 +55,8 @@ def espectro_harmonico(x, f0, n_harm):
     """Amplitudes dos harmônicos 1..n_harm de um trecho estável (janela de Hann, FFT com preenchimento)."""
     mag, freqs = magnitude(x)
     f_med = fundamental_medida(mag, freqs, f0)
-    amps = _amplitudes_dos_harmonicos(mag, freqs, f_med, n_harm)
-    return amps, f_med, _fracao_fora_dos_harmonicos(mag, freqs, f_med, len(amps))
+    amps = _amplitudes_dos_harmonicos((mag, freqs), f_med, n_harm)
+    return amps, f_med, _fracao_fora_dos_harmonicos((mag, freqs), f_med, len(amps))
 
 
 def _razao_de_abertura(amps_cedo, amps_fim):
@@ -63,8 +66,9 @@ def _razao_de_abertura(amps_cedo, amps_fim):
     return np.clip(r, 1e-3, 1.5)
 
 
-def _erro_do_corte(fc, k, r, peso):
-    """Erro (em log, pesado) da curva 1/sqrt(1+(f/fc)^4) contra a razão medida."""
+def _erro_do_corte(fc, k, medida):
+    """Erro (em log, pesado) da curva 1/sqrt(1+(f/fc)^4) contra a razão medida. `medida` = (razão, peso)."""
+    r, peso = medida
     modelo = 1 / np.sqrt(1 + (k / fc) ** 4)
     modelo = modelo / modelo[0]
     return float(np.sum(peso * (np.log(r) - np.log(modelo)) ** 2))
@@ -80,7 +84,7 @@ def corte_de_abertura(amps_cedo, amps_fim):
     peso = amps_fim / amps_fim.max()  # só vale onde há energia no fim: pesa pelos harmônicos fortes
     melhor, erro_melhor = None, 1e9
     for fc in np.arange(1.5, 40, 0.25):
-        e = _erro_do_corte(fc, k, r, peso)
+        e = _erro_do_corte(fc, k, (r, peso))
         if e < erro_melhor:
             melhor, erro_melhor = fc, e
     return float(melhor)

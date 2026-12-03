@@ -44,9 +44,10 @@ def _agrupar_pedacos(ligaduras: list) -> tuple:
     return pedacos, duracoes
 
 
-def _dividir_entre_pedacos(ids: list, inicio: float, fim: float, desenho: dict) -> dict:
+def _dividir_entre_pedacos(ids: list, intervalo: tuple, desenho: dict) -> dict:
     """O tempo de cada curva (id -> (início, fim)): os pedaços são os desenhos DIFERENTES, na ordem do SVG; as duplicatas de um mesmo desenho (ou curvas sem
-    desenho conhecido, cada uma por si) ficam no mesmo pedaço."""
+    desenho conhecido, cada uma por si) ficam no mesmo pedaço. `intervalo` = (início, fim)."""
+    inicio, fim = intervalo
     lugares: list = []
     for gid in ids:
         chave = desenho.get(gid, gid)
@@ -71,7 +72,7 @@ def _tempo_das_curvas(ligaduras: list, tempos: dict, desenho: dict) -> dict:
         if expressao:
             fim = inicio + duracoes[(de, ate)]  # expressão: até o começo da nota que fecha
         if fim - inicio > MINIMO:
-            saida.update(_dividir_entre_pedacos(ids, inicio, fim, desenho))
+            saida.update(_dividir_entre_pedacos(ids, (inicio, fim), desenho))
     return saida
 
 
