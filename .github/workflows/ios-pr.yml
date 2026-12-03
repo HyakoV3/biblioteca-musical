@@ -67,16 +67,20 @@ jobs:
           if [ -d src-tauri/gen/apple ]; then echo "src-tauri/gen/apple já versionado; não gera de novo"; else npm run tauri -- ios init --ci; fi
 
       # O project.pbxproj versionado tem de ser o que o XcodeGen gera do project.yml (é assim que as pastas *.lproj e o idioma-base entram no projeto, sem editar o pbxproj à mão).
-      # Se divergir, o diff aparece aqui e o artefato `ios-gen-apple` traz o projeto regenerado, para copiar para o repositório.
+      # Só o projeto Xcode (bibliotecamusical.xcodeproj) é comparado: o XcodeGen também reescreve o Info.plist só a partir do project.yml (sem o microfone e o áudio em
+      # segundo plano, que a CLI do Tauri junta depois, a partir do src-tauri/Info.ios.plist); por isso o Info.plist versionado é restaurado logo em seguida.
+      # Se o projeto divergir, o diff aparece aqui e o artefato `ios-gen-apple` traz o projeto regenerado, para copiar para o repositório. A versão do XcodeGen fica no log.
       - name: Projeto Xcode versionado em dia com o project.yml
         run: |
           # Externals e assets não são versionados (o build os refaz), mas o XcodeGen exige que existam; o `tauri ios init` também os cria antes de gerar
           mkdir -p src-tauri/gen/apple/Externals src-tauri/gen/apple/assets
+          xcodegen --version
           (cd src-tauri/gen/apple && xcodegen generate --spec project.yml)
-          if [ -n "$(git status --porcelain --untracked-files=no -- src-tauri/gen/apple)" ]; then
-            echo "::error::src-tauri/gen/apple não bate com o que o XcodeGen gera do project.yml (ver o diff)"
-            git --no-pager diff --stat -- src-tauri/gen/apple
-            git --no-pager diff -- src-tauri/gen/apple | head -300
+          git checkout -- src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist
+          if [ -n "$(git status --porcelain -- src-tauri/gen/apple/bibliotecamusical.xcodeproj)" ]; then
+            echo "::error::o projeto Xcode versionado não bate com o que o XcodeGen gera do project.yml (ver o diff)"
+            git status --short -- src-tauri/gen/apple/bibliotecamusical.xcodeproj
+            git --no-pager diff -- src-tauri/gen/apple/bibliotecamusical.xcodeproj | head -300
             exit 1
           fi
 
@@ -96,12 +100,13 @@ jobs:
           app=$(ls -d src-tauri/gen/apple/build/arm64-sim/*.app 2> /dev/null | head -1)
           [ -n "$app" ] || { echo "::error::o build não gerou o .app em src-tauri/gen/apple/build/arm64-sim"; exit 1; }
           find "$app" -name "InfoPlist.strings" | sort
-          plutil -extract CFBundleLocalizations json -o - "$app/Info.plist"
+          plutil -extract CFBundleLocalizations json -o - "$app/Info.plist" || true
           for l in pt en es; do
             arq="$app/$l.lproj/InfoPlist.strings"
             [ -f "$arq" ] || { echo "::error::$l.lproj/InfoPlist.strings não está no .app"; exit 1; }
-            echo "$l: $(plutil -extract NSMicrophoneUsageDescription raw "$arq")"
-            plutil -extract NSMicrophoneUsageDescription raw "$arq" > /dev/null || { echo "::error::$l.lproj sem NSMicrophoneUsageDescription"; exit 1; }
+            txt=$(plutil -extract NSMicrophoneUsageDescription raw "$arq" 2> /dev/null) || true
+            echo "$l: $txt"
+            [ -n "$txt" ] || { echo "::error::$l.lproj sem NSMicrophoneUsageDescription (ou vazio)"; exit 1; }
             plutil -extract CFBundleLocalizations json -o - "$app/Info.plist" | grep -q "\"$l\"" || { echo "::error::CFBundleLocalizations sem $l"; exit 1; }
           done
 
