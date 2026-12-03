@@ -208,7 +208,7 @@ jobs:
           if-no-files-found: error
 
   # O .ipa sem assinatura do iOS (sideload; ver docs/ios-instalar-no-iphone.md). Mesmo workflow do ios-aparelho.yml, sem duplicar passos. Roda em paralelo ao Android,
-  # só em tag, num runner macOS, e NUNCA segura o release: o `publicar` roda mesmo se este job falhar, estourar o tempo (30 min) ou for cancelado.
+  # só em tag, num runner macOS, e NUNCA segura o release: o `publicar` roda mesmo se este job falhar ou estourar o tempo (30 min). (Cancelar a execução inteira cancela tudo, inclusive o release.)
   ios:
     name: iOS (.ipa sem assinatura)
     if: (github.event_name == 'push' && github.ref_type == 'tag')
@@ -275,7 +275,8 @@ jobs:
     name: Play Store (faixa interna, rascunho)
     # Só roda em tag FINAL (a rc tem o mesmo versionCode da final e travaria o envio dela) e com a variável ENVIAR_PLAY_STORE=true;
     # o app precisa já existir no Play Console e o segredo PLAY_SERVICE_ACCOUNT_JSON tem de estar cadastrado (conferido abaixo).
-    if: (github.event_name == 'push' && github.ref_type == 'tag') && !contains(github.ref_name, '-') && vars.ENVIAR_PLAY_STORE == 'true'
+    # `!cancelled()` + resultados explícitos: sem isso o `success()` implícito olharia também o job `ios` (ancestral via `publicar`) e a Play Store seria pulada se o iOS falhasse.
+    if: ${{ !cancelled() && needs.android.result == 'success' && needs.publicar.result == 'success' && (github.event_name == 'push' && github.ref_type == 'tag') && !contains(github.ref_name, '-') && vars.ENVIAR_PLAY_STORE == 'true' }}
     # Depois do `publicar`: se o GitHub Release for recusado (já existe), o AAB não segue sozinho para a Play Store e os dois canais não divergem.
     needs: [android, publicar]
     runs-on: ubuntu-24.04
