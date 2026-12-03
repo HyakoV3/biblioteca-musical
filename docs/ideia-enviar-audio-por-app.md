@@ -110,6 +110,22 @@ Alternativas descartadas:
 - Testar gravações longas (10, 30 e 60 min): tamanho, tempo da conversão e memória. Acima de uns 34 min o arquivo passa de 16 MB.
 - Fazer o merge da PR #133 depois do CI.
 
+## No iOS (WKWebView do Tauri): gravar, guardar e enviar sem Ogg
+
+Medido no simulador do CI (iOS 26.5; `docs/ios-sonda-webkit.md`): o `MediaRecorder` grava `audio/webm;codecs=opus`, `audio/webm`, `audio/mp4` e `audio/mp4;codecs=mp4a.40.2`; **não** grava `audio/ogg;codecs=opus`, `aac` nem `wav`. `navigator.share` e `canShare({files})` existem. Não há a ponte `BmCompartilhar` (é do Android): o envio sempre vai pela Web Share.
+
+O que o código faz (PR `ci/ios-gravacao-sem-ogg`, com testes no Vitest):
+- **Formato:** no iOS (`ehIOS()`), `escolherFormato` tenta `audio/mp4` antes do WebM/Opus (`FORMATOS_PREFERIDOS_IOS`). Motivo: o remux WebM para Ogg (`webm.ts`) só foi provado com o WebM do Chrome; o WebM que o WebKit grava é de outro escritor e pode não ser lido, e então iria como `.webm`, que o WhatsApp recusa. O `.m4a` (AAC) é aceito como áudio no iPhone sem converter nada. No Android a ordem não muda.
+- **Nome e tipo:** `audio/mp4` (com ou sem `;codecs=`) sai como `gravacao-...m4a` e `File.type = audio/mp4`; `audio/x-m4a` também vira `.m4a`. WebM/Opus legível vira `.ogg`/`audio/ogg` também na Web Share (teste). WebM ilegível segue como `.webm`, e se `canShare` recusar o arquivo o resultado é `erro` (a tela já trata).
+- **Textos:** nenhum texto de interface, README ou i18n cita "Ogg/Opus" (conferido por busca em `src/`, `README*.md`); só comentários e esta ideia. O Gravador mostra o formato real pela `nomeDoFormato` ("mp4 (mp4a.40.2)", "webm (opus)").
+
+O que só se prova no aparelho (nada disto o CI mede):
+- Se o WKWebView do app consegue abrir o microfone (`navigator.mediaDevices` ausente no simulador, ver o doc da sonda).
+- Se o WebM/Opus gravado pelo WebKit é lido por `webmParaOgg` (pacotes em `BlockGroup`, tamanho de cluster desconhecido, `CodecPrivate`).
+- Se o arquivo do MP4 gravado pelo WebKit traz duração (o MP4 em fragmentos pode sair sem ela) e toca no destino.
+- Se a folha de compartilhar abre: a Web Share exige gesto do usuário recente e há um `await` (conversão do WebM) antes do `share()`; com MP4 não há espera relevante. A lista de tipos de arquivo que o iOS aceita em `canShare` para `audio/mp4` e `audio/webm`.
+- Como WhatsApp, Telegram, Mensagens e e-mail tratam o `.m4a` recebido (áudio, nota de voz ou documento).
+
 ## Como levar isto para outro projeto
 
 Os arquivos a copiar são `src/lib/webm.ts` (leitor de WebM/Opus), `src/lib/ogg.ts` (escritor de Ogg, CRC e a função `webmParaOgg`), `tests/ogg.test.ts` com `tests/fixtures/opus.ts` (duas gravações de 0,5 s em base64) e o trecho `prepararOgg` de `src/lib/compartilhar.ts`. Lições da revisão: fechar a página Ogg por 255 valores de lacing (não só por contagem de pacotes); validar `OpusHead` e o TOC; descontar o `DiscardPadding`; mandar o tipo `audio/ogg` sem parâmetros ao Intent; se a conversão falhar, enviar o original.
