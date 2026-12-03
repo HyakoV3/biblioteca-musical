@@ -40,7 +40,7 @@ The code was written from scratch: no code or file from other apps was copied.
 
 ## Roadmap
 
-What has already been **delivered** is in [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md). What is **still missing** (tests with musicians, publishing, CI/CD, review, the full content, rights and iOS) is in [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md), and future ideas are in [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md). These docs are in Portuguese.
+What has already been **delivered** is in [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md). What is **still missing** (tests with musicians, publishing, CI/CD, review, the full content, rights and iOS) is in [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md), and future ideas are in [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md). These docs are in Portuguese.
 
 ## Development
 

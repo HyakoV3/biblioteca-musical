@@ -34,7 +34,7 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --l
 
 **Tezcat (forma do código):** o projeto adota o perfil `strict` com uma catraca: `tezcat-baseline.json` congela a dívida conhecida e `npm run tezcat` falha só em violação **nova ou piorada** (função maior, mais ramos, mais aninhamento). Ele roda no computador de quem contribui (o repositório do Tezcat é privado, então não está no CI). Se a sua PR **paga** dívida, rode `tools/tezcat.sh --baseline` e leve o arquivo menor junto; o diff dele só pode encolher. Código novo deve nascer dentro da régua.
 
-O teste de ponta a ponta do Gravador já falhou de vez em quando no CI sem erro na tela (ver [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md));
+O teste de ponta a ponta do Gravador já falhou de vez em quando no CI sem erro na tela (ver [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md));
 se o job "Karaokê num Chrome de verdade" cair numa PR que não mexe nisso, rode-o de novo antes de procurar o defeito.
 
 O CI (`.github/workflows/ci.yml`) tem **4 verificações obrigatórias** para entrar na `main`: **App** (tipos, testes e verificadores),
@@ -50,7 +50,7 @@ mudança entra por PR, sem *push* direto.
 - **Acessibilidade e aparência:** alvos de toque de pelo menos 44 px, contraste conferido nos temas (inclusive Alto contraste), estado nunca só
   por cor e respeito a "reduzir movimento". Ver [`docs/design-tokens.md`](docs/design-tokens.md).
 - **Documentação em dia:** se a mudança altera o que o app faz, ajuste o `README.md` e a doc do assunto em `docs/`. Ideia implementada sai de
-  [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) para [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md), e o
+  [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) para [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md), e o
   que ficou pendente vai para [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md).
 - **Pacotes baixáveis:** se mexer no formato do hinário, nas partituras ou nos sons, siga [`docs/pacote-do-hinario.md`](docs/pacote-do-hinario.md),
   [`docs/pacote-de-partituras.md`](docs/pacote-de-partituras.md) e [`docs/pacote-de-sons.md`](docs/pacote-de-sons.md). No hinário e nas partituras, um pacote **publicado

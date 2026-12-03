@@ -40,7 +40,7 @@ El código se escribió desde cero: no se copió código ni archivos de otras ap
 
 ## Hoja de ruta
 
-Lo que ya se **entregó** está en [`docs/archive/roadmap-implementadas.md`](docs/archive/roadmap-implementadas.md). Lo que **falta** (pruebas con músicos, publicación, CI/CD, revisión, el contenido completo, los derechos e iOS) está en [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md), y las ideas futuras, en [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md). Estos documentos están en portugués.
+Lo que ya se **entregó** está en [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md). Lo que **falta** (pruebas con músicos, publicación, CI/CD, revisión, el contenido completo, los derechos e iOS) está en [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md), y las ideas futuras, en [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md). Estos documentos están en portugués.
 
 ## Desarrollo
 

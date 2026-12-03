@@ -12,7 +12,7 @@ Status possíveis: **anotada** · **em análise** · **planejada** · **feita** 
 **Conferido com o código em 2026-11-24:** as ideias abaixo seguem abertas (I-16, I-18, I-23, I-25, I-27 em parte, I-29 em parte, I-30, I-31 consolidada na I-34, I-32, I-34 e I-35); nenhuma delas tem código no app além do que cada texto diz (a I-27 só repete, no cartão Conteúdo, o que ela pedia). O Gravador (I-03), o Metrônomo (I-20), o "último hino" (I-17) e o negrito do coro e do final (I-33) já foram para o arquivo das implementadas.
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
-[`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md); os textos originais completos estão em
+[`roadmap-implementadas.md`](roadmap-implementadas.md); os textos originais completos estão em
 [`archive/ideias-implementadas.md`](archive/ideias-implementadas.md); e o que ficou pendente dentro delas está na seção 7 de
 [`roadmap-pendencias.md`](roadmap-pendencias.md). Quando uma ideia daqui for implementada, mova-a do mesmo jeito.
 
@@ -317,7 +317,7 @@ Uma variável de ambiente no build (por exemplo `BM_TESTE=026`) lida pelo `vite.
 
 - **Status:** anotada. **Pílula de filtros feita (2026-11-25, RC6):** a caixa virou a escolha **Desligado · Android · RNNoise · GTCRN** (`prefs.reduzir-ruido` guarda o nome; o antigo "1" vira Android). RNNoise e GTCRN rodam no aparelho por AudioWorklet + WebAssembly (`@sapphi-red/web-noise-suppressor`, tudo empacotado, nada baixado); se o filtro falhar, grava sem ele e avisa. O **DeepFilterNet3** foi trocado pelo **GTCRN** porque o pacote do DFN3 baixa o modelo de um CDN de terceiros. **Testado no aparelho do responsável (2026-11-27):** o AudioWorklet **roda** no WebView, a gravação **não sai muda**, e o custo de CPU e bateria **não foi medido** (sem problema percebido). Qualidade: Desligado deixa o ruído de fundo; **Baixo** some com o fundo e corta levemente notas longas; **Médio** corta notas longas de forma média; **Alto**, de forma agressiva: **o Alto filtra mais forte que o Médio** (a ordem dos nomes está certa). O Médio e o Alto abafam demais as notas longas de instrumento: ver a I-51 (ajuste fino de compilação, ainda em rascunho). **Nomes na tela (2026-11-26):** a escolha é uma pílula só, com **Desligado · Baixo · Médio · Alto** e o nome técnico numa linha miúda embaixo (Baixo = filtro do Android, Médio = RNNoise, Alto = GTCRN). Essa ordem por força era um palpite (o GTCRN é um modelo maior) e **foi confirmada no aparelho** (2026-11-27): o Alto soa mais forte que o Médio. Histórico: **Opção 1 feita (2026-11-24):** o Gravador tem a caixa **Reduzir ruído** (desligada por padrão, lembrada em `prefs.reduzir-ruido`), que liga `noiseSuppression: true` do aparelho na PRÓXIMA gravação. **Respondido no aparelho do responsável (2026-11-27):** o Baixo (a opção 1, o filtro do Android) tira o fundo e corta levemente as notas longas; as opções 2 e 3 já estão na pílula como Médio (RNNoise) e Alto (GTCRN; o DeepFilterNet3 foi trocado por ele). O medidor lê o mesmo fluxo filtrado (a ressalva "o medidor lê o sinal cru" só vale para as opções 2 e 3).
 - **Origem:** pedido do responsável, 2026-11-19: "um filtro de som tipo Krisp; ele é de graça? dá uma verificada".
-- **Prioridade:** a definir (depois de o Gravador estar estável no aparelho: ver a **I-03**, já implementada, em `archive/roadmap-implementadas.md`).
+- **Prioridade:** a definir (depois de o Gravador estar estável no aparelho: ver a **I-03**, já implementada, em `roadmap-implementadas.md`).
 
 ### O problema
 Quem grava em casa ou no ensaio capta ventilador, trânsito, conversa ao fundo e chiado de microfone. Para mandar o áudio ao instrutor (botão **Enviar**), um fundo mais limpo ajuda a ouvir a voz ou o instrumento.
@@ -519,7 +519,7 @@ Dá para hospedar os pacotes **sem servidor**, em um **repositório público só
 
 ## I-32 — Afinador: ouvir e medir (etapa 2 da I-13)
 
-- **Status:** anotada (2026-11-20). A etapa 1 (dar o tom) está feita e arquivada ([`archive/roadmap-implementadas.md`](archive/roadmap-implementadas.md), I-13); o texto completo da especificação
+- **Status:** anotada (2026-11-20). A etapa 1 (dar o tom) está feita e arquivada ([`roadmap-implementadas.md`](roadmap-implementadas.md), I-13); o texto completo da especificação
   (decisões, esboço da tela, critérios de aceitação da etapa 2) está em [`archive/ideias-implementadas.md`](archive/ideias-implementadas.md), seção I-13.
 - **Origem:** pedido do responsável, 2026-11-14: com **fone de ouvido**, escutar a voz ou o instrumento e mostrar num **medidor** se a nota está **baixa ou alta**.
 - **Prioridade:** a definir
