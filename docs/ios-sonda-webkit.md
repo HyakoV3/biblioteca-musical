@@ -3,7 +3,7 @@
 Objetivo: saber, sem Mac e sem conta Apple, o que o WKWebView do iOS oferece ao app (Tauri) antes de escrever qualquer Swift. Roda em `.github/workflows/ios-sonda.yml` (em PR que mexe em `tools/sonda-webkit/**`, ou à mão).
 
 ## Como funciona
-1. `tools/sonda-webkit/` (`index.html` + `sonda.js`) é uma página independente: **não está em `src/`**, então o app normal (Android e iOS) nunca a inclui. O job `Build normal sem a sonda` roda `npm run build` e falha se achar a marca `BM_SONDA_WEBKIT_MARCADOR` em `build/`.
+1. `tools/sonda-webkit/` (`index.html` + `sonda*.js`: a base, as sondas por assunto e o principal) é uma página independente: **não está em `src/`**, então o app normal (Android e iOS) nunca a inclui. O job `Build normal sem a sonda` roda `npm run build` e falha se achar a marca `BM_SONDA_WEBKIT_MARCADOR` em `build/`.
 2. O job macOS compila o app para o simulador com `tauri ios build --config`, trocando só nessa chamada `frontendDist` (para a pasta da sonda), `withGlobalTauri` e a CSP. Nada disso toca o `tauri.conf.json`.
 3. `xcrun simctl` instala e abre o app. O simulador usa a rede do host: a página faz `POST` do relatório para `tools/sonda-webkit/ouvinte.py` (só em 127.0.0.1). Plano B embutido: ler o `localStorage` do contêiner do app (`ler-localstorage.py`). Também há captura de tela e log do simulador nos artefatos.
 4. `tabela.py` gera a tabela do resumo do job; o artefato `ios-sonda-webkit` guarda o JSON, a tela e os logs.
