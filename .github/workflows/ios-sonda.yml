@@ -87,7 +87,7 @@ jobs:
       - name: Preparar o bundle da sonda e a configuração só dela
         run: |
           mkdir sonda-dist
-          cp tools/sonda-webkit/index.html tools/sonda-webkit/sonda.js sonda-dist/
+          cp tools/sonda-webkit/index.html tools/sonda-webkit/sonda*.js sonda-dist/
           if [ "$SEM_INFO_IOS" = "true" ]; then
             # o Info.plist versionado do projeto já traz as chaves (a CLI as gravou lá): o controle tira de lá também
             rm -f src-tauri/Info.ios.plist

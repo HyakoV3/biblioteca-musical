@@ -1,0 +1,65 @@
+// BM_SONDA_WEBKIT_MARCADOR
+// Sondas de gravação e áudio (MediaRecorder, getUserMedia, AudioContext, AudioWorklet, WebAssembly, audioSession).
+const TIPOS_DE_GRAVACAO = ["audio/ogg;codecs=opus", "audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/mp4;codecs=mp4a.40.2", "audio/aac", "audio/wav"];
+const tipoDeGravacao = (tipo) => () => (typeof MediaRecorder === "undefined" ? falha("sem MediaRecorder") : sim(MediaRecorder.isTypeSupported(tipo), ""));
+const getUserMediaExiste = () => sim(!!navigator.mediaDevices?.getUserMedia, `mediaDevices=${!!navigator.mediaDevices}; isSecureContext=${window.isSecureContext}; webkitGetUserMedia=${typeof navigator.webkitGetUserMedia}`);
+function mediaDevicesDiagnostico() {
+  const nomes = (o) => Object.getOwnPropertyNames(o).filter((n) => /media|device|mic|capture|rtc/i.test(n)).join(",");
+  return ok([
+    `"mediaDevices" in navigator=${"mediaDevices" in navigator}`,
+    `typeof MediaDevices=${typeof MediaDevices}`,
+    `typeof MediaStream=${typeof MediaStream}`,
+    `typeof RTCPeerConnection=${typeof RTCPeerConnection}`,
+    `Navigator.prototype[${nomes(Object.getPrototypeOf(navigator))}]`,
+    `protocolo=${location.protocol}`,
+  ].join("; "));
+}
+async function audioContext() {
+  if (!AC) return falha("sem AudioContext");
+  const ctx = new AC();
+  const d = `state=${ctx.state}, sampleRate=${ctx.sampleRate}`;
+  await ctx.close();
+  return ok(d);
+}
+const FONTE_DO_WORKLET = "registerProcessor('p', class extends AudioWorkletProcessor { process(){ return true } })";
+async function carregarWorklet(ctx) {
+  const url = URL.createObjectURL(new Blob([FONTE_DO_WORKLET], { type: "text/javascript" }));
+  try {
+    await ctx.audioWorklet.addModule(url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  new AudioWorkletNode(ctx, "p");
+  return ok("addModule(blob:) e AudioWorkletNode");
+}
+async function audioWorklet() {
+  if (!AC) return falha("sem AudioContext");
+  const ctx = new AC();
+  try {
+    return ctx.audioWorklet ? await carregarWorklet(ctx) : falha("ctx.audioWorklet ausente");
+  } finally {
+    await ctx.close();
+  }
+}
+// módulo mínimo com v128.const: validate() devolve false se o motor não tem SIMD
+const MODULO_SIMD = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 22, 1, 20, 0, 253, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11]);
+const wasmSimd = () => sim(WebAssembly.validate(MODULO_SIMD), "WebAssembly.validate(v128.const)");
+function sessaoDeAudio() {
+  if (!("audioSession" in navigator)) return falha("navigator.audioSession ausente");
+  const antes = navigator.audioSession.type;
+  navigator.audioSession.type = "playback";
+  return ok(`type inicial=${antes}; depois de gravar 'playback'=${navigator.audioSession.type}`);
+}
+
+
+const SONDAS_AUDIO = [
+  ["MediaRecorder (existência)", () => sim(typeof MediaRecorder !== "undefined", typeof MediaRecorder)],
+  ...TIPOS_DE_GRAVACAO.map((tipo) => [`MediaRecorder.isTypeSupported(${tipo})`, tipoDeGravacao(tipo)]),
+  ["getUserMedia (existência)", getUserMediaExiste],
+  ["mediaDevices (diagnóstico)", mediaDevicesDiagnostico],
+  ["AudioContext", audioContext],
+  ["AudioWorklet", audioWorklet],
+  ["WebAssembly", () => sim(typeof WebAssembly === "object", typeof WebAssembly)],
+  ["WebAssembly SIMD", wasmSimd],
+  ["navigator.audioSession", sessaoDeAudio],
+];

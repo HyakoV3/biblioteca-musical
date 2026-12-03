@@ -18,6 +18,8 @@ describe("nomes e tipos", () => {
     expect(nomeDoArquivo(t, "audio/webm;codecs=opus")).toBe("gravacao-2026-11-07-0905.webm");
     expect(nomeDoArquivo(t, "audio/mp4")).toBe("gravacao-2026-11-07-0905.m4a");
     expect(nomeDoArquivo(t, "audio/ogg;codecs=opus")).toBe("gravacao-2026-11-07-0905.ogg");
+    expect(nomeDoArquivo(t, "audio/mp4;codecs=mp4a.40.2")).toBe("gravacao-2026-11-07-0905.m4a");
+    expect(nomeDoArquivo(t, "audio/x-m4a")).toBe("gravacao-2026-11-07-0905.m4a");
   });
 });
 
@@ -129,6 +131,46 @@ describe("ponte do Android", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     ponteFalsa({ comecar: () => { throw new Error("x"); } });
     expect(await compartilharGravacao(new Blob(["x"]), "a", "t")).toBe("erro");
+  });
+});
+
+describe("Web Share (iOS, sem a ponte do Android)", () => {
+  function webShare(aceita: (f: File) => boolean = () => true) {
+    const share = vi.fn(async (_d: ShareData) => undefined);
+    vi.stubGlobal("navigator", { canShare: (d: ShareData) => (d.files ?? []).every(aceita), share });
+    return share;
+  }
+
+  it("MP4/AAC (o que o iOS grava) vai como .m4a, tipo audio/mp4, sem conversão", async () => {
+    const share = webShare();
+    const bytes = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]); // "ftyp"
+    const nome = nomeDoArquivo(Date.UTC(2026, 10, 7, 12, 0), "audio/mp4;codecs=mp4a.40.2");
+    expect(await compartilharGravacao(new Blob([bytes], { type: "audio/mp4" }), nome, "Enviar")).toBe("ok");
+    const arq = share.mock.calls[0]![0].files![0]!;
+    expect([arq.name.endsWith(".m4a"), arq.type, arq.size]).toEqual([true, "audio/mp4", bytes.length]);
+  });
+
+  it("WebM/Opus legível vira .ogg também sem a ponte", async () => {
+    const share = webShare();
+    expect(await compartilharGravacao(new Blob([bytesDe(OPUS_WEBM_AO_VIVO)], { type: "audio/webm;codecs=opus" }), "g.webm", "Enviar")).toBe("ok");
+    const arq = share.mock.calls[0]![0].files![0]!;
+    expect([arq.name, arq.type]).toEqual(["g.ogg", "audio/ogg"]);
+  });
+
+  it("WebM que não se entende (ex.: o do WebKit) segue como .webm; se o navegador o recusa, é erro (e não um envio quebrado)", async () => {
+    const share = webShare();
+    const estranho = () => new Blob([new Uint8Array([1, 2, 3])], { type: "audio/webm;codecs=opus" });
+    expect(await compartilharGravacao(estranho(), "g.webm", "Enviar")).toBe("ok");
+    expect([share.mock.calls[0]![0].files![0]!.name, share.mock.calls[0]![0].files![0]!.type]).toEqual(["g.webm", "audio/webm"]);
+    const recusa = webShare((f) => f.type !== "audio/webm");
+    expect(await compartilharGravacao(estranho(), "g.webm", "Enviar")).toBe("erro");
+    expect(recusa).not.toHaveBeenCalled();
+  });
+
+  it("a pessoa fechar a folha é cancelamento, não erro", async () => {
+    const share = webShare();
+    share.mockRejectedValueOnce(new DOMException("fechou", "AbortError"));
+    expect(await compartilharGravacao(new Blob(["x"], { type: "audio/mp4" }), "g.m4a", "Enviar")).toBe("cancelado");
   });
 });
 
