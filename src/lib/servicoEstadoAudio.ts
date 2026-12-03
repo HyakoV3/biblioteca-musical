@@ -5,7 +5,7 @@ import { ponte } from "./servicoPonte";
 const numero = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
 const booleano = (x: unknown): boolean | null => (typeof x === "boolean" ? x : null);
 
-/** Lê o JSON da ponte: cada campo só vale com o tipo certo, e o resto vira `null`/vazio. Texto que não é um objeto JSON dá `null`. */
+/** Lê o JSON da ponte: cada campo só vale com o tipo certo, e o resto vira `null`/vazio. JSON válido que não é um objeto dá `null`; texto que não é JSON lança (quem chama trata, como `estadoDoAudio`). */
 export function lerEstadoNativo(bruto: string): EstadoNativoDoAudio | null {
   const v: unknown = JSON.parse(bruto);
   if (!v || typeof v !== "object" || Array.isArray(v)) return null;
