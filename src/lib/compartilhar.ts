@@ -51,3 +51,12 @@ export function compartilharGravacao(blob: Blob, nome: string, titulo: string, t
 }
 
 let fila: Promise<void> = Promise.resolve();
+
+/** Sem folha de compartilhar (o navegador comum): baixa o arquivo por um link temporário. */
+export function baixarArquivo(blob: Blob, nome: string): void {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nome;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
