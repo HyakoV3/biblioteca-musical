@@ -18,21 +18,14 @@ The code was written from scratch: no code or file from other apps was copied.
 
 ## Features
 
-- **Listen:** the whole hymn (introduction, each time through the lyrics and the ending, with a pause between parts) or just one part. The part that is sounding is highlighted. Pause, change the tempo, the key or the instrument, and continue from the same point.
-- **Voices:** own volume, mute and choice of instrument for each voice (organs, flute, clarinet, trumpet, sax, trombone, tuba, strings and others).
-- **Tempo** in steps of 1 and 5 bpm, and **transposition** in semitones.
-- **Recorded sounds (optional):** by default the sound is synthesized on the device. In Settings you can download a pack of recorded instruments (GeneralUser GS, by S. Christian Collins, under its own license that allows redistribution; see [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md)), checked by SHA-256 and used offline afterwards. The pack is neither in the repository nor in the app. Details in [`docs/pacote-de-sons.md`](docs/pacote-de-sons.md).
-- **Hymn list** with search by number, title, authorship, verse or key; the **last opened hymn** is marked and there is a **Continue where you left off** shortcut.
-- **Lyrics** with the stanzas (chorus and ending in bold), in tabs at the bottom of the screen (at the side, with the phone on its side), with **karaoke** lighting up each syllable.
-- **Score** of each hymn (optional, downloaded in Settings), with the measure and the note that is sounding highlighted.
-- **Tuner:** gives the pitch (A 440 or another note, with a timer), remembers the last notes used and, in "Which note is this?", listens to the microphone and tells you the note you play, with the cents and the neighbors (and the note that is read on transposing instruments, such as the B♭ trumpet).
-- **Recorder:** records your voice or your instrument (keeps recording with the screen locked; the **Reduce noise** choice (Off, Low, Medium or High: the Android filter, RNNoise and GTCRN, which run on the device itself) is off by default), saves on the device, lets you find, filter, rename and favorite recordings, and shares through the system sheet. The recording comes out as **Ogg/Opus (`.ogg`)**, which WhatsApp and Telegram accept as audio ([`docs/ideia-enviar-audio-por-app.md`](docs/ideia-enviar-audio-por-app.md)). With headphones you can record while listening to a hymn.
-- **Metronome:** from 30 to 240 bpm, simple (2, 3, 4) and compound (6, 9, 12) time signatures, a pendulum that swings back and forth; keeps going with the screen locked and remembers the last ones used.
-- **Audio output:** in Settings, the output in use (speaker, wired headphones, USB-C or Bluetooth) and four modes, **Automatic and high, medium and low buffer**, saved per output, with the measurements of what worked, for those who hear crackling in headphones ([`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
-- **Screen on:** a button on the hymn screen (the eye) keeps the screen lit while the hymn plays.
-- **Appearance:** automatic, light, dark or high-contrast mode, combined with three color styles (Normal, Parchment and Navy and gold), with checked contrast ([`docs/design-tokens.md`](docs/design-tokens.md)).
-- Interface in Portuguese, Spanish and English, ready for new languages ([`docs/TRADUCOES.md`](docs/TRADUCOES.md)).
-- Accessibility: touch targets of at least 44 px, checked contrast, respect for "reduce motion".
+- **Listen:** the whole hymn or just one part, with volume, instrument and tempo per voice, and key transposition.
+- **Read:** lyrics with karaoke and the score with the measure that is sounding highlighted (the score is optional, downloaded in Settings).
+- **Search:** by number, title, authorship, verse or key, with the **Continue where you left off** shortcut.
+- **Practice:** tuner (gives the pitch and tells you the note you play), metronome and recorder, all of which keep going with the screen locked.
+- **Sound:** synthesized on the device by default, with an optional pack of recorded instruments and audio output control ([`docs/pacote-de-sons.md`](docs/pacote-de-sons.md), [`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
+- **For everyone:** light, dark and high-contrast modes, in Portuguese, Spanish and English, with 44 px touch targets ([`docs/design-tokens.md`](docs/design-tokens.md), [`docs/TRADUCOES.md`](docs/TRADUCOES.md)).
+
+All the details are in [`docs/funcionalidades.md`](docs/funcionalidades.md) (in Portuguese).
 
 ## Score converter
 
