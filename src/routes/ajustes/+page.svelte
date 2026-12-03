@@ -13,22 +13,24 @@
   import { biblioteca } from "#lib/biblioteca.svelte";
   import { IDIOMAS, i18n, type Idioma } from "#lib/i18n/index.svelte";
   import { usarVoltar } from "#lib/navegacao";
-  import { reproducao } from "#lib/reproducao.svelte";
   import { ESTILOS, TEMAS, estilo, tema } from "#lib/tema.svelte";
   import { ALTURAS, LADOS } from "#lib/posicaoTroca";
   import { posicaoTroca } from "#lib/posicaoTroca.svelte";
-  import { CREDITOS, semLicenca, textoDaLicenca } from "#lib/licencas";
   import { traduzirErro, traduzirErroDoDownload } from "#lib/erros";
-  import { listaCurta, porcentagemTotal } from "#lib/pacote";
+  import { listaCurta } from "#lib/pacote";
+  import { andamentoDe as andamentoDaLinha, erroDoSom, removerHinario, type ResultadoDaAcao } from "#lib/ajustesAcoes";
+  import { aplicarAcordeao, ouvintesDoAcordeao } from "#lib/ajustesLembrado";
+  import { acaoDasPartituras as montarAcaoDasPartituras, estadoDoTom, resumoDoConteudo } from "#lib/ajustesTextos";
   import { hinario } from "#lib/hinario/hinario.svelte";
   import DiagnosticoSom from "#lib/DiagnosticoSom.svelte";
+  import CartaoSaida from "#lib/CartaoSaida.svelte";
+  import CartoesSobre from "#lib/CartoesSobre.svelte";
   import Segmentado from "#lib/Segmentado.svelte";
   import { NOTACOES, NUMERACOES } from "#lib/notacao";
   import { notacao } from "#lib/notacao.svelte";
   import { oitavas } from "#lib/oitavas.svelte";
-  import { MODOS, aoMedir, lerModo, rotaAtual, salvarModo, ultimaMedida, type Modo } from "#lib/saidaAudio";
   import { instalando } from "#lib/instalando.svelte";
-  import { partituras, type LojaDoTom } from "#lib/partituras/partituras.svelte";
+  import { partituras } from "#lib/partituras/partituras.svelte";
   import type { Tom } from "#lib/partituras/tipos";
   import { lerAjustes, lerCiente, salvarAjustes, salvarCiente } from "#lib/preferencias";
   // O aviso "app independente e não oficial": fica na tela até a pessoa dizer "Concordo"; aí some e a escolha é guardada.
@@ -41,32 +43,17 @@
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const voltar = usarVoltar();
 
-  let resultado = $state<{ tipo: "sucesso" | "erro"; texto: string } | null>(null);
+  let resultado = $state<ResultadoDaAcao | null>(null);
   // Cada bloco é um cartão recolhível, fechado de saída: a linha de resumo ao lado do título mostra o estado sem abrir. Aparência, Idioma e
   // Conteúdo lembram se a pessoa os deixou abertos (`prefs.ajustes`); Sobre e Créditos abrem sempre fechados.
-  const lembrado = lerAjustes();
-  // Acordeão (como nas outras telas): abrir um cartão fecha os outros (`name="ajustes"` em todos). Um aparelho que lembrava VÁRIOS abertos (de antes do acordeão) fica só com o primeiro.
-  if (lembrado.aparencia) lembrado.idioma = lembrado.conteudo = false;
-  else if (lembrado.idioma) lembrado.conteudo = false;
+  const lembrado = aplicarAcordeao(lerAjustes());
+  const { lembrar, esquecerOsLembrados } = ouvintesDoAcordeao(lembrado);
   let aparenciaAberta = $state(lembrado.aparencia);
   let idiomaAberto = $state(lembrado.idioma);
   let conteudoAberto = $state(lembrado.conteudo);
   let trocaAberta = $state(false);
   let diagnosticoAberto = $state(false);
   let diagnosticoN = $state(0);
-  /** Grava só o que a PESSOA escolheu: o `Cartao` chama isto no clique, e não quando o programa abre um cartão (o link da aba Partitura). */
-  const lembrar = (cartao: keyof typeof lembrado) => (aberto: boolean) => {
-    // Abrir um fecha os outros: a lembrança acompanha (o navegador fecha os outros sem passar por aqui).
-    if (aberto) for (const outro of Object.keys(lembrado) as (keyof typeof lembrado)[]) lembrado[outro] = false;
-    lembrado[cartao] = aberto;
-    salvarAjustes(lembrado);
-  };
-  /** Abrir um cartão que NÃO é lembrado (Troca, Saída, Diagnóstico, Sobre, Créditos) também fecha os outros: apaga a lembrança de quem estava aberto e a grava. Fechar não mexe em nada. */
-  const esquecerOsLembrados = (aberto: boolean) => {
-    if (!aberto) return;
-    for (const outro of Object.keys(lembrado) as (keyof typeof lembrado)[]) lembrado[outro] = false;
-    salvarAjustes(lembrado);
-  };
 
   // O botão "Abrir Ajustes" da aba Partitura traz `?abrir=partituras` (ou `?abrir=hinario`, com o pacote de exemplo): abre o Conteúdo e rola até as partituras (ou ao hinário). Essa abertura NÃO é lembrada. Não conto
   // com a abertura automática do <details> ao seguir um #hash (depende da versão da WebView): o cartão é aberto por aqui.
@@ -82,50 +69,6 @@
     rolou = true;
     void tick().then(() => document.getElementById(alvoDoLink)?.scrollIntoView({ block: "start" }));
   });
-  // --- Saída de áudio: o modo do AudioContext, guardado POR rota (alto-falante, fio, USB-C, Bluetooth). A rota é relida ao abrir o cartão e ao voltar ao app
-  // (a pessoa pode ligar o fone com o app aberto); as medidas vêm do último contexto criado (hino, metrônomo ou afinador). ---
-  let saidaAberta = $state(false);
-  const rotaInicial = rotaAtual();
-  let rotaDeSaida = $state(rotaInicial);
-  let modoDeSaida = $state<Modo>(lerModo(rotaInicial));
-  let medidaDeSaida = $state(ultimaMedida());
-  const reler = () => {
-    rotaDeSaida = rotaAtual();
-    modoDeSaida = lerModo(rotaDeSaida);
-    medidaDeSaida = ultimaMedida();
-  };
-  onMount(() => {
-    const cancelar = aoMedir(() => (medidaDeSaida = ultimaMedida()));
-    const aoVoltar = () => document.visibilityState === "visible" && reler();
-    document.addEventListener("visibilitychange", aoVoltar);
-    return () => {
-      cancelar();
-      document.removeEventListener("visibilitychange", aoVoltar);
-    };
-  });
-  const escolherModo = (m: Modo) => {
-    modoDeSaida = m;
-    salvarModo(rotaDeSaida, m);
-  };
-  const aviso = (v: number | null) => (v === null ? t("saida.nao_informa") : `${v} ms`);
-  const textoDaMedida = $derived(
-    medidaDeSaida
-      ? `${t("saida.medida_modo", { rota: t(`saida.rota_curta.${medidaDeSaida.rota}`), modo: t(`saida.${medidaDeSaida.modo}`) })} ${t("saida.medida", { taxa: medidaDeSaida.taxa, base: aviso(medidaDeSaida.base), saida: aviso(medidaDeSaida.saida) })}`
-      : t("saida.sem_medida"),
-  );
-
-  // O texto do "Sobre o app" é longo: fica num card fechado, que a pessoa abre se quiser ler.
-  let sobreAberto = $state(false);
-  // Os créditos também ficam num card fechado: é informação de licença, que quase ninguém precisa ler no dia a dia.
-  let creditosAberto = $state(false);
-
-  // Código do erro do download -> texto traduzido.
-  const erroDoSom = (codigo: string): Chave =>
-    codigo === "rede" ? "sons.erro_rede"
-    : codigo === "armazenamento" ? "sons.erro_armazenamento"
-    : codigo === "outro" ? "sons.erro_outro"
-    : "sons.erro_arquivo";
-
   // --- Hinário: baixar do servidor (o texto e a música dos hinos não vão dentro do app) e remover, no molde das partituras. ---
   const hinarioInstalado = $derived(biblioteca.pacote !== null && !biblioteca.pacote.exemplo);
   // Cada bloco diz, numa linha só, quantos itens tem, o tamanho e o estado: "480 hinos · 4,1 MB · Instalado".
@@ -142,22 +85,8 @@
   // Com só o pacote de exemplo, as partituras que aparecem são as EMBUTIDAS no app (tom Dó): não há o que remover nem baixar por cima.
   const embutidas = $derived(biblioteca.pacote?.exemplo === true && instaladas > 0);
   // "clarinete, trompete… · 480 partituras · 19,4 MB · Instalada" ou "… · 19,4 MB · Não instalada" (o de cada tom).
-  function estadoDoTom(l: LojaDoTom): string {
-    const instalada = l.desatualizada ? `${t("partituras.instalada")} · ${t("partituras.atualizacao")}` : t("partituras.instalada");
-    const estado = embutidas && l.instalado ? t("partituras.embutidas", { total: i18n.tn("plural.partituras", l.numeros.length) }) : l.instalado ? instalada : t("partituras.nao_instalada");
-    return [t(`partituras.instr.${l.tom}`), !embutidas && l.instalado ? i18n.tn("plural.partituras", l.numeros.length) : null, formatarMB(l.bytes, i18n.idioma), estado].filter(Boolean).join(" · ");
-  }
   // A ação única das partituras: o que será baixado e/ou atualizado, o tamanho somado e o rótulo do botão. `null` sem nada a fazer.
-  const acaoDasPartituras = $derived.by(() => {
-    const baixar = partituras.aBaixar;
-    const atualizar = partituras.aAtualizar;
-    if (baixar.length + atualizar.length === 0) return null;
-    const nome = (l: LojaDoTom) => t(`partituras.tom.${l.tom}`);
-    const tamanho = formatarMB([...baixar, ...atualizar].reduce((soma, l) => soma + l.bytes, 0), i18n.idioma);
-    const rotulo = baixar.length > 0 && atualizar.length > 0 ? t("partituras.acao_ambos", { tamanho }) : baixar.length > 0 ? t("partituras.acao_baixar", { tamanho }) : t("partituras.acao_atualizar", { tamanho });
-    const partes = [baixar.length > 0 ? t("partituras.vai_baixar", { lista: baixar.map(nome).join(", ") }) : null, atualizar.length > 0 ? t("partituras.vai_atualizar", { lista: atualizar.map(nome).join(", ") }) : null];
-    return { rotulo, resumo: partes.filter(Boolean).join(" · ") };
-  });
+  const acaoDasPartituras = $derived(montarAcaoDasPartituras(t));
   // O 2º ⓘ some quando não há mais atualização: a explicação volta a começar fechada na próxima vez que aparecer.
   $effect(() => {
     if (partituras.aAtualizar.length === 0) explicacoes.atualizacao = false;
@@ -186,8 +115,6 @@
   });
   // A explicação de cada seção aparece enquanto o conteúdo NÃO está instalado (é a hora em que ela serve) e some depois; o ⓘ a traz de volta.
   let explicacoes = $state({ hinario: false, partituras: false, sons: false, atualizacao: false });
-  /** A explicação e a medida da Saída de áudio, escondidas até a pessoa pedir pelo ⓘ. */
-  let saidaInfo = $state(false);
   const algumSomInstalado = $derived(sons.pacotes.some((p) => sons.pacoteInstalado(p)));
   // O erro do download: código do pacote (rede, integridade...) ou texto do Rust (JSON de códigos), traduzido.
 
@@ -196,64 +123,12 @@
     // O Alto contraste tem paleta própria e ignora o estilo: só ele aparece.
     tema.atual === "alto-contraste" ? t("tema.alto-contraste") : `${t(`tema.${tema.atual}`)} · ${t(`estilo.${estilo.atual}`)}`,
   );
-  // O resumo do Conteúdo: o hinário, as partituras e os sons. Durante um download ou depois de um erro, mostra isso (com ícone no erro),
-  // porque o progresso e o aviso ficam DENTRO do cartão e não se veriam com ele fechado.
-  const resumoConteudo = $derived.by((): { texto: string; alerta: boolean } => {
-    const sonsAndamento = sons.pacotes.map((p) => sons.andamento(p.id));
-    if (hinario.andamento.fase === "erro" || tonsComErro.length > 0 || sonsAndamento.some((a) => a.fase === "erro")) {
-      return { texto: t("ajustes.resumo_erro"), alerta: true };
-    }
-    // O hinário vem antes das partituras e segue a mesma regra: durante o download ele aparece no resumo.
-    const nh = porcentagemTotal(hinario.andamento.fase, hinario.andamento.progresso);
-    if (hinario.andamento.fase === "baixando") return { texto: `${t("ajustes.hinario")}: ${t("hinario.baixando", { n: nh })}`, alerta: false };
-    if (hinario.andamento.fase === "conferindo") return { texto: `${t("ajustes.hinario")}: ${t("hinario.conferindo")}`, alerta: false };
-    if (hinario.andamento.fase === "instalando") return { texto: `${t("ajustes.hinario")}: ${t("hinario.instalando")}`, alerta: false };
-    const baixando = partituras.tons.find((l) => ["baixando", "conferindo", "instalando"].includes(l.andamento.fase));
-    if (baixando) {
-      const a = baixando.andamento;
-      const texto = a.fase === "baixando" ? t("partituras.baixando", { n: porcentagemTotal(a.fase, a.progresso) }) : a.fase === "conferindo" ? t("partituras.conferindo") : t("partituras.instalando");
-      return { texto: `${t("partituras.titulo")}: ${texto}`, alerta: false };
-    }
-    const ativo = sonsAndamento.find((a) => a.fase === "baixando" || a.fase === "conferindo" || a.fase === "instalando");
-    if (ativo) {
-      const texto = ativo.fase === "baixando" ? t("sons.baixando", { n: porcentagemTotal(ativo.fase, ativo.progresso) }) : ativo.fase === "conferindo" ? t("sons.conferindo") : t("sons.instalando");
-      return { texto: `${t("sons.titulo")}: ${texto}`, alerta: false };
-    }
-    // Só as quantidades (o nome do hinário já está no bloco dele): "480 hinos · 480 partituras · sons gravados". Quando há tantas partituras quanto hinos,
-    // junta: "480 hinos/partituras · sons gravados".
-    const sonsTexto = algumSomInstalado ? t("ajustes.resumo_sons") : t("ajustes.resumo_sem_sons");
-    if (!biblioteca.pacote) return { texto: `… · ${sonsTexto}`, alerta: false };
-    if (biblioteca.pacote.exemplo) {
-      return { texto: `${t("ajustes.resumo_exemplo")} · ${instaladas > 0 ? i18n.tn("plural.partituras", instaladas) : t("ajustes.resumo_sem_partituras")} · ${sonsTexto}`, alerta: false };
-    }
-    const hinos = quantosHinos;
-    const juntas = instaladas > 0 && instaladas === hinos;
-    const partes = juntas
-      ? [i18n.tn("plural.hinos_partituras", hinos)]
-      : [i18n.tn("plural.hinos", hinos), instaladas > 0 ? i18n.tn("plural.partituras", instaladas) : t("ajustes.resumo_sem_partituras")];
-    return { texto: [...partes, sonsTexto].join(" · "), alerta: false };
-  });
+  const resumoConteudo = $derived(resumoDoConteudo(t, { instaladas, quantosHinos, algumSomInstalado, temErroNasPartituras: tonsComErro.length > 0 }));
 
   async function remover() {
-    try {
-      await biblioteca.remover();
-      reproducao.limpar();
-      resultado = { tipo: "sucesso", texto: t("remover.ok") };
-    } catch (err) {
-      resultado = { tipo: "erro", texto: t("remover.erro", { erro: traduzirErro(String(err), t) }) };
-    }
+    resultado = await removerHinario(t);
   }
-  // As props de andamento de um LinhaPacote (fase, progresso e os textos de cada fase) a partir do andamento de um pacote.
-  function andamentoDe(prefixo: "hinario" | "partituras" | "sons", a: { fase: Parameters<typeof porcentagemTotal>[0]; progresso: number }) {
-    const fase = a.fase === "baixando" || a.fase === "conferindo" || a.fase === "instalando" ? a.fase : "ocioso";
-    return {
-      fase,
-      progresso: a.progresso,
-      textoBaixando: t(`${prefixo}.baixando` as const, { n: porcentagemTotal(a.fase, a.progresso) }),
-      textoConferindo: t(`${prefixo}.conferindo` as const),
-      textoInstalando: t(`${prefixo}.instalando` as const),
-    } as const;
-  }
+  const andamentoDe = (prefixo: "hinario" | "partituras" | "sons", a: Parameters<typeof andamentoDaLinha>[2]) => andamentoDaLinha(t, prefixo, a);
 </script>
 
 <svelte:head><title>{t("ajustes.titulo")} · Biblioteca Musical</title></svelte:head>
@@ -407,39 +282,8 @@
     </Cartao>
   </section>
 
-  <!-- Saída de áudio: de onde o som sai e o modo do AudioContext para essa saída (o fone USB-C estala diferente do alto-falante). -->
   <section>
-    <Cartao name="ajustes" id="cartao-saida" titulo={t("ajustes.saida")} resumo={t(`saida.rota_curta.${rotaDeSaida}`)} bind:aberto={saidaAberta} aoAlternar={(a) => { esquecerOsLembrados(a); if (a) reler(); }}>
-      <div class="cab-secao linha-entre">
-        <p class="rotulo-grupo" id="rotulo-saida">{t("saida.agora", { rota: t(`saida.rota.${rotaDeSaida}`) })}</p>
-        <button
-          type="button"
-          class="info"
-          aria-expanded={saidaInfo}
-          aria-controls={saidaInfo ? "saida-info" : undefined}
-          aria-label={t("ajustes.explicacao", { secao: t("ajustes.saida") })}
-          onclick={() => (saidaInfo = !saidaInfo)}
-        >
-          <Icone nome="info" tamanho={20} />
-        </button>
-      </div>
-      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-saida">
-        <Segmentado
-          nome="modo-saida"
-          valor={modoDeSaida}
-          opcoes={MODOS.map((id) => ({ valor: id, rotulo: t(`saida.${id}`), icone: id === "automatico" ? ("automatico" as const) : undefined }))}
-          aoEscolher={(id) => escolherModo(id)}
-        />
-      </fieldset>
-      <p class="meta" id="saida-descricao">{t(`saida.desc.${modoDeSaida}`)}</p>
-      {#if saidaInfo}
-        <div id="saida-info">
-          <p class="meta">{t("saida.explica")}</p>
-          <p class="meta">{t("saida.vale_so")}</p>
-          <p class="meta" id="saida-medida">{textoDaMedida}</p>
-        </div>
-      {/if}
-    </Cartao>
+    <CartaoSaida aoAlternar={esquecerOsLembrados} />
   </section>
 
   <section>
@@ -506,7 +350,7 @@
         {#each partituras.tons as l (l.tom)}
           <LinhaPacote
             titulo={t(`partituras.tom.${l.tom}`)}
-            detalhe={estadoDoTom(l)}
+            detalhe={estadoDoTom(t, l, embutidas)}
             {...andamentoDe("partituras", l.andamento)}
             instalado={l.instalado && !embutidas}
             rotuloRemover={t("partituras.remover")}
@@ -574,60 +418,7 @@
     </Cartao>
   </section>
 
-  <section>
-    <Cartao name="ajustes" titulo={t("ajustes.sobre")} bind:aberto={sobreAberto} aoAlternar={esquecerOsLembrados}>
-      <div class="sobre">
-        <!-- O aviso de app não oficial também mora aqui, fixo: o destaque do topo some depois do "Concordo", mas quem abre o Sobre sempre o encontra. -->
-        <p id="aviso-sobre"><strong>{t("sobre.aviso_titulo")}.</strong> {t("sobre.aviso")}</p>
-        <p>{t("sobre.intro")}</p>
-
-        <h3>{t("sobre.fazer_titulo")}</h3>
-        <ul>
-          <li>{t("sobre.fazer_1")}</li>
-          <li>{t("sobre.fazer_2")}</li>
-          <li>{t("sobre.fazer_3")}</li>
-          <li>{t("sobre.fazer_4")}</li>
-          <li>{t("sobre.fazer_5")}</li>
-          <li>{t("sobre.fazer_6")}</li>
-        </ul>
-
-        <h3>{t("sobre.como_titulo")}</h3>
-        <p>{t("sobre.como")}</p>
-
-        <h3>{t("sobre.privacidade_titulo")}</h3>
-        <p>{t("sobre.privacidade")}</p>
-        <p class="meta url">{t("sobre.site")}</p>
-
-        <h3>{t("sobre.codigo_titulo")}</h3>
-        <p>{t("sobre.codigo")}</p>
-      </div>
-    </Cartao>
-  </section>
-
-  <section>
-    <Cartao name="ajustes" titulo={t("ajustes.creditos")} bind:aberto={creditosAberto} aoAlternar={esquecerOsLembrados}>
-      <div class="sobre">
-        <p>{t("creditos.intro")}</p>
-        <ul class="creditos">
-          {#each CREDITOS as c (c.id)}
-            <li>
-              <strong>{c.nome}</strong>
-              <span class="meta">{t("creditos.por", { autor: c.autoria })}</span>
-              <span>{t(`creditos.uso.${c.id}` as Chave)}</span>
-              <span class="meta">{t("creditos.licenca", { licenca: semLicenca(c) ? t("creditos.reservado") : c.licenca })}</span>
-              {#if c.url}<span class="meta url">{c.url}</span>{/if}
-              <details class="licenca">
-                <summary>{t(semLicenca(c) ? "creditos.ver_direitos" : "creditos.ver")}</summary>
-                {#each c.textos as tx}
-                  <pre>{textoDaLicenca(tx)}</pre>
-                {/each}
-              </details>
-            </li>
-          {/each}
-        </ul>
-      </div>
-    </Cartao>
-  </section>
+  <CartoesSobre aoAlternar={esquecerOsLembrados} />
 
   <!-- A versão fica sozinha no fim, centralizada, fora do card. -->
   <p class="meta versao">{t("ajustes.versao", { v: `${__APP_VERSAO__} (${__APP_COMMIT__})` })}</p>
@@ -652,19 +443,6 @@
 
   /* O grupo do controle segmentado (o <fieldset> com a legenda é o rótulo-grupo de cima): sem a moldura padrão do fieldset. */
   .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
-  .sobre p, .sobre li { line-height: 1.5; }
-  .sobre h3 { margin: 1.1rem 0 0.3rem; font-size: 0.95rem; }
-  .sobre ul { margin: 0; padding-left: 1.2rem; }
-  .sobre ul.creditos { padding-left: 0; list-style: none; }
-  .creditos li { display: grid; gap: 0.15rem; padding: 0.7rem 0; border-top: 0.0625rem solid var(--borda-controle); }
-  .creditos li:first-child { border-top: 0; }
-  .sobre .url, .creditos .url { overflow-wrap: anywhere; }
-  .licenca summary {
-    display: flex; justify-content: space-between; align-items: center; gap: var(--espaco); cursor: pointer; list-style: none;
-    min-height: var(--toque-minimo); padding: 0; font-weight: 500; color: var(--acento);
-  }
-  .licenca summary::-webkit-details-marker { display: none; }
-  .licenca pre { margin: 0.4rem 0 0.8rem; font: 0.78rem/1.45 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
   /* O título da seção e o ⓘ na mesma linha; o botão tem alvo de 2,75 rem, mas a margem negativa o deixa sem aumentar a linha. */
   .info {
     flex: none; min-width: 2.75rem; min-height: var(--toque-minimo); margin: -0.7rem -0.6rem -0.7rem 0; display: grid; place-items: center;
