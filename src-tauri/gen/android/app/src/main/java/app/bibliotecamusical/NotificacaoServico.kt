@@ -36,7 +36,7 @@ internal class NotificacaoServico(private val contexto: Context) {
     /** A notificação de mídia (I-47): `MediaStyle` ligado à sessão, com "Tocar ou Pausar" (hino e metrônomo) e "Parar". A gravação só tem "Parar". */
     fun montar(titulo: String, token: MediaSession.Token): Notification {
         val construtor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(contexto, ServicoAudio.CANAL) else @Suppress("DEPRECATION") Notification.Builder(contexto)
-        val botoes = botoesDaNotificacao(ServicoAudio.gravando, ServicoAudio.tocando, ServicoAudio.metronomo, ServicoAudio.pausadoAlgum())
+        val botoes = botoesDaNotificacao(estadoDoServico())
         botoes.forEach { construtor.addAction(acao(it)) }
         return construtor
             .setSmallIcon(R.drawable.ic_notificacao)
@@ -53,17 +53,20 @@ internal class NotificacaoServico(private val contexto: Context) {
     }
 
     private fun acao(botao: BotaoMidia): Notification.Action = when (botao) {
-        BotaoMidia.PARAR -> criarAcao(R.drawable.ic_midia_parar, R.string.notificacao_parar, intencaoDoServico(1, ServicoAudio.ACAO_PARAR))
+        BotaoMidia.PARAR -> criarAcao(Visual(R.drawable.ic_midia_parar, R.string.notificacao_parar), intencaoDoServico(1, ServicoAudio.ACAO_PARAR))
         BotaoMidia.ALTERNAR ->
-            if (somSaindo(ServicoAudio.tocando, ServicoAudio.metronomo)) criarAcao(R.drawable.ic_midia_pause, R.string.notificacao_pausar, intencaoDoServico(2, ServicoAudio.ACAO_ALTERNAR))
-            else criarAcao(R.drawable.ic_midia_play, R.string.notificacao_tocar, intencaoDoServico(2, ServicoAudio.ACAO_ALTERNAR))
+            if (somSaindo(ServicoAudio.tocando, ServicoAudio.metronomo)) criarAcao(Visual(R.drawable.ic_midia_pause, R.string.notificacao_pausar), intencaoDoServico(2, ServicoAudio.ACAO_ALTERNAR))
+            else criarAcao(Visual(R.drawable.ic_midia_play, R.string.notificacao_tocar), intencaoDoServico(2, ServicoAudio.ACAO_ALTERNAR))
     }
 
-    private fun criarAcao(icone: Int, rotulo: Int, intencao: PendingIntent): Notification.Action =
-        Notification.Action.Builder(Icon.createWithResource(contexto, icone), contexto.getString(rotulo), intencao).build()
+    private fun criarAcao(visual: Visual, intencao: PendingIntent): Notification.Action =
+        Notification.Action.Builder(Icon.createWithResource(contexto, visual.icone), contexto.getString(visual.rotulo), intencao).build()
+
+    /** O ícone e o rótulo (recursos) de um botão da notificação. */
+    private class Visual(val icone: Int, val rotulo: Int)
 
     private fun texto(): Int =
-        when (situacaoDoServico(ServicoAudio.gravando, ServicoAudio.tocando, ServicoAudio.metronomo, ServicoAudio.pausadoAlgum())) {
+        when (situacaoDoServico(estadoDoServico())) {
             Situacao.GRAVANDO -> R.string.notificacao_gravando
             Situacao.METRONOMO -> R.string.notificacao_metronomo
             Situacao.PAUSADO -> R.string.notificacao_pausado

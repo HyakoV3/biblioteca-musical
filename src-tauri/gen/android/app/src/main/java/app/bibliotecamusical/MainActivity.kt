@@ -31,11 +31,13 @@ class MainActivity : TauriActivity() {
     this.webView = webView
     // O processo da WebView (o "renderizador") perde prioridade quando a tela não está à vista, e o som sintetizado, que é calculado na hora, falha ou estala. Com `waivedWhenNotVisible = false` ele
     // mantém a prioridade de "importante" mesmo escondido. (Só existe a partir do Android 8; antes, nada a fazer.)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
-    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
     // Quando o serviço de áudio acaba com o app ainda em segundo plano, garante que a WebView esteja pausada (senão o JavaScript e a renderização gastariam bateria à toa).
     ServicoAudio.aoOcioso = { runOnUiThread { pausarSeOcioso() } }
+    registrarPontes(webView)
+  }
+
+  private fun registrarPontes(webView: WebView) {
     webView.addJavascriptInterface(PonteServico(this, webView), "BmServico")
     // A ponte de compartilhar uma gravação (Gravador): `window.BmCompartilhar`, abre a folha de compartilhamento do sistema.
     val outra = PonteCompartilhar(this)

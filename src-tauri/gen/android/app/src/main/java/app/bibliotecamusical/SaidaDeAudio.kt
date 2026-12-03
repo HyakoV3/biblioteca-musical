@@ -41,6 +41,11 @@ internal object SaidaDeAudio {
             android.util.Log.w("bm", "não deu para abrir o AudioManager", e)
             return json.toString()
         }
+        preencherEstado(json, audio)
+        return json.toString()
+    }
+
+    private fun preencherEstado(json: JSONObject, audio: AudioManager) {
         lerCampo("volume") {
             json.put("volumeMidia", audio.getStreamVolume(AudioManager.STREAM_MUSIC))
             json.put("volumeMaximo", audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC))
@@ -52,7 +57,6 @@ internal object SaidaDeAudio {
             val nomes = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).mapNotNull { nomeDoTipo(it.type) }.distinct()
             json.put("saidas", JSONArray(nomes))
         }
-        return json.toString()
     }
 
     private inline fun lerCampo(nome: String, bloco: () -> Unit) {
