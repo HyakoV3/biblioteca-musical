@@ -1,6 +1,7 @@
 name: bibliotecamusical
 options:
   bundleIdPrefix: app.bibliotecamusical
+  developmentLanguage: pt   # o texto-base (Info.ios.plist) é em português; en e es vêm das pastas *.lproj
   deploymentTarget:
     iOS: 15.0
 fileGroups: [../../src]
@@ -56,6 +57,7 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        CFBundleLocalizations: [pt, en, es]
         CFBundleShortVersionString: 0.3.30
         CFBundleVersion: "0.3.30"
     entitlements:
