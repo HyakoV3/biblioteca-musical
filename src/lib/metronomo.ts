@@ -34,6 +34,8 @@ export class Metronomo extends LeituraDoMetronomo {
   private readonly vigia = new Vigia(() => this.olharAdiante());
   /** Muda a cada `iniciar()`, `parar()` e `fechar()`: um `iniciar()` que ainda esperava o áudio e vê o número mudado já não vale. */
   private geracao = 0;
+  /** O número da última chamada de `iniciar()` (para saber, ao descartar uma antiga, se alguma mais nova a sucedeu). */
+  private ultimoIniciar = 0;
 
   /** Chamado quando o estado muda (ligou, desligou, trocou o compasso): a tela se atualiza. */
   aoMudar: (() => void) | null = null;
@@ -73,11 +75,16 @@ export class Metronomo extends LeituraDoMetronomo {
   /** Liga o metrônomo. Chamar a partir de um toque da pessoa: o áudio só inicia depois de um gesto. */
   async iniciar(): Promise<void> {
     const minha = ++this.geracao;
+    this.ultimoIniciar = minha;
     if (!this.ctx || this.ctx.state === "closed") this.ctx = (this.opcoes.contexto ?? criarContexto)();
     const ctx = this.ctx;
     await ctx.resume();
     // Enquanto o áudio iniciava, a pessoa pode ter parado, saído da aba (fechar) ou iniciado de novo: este já não vale.
-    if (minha !== this.geracao || this.ctx !== ctx) return;
+    if (minha !== this.geracao || this.ctx !== ctx) {
+      // Parou antes de o áudio acordar: o contexto acordou e ficaria rodando à toa. Só o suspende se nenhum `iniciar()` mais novo veio depois (esse é dono dele).
+      if (this.ctx === ctx && this.ultimoIniciar === minha) this.suspender(ctx);
+      return;
+    }
     // Alguns navegadores (WebKit/iOS) resolvem `resume()` com o contexto ainda suspenso ou interrompido: o relógio não anda e nenhum `statechange` vem. Não liga e avisa.
     if (ctx.state !== "running") {
       this.aoInterromper?.();
@@ -86,7 +93,12 @@ export class Metronomo extends LeituraDoMetronomo {
     this.ligar(ctx);
   }
 
-  /** Para na hora: os cliques agendados que ainda não soaram são cancelados (senão soariam ao reiniciar). O contexto fica (como o do afinador). */
+  /** Suspende o contexto parado: com ele rodando, a thread de áudio segue calculando silêncio (CPU e bateria à toa). O próximo `iniciar()` o retoma. */
+  private suspender(ctx: AudioContext): void {
+    if (ctx.state === "running") void ctx.suspend().catch((e: unknown) => console.warn("não foi possível suspender o contexto de áudio", e));
+  }
+
+  /** Para na hora: os cliques agendados que ainda não soaram são cancelados (senão soariam ao reiniciar). O contexto fica aberto, mas suspenso (como o do afinador, que o reaproveita). */
   parar(): void {
     this.geracao++;
     this.vigia.desligar();
@@ -94,6 +106,7 @@ export class Metronomo extends LeituraDoMetronomo {
     this.fila = [];
     const estava = this._ligado;
     this._ligado = false;
+    if (this.ctx) this.suspender(this.ctx); // depois de `_ligado = false`: o ouvinte de `statechange` ignora esta suspensão
     if (estava) this.aoMudar?.();
   }
 

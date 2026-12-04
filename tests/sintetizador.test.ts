@@ -166,6 +166,40 @@ describe("Sintetizador", () => {
     await s.tocar(vozes, op(120), { aPartirDe: 4, pausado: true });
     expect(reg.suspend).toBe(0);
   });
+  it("parar suspende o contexto (parado, a thread de áudio não deve calcular silêncio); tocar de novo o retoma", async () => {
+    const s = new Sintetizador();
+    await s.tocar(vozes, op(120));
+    reg.suspend = 0;
+    s.parar();
+    expect(reg.suspend).toBe(1);
+    reg.ctxs[0].state = "suspended"; // o falso não muda o estado sozinho
+    s.parar();
+    expect(reg.suspend).toBe(1); // já suspenso: não suspende de novo
+    reg.resume = 0;
+    const antes = vi.spyOn(FakeCtx.prototype, "resume").mockImplementation(async function (this: FakeCtx) {
+      reg.resume++;
+      this.state = "running"; // o contexto de verdade volta a rodar com o resume()
+    });
+    await s.tocar(vozes, op(120));
+    antes.mockRestore();
+    expect(reg.resume).toBe(1);
+  });
+  it("tocar sobre um hino que toca (salto na barra, troca de andamento) não suspende: só o Parar suspende", async () => {
+    const s = new Sintetizador();
+    await s.tocar(vozes, op(120));
+    reg.suspend = 0;
+    await s.tocar(vozes, op(100), { aPartirDe: 4 });
+    await s.tocar(vozes, op(90), { aPartirDe: 8 });
+    expect(reg.suspend).toBe(0);
+  });
+  it("fechar não suspende (fecha o contexto)", async () => {
+    const s = new Sintetizador();
+    await s.tocar(vozes, op(120));
+    reg.suspend = 0;
+    s.fechar();
+    expect(reg.suspend).toBe(0);
+    expect(reg.ctxs[0].state).toBe("closed");
+  });
   it("o contexto vale enquanto a saída e o modo são os mesmos, e é refeito (o velho fechado) quando a pessoa troca de saída", async () => {
     const guardado = new Map<string, string>();
     vi.stubGlobal("localStorage", { getItem: (k: string) => guardado.get(k) ?? null, setItem: (k: string, v: string) => void guardado.set(k, v) });
