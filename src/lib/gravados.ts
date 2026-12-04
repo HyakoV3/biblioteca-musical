@@ -9,17 +9,27 @@ export type InstrumentoGravado = ReturnType<typeof Soundfont>;
 type Carregado = { inst: InstrumentoGravado; saida: GainNode; notas: ReadonlySet<number> };
 
 /** As notas MIDI distintas (já arredondadas) de um conjunto de alturas, em ordem. */
-export const notasDistintas = (midis: Iterable<number>): number[] => [...new Set([...midis].map((m) => Math.round(m)))].sort((a, b) => a - b);
+export const notasDistintas = (midis: Iterable<number>): number[] => [...new Set([...midis].filter(Number.isFinite).map((m) => Math.round(m)))].sort((a, b) => a - b);
 
 export class Gravados {
   private porVoz = new Map<string, Carregado>();
+  /** A última carga de cada voz: as chamadas da MESMA voz andam uma de cada vez (senão uma soltaria o instrumento que a outra ainda espera, e a voz ficaria muda). */
+  private fila = new Map<number, Promise<unknown>>();
 
   /**
    * Instrumento gravado pronto para tocar, ligado ao volume da voz, com ao menos as `notas` carregadas. Cada (instrumento, voz) tem o seu.
    * Se o hino (ou o tom) pede nota que o carregado não tem, o instrumento é solto e refeito com as notas novas; se a voz trocou de
    * instrumento, o antigo dela é solto. Se o carregamento falhar, esquece o instrumento para tentar de novo.
    */
-  async carregar(ctx: AudioContext, id: RealistaId, voz: number, destino: GainNode, notas: readonly number[]): Promise<InstrumentoGravado> {
+  carregar(ctx: AudioContext, id: RealistaId, voz: number, destino: GainNode, notas: readonly number[]): Promise<InstrumentoGravado> {
+    const minha = (this.fila.get(voz) ?? Promise.resolve()).catch(() => {}).then(() => this.carregarAgora(ctx, id, voz, destino, notas));
+    this.fila.set(voz, minha);
+    const limpar = () => void (this.fila.get(voz) === minha && this.fila.delete(voz));
+    minha.then(limpar, limpar);
+    return minha;
+  }
+
+  private async carregarAgora(ctx: AudioContext, id: RealistaId, voz: number, destino: GainNode, notas: readonly number[]): Promise<InstrumentoGravado> {
     this.soltarOutrosDaVoz(voz, id);
     const chave = `${id}#${voz}`;
     const antigo = this.porVoz.get(chave);
@@ -28,7 +38,7 @@ export class Gravados {
     try {
       await r.inst.ready;
     } catch (e) {
-      this.soltar(chave);
+      if (this.porVoz.get(chave) === r) this.soltar(chave); // só o que falhou: `limpar()` ou outra carga podem ter trocado o da chave
       throw e;
     }
     r.saida.disconnect();

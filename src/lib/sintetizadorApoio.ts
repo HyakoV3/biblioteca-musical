@@ -54,9 +54,12 @@ export function carregarGravados(reais: Gravados, ctx: AudioContext, pedido: { v
   return Promise.all(
     vozes.map((_, i) => {
       const instrumento = opcoes.instrumentos[i];
-      // Se o som gravado não carregar (pacote removido, sem arquivo), a voz toca na síntese padrão.
+      if (!instrumento || !ehRealista(instrumento)) return null;
+      // Só as notas que a voz toca neste hino (com a transposição); sem nenhuma (voz vazia), não há o que carregar.
       const notas = notasDistintas(vozes[i]!.notas.map((n) => n[2] + opcoes.transposicao));
-      return instrumento && ehRealista(instrumento) ? reais.carregar(ctx, instrumento, i, ganhos[i]!, notas).catch(() => null) : null;
+      if (notas.length === 0) return null;
+      // Se o som gravado não carregar (pacote removido, sem arquivo), a voz toca na síntese padrão.
+      return reais.carregar(ctx, instrumento, i, ganhos[i]!, notas).catch(() => null);
     }),
   );
 }
