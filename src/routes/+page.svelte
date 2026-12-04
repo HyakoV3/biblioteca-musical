@@ -256,7 +256,7 @@
   }
   ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
   /* A lista tem os 480 hinos e é remontada a cada volta de um hino: o navegador pula o layout e a pintura das linhas fora da tela. O tamanho de reserva é o da linha (a altura mínima de toque) e `auto` lembra a medida real depois da 1ª vez, para a barra de rolagem não pular. As linhas seguem na árvore de acessibilidade e focáveis. */
-  /* `content-visibility: auto` põe contenção de pintura no `li`, que CORTA o que passa da caixa dele: o anel dourado do último hino (2 px), o fio do que toca (1 px) e, sobretudo, o ANEL DE FOCO do teclado (`outline` de 3 px a 2 px do `a`, e 4 px no alto contraste: até 6 px por fora) ficavam cortados. O `padding` de 6 px dá a folga do maior deles (e é menor que o `gap` de 6,4 px, então não cobre o link vizinho); a margem negativa devolve o espaço, então a linha não muda de lugar nem de tamanho. */
+  /* `content-visibility: auto` põe contenção de pintura no `li`, que CORTA o que passa da caixa dele: o anel dourado do último hino (0.125rem, 2 px), o fio do que toca (0.0625rem, 1 px) e, sobretudo, o ANEL DE FOCO do teclado (`outline` de 0.1875rem, 3 px, a 0.125rem, 2 px, do `a`, e 0.25rem, 4 px, no alto contraste: até 0.375rem, 6 px, por fora) ficavam cortados. O `padding` de 0.375rem (6 px) dá a folga do maior deles (e é menor que o `gap` de 0.4rem, 6,4 px, então não cobre o link vizinho); a margem negativa devolve o espaço, então a linha não muda de lugar nem de tamanho. */
   li { content-visibility: auto; contain-intrinsic-block-size: auto var(--toque-grande); padding: 0.375rem; margin: -0.375rem; }
   li > a {
     min-height: var(--toque-grande); box-sizing: border-box; display: flex; align-items: center; gap: 0.8rem;
@@ -266,7 +266,7 @@
   /* O hino que toca: borda na cor de destaque (um fio a mais por fora, sem mexer no tamanho da caixa) e o ícone de som; pausado, a borda fica mais fraca e o ícone é o de pausa. */
   li > a.tocando { border-color: var(--acento); box-shadow: 0 0 0 0.0625rem var(--acento); }
   li > a.pausado { border-color: color-mix(in srgb, var(--acento) 55%, var(--borda-controle)); }
-  /* O último hino aberto: um anel dourado de 2 px por fora (o formato diz "este", e não só a cor; sem mexer no tamanho da caixa). Vem DEPOIS das regras de tocando e pausado (mesma especificidade); por isso as duas combinações `.ultimo.tocando` e `.ultimo.pausado` repetem a cor delas, que manda quando o hino soa ou está pausado. */
+  /* O último hino aberto: um anel dourado de 0.125rem (2 px) por fora (o formato diz "este", e não só a cor; sem mexer no tamanho da caixa). Vem DEPOIS das regras de tocando e pausado (mesma especificidade); por isso as duas combinações `.ultimo.tocando` e `.ultimo.pausado` repetem a cor delas, que manda quando o hino soa ou está pausado. */
   li > a.ultimo { border-color: var(--ouro-linha); box-shadow: 0 0 0 0.125rem var(--ouro-linha); }
   li > a.ultimo.tocando { border-color: var(--acento); box-shadow: 0 0 0 0.125rem var(--acento); }
   li > a.ultimo.pausado { border-color: color-mix(in srgb, var(--acento) 55%, var(--borda-controle)); box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--acento) 55%, var(--borda-controle)); }
