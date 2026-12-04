@@ -49,7 +49,8 @@ export type Recusada = { numero: number; motivo: string };
 /** Resposta da importação de um pacote .zip. */
 export type Importacao = { pacote: Pacote; partituras: number; recusadas: Recusada[] };
 
-let pacote = $state<Pacote | null>(null);
+// `$state.raw`: o pacote (480 hinos com vozes, sincronia e compassos, ~4 MB) só é trocado inteiro em `definir()`, nunca alterado por dentro. Com `$state` profundo cada objeto e array lido virava um proxy (milhares na busca e ao tocar): CPU e memória à toa.
+let pacote = $state.raw<Pacote | null>(null);
 let erro = $state("");
 let busca = $state("");
 let carregando = false;

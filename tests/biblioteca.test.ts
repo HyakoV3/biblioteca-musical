@@ -30,6 +30,21 @@ async function storeComErroDeCarga() {
 
 beforeEach(() => falso.respostas.clear());
 
+describe("store da biblioteca: o pacote só muda por troca inteira ($state.raw não vê mudança por dentro)", () => {
+  it("carregar, importar e remover trocam o pacote inteiro (o que o $state.raw enxerga), e o getter devolve o novo", async () => {
+    const b = await storeComErroDeCarga();
+    const chegou = pacote(false);
+    falso.respostas.set("carregar_hinario", () => chegou);
+    await b.carregar();
+    expect(b.pacote).toBe(chegou);
+    const exemplo = pacote(true);
+    falso.respostas.set("remover_conteudo", () => exemplo);
+    await b.remover();
+    expect(b.pacote).toBe(exemplo);
+    expect(b.pacote?.exemplo).toBe(true);
+  });
+});
+
 describe("store da biblioteca: o erro de carga", () => {
   it("tentar de novo e acertar apaga o erro", async () => {
     const b = await storeComErroDeCarga();
