@@ -173,7 +173,7 @@ export class Sintetizador {
   parar() {
     this.silenciar();
     const ctx = this.ctx;
-    if (ctx && ctx.state === "running") void ctx.suspend().catch(() => {});
+    if (ctx && ctx.state === "running") void ctx.suspend().catch((e: unknown) => console.warn("não foi possível suspender o contexto de áudio", e));
   }
 
   /** Para as fontes, esvazia a fila dos gravados e desliga o mestre, sem tocar no estado do contexto. */

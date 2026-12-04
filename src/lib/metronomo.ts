@@ -95,7 +95,7 @@ export class Metronomo extends LeituraDoMetronomo {
 
   /** Suspende o contexto parado: com ele rodando, a thread de áudio segue calculando silêncio (CPU e bateria à toa). O próximo `iniciar()` o retoma. */
   private suspender(ctx: AudioContext): void {
-    if (ctx.state === "running") void ctx.suspend().catch(() => {});
+    if (ctx.state === "running") void ctx.suspend().catch((e: unknown) => console.warn("não foi possível suspender o contexto de áudio", e));
   }
 
   /** Para na hora: os cliques agendados que ainda não soaram são cancelados (senão soariam ao reiniciar). O contexto fica aberto, mas suspenso (como o do afinador, que o reaproveita). */
