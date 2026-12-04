@@ -256,8 +256,8 @@
   }
   ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
   /* A lista tem os 480 hinos e é remontada a cada volta de um hino: o navegador pula o layout e a pintura das linhas fora da tela. O tamanho de reserva é o da linha (a altura mínima de toque) e `auto` lembra a medida real depois da 1ª vez, para a barra de rolagem não pular. As linhas seguem na árvore de acessibilidade e focáveis. */
-  /* `content-visibility: auto` põe contenção de pintura no `li`, que CORTA o que passa da caixa dele: o anel dourado do último hino (2 px) e o fio do que toca (1 px) são `box-shadow` por fora do `a` e ficavam cortados. O `padding` dá a folga do anel e a margem negativa devolve o espaço, então a linha não muda de lugar nem de tamanho. */
-  li { content-visibility: auto; contain-intrinsic-block-size: auto var(--toque-grande); padding: 0.125rem; margin: -0.125rem; }
+  /* `content-visibility: auto` põe contenção de pintura no `li`, que CORTA o que passa da caixa dele: o anel dourado do último hino (2 px), o fio do que toca (1 px) e, sobretudo, o ANEL DE FOCO do teclado (`outline` de 3 px a 2 px do `a`, e 4 px no alto contraste: até 6 px por fora) ficavam cortados. O `padding` de 6 px dá a folga do maior deles (e é menor que o `gap` de 6,4 px, então não cobre o link vizinho); a margem negativa devolve o espaço, então a linha não muda de lugar nem de tamanho. */
+  li { content-visibility: auto; contain-intrinsic-block-size: auto var(--toque-grande); padding: 0.375rem; margin: -0.375rem; }
   li > a {
     min-height: var(--toque-grande); box-sizing: border-box; display: flex; align-items: center; gap: 0.8rem;
     padding: 0.5rem 0.9rem; text-decoration: none; color: var(--texto);
