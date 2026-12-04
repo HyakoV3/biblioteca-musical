@@ -1097,6 +1097,32 @@ Em ambos, o arquivo exportado leva o título e o número do hino; o contexto (I-
 - O arquivo gerado abre no player e compartilha como qualquer gravação, e o app continua sem rede.
 - Mudar o deslocamento de uma faixa em 100 ms ou 200 ms muda o mix exatamente nessa medida, sem alterar o arquivo original.
 
+### Feedback recebido (2026-12-04): a ideia é boa, mas só como brincadeira entre pessoas, nunca como conteúdo fixo do app
+
+**Resumo (feito por IA, a pedido do responsável):**
+A pessoa considera boa a ideia de permitir que várias pessoas gravem suas próprias partes (voz ou instrumento) e depois juntar tudo numa mixagem, de forma livre e recreativa, para quem quiser participar e experimentar.
+
+Ela recomenda não transformar essas gravações em algo fixo dentro do sistema: gravar hinos ou músicas completas e deixá-los permanentemente disponíveis como referência no aplicativo não seria uma boa ideia. Juntar gravações de pessoas diferentes pode dar problemas:
+- as notas podem ter durações diferentes e não se encaixar;
+- pode haver problemas de afinação;
+- uma pessoa pode tocar ou cantar até o fim de um tempo, enquanto outra interrompe antes;
+- sem seguir um metrônomo, cada participante mantém um ritmo diferente;
+- a mixagem e o alinhamento podem ficar trabalhosos e resultar num áudio desorganizado.
+
+Portanto, a ideia de gravações colaborativas é boa, desde que seja opcional, temporária e voltada à brincadeira ou à experimentação; o cuidado principal é não evoluir para um sistema de gravações fixas e padronizadas, porque a qualidade e a sincronização seriam difíceis de garantir.
+
+(Observação minha: o resumo acima não traz um ponto da fala original, o de que quem grava para juntar **deve obrigatoriamente ouvir o metrônomo no fone**; ele entra abaixo.)
+
+**O que isso muda na ideia (leitura minha):**
+- Reforça o caminho 2 (guia em comum, `inicioDoGuiaMs`) e o ajuste manual como obrigatórios; sem guia no fone, o alinhamento fica por conta do usuário.
+- A fase 1 segue como está (mistura de gravações da própria biblioteca, uso pessoal). Fica registrado como **decisão de escopo**: o app não distribui nem embute gravações de pessoas; o mix é sempre do usuário e fica no aparelho dele.
+- Pergunta nova para quando chegar na fase 3 (importar áudio do amigo): avisar na tela, antes de gravar para juntar, que o metrônomo no fone é o que faz as partes encaixarem.
+- Ligação com a pergunta 3 (privacidade): o app não guarda nem publica a voz de ninguém, e o direito sobre a voz é de quem grava.
+
+**Fala original (sem edição):**
+
+> Sim, essa ideia é muito boa, mas tem que ter algum certo cuidado, que é o seguinte: essa parte de fazer pra todo mundo conseguir gravar a sua parte, juntar e fazer essa mixagem é bom, mas ela não deve ficar fixo no sistema, né? A gente não deve usar um áudio de outras pessoas e ficar algo fixo. Deve ser algo totalmente assim pra, como é que eu posso dizer, as pessoas quiserem brincar, quiser tocar assim, cada um gravando sua voz, aí beleza, aí todo mundo consegue gravar sua voz, encaixar ali certinho, beleza. Mas se futuramente pensar em colocar algo como alguém tocando e ficar fixo, aí tem que ter um cuidado bem maior, principalmente pela questão do tamanho das notas, que muitas vezes a pessoa não faz certinho e aí não encaixa. Aí tem a questão de afinação, que tem que melhorar muito na igreja, que a maioria não tem afinação, então dá muitos problemas. E às vezes um toca um tempo completo, outro não toca o tempo completo, e aí fica essa bagunça. E o músico que for tocar, ele tem que obrigatoriamente estar com o metrônomo ali no ouvido, porque senão ele não vai tocar certinho no tempo e aí pra juntar depois dá um problemão. Então a ideia é boa, mas cuidado pra não expandir pra esse lado de ficar fixo, sabe? Não ficar tipo, ah, o irmão foi lá e gravou todos os hinos, vou colocar aqui como referência no aplicativo. Eu acho que não seria uma boa ideia. Mas essa ideia é boa em si, a questão de as pessoas conseguirem gravar e tudo mais, depois fazer essa mixagem. Então essa ideia só em si ela é boa, só cuidado com essa parte que eu falei também, de misturar e acabar não encaixando, né? Porque as pessoas normalmente não conseguem encaixar direito em gravações, por isso que gravação costuma ser bem complexa e chatinha de fazer, sabe?
+
 ---
 
 ## I-60 — Diagnóstico de som, fase 3: sons sintetizados de verdade, gravados e conferidos
@@ -1135,6 +1161,37 @@ Uma terceira etapa, **opcional**, que toca pela caixinha **sons sintetizados pel
 - A latência medida com um atraso conhecido injetado bate com ele dentro de 10 ms.
 - Rodado em pelo menos dois aparelhos reais, com os limiares ajustados a eles.
 - O áudio gravado fica só na memória e nunca é enviado sem ação da pessoa.
+
+---
+
+## I-61 — Afinador: instrumentos em qualquer tonalidade, não só os quatro fixos
+
+- **Status:** anotada (sem código)
+- **Origem:** sugestão recebida em 2026-12-04, repassada pelo responsável. Resumo (feito por IA, a pedido dele): a pessoa sugere que o sistema não fique limitado a quatro tipos fixos de instrumentos, como em dó ou em si bemol; que permita o cadastro ou uso de instrumentos em várias tonalidades, possivelmente nas doze. Cita a gaita como exemplo: normalmente há uma gaita específica para cada tonalidade. Na opinião dela, implementar não seria muito complexo, então seria melhor deixar a configuração mais aberta. É uma sugestão para ampliar as possibilidades, não uma exigência.
+- **Prioridade:** a definir
+
+### O problema
+Hoje `DESLOCAMENTO_ESCRITO` em `src/lib/afinador.ts` tem só `concerto`, `si_bemol`, `mi_bemol` e `fa`. Quem toca um instrumento em outra tonalidade não consegue fixar o dele.
+
+### O que se deseja
+Escolher o instrumento por tonalidade (as 12) no cartão "Fixar o meu instrumento", e ver a nota que ele lê.
+
+### Leitura
+- Parece pequeno: `notaEscrita` já só soma um número de semitons, então o tipo passa de 4 nomes para um valor de 0 a 11, mais a lista de opções e o que o cartão guarda.
+- O trabalho está no rótulo ("Si♭" sozinho engana: trombone em clave de fá, sax tenor etc.) e na gaita, que é "em Sol" porque a escala dela começa em Sol, o que **não** é transposição de partitura. A tabela de transposições e o rótulo por instrumento já estão em [`ideia-detectar-nota-tocada.md`](ideia-detectar-nota-tocada.md) (seção "Transposição").
+
+### Perguntas em aberto
+1. O que se espera da gaita: dizer em qual gaita tocar cada hino, ou só ler a nota?
+2. As 12 tonalidades ou só as que a orquestra usa de fato?
+3. Mostrar a linha de todas ao mesmo tempo (modelo Band Toolbox) ou só a do instrumento fixado?
+
+### Impacto técnico (hipóteses)
+- `Transposicao` vira um número (semitons) em vez de quatro nomes; manter os nomes antigos como atalhos e converter o que já está guardado.
+- Testes de `notaEscrita` para as 12 e para a conversão do valor antigo.
+
+### Critérios de aceitação (propostos)
+- Escolher uma das 12 tonalidades mostra a nota escrita certa, com a oitava.
+- Quem já tinha Si♭, Mi♭ ou Fá fixado continua com o mesmo instrumento depois da mudança.
 
 ---
 
