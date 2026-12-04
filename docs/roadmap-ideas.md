@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-27, I-30, I-39, I-40, I-42, I-43, I-44, I-45, I-46, I-47, I-50, I-51, I-52 e I-59). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-41, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-27, I-30, I-39, I-40, I-42, I-43, I-44, I-45, I-46, I-47, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-41, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`roadmap-implementadas.md`](roadmap-implementadas.md); os textos originais completos estão em
@@ -1096,6 +1096,45 @@ Em ambos, o arquivo exportado leva o título e o número do hino; o contexto (I-
 - Mix de 5 faixas de 4 minutos sem travar num aparelho modesto (Redmi) e sem estourar a memória.
 - O arquivo gerado abre no player e compartilha como qualquer gravação, e o app continua sem rede.
 - Mudar o deslocamento de uma faixa em 100 ms ou 200 ms muda o mix exatamente nessa medida, sem alterar o arquivo original.
+
+---
+
+## I-60 — Diagnóstico de som, fase 3: sons sintetizados de verdade, gravados e conferidos
+
+- **Status:** anotada
+- **Origem:** o responsável, 2026-12-03: "na fase 3 a ideia seria tocar sons sintetizados e gravados e ver se o microfone capta corretamente".
+- **Prioridade:** a definir (depende de calibrar as fases 1 e 2 no aparelho: Motorola edge 30 pro e Redmi)
+
+### O problema
+As fases 1 e 2 do diagnóstico usam **tons puros** (bipes e notas de Lá). Eles dizem se a caixinha toca e se o microfone ouve **uma frequência**, mas o app, de verdade, toca **instrumentos** (timbres com harmônicos) e grava **vozes e instrumentos de verdade**. Um aparelho pode passar nos tons puros e ainda assim captar mal um timbre real: o filtro de ruído abafa notas longas (o aviso do Gravador já diz que Médio e Alto "podem abafar notas longas de instrumento"), o controle automático de ganho achata a dinâmica, ou o microfone corta os agudos de uma flauta.
+
+### O que se deseja
+Uma terceira etapa, **opcional**, que toca pela caixinha **sons sintetizados pelo próprio app** (os instrumentos do sintetizador, em notas curtas e longas, de dinâmica variada), **grava** pelo caminho do Gravador e **confere** se o microfone captou corretamente:
+1. **Timbre:** se os harmônicos esperados de cada instrumento chegam (a relação entre o fundamental e os 2º e 3º harmônicos), e não só a frequência.
+2. **Nota longa:** se o nível se mantém ao longo de uns 4 s (um filtro de ruído que abafa a nota derruba o nível no fim).
+3. **Dinâmica:** se um trecho suave e um forte saem com a diferença esperada (sem o ganho automático achatar), e se há distorção (clipping).
+4. **Filtros de ruído do Gravador:** repetir a mesma nota com cada filtro (desligado, Baixo, Médio e Alto) e mostrar o que cada um faz com ela (nível e estabilidade da frequência), para a pessoa escolher com dado e não só com o aviso.
+5. **Latência de ida e volta:** quantos ms entre o app tocar e o microfone ouvir. É a medida de que a I-59 (mashup de áudios) precisaria para alinhar as faixas e que mostra quanto o Bluetooth atrasa.
+
+### Perguntas em aberto
+1. Quais instrumentos testar (um por família: tecla, madeira, metal, cordas)? Todos os 16 do pacote de sons alongariam o teste demais.
+2. O teste dos **filtros de ruído** carrega os modelos neurais (RNNoise e GTCRN) só para medir; vale o custo e o tempo de carga?
+3. O resultado é um **veredito** ("seu aparelho capta bem" / "o filtro Alto abafa notas longas aqui") ou só uma tabela de números no relatório?
+4. Só com a caixinha como saída (como a fase 2, que pula com fone ou Bluetooth), ou também uma variante com fone para a latência?
+5. Duração aceitável: as fases 1 e 2 somam cerca de 30 s; a fase 3 pode passar de 1 minuto?
+
+### Impacto técnico (hipóteses)
+- Reaproveita o laço da fase 2: `Gravador` (sem filtro, e depois com cada filtro), decodificação do arquivo, `Medidor` e `Estabilizador` do Afinador, e o Goertzel da fase 1. A análise nova é **pura** e testada com sinais sintéticos (um timbre com harmônicos conhecidos, uma nota que decai, um sinal com clipping).
+- O sintetizador (`sintetizador.ts`) já tem as vozes dos instrumentos; a etapa usa uma instância própria, como a etapa da música (I-57).
+- O relatório ganha um campo opcional (sobe para `/4` só se o formato mudar de forma incompatível; campos novos opcionais cabem no `/3`).
+- Os limiares de timbre e de nota longa só se acertam **medindo em aparelho real**: as constantes ficam nomeadas, como nas fases 1 e 2.
+
+### Critérios de aceitação (propostos)
+- Um timbre com harmônicos conhecidos, gravado sem alteração, passa; o mesmo com um filtro passa-baixa forte falha em "timbre".
+- Uma nota longa que decai 12 dB ao longo de 4 s é apontada como "abafada".
+- A latência medida com um atraso conhecido injetado bate com ele dentro de 10 ms.
+- Rodado em pelo menos dois aparelhos reais, com os limiares ajustados a eles.
+- O áudio gravado fica só na memória e nunca é enviado sem ação da pessoa.
 
 ---
 
