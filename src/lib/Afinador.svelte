@@ -289,7 +289,7 @@
   .opcoes .ativo span { border: var(--borda-destaque); font-weight: 700; }
   .opcoes input:focus-visible + span { outline: var(--anel-foco); outline-offset: var(--anel-foco-recuo); }
 
-  /* As duas notas lado a lado: o Lá (34%) e a nota escolhida (66%), cada um com a sua legenda embaixo (aria-hidden, mas ligada ao botão por aria-describedby: o leitor de tela a ouve como descrição) (o botão principal fica no topo da aba, sem texto antes). Cada botão empilha o ícone e o texto, para caber nos 34% de uma tela estreita. */
+  /* As duas notas lado a lado: o Lá (34%) e a nota escolhida (66%), cada um com a sua legenda embaixo (aria-hidden, mas ligada ao botão por aria-describedby: o leitor de tela a ouve como descrição) (o botão principal fica no topo da aba, sem texto antes). Cada botão tem uma linha de texto, com o ícone apagado no fundo (ver abaixo), para caber nos 34% de uma tela estreita. */
   .duas-notas { display: grid; grid-template-columns: 34fr 66fr; gap: 0.25rem var(--espaco); align-items: stretch; }
   .legenda { font-size: 0.75rem; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--suave); }
   /* Na mesma altura dos botões principais das outras telas (--toque-grande): uma linha só, com o play (ou o stop) como marca no FUNDO, apagada e centralizada atrás do texto, em vez de um ícone empilhado sobre o texto.
