@@ -22,12 +22,17 @@ mesmo caminho conferido das partituras, e o guarda no aparelho. Sem ele, o app m
 > Antes de publicar, rode `python3 tools/verificar-compassos.py hinario.json <pasta dos svg ou zip das partituras>` (o hinário e as partituras precisam andar juntos: ver `docs/pacote-de-partituras.md`). O conversor já recusa, citando o arquivo, uma nota com tempo ou duração inválidos ou MIDI fora de 0 a 127, e o app recusa o mesmo no hinário importado.
 
 ```sh
-# 1. o hinario.json pronto (fora do Git); o NOME leva os 8 primeiros caracteres do SHA-256 do conteúdo (hinario-<sha8>.json):
-N=hinario-$(sha256sum hinario.json | cut -c1-8).json
+set -euo pipefail
+# 1. o hinario.json pronto (fora do Git); o NOME leva os 8 primeiros caracteres do SHA-256 do conteúdo (hinario-<sha8>.json). O hash sai UMA vez e vale para o nome, as notas e a conferência:
+H=$(sha256sum hinario.json | cut -d' ' -f1)
+N=hinario-${H:0:8}.json
 cp hinario.json ~/Development/auxiliar/pacotes/$N
-# 2. subir para a pasta PRÓPRIA do hinário no servidor:  /mnt/downloads/BibliotecaMusicalHinario/$N
-# 3. refazer o manifesto (o link público da pasta do hinário) e gerar um APK novo:
-python3 tools/montar-manifesto-hinario.py "<link público>" ~/Development/auxiliar/pacotes/$N --aplicar   # sem --aplicar só simula
+# 2. criar o release no repositório público de pacotes (nome novo; não troque o arquivo de um release que já existe):
+gh release create "${N%.json}" ~/Development/auxiliar/pacotes/$N --repo HyakoV3/biblioteca-musical-pacotes --title "Hinário (${H:0:8})" --notes "Hinário em JSON (formato em docs/FORMATO.md do app). SHA-256 $H."
+# 2b. conferir baixando o que foi publicado (para aqui, antes do manifesto, se o hash não bater):
+D=$(mktemp -d) && curl -fsSL -o "$D/$N" "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/${N%.json}/$N" && echo "$H  $D/$N" | sha256sum -c -
+# 3. refazer o manifesto (o link do arquivo do release) e gerar um APK novo:
+python3 tools/montar-manifesto-hinario.py "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/${N%.json}/$N" ~/Development/auxiliar/pacotes/$N --aplicar   # sem --aplicar só simula
 ```
 
 Regras: **não troque o conteúdo de um arquivo que já está publicado** (o manifesto dos APKs antigos recusaria o arquivo novo); suba com nome novo (o SHA-256 no nome já garante que muda com o conteúdo) e refaça o manifesto.
@@ -54,7 +59,8 @@ Por que **não** na pasta das partituras: o link de uma pasta entrega a pasta in
 
 ## Estado
 
-- `hinario-eca41c3f.json` (o do manifesto; é a cópia do antigo `hinario-003.json`, mesmos bytes): os 480 hinos (Dó), 4.119.994 bytes, SHA-256 `eca41c3f…`. É o lote 2 do português: 34 palavras que a partitura escrevia picadas ou coladas ("Con solador" → "Consolador", "osfiéis" → "os fiéis"), 17 letras faltando ou trocadas ("desos" → "dos", "Brevemenem" → "Brevemente em") e 14 trechos sem sentido que o responsável leu no hinário de papel ("sananção" → "santa unção", "Quanê e-levaó" → "Quanto é elevado, ó"). Nos hinos 148 e 372 duas linhas quebradas no meio da palavra viraram uma só. As marcas do karaokê seguem as sílabas (os tempos não mudam). Está em `/mnt/downloads/BibliotecaMusicalHinario/`.
+- `hinario-f86b9765.json` (**o do manifesto a partir da versão seguinte ao `0.3.31-rc31`**, release `hinario-f86b9765` em `biblioteca-musical-pacotes`, publicado em 2026-12-03): os mesmos 480 hinos (Dó), 4.119.757 bytes, SHA-256 `f86b9765…`. Em relação ao `eca41c3f`: **62 hinos com a letra diferente e 59 com a sincronia diferente** (os lotes 3 a 16 de correções de letra, a quebra de linha do hino 283 e a de 9 hinos de verso colado). Vozes, compassos e títulos são idênticos, então as partituras não mudam e `tools/verificar-compassos.py` passa. Os APKs até o `0.3.31-rc31` continuam baixando o `eca41c3f`, que segue publicado (não apague).
+- `hinario-eca41c3f.json` (o do manifesto até o `0.3.31-rc31`; é a cópia do antigo `hinario-003.json`, mesmos bytes): os 480 hinos (Dó), 4.119.994 bytes, SHA-256 `eca41c3f…`. É o lote 2 do português: 34 palavras que a partitura escrevia picadas ou coladas ("Con solador" → "Consolador", "osfiéis" → "os fiéis"), 17 letras faltando ou trocadas ("desos" → "dos", "Brevemenem" → "Brevemente em") e 14 trechos sem sentido que o responsável leu no hinário de papel ("sananção" → "santa unção", "Quanê e-levaó" → "Quanto é elevado, ó"). Nos hinos 148 e 372 duas linhas quebradas no meio da palavra viraram uma só. As marcas do karaokê seguem as sílabas (os tempos não mudam). Está em `/mnt/downloads/BibliotecaMusicalHinario/`.
 - `hinario-002.json`: o anterior (4.119.977 bytes, SHA-256 `a68de375…`; só o hino 76 "pode abalar"), que **saiu da pasta compartilhada** em 2026-11-22 e está em `/mnt/downloads/BibliotecaMusicalHinario-archive/` (os APKs 064 a 075 não baixam mais o hinário). **Não apague.**
 - `hinario-001.json`: o anterior (4.119.975 bytes, SHA-256 `ee9b8cfb…`), que também está em `BibliotecaMusicalHinario-archive/` (os APKs até o 063 não baixam mais). **Não apague.**
 - **Para pegar um hinário novo no aparelho:** Ajustes → Conteúdo → Hinário completo → Remover e Baixar. O Remover do hinário **apaga também as partituras** (as gravações ficam): baixe as partituras de novo depois. O app não compara versões sozinho.
