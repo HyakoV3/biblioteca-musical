@@ -365,13 +365,13 @@ describe("o laço de gravação (fase 2, I-58)", () => {
   });
 
   it("gravou mudo, gravou sem a nota e detector que não reconhece", async () => {
-    expect((await rodar({ gravacao: { amplitude: 0, ruido: 0 } })).r!.laco).toMatchObject({ resultado: "gravou_mudo" });
-    expect((await rodar({ gravacao: { amplitude: 0 } })).r!.laco).toMatchObject({ resultado: "gravou_sem_nota" });
-    expect((await rodar({ gravacao: { amplitude: 0.006 } })).r!.laco).toMatchObject({ resultado: "detector_nao_reconheceu", corretas: 0 });
+    expect((await rodar({ gravacao: { notas: [null, null, null, null], ruido: 0 } })).r!.laco).toMatchObject({ resultado: "gravou_mudo" });
+    expect((await rodar({ gravacao: { notas: [null, null, null, null] } })).r!.laco).toMatchObject({ resultado: "gravou_sem_nota" });
+    expect((await rodar({ gravacao: { notas: [0, 1, 2, 3].map(() => ({ amplitude: 0.006 })) } })).r!.laco).toMatchObject({ resultado: "detector_nao_reconheceu", corretas: 0 });
   });
 
   it("a gravação cortada pelo sistema não culpa o gravador: inconclusivo (interrompido)", async () => {
-    expect((await rodar({ interrompe: true, gravacao: { amplitude: 0 } })).r!.laco).toMatchObject({ resultado: "inconclusivo", erro: "interrompido" });
+    expect((await rodar({ interrompe: true, gravacao: { notas: [null, null, null, null] } })).r!.laco).toMatchObject({ resultado: "inconclusivo", erro: "interrompido" });
   });
 
   it("sem arquivo e com a gravação cortada pelo sistema: inconclusivo (interrompido), não culpa o gravador", async () => {

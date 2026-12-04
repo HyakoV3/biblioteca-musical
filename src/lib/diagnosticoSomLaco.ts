@@ -1,21 +1,23 @@
-// A terceira etapa do diagnóstico (fase 2, I-58): toca o Lá5 pela caixinha e GRAVA o que o microfone ouve pelo mesmo caminho do Gravador (`gravador.ts`, no formato que `gravadorTexto.ts` escolhe por
+// A terceira etapa do diagnóstico (fase 2, I-58): toca as notas do laço (Lá3, Lá4, Lá5 e Lá6) em sequência pela caixinha e GRAVA o que o microfone ouve pelo mesmo caminho do Gravador (`gravador.ts`, no formato que `gravadorTexto.ts` escolhe por
 // `isTypeSupported`); depois decodifica o arquivo e entrega à análise pura (`diagnosticoLacoAnalise.ts`: a nota está no arquivo? o detector do Afinador a reconhece?). Aqui só se orquestra o áudio,
 // com as dependências do navegador injetadas (`Deps.captacao`). No iOS o `getUserMedia` só grava com `navigator.audioSession.type = "play-and-record"` (sonda #455): a sessão é definida antes e restaurada depois.
 
 import { analisarLaco } from "./diagnosticoLacoAnalise";
-import { LACO_ANTES_MS, LACO_DEPOIS_MS, LACO_HZ, LACO_NOTA_MS, type Captacao, type LacoDoDiagnostico } from "./diagnosticoLacoTipos";
+import { LACO_ANTES_MS, LACO_ENTRE_MS, LACO_NOTAS, LACO_NOTA_MS, LACO_TOTAL_MS, type Captacao, type LacoDoDiagnostico } from "./diagnosticoLacoTipos";
 import { montarSaida } from "./diagnosticoSomAudio";
 import { Cancelado, LEITURA_MS, checar, type Controle, type Execucao } from "./diagnosticoSomTipos";
 import { nomeDoFormato } from "./gravadorTexto";
 
-/** Toca o Lá5 por `LACO_NOTA_MS`, com `LACO_ANTES_MS` de silêncio antes (o piso do ambiente gravado) e `LACO_DEPOIS_MS` depois; devolve o maior pico visto no fim do grafo do app. */
-async function tocarANota(x: Execucao, ctx: AudioContext): Promise<number> {
+/** Toca as notas do laço em sequência (cada uma por `LACO_NOTA_MS`, com `LACO_ENTRE_MS` de intervalo), depois de `LACO_ANTES_MS` de silêncio (o piso do ambiente gravado) e com `LACO_DEPOIS_MS` de cauda; devolve o maior pico visto no fim do grafo do app. */
+async function tocarAsNotas(x: Execucao, ctx: AudioContext): Promise<number> {
   const { d, c } = x;
   const saida = montarSaida(ctx);
   await d.esperar(LACO_ANTES_MS);
-  saida.tom(LACO_HZ, ctx.currentTime + 0.05, LACO_NOTA_MS);
+  const comeco = ctx.currentTime + 0.05;
+  LACO_NOTAS.forEach((nota, i) => saida.tom(nota.hz, comeco + (i * (LACO_NOTA_MS + LACO_ENTRE_MS)) / 1000, LACO_NOTA_MS));
   let pico = -240;
-  for (let t = 0; t < LACO_NOTA_MS + LACO_DEPOIS_MS; t += LEITURA_MS) {
+  const duracao = LACO_TOTAL_MS - LACO_ANTES_MS;
+  for (let t = 0; t < duracao; t += LEITURA_MS) {
     checar(c);
     pico = Math.max(pico, saida.pico());
     await d.esperar(LEITURA_MS);
@@ -74,7 +76,7 @@ export async function laco(x: Execucao, ctx: AudioContext): Promise<LacoDoDiagno
     console.warn("diagnóstico de som: o gravador não abriu", e);
     return { resultado: "nao_gravou", erro: "gravador", sessaoAntes };
   }
-  const pico = await tocarANota(x, ctx);
+  const pico = await tocarAsNotas(x, ctx);
   const arquivo = await cap.gravador.parar();
   checar(x.c);
   if (!arquivo) return { ...comInterrupcao({ resultado: "nao_gravou" }, interrompido), sessaoAntes };
