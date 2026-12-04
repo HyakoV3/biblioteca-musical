@@ -28,11 +28,11 @@ describe("as notas do laço", () => {
     }
   });
 
-  it("os tempos: cada nota começa depois da anterior, e o total é de ~8,2 s", () => {
-    expect(inicioDaNotaMs(0)).toBe(600);
-    expect(inicioDaNotaMs(1)).toBe(2500);
-    expect(inicioDaNotaMs(3)).toBe(6300);
-    expect(LACO_TOTAL_MS).toBe(8200);
+  it("os tempos: cada nota começa depois da anterior, e o total é de ~8,25 s", () => {
+    expect(inicioDaNotaMs(0)).toBe(650);
+    expect(inicioDaNotaMs(1)).toBe(2550);
+    expect(inicioDaNotaMs(3)).toBe(6350);
+    expect(LACO_TOTAL_MS).toBe(8250);
   });
 });
 
@@ -84,8 +84,8 @@ describe("analisarLaco: um veredito por passo", () => {
   });
 
   it("arquivo truncado: falta a última nota, e isso reprova", () => {
-    const r = analisarLaco(colher({ corteS: 6.5 }));
-    expect(["gravou_sem_nota", "nao_gravou"]).toContain(r.resultado);
+    expect(analisarLaco(colher({ corteS: 6.5 })).resultado).toBe("nao_gravou");
+    expect(analisarLaco(colher({ corteS: 3 })).resultado).toBe("nao_gravou");
   });
 
   it("não tocou: o app não gerou pico na saída (nada a conferir na gravação)", () => {

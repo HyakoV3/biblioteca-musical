@@ -27,7 +27,7 @@ export function gravacaoSintetica(o: Gravacao = {}): { amostras: Float32Array; t
   return { amostras, taxa };
 }
 
-import { LACO_ANTES_MS, LACO_DEPOIS_MS, LACO_ENTRE_MS, LACO_NOTAS, LACO_NOTA_MS } from "../src/lib/diagnosticoLacoTipos";
+import { LACO_NOTAS, LACO_NOTA_MS, LACO_TOTAL_MS, inicioDaNotaMs } from "../src/lib/diagnosticoLacoTipos";
 
 /** Uma nota da gravação com várias notas: `null` ou `amplitude: 0` é um silêncio no lugar dela. */
 export type NotaSintetica = { hz?: number; amplitude?: number; harmonicos?: number[] } | null;
@@ -41,7 +41,7 @@ export function gravacaoSinteticaNotas(o: GravacaoDeNotas = {}): { amostras: Flo
   const { taxa = 48000, atrasoS = 0, ruido = 0.0003, corteS } = o;
   const notas: NotaSintetica[] = o.notas ?? LACO_NOTAS.map((n) => ({ hz: n.hz }));
   const alea = aleatorio(99);
-  const totalS = (LACO_ANTES_MS + LACO_NOTAS.length * LACO_NOTA_MS + (LACO_NOTAS.length - 1) * LACO_ENTRE_MS + LACO_DEPOIS_MS) / 1000;
+  const totalS = LACO_TOTAL_MS / 1000;
   const n = Math.round((corteS ?? totalS + Math.max(0, atrasoS)) * taxa);
   const rampa = Math.round(0.01 * taxa);
   const amostras = Float32Array.from({ length: n }, () => ruido * alea());
@@ -50,7 +50,7 @@ export function gravacaoSinteticaNotas(o: GravacaoDeNotas = {}): { amostras: Flo
     if (!nota || nota.amplitude === 0) return;
     const { hz = alvo.hz, amplitude = 0.05, harmonicos = [1] } = nota;
     const soma = harmonicos.reduce((a, b) => a + b, 0);
-    const ini = Math.round((LACO_ANTES_MS / 1000 + atrasoS + (i * (LACO_NOTA_MS + LACO_ENTRE_MS)) / 1000) * taxa);
+    const ini = Math.round((inicioDaNotaMs(i) / 1000 + atrasoS) * taxa);
     const fim = ini + Math.round((LACO_NOTA_MS / 1000) * taxa);
     for (let k = Math.max(0, ini); k < Math.min(n, fim); k++) {
       const env = Math.min(1, (k - ini) / rampa, (fim - k) / rampa);

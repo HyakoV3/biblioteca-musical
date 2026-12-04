@@ -27,14 +27,16 @@ export const LACO_ANTES_MS = 600;
 export const LACO_NOTA_MS = 1500;
 export const LACO_ENTRE_MS = 400;
 export const LACO_DEPOIS_MS = 400;
-/** Da nota de índice `i` em diante: quando ela começa (ms desde o começo do arquivo, sem a latência de partida do gravador). */
-export const inicioDaNotaMs = (i: number): number => LACO_ANTES_MS + i * (LACO_NOTA_MS + LACO_ENTRE_MS);
+/** Folga (ms) com que o app agenda a 1ª nota depois do silêncio inicial (`currentTime + 0.05`); entra na conta de quando cada nota começa na gravação. */
+export const LACO_PARTIDA_MS = 50;
+/** Da nota de índice `i` em diante: quando ela começa (ms desde o começo do arquivo, sem a latência de partida do gravador nem a de saída de áudio, que a margem absorve). */
+export const inicioDaNotaMs = (i: number): number => LACO_ANTES_MS + LACO_PARTIDA_MS + i * (LACO_NOTA_MS + LACO_ENTRE_MS);
 /** Quanto se tira do começo e do fim de cada nota na análise (ms): o som ainda sobe, e a partida do gravador e o atraso do codec deslocam a nota um pouco. */
 export const LACO_MARGEM_MS = 300;
 /** Quanto dura a execução toda (ms): do silêncio inicial à cauda depois da última nota. */
 export const LACO_TOTAL_MS = inicioDaNotaMs(LACO_NOTAS.length - 1) + LACO_NOTA_MS + LACO_DEPOIS_MS;
-/** Gravação mais curta que isto (s) não vale: o gravador entregou um arquivo truncado. */
-export const GRAVADO_MINIMO_S = 1;
+/** Gravação mais curta que isto (s) não vale: o gravador entregou um arquivo truncado (sem o trecho analisado da última nota). */
+export const GRAVADO_MINIMO_S = (inicioDaNotaMs(LACO_NOTAS.length - 1) + LACO_NOTA_MS - LACO_MARGEM_MS) / 1000;
 /** Pico (dBFS) do arquivo abaixo do qual a gravação é tida como muda (um microfone de verdade tem pico de ruído acima disto, mesmo numa sala quieta). */
 export const GRAVADO_MUDO_PICO_DBFS = -85;
 

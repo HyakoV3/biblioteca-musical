@@ -3,7 +3,7 @@
 // com as dependências do navegador injetadas (`Deps.captacao`). No iOS o `getUserMedia` só grava com `navigator.audioSession.type = "play-and-record"` (sonda #455): a sessão é definida antes e restaurada depois.
 
 import { analisarLaco } from "./diagnosticoLacoAnalise";
-import { LACO_ANTES_MS, LACO_ENTRE_MS, LACO_NOTAS, LACO_NOTA_MS, LACO_TOTAL_MS, type Captacao, type LacoDoDiagnostico } from "./diagnosticoLacoTipos";
+import { LACO_ANTES_MS, LACO_ENTRE_MS, LACO_NOTAS, LACO_NOTA_MS, LACO_PARTIDA_MS, LACO_TOTAL_MS, type Captacao, type LacoDoDiagnostico } from "./diagnosticoLacoTipos";
 import { montarSaida } from "./diagnosticoSomAudio";
 import { Cancelado, LEITURA_MS, checar, type Controle, type Execucao } from "./diagnosticoSomTipos";
 import { nomeDoFormato } from "./gravadorTexto";
@@ -13,7 +13,7 @@ async function tocarAsNotas(x: Execucao, ctx: AudioContext): Promise<number> {
   const { d, c } = x;
   const saida = montarSaida(ctx);
   await d.esperar(LACO_ANTES_MS);
-  const comeco = ctx.currentTime + 0.05;
+  const comeco = ctx.currentTime + LACO_PARTIDA_MS / 1000;
   LACO_NOTAS.forEach((nota, i) => saida.tom(nota.hz, comeco + (i * (LACO_NOTA_MS + LACO_ENTRE_MS)) / 1000, LACO_NOTA_MS));
   let pico = -240;
   const duracao = LACO_TOTAL_MS - LACO_ANTES_MS;
