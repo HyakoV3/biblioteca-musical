@@ -185,8 +185,8 @@
        botão cheio, e a nota escolhida, o de contorno. Os dois são botões soltos (nenhum fica dentro do cabeçalho do cartão), e vêm ANTES do cartão no DOM (A11Y-008). -->
   <div class="duas-notas">
     <button class="botao primario grande tocar-la" aria-describedby="legenda-la" data-ativo={tocando === "la"} onclick={() => alternar("la")}>
-      <Icone nome={tocando === "la" ? "stop" : "play"} tamanho={24} />
-      {#if tocando === "la"}{@render rotuloParar()}{:else}{rotuloLa}{/if}
+      <span class="fundo"><Icone nome={tocando === "la" ? "stop" : "play"} tamanho={48} /></span>
+      {#if tocando === "la"}{@render rotuloParar()}{:else}<span>{rotuloLa}</span>{/if}
     </button>
     <button
       class="botao grande tocar-nota"
@@ -196,7 +196,7 @@
       title={tocando === "nota" ? t("audio.parar") : t("afinador.tocar_nota", { nota: `${nomeNota} · ${hz(freqNota)} Hz` })}
       onclick={() => alternar("nota")}
     >
-      <Icone nome={tocando === "nota" ? "stop" : "play"} tamanho={24} />
+      <span class="fundo"><Icone nome={tocando === "nota" ? "stop" : "play"} tamanho={48} /></span>
       {#if tocando === "nota"}{@render rotuloParar()}{:else}<span>{nomeNota} · {hz(freqNota)} Hz</span>{/if}
     </button>
     <span class="legenda" id="legenda-la" aria-hidden="true">{t("afinador.referencia")}</span>
@@ -292,7 +292,12 @@
   /* As duas notas lado a lado: o Lá (34%) e a nota escolhida (66%), cada um com a sua legenda embaixo (aria-hidden, mas ligada ao botão por aria-describedby: o leitor de tela a ouve como descrição) (o botão principal fica no topo da aba, sem texto antes). Cada botão empilha o ícone e o texto, para caber nos 34% de uma tela estreita. */
   .duas-notas { display: grid; grid-template-columns: 34fr 66fr; gap: 0.25rem var(--espaco); align-items: stretch; }
   .legenda { font-size: 0.75rem; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; color: var(--suave); }
-  .duas-notas .grande { flex-direction: column; justify-content: center; gap: 0.25rem; padding: 0.5rem; text-align: center; font-size: 1.05rem; line-height: 1.2; overflow-wrap: anywhere; }
+  /* Na mesma altura dos botões principais das outras telas (--toque-grande): uma linha só, com o play (ou o stop) como marca no FUNDO, apagada e centralizada atrás do texto, em vez de um ícone empilhado sobre o texto.
+     O `isolation` faz o `z-index: -1` do ícone ficar atrás do texto e acima do fundo do botão. O estado continua dito pelo texto ("Parar · 14 s"), não só pelo desenho. */
+  .duas-notas .grande { isolation: isolate; flex-direction: row; justify-content: center; gap: 0.25rem; padding: 0 0.5rem; text-align: center; font-size: 1.05rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .fundo { position: absolute; inset: 0; z-index: -1; display: flex; align-items: center; justify-content: center; opacity: 0.2; pointer-events: none; } /* centralizado atrás do texto; o SVG do Icone já é aria-hidden */
+  /* Atrás do texto, o ícone tira contraste dele: no botão CHEIO (o Lá) a 20% o texto cairia a 3,9:1 no tema claro (mínimo 4,5:1); a 12% fica em 4,5:1 ou mais em todos os temas. No de contorno, a 20% sobram mais de 6:1. */
+  .tocar-la .fundo { opacity: 0.12; }
   .tocar-nota { border: var(--borda-destaque); }
   /* O botão da nota escolhida é de contorno (fundo da superfície): o fio de progresso leva a cor de acento, e não a do texto de um botão cheio. */
   .tocar-nota :global(.barra) { background: var(--acento); }
