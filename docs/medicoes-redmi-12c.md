@@ -6,26 +6,31 @@ O que medir, como e onde guardar os números do trabalho de "app leve em celular
 
 | Item | PR | O que muda | Cenário |
 |---|---|---|---|
-| LEVE-03 | #475 | o contexto de áudio é suspenso ao parar o hino e o metrônomo | E |
-| LEVE-02 | #476 | hinário em `$state.raw` (sem proxies por objeto lido) | A, B |
-| LEVE-01a | #477 | sons gravados carregam só as notas do hino por voz e soltam o que a voz deixou | C |
-| LEVE-07a | #478 | `content-visibility: auto` nas linhas da lista | B |
+| LEVE-03 | #475 (mesclada) | o contexto de áudio é suspenso ao parar o hino e o metrônomo | E |
+| LEVE-02 | #476 (mesclada) | hinário em `$state.raw` (sem proxies por objeto lido) | A, B |
+| LEVE-01a | #477 (mesclada) | sons gravados carregam só as notas do hino por voz e soltam o que a voz deixou | C |
+| LEVE-07a | #478 (mesclada) | `content-visibility: auto` nas linhas da lista | B |
 
-**A linha de base é o APK do rc31 (0.3.31)**, que ainda não tem nenhuma delas. Depois, o primeiro APK de release com as PRs acima (o rc32, quando houver bump).
+**A linha de base é o APK do rc31 (0.3.31)**, que ainda não tem nenhuma delas. O APK "depois" só vale se for cortado de um commit da `main` que já tenha todas as linhas acima; **em cada linha de resultado, anotar o commit do APK**, para saber quais PRs ele contém (o APK sai de um commit, não de uma lista).
 
 ## Antes de medir
 
-- Sempre o **APK de release** (o de depuração tem ~270 MB e distorce; ver `apk-de-teste.md`).
+- Sempre um APK **tipo release** (o de depuração tem ~270 MB e distorce; ver `apk-de-teste.md`): o de release de verdade para as medidas por `adb`, e a variante com `devtools` (ver abaixo) para o que precisa do inspetor.
 - Anotar: RAM (3 ou 4 GB), versão da MIUI/HyperOS, versão do WebView (aparece no relatório do Diagnóstico de som), os dados instalados (hinário completo, tons de partitura, pacote de sons), a versão e o commit do APK.
 - **MIUI:** a economia de bateria da Xiaomi costuma matar serviços em segundo plano. Se o som parar com a tela apagada, primeiro pôr o app em "Sem restrições" na economia de bateria, antes de supor bug do app.
 - O pacote do app é `app.bibliotecamusical`.
 
 ## Ferramentas
 
-- `chrome://inspect` no PC → o app → **Performance** (tarefas longas) e o painel **WebAudio** (render capacity).
-- `adb shell dumpsys meminfo app.bibliotecamusical` e `adb shell dumpsys meminfo | grep -i sandboxed` (o renderizador do WebView é outro processo).
-- `adb shell dumpsys media.audio_flinger` (trilhas ativas) e `adb shell top -H` no processo do renderizador.
-- `adb shell dumpsys batterystats --reset` e, depois, `adb shell dumpsys batterystats --charged app.bibliotecamusical`; `adb shell dumpsys battery` para a temperatura.
+**Funcionam com o APK de release (só `adb`):**
+
+- **Memória do app:** `adb shell dumpsys meminfo app.bibliotecamusical`.
+- **Memória do renderizador (outro processo):** todo WebView aparece como `...webview:sandboxed_process0:...`, e o Chrome ou outro app com WebView também casa, então primeiro **feche os outros apps com WebView** e ache o PID ligado ao app: `adb shell pidof app.bibliotecamusical` e `adb shell ps -A | grep -i sandboxed` (ou `adb shell dumpsys activity processes | grep -i -A3 bibliotecamusical`); confira o PID olhando se o `dumpsys meminfo <pid>` muda ao abrir e fechar o app. Depois, `adb shell dumpsys meminfo <pid>`.
+- **CPU do renderizador:** `adb shell top -H -p <pid-do-renderizador>` (sem o `-p` o `top -H` lista as threads de todo o sistema).
+- **Trilhas de áudio ativas:** `adb shell dumpsys media.audio_flinger`.
+- **Bateria e temperatura:** o `batterystats` só acumula consumo com o aparelho **na bateria**; com o cabo do adb ele está carregando e o consumo e a temperatura saem distorcidos. Use `adb` por Wi-Fi (`adb pair` e `adb connect`, com o cabo solto), ou simule: `adb shell dumpsys battery unplug`, medir, e `adb shell dumpsys battery reset` ao final. Antes, `adb shell dumpsys batterystats --reset`; depois, `adb shell dumpsys batterystats --charged app.bibliotecamusical` e `adb shell dumpsys battery`.
+
+**Precisam do inspetor do WebView (`chrome://inspect`: Performance para tarefas longas, painel WebAudio para a render capacity, `performance.now()` no console):** o `tauri` do app não tem a feature `devtools` (`src-tauri/Cargo.toml`) e nada liga a depuração remota do WebView, então o APK de release **provavelmente não aparece** no `chrome://inspect`. Para os cenários A, B e D, gere um build "tipo release inspecionável" **com a feature `devtools` e usado nas duas pontas da comparação** (o do commit da linha de base e o do commit "depois"), de modo que a feature não vire diferença entre eles. Esse build é só de medição e não é publicado. Sem ele, ficam só as medidas por `adb` acima.
 
 ## Cenários
 
