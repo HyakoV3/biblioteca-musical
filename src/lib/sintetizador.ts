@@ -94,7 +94,7 @@ export class Sintetizador {
    * que ficou para trás quando `aPartirDe` não é 0, para o tempo decorrido e a duração continuarem na mesma régua).
    */
   async tocar(vozes: Voz[], opcoes: Opcoes, partida: Partida = {}): Promise<number> {
-    this.parar();
+    this.silenciar(); // sem suspender: um salto na barra ou uma troca de andamento refaz o agendamento com o hino tocando, e `resume()` custa ~200 ms no Android
     const ctx = await this.contextoPronto(partida);
     const { mestre, ganhos } = montarCadeia(ctx, vozes, opcoes.volumes);
     this.mestre = mestre;
@@ -130,7 +130,7 @@ export class Sintetizador {
 
   /** Para tudo e fecha o contexto de áudio (o `parar()` sozinho o deixa aberto, para o próximo hino). Para quem cria uma instância própria e a descarta, como o diagnóstico de som. */
   fechar(): void {
-    this.parar();
+    this.silenciar();
     this.descartarContexto();
   }
 
@@ -169,7 +169,15 @@ export class Sintetizador {
     if (g && this.ctx) g.gain.setTargetAtTime(valor, this.ctx.currentTime, 0.015);
   }
 
+  /** Para o hino e, com o contexto rodando, o suspende: parado, a thread de áudio não deve seguir calculando silêncio. O próximo `tocar()` o retoma (`contextoPronto`). */
   parar() {
+    this.silenciar();
+    const ctx = this.ctx;
+    if (ctx && ctx.state === "running") void ctx.suspend().catch(() => {});
+  }
+
+  /** Para as fontes, esvazia a fila dos gravados e desliga o mestre, sem tocar no estado do contexto. */
+  private silenciar() {
     for (const o of this.fontes) tentar(() => o.stop());
     this.fontes = [];
     for (const inst of this.reaisAtivos) {

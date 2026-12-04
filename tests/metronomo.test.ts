@@ -320,6 +320,9 @@ function contextoFalso() {
     resume: vi.fn(async () => {
       ctx.state = "running";
     }),
+    suspend: vi.fn(async () => {
+      ctx.state = "suspended";
+    }),
     close: vi.fn(async () => {
       ctx.state = "closed";
     }),
@@ -387,6 +390,41 @@ describe("Metronomo (casca)", () => {
     await p;
     expect(m.ligado).toBe(false);
     expect(oscs).toHaveLength(0);
+    expect(ctx.suspend).toHaveBeenCalledTimes(1); // o contexto acordou depois do Parar: não fica rodando à toa
+    expect(ctx.state).toBe("suspended");
+  });
+
+  it("parar suspende o contexto (a thread de áudio não calcula silêncio parada), e iniciar de novo o retoma e liga", async () => {
+    const { ctx } = contextoFalso();
+    const m = new Metronomo({ contexto: () => ctx as never });
+    const interrompeu = vi.fn();
+    m.aoInterromper = interrompeu;
+    await m.iniciar();
+    m.parar();
+    expect(ctx.suspend).toHaveBeenCalledTimes(1);
+    expect(ctx.state).toBe("suspended");
+    ctx.onstatechange?.(); // a suspensão própria não é "o sistema tirou o áudio"
+    expect(interrompeu).not.toHaveBeenCalled();
+    await m.iniciar();
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+    expect(m.ligado).toBe(true);
+    m.parar();
+    m.parar(); // já suspenso: não suspende de novo
+    expect(ctx.suspend).toHaveBeenCalledTimes(2);
+  });
+
+  it("parar e iniciar de novo antes de o 1º áudio acordar: o iniciar mais novo é o dono do contexto (não é suspenso)", async () => {
+    const { ctx } = contextoFalso();
+    const liberar: (() => void)[] = [];
+    ctx.resume = vi.fn(() => new Promise<void>((ok) => liberar.push(() => ((ctx.state = "running"), ok()))));
+    const m = new Metronomo({ contexto: () => ctx as never });
+    const velho = m.iniciar();
+    m.parar();
+    const novo = m.iniciar();
+    liberar.forEach((l) => l());
+    await Promise.all([velho, novo]);
+    expect(ctx.suspend).not.toHaveBeenCalled();
+    expect(m.ligado).toBe(true);
   });
 
   it("o sistema tirar o áudio com o metrônomo ligado para e avisa", async () => {
