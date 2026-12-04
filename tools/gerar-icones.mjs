@@ -51,6 +51,11 @@ const NOMES = {
   alinhar_esquerda: "outline-format-align-left",
   alinhar_direita: "outline-format-align-right",
   centralizar: "outline-format-align-center",
+  // Ações de uma gravação guardada (Gravador): só o ícone na linha, com o nome em aria-label e title. Apagar tem dois estados: a lixeira e, pedindo confirmação, a lixeira com X (apagar de vez), em vermelho.
+  editar: "outline-edit", // lápis: Renomear
+  compartilhar: "outline-share", // três pontos ligados: Enviar
+  apagar: "outline-delete", // lixeira
+  apagar_mesmo: "outline-delete-forever", // lixeira com X: confirmação de apagar
   automatico: "outline-auto-mode", // duas setas em círculo com uma estrela: "o app escolhe sozinho" (a opção Automático do Ajustes, no lugar da palavra, para ganhar largura)
 };
 // Só tags de desenho: o corpo do SVG é inserido na página com {@html}, então nada além disso pode passar.

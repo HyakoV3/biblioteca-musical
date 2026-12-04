@@ -1747,8 +1747,8 @@ async function principal() {
   const pedeConfirmar = await av(`({ itens: document.querySelectorAll('.gravacao-item').length, texto: (document.querySelector('.gravacao-item .apagar')?.textContent.trim() ?? null) })`);
   confere(pedeConfirmar.itens === 1 && /Really delete|Apagar mesmo|Borrar de verdad/.test(pedeConfirmar.texto), `Gravador: o primeiro toque em Apagar só pede confirmação (nada some): ${JSON.stringify(pedeConfirmar)}`);
   await dormir(4300); // sem o segundo toque o botão volta
-  const voltou = await av(`({ itens: document.querySelectorAll('.gravacao-item').length, texto: (document.querySelector('.gravacao-item .apagar')?.textContent.trim() ?? null) })`);
-  confere(voltou.itens === 1 && /^(Delete|Apagar|Borrar)$/.test(voltou.texto), `Gravador: sem o segundo toque a confirmação some e a gravação fica: ${JSON.stringify(voltou)}`);
+  const voltou = await av(`({ itens: document.querySelectorAll('.gravacao-item').length, texto: (document.querySelector('.gravacao-item .apagar')?.textContent.trim() ?? null), nome: (document.querySelector('.gravacao-item .apagar')?.getAttribute('aria-label') ?? null) })`);
+  confere(voltou.itens === 1 && voltou.texto === '' && /^(Delete|Apagar|Borrar):/.test(voltou.nome ?? ''), `Gravador: sem o segundo toque a confirmação some (o botão volta a ser só o ícone, com o nome no aria-label) e a gravação fica: ${JSON.stringify(voltou)}`);
   await apagarPrimeira();
   const apagou = await av(`({ itens: document.querySelectorAll('.gravacao-item').length, resumo: !!document.getElementById('resumo-gravacoes'), vazio: !!document.getElementById('lista-vazia') })`);
   confere(apagou.itens === 0 && apagou.resumo === false && apagou.vazio === true, `Gravador: confirmando, a gravação é apagada e a lista volta ao estado vazio: ${JSON.stringify(apagou)}`);

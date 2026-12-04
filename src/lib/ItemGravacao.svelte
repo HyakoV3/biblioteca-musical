@@ -2,6 +2,7 @@
   import { onDestroy, tick } from "svelte";
   import { Confirmacao } from "./confirmacao.svelte";
   import { compartilharGravacao, contextoFoiCopiado, nomeDoArquivo, podeCompartilhar, tipoSemCodec } from "./compartilhar";
+  import Icone from "./Icone.svelte";
   import { contextoValido, linhaDoFiltro, linhasDoContexto, resumoDoContexto, textoDoEnvio as montarTextoDoEnvio } from "./contexto";
   import { corrigirDuracao, formatarTamanho, formatarTempo, nomeDoFormato } from "./gravador";
   import { gravacoes, type MetaGravacao, type Mudancas } from "./gravacoes";
@@ -277,14 +278,15 @@
   {/if}
   <div class="acoes">
     {#if !url}
-      <button class="botao ouvir" onclick={ouvir} disabled={carregando} aria-label={`${t("gravador.ouvir")}: ${nome}`}>{t("gravador.ouvir")}</button>
+      <button class="botao acao ouvir" onclick={ouvir} disabled={carregando} aria-label={`${t("gravador.ouvir")}: ${nome}`} title={t("gravador.ouvir")}><Icone nome="play" tamanho={24} /></button>
     {/if}
-    <button class="botao renomear-botao" bind:this={botaoRenomear} disabled={editando} onclick={comecarRenomear} aria-label={`${t("gravador.renomear")}: ${nome}`}>{t("gravador.renomear")}</button>
+    <button class="botao acao renomear-botao" bind:this={botaoRenomear} disabled={editando} onclick={comecarRenomear} aria-label={`${t("gravador.renomear")}: ${nome}`} title={t("gravador.renomear")}><Icone nome="editar" tamanho={24} /></button>
     {#if sePodeEnviar}
-      <button class="botao enviar" onclick={pedirEnvio} disabled={enviando} aria-label={`${t("gravador.enviar")}: ${nome}`}>{t("gravador.enviar")}</button>
+      <button class="botao acao enviar" onclick={pedirEnvio} disabled={enviando} aria-label={`${t("gravador.enviar")}: ${nome}`} title={t("gravador.enviar")}><Icone nome="compartilhar" tamanho={24} /></button>
     {/if}
-    <button class="botao apagar" class:perigo={confirmacao.pendente} onclick={apagar} onfocus={confirmacao.aoFocar} onblur={confirmacao.retomar} aria-label={`${confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}: ${nome}`}>
-      {confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}
+    <button class="botao acao apagar" class:perigo={confirmacao.pendente} class:confirmando={confirmacao.pendente} onclick={apagar} onfocus={confirmacao.aoFocar} onblur={confirmacao.retomar} aria-label={`${confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}: ${nome}`} title={confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}>
+      <Icone nome={confirmacao.pendente ? "apagar_mesmo" : "apagar"} tamanho={24} />
+      {#if confirmacao.pendente}<span>{t("gravador.apagar_mesmo")}</span>{/if}
     </button>
     <span class="so-leitor" role="status">{confirmacao.pendente ? t("gravador.apagar_aviso", { nome }) : ""}</span>
   </div>
@@ -310,9 +312,11 @@
   .marca { justify-self: start; padding: 0.1rem 0.5rem; border: var(--borda-destaque); border-radius: var(--raio); font-size: 0.85rem; font-weight: 700; }
   .info, .erro-item { margin: 0; font-variant-numeric: tabular-nums; }
   audio { width: 100%; }
+  /* As ações são só o ícone, todas na mesma linha, repartindo a largura; o nome fica no aria-label e no title. */
   .acoes { display: flex; flex-wrap: wrap; gap: var(--espaco); }
-  .acoes .botao { flex: 1 1 5.5rem; min-height: var(--toque-minimo); }
-  /* Confirmando: borda e texto em destaque (não só a cor: o texto do botão muda para "Apagar mesmo?"). */
+  .acoes .acao { flex: 1 1 0; min-width: var(--toque-minimo); min-height: var(--toque-minimo); display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+  /* Confirmando: o ícone vira a lixeira com X, a borda fica vermelha e GANHA o texto "Apagar mesmo?" (não só a cor: quem não distingue cores ou não vê o ícone lê o texto). */
+  .acoes .acao.confirmando { flex: 2 1 auto; }
   .estrela { flex: none; min-width: 2.75rem; min-height: var(--toque-minimo); font-size: 1.5rem; line-height: 1; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); color: var(--texto); cursor: pointer; }
   .estrela[aria-pressed="true"] { border: var(--borda-destaque); }
   .renomear { display: grid; gap: var(--espaco); }
