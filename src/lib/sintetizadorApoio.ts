@@ -1,7 +1,7 @@
 // O apoio do `Sintetizador`: o que não depende do estado dele (o prazo do `resume()`, a cadeia de ganhos e a carga dos sons gravados).
 
 import type { Opcoes, Voz } from "./agendamento";
-import type { Gravados, InstrumentoGravado } from "./gravados";
+import { notasDistintas, type Gravados, type InstrumentoGravado } from "./gravados";
 import { ehRealista } from "./realista";
 
 /** Quanto o `resume()` do contexto de áudio pode demorar antes de o hino desistir e avisar (ms). */
@@ -55,7 +55,8 @@ export function carregarGravados(reais: Gravados, ctx: AudioContext, pedido: { v
     vozes.map((_, i) => {
       const instrumento = opcoes.instrumentos[i];
       // Se o som gravado não carregar (pacote removido, sem arquivo), a voz toca na síntese padrão.
-      return instrumento && ehRealista(instrumento) ? reais.carregar(ctx, instrumento, i, ganhos[i]).catch(() => null) : null;
+      const notas = notasDistintas(vozes[i]!.notas.map((n) => n[2] + opcoes.transposicao));
+      return instrumento && ehRealista(instrumento) ? reais.carregar(ctx, instrumento, i, ganhos[i]!, notas).catch(() => null) : null;
     }),
   );
 }
