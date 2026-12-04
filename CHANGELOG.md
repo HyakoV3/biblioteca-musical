@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.3.32] (2026-12-04)
+
+### Mudanças
+
+#### Novidades
+
+* laço da fase 2 com várias notas (Lá3, Lá4, Lá5, Lá6) (#473)
+* ações da gravação guardada só com ícone, na mesma linha (#470)
+* manifesto aponta para o hinário f86b9765 (letras e sincronias corrigidas) (#468)
+
+#### Correções
+
+* botões do Lá e da nota na altura dos outros, com o play no fundo (#471)
+
+#### Desempenho
+
+* content-visibility na lista de hinos (LEVE-07a) (#478)
+* carrega só as notas do hino e solta o instrumento que a voz deixou (LEVE-01a) (#477)
+* suspende o contexto ao parar o hino e o metrônomo (LEVE-03) (#475)
+* hinário em $state.raw (LEVE-02) (#476)
+
+#### Documentação
+
+* roteiro de medição no Redmi 12C (#479)
+* I-61 (instrumentos em qualquer tonalidade no Afinador) e feedback sobre a I-59 (#474)
+
+… e mais 1 mudança(s).
+
+<!-- tezcat: bibliotecamusical v0.3.32 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 1 violação(ões) crítica(s).
+* ⚠️ **OCP** (Open/Closed Principle) — 75 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 3 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.8/100** — 623/626 classe(s) aprovada(s), 3 reprovada(s).
+
 ## [0.3.31] (2026-12-03)
 
 ### Mudanças
