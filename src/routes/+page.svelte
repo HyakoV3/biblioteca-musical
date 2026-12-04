@@ -255,6 +255,8 @@
     background: transparent; border: 0; color: var(--suave); cursor: pointer;
   }
   ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+  /* A lista tem os 480 hinos e é remontada a cada volta de um hino: o navegador pula o layout e a pintura das linhas fora da tela. O tamanho de reserva é o da linha (a altura mínima de toque) e `auto` lembra a medida real depois da 1ª vez, para a barra de rolagem não pular. As linhas seguem na árvore de acessibilidade e focáveis. */
+  li { content-visibility: auto; contain-intrinsic-block-size: auto var(--toque-grande); }
   li > a {
     min-height: var(--toque-grande); box-sizing: border-box; display: flex; align-items: center; gap: 0.8rem;
     padding: 0.5rem 0.9rem; text-decoration: none; color: var(--texto);
