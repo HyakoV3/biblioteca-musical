@@ -115,8 +115,12 @@ O JSON do `contexto` preenche um template por idioma; o resultado vai no `EXTRA_
 - Com: hino 10, "Prossegui vitoriosos em Cristo"
 - Vozes no fone: soprano, tenor e baixo _(sem o contralto)_
 - Andamento: 60 bpm _(original 69)_
+- Partes tocadas: introdução, 1ª vez, 2ª vez e final
 - Tom: +1 semitom (de Si♭ maior para Si maior)
+- Filtro de ruído: Médio
 ```
+
+A linha "Partes tocadas" só existe com o hino tocado **inteiro** (fica entre o andamento e o tom). A do filtro (I-48) vem por último e diz "Sem filtro de ruído" quando está desligado; não está no `contexto`, e sim em `MetaGravacao.filtro`, e gravações antigas não a têm. Se algo mudou durante a gravação, o texto termina com "Os valores são do início."
 
 ```md
 *Gravação com contexto*
@@ -130,6 +134,7 @@ Regras: linhas **opcionais** somem quando não se aplicam (sem voz tirada, trans
 
 ## Onde guardar no app
 
+- `filtro` (I-48) é outro campo opcional do `meta` (e da sessão de recuperação): o filtro de ruído que **de fato valeu** (um que não carregou conta como `desligado`).
 - `contexto` é um **campo novo e opcional** no registro `meta` do IndexedDB, **sem migrar o banco** (acrescentar campo é compatível: gravações antigas ficam sem `contexto`).
 - Versão `v: 1` no objeto; ao ler, **ignorar campos que não conhece** e **não os apagar**.
 - A lista de gravações mostra uma **linha pequena** com o texto, e o botão **Enviar** leva o texto.
