@@ -1,24 +1,44 @@
 // Instrumentos gravados (smplr/Soundfont) já carregados, um por (instrumento, voz): as amostras demoram a decodificar e se reaproveitam.
+// Cada um decodifica SÓ as notas que o hino usa naquela voz (cada nota inteira, decodificada, pesa ~0,6 MB): sem isso eram as 57 do arquivo, ~34 MB por voz.
 import { Soundfont } from "smplr";
 import { REALISTAS, urlDoRealista, type RealistaId } from "./realista";
 import { armazenamentoDoSmplr } from "./sons/armazenamento";
 
 export type InstrumentoGravado = ReturnType<typeof Soundfont>;
 
+type Carregado = { inst: InstrumentoGravado; saida: GainNode; notas: ReadonlySet<number> };
+
+/** As notas MIDI distintas (já arredondadas) de um conjunto de alturas, em ordem. */
+export const notasDistintas = (midis: Iterable<number>): number[] => [...new Set([...midis].filter(Number.isFinite).map((m) => Math.round(m)))].sort((a, b) => a - b);
+
 export class Gravados {
-  private porVoz = new Map<string, { inst: InstrumentoGravado; saida: GainNode }>();
+  private porVoz = new Map<string, Carregado>();
+  /** A última carga de cada voz: as chamadas da MESMA voz andam uma de cada vez (senão uma soltaria o instrumento que a outra ainda espera, e a voz ficaria muda). */
+  private fila = new Map<number, Promise<unknown>>();
 
   /**
-   * Instrumento gravado pronto para tocar, ligado ao volume da voz. Cada (instrumento, voz) tem o seu: as amostras
-   * demoram a carregar e ficam guardadas. Se o carregamento falhar, esquece o instrumento para tentar de novo.
+   * Instrumento gravado pronto para tocar, ligado ao volume da voz, com ao menos as `notas` carregadas. Cada (instrumento, voz) tem o seu.
+   * Se o hino (ou o tom) pede nota que o carregado não tem, o instrumento é solto e refeito com as notas novas; se a voz trocou de
+   * instrumento, o antigo dela é solto. Se o carregamento falhar, esquece o instrumento para tentar de novo.
    */
-  async carregar(ctx: AudioContext, id: RealistaId, voz: number, destino: GainNode): Promise<InstrumentoGravado> {
+  carregar(ctx: AudioContext, id: RealistaId, voz: number, destino: GainNode, notas: readonly number[]): Promise<InstrumentoGravado> {
+    const minha = (this.fila.get(voz) ?? Promise.resolve()).catch(() => {}).then(() => this.carregarAgora(ctx, id, voz, destino, notas));
+    this.fila.set(voz, minha);
+    const limpar = () => void (this.fila.get(voz) === minha && this.fila.delete(voz));
+    minha.then(limpar, limpar);
+    return minha;
+  }
+
+  private async carregarAgora(ctx: AudioContext, id: RealistaId, voz: number, destino: GainNode, notas: readonly number[]): Promise<InstrumentoGravado> {
+    this.soltarOutrosDaVoz(voz, id);
     const chave = `${id}#${voz}`;
-    const r = this.porVoz.get(chave) ?? this.criar(ctx, id, chave);
+    const antigo = this.porVoz.get(chave);
+    if (antigo && !notas.every((n) => antigo.notas.has(n))) this.soltar(chave);
+    const r = this.porVoz.get(chave) ?? this.criar(ctx, id, chave, notas);
     try {
       await r.inst.ready;
     } catch (e) {
-      this.porVoz.delete(chave);
+      if (this.porVoz.get(chave) === r) this.soltar(chave); // só o que falhou: `limpar()` ou outra carga podem ter trocado o da chave
       throw e;
     }
     r.saida.disconnect();
@@ -26,15 +46,35 @@ export class Gravados {
     return r.inst;
   }
 
-  /** Esquece tudo (o contexto em que nasceram foi fechado). */
+  /** Esquece tudo (o contexto em que nasceram foi fechado, ou o pacote de sons saiu). */
   limpar(): void {
-    this.porVoz.clear();
+    for (const chave of [...this.porVoz.keys()]) this.soltar(chave);
   }
 
-  private criar(ctx: AudioContext, id: RealistaId, chave: string) {
+  /** Solta o instrumento (para as notas, esvazia a fila e libera as amostras) e tira do mapa. */
+  private soltar(chave: string): void {
+    const r = this.porVoz.get(chave);
+    this.porVoz.delete(chave);
+    if (!r) return;
+    try {
+      r.inst.dispose();
+    } catch {
+      /* já solto ou contexto fechado: nada a fazer */
+    }
+    r.saida.disconnect();
+  }
+
+  /** A voz deixou o instrumento que tinha: solta os dela que não são o `id` atual. */
+  private soltarOutrosDaVoz(voz: number, id: RealistaId): void {
+    for (const chave of [...this.porVoz.keys()]) if (chave.endsWith(`#${voz}`) && chave !== `${id}#${voz}`) this.soltar(chave);
+  }
+
+  private criar(ctx: AudioContext, id: RealistaId, chave: string, notas: readonly number[]): Carregado {
     const saida = ctx.createGain();
     saida.gain.value = REALISTAS[id].ganho; // iguala o volume ao da síntese equivalente
-    const r = { inst: Soundfont(ctx, { instrumentUrl: urlDoRealista(id), storage: armazenamentoDoSmplr, destination: saida, volume: 100 }), saida };
+    // `nearest`: uma nota que ficou de fora (fora do arquivo do instrumento, por exemplo) toca a mais próxima, em vez de calar.
+    const inst = Soundfont(ctx, { instrumentUrl: urlDoRealista(id), storage: armazenamentoDoSmplr, destination: saida, volume: 100, notesToLoad: { notes: [...notas], fallback: "nearest" } });
+    const r = { inst, saida, notas: new Set(notas) };
     this.porVoz.set(chave, r);
     return r;
   }
