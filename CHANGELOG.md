@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.3.31] (2026-12-03)
+
+### Mudanças
+
+#### Novidades
+
+* registra o filtro de ruído que valeu na gravação (I-48) (#465)
+* opção para desligar o aviso "Gravação guardada" da tela do hino (#464)
+* lista as partes do hino por que a gravação passou (#462)
+* fase 2 grava uma nota e confere no detector do Afinador (I-58) (#460)
+* texto do microfone em pt, en e es (#456)
+* chama o getUserMedia de verdade no simulador (#455)
+* Info.ios.plist (microfone e áudio em segundo plano) e sonda do mediaDevices (#451)
+* no iOS grava MP4/AAC primeiro (sem Ogg) e cobre o envio pela Web Share (#452)
+
+#### Código
+
+* zera os FAIL de verificar-versoes.py e gravador.test.ts (#461)
+* divide a sonda do WKWebView por assunto (Tezcat) (#449)
+
+… e mais 7 mudança(s).
+
+<!-- tezcat: bibliotecamusical v0.3.31 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ⚠️ **SRP** (Single Responsibility Principle) — 44 aviso(s).
+* ⚠️ **OCP** (Open/Closed Principle) — 74 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ⚠️ **Clean Code** (tamanho, nesting, parâmetros) — 672 aviso(s).
+
+* 🟢 Score médio **97.8/100** — 624/624 classe(s) aprovada(s).
+
 ## [0.3.30] (2026-12-02)
 
 ### Mudanças
