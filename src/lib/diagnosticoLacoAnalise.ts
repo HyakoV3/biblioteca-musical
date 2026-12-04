@@ -3,7 +3,7 @@
 
 import { PICO_DO_APP_MIN_DBFS, PISO_ALTO_DBFS, medirPiso, medirTom, percentil, picoDbfs, rmsDbfs, silencioDigital } from "./diagnosticoSom";
 import { lerNoDetector } from "./diagnosticoLacoDetector";
-import { GRAVADO_MINIMO_S, GRAVADO_MUDO_PICO_DBFS, LACO_HZ, type MedidasDoLaco, type ResultadoDoLaco } from "./diagnosticoLacoTipos";
+import { GRAVADO_MINIMO_S, GRAVADO_MUDO_PICO_DBFS, LACO_MARGEM_MS, LACO_MIDI, LACO_NOTAS, LACO_NOTA_MS, inicioDaNotaMs, type MedidasDoLaco, type NotaDoLaco, type ResultadoDoLaco } from "./diagnosticoLacoTipos";
 
 /** O tamanho do quadro da medida (amostras), igual ao bloco do resto do diagnóstico. */
 export const QUADRO = 4096;
@@ -35,19 +35,46 @@ function quebrouAntes(c: Colhido): ResultadoDoLaco | null {
   return gravacaoMuda(c.amostras) ? "gravou_mudo" : null;
 }
 
+/** O pedaço do arquivo onde a nota de índice `i` deve estar, sem as margens (ms): o que o app toca num horário conhecido, a partir do começo da gravação. */
+function trechoDaNota(a: Float32Array, taxa: number, i: number): Float32Array {
+  const ms = (v: number) => Math.min(a.length, Math.max(0, Math.round((v * taxa) / 1000)));
+  return a.subarray(ms(inicioDaNotaMs(i) + LACO_MARGEM_MS), ms(inicioDaNotaMs(i) + LACO_NOTA_MS - LACO_MARGEM_MS));
+}
+
+/** O que se viu de uma nota: o Goertzel dela contra o piso (está no arquivo?) e, estando, o detector do Afinador sobre o trecho dela (reconhece?). */
+function analisarNota(c: Colhido, piso: ReturnType<typeof medirPiso>, i: number): NotaDoLaco {
+  const alvo = LACO_NOTAS[i]!;
+  const trecho = trechoDaNota(c.amostras, c.taxa, i);
+  const tom = medirTom(quadrosDe(trecho), c.taxa, alvo.hz, piso);
+  const medidas = { midi: alvo.midi, nivelDb: tom.nivelDb, snrDb: tom.snrDb ?? undefined };
+  if (tom.resultado !== "detectado") return { ...medidas, resultado: "sem_nota" };
+  const { ok, ...leitura } = lerNoDetector(trecho, c.taxa, alvo.midi);
+  return { ...medidas, ...leitura, resultado: ok ? "ok" : "detector_nao_reconheceu" };
+}
+
+/** O veredito do laço a partir das notas: as essenciais decidem (sem a nota no arquivo → gravou sem nota; com ela, mas sem o detector → não reconheceu); só o grave falhando é "ok_sem_grave". */
+function juntarNotas(notas: readonly NotaDoLaco[]): ResultadoDoLaco {
+  const essenciais = notas.filter((_, i) => LACO_NOTAS[i]!.essencial);
+  if (essenciais.some((n) => n.resultado === "sem_nota")) return "gravou_sem_nota";
+  if (essenciais.some((n) => n.resultado === "detector_nao_reconheceu")) return "detector_nao_reconheceu";
+  return notas.every((n) => n.resultado === "ok") ? "ok" : "ok_sem_grave";
+}
+
+/** O RMS (dBFS, mediana dos quadros) do trecho do Lá5, como era com uma nota só: não mistura os outros tons nem os intervalos. */
+const rmsDoLa5 = (c: Colhido): number => percentil(quadrosDe(trechoDaNota(c.amostras, c.taxa, LACO_NOTAS.findIndex((n) => n.midi === LACO_MIDI))).map(rmsDbfs), 0.5);
+
 /**
- * O veredito do laço, na ordem do caminho: não tocou (pico baixo no fim do grafo do app) → não gravou (sem arquivo ou curto demais) → gravou mudo → ambiente barulhento demais (inconclusivo) → gravou
- * sem a nota (Goertzel em `LACO_HZ` não passa contra o piso do próprio arquivo) → o detector do Afinador não acusa o Lá5 dentro da tolerância → ok.
+ * O veredito do laço, na ordem do caminho: não tocou (pico baixo no fim do grafo do app) → não gravou (sem arquivo ou curto demais) → gravou mudo → ambiente barulhento demais (inconclusivo) → por nota
+ * (`juntarNotas`): gravou sem a nota (Goertzel não passa contra o piso do próprio arquivo) → o detector do Afinador não a reconhece dentro da tolerância → ok. As medidas do nível de cima são as do Lá5.
  */
 export function analisarLaco(c: Colhido): AnaliseDoLaco {
   const antes = quebrouAntes(c);
   if (antes) return { resultado: antes };
-  const { quietos, comSom } = separar(quadrosDe(c.amostras));
-  const piso = medirPiso(quietos, c.taxa, [LACO_HZ]);
+  const { quietos } = separar(quadrosDe(c.amostras));
+  const piso = medirPiso(quietos, c.taxa, LACO_NOTAS.map((n) => n.hz));
   if (piso.rmsDb > PISO_ALTO_DBFS) return { resultado: "inconclusivo" };
-  const tom = medirTom(comSom, c.taxa, LACO_HZ, piso);
-  const medidas: MedidasDoLaco = { nivelDb: tom.nivelDb, snrDb: tom.snrDb ?? undefined, rmsDb: percentil(comSom.map(rmsDbfs), 0.5) };
-  if (tom.resultado !== "detectado") return { resultado: "gravou_sem_nota", ...medidas };
-  const { ok, ...leitura } = lerNoDetector(c.amostras, c.taxa);
-  return { resultado: ok ? "ok" : "detector_nao_reconheceu", ...medidas, ...leitura };
+  const notas = LACO_NOTAS.map((_, i) => analisarNota(c, piso, i));
+  const referencia = notas.find((n) => n.midi === LACO_MIDI);
+  const { midi: _midi, resultado: _resultado, ...doLa5 } = referencia ?? { midi: LACO_MIDI, resultado: "sem_nota" as const };
+  return { resultado: juntarNotas(notas), ...doLa5, rmsDb: rmsDoLa5(c), notas };
 }

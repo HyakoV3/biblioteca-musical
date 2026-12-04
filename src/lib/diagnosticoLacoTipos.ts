@@ -3,19 +3,40 @@
 
 import { frequenciaDe } from "./afinador";
 
+/** Os pontos da faixa que o laço confere. */
+export type FaixaDaNota = "grave" | "medio" | "agudo" | "muito_agudo";
+export type NotaAlvo = { midi: number; hz: number; faixa: FaixaDaNota; essencial: boolean };
+
 /**
- * A nota do laço: Lá5 (880 Hz, MIDI 81). Escolha: a caixinha de um celular barato rende pouco abaixo de ~800 Hz (por isso os bipes da fase 1 são de 1 kHz para cima) e o detector
- * (`detector.ts`) vai de 30 a 2100 Hz, então o Lá5 serve às duas coisas; é exato em 440 Hz (0 cents), fica na oitava 5 do Afinador (2 a 6) e longe dos harmônicos de 60 Hz da rede (900 Hz não).
+ * As notas do laço, todas Lá (as oitavas 3 a 6): 220, 440, 880 e 1760 Hz. Escolha: cobrem do baixo ao soprano do hinário e ficam dentro dos 30 a 2100 Hz do detector (`detector.ts`); são exatas
+ * (0 cents) e nenhuma cai num múltiplo de 50 ou 60 Hz (o zumbido da rede). A caixinha de um celular barato rende pouco abaixo de ~800 Hz (por isso os bipes da fase 1 são de 1 kHz para cima): o
+ * Lá3 é só INFORMATIVO (`essencial: false`) e falhar nele não reprova o laço, vira "ok_sem_grave"; as outras três reprovam como o Lá5 sozinho reprovava.
  */
+export const LACO_NOTAS: readonly NotaAlvo[] = [
+  { midi: 57, hz: frequenciaDe(57), faixa: "grave", essencial: false },
+  { midi: 69, hz: frequenciaDe(69), faixa: "medio", essencial: true },
+  { midi: 81, hz: frequenciaDe(81), faixa: "agudo", essencial: true },
+  { midi: 93, hz: frequenciaDe(93), faixa: "muito_agudo", essencial: true },
+];
+/** O Lá5, a nota de referência das medidas que o relatório já trazia no nível de cima (nível, SNR, leituras...). */
 export const LACO_MIDI = 81;
 export const LACO_HZ = frequenciaDe(LACO_MIDI);
 
-/** O que se espera do tempo: silêncio gravado antes da nota (dá o piso do ambiente), a duração da nota e a cauda depois dela (ms). */
+/** O que se espera do tempo: silêncio gravado antes (dá o piso do ambiente), a duração de cada nota, o intervalo entre elas e a cauda depois da última (ms). */
 export const LACO_ANTES_MS = 600;
 export const LACO_NOTA_MS = 1500;
+export const LACO_ENTRE_MS = 400;
 export const LACO_DEPOIS_MS = 400;
-/** Gravação mais curta que isto (s) não vale: o gravador entregou um arquivo truncado. */
-export const GRAVADO_MINIMO_S = 1;
+/** Folga (ms) com que o app agenda a 1ª nota depois do silêncio inicial (`currentTime + 0.05`); entra na conta de quando cada nota começa na gravação. */
+export const LACO_PARTIDA_MS = 50;
+/** Da nota de índice `i` em diante: quando ela começa (ms desde o começo do arquivo, sem a latência de partida do gravador nem a de saída de áudio, que a margem absorve). */
+export const inicioDaNotaMs = (i: number): number => LACO_ANTES_MS + LACO_PARTIDA_MS + i * (LACO_NOTA_MS + LACO_ENTRE_MS);
+/** Quanto se tira do começo e do fim de cada nota na análise (ms): o som ainda sobe, e a partida do gravador e o atraso do codec deslocam a nota um pouco. */
+export const LACO_MARGEM_MS = 300;
+/** Quanto dura a execução toda (ms): do silêncio inicial à cauda depois da última nota. */
+export const LACO_TOTAL_MS = inicioDaNotaMs(LACO_NOTAS.length - 1) + LACO_NOTA_MS + LACO_DEPOIS_MS;
+/** Gravação mais curta que isto (s) não vale: o gravador entregou um arquivo truncado (sem o trecho analisado da última nota). */
+export const GRAVADO_MINIMO_S = (inicioDaNotaMs(LACO_NOTAS.length - 1) + LACO_NOTA_MS - LACO_MARGEM_MS) / 1000;
 /** Pico (dBFS) do arquivo abaixo do qual a gravação é tida como muda (um microfone de verdade tem pico de ruído acima disto, mesmo numa sala quieta). */
 export const GRAVADO_MUDO_PICO_DBFS = -85;
 
@@ -27,9 +48,13 @@ export const FRACAO_CORRETA_MIN = 0.6;
 /** De quanto em quanto se lê uma janela do arquivo (ms), como o Afinador ao vivo (`PASSO_MS` de `escutaAudio.ts`). */
 export const PASSO_DA_LEITURA_MS = 50;
 
-export type ResultadoDoLaco = "ok" | "nao_tocou" | "nao_gravou" | "gravou_mudo" | "gravou_sem_nota" | "detector_nao_reconheceu" | "inconclusivo" | "pulado" | "erro";
+export type ResultadoDoLaco = "ok" | "ok_sem_grave" | "nao_tocou" | "nao_gravou" | "gravou_mudo" | "gravou_sem_nota" | "detector_nao_reconheceu" | "inconclusivo" | "pulado" | "erro";
 
-/** As medidas do laço (todas opcionais: dependem de até onde o laço chegou). */
+/** O que se viu de uma nota: se estava no arquivo e se o detector a reconheceu. */
+export type ResultadoDaNota = "ok" | "sem_nota" | "detector_nao_reconheceu";
+export type NotaDoLaco = { midi: number; resultado: ResultadoDaNota; nivelDb?: number; snrDb?: number; leituras?: number; corretas?: number; midiDetectado?: number | null; centsMediana?: number | null };
+
+/** As medidas do laço (todas opcionais: dependem de até onde o laço chegou). As do nível de cima são as do Lá5. */
 export type MedidasDoLaco = {
   /** Nível (dBFS) da nota na gravação, mediana dos quadros com som; e a SNR sobre o piso do ambiente gravado. */
   nivelDb?: number;
@@ -41,6 +66,8 @@ export type MedidasDoLaco = {
   corretas?: number;
   midiDetectado?: number | null;
   centsMediana?: number | null;
+  /** Uma entrada por nota do laço, na ordem de `LACO_NOTAS`. */
+  notas?: NotaDoLaco[];
 };
 
 /** O laço no relatório. `motivo`: por que foi pulado; `erro`: por que não se pôde avaliar. */

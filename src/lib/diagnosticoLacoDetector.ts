@@ -16,11 +16,11 @@ function maisAcusada(midis: readonly number[]): number | null {
   return melhor;
 }
 
-/** Passa `amostras` (taxa `taxa`) pelo detector e conta as leituras vivas, quantas acusam o Lá5 dentro da tolerância e o veredito do detector. */
-export function lerNoDetector(amostras: Float32Array, taxa: number): LeituraDoDetector {
+/** Passa `amostras` (taxa `taxa`) pelo detector e conta as leituras vivas, quantas acusam a nota `alvoMidi` (o Lá5 por padrão) dentro da tolerância e o veredito do detector. */
+export function lerNoDetector(amostras: Float32Array, taxa: number, alvoMidi: number = LACO_MIDI): LeituraDoDetector {
   const medidor = new Medidor();
   const estabilizador = new Estabilizador();
-  const alvoHz = frequenciaDe(LACO_MIDI);
+  const alvoHz = frequenciaDe(alvoMidi);
   const passo = Math.max(1, Math.round((taxa * PASSO_DA_LEITURA_MS) / 1000));
   const midis: number[] = [];
   const cents: number[] = [];
@@ -30,7 +30,7 @@ export function lerNoDetector(amostras: Float32Array, taxa: number): LeituraDoDe
     midis.push(estado.leitura.midi);
     cents.push(centsEntre(estado.freq, alvoHz));
   }
-  const corretas = cents.filter((c, i) => midis[i] === LACO_MIDI && Math.abs(c) <= TOLERANCIA_CENTS).length;
+  const corretas = cents.filter((c, i) => midis[i] === alvoMidi && Math.abs(c) <= TOLERANCIA_CENTS).length;
   const ok = corretas >= LEITURAS_CORRETAS_MIN && corretas / midis.length >= FRACAO_CORRETA_MIN;
   return { leituras: midis.length, corretas, midiDetectado: maisAcusada(midis), centsMediana: mediana(cents), ok };
 }

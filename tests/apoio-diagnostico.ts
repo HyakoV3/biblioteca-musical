@@ -3,14 +3,14 @@ import type { EstadoNativo } from "../src/lib/diagnosticoRelatorio";
 import type { Ouviu } from "../src/lib/diagnosticoSom";
 import type { Opcoes, Voz } from "../src/lib/agendamento";
 import type { Controle, Deps, Passo } from "../src/lib/diagnosticoSomTeste";
-import { gravacaoSintetica, type Gravacao } from "./apoio-laco";
+import { gravacaoSinteticaNotas, type GravacaoDeNotas } from "./apoio-laco";
 
 // Um mundo falso com RELÓGIO VIRTUAL: `esperar` só avança o tempo. Os tons que o executor agenda ficam registrados, e o "microfone" gera amostras sintéticas (ruído de sala + o tom que estiver tocando,
 // se o cenário diz que o microfone ouve): é o Goertzel de verdade que decide cada cenário.
 // A música: o player falso agenda as notas pelo relógio virtual e o "microfone" soma 3 harmônicos da nota que estiver soando (se `ouve`), só nas primeiras `notasOuvidas`.
 export type CenarioMusica = { ouve?: boolean; notasOuvidas?: number; tocarLanca?: boolean; pararEmS?: number; semitons?: number; origem?: "sintetizado" | "gravado" };
-/** O laço de gravação (I-58): `gravacao` é o que o arquivo decodificado tem (veja `gravacaoSintetica`); as flags quebram um passo. `semSom`: o app não toca a nota (a saída do grafo fica muda a partir do 7º tom). */
-export type CenarioLaco = { gravacao?: Gravacao; semSom?: boolean; gravadorFalha?: boolean; semArquivo?: boolean; decodificarFalha?: boolean; decodificarLixo?: boolean; interrompe?: boolean; sessao?: string | null };
+/** O laço de gravação (I-58): `gravacao` é o que o arquivo decodificado tem (veja `gravacaoSinteticaNotas`); as flags quebram um passo. `semSom`: o app não toca a nota (a saída do grafo fica muda a partir do 7º tom). */
+export type CenarioLaco = { gravacao?: GravacaoDeNotas; semSom?: boolean; gravadorFalha?: boolean; semArquivo?: boolean; decodificarFalha?: boolean; decodificarLixo?: boolean; interrompe?: boolean; sessao?: string | null };
 export type Cenario = { micOuve: boolean; micMudo: boolean; appGera: boolean; estado: string; relogioParado: boolean; partidaMs: number };
 const padrao: Cenario = { micOuve: true, micMudo: false, appGera: true, estado: "running", relogioParado: false, partidaMs: 0 };
 
@@ -152,7 +152,7 @@ export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: stri
         decodificar: async () => {
           if (cl.decodificarFalha) throw new Error("não decodifica");
           if (cl.decodificarLixo) return { amostras: null as unknown as Float32Array, taxa: 48000 };
-          return gravacaoSintetica(cl.gravacao);
+          return gravacaoSinteticaNotas(cl.gravacao);
         },
         sessao: { entrar: () => (log.sessaoEntrou++, { antes: cl.sessao === undefined ? "auto" : cl.sessao, restaurar: () => void (log.sessaoRestaurada++, log.liberacao.push("sessao")) }) },
       };
