@@ -1195,6 +1195,48 @@ Escolher o instrumento por tonalidade (as 12) no cartão "Fixar o meu instrument
 
 ---
 
+## I-62 — App leve em celulares modestos (alvo: Redmi 12C)
+
+- **Status:** em andamento: LEVE-03, LEVE-02, LEVE-01a e LEVE-07a estão na `main` e no rc32 (PRs #475 a #478); roteiro de medição em [`medicoes-redmi-12c.md`](medicoes-redmi-12c.md) (#479); **nada medido em aparelho ainda**.
+- **Origem:** revisão do código, do build do frontend, de um teste de bancada no Node e do relatório de desempenho da auditoria (`docs/auditoria/rodada-202611/17-desempenho-memoria-energia-relatorio.md`, da 0.3.6), em 2026-12-04. Decisão do responsável: LEVE-01, LEVE-03 e LEVE-04 críticos; **esta avaliação rebaixou o LEVE-04 até a medição** (ver abaixo).
+- **Prioridade:** alta
+
+### O aparelho e o objetivo
+O app abrir, tocar e instalar pacotes sem travar, sem tela branca e sem gastar bateria à toa num aparelho de entrada. Redmi 12C: Helio G85 (2 núcleos rápidos e 6 lentos), 3 a 4 GB de RAM, eMMC, Android 12 com MIUI 13 (o modelo `2212ARNC4L` do relatório do diagnóstico, no Android 14). **Memória é o gargalo:** passou do limite, o Android mata o renderizador do WebView (tela branca e o app reinicia).
+
+### Já estava bom (não refazer) e o que não fazer
+- Já bom: `lto`, `codegen-units = 1`, `panic = "abort"` e `strip` no Rust; R8 no release; `adapter-static` com `ssr = false`; índice da busca por pacote; pêndulo do metrônomo com `transform`; sons descompactados em worker; comandos Rust `async`; CSS sem `backdrop-filter`; uma fonte só; filtro de ruído desligado por padrão.
+- **Não mexer** no `opt-level` do Rust, **não tirar o `armv7`** (há aparelhos de 64 bits com sistema de 32), não trocar o smplr, e não mexer no contexto de 48 kHz do gravador nem no do afinador.
+
+### Os itens
+
+| ID | Item | Dif. | Ganho | Estado |
+|---|---|---|---|---|
+| LEVE-03 | Suspender o áudio ao parar (hino e metrônomo) | 2 | Médio | **feito** (#475) |
+| LEVE-02 | Hinário em `$state.raw` | 1 | Alto | **feito** (#476) |
+| LEVE-01a | Sons gravados: só as notas do hino por voz; solta o instrumento que a voz deixou | 2 | Alto | **feito** (#477) |
+| LEVE-07a | `content-visibility: auto` na lista de hinos | 2 | Médio | **feito** (#478); corrigido o corte do anel em #482 |
+| LEVE-04 | Agendar as vozes sintetizadas em janelas, não o hino inteiro | 4 | A medir | **só se** o cenário D mostrar mais de ~300 ms até o som ou estalos: tocar com a tela apagada é o uso principal, e agendar o hino todo de uma vez não depende de temporizador (em janelas, depende do freio do navegador com a página escondida); se for feito, janelas grandes (~30 s) |
+| LEVE-01b | Amostras decodificadas uma vez por instrumento e divididas entre as vozes (`Sampler`) | 4 | Alto | só se a 01a não bastar; pode mudar o timbre (comparar de ouvido) |
+| LEVE-05a | Idiomas sob demanda (só o escolhido; `pt` fica estático como reserva) | 2 | Médio | pode sem medir; ~85 KB minificados a menos; carregar no `load` do layout para não piscar |
+| LEVE-05b | `timbres.json`, smplr e fflate sob demanda | 3 | Médio | o `Sintetizador` nasce no carregamento do módulo; precisa de `import()` no primeiro uso |
+| LEVE-06 | Partituras baixadas e conferidas no Rust (sem base64 no JS) | 5 | Alto | **só se** o cenário F mostrar o app morrendo ao instalar um tom; maior superfície de segurança (endereços permitidos, limites, SHA-256 em streaming) |
+| LEVE-08 | "Modo leve" automático em aparelho com pouca RAM (24 kHz, `latencyHint: playback`, limite de instrumentos) | 3 | Médio | **decidir:** ligar sozinho até 4 GB ou só sugerir em Ajustes; muda o som de quem tem aparelho modesto (teste de ouvido) |
+| LEVE-09 | Hinário: índice leve na abertura e o hino completo sob demanda | 5 | A medir | adiar; faz `biblioteca.hino()` virar assíncrono no player, no karaokê e na partitura |
+| LEVE-10 | APK do GitHub por arquitetura (`--split-per-abi`) | 1 | Baixo | **não recomendado:** os testadores recebem um APK só, e quem tem sistema de 32 bits em aparelho de 64 instalaria o errado; a Play já separa pelo AAB |
+| LEVE-11 | Karaokê da partitura: escala por quadro (`getScreenCTM`) | 2 | A medir | medir antes |
+| LEVE-12 | CPU do filtro de ruído neural | 2 | A medir | medir antes |
+
+### Cuidados que a avaliação achou
+- **LEVE-03:** o áudio só inicia depois de um gesto no WebView/iOS, e antes o contexto nunca suspendia. O "Tocar" da notificação do metrônomo agora depende de `resume()` sem toque na tela (o do hino já faz isso); cada "tocar depois de parar" ganha ~200 ms no Android. **A conferir no aparelho.**
+- **LEVE-01a:** trocar o tom com o hino pausado pede nota fora do conjunto carregado e redecodifica o instrumento (a mais próxima toca no lugar). **A conferir:** timbre igual ao de antes e trocar o tom com o hino pausado ainda tocar. Fica de fora: soltar os gravados ao remover o pacote de sons.
+- **Medir com o inspetor** (cenários A, B e D) exige um build tipo release com a feature `devtools` do `tauri` nas duas pontas da comparação: sem ela o APK de release provavelmente não aparece no `chrome://inspect`.
+
+### Próximo passo
+Medir os cenários A a F de `medicoes-redmi-12c.md` com o APK rc31 (linha de base) e o rc32; os números decidem LEVE-04, 06, 01b e 08.
+
+---
+
 ## Modelo para novas ideias
 
 ```markdown

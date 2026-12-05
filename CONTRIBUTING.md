@@ -47,11 +47,17 @@ mudança entra por PR, sem *push* direto.
 - **Testes** para a lógica nova (Vitest em `tests/`, Rust ao lado do código). Um bug corrigido ganha o teste que o pegaria.
 - **Textos da interface nos três idiomas** (português, inglês e espanhol, em `src/lib/i18n/`): o `npm run check` e o verificador de traduções
   acusam chave faltando. Ver [`docs/TRADUCOES.md`](docs/TRADUCOES.md).
-- **Acessibilidade e aparência:** alvos de toque de pelo menos 44 px, contraste conferido nos temas (inclusive Alto contraste), estado nunca só
+- **Acessibilidade e aparência:** alvos de toque de pelo menos 44 px (2.75rem), contraste conferido nos temas (inclusive Alto contraste), estado nunca só
   por cor e respeito a "reduzir movimento". Ver [`docs/design-tokens.md`](docs/design-tokens.md).
+- **CSS em `rem`, nunca em `px`:** os `.css` e os `<style>` do app não têm `px` (16 px = 1rem). Em comentários, escreva o `rem` e, para conferência,
+  o `px` entre parênteses: `0.375rem (6 px)`. Só ficam em `px` as medidas lidas do DOM e gravadas em variáveis CSS (`Abas`, `Miniplayer`, `BotaoTroca`).
+- **Scripts que gravam são simulação por padrão:** em `tools/`, o comando só mostra o que mudaria e grava apenas com `--aplicar` (ou `--apply`),
+  como o `tools/bump.py`.
 - **Documentação em dia:** se a mudança altera o que o app faz, ajuste o `README.md` e a doc do assunto em `docs/`. Ideia implementada sai de
   [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) para [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md), e o
   que ficou pendente vai para [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md).
+  Ideia nova fica **inteira** numa seção `I-NN` de `roadmap-ideas.md`, com o feedback recebido; ela só vira arquivo separado ao ir para as implementadas
+  (que é um sumário), e a ideia que cresce muito na implementação é subdividida em arquivos para o sumário não ficar gigante.
 - **Pacotes baixáveis:** se mexer no formato do hinário, nas partituras ou nos sons, siga [`docs/pacote-do-hinario.md`](docs/pacote-do-hinario.md),
   [`docs/pacote-de-partituras.md`](docs/pacote-de-partituras.md) e [`docs/pacote-de-sons.md`](docs/pacote-de-sons.md). No hinário e nas partituras, um pacote **publicado
   nunca muda de conteúdo**: sobe-se um arquivo com nome novo (o nome leva o início do SHA-256) e refaz-se o manifesto. Os sons gravados seguem a
