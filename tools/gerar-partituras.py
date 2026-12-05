@@ -41,7 +41,7 @@ from aplicar import aplicar_ou_simular, flag_aplicar  # noqa: E402
 from partituras.gravacao import apagar_versoes_nao_pedidas, gravar, simular, versoes  # noqa: E402
 from partituras.marcacao import marcar_notas  # noqa: E402
 from partituras.musescore import TEMPO_LIMITE, achar_musescore, mscx_para_musicxml  # noqa: E402
-from partituras.musicxml import remover_andamento, remover_letra  # noqa: E402
+from partituras.musicxml import numerar_anacruse, remover_andamento, remover_letra  # noqa: E402
 from partituras.tempos import tempos_do_desenho  # noqa: E402
 
 NOME = re.compile(r"^hino-(\d+)\.mscx$")
@@ -135,7 +135,7 @@ def gerar_hino(lote: Lote, n: int, mscx: Path):
     arquivos = {}
     medidas = []
     try:
-        texto = remover_andamento(remover_letra(xml.read_text(encoding="utf-8")))
+        texto = numerar_anacruse(remover_andamento(remover_letra(xml.read_text(encoding="utf-8"))))
         for sufixo, largura in lote.versoes:
             svg, tempo_json = desenhar_versao(lote, texto, largura, sufixo)
             arquivos[f"hino-{n}{sufixo}.svg"] = svg

@@ -16,6 +16,9 @@ O pacote é um `.zip` só com `partituras/hino-<número>.svg` e, opcional, `part
 > licença). **Ele autorizou a distribuição** (registro em [`licencas-de-terceiros.md`](licencas-de-terceiros.md), a única fonte). Isso **não cobre** os
 > autores das letras e músicas nem a edição do hinário, que seguem sem registro.
 
+## Numeração dos compassos (2026-12-05)
+O número no começo de cada linha da partitura vem do `number` do MusicXML. Em 290 hinos a anacruse (o compasso incompleto do início) saía como compasso 1 e todo número impresso ficava um acima do da partitura de papel (Si♭ 333: 3, 5, 8 em vez de 2, 4, 7). O gerador agora marca a anacruse como compasso 0 (`numerar_anacruse` em `tools/partituras/musicxml.py`); a linha da anacruse fica sem número. Os pacotes de partituras publicados antes disso ainda têm a numeração antiga até serem regerados.
+
 ## Estado publicado (2026-11-22)
 
 - **Servidor (2026-11-22):** só `partituras-008.zip` e `partituras-fcb6ca0f.zip` ficam na pasta compartilhada; os antigos (003 a 007) estão em `/mnt/downloads/BibliotecaMusicalPartituras-archive/`, fora do link. Motivo: o link entrega a **pasta inteira em zip** e o app recusa zip acima de 100 MiB; com 7 pacotes ela chegou a 117 MB e o download das partituras falhou.
