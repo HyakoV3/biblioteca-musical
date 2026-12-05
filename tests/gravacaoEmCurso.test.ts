@@ -283,6 +283,42 @@ describe("gravação em curso", () => {
     expect(c.gravando).toBe(false);
   });
 
+  it("pararPorFora (o Parar do hino) guarda a gravação UMA vez e segura o toque em Gravar enquanto o arquivo fecha", async () => {
+    const { c, g, resultados, chamadas } = montar();
+    await c.iniciar("desligado");
+    let liberar!: () => void;
+    g.parar = () => new Promise((ok) => (liberar = () => ok(gravacao())));
+    const parada = c.pararPorFora();
+    expect(c.gravando).toBe(false);
+    expect(c.ocupado).toBe(true); // um toque em "Gravar" agora é ignorado: não começa outra gravação em cima da que fecha
+    expect(await c.alternar("desligado")).toBeNull();
+    await c.pararPorFora(); // um segundo Parar não faz nada
+    liberar();
+    await parada;
+    expect(c.ocupado).toBe(false);
+    expect(resultados).toHaveLength(1);
+    expect(chamadas.filter((x) => x === "desligar")).toHaveLength(1);
+  });
+
+  it("pararPorFora com o pedido de microfone esperando cancela o pedido (quem pediu desfaz o hino)", async () => {
+    const { c, g } = montar();
+    let liberar!: () => void;
+    g.iniciar = () => new Promise((ok) => (liberar = () => ok("desligado" as const)));
+    const p = c.alternar("desligado");
+    await c.pararPorFora();
+    liberar();
+    expect(await p).toMatchObject({ cancelada: true });
+    expect(c.gravando).toBe(false);
+    expect(g.soltou).toBeGreaterThan(0);
+  });
+
+  it("pararPorFora sem gravação nem pedido não faz nada", async () => {
+    const { c, resultados } = montar();
+    await c.pararPorFora();
+    expect(c.ocupado).toBe(false);
+    expect(resultados).toHaveLength(0);
+  });
+
   it("o botão Parar da notificação para a gravação", async () => {
     const { c, ouvintes, resultados } = montar();
     await c.iniciar("desligado");

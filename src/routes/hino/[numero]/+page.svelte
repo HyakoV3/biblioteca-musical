@@ -269,8 +269,9 @@
   <!-- Na aba Partitura a coluna perde o limite de 40rem (até 64rem): numa tela larga (celular deitado, tablet) a partitura de paisagem usa a
        largura toda, em vez de uma faixa estreita no meio. -->
   <main class="coluna conteudo" class:partitura-larga={aba === "partitura"}>
-    <!-- A gravação do Gravador segue com o hino aberto (o serviço do Android a mantém): o aviso "Gravando · Parar" fica à vista. -->
-    <AvisoGravando />
+    <!-- A gravação do Gravador segue com o hino aberto (o serviço do Android a mantém): o aviso "Gravando · Parar" fica à vista nas abas Letra e Partitura.
+         Na aba Ouvir ele some: o botão de gravar logo abaixo do tocar já é o "parar gravação" (e o Parar do hino para música e gravação juntas). -->
+    <AvisoGravando oculto={temAudio && aba === "ouvir"} />
     {#key hino.numero}<RetornoDaGravacao />{/key}
     <!-- Os dois painéis ficam montados (só um visível): o som não para ao trocar de aba. -->
     <div role="tabpanel" id="painel-letra" aria-labelledby={abas.length > 1 ? "aba-letra" : undefined} hidden={aba !== "letra"}>

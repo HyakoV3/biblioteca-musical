@@ -5,7 +5,7 @@
 
   // O aviso "● Gravando 0:34 · Parar" fora da aba Gravador: a gravação segue em outra aba (gravar com o metrônomo no fone) ou com a tela de um hino aberta (o serviço do Android a mantém), e a pessoa
   // precisa ver que o microfone está aberto, com o Parar à mão. O tempo é só visual; o leitor de tela ouve apenas que há uma gravação em curso (nada de anunciar segundo a segundo).
-  // `oculto`: a tela que já mostra a própria gravação (a aba Gravador) não repete o aviso.
+  // `oculto`: a tela que já mostra a própria gravação não repete o aviso (a aba Gravador; a aba Ouvir do hino, onde o botão de gravar vira "parar gravação").
   let { oculto = false }: { oculto?: boolean } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 </script>
@@ -14,7 +14,7 @@
   <div id="gravando-aviso" class="gravando-aviso" role="status">
     <span class="ponto" aria-hidden="true"></span>
     <span class="texto">{t("gravador.em_curso")} <span aria-hidden="true">{formatarTempo(emCurso.decorrido)}</span></span>
-    <button class="botao" onclick={() => void emCurso.parar()}>{t("gravador.parar")}</button>
+    <button class="botao" onclick={() => void emCurso.pararPorFora()}>{t("gravador.parar")}</button>
   </div>
 {/if}
 
