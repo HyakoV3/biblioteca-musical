@@ -14,7 +14,7 @@
   <div id="gravando-aviso" class="gravando-aviso" role="status">
     <span class="ponto" aria-hidden="true"></span>
     <span class="texto">{t("gravador.em_curso")} <span aria-hidden="true">{formatarTempo(emCurso.decorrido)}</span></span>
-    <button class="botao" onclick={() => void emCurso.parar()}>{t("gravador.parar")}</button>
+    <button class="botao" onclick={() => void emCurso.pararPorFora()}>{t("gravador.parar")}</button>
   </div>
 {/if}
 

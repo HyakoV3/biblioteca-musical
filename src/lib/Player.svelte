@@ -30,11 +30,11 @@
   const padraoAndamento = hino.andamento ?? 90;
 
 
-  // O Parar do hino para a música e também a gravação em curso (gravada junto com o hino): `emCurso.parar` guarda a gravação uma vez e solta o microfone e o serviço do Android.
+  // O Parar do hino para a música e também a gravação em curso (gravada junto com o hino): `emCurso.pararPorFora` guarda a gravação uma vez e solta o microfone e o serviço do Android, e cancela o pedido de microfone que ainda esperava.
   // O botão de gravar, esse, para só a gravação.
   const pararTudo = () => {
     reproducao.parar();
-    if (emCurso.gravando) void emCurso.parar();
+    void emCurso.pararPorFora();
   };
 
   // Este hino é o que está tocando (ou pausado)? Se outro hino toca, aqui tudo aparece parado.

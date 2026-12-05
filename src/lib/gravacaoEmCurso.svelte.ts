@@ -88,6 +88,24 @@ export class GravacaoEmCurso {
     }
   }
 
+  /**
+   * O Parar de fora do Gravador (o Parar do hino, a faixa "Gravando · Parar"): com a gravação em curso, para com a mesma trava do `alternar` (um toque em "Gravar" durante o fechamento do arquivo não começa outra gravação em cima);
+   * com o pedido de microfone ainda esperando (o aviso de permissão do Android), cancela o pedido, e quem pediu desfaz o que começou (`cancelada`).
+   */
+  async pararPorFora(): Promise<void> {
+    if (this.ocupadoAgora) {
+      if (!this.gravando) this.tentativa++; // um pedido de microfone esperando: a resposta tardia não vale (`iniciar` devolve `cancelada`)
+      return; // se já há uma parada em andamento, ela basta
+    }
+    if (!this.gravando) return;
+    this.ocupadoAgora = true;
+    try {
+      await this.parar();
+    } finally {
+      this.ocupadoAgora = false;
+    }
+  }
+
   async iniciar(filtro: FiltroDeRuido, opcoes: OpcoesDeIniciar = {}): Promise<ResultadoDeIniciar> {
     const d = this.d;
     const minha = ++this.tentativa;
