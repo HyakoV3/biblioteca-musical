@@ -19,6 +19,21 @@ O pacote é um `.zip` só com `partituras/hino-<número>.svg` e, opcional, `part
 ## Numeração dos compassos (2026-12-05)
 O número no começo de cada linha da partitura vem do `number` do MusicXML. Em 290 hinos a anacruse (o compasso incompleto do início) saía como compasso 1 e todo número impresso ficava um acima do da partitura de papel (Si♭ 333: 3, 5, 8 em vez de 2, 4, 7). O gerador agora marca a anacruse como compasso 0 (`numerar_anacruse` em `tools/partituras/musicxml.py`); a linha da anacruse fica sem número. Os pacotes de partituras publicados antes disso ainda têm a numeração antiga até serem regerados.
 
+## Estado publicado (2026-12-05): numeração dos compassos corrigida
+Os 7 pacotes foram regerados com o gerador de #498 (anacruse = compasso 0) e substituem os de 2026-12-01 no manifesto; os releases antigos continuam no repositório de pacotes, para os APK que ainda os baixam. Cada um foi baixado e conferido (SHA-256), passou em `verificar-compassos.py` (480 hinos) e no teste `conteudo_real`. A linha do compasso 1 não leva número (o Verovio não imprime o "1"), a da anacruse também não; os demais números batem com os da partitura de papel.
+
+| Tom | Release | Bytes | SHA-256 (início) |
+|---|---|---|---|
+| Dó | `partituras-749eef25` | 19.440.078 | 749eef25 |
+| Ré | `partituras-re-d6b04a16` | 20.223.210 | d6b04a16 |
+| Mi♭ (2s) | `partituras-mib-2s-a0bc817e` | 19.296.169 | a0bc817e |
+| Fá | `partituras-fa-0299ca5a` | 19.130.343 | 0299ca5a |
+| Sol | `partituras-sol-4ba52065` | 19.459.396 | 4ba52065 |
+| Lá | `partituras-la-a822edc0` | 20.805.601 | a822edc0 |
+| Si♭ | `partituras-sib-aa53fee7` | 19.220.372 | aa53fee7 |
+
+Só chega ao usuário com APK novo (o manifesto mora no APK); quem já instalou as partituras precisa Remover e Baixar de novo.
+
 ## Estado publicado (2026-11-22)
 
 - **Servidor (2026-11-22):** só `partituras-008.zip` e `partituras-fcb6ca0f.zip` ficam na pasta compartilhada; os antigos (003 a 007) estão em `/mnt/downloads/BibliotecaMusicalPartituras-archive/`, fora do link. Motivo: o link entrega a **pasta inteira em zip** e o app recusa zip acima de 100 MiB; com 7 pacotes ela chegou a 117 MB e o download das partituras falhou.
