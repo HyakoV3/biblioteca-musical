@@ -953,6 +953,8 @@ A largura de hoje (10% da trilha) **é** a tolerância (±5 cents). Alargar só 
 
 **Pedido de altura (2026-12-05, mesmo dia):** a caixinha também está "pouco alta"; o responsável pediu uns **120% da bolinha que corre ali**. Lido como 120% do **tamanho** da bola (1,5 rem), isto é, **1,8 rem** (e não do raio, 0,75 rem, que daria 0,9 rem, menos que a faixa de hoje, 1 rem). **Isso substitui os ~2,25 rem do item 1 da I-50** (150% da bola); a trilha tem 2,5 rem, então cabe. *A confirmar com ele: 1,8 rem de tamanho da bola, e não do raio.*
 
+**Estado (2026-12-05): implementado** (escala por partes, faixa de 20%, 1,8 rem de altura confirmados pelo responsável, linha central; sem cor nem zonas, que ficam para a I-50). A conferir com o instrumento: a pergunta 1 (joelho com vibrato).
+
 **Em uma frase:** a tolerância continua ±5 cents (10 cents de largura), mas a faixa passa a ocupar **20% da trilha** em vez de 10% e a ter **1,8 rem de altura** (120% da bola), e as marcas ajudam a ler a posição.
 
 **Hoje** (`QualNota.svelte`, `afinador.ts`): a trilha vai de −50 a +50 cents, linear (`posicaoNaTrilha(c) = c / 50`, preso em ±1); a faixa tem `left: 45%; width: 10%`; a bola fica em `50% + posição × 50%`. Cada cent vale 1% da trilha em qualquer ponto, e a bola (1,5 rem) cobre quase toda a faixa (~1,7 rem em 20 rem de tela, com a fonte a 100%) e a cobre inteira com fonte grande.

@@ -65,8 +65,22 @@ export function leituraComHisterese(freq: number, atual: number | null, la: numb
   return { midi: perto.midi, cents: perto.cents };
 }
 
-/** Onde a bola fica na trilha, de −1 (ponta esquerda, a nota abaixo) a 1 (ponta direita, a nota acima); passando de ±50 cents, presa na ponta. */
-export const posicaoNaTrilha = (cents: number): number => (Number.isFinite(cents) ? Math.max(-1, Math.min(1, cents / PONTA_CENTS)) : 0);
+/** Meia-largura da faixa "afinado" no desenho, em unidades da trilha (−1 a 1): os ±5 cents ocupam ±0,2, isto é, 20% da trilha (dentro vale 10 cents, mas parece 20). */
+export const FAIXA_VISUAL = 0.2;
+
+/**
+ * Onde a bola fica na trilha, de −1 (ponta esquerda, a nota abaixo) a 1 (ponta direita, a nota acima); passando de ±50 cents, presa na ponta.
+ * A escala é linear por partes: dentro da tolerância (±5 cents) a bola corre de 0 a ±`FAIXA_VISUAL` (2% da trilha por cent), e dali às pontas
+ * (±50 cents) de ±`FAIXA_VISUAL` a ±1 (cerca de 0,9% por cent). É contínua nos dois pontos de junção e simétrica. Tolerância inválida
+ * (fora de 0 a 50): volta a `AFINADO_CENTS`.
+ */
+export function posicaoNaTrilha(cents: number, tolerancia: number = AFINADO_CENTS): number {
+  if (!Number.isFinite(cents)) return 0;
+  if (!(tolerancia > 0 && tolerancia < PONTA_CENTS)) tolerancia = AFINADO_CENTS;
+  const c = Math.min(Math.abs(cents), PONTA_CENTS);
+  const p = c <= tolerancia ? (c / tolerancia) * FAIXA_VISUAL : FAIXA_VISUAL + ((c - tolerancia) / (PONTA_CENTS - tolerancia)) * (1 - FAIXA_VISUAL);
+  return cents < 0 ? -p : p;
+}
 
 export type Palavra = "afinado" | "baixo" | "alto";
 /** "Afinado" dentro de ±5 cents; fora, "baixo" (abaixo da nota) ou "alto" (acima). Leitura inválida (NaN): nulo, para a tela não mostrar "alto" sem ter lido nada. */
