@@ -269,3 +269,13 @@ Os roadmaps das fases 1 e 2 foram arquivados ([`archive/roadmap-uxui-inicial.md`
 - [ ] Editar notas dentro do app (hoje: editar o `hinario.json` e importar de novo).
 - [ ] Decisão visual: ver o dourado da identidade no emulador e no aparelho.
 
+
+## 13. Em andamento ao fim da sessão de 2026-12-04 (fila combinada)
+
+Ordem combinada com o responsável; **bump, PR, mescla e tag do rc33 estão liberados para depois dos itens 1 e 2** (tratamento padrão em tudo; versão por `tools/bump.py 0.3.33 --aplicar`).
+
+- [ ] **1. Afinador com a numeração Yamaha:** o texto "Tocando Lá…" (só para leitor de tela) tinha o `4` fixo; passa a usar `nomeLa`, que segue a numeração escolhida. Mudança pronta, **sem commit** (branch local `fix/afinador-tocando-la-yamaha`: `src/lib/Afinador.svelte` e `tests/e2e/karaoke.mjs`). O e2e novo lê o `textContent` de `#painel-afinador .so-leitor`; rodou até o teste 268 sem falha, mas **falta um e2e completo verde** antes do PR.
+- [ ] **2. Caixinha do meio do medidor (extensão da I-50):** meia-largura visual de 0,2 da trilha (dentro dos ±5 cents), altura de 1,8 rem (120% do tamanho da bola de 1,5 rem; **o responsável ainda não confirmou o 1,8**), marca central com a altura da trilha; `posicaoNaTrilha` linear por partes e `tests/afinador.test.ts` ajustado. O rascunho revisado está na I-50 (`roadmap-ideas.md`, working tree da branch do Afinador, **não commitado**). As cores e zonas da I-50 ficam em PR separado.
+- [ ] **3. LEVE-05b** (motor de áudio sob demanda): decidir se entra antes do rc33; sem resposta, fica para o rc seguinte.
+- [ ] **4. rc33:** bump, PR, CI verde nos 4 checks, tag anotada `v0.3.33-rc33`, conferir o release baixando (SHA256SUMS, versionName, apksigner) e linha em `apk-de-teste.md`.
+- [ ] Hino 453 ("depois voltamos nesse caso"): aguarda parte, modo, instrumento e versão.
