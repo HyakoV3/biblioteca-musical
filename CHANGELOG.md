@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.3.34] (2026-12-05)
+
+### Mudanças
+
+#### Correções
+
+* estrofes 2 e 3 em 2 linhas como a estrofe 1 em 26 hinos; manifesto aponta para o hinário cd21951e (#492)
+* textos só para o leitor de tela no Metrônomo e sem "Apagar mesmo?" visível no Gravador (#491)
+
+#### Desempenho
+
+* smplr e fflate sob demanda (LEVE-05b) (#493)
+
+<!-- tezcat: bibliotecamusical v0.3.34 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 1 violação(ões) crítica(s).
+* ⚠️ **OCP** (Open/Closed Principle) — 75 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ❌ **DIP** (Dependency Inversion Principle) — 3 violação(ões) crítica(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 3 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.8/100** — 623/629 classe(s) aprovada(s), 6 reprovada(s).
+
 ## [0.3.33] (2026-12-04)
 
 ### Mudanças
