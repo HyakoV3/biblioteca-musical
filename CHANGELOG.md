@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.3.33] (2026-12-04)
+
+### Mudanças
+
+#### Correções
+
+* o texto "Tocando Lá" segue a numeração das oitavas (#488)
+* Lá3 e Lá4 só informativos no laço e a nota fraca demais para o detector (#484)
+* o anel do último hino e o fio do que toca não são mais cortados pelo content-visibility (#482)
+
+#### Desempenho
+
+* idiomas sob demanda, só o escolhido na abertura (LEVE-05a) (#486)
+
+#### Documentação
+
+* estado do plano LEVE (05a feito, 05b pendente, o resto depende de medição) (#487)
+* convenções (rem, dry-run, ideias inteiras no roadmap), I-62 (app leve) e pendências do 453, 205 e 348 (#485)
+
+#### Outras mudanças
+
+* comentários da lista em rem, como o resto do CSS (#483)
+
+<!-- tezcat: bibliotecamusical v0.3.33 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 1 violação(ões) crítica(s).
+* ⚠️ **OCP** (Open/Closed Principle) — 75 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 3 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.8/100** — 624/627 classe(s) aprovada(s), 3 reprovada(s).
+
 ## [0.3.32] (2026-12-04)
 
 ### Mudanças
