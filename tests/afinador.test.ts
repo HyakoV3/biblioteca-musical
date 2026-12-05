@@ -198,7 +198,7 @@ describe("Qual nota é essa? (I-35): contas do medidor de vizinhas", () => {
     const aos55 = leituraComHisterese(f(69, 55), 69)!;
     expect(aos55.midi).toBe(69);
     expect(aos55.cents).toBeCloseTo(55, 6);
-    expect(posicaoNaTrilha(aos55.cents)).toBe(1);
+    expect(posicaoNaTrilha(aos55.cents)).toBe(1); // passa de 50 cents: presa na ponta
     const aos65 = leituraComHisterese(f(69, 65), 69)!;
     expect(aos65.midi).toBe(70); // virou a vizinha de cima, com −35 cents dela
     expect(aos65.cents).toBeCloseTo(-35, 6);
@@ -208,12 +208,35 @@ describe("Qual nota é essa? (I-35): contas do medidor de vizinhas", () => {
     for (const c of [49, 51, -49, -51]) expect(leituraComHisterese(f(60, c), 60)!.midi).toBe(60);
   });
 
-  it("posição na trilha vai de −1 a 1 e prende nas pontas", () => {
+  it("posição na trilha vai de −1 a 1, prende nas pontas e é linear por partes (a faixa afinada ocupa 20%)", () => {
     expect(posicaoNaTrilha(0)).toBe(0);
-    expect(posicaoNaTrilha(25)).toBe(0.5);
-    expect(posicaoNaTrilha(-25)).toBe(-0.5);
+    expect(posicaoNaTrilha(5)).toBeCloseTo(0.2, 12); // a borda da faixa
+    expect(posicaoNaTrilha(-5)).toBeCloseTo(-0.2, 12);
+    expect(posicaoNaTrilha(2.5)).toBeCloseTo(0.1, 12); // dentro: 2% da trilha por cent
+    expect(posicaoNaTrilha(15)).toBeCloseTo(0.2 + (10 / 45) * 0.8, 12); // ~0,378: o limite da "zona perto"
+    expect(posicaoNaTrilha(25)).toBeCloseTo(0.2 + (20 / 45) * 0.8, 12); // 5/9
+    expect(posicaoNaTrilha(-25)).toBeCloseTo(-(0.2 + (20 / 45) * 0.8), 12);
+    expect(posicaoNaTrilha(50)).toBeCloseTo(1, 12);
     expect(posicaoNaTrilha(80)).toBe(1);
     expect(posicaoNaTrilha(-80)).toBe(-1);
+  });
+
+  it("posição na trilha: contínua nos ±5 cents, simétrica e crescente", () => {
+    expect(Math.abs(posicaoNaTrilha(5 + 1e-9) - posicaoNaTrilha(5 - 1e-9))).toBeLessThan(1e-7); // sem salto na junção
+    let antes = -Infinity;
+    for (let c = -60; c <= 60; c += 0.5) {
+      const p = posicaoNaTrilha(c);
+      expect(p).toBeGreaterThanOrEqual(antes);
+      expect(p).toBeCloseTo(-posicaoNaTrilha(-c), 12);
+      antes = p;
+    }
+  });
+
+  it("posição na trilha: a tolerância é parâmetro (a borda da faixa cai nela) e a inválida volta aos ±5", () => {
+    expect(posicaoNaTrilha(10, 10)).toBeCloseTo(0.2, 12);
+    expect(posicaoNaTrilha(5, 0)).toBeCloseTo(0.2, 12);
+    expect(posicaoNaTrilha(5, 60)).toBeCloseTo(0.2, 12);
+    expect(posicaoNaTrilha(5, NaN)).toBeCloseTo(0.2, 12);
   });
 
   it("palavra: afinado até ±5 cents, depois baixo ou alto", () => {

@@ -203,6 +203,7 @@
         </div>
         <div class="trilha trilha-pendulo" aria-hidden="true">
           <span class="faixa"></span>
+          <span class="centro"></span>
           {#if lida}<span class="bola bola-afinador" style:left={`${50 + posicao * 50}%`}></span>{/if}
         </div>
       </div>
@@ -243,8 +244,11 @@
   .nome { font-size: 3.5rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .soa { margin: 0; }
   .vizinhas { display: flex; justify-content: space-between; font-size: 1.1rem; }
-  /* A faixa "afinado" (±5 cents de ±50): uma faixa mais grossa no centro (a forma diz "aqui", e não só a cor). */
-  .faixa { position: absolute; left: 45%; width: 10%; top: calc(50% - 0.5rem); height: 1rem; border: var(--borda-destaque); border-radius: 0.25rem; box-sizing: border-box; }
+  /* A faixa "afinado" (±5 cents de ±50): uma faixa mais grossa no centro (a forma diz "aqui", e não só a cor). Ocupa 20% da trilha (o dobro dos 10% que ±5 de ±50 dariam; ver
+     `posicaoNaTrilha`, que alarga a escala dentro dela) e tem 1,8 rem de altura (120% da bola, de 1,5 rem), centrada na trilha de 2,5 rem. */
+  .faixa { position: absolute; left: 40%; width: 20%; top: calc(50% - 0.9rem); height: 1.8rem; border: var(--borda-destaque); border-radius: 0.25rem; box-sizing: border-box; }
+  /* A linha central: a trilha inteira de altura (2,5 rem), para aparecer acima e abaixo da bola, como uma mira, mesmo quando a bola a cobre. Só um traço, na cor de controle (3:1). */
+  .centro { position: absolute; left: 50%; top: 0; bottom: 0; width: 0.125rem; margin-left: -0.0625rem; background: var(--borda-controle); }
   .bola { position: absolute; top: calc(50% - 0.75rem); width: 1.5rem; height: 1.5rem; margin-left: -0.75rem; box-sizing: border-box; border-radius: 50%; background: var(--ouro-linha); border: 0.125rem solid var(--texto); }
   .detalhe { font-variant-numeric: tabular-nums; }
   .instrumentos { display: grid; gap: 0.6rem; margin: 0; padding: 0; border: 0; }
