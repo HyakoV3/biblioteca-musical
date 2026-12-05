@@ -67,7 +67,17 @@ jobs:
           if [ -d src-tauri/gen/apple ]; then echo "src-tauri/gen/apple já versionado; não gera de novo"; else npm run tauri -- ios init --ci; fi
 
       - name: Compilar para o aparelho (arm64, sem assinatura)
-        run: npm run tauri -- ios build --target aarch64 --no-sign --archive-only --ci
+        env:
+          CARGO_NET_RETRY: "10"
+        # O cargo clona o swift-rs (e outras dependências) do GitHub; um erro de rede passageiro do runner ("could not read Username", "expected flush after ref listing")
+        # derrubou o release da rc36. Repete o build até 3 vezes, esperando um pouco entre as tentativas; erro de compilação de verdade falha igual nas 3 e derruba o job.
+        run: |
+          for tentativa in 1 2 3; do
+            npm run tauri -- ios build --target aarch64 --no-sign --archive-only --ci && exit 0
+            echo "::warning::o build iOS falhou (tentativa $tentativa de 3)"
+            [ "$tentativa" -lt 3 ] && sleep 30
+          done
+          exit 1
 
       - name: Achar o .app do aparelho e conferir (arquitetura, plataforma e Info.plist)
         run: |
