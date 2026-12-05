@@ -1,6 +1,6 @@
 # Pacote de partituras
 
-> **Um pacote por instrumento (I-53, 2026-12-01).** O manifesto (`src/lib/partituras/manifesto.json`, versão 2) lista **um pacote por tom**: `do` (o `partituras-fcb6ca0f`, de sempre), `re`, `mib-2s` (Mi♭, 2ª clave de sol), `fa`, `sol`, `la` e `sib`. Cada um tem os mesmos 480 hinos (960 SVG, ~19 MiB para baixar e ~130 MB no aparelho); o desenho muda para a tonalidade escrita do instrumento, o áudio e o karaokê são os do hinário em Dó (os mapas de tempo conferem com os do Dó em todos os tons; a exceção é o hino 125 do Sol, com 2 pausas a mais no mapa, sem efeito na luz). Em Ajustes cada tom tem a sua linha (Baixar/Remover) e, com mais de um instalado, "Mostrar partitura em" escolhe qual aparece (lembrado no aparelho). No disco ficam em `partituras/<tom>/`; quem tinha a pasta antiga (`partituras/` solta) é migrada sozinha para `partituras/do/`. **Para publicar um tom:** gerar os SVG (`tools/gerar-partituras.py`), `tools/montar-pacote.py`, Release `partituras-<tom>-<sha8>` no `biblioteca-musical-pacotes` (o Dó mantém o nome sem o tom) e `python3 tools/montar-manifesto-partituras.py LINK PACOTE.zip --tom <tom> --aplicar` (troca só a entrada daquele tom). A tonalidade escrita em cada hino (cabeçalho e texto alternativo da aba Partitura) sai de `src/lib/partituras/armaduras.json` (armadura desenhada, por tom e hino): o nome vem da armadura, com o modo do hino em Dó. Detalhes e a tabela de pacotes: [`ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md).
+> **Um pacote por instrumento (I-53, 2026-12-01).** O manifesto (`src/lib/partituras/manifesto.json`, versão 2) lista **um pacote por tom**: `do` (o `partituras-749eef25`, regerado em 2026-12-05; até então o `partituras-fcb6ca0f`), `re`, `mib-2s` (Mi♭, 2ª clave de sol), `fa`, `sol`, `la` e `sib`. Cada um tem os mesmos 480 hinos (960 SVG, ~19 MiB para baixar e ~130 MB no aparelho); o desenho muda para a tonalidade escrita do instrumento, o áudio e o karaokê são os do hinário em Dó (os mapas de tempo conferem com os do Dó em todos os tons; a exceção é o hino 125 do Sol, com 2 pausas a mais no mapa, sem efeito na luz). Em Ajustes cada tom tem a sua linha (Baixar/Remover) e, com mais de um instalado, "Mostrar partitura em" escolhe qual aparece (lembrado no aparelho). No disco ficam em `partituras/<tom>/`; quem tinha a pasta antiga (`partituras/` solta) é migrada sozinha para `partituras/do/`. **Para publicar um tom:** gerar os SVG (`tools/gerar-partituras.py`), `tools/montar-pacote.py`, Release `partituras-<tom>-<sha8>` no `biblioteca-musical-pacotes` (o Dó mantém o nome sem o tom) e `python3 tools/montar-manifesto-partituras.py LINK PACOTE.zip --tom <tom> --aplicar` (troca só a entrada daquele tom). A tonalidade escrita em cada hino (cabeçalho e texto alternativo da aba Partitura) sai de `src/lib/partituras/armaduras.json` (armadura desenhada, por tom e hino): o nome vem da armadura, com o modo do hino em Dó. Detalhes e a tabela de pacotes: [`ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md).
 >
 > **Escolha, troca e atualização (I-54, 2026-12-01).** Em Ajustes o card é um resumo (instalados, atualizações, instrumento mostrado) e "Gerenciar instrumentos…" abre a lista com caixa de seleção e um botão único (baixa os marcados e atualiza os desatualizados, um por vez). Na aba Partitura de cada hino, botões trocam o instrumento sem sair do hino. O app guarda o SHA-256 do pacote instalado de cada tom (`localStorage`, `partituras.versoes`); quando o manifesto embutido traz outro, a linha mostra "Atualização disponível". **Para atualizar um pacote já publicado:** gerar o novo zip, publicar a Release, `montar-manifesto-partituras.py ... --tom <tom> --aplicar` e lançar uma versão do app: quem tinha o pacote antigo vê o aviso.
 
@@ -17,7 +17,22 @@ O pacote é um `.zip` só com `partituras/hino-<número>.svg` e, opcional, `part
 > autores das letras e músicas nem a edição do hinário, que seguem sem registro.
 
 ## Numeração dos compassos (2026-12-05)
-O número no começo de cada linha da partitura vem do `number` do MusicXML. Em 290 hinos a anacruse (o compasso incompleto do início) saía como compasso 1 e todo número impresso ficava um acima do da partitura de papel (Si♭ 333: 3, 5, 8 em vez de 2, 4, 7). O gerador agora marca a anacruse como compasso 0 (`numerar_anacruse` em `tools/partituras/musicxml.py`); a linha da anacruse fica sem número. Os pacotes de partituras publicados antes disso ainda têm a numeração antiga até serem regerados.
+O número no começo de cada linha da partitura vem do `number` do MusicXML. Em 290 hinos a anacruse (o compasso incompleto do início) saía como compasso 1 e todo número impresso ficava um acima do da partitura de papel (Si♭ 333: 3, 5, 8 em vez de 2, 4, 7). O gerador agora marca a anacruse como compasso 0 (`numerar_anacruse` em `tools/partituras/musicxml.py`); a linha da anacruse fica sem número. Os 7 pacotes foram regerados depois (ver "Estado publicado (2026-12-05)" abaixo).
+
+## Estado publicado (2026-12-05): numeração dos compassos corrigida
+Os 7 pacotes foram regerados com o gerador de #498 (anacruse = compasso 0) e substituem os de 2026-12-01 no manifesto; os releases antigos continuam no repositório de pacotes, para os APK que ainda os baixam. Cada um foi baixado e conferido (SHA-256), passou em `verificar-compassos.py` (480 hinos) e no teste `conteudo_real`. A linha do compasso 1 não leva número (o Verovio não imprime o "1"), a da anacruse também não; os demais números batem com os da partitura de papel.
+
+| Tom | Release | Bytes | SHA-256 (início) |
+|---|---|---|---|
+| Dó | `partituras-749eef25` | 19.440.078 | 749eef25 |
+| Ré | `partituras-re-d6b04a16` | 20.223.210 | d6b04a16 |
+| Mi♭ (2s) | `partituras-mib-2s-a0bc817e` | 19.296.169 | a0bc817e |
+| Fá | `partituras-fa-0299ca5a` | 19.130.343 | 0299ca5a |
+| Sol | `partituras-sol-4ba52065` | 19.459.396 | 4ba52065 |
+| Lá | `partituras-la-a822edc0` | 20.805.601 | a822edc0 |
+| Si♭ | `partituras-sib-aa53fee7` | 19.220.372 | aa53fee7 |
+
+Só chega ao usuário com APK novo (o manifesto mora no APK); quem já instalou as partituras vê "Atualização disponível" em Ajustes e atualiza com um toque (o app compara o SHA-256 instalado com o do manifesto).
 
 ## Estado publicado (2026-11-22)
 
