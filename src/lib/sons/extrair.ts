@@ -37,7 +37,7 @@ export async function extrairEConferir(zip: Uint8Array, pacote: PacoteSom): Prom
   try {
     extraidos = await descompactar(zip, esperados);
   } catch (e) {
-    if (e instanceof ErroPacote) throw e;
+    if (e instanceof ErroPacote || e instanceof FalhaAoCarregar) throw e; // falhar ao carregar o código não é zip inválido
     throw new ErroPacote("zip", String(e));
   }
 
@@ -50,6 +50,8 @@ export async function extrairEConferir(zip: Uint8Array, pacote: PacoteSom): Prom
 export const TEMPO_DO_WORKER_MS = 15_000;
 
 class SemWorker extends Error {}
+/** O código do descompactador (fflate) não carregou: não diz nada sobre o zip, então não vira `ErroPacote("zip")` (a tela mostra "algo deu errado, tente de novo"). */
+class FalhaAoCarregar extends Error {}
 
 /**
  * Descompacta num Web Worker (`unzip` assíncrono do fflate), para os ~30 MB não travarem a tela. O fflate só escuta o `onmessage` do worker
@@ -59,8 +61,10 @@ class SemWorker extends Error {}
  */
 async function descompactar(zip: Uint8Array, esperados: Set<string>): Promise<Unzipped> {
   const opcoes = () => ({ filter: filtroDoPacote(esperados) });
-  // O fflate (~90 KB) só entra quando se instala um pacote (LEVE-05b); fica fora do limite de tempo do worker, que mede só o worker.
-  const { unzip, unzipSync } = await import("fflate");
+  // O fflate (~8 KB minificado) só entra quando se instala um pacote (LEVE-05b); fica fora do limite de tempo do worker, que mede só o worker.
+  const { unzip, unzipSync } = await import("fflate").catch((e) => {
+    throw new FalhaAoCarregar(String(e));
+  });
   let relogio: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([

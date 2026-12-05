@@ -11,7 +11,7 @@ type Carregado = { inst: InstrumentoGravado; saida: GainNode; notas: ReadonlySet
 /** As notas MIDI distintas (já arredondadas) de um conjunto de alturas, em ordem. */
 export const notasDistintas = (midis: Iterable<number>): number[] => [...new Set([...midis].filter(Number.isFinite).map((m) => Math.round(m)))].sort((a, b) => a - b);
 
-/** O smplr (~165 KB) só é baixado do pacote do app na primeira vez que um instrumento gravado é pedido (LEVE-05b); quem só usa a síntese não o carrega. */
+/** O smplr (~75 KB minificado) só é baixado do pacote do app na primeira vez que um instrumento gravado é pedido (LEVE-05b); quem só usa a síntese não o carrega. */
 let smplr: Promise<typeof import("smplr")> | undefined;
 const carregarSmplr = () => (smplr ??= import("smplr").catch((e) => ((smplr = undefined), Promise.reject(e))));
 
