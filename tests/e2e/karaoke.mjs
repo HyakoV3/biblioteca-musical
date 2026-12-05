@@ -1649,27 +1649,56 @@ async function principal() {
   await apagarPrimeira();
   await dormir(300);
   const itensAntesDoHino = (await estadoGravador()).itens; // a lista traz sobras de testes anteriores: o que se confere é UMA gravação a mais
-  // GRV-001: COM o serviço do Android assumindo a gravação, abrir um hino NÃO a para: o aviso "Gravando · Parar" aparece na tela do hino, e o Parar dele guarda a gravação.
-  await av(`window.__ponte = []; document.getElementById('gravar').click(); 1`);
-  await dormir(700);
-  await av(`document.getElementById('aba-hinos').click(); 1`);
-  // A lista dos hinos ainda traz a busca de um teste anterior (só o 998 aparece): serve qualquer hino da lista.
-  for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!!document.querySelector('#painel-hinos a[href^="/hino/"]')`)); ) await dormir(250);
-  await av(`document.querySelector('#painel-hinos a[href^="/hino/"]')?.click(); 1`);
-  for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`location.pathname.startsWith('/hino/')`)); ) await dormir(250);
-  await dormir(1200);
-  const hinoGravando = await av(`({ caminho: location.pathname, aviso: !!document.getElementById('gravando-aviso'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, ponte: window.__ponte.join(',') })`);
-  confere(hinoGravando.caminho.startsWith('/hino/') && hinoGravando.aviso && hinoGravando.ativos === 1 && hinoGravando.ponte === 'ligar', `Gravador: abrir um hino com o serviço do Android NÃO para a gravação, e o aviso "Gravando · Parar" aparece na tela do hino: ${JSON.stringify(hinoGravando)}`);
-  await av(`document.querySelector('#gravando-aviso button').click(); 1`);
+  // GRV-001: COM o serviço do Android assumindo a gravação, abrir um hino NÃO a para. Na aba Ouvir o botão de gravar já é o "parar gravação", então a faixa "Gravando · Parar" não aparece;
+  // nas abas Letra e Partitura ela aparece, e o Parar dela guarda a gravação. O Parar do hino (aba Ouvir) para a música e a gravação juntas.
+  const abrirHinoGravando = async () => {
+    await av(`window.__ponte = []; document.getElementById('gravar').click(); 1`);
+    await dormir(700);
+    await av(`document.getElementById('aba-hinos').click(); 1`);
+    // A lista dos hinos ainda traz a busca de um teste anterior (998): busca o 999, que tem áudio (aba Ouvir).
+    await av(`(() => { const i = document.querySelector('#painel-hinos input[type="search"]'); i.value = '999'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!!document.querySelector('#painel-hinos a[href="/hino/999"]')`)); ) await dormir(250);
+    await av(`document.querySelector('#painel-hinos a[href="/hino/999"]')?.click(); 1`);
+    for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`location.pathname.startsWith('/hino/')`)); ) await dormir(250);
+    await dormir(1200);
+  };
+  const voltarAoGravador = async () => {
+    await av(`document.querySelector('button.voltar').click(); 1`);
+    for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!!document.getElementById('aba-gravador')`)); ) await dormir(250);
+    await av(`document.getElementById('aba-gravador').click(); 1`);
+  };
+  const lerHino = () => av(`({ caminho: location.pathname, ouvir: !!document.getElementById('aba-ouvir'), aviso: !!document.getElementById('gravando-aviso'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, ponte: window.__ponte.join(',') })`);
+  // (a) Parar do hino, na aba Ouvir: a faixa não existe; música e gravação param juntas.
+  await abrirHinoGravando();
+  const hinoGravando = await lerHino();
+  confere(hinoGravando.caminho.startsWith('/hino/') && hinoGravando.ouvir && !hinoGravando.aviso && hinoGravando.ativos === 1 && hinoGravando.ponte === 'ligar', `Gravador: abrir um hino com o serviço do Android NÃO para a gravação, e a faixa "Gravando · Parar" NÃO aparece na aba Ouvir: ${JSON.stringify(hinoGravando)}`);
+  await av(`document.getElementById('aba-ouvir').click(); document.querySelector('#painel-ouvir button.tocar').click(); 1`);
+  for (let fim = Date.now() + 10000; Date.now() < fim && !(await av(`!!document.querySelector('#painel-ouvir button.parar')`)); ) await dormir(100);
+  await dormir(500);
+  await av(`document.querySelector('#painel-ouvir button.parar').click(); 1`);
   await dormir(1500);
-  const hinoParado = await av(`({ aviso: !!document.getElementById('gravando-aviso'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, ponte: window.__ponte.join(',') })`);
-  confere(!hinoParado.aviso && hinoParado.ativos === 0 && hinoParado.ponte === 'ligar,desligar', `O Parar do aviso na tela do hino para a gravação, devolve o microfone, solta o serviço e o aviso some: ${JSON.stringify(hinoParado)}`);
-  await av(`document.querySelector('button.voltar').click(); 1`);
-  for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!!document.getElementById('aba-gravador')`)); ) await dormir(250);
-  await av(`document.getElementById('aba-gravador').click(); 1`);
+  const hinoParado = await av(`({ parar: !!document.querySelector('#painel-ouvir button.parar'), aviso: !!document.getElementById('gravando-aviso'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, ponte: window.__ponte.join(',') })`);
+  confere(!hinoParado.parar && !hinoParado.aviso && hinoParado.ativos === 0 && hinoParado.ponte === 'ligar,desligar', `O Parar do hino para a música e a gravação juntas, devolve o microfone e solta o serviço: ${JSON.stringify(hinoParado)}`);
+  await voltarAoGravador();
   await esperarGravacao(itensAntesDoHino + 1);
   const hinoGuardada = await estadoGravador();
-  confere(hinoGuardada.itens === itensAntesDoHino + 1 && hinoGuardada.ativos === 0, `A gravação parada na tela do hino foi guardada UMA vez e está na lista (antes: ${itensAntesDoHino}): ${JSON.stringify(hinoGuardada)}`);
+  confere(hinoGuardada.itens === itensAntesDoHino + 1 && hinoGuardada.ativos === 0, `A gravação parada pelo Parar do hino foi guardada UMA vez e está na lista (antes: ${itensAntesDoHino}): ${JSON.stringify(hinoGuardada)}`);
+  await apagarPrimeira();
+  await dormir(300);
+  // (b) Na aba Letra a faixa existe, e o Parar dela guarda a gravação.
+  await abrirHinoGravando();
+  await av(`document.getElementById('aba-letra').click(); 1`);
+  await dormir(300);
+  const hinoLetra = await lerHino();
+  confere(hinoLetra.aviso && hinoLetra.ativos === 1 && hinoLetra.ponte === 'ligar', `Na aba Letra a faixa "Gravando · Parar" aparece: ${JSON.stringify(hinoLetra)}`);
+  await av(`document.querySelector('#gravando-aviso button').click(); 1`);
+  await dormir(1500);
+  const letraParada = await lerHino();
+  confere(!letraParada.aviso && letraParada.ativos === 0 && letraParada.ponte === 'ligar,desligar', `O Parar da faixa na aba Letra para a gravação, devolve o microfone, solta o serviço e a faixa some: ${JSON.stringify(letraParada)}`);
+  await voltarAoGravador();
+  await esperarGravacao(itensAntesDoHino + 1);
+  const letraGuardada = await estadoGravador();
+  confere(letraGuardada.itens === itensAntesDoHino + 1 && letraGuardada.ativos === 0, `A gravação parada na faixa da aba Letra foi guardada UMA vez (antes: ${itensAntesDoHino}): ${JSON.stringify(letraGuardada)}`);
   await apagarPrimeira();
   await dormir(300);
   // Sem fone: ligar o metrônomo para a gravação, que é guardada.

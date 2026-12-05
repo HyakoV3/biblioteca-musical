@@ -9,6 +9,7 @@
   import Cartao from "./Cartao.svelte";
   import ControleAndamento from "./ControleAndamento.svelte";
   import { ehRealista, gravadoEquivalente, realistasDaVoz, sinteticoEquivalente } from "./realista";
+  import { emCurso } from "./gravacaoEmCurso.svelte";
   import { sons } from "./sons/pacotes.svelte";
   import { TRANSPOSICAO_MAX, reproducao, vezesDoHino } from "./reproducao.svelte";
   import Passo from "./Passo.svelte";
@@ -28,6 +29,13 @@
   // svelte-ignore state_referenced_locally
   const padraoAndamento = hino.andamento ?? 90;
 
+
+  // O Parar do hino para a música e também a gravação em curso (gravada junto com o hino): `emCurso.parar` guarda a gravação uma vez e solta o microfone e o serviço do Android.
+  // O botão de gravar, esse, para só a gravação.
+  const pararTudo = () => {
+    reproducao.parar();
+    if (emCurso.gravando) void emCurso.parar();
+  };
 
   // Este hino é o que está tocando (ou pausado)? Se outro hino toca, aqui tudo aparece parado.
   const meu = $derived(reproducao.atual?.numero === hino.numero);
@@ -190,7 +198,7 @@
         </button>
         {@render extra?.()}
         {#if !parado}
-          <button class="botao parar" onclick={() => reproducao.parar()}><Icone nome="stop" tamanho={22} /> {t("audio.parar")}</button>
+          <button class="botao parar" onclick={pararTudo}><Icone nome="stop" tamanho={22} /> {t("audio.parar")}</button>
         {/if}
       </div>
 
