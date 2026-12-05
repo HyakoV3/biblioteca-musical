@@ -68,6 +68,10 @@ class NumerarAnacruse(unittest.TestCase):
         saida = numerar_anacruse(_musicxml([(1, 1), (2, 4), ("12a", 4), (4, 4)]))
         self.assertEqual(self.numeros(saida), ["0", "1", "12a", "3"])
 
+    def test_formula_de_compasso_invalida_nao_quebra(self):
+        entrada = _musicxml([(1, 1), (2, 4)]).replace("<beat-type>4</beat-type>", "<beat-type>0</beat-type>")
+        self.assertEqual(numerar_anacruse(entrada), entrada)
+
     def test_nota_de_acorde_nao_soma_duracao(self):
         corpo = '<note><duration>1</duration></note><note><chord/><duration>1</duration></note>'
         xml = ('<score-partwise><part id="P0"><measure number="1" width="1"><attributes><divisions>1</divisions><time><beats>4</beats>'

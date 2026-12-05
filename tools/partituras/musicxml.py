@@ -59,7 +59,7 @@ def _tamanho_inteiro(corpo: str):
     div = re.search(r"<divisions>(\d+)</divisions>", corpo)
     tempos = re.search(r"<beats>(\d+)</beats>", corpo)
     unidade = re.search(r"<beat-type>(\d+)</beat-type>", corpo)
-    if not (div and tempos and unidade):
+    if not (div and tempos and unidade) or int(unidade.group(1)) == 0:
         return None
     return int(div.group(1)) * 4 * int(tempos.group(1)) // int(unidade.group(1))
 
