@@ -617,7 +617,7 @@ export const es: Dicionario = {
   "diag.laco.gravou_mudo": "Grabación y detector: la grabación salió muda. El micrófono oyó los pitidos, pero el grabador no recibió sonido.",
   "diag.laco.gravou_sem_nota": "Grabación y detector: la grabación salió sin alguna de las notas reproducidas (mira cuáles abajo). Revisa el volumen y si el altavoz o el micrófono están tapados.",
   "diag.laco.detector_nao_reconheceu": "Grabación y detector: las notas están en la grabación, pero el detector del afinador no reconoció alguna (mira cuál abajo; volumen demasiado bajo o nota desafinada).",
-  "diag.laco.ok_sem_grave": "Grabación y detector: las notas aguda y muy aguda (880 y 1760 Hz) se grabaron y el detector las reconoció, pero las graves (220 y 440 Hz) no. El altavoz de este aparato reproduce débilmente los sonidos graves y medios; para oír el bajo y el tenor, usa auriculares.",
+  "diag.laco.ok_sem_grave": "Grabación y detector: las notas aguda y muy aguda (880 y 1760 Hz) se grabaron y el detector las reconoció, pero alguna de las más graves (220 o 440 Hz) no (mira cuál abajo). El altavoz de este aparato probablemente reproduce débilmente los sonidos graves y medios; para oír el bajo y el tenor, usa auriculares.",
   "diag.laco.inconclusivo": "Grabación y detector: no se pudo comprobar (ambiente ruidoso o grabación interrumpida).",
   "diag.laco.erro": "Grabación y detector: este paso falló en este aparato.",
   "diag.laco.pulado_fone": "Grabación y detector: omitido, porque hay auriculares o Bluetooth conectados (el altavoz no suena).",

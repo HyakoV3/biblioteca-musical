@@ -617,7 +617,7 @@ export const pt = {
   "diag.laco.gravou_mudo": "Gravação e detector: a gravação saiu muda. O microfone ouviu os bipes, mas o gravador não recebeu som.",
   "diag.laco.gravou_sem_nota": "Gravação e detector: a gravação saiu sem alguma das notas tocadas (veja quais abaixo). Confira o volume e se a caixinha ou o microfone estão tampados.",
   "diag.laco.detector_nao_reconheceu": "Gravação e detector: as notas estão na gravação, mas o detector do afinador não reconheceu alguma delas (veja qual abaixo; volume baixo demais ou nota fora do tom).",
-  "diag.laco.ok_sem_grave": "Gravação e detector: as notas aguda e muito aguda (880 e 1760 Hz) foram gravadas e o detector as reconheceu, mas as graves (220 e 440 Hz) não. A caixinha deste aparelho reproduz fraco os sons graves e médios; para ouvir o baixo e o tenor, use fone.",
+  "diag.laco.ok_sem_grave": "Gravação e detector: as notas aguda e muito aguda (880 e 1760 Hz) foram gravadas e o detector as reconheceu, mas alguma das mais graves (220 ou 440 Hz) não (veja qual abaixo). A caixinha deste aparelho costuma reproduzir fraco os sons graves e médios; para ouvir o baixo e o tenor, use fone.",
   "diag.laco.inconclusivo": "Gravação e detector: não deu para conferir (ambiente barulhento ou gravação interrompida).",
   "diag.laco.erro": "Gravação e detector: a etapa falhou neste aparelho.",
   "diag.laco.pulado_fone": "Gravação e detector: pulado, porque há fone ou Bluetooth ligado (a caixinha não toca).",
