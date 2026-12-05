@@ -286,7 +286,6 @@
     {/if}
     <button class="botao acao apagar" class:perigo={confirmacao.pendente} class:confirmando={confirmacao.pendente} onclick={apagar} onfocus={confirmacao.aoFocar} onblur={confirmacao.retomar} aria-label={`${confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}: ${nome}`} title={confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}>
       <Icone nome={confirmacao.pendente ? "apagar_mesmo" : "apagar"} tamanho={24} />
-      {#if confirmacao.pendente}<span>{t("gravador.apagar_mesmo")}</span>{/if}
     </button>
     <span class="so-leitor" role="status">{confirmacao.pendente ? t("gravador.apagar_aviso", { nome }) : ""}</span>
   </div>
@@ -315,7 +314,7 @@
   /* As ações são só o ícone, todas na mesma linha, repartindo a largura; o nome fica no aria-label e no title. */
   .acoes { display: flex; flex-wrap: wrap; gap: var(--espaco); }
   .acoes .acao { flex: 1 1 0; min-width: var(--toque-minimo); min-height: var(--toque-minimo); display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
-  /* Confirmando: o ícone vira a lixeira com X, a borda fica vermelha e GANHA o texto "Apagar mesmo?" (não só a cor: quem não distingue cores ou não vê o ícone lê o texto). */
+  /* Confirmando: o ícone vira a lixeira com X e a borda fica vermelha. O "Apagar mesmo?" não aparece escrito: fica no rótulo, no título e no aviso para o leitor de tela. */
   .acoes .acao.confirmando { flex: 2 1 auto; }
   .estrela { flex: none; min-width: 2.75rem; min-height: var(--toque-minimo); font-size: 1.5rem; line-height: 1; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); color: var(--texto); cursor: pointer; }
   .estrela[aria-pressed="true"] { border: var(--borda-destaque); }
