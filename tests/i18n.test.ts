@@ -5,7 +5,8 @@ async function i18nEm(idioma: string) {
   vi.resetModules();
   vi.stubGlobal("localStorage", { getItem: () => idioma, setItem: () => {} });
   vi.stubGlobal("navigator", { language: idioma });
-  const { i18n } = await import("../src/lib/i18n/index.svelte");
+  const { i18n, prepararIdioma } = await import("../src/lib/i18n/index.svelte");
+  await prepararIdioma(); // o dicionário do idioma escolhido vem sob demanda (o `load` do layout faz isto antes de montar a tela)
   return i18n;
 }
 
