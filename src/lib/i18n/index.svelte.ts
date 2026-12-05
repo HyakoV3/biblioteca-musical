@@ -55,31 +55,52 @@ function preencher(texto: string, params?: Record<string, string | number>): str
 let atual = $state<Idioma>(inicial());
 // Os dicionários já carregados. `$state.raw`: trocado inteiro a cada carga, e `t()` relê ao carregar (o texto passa do português ao idioma certo).
 let carregados = $state.raw<Partial<Record<Idioma, Dicionario>>>({ pt });
-const emCarga = new Map<Idioma, Promise<void>>();
+const emCarga = new Map<Idioma, Promise<boolean>>();
+/** A última troca de idioma pedida em Ajustes: uma carga lenta de uma escolha antiga não pode sobrescrever a escolha mais nova. */
+let ultimaEscolha: Idioma | null = null;
 
-/** Baixa o dicionário do idioma (se ainda não está) e o registra. Falha de rede ou de arquivo: segue no português, sem derrubar o app. */
-export function carregarIdioma(id: Idioma): Promise<void> {
-  if (carregados[id]) return Promise.resolve();
+/**
+ * Baixa o dicionário do idioma (se ainda não está) e o registra. Devolve se o dicionário está disponível: falha de rede ou de arquivo
+ * vai para o console e devolve `false`, sem derrubar o app (o texto segue no português).
+ */
+export function carregarIdioma(id: Idioma): Promise<boolean> {
+  if (carregados[id]) return Promise.resolve(true);
   const carga =
     emCarga.get(id) ??
     CARGAS[id as Exclude<Idioma, "pt">]()
-      .then((dic) => void (carregados = { ...carregados, [id]: dic }))
-      .catch(() => {})
+      .then((dic) => {
+        carregados = { ...carregados, [id]: dic };
+        return true;
+      })
+      .catch((e: unknown) => {
+        console.error(`não foi possível carregar o idioma ${id}`, e);
+        return false;
+      })
       .finally(() => emCarga.delete(id));
   emCarga.set(id, carga);
   return carga;
 }
 
-/** Carrega o idioma de agora (o salvo ou o do sistema): chamar antes de montar a tela (o `load` do layout), para não piscar português. */
-export const prepararIdioma = (): Promise<void> => carregarIdioma(atual);
+/**
+ * Carrega o idioma de agora (o salvo ou o do sistema): chamar antes de montar a tela (o `load` do layout), para não piscar português.
+ * Se o dicionário não vier, a tela abre em português e o idioma volta a `pt` (sem apagar a preferência salva: a próxima abertura tenta de novo).
+ */
+export async function prepararIdioma(): Promise<void> {
+  if (!(await carregarIdioma(atual))) atual = "pt";
+}
 
 export const i18n = {
   get idioma(): Idioma {
     return atual;
   },
-  /** Troca o idioma. Se o dicionário ainda não está carregado, a troca espera ele chegar (a tela não passa pelo português no meio). */
+  /**
+   * Troca o idioma. Se o dicionário ainda não está carregado, a troca espera ele chegar (a tela não passa pelo português no meio);
+   * se ele não vier, o idioma não muda nem é salvo; e só vale a ÚLTIMA escolha (uma carga lenta de uma escolha antiga é descartada).
+   */
   set idioma(v: Idioma) {
-    void carregarIdioma(v).then(() => {
+    ultimaEscolha = v;
+    void carregarIdioma(v).then((ok) => {
+      if (!ok || ultimaEscolha !== v) return;
       atual = v;
       try {
         localStorage.setItem(CHAVE, v);
