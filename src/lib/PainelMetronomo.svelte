@@ -112,7 +112,7 @@
   {#if metronomo.interrompido}<Aviso tipo="info">{t("metronomo.interrompido")}</Aviso>{/if}
 
   <div class="andamento"><ControleAndamento {cfg} editavel={true} min={BPM_MIN} max={BPM_MAX} /></div>
-  {#if composto}<p class="por-tempo" id="metronomo-por-tempo">{t(soTempos ? "metronomo.por_tempo_so" : "metronomo.por_tempo", { porTempo: Math.round(metronomo.bpm / 3) })}</p>{/if}
+  {#if composto}<p class="so-leitor" id="metronomo-por-tempo">{t(soTempos ? "metronomo.por_tempo_so" : "metronomo.por_tempo", { porTempo: Math.round(metronomo.bpm / 3) })}</p>{/if}
 
   <!-- O compasso em dois grupos, como na teoria: simples (2, 3 e 4 tempos) e compostos (6, 9 e 12, de 3 em 3). Cada grupo tem 3 botões do mesmo tamanho; os dois dividem a largura. -->
   <div class="compasso" role="group" aria-label={t("metronomo.compasso")}>
@@ -197,7 +197,6 @@
   /* Compostos: o 1º clique de cada grupo de 3 é de tamanho médio, e os grupos se separam. */
   .tempo.medio { width: 1.125rem; height: 1.125rem; border-color: var(--texto); }
   .tempo.novo-grupo { margin-inline-start: 0.5rem; }
-  .por-tempo { margin: 0; text-align: center; color: var(--suave); font-size: 0.875rem; }
   .tempo.aceso { background: var(--ouro-linha); border-color: var(--ouro-linha); }
 
   .grande { min-height: var(--toque-grande); font-size: 1.15rem; gap: var(--espaco); }
