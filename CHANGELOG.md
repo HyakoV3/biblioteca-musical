@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.3.35] (2026-12-05)
+
+### Mudanças
+
+#### Novidades
+
+* faixa afinado com 20% da trilha, 1,8 rem de altura e linha central (extensão da I-50) (#503)
+
+#### Correções
+
+* palavras que sobraram nos hinos 36, 37, 44, 74, 311 e 411 (manifesto 80e07f26) (#506)
+* português do grupo C, palavras quebradas ou erradas em 16 hinos (manifesto 957980c0) (#505)
+* português do grupo B, palavras coladas ou partidas (manifesto 2fd941cb) (#502)
+* pacotes dos 7 tons regerados com a numeração dos compassos certa (anacruse = 0) (#501)
+* coros de 4 linhas em 2 linhas nos hinos 4, 68, 134, 178, 264, 265, 317, 322, 383, 386, 404, 426, 427 e 479 (manifesto 216d175c) (#500)
+* a anacruse é o compasso 0 e o número impresso na linha bate com o da partitura de papel (#498)
+* português dos títulos 28 e 34 e de "cêu" (manifesto b9921ba9) (#496)
+* sem a faixa "Gravando · Parar" na aba Ouvir e o Parar do hino para a gravação junto (#495)
+
+#### Documentação
+
+* LEVE-08 decidido (só sugerir o modo leve; a pessoa liga se quiser) (#504)
+
+… e mais 1 mudança(s).
+
+<!-- tezcat: bibliotecamusical v0.3.35 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 3 violação(ões) crítica(s).
+* ⚠️ **OCP** (Open/Closed Principle) — 77 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ❌ **DIP** (Dependency Inversion Principle) — 3 violação(ões) crítica(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 4 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.7/100** — 621/630 classe(s) aprovada(s), 9 reprovada(s).
+
 ## [0.3.34] (2026-12-05)
 
 ### Mudanças
