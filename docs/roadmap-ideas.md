@@ -1197,7 +1197,7 @@ Escolher o instrumento por tonalidade (as 12) no cartão "Fixar o meu instrument
 
 ## I-62 — App leve em celulares modestos (alvo: Redmi 12C)
 
-- **Status:** em andamento: LEVE-03, LEVE-02, LEVE-01a e LEVE-07a estão na `main` e no rc32 (PRs #475 a #478); roteiro de medição em [`medicoes-redmi-12c.md`](medicoes-redmi-12c.md) (#479); **nada medido em aparelho ainda**.
+- **Status:** em andamento: LEVE-03, LEVE-02, LEVE-01a e LEVE-07a estão na `main` e no rc32 (PRs #475 a #478); LEVE-05a está na `main` (#486), ainda sem APK; LEVE-05b é o único que falta sem depender de medição; roteiro de medição em [`medicoes-redmi-12c.md`](medicoes-redmi-12c.md) (#479); **nada medido em aparelho ainda**.
 - **Origem:** revisão do código, do build do frontend, de um teste de bancada no Node e do relatório de desempenho da auditoria (`docs/auditoria/rodada-202611/17-desempenho-memoria-energia-relatorio.md`, da 0.3.6), em 2026-12-04. Decisão do responsável: LEVE-01, LEVE-03 e LEVE-04 críticos; **esta avaliação rebaixou o LEVE-04 até a medição** (ver abaixo).
 - **Prioridade:** alta
 
@@ -1218,8 +1218,8 @@ O app abrir, tocar e instalar pacotes sem travar, sem tela branca e sem gastar b
 | LEVE-07a | `content-visibility: auto` na lista de hinos | 2 | Médio | **feito** (#478); corrigido o corte do anel em #482 |
 | LEVE-04 | Agendar as vozes sintetizadas em janelas, não o hino inteiro | 4 | A medir | **só se** o cenário D mostrar mais de ~300 ms até o som ou estalos: tocar com a tela apagada é o uso principal, e agendar o hino todo de uma vez não depende de temporizador (em janelas, depende do freio do navegador com a página escondida); se for feito, janelas grandes (~30 s) |
 | LEVE-01b | Amostras decodificadas uma vez por instrumento e divididas entre as vozes (`Sampler`) | 4 | Alto | só se a 01a não bastar; pode mudar o timbre (comparar de ouvido) |
-| LEVE-05a | Idiomas sob demanda (só o escolhido; `pt` fica estático como reserva) | 2 | Médio | pode sem medir; ~85 KB minificados a menos; carregar no `load` do layout para não piscar |
-| LEVE-05b | `timbres.json`, smplr e fflate sob demanda | 3 | Médio | o `Sintetizador` nasce no carregamento do módulo; precisa de `import()` no primeiro uso |
+| LEVE-05a | Idiomas sob demanda (só o escolhido; `pt` fica estático como reserva) | 2 | Médio | **feito** (#486, na `main`, ainda sem APK); ~85 KB minificados a menos; carrega no `load` do layout para não piscar |
+| LEVE-05b | `timbres.json`, smplr e fflate sob demanda | 3 | Médio | **pendente, pode sem medir** (decisão: antes ou depois do próximo bump); o `Sintetizador` nasce no carregamento do módulo; precisa de `import()` no primeiro uso |
 | LEVE-06 | Partituras baixadas e conferidas no Rust (sem base64 no JS) | 5 | Alto | **só se** o cenário F mostrar o app morrendo ao instalar um tom; maior superfície de segurança (endereços permitidos, limites, SHA-256 em streaming) |
 | LEVE-08 | "Modo leve" automático em aparelho com pouca RAM (24 kHz, `latencyHint: playback`, limite de instrumentos) | 3 | Médio | **decidir:** ligar sozinho até 4 GB ou só sugerir em Ajustes; muda o som de quem tem aparelho modesto (teste de ouvido) |
 | LEVE-09 | Hinário: índice leve na abertura e o hino completo sob demanda | 5 | A medir | adiar; faz `biblioteca.hino()` virar assíncrono no player, no karaokê e na partitura |
@@ -1230,10 +1230,11 @@ O app abrir, tocar e instalar pacotes sem travar, sem tela branca e sem gastar b
 ### Cuidados que a avaliação achou
 - **LEVE-03:** o áudio só inicia depois de um gesto no WebView/iOS, e antes o contexto nunca suspendia. O "Tocar" da notificação do metrônomo agora depende de `resume()` sem toque na tela (o do hino já faz isso); cada "tocar depois de parar" ganha ~200 ms no Android. **A conferir no aparelho.**
 - **LEVE-01a:** trocar o tom com o hino pausado pede nota fora do conjunto carregado e redecodifica o instrumento (a mais próxima toca no lugar). **A conferir:** timbre igual ao de antes e trocar o tom com o hino pausado ainda tocar. Fica de fora: soltar os gravados ao remover o pacote de sons.
+- **LEVE-05a:** o idioma escolhido carrega antes da primeira tela (`load` do layout); se o arquivo do idioma falhar ao abrir, volta ao português; trocar de idioma espera a carga e a última escolha vence. **A conferir no aparelho:** abrir em inglês e espanhol sem piscar o português.
 - **Medir com o inspetor** (cenários A, B e D) exige um build tipo release com a feature `devtools` do `tauri` nas duas pontas da comparação: sem ela o APK de release provavelmente não aparece no `chrome://inspect`.
 
 ### Próximo passo
-Medir os cenários A a F de `medicoes-redmi-12c.md` com o APK rc31 (linha de base) e o rc32; os números decidem LEVE-04, 06, 01b e 08.
+Sem medir: **LEVE-05b**. Medir os cenários A a F de `medicoes-redmi-12c.md` com o APK rc31 (linha de base) e o rc32; os números decidem LEVE-04, 06, 01b e 08 (o 08 pede também a decisão do responsável: ligar sozinho em até 4 GB ou só sugerir). Seguem condicionados à medição: LEVE-09, 11 e 12; o LEVE-10 não é recomendado.
 
 ---
 
