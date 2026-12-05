@@ -207,7 +207,7 @@ describe("o campo laco (formato /3, fase 2)", () => {
 
   it("as notas do laço: só midis conhecidos, sem repetir, resultados da lista branca, e ok_sem_grave aceito", () => {
     const notas = [
-      { midi: 57, resultado: "sem_nota", nivelDb: -60.123, label: "Fone do João" },
+      { midi: 57, resultado: "nota_fraca", nivelDb: -60.123, label: "Fone do João" },
       { midi: 69, resultado: "ok", snrDb: 30.55, leituras: 10, corretas: 9, midiDetectado: 69, centsMediana: 2.34 },
       { midi: 69, resultado: "ok" },
       { midi: 70, resultado: "ok" },
@@ -217,7 +217,7 @@ describe("o campo laco (formato /3, fase 2)", () => {
     expect(r.laco!.resultado).toBe("ok_sem_grave");
     const lidas = (r.laco as { notas?: { midi: number; resultado: string }[] }).notas!;
     expect(lidas.map((n) => n.midi)).toEqual([57, 69]);
-    expect(lidas.map((n) => n.resultado)).toEqual(["sem_nota", "ok"]);
+    expect(lidas.map((n) => n.resultado)).toEqual(["nota_fraca", "ok"]);
     expect(JSON.stringify(r)).not.toContain("Fone do João");
   });
 
