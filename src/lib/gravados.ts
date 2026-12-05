@@ -1,6 +1,6 @@
 // Instrumentos gravados (smplr/Soundfont) já carregados, um por (instrumento, voz): as amostras demoram a decodificar e se reaproveitam.
 // Cada um decodifica SÓ as notas que o hino usa naquela voz (cada nota inteira, decodificada, pesa ~0,6 MB): sem isso eram as 57 do arquivo, ~34 MB por voz.
-import { Soundfont } from "smplr";
+import type { Soundfont } from "smplr";
 import { REALISTAS, urlDoRealista, type RealistaId } from "./realista";
 import { armazenamentoDoSmplr } from "./sons/armazenamento";
 
@@ -10,6 +10,10 @@ type Carregado = { inst: InstrumentoGravado; saida: GainNode; notas: ReadonlySet
 
 /** As notas MIDI distintas (já arredondadas) de um conjunto de alturas, em ordem. */
 export const notasDistintas = (midis: Iterable<number>): number[] => [...new Set([...midis].filter(Number.isFinite).map((m) => Math.round(m)))].sort((a, b) => a - b);
+
+/** O smplr (~165 KB) só é baixado do pacote do app na primeira vez que um instrumento gravado é pedido (LEVE-05b); quem só usa a síntese não o carrega. */
+let smplr: Promise<typeof import("smplr")> | undefined;
+const carregarSmplr = () => (smplr ??= import("smplr").catch((e) => ((smplr = undefined), Promise.reject(e))));
 
 export class Gravados {
   private porVoz = new Map<string, Carregado>();
@@ -30,11 +34,12 @@ export class Gravados {
   }
 
   private async carregarAgora(ctx: AudioContext, id: RealistaId, voz: number, destino: GainNode, notas: readonly number[]): Promise<InstrumentoGravado> {
+    const { Soundfont } = await carregarSmplr(); // antes de tocar no mapa: daqui até o `await r.inst.ready` nada mais espera
     this.soltarOutrosDaVoz(voz, id);
     const chave = `${id}#${voz}`;
     const antigo = this.porVoz.get(chave);
     if (antigo && !notas.every((n) => antigo.notas.has(n))) this.soltar(chave);
-    const r = this.porVoz.get(chave) ?? this.criar(ctx, id, chave, notas);
+    const r = this.porVoz.get(chave) ?? this.criar(Soundfont, ctx, id, chave, notas);
     try {
       await r.inst.ready;
     } catch (e) {
@@ -69,7 +74,7 @@ export class Gravados {
     for (const chave of [...this.porVoz.keys()]) if (chave.endsWith(`#${voz}`) && chave !== `${id}#${voz}`) this.soltar(chave);
   }
 
-  private criar(ctx: AudioContext, id: RealistaId, chave: string, notas: readonly number[]): Carregado {
+  private criar(Soundfont: typeof import("smplr").Soundfont, ctx: AudioContext, id: RealistaId, chave: string, notas: readonly number[]): Carregado {
     const saida = ctx.createGain();
     saida.gain.value = REALISTAS[id].ganho; // iguala o volume ao da síntese equivalente
     // `nearest`: uma nota que ficou de fora (fora do arquivo do instrumento, por exemplo) toca a mais próxima, em vez de calar.

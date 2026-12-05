@@ -1,6 +1,6 @@
 // Abre o zip baixado e confere cada arquivo contra o manifesto. Só entra no app o que bate com o tamanho e o SHA-256 do
 // manifesto; um zip adulterado, incompleto ou grande demais é recusado inteiro.
-import { unzip, unzipSync, type Unzipped, type UnzipFileFilter } from "fflate";
+import type { Unzipped, UnzipFileFilter } from "fflate";
 import type { PacoteSom } from "./tipos";
 
 /** Teto do que pode ser descompactado de um pacote (contra zip malicioso): o conjunto todo tem ~30 MB. */
@@ -59,6 +59,8 @@ class SemWorker extends Error {}
  */
 async function descompactar(zip: Uint8Array, esperados: Set<string>): Promise<Unzipped> {
   const opcoes = () => ({ filter: filtroDoPacote(esperados) });
+  // O fflate (~90 KB) só entra quando se instala um pacote (LEVE-05b); fica fora do limite de tempo do worker, que mede só o worker.
+  const { unzip, unzipSync } = await import("fflate");
   let relogio: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
