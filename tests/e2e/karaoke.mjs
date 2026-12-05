@@ -2378,6 +2378,12 @@ async function principal() {
   await dormir(500);
   const rotulosC3 = await av(`[...document.querySelectorAll('#painel-afinador .grande, #painel-afinador summary')].map((e) => e.innerText.replace(/\\s+/g, ' ').trim())`);
   confere(rotulosC3.some((x) => /^Lá3 · 440 Hz/.test(x)) && rotulosC3.some((x) => /Dó3/.test(x)), `Afinador com a numeração Yamaha: o Lá de 440 Hz é o Lá3: ${JSON.stringify(rotulosC3)}`);
+  // O texto de estado "Tocando Lá…" também segue a numeração (tinha o 4 fixo no código): com Yamaha diz Lá3.
+  await av(`document.querySelector('#painel-afinador .tocar-la').click(); 1`);
+  await dormir(500);
+  const tocandoC3 = await av(`document.querySelector('#painel-afinador .so-leitor').textContent.trim()`);
+  await av(`document.querySelector('#painel-afinador .tocar-la').click(); 1`); // para
+  confere(/Lá3/.test(tocandoC3 ?? '') && !/Lá4/.test(tocandoC3 ?? ''), `Afinador com a numeração Yamaha: o texto "Tocando…" do Lá diz Lá3 (e não o 4 fixo): ${JSON.stringify(tocandoC3)}`);
   await irParaAjustes(AJ);
   await av(`document.querySelector('input[name="oitavas"][value="c4"]').click(); 1`);
   await dormir(300);
