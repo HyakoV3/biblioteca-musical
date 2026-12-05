@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.3.36] (2026-12-05)
+
+### Mudanças
+
+#### Correções
+
+* português do grupo D e grafia bem-aventurado (manifesto 309ef6c5) (#509)
+
+<!-- tezcat: bibliotecamusical v0.3.36 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 3 violação(ões) crítica(s).
+* ⚠️ **OCP** (Open/Closed Principle) — 77 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ❌ **DIP** (Dependency Inversion Principle) — 3 violação(ões) crítica(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 4 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.7/100** — 621/630 classe(s) aprovada(s), 9 reprovada(s).
+
 ## [0.3.35] (2026-12-05)
 
 ### Mudanças
