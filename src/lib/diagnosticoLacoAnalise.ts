@@ -2,8 +2,9 @@
 // sem DOM: testada com sinais sintéticos. Duas medidas em sequência, para separar "não gravou direito" (Goertzel sobre o arquivo, como na fase 1) de "gravou, mas o detector do Afinador não reconhece".
 
 import { PICO_DO_APP_MIN_DBFS, PISO_ALTO_DBFS, medirPiso, medirTom, percentil, picoDbfs, rmsDbfs, silencioDigital } from "./diagnosticoSom";
+import { VOLUME_MIN } from "./detector";
 import { lerNoDetector } from "./diagnosticoLacoDetector";
-import { GRAVADO_MINIMO_S, GRAVADO_MUDO_PICO_DBFS, LACO_MARGEM_MS, LACO_MIDI, LACO_NOTAS, LACO_NOTA_MS, inicioDaNotaMs, type MedidasDoLaco, type NotaDoLaco, type ResultadoDoLaco } from "./diagnosticoLacoTipos";
+import { GRAVADO_MINIMO_S, GRAVADO_MUDO_PICO_DBFS, LACO_MARGEM_MS, LACO_MIDI, LACO_NOTAS, LACO_NOTA_MS, NOTA_FRACA_MARGEM_DB, inicioDaNotaMs, type MedidasDoLaco, type NotaDoLaco, type ResultadoDoLaco } from "./diagnosticoLacoTipos";
 
 /** O tamanho do quadro da medida (amostras), igual ao bloco do resto do diagnóstico. */
 export const QUADRO = 4096;
@@ -49,10 +50,14 @@ function analisarNota(c: Colhido, piso: ReturnType<typeof medirPiso>, i: number)
   const medidas = { midi: alvo.midi, nivelDb: tom.nivelDb, snrDb: tom.snrDb ?? undefined };
   if (tom.resultado !== "detectado") return { ...medidas, resultado: "sem_nota" };
   const { ok, ...leitura } = lerNoDetector(trecho, c.taxa, alvo.midi);
-  return { ...medidas, ...leitura, resultado: ok ? "ok" : "detector_nao_reconheceu" };
+  if (ok) return { ...medidas, ...leitura, resultado: "ok" };
+  return { ...medidas, ...leitura, resultado: !alvo.essencial && notaFraca(trecho) ? "nota_fraca" : "detector_nao_reconheceu" };
 }
 
-/** O veredito do laço a partir das notas: as essenciais decidem (sem a nota no arquivo → gravou sem nota; com ela, mas sem o detector → não reconheceu); só o grave falhando é "ok_sem_grave". */
+/** O trecho está abaixo do corte de volume do detector (`VOLUME_MIN`, em RMS), com uma folga? Aí ele não tinha como reconhecer a nota: é a caixinha que a entrega fraca. */
+const notaFraca = (trecho: Float32Array): boolean => percentil(quadrosDe(trecho).map(rmsDbfs), 0.5) < 20 * Math.log10(VOLUME_MIN) + NOTA_FRACA_MARGEM_DB;
+
+/** O veredito do laço a partir das notas: as essenciais decidem (sem a nota no arquivo → gravou sem nota; com ela, mas sem o detector → não reconheceu); só as informativas (Lá3 e Lá4) falhando é "ok_sem_grave". */
 function juntarNotas(notas: readonly NotaDoLaco[]): ResultadoDoLaco {
   const essenciais = notas.filter((_, i) => LACO_NOTAS[i]!.essencial);
   if (essenciais.some((n) => n.resultado === "sem_nota")) return "gravou_sem_nota";

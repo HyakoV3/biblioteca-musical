@@ -12,7 +12,7 @@ const SESSOES = ["auto", "playback", "transient", "transient-solo-ambient", "amb
 /** O nome curto do formato gravado ("webm (opus)", "mp4", "ogg (opus)"): só letras minúsculas, números e o codec entre parênteses. */
 const FORMATO = /^[a-z0-9]{1,8}( \([a-z0-9.]{1,12}\))?$/;
 
-const RESULTADOS_DA_NOTA = ["ok", "sem_nota", "detector_nao_reconheceu"] as const;
+const RESULTADOS_DA_NOTA = ["ok", "sem_nota", "detector_nao_reconheceu", "nota_fraca"] as const;
 
 /** Uma nota do laço pela lista branca; só as notas que o laço toca (`LACO_NOTAS`) e sem repetir. */
 function nota(bruto: unknown): NotaDoLaco | null {

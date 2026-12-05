@@ -12,10 +12,10 @@ const com = (i: number, troca: GravacaoDeNotas["notas"] extends (infer N)[] | un
 });
 
 describe("as notas do laço", () => {
-  it("são Lá3, Lá4, Lá5 e Lá6 exatos; só o Lá3 (grave) é informativo", () => {
+  it("são Lá3, Lá4, Lá5 e Lá6 exatos; Lá3 e Lá4 (a caixinha as entrega fracas) são informativos", () => {
     expect(LACO_NOTAS.map((n) => n.midi)).toEqual([57, 69, 81, 93]);
     expect(LACO_NOTAS.map((n) => n.hz)).toEqual([220, 440, 880, 1760].map((h) => expect.closeTo(h, 6)));
-    expect(LACO_NOTAS.filter((n) => !n.essencial).map((n) => n.midi)).toEqual([57]);
+    expect(LACO_NOTAS.filter((n) => !n.essencial).map((n) => n.midi)).toEqual([57, 69]);
     expect(LACO_MIDI).toBe(81);
     expect(LACO_HZ).toBeCloseTo(880, 6);
   });
@@ -58,8 +58,12 @@ describe("analisarLaco: um veredito por passo", () => {
     expect(r.notas![0]).toMatchObject({ midi: 57, resultado: "sem_nota" });
   });
 
+  it("o Lá4 ausente também só avisa (informativo)", () => {
+    expect(analisarLaco(colher(com(1, null))).resultado).toBe("ok_sem_grave");
+  });
+
   it("uma nota essencial ausente reprova: gravou_sem_nota", () => {
-    for (const i of [1, 2, 3]) {
+    for (const i of [2, 3]) {
       const r = analisarLaco(colher(com(i, null)));
       expect(r.resultado, `nota ${i}`).toBe("gravou_sem_nota");
       expect(r.notas![i]!.resultado).toBe("sem_nota");
@@ -72,8 +76,27 @@ describe("analisarLaco: um veredito por passo", () => {
     expect(r.notas![3]).toMatchObject({ midi: 93, resultado: "detector_nao_reconheceu" });
   });
 
+  it("o Lá4 fraco como na caixinha do Redmi 12C (no arquivo, abaixo do corte do detector): nota_fraca, e o laço segue ok_sem_grave", () => {
+    const r = analisarLaco(colher(com(1, { amplitude: 0.006 })));
+    expect(r.resultado).toBe("ok_sem_grave");
+    expect(r.notas![1]).toMatchObject({ midi: 69, resultado: "nota_fraca", corretas: 0 });
+    expect(r.notas![1]!.snrDb).toBeGreaterThan(20); // a nota está no arquivo
+  });
+
+  it("o Lá4 acima do corte que o detector não reconhece (fora do tom) segue sendo só informativo, mas não é \"fraca\"", () => {
+    const r = analisarLaco(colher(com(1, { hz: 440 * 2 ** (80 / 1200), amplitude: 0.2 })));
+    expect(r.resultado).toBe("ok_sem_grave");
+    expect(r.notas![1]!.resultado).toBe("detector_nao_reconheceu");
+  });
+
+  it("o Lá5 fraco (essencial) continua reprovando: detector_nao_reconheceu, nunca nota_fraca", () => {
+    const r = analisarLaco(colher(com(2, { amplitude: 0.006 })));
+    expect(r.resultado).toBe("detector_nao_reconheceu");
+    expect(r.notas![2]!.resultado).toBe("detector_nao_reconheceu");
+  });
+
   it("sem nota vence detector que falhou", () => {
-    const g = { notas: [{ hz: 220 }, null, { hz: 880, amplitude: 0.006 }, { hz: 1760 }] };
+    const g = { notas: [{ hz: 220 }, { hz: 440 }, { hz: 880, amplitude: 0.006 }, null] };
     expect(analisarLaco(colher(g)).resultado).toBe("gravou_sem_nota");
   });
 

@@ -10,11 +10,12 @@ export type NotaAlvo = { midi: number; hz: number; faixa: FaixaDaNota; essencial
 /**
  * As notas do laço, todas Lá (as oitavas 3 a 6): 220, 440, 880 e 1760 Hz. Escolha: cobrem do baixo ao soprano do hinário e ficam dentro dos 30 a 2100 Hz do detector (`detector.ts`); são exatas
  * (0 cents) e nenhuma cai num múltiplo de 50 ou 60 Hz (o zumbido da rede). A caixinha de um celular barato rende pouco abaixo de ~800 Hz (por isso os bipes da fase 1 são de 1 kHz para cima): o
- * Lá3 é só INFORMATIVO (`essencial: false`) e falhar nele não reprova o laço, vira "ok_sem_grave"; as outras três reprovam como o Lá5 sozinho reprovava.
+ * Lá3 e Lá4 são só INFORMATIVOS (`essencial: false`) e falhar neles não reprova o laço, vira "ok_sem_grave": no Redmi 12C (rc32) a caixinha entregou o Lá4 14 dB mais fraco que o Lá5 e o Lá3 33 dB mais fraco, e o detector não os reconheceu
+ * (corte de volume do Afinador). Isso é o limite da caixinha, e não defeito do detector. Só o Lá5 e o Lá6 reprovam, como o Lá5 sozinho reprovava.
  */
 export const LACO_NOTAS: readonly NotaAlvo[] = [
   { midi: 57, hz: frequenciaDe(57), faixa: "grave", essencial: false },
-  { midi: 69, hz: frequenciaDe(69), faixa: "medio", essencial: true },
+  { midi: 69, hz: frequenciaDe(69), faixa: "medio", essencial: false },
   { midi: 81, hz: frequenciaDe(81), faixa: "agudo", essencial: true },
   { midi: 93, hz: frequenciaDe(93), faixa: "muito_agudo", essencial: true },
 ];
@@ -51,7 +52,10 @@ export const PASSO_DA_LEITURA_MS = 50;
 export type ResultadoDoLaco = "ok" | "ok_sem_grave" | "nao_tocou" | "nao_gravou" | "gravou_mudo" | "gravou_sem_nota" | "detector_nao_reconheceu" | "inconclusivo" | "pulado" | "erro";
 
 /** O que se viu de uma nota: se estava no arquivo e se o detector a reconheceu. */
-export type ResultadoDaNota = "ok" | "sem_nota" | "detector_nao_reconheceu";
+/** "nota_fraca": só nas notas informativas; a nota está no arquivo, mas abaixo do volume mínimo do detector (a caixinha a reproduz fraca), então o detector não tinha como reconhecê-la. */
+export type ResultadoDaNota = "ok" | "sem_nota" | "detector_nao_reconheceu" | "nota_fraca";
+/** Folga (dB) acima do corte de volume do detector até a qual uma nota informativa que ele não reconheceu conta como "fraca" (o nível do arquivo e o RMS do detector não são a mesma medida). */
+export const NOTA_FRACA_MARGEM_DB = 3;
 export type NotaDoLaco = { midi: number; resultado: ResultadoDaNota; nivelDb?: number; snrDb?: number; leituras?: number; corretas?: number; midiDetectado?: number | null; centsMediana?: number | null };
 
 /** As medidas do laço (todas opcionais: dependem de até onde o laço chegou). As do nível de cima são as do Lá5. */
