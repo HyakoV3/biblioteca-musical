@@ -1292,6 +1292,90 @@ Nada mais a fazer sem medir. Medir os cenários A a F de `medicoes-redmi-12c.md`
 
 ---
 
+## I-63 — Player de músicas à parte (leve), com playlist, para hinários e outras obras em domínio público
+
+- **Status:** em análise (sem código; revisão de viabilidade feita por um Opus 5 em 2026-12-05, ver "Revisão": recomenda **junto por enquanto**; a decisão final é do responsável)
+- **Origem:** o responsável, 2026-12-05: "um player das músicas à parte ou embutido no app? Que o cara pode fazer playlist etc., uma versão super leve talvez? Hoje tem 5 exemplos + 480 hinos da CCB (hinário 5), mas a ideia é adicionar o hinário Harpa Cristã e outras músicas no futuro, todas as que já estão em domínio público."
+- **Prioridade:** a definir
+- **Inclinação do responsável:** "Eu tenho a impressão que separar seria o ideal nesse caso."
+
+### O problema
+O app faz muita coisa (partitura, karaokê, afinador, metrônomo, gravador, diagnóstico de som) e já pesa em celular modesto (I-62, alvo Redmi 12C). Quem só quer **ouvir** hinos em sequência (playlist, tocar em segundo plano, tela apagada) carrega o app inteiro. Além disso, o catálogo pode crescer: hoje são 480 hinos da CCB e 5 exemplos; a intenção é somar a Harpa Cristã e outras obras em domínio público, o que muda o app de "o hinário da CCB" para "uma biblioteca de hinários".
+
+### O que se deseja
+- Um **player só de ouvir**, com playlist (criar, ordenar, repetir, aleatório), fila, tocar com a tela apagada, controles na notificação e no fone.
+- **Versão super leve:** sem partitura, sem afinador, sem gravador; só o catálogo de músicas, a busca e o áudio.
+- Catálogo extensível por **pacotes** (como já é no app: hinário, partituras, sons), cada obra com a sua origem e licença visíveis. O catálogo de hoje é de **um** hinário só (`hinario: {id, nome}`); várias obras pedem um modelo novo (chave obra + número).
+- Decidir se vira **um app separado** (inclinação do responsável) ou **um modo/aba dentro do atual**.
+
+### Os dois caminhos
+
+| | **Separado** (app próprio) | **Embutido** (aba ou modo no app atual) |
+|---|---|---|
+| Peso | o ganho é pequeno: o tamanho é dominado pelo nativo (AAB 11,1 MB, frontend ~1,5 MB, dos quais ~680 KB são os WASM do filtro de ruído); tirar afinador, gravador e partitura economiza bem menos de 1 MB (a confirmar com um `vite build` sem essas rotas) | o APK continua com tudo; o "leve" seria só esconder abas (parecido com o I-62 / LEVE-08) |
+| Manutenção | dois apps, duas lojas, duas filas de versão e de revisão | um app só |
+| Código compartilhado | exige extrair o que os dois usam (catálogo, pacotes, player de áudio) para uma biblioteca comum | já está junto |
+| Direitos e loja | cada obra e cada app com a sua ficha (Play Console, política de conteúdo); a Harpa e outras obras ficam fora do app da CCB | tudo sob a mesma ficha; misturar CCB e outras obras num app só complica a descrição da loja |
+| Público | quem quer só ouvir não instala o resto | o mesmo usuário vê tudo num lugar |
+
+### Leitura inicial (a confirmar na revisão)
+- Já existem no app: `Player.svelte`, `Miniplayer.svelte`, `agendamento.ts`, `biblioteca.svelte.ts`, `busca-*.ts`, o pacote de sons e o fluxo de pacotes por manifesto. O player é a parte que mais se reaproveita.
+- O que o "separado" exigiria: um Tauri/Svelte novo (ou o mesmo repositório com dois alvos), a extração do catálogo e do áudio, e pacotes com manifesto próprio.
+- O que mais pesa não é código, é **conteúdo e direitos**: cada hinário novo precisa de fonte, texto, áudio e licença confirmados (regra dos hinos de exemplo: só autor falecido há mais de 70 anos, com fonte datada e citável; **tradução** e **edição** têm direito próprio). **Atenção:** os 480 hinos da CCB **não** estão confirmados como domínio público (`licencas-de-terceiros.md`); este rascunho não deve ser lido como se estivessem.
+
+### Perguntas em aberto
+1. **A Harpa Cristã está mesmo em domínio público?** As letras originais em inglês sim, na maioria; a letra em português é **tradução** e a edição usada pode ter direito. Quais edições e quais traduções têm fonte datada e citável?
+2. **Áudio:** o app **não usa gravação nenhuma**: sintetiza a partir das notas do `hinario.json` (`agendamento.ts`) ou toca amostras (pacote de sons). Logo o áudio vem da transcrição e o direito também. Um player de MP3 seria outro produto: é isso que se quer?
+3. **Só ouvir ou também cantar junto?** Se o karaokê com letra sincronizada fizer parte, o player deixa de ser "super leve".
+4. **Playlist entre obras:** misturar CCB e Harpa na mesma lista? Se sim, o separado pesa mais (um catálogo comum).
+5. **Quem é o público** e em que aparelhos? (O Redmi 12C é a referência de aparelho modesto.)
+6. **Separar o repositório ou só o alvo de build?** Dois apps no mesmo repositório (workspace) evita duplicar o código comum.
+7. **iOS:** o plano iOS (conta Apple paga, direitos do conteúdo) vale para um ou para os dois apps?
+8. A playlist toca o **"hino todo"** (introdução, vezes, final) ou uma passada só? Instrumento e andamento por hino ou globais?
+9. Funciona sem o hinário baixado, só com os 5 exemplos?
+
+### Impacto técnico (hipóteses)
+- Extrair uma biblioteca comum (áudio, fila, catálogo por pacote, busca) usada pelo app atual e pelo player.
+- Modelo de dados de catálogo mais geral que "hinário da CCB com 480 hinos" (obra, coleção, origem, licença, idioma).
+- Ficha de licença por obra visível no player.
+- Medir no Redmi 12C (`medicoes-redmi-12c.md`): tamanho do APK, memória e bateria de um player isolado contra o app inteiro.
+
+### Critérios de aceitação (propostos)
+- A fila avança com a tela apagada por 10 hinos seguidos, sem tocar no aparelho, com atraso de no máximo X segundos entre um e outro (X a definir na medição).
+- A playlist sobrevive ao app ser morto (padrão: IndexedDB, como as gravações).
+- Próximo e anterior funcionam na notificação e no fone.
+- O pico de memória no Redmi 12C não passa do de hoje.
+- Se for separado: o APK do player é menor que o do completo por uma meta definida pela medição (o parecer estima menos de 1 MB).
+- Cada obra mostra de onde veio e sob que licença.
+- Nenhuma obra entra sem fonte datada e licença confirmada.
+
+### Revisão (Opus 5, 2026-12-05, lendo o código)
+**Veredito: JUNTO, por enquanto.** Começar com um "modo ouvir" (fila e playlist) dentro do app atual; separar só se uma medição justificar. A inclinação do responsável era separar: a decisão é dele, o parecer pesa os custos.
+
+Motivos:
+1. **O ganho de peso é pequeno** (números acima): o que pesa é a biblioteca Rust, o exemplo embutido (~1,3 MB em `src-tauri/exemplo`) e o WebView, e um player precisa de tudo isso também.
+2. **O gargalo do Redmi é memória, e o player usaria a mesma:** hinário de 4,1 MB inteiro (LEVE-09), sintetizador, `timbres.json`, amostras do `smplr` (sons de 26 MB) e o WebView. Nada disso foi medido ainda (I-62).
+3. **O custo dobra:** duas fichas na Play, duas revisões da Apple, duas filas de RC, dois manifestos, para uma pessoa só manter.
+
+**Se um dia separar:** workspace no mesmo repositório (segundo `src-tauri`), nunca repositório novo. Biblioteca comum: `biblioteca.svelte.ts`, `hinario/*`, `pacote.ts`, `bytes.ts`, `busca-*.ts`, i18n, sintetizador e timbres, `agendamento.ts`, `reproducao*.ts`, `vezes.ts`, `servico*.ts`, `saidaAudio.ts`, `sessaoDeAudio.ts`, `sons/*`, o Kotlin do serviço de áudio e a mídia (`ServicoAudio`, `SessaoDeMidia`, `NotificacaoServico` e afins) e, no Rust, `hinario.rs`, `pacote.rs`, `exemplo.rs`. Ficam de fora: Afinador, Gravador, diagnóstico, metrônomo, partitura, karaokê. Obstáculo: o Kotlin mora em `src-tauri/gen/android` (pasta gerada, ligada ao pacote `app.bibliotecamusical`).
+
+**Já existe:** serviço de áudio em primeiro plano + `WAKE_LOCK` + `MediaSession` no Android (play/pausa, barra, botões do fone); `UIBackgroundModes=audio` no iOS (nunca testado em aparelho); "hino todo" (`vezes.ts`, `reproducaoPlano.ts`); busca e pacotes com SHA-256.
+**Falta:** fila e playlist (não há "seguinte/anterior" no player nem `onSkipToNext/Previous`); playlist salva (copiar o padrão IndexedDB das gravações); catálogo de várias obras; campo de licença por obra no `FORMATO.md`; no iOS, controles na tela bloqueada (sem `MPNowPlayingInfoCenter`).
+
+**Maior risco técnico (vale para junto e para separado):** o fim do hino é detectado por `setInterval` (`reproducaoEstado.svelte.ts`). Com a tela apagada o WebView freia temporizadores e o próximo hino da fila pode atrasar ou não começar. Provável saída: agendar o próximo antes do fim do atual (como a I-62 já prefere) ou o avanço vir do Kotlin.
+
+**Direitos (não confirmados):** CCB: `licencas-de-terceiros.md` diz que as fontes são "todos os direitos reservados", que há só a autorização do transcritor e que letras, músicas e edição "continuam sem registro". Harpa Cristã: seria preciso confirmar, hino a hino, autor e morte do original, tradutor e morte, edição usada e quem detém os direitos dela. Loja: dois apps com conteúdo de igreja de terceiros podem esbarrar na política de spam ou de apps duplicados da Play (conferir a política atual).
+
+**Relação com outras ideias:** a fila na notificação é a evolução natural da I-47 (a `MediaSession` já existe; o status da I-47 está desatualizado, ver `roadmap-pendencias.md`) e se liga à I-40.
+
+**Primeiro passo barato, sem comprometer nada:**
+1. Protótipo de 20 a 30 linhas numa branch: fila fixa em memória que chama `reproducao.tocar` do próximo hino quando o atual termina; no Redmi, tocar 2 a 3 hinos "hino todo" seguidos com a tela apagada por 15 min e registrar se avança e com que atraso. Se o temporizador falhar, o problema é o mesmo nos dois caminhos e vem antes de qualquer decisão.
+2. Medir os cenários A e C de `medicoes-redmi-12c.md` (memória com o hinário completo e o órgão gravado): se ouvir já cabe com folga, separar não traz ganho.
+3. Comparar o `vite build` de hoje com um sem as rotas de Gravador, Afinador, Diagnóstico e partitura, e o heap do mesmo hino tocando: se a diferença for menor que ~10%, fica "junto".
+4. Sem código: fechar a pendência de direitos da CCB e levantar 5 hinos da Harpa com autor e tradutor confirmados, antes de modelar o catálogo de várias obras.
+
+---
+
 ## Modelo para novas ideias
 
 ```markdown
