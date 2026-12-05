@@ -85,7 +85,8 @@
   const nomeNota = $derived(`${nomeDaNota(classe, i18n.idioma, notacao.atual)}${numeroDaOitava(oitava, oitavas.atual)}`);
   const hz = (f: number) => new Intl.NumberFormat(i18n.idioma, { maximumFractionDigits: f >= 100 ? 0 : 1 }).format(f);
   // Com a oitava (Lá4 · 440 Hz), na mesma numeração das notas recentes e do seletor, para ficar claro qual é o Lá.
-  const rotuloLa = $derived(`${nomeDaNota(9, i18n.idioma, notacao.atual)}${numeroDaOitava(notaMaisProxima(LA_PADRAO)?.oitava ?? OITAVA_PADRAO, oitavas.atual)} · ${hz(LA_PADRAO)} Hz`);
+  const nomeLa = $derived(`${nomeDaNota(9, i18n.idioma, notacao.atual)}${numeroDaOitava(notaMaisProxima(LA_PADRAO)?.oitava ?? OITAVA_PADRAO, oitavas.atual)}`);
+  const rotuloLa = $derived(`${nomeLa} · ${hz(LA_PADRAO)} Hz`);
   const grave = $derived(oitava < 3);
 
   function parar() {
@@ -266,7 +267,7 @@
 
   <!-- Só para o leitor de tela: o que está soando (o texto muda ao ligar, desligar ou trocar de nota). -->
   <p class="so-leitor" role="status">
-    {#if tocando === "la"}{t("afinador.tocando", { nota: nomeDaNota(9, i18n.idioma, notacao.atual) + "4", hz: hz(LA_PADRAO) })}{:else if tocando === "nota"}{t("afinador.tocando", { nota: nomeNota, hz: hz(freqNota) })}{:else if encerrou}{t("afinador.encerrou")}{/if}
+    {#if tocando === "la"}{t("afinador.tocando", { nota: nomeLa, hz: hz(LA_PADRAO) })}{:else if tocando === "nota"}{t("afinador.tocando", { nota: nomeNota, hz: hz(freqNota) })}{:else if encerrou}{t("afinador.encerrou")}{/if}
   </p>
 </div>
 
