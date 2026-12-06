@@ -1,10 +1,11 @@
 // A análise PURA do laço do diagnóstico (fase 2, I-58): do que o teste colheu (o pico da saída do app e o arquivo gravado, já decodificado) até o veredito do laço e as medidas. Sem microfone,
 // sem DOM: testada com sinais sintéticos. Duas medidas em sequência, para separar "não gravou direito" (Goertzel sobre o arquivo, como na fase 1) de "gravou, mas o detector do Afinador não reconhece".
 
-import { PICO_DO_APP_MIN_DBFS, PISO_ALTO_DBFS, medirPiso, medirTom, percentil, picoDbfs, rmsDbfs, silencioDigital } from "./diagnosticoSom";
+import { PICO_DO_APP_MIN_DBFS, PISO_ALTO_DBFS, medirPiso, medirTom, percentil, rmsDbfs } from "./diagnosticoSom";
 import { VOLUME_MIN } from "./detector";
+import { gravacaoMuda, juntarNotas } from "./diagnosticoLacoVeredito";
 import { lerNoDetector } from "./diagnosticoLacoDetector";
-import { GRAVADO_MINIMO_S, GRAVADO_MUDO_PICO_DBFS, LACO_MARGEM_MS, LACO_MIDI, LACO_NOTAS, LACO_NOTA_MS, NOTA_FRACA_MARGEM_DB, inicioDaNotaMs, type MedidasDoLaco, type NotaDoLaco, type ResultadoDoLaco } from "./diagnosticoLacoTipos";
+import { GRAVADO_MINIMO_S, LACO_MARGEM_MS, LACO_MIDI, LACO_NOTAS, LACO_NOTA_MS, NOTA_FRACA_MARGEM_DB, inicioDaNotaMs, type MedidasDoLaco, type NotaDoLaco, type ResultadoDoLaco } from "./diagnosticoLacoTipos";
 
 /** O tamanho do quadro da medida (amostras), igual ao bloco do resto do diagnóstico. */
 export const QUADRO = 4096;
@@ -22,11 +23,6 @@ function separar(quadros: Float32Array[]): { quietos: Float32Array[]; comSom: Fl
   const ordem = [...quadros].sort((a, b) => rmsDbfs(a) - rmsDbfs(b));
   const n = Math.max(2, Math.floor(ordem.length / 4));
   return { quietos: ordem.slice(0, n), comSom: ordem.slice(n) };
-}
-
-/** O arquivo só tem silêncio (zeros, 1 LSB ou pico abaixo do ruído de um microfone de verdade)? */
-function gravacaoMuda(a: Float32Array): boolean {
-  return silencioDigital(a) !== "nao" || picoDbfs(a) < GRAVADO_MUDO_PICO_DBFS;
 }
 
 /** Os passos que não dependem de medir a nota: não tocou, não gravou, gravou mudo. Nulo se nenhum deles quebrou. */
@@ -57,14 +53,6 @@ function analisarNota(c: Colhido, piso: ReturnType<typeof medirPiso>, i: number)
 
 /** O trecho está abaixo do corte de volume do detector (`VOLUME_MIN`, em RMS), com uma folga? Aí ele não tinha como reconhecer a nota: é a caixinha que a entrega fraca. */
 const notaFraca = (trecho: Float32Array): boolean => percentil(quadrosDe(trecho).map(rmsDbfs), 0.5) < 20 * Math.log10(VOLUME_MIN) + NOTA_FRACA_MARGEM_DB;
-
-/** O veredito do laço a partir das notas: as essenciais decidem (sem a nota no arquivo → gravou sem nota; com ela, mas sem o detector → não reconheceu); só as informativas (Lá3 e Lá4) falhando é "ok_sem_grave". */
-function juntarNotas(notas: readonly NotaDoLaco[]): ResultadoDoLaco {
-  const essenciais = notas.filter((_, i) => LACO_NOTAS[i]!.essencial);
-  if (essenciais.some((n) => n.resultado === "sem_nota")) return "gravou_sem_nota";
-  if (essenciais.some((n) => n.resultado === "detector_nao_reconheceu")) return "detector_nao_reconheceu";
-  return notas.every((n) => n.resultado === "ok") ? "ok" : "ok_sem_grave";
-}
 
 /** O RMS (dBFS, mediana dos quadros) do trecho do Lá5, como era com uma nota só: não mistura os outros tons nem os intervalos. */
 const rmsDoLa5 = (c: Colhido): number => percentil(quadrosDe(trechoDaNota(c, LACO_NOTAS.findIndex((n) => n.midi === LACO_MIDI))).map(rmsDbfs), 0.5);

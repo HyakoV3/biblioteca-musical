@@ -2,9 +2,9 @@
 // Leem os estados do app (hinário, partituras, sons) direto: chamadas dentro de um `$derived` continuam reativas.
 import type { Tr } from "./ajustesAcoes";
 import { biblioteca } from "./biblioteca.svelte";
+import { downloadAtivo, textoDoDownload } from "./ajustesDownload";
 import { hinario } from "./hinario/hinario.svelte";
 import { i18n } from "./i18n/index.svelte";
-import { porcentagemTotal } from "./pacote";
 import type { LojaDoTom } from "./partituras/partituras.svelte";
 import { partituras } from "./partituras/partituras.svelte";
 import { sons } from "./sons/pacotes.svelte";
@@ -14,30 +14,7 @@ export type ResumoDoConteudo = { texto: string; alerta: boolean };
 /** O que a página sabe e o resumo precisa: quantos hinos e partituras há e se algum som está instalado. */
 export type DadosDoResumo = { instaladas: number; quantosHinos: number; algumSomInstalado: boolean; temErroNasPartituras: boolean };
 
-type Prefixo = "hinario" | "partituras" | "sons";
-type Andamento = { fase: Parameters<typeof porcentagemTotal>[0]; progresso: number };
-
-const TITULOS: Record<Prefixo, "ajustes.hinario" | "partituras.titulo" | "sons.titulo"> = { hinario: "ajustes.hinario", partituras: "partituras.titulo", sons: "sons.titulo" };
-const FASES_ATIVAS = ["baixando", "conferindo", "instalando"];
-
 const comTexto = (texto: string): ResumoDoConteudo => ({ texto, alerta: false });
-const ativa = (a: Andamento): boolean => FASES_ATIVAS.includes(a.fase);
-
-type DownloadAtivo = { prefixo: Prefixo; andamento: Andamento };
-
-/** O primeiro download em andamento, na ordem hinário, partituras, sons (o progresso fica DENTRO do cartão e não se veria com ele fechado). */
-function downloadAtivo(): DownloadAtivo | null {
-  if (ativa(hinario.andamento)) return { prefixo: "hinario", andamento: hinario.andamento };
-  const tom = partituras.tons.find((l) => ativa(l.andamento));
-  if (tom) return { prefixo: "partituras", andamento: tom.andamento };
-  const som = sons.pacotes.map((p) => sons.andamento(p.id)).find(ativa);
-  return som ? { prefixo: "sons", andamento: som } : null;
-}
-
-function textoDoDownload(t: Tr, { prefixo, andamento: a }: DownloadAtivo): string {
-  const fase = a.fase === "baixando" ? t(`${prefixo}.baixando` as const, { n: porcentagemTotal(a.fase, a.progresso) }) : t(`${prefixo}.${a.fase === "conferindo" ? "conferindo" : "instalando"}` as const);
-  return `${t(TITULOS[prefixo])}: ${fase}`;
-}
 
 const sonsNoResumo = (t: Tr, d: DadosDoResumo): string => (d.algumSomInstalado ? t("ajustes.resumo_sons") : t("ajustes.resumo_sem_sons"));
 const partiturasNoResumo = (t: Tr, d: DadosDoResumo): string => (d.instaladas > 0 ? i18n.tn("plural.partituras", d.instaladas) : t("ajustes.resumo_sem_partituras"));

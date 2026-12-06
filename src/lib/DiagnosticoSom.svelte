@@ -6,8 +6,8 @@
   import { apagarDiagnosticos, acrescentarRelatorio, lerDiagnosticos, salvarDiagnosticos } from "./diagnosticoRelatorioGuardado";
   import { depsDoApp } from "./diagnosticoSomDeps";
   import { rodarDiagnostico, type Controle, type Passo } from "./diagnosticoSomTeste";
-  import type { CodigoDoVeredito, Ouviu } from "./diagnosticoSom";
-  import { LACO_NOTAS } from "./diagnosticoLacoTipos";
+  import type { Ouviu } from "./diagnosticoSom";
+  import { descDoVeredito, nomeDaSaida, nomeDoVeredito, textoDasNotas, textoDoLaco } from "./diagnosticoSomTextos";
   import { emCurso } from "./gravacaoEmCurso.svelte";
   import { baixarArquivo, compartilharGravacao, podeCompartilhar } from "./compartilhar";
   import { escutaDoMicrofone } from "./escutaDoMicrofone.svelte";
@@ -134,22 +134,6 @@
     } else avisar("erro", t("diag.erro_apagar"));
   }
 
-  /** O tipo da saída (a lista branca só deixa passar estes quatro) na língua da tela, pelas mesmas chaves do resumo da Saída de áudio. */
-  const nomeDaSaida = (s: string) => t(`saida.rota_curta.${s as "alto-falante" | "fio" | "usb" | "bluetooth"}`);
-  const nomeDoVeredito = (c: CodigoDoVeredito) => t(`diag.veredito.${c}`);
-  /** A frase do laço de gravação (fase 2): nada se o laço não rodou por causa dos bipes; "pulado" só se explica com fone. */
-  const textoDoLaco = (l: NonNullable<Relatorio["laco"]>): string | null => (l.resultado !== "pulado" ? t(`diag.laco.${l.resultado}`) : l.motivo === "fone" ? t("diag.laco.pulado_fone") : null);
-  /** Uma nota do laço: "faixa: resultado"; null se a faixa não existe. */
-  const textoDaNota = (n: NonNullable<NonNullable<Relatorio["laco"]>["notas"]>[number]): string | null => {
-    const faixa = LACO_NOTAS.find((a) => a.midi === n.midi)?.faixa;
-    return faixa ? `${t(`diag.laco_faixa.${faixa}`)}: ${t(`diag.laco_nota.${n.resultado}`)}` : null;
-  };
-  /** As notas do laço, uma por faixa: "grave (220 Hz): não chegou à gravação; médio (440 Hz): reconhecida; ...". Sem a lista (relatório antigo), nada. */
-  const textoDasNotas = (l: NonNullable<Relatorio["laco"]>): string | null => {
-    const lista = (l.notas ?? []).map(textoDaNota).filter((x): x is string => x !== null).join("; ");
-    return lista ? t("diag.det_laco_notas", { lista }) : null;
-  };
-  const descDoVeredito = (r: Relatorio) => (r.veredito === "tudo_ok" && r.musica?.resultado === "detectada" ? t("diag.veredito_desc.tudo_ok_musica") : t(`diag.veredito_desc.${r.veredito}`));
 </script>
 
 <div class="linha-info">
@@ -184,14 +168,14 @@
 
 {#if ultimo && !rodando}
   <div class="resultado" id="diag-resultado" data-veredito={ultimo.veredito}>
-    <h3 class="titulo-resultado">{nomeDoVeredito(ultimo.veredito)}</h3>
-    <p class="meta">{descDoVeredito(ultimo)}</p>
+    <h3 class="titulo-resultado">{nomeDoVeredito(t, ultimo.veredito)}</h3>
+    <p class="meta">{descDoVeredito(t, ultimo)}</p>
     <ul class="detalhes">
       {#if ultimo.nativo?.volumeMidia !== null && ultimo.nativo?.volumeMidia !== undefined && ultimo.nativo.volumeMaximo}
         <li>{t("diag.det_volume", { v: ultimo.nativo.volumeMidia, max: ultimo.nativo.volumeMaximo })}</li>
       {/if}
       {#if ultimo.nativo?.mudo}<li>{t("diag.det_mudo")}</li>{/if}
-      {#if ultimo.nativo && ultimo.nativo.saidas.length}<li>{t("diag.det_saidas", { lista: ultimo.nativo.saidas.map(nomeDaSaida).join(", ") })}</li>{/if}
+      {#if ultimo.nativo && ultimo.nativo.saidas.length}<li>{t("diag.det_saidas", { lista: ultimo.nativo.saidas.map((x) => nomeDaSaida(t, x)).join(", ") })}</li>{/if}
       {#if ultimo.musica && (ultimo.musica.resultado === "detectada" || ultimo.musica.resultado === "parcial" || ultimo.musica.resultado === "nao")}
         <li>{t("diag.det_musica", { x: ultimo.musica.detectadas ?? 0, y: ultimo.musica.validas ?? 0 })}</li>
       {:else if ultimo.musica?.resultado === "erro"}
@@ -199,8 +183,8 @@
       {:else if ultimo.musica?.resultado === "inconclusivo"}
         <li>{t(ultimo.musica.erro === "interrompido" ? "diag.det_musica_interrompida" : "diag.det_musica_inconclusiva")}</li>
       {/if}
-      {#if ultimo.laco && textoDoLaco(ultimo.laco)}<li>{textoDoLaco(ultimo.laco)}</li>{/if}
-      {#if ultimo.laco && textoDasNotas(ultimo.laco)}<li>{textoDasNotas(ultimo.laco)}</li>{/if}
+      {#if ultimo.laco && textoDoLaco(t, ultimo.laco)}<li>{textoDoLaco(t, ultimo.laco)}</li>{/if}
+      {#if ultimo.laco && textoDasNotas(t, ultimo.laco)}<li>{textoDasNotas(t, ultimo.laco)}</li>{/if}
       {#if ultimo.laco?.formato}<li>{t("diag.det_laco_formato", { formato: ultimo.laco.formato })}</li>{/if}
       {#if ultimo.contexto.repeticaoPadrao === "detectado"}<li>{t("diag.det_repeticao")}</li>{/if}
     </ul>

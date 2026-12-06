@@ -3,8 +3,8 @@
 // Os limiares abaixo são VALORES INICIAIS (estimados, não medidos): ficam em constantes nomeadas para serem calibrados num aparelho real.
 
 import { goertzelDbfs, percentil, rmsDbfs } from "./diagnosticoSomMedidas";
-import type { ResultadoDaMusica } from "./diagnosticoSomNotas";
 
+export * from "./diagnosticoSomVeredito";
 export { goertzelDbfs, percentil, picoDbfs, rmsDbfs, silencioDigital, type SilencioDigital } from "./diagnosticoSomMedidas";
 
 /** Os tons do teste (Hz): a caixinha de um celular barato rende mais acima de ~800 Hz que nos graves (por isso não 440). Longe dos harmônicos de 60 Hz da rede. */
@@ -33,8 +33,6 @@ export const TONS_MINIMOS = 2;
  * A faixa só separa "anda" de "não anda": quem diz se o som saiu é a pessoa (e o microfone), não esta razão.
  */
 export const RAZAO_RELOGIO = { min: 0.4, max: 1.6 } as const;
-/** Pico mínimo (dBFS) no fim do grafo de áudio do app para dizer que "o app gerou o som". */
-export const PICO_DO_APP_MIN_DBFS = -40;
 
 /** O piso de ruído medido em silêncio: o RMS típico (mediana, dBFS) e, por frequência, o p90 da amplitude de Goertzel nos quadros. */
 export type Piso = {
@@ -103,74 +101,4 @@ export function razaoDoRelogio(deltaContextoS: number, deltaRealS: number): { ra
   if (!(deltaRealS > 0) || !Number.isFinite(deltaContextoS) || deltaContextoS <= 0) return { razao: deltaContextoS === 0 ? 0 : null, ok: false };
   const razao = deltaContextoS / deltaRealS;
   return { razao, ok: razao >= RAZAO_RELOGIO.min && razao <= RAZAO_RELOGIO.max };
-}
-
-export type EstadoDoContexto = "running" | "suspended" | "interrupted" | "closed" | "desconhecido";
-export type Ouviu = "sim" | "nao" | null;
-export type EstadoDoMic = "ok" | "mudo" | "quase_mudo" | "sem_dados" | "pulado";
-
-export type EntradaDoVeredito = {
-  /** O resultado do trecho de música (segunda etapa); ausente ou null = a etapa não existiu. */
-  musica?: ResultadoDaMusica | null;
-  /** O estado do contexto depois do `resume()` com prazo. */
-  estado: EstadoDoContexto;
-  /** O relógio do contexto andou como o real (ver `razaoDoRelogio`); null se não foi medido. */
-  relogioOk: boolean | null;
-  /** O pico (dBFS) no fim do grafo de áudio do app, ou null se não foi medido. */
-  picoDoApp: number | null;
-  /** A resposta da pessoa ao "ouviu o bipe?" (tocado SEM microfone). */
-  ouviu: Ouviu;
-  acustico: Acustico;
-  mic: EstadoDoMic;
-  /** O aparelho aplicou cancelamento de eco, apesar de termos pedido sem: ele pode ter apagado o tom. */
-  ecoAplicado: boolean | null;
-};
-
-export type CodigoDoVeredito =
-  | "tudo_ok"
-  | "contexto_nao_sobe"
-  | "relogio_parado"
-  | "app_nao_gerou"
-  | "pessoa_nao_ouviu"
-  | "pessoa_nao_ouviu_mic_ouviu"
-  | "mic_mudo"
-  | "mic_nao_ouve"
-  | "inconclusivo_eco"
-  | "musica_nao_chega"
-  | "musica_parcial"
-  | "inconclusivo";
-
-/** O app não gera som de jeito nenhum (contexto, relógio ou pico), ou `null` se nada disso impede. */
-function vereditoDoApp(e: EntradaDoVeredito): CodigoDoVeredito | null {
-  if (e.estado !== "running") return "contexto_nao_sobe";
-  if (e.relogioOk === false) return "relogio_parado";
-  return e.picoDoApp !== null && e.picoDoApp < PICO_DO_APP_MIN_DBFS ? "app_nao_gerou" : null;
-}
-
-/** Os bipes voltaram e a pessoa ouviu: o caminho de áudio está provado; a música diz se a SÍNTESE do app também chega (ver `juntarNotas`). */
-function vereditoDaMusica(e: EntradaDoVeredito): CodigoDoVeredito {
-  if (e.musica === "erro") return "musica_nao_chega";
-  if (e.musica === "nao") return e.ecoAplicado ? "inconclusivo_eco" : "musica_nao_chega"; // o cancelamento de eco pode apagar a música, que vem uns 3 s depois dos bipes
-  if (e.musica === "parcial") return "musica_parcial";
-  return "tudo_ok"; // detectada, inconclusivo (o bipe já provou o caminho), pulado ou sem a etapa
-}
-
-/** O veredito quando os bipes não provaram o caminho inteiro (ou nem foram medidos): depende do que o microfone ouviu e da resposta da pessoa. */
-function vereditoDoMicrofone(e: EntradaDoVeredito): CodigoDoVeredito {
-  if (e.acustico === "detectado" || e.acustico === "pulado") return e.ouviu === "sim" ? "tudo_ok" : "inconclusivo";
-  if (e.acustico === "nao" && e.ecoAplicado) return "inconclusivo_eco";
-  if (e.acustico === "nao" || e.acustico === "fraco") return e.ouviu === "sim" ? "mic_nao_ouve" : "inconclusivo";
-  return "inconclusivo";
-}
-
-/**
- * O que o conjunto de medidas significa, em um código que a tela traduz. A ordem importa: primeiro o que impede o app de gerar som, depois o que a pessoa ouviu, por último o microfone.
- * "O app gerou o som" não prova que ele SAIU (o Chromium pode cair numa saída falsa em que o relógio anda): quem prova é a pessoa ouvindo, ou o microfone.
- */
-export function veredito(e: EntradaDoVeredito): CodigoDoVeredito {
-  const doApp = vereditoDoApp(e);
-  if (doApp) return doApp;
-  if (e.ouviu === "nao") return e.acustico === "detectado" ? "pessoa_nao_ouviu_mic_ouviu" : "pessoa_nao_ouviu";
-  if (e.mic === "mudo" || e.mic === "quase_mudo") return "mic_mudo";
-  return e.acustico === "detectado" && e.ouviu === "sim" ? vereditoDaMusica(e) : vereditoDoMicrofone(e);
 }
