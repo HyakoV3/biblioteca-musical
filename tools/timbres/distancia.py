@@ -1,6 +1,7 @@
 """Validação da síntese: distância espectral entre as tabelas de harmônicos (antiga e interpolada) e a gravação."""
 import json
 import re
+from operator import itemgetter
 
 import numpy as np
 
@@ -27,7 +28,7 @@ def _indice_da_ancora_anterior(ms, midi):
 
 def interpolar(ancoras, midi):
     """O mesmo cálculo de harmonicosEm (src/lib/timbres.ts): interpolação linear entre as duas âncoras vizinhas."""
-    ms = [a["midi"] for a in ancoras]
+    ms = list(map(itemgetter("midi"), ancoras))
     if midi <= ms[0]:
         return list(ancoras[0]["h"])
     if midi >= ms[-1]:

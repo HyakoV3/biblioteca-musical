@@ -91,16 +91,14 @@ def variaveis(texto: str) -> dict[str, str]:
     return achados
 
 
-def _alter_do_sufixo(sufixo: str) -> int:
-    tabela = {"": 0, "is": 1, "isis": 2, "es": -1, "s": -1, "as": -1, "eses": -2}
-    if sufixo not in tabela:
-        raise ErroFonte(f"alteração desconhecida: {sufixo}")
-    return tabela[sufixo]
+_ALTERACOES = {"": 0, "is": 1, "isis": 2, "es": -1, "s": -1, "as": -1, "eses": -2}  # sufixo do nome -> alteração em semitons
 
 
 def altura(nome: str, marcas: str) -> tuple[str, int, int]:
     """(passo, alteração, oitava científica) de um nome do LilyPond; `c` sem marca é o dó 3."""
-    return nome[0], _alter_do_sufixo(nome[1:]), 3 + marcas.count("'") - marcas.count(",")
+    if nome[1:] not in _ALTERACOES:
+        raise ErroFonte(f"alteração desconhecida: {nome[1:]}")
+    return nome[0], _ALTERACOES[nome[1:]], 3 + marcas.count("'") - marcas.count(",")
 
 
 def _par_de_alturas(m: re.Match) -> tuple[tuple, tuple]:

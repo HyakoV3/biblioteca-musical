@@ -78,7 +78,7 @@ def _erro_de_divergencia(versoes: Versoes) -> list[str]:
 
 def conferir(versoes: Versoes, tag: str | None = None) -> list[str]:
     """Lista de problemas (vazia = tudo certo)."""
-    erros = [e for e in (_erro_do_valor(r, v) for r, v in versoes.items()) if e]
+    erros = list(filter(None, (_erro_do_valor(r, v) for r, v in versoes.items())))
     erros = erros or _erro_de_divergencia(versoes)
     if erros or tag is None:
         return erros
