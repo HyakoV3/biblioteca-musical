@@ -1,6 +1,6 @@
 # Ideia: organizar muitas gravações (rascunho, I-39)
 
-**Status:** **implementada** (PR 1 e 2 em 2026-11-25; PR 3, lotes e espaço, em 2026-12-05; decisões em [`roadmap-implementadas.md`](roadmap-implementadas.md)). O texto abaixo é o rascunho revisado de 2026-11-25, mantido como foi pensado; falta só medir no aparelho. Separo o que foi **conferido no código** e **lido na pesquisa** do que é **proposta minha**.
+**Status:** **implementada** (PR 1 e 2 em 2026-11-25; PR 3, lotes e espaço, em 2026-12-05; decisões em [`roadmap-implementadas.md`](../roadmap-implementadas.md)). O texto abaixo é o rascunho revisado de 2026-11-25, mantido como foi pensado; falta só medir no aparelho. Separo o que foi **conferido no código** e **lido na pesquisa** do que é **proposta minha**.
 
 ## O pedido (2026-11-25, do responsável)
 
