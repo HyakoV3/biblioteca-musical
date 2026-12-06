@@ -81,7 +81,7 @@ fn dois_asteriscos_antes_da_mesma_nota_fecham_os_dois() {
 fn respiracao_depois_do_asterisco_fecha_a_introducao_nela() {
     let mut asteriscos = vec![11.0, 20.0];
     let mut pendentes = vec![0usize, 1];
-    fecha_asteriscos_na_respiracao(&mut asteriscos, &mut pendentes, 12.0);
+    fecha_asteriscos_na_respiracao((&mut asteriscos, &mut pendentes), 12.0);
     // o "*" de 11 fecha na respiração (12); o de 20 ainda é do futuro e continua esperando a sua nota
     assert_eq!(asteriscos, vec![12.0, 20.0]);
     assert_eq!(pendentes, vec![1]);

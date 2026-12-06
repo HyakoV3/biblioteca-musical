@@ -3,7 +3,7 @@
 use crate::testes_apoio::*;
 
 /// Compasso de uma semibreve com uma sílaba (estrofe 1) na nota, para os testes da sincronia.
-fn comp_com_silaba(extra: &str, pitch: u8, silaba: &str) -> String {
+fn comp_com_silaba((extra, pitch): (&str, u8), silaba: &str) -> String {
     format!(
         "<Measure>{extra}<voice>{C44}<Chord><durationType>whole</durationType><Lyrics><text>{silaba}</text></Lyrics>\
          <Note><pitch>{pitch}</pitch></Note></Chord></voice></Measure>"
@@ -57,20 +57,24 @@ fn sincronia_marca_a_posicao_na_linha_e_o_instante_de_cada_silaba() {
 fn sincronia_da_passada_do_final_pula_a_1a_casa_e_fica_sem_buracos() {
     // Mesma estrutura do hino com final (6 compassos): normal = 1 a 3; final = 1, 2, 4, 5 e 6.
     let medidas = [
-        comp_com_silaba("<startRepeat/>", 60, "a"),
-        comp_com_silaba("", 62, "b"),
+        comp_com_silaba(("<startRepeat/>", 60), "a"),
+        comp_com_silaba(("", 62), "b"),
         comp_com_silaba(
-            r#"<endRepeat>2</endRepeat><Volta id="1"><endings>2</endings></Volta>"#,
-            64,
+            (
+                r#"<endRepeat>2</endRepeat><Volta id="1"><endings>2</endings></Volta>"#,
+                64,
+            ),
             "c",
         ),
         comp_com_silaba(
-            r#"<endSpanner id="1"/><Volta id="2"><endings>3</endings></Volta>"#,
-            65,
+            (
+                r#"<endSpanner id="1"/><Volta id="2"><endings>3</endings></Volta>"#,
+                65,
+            ),
             "d",
         ),
-        comp_com_silaba(r#"<endSpanner id="2"/>"#, 67, "e"),
-        comp_com_silaba("", 69, "f"),
+        comp_com_silaba((r#"<endSpanner id="2"/>"#, 67), "e"),
+        comp_com_silaba(("", 69), "f"),
     ]
     .concat();
     let h = converter(&doc(&parte(1, "S"), &pauta(1, &medidas)), 1).unwrap();
@@ -100,7 +104,11 @@ fn sincronia_da_passada_do_final_pula_a_1a_casa_e_fica_sem_buracos() {
 
 #[test]
 fn sincronia_vai_para_o_json_e_some_sem_letra() {
-    let medidas = [comp_com_silaba("", 60, "la"), comp_com_silaba("", 62, "lá")].concat();
+    let medidas = [
+        comp_com_silaba(("", 60), "la"),
+        comp_com_silaba(("", 62), "lá"),
+    ]
+    .concat();
     let h = converter(&doc(&parte(1, "S"), &pauta(1, &medidas)), 1).unwrap();
     let j = para_json(&h);
     assert_eq!(j["sincronia"]["normal"][0]["estrofe"], 1);
@@ -216,12 +224,12 @@ fn titulo_com_formatacao_e_espacos_repetidos_sai_limpo() {
 #[test]
 fn cabecalho_so_leva_idioma_quando_informado() {
     assert_eq!(
-        cabecalho("a", "A", Some("pt-BR")),
+        cabecalho(("a", "A"), Some("pt-BR")),
         json!({"id":"a","nome":"A","idioma":"pt-BR"})
     );
-    assert_eq!(cabecalho("a", "A", None), json!({"id":"a","nome":"A"}));
+    assert_eq!(cabecalho(("a", "A"), None), json!({"id":"a","nome":"A"}));
     assert_eq!(
-        cabecalho("a", "A", Some("  ")),
+        cabecalho(("a", "A"), Some("  ")),
         json!({"id":"a","nome":"A"})
     );
 }

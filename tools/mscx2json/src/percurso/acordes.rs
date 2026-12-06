@@ -13,18 +13,18 @@ pub(super) fn duracao_real(c: Node, est: &Estado) -> Result<f64, String> {
     Ok(duracao(c, est.compasso)? * est.tuplos.iter().product::<f64>())
 }
 
-pub(super) fn pausa(c: Node, t: &mut f64, est: &mut Estado) -> Result<(), String> {
+pub(super) fn pausa(c: Node, est: &mut Estado) -> Result<(), String> {
     let dur = duracao_real(c, est)?;
-    fecha_asterisco(est, *t, *t + dur);
+    fecha_asterisco(est, dur);
     // MUS-003: a pausa escrita fica registrada como um acorde SEM notas. Quem divide as camadas em vozes (`dividir_em_vozes`) a usa para
     // não repetir a nota da outra camada na voz que a partitura manda calar.
     let voz = voz_do(c, est);
     est.saida.entry(voz).or_default().push(Acorde {
-        inicio: *t,
+        inicio: est.t,
         dur,
         notas: vec![],
     });
-    *t += dur;
+    est.t += dur;
     Ok(())
 }
 
@@ -46,9 +46,10 @@ fn texto_da_silaba(l: Node) -> Option<String> {
         .filter(|t| !t.is_empty())
 }
 
-/// As sílabas da letra que o acorde carrega, cantadas no instante `t`.
-pub(super) fn silabas_do_acorde(c: Node, t: f64, est: &mut Estado) {
+/// As sílabas da letra que o acorde carrega, cantadas no instante de `est.t`.
+pub(super) fn silabas_do_acorde(c: Node, est: &mut Estado) {
     let voz = voz_do(c, est);
+    let t = est.t;
     let silabas = c
         .children()
         .filter(|x| x.has_tag_name("Lyrics"))
@@ -66,22 +67,22 @@ pub(super) fn silabas_do_acorde(c: Node, t: f64, est: &mut Estado) {
     est.silabas.extend(silabas);
 }
 
-pub(super) fn acorde(c: Node, t: &mut f64, est: &mut Estado) -> Result<(), String> {
+pub(super) fn acorde(c: Node, est: &mut Estado) -> Result<(), String> {
     if e_apojatura(c) {
         return Ok(());
     }
     let dur = duracao_real(c, est)?;
-    fecha_asterisco(est, *t, *t + dur);
+    fecha_asterisco(est, dur);
     let notas = notas_do_acorde(c)?;
-    silabas_do_acorde(c, *t, est);
+    silabas_do_acorde(c, est);
     if !notas.is_empty() {
         let voz = voz_do(c, est);
         est.saida.entry(voz).or_default().push(Acorde {
-            inicio: *t,
+            inicio: est.t,
             dur,
             notas,
         });
     }
-    *t += dur;
+    est.t += dur;
     Ok(())
 }

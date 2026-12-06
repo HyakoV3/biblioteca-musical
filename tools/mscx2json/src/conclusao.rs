@@ -175,7 +175,7 @@ impl Leitura<'_> {
         let (armadura, modo_escrito, aviso_armadura) = ler_armadura(doc);
         self.avisos.extend(aviso_armadura);
         let modo = modo_escrito
-            .or_else(|| modo_pelo_baixo(armadura, &self.vozes, final_))
+            .or_else(|| modo_pelo_baixo(armadura, (&self.vozes, final_)))
             .unwrap_or_else(|| {
                 self.avisos.push(format!(
                     "tonalidade: o baixo não termina na tônica de {}; assumido maior",

@@ -68,7 +68,7 @@ pub(crate) fn executar_conversao(args: Vec<String>) -> Result<(), String> {
     let mut resultado = converter_arquivos(arquivos, conversao_de(&opcoes, &correcoes))?;
     avisar_correcoes_sem_hino(&correcoes, &mut resultado);
     let json = montar_json(
-        cabecalho(&id, &nome, opcoes.idioma.as_deref()),
+        cabecalho((&id, &nome), opcoes.idioma.as_deref()),
         &resultado.hinos,
     )?;
     emitir(&opcoes, (&resultado, &json))

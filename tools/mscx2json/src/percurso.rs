@@ -32,6 +32,8 @@ pub(crate) struct Silaba {
 }
 
 pub(crate) struct Estado<'a> {
+    /// Instante, em batidas, em que o percurso está.
+    pub(crate) t: f64,
     pub(crate) andamento: Option<u32>,
     pub(crate) tuplos: Vec<f64>,
     pub(crate) compasso: f64,
@@ -70,7 +72,7 @@ fn andamento(c: Node, est: &mut Estado) {
     }
 }
 
-fn tuplo(c: Node, t: &mut f64, est: &mut Estado) -> Result<(), String> {
+fn tuplo(c: Node, est: &mut Estado) -> Result<(), String> {
     let normal: f64 = numero(c, "normalNotes").unwrap_or(2.0);
     let real: f64 = numero(c, "actualNotes").unwrap_or(3.0);
     est.tuplos.push(normal / real);
@@ -78,7 +80,7 @@ fn tuplo(c: Node, t: &mut f64, est: &mut Estado) -> Result<(), String> {
     if c.children()
         .any(|x| x.has_tag_name("Chord") || x.has_tag_name("Rest"))
     {
-        percorrer(c, t, est)?;
+        percorrer(c, est)?;
         est.tuplos.pop();
     }
     Ok(())
@@ -91,11 +93,11 @@ fn instante_do_tick(c: Node, divisao: f64) -> Option<f64> {
 }
 
 /// O tempo e o ritmo: andamento, tercinas e o `tick` do MuseScore 2.
-fn ritmo(c: Node, t: &mut f64, est: &mut Estado) -> Result<(), String> {
+fn ritmo(c: Node, est: &mut Estado) -> Result<(), String> {
     match c.tag_name().name() {
         "Tempo" if est.andamento.is_none() => andamento(c, est),
-        "Tuplet" => tuplo(c, t, est)?,
-        "tick" if est.plano => *t = instante_do_tick(c, est.divisao).unwrap_or(*t),
+        "Tuplet" => tuplo(c, est)?,
+        "tick" if est.plano => est.t = instante_do_tick(c, est.divisao).unwrap_or(est.t),
         "endTuplet" => {
             est.tuplos.pop();
         }
@@ -104,15 +106,21 @@ fn ritmo(c: Node, t: &mut f64, est: &mut Estado) -> Result<(), String> {
     Ok(())
 }
 
-pub(crate) fn percorrer(no: Node, t: &mut f64, est: &mut Estado) -> Result<(), String> {
+/// Um elemento do compasso: o ritmo, um marcador, uma pausa ou um acorde (o resto é ignorado).
+fn elemento(c: Node, est: &mut Estado) -> Result<(), String> {
+    match c.tag_name().name() {
+        "Tempo" | "Tuplet" | "tick" | "endTuplet" => ritmo(c, est)?,
+        "Breath" | "StaffText" | "Harmony" => marcador(c, est),
+        "Rest" => pausa(c, est)?,
+        "Chord" => acorde(c, est)?,
+        _ => {}
+    }
+    Ok(())
+}
+
+pub(crate) fn percorrer(no: Node, est: &mut Estado) -> Result<(), String> {
     for c in no.children().filter(|c| c.is_element()) {
-        match c.tag_name().name() {
-            "Tempo" | "Tuplet" | "tick" | "endTuplet" => ritmo(c, t, est)?,
-            "Breath" | "StaffText" | "Harmony" => marcador(c, *t, est),
-            "Rest" => pausa(c, t, est)?,
-            "Chord" => acorde(c, t, est)?,
-            _ => {}
-        }
+        elemento(c, est)?;
     }
     Ok(())
 }

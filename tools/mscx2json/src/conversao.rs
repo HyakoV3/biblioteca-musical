@@ -8,7 +8,7 @@ use roxmltree::{Document, Node};
 
 #[cfg(test)]
 pub fn converter(xml: &str, numero_hino: u32) -> Result<Hino, String> {
-    converter_com(xml, numero_hino, &[])
+    converter_com(xml, Entrada::new(numero_hino, &[]))
 }
 
 /// O nome da parte de cada pauta: id da pauta -> (nome, posição na parte, total de pautas).
@@ -55,19 +55,36 @@ fn ler_divisao(score: Node) -> f64 {
         .unwrap_or(480.0)
 }
 
-/// Como `converter`, aplicando antes as correções da letra desse hino (arquivo de correções; ver `correcoes.rs`).
-pub fn converter_com(xml: &str, numero_hino: u32, ajustes: &[Correcao]) -> Result<Hino, String> {
+/// O hino a converter: o número e as correções da letra dele (arquivo de correções; ver `correcoes.rs`).
+#[derive(Clone, Copy)]
+pub struct Entrada<'a> {
+    pub numero_hino: u32,
+    pub ajustes: &'a [Correcao],
+}
+
+impl<'a> Entrada<'a> {
+    #[cfg(test)]
+    pub fn new(numero_hino: u32, ajustes: &'a [Correcao]) -> Self {
+        Entrada {
+            numero_hino,
+            ajustes,
+        }
+    }
+}
+
+/// Como `converter`, aplicando antes as correções da letra desse hino.
+pub fn converter_com(xml: &str, entrada: Entrada) -> Result<Hino, String> {
+    let Entrada {
+        numero_hino,
+        ajustes,
+    } = entrada;
     let doc = Document::parse(xml).map_err(|e| format!("XML inválido: {e}"))?;
     let score = doc
         .descendants()
         .find(|n| n.has_tag_name("Score"))
         .ok_or("não parece um arquivo MuseScore (.mscx): falta <Score>")?;
-    let mut leitura = Leitura::nova(
-        partes_das_pautas(score),
-        ajustes,
-        numero_hino,
-        ler_divisao(score),
-    );
+    let mut leitura =
+        Leitura::nova(partes_das_pautas(score), ajustes).do_hino(numero_hino, ler_divisao(score));
     for (idx_pauta, pauta) in pautas_com_compassos(score).enumerate() {
         leitura.ler_pauta(idx_pauta, pauta)?;
     }

@@ -23,12 +23,12 @@ impl Leitura<'_> {
         let recorte = |segmentos: &[(usize, usize)]| -> Vec<Vec<Acorde>> {
             camadas
                 .iter()
-                .map(|c| selecionar(c, &self.estrutura.inicios, segmentos))
+                .map(|c| selecionar(c, (&self.estrutura.inicios, segmentos)))
                 .collect()
         };
         let (normal, final_) = (recorte(&plano.normal), recorte(&plano.final_));
         let max = self.montar_vozes_da_passada_normal(&nome, normal);
-        self.montar_vozes_do_final(final_, &nome, max);
+        self.montar_vozes_do_final(final_, (&nome, max));
     }
 
     /// As vozes de uma partitura sem plano: a leitura única, em ordem.
@@ -54,7 +54,11 @@ impl Leitura<'_> {
         max
     }
 
-    fn montar_vozes_do_final(&mut self, camadas: Vec<Vec<Acorde>>, nome: &NomeDaPauta, max: usize) {
+    fn montar_vozes_do_final(
+        &mut self,
+        camadas: Vec<Vec<Acorde>>,
+        (nome, max): (&NomeDaPauta, usize),
+    ) {
         let (linhas, omitidos) = dividir_em_vozes(camadas, nome.limite());
         let quem = format!("{} (passada do final)", nome.rotulo());
         self.avisos_do_recorte

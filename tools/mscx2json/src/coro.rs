@@ -70,7 +70,7 @@ fn dona_do_resto(silabas: &[Silaba], corte: f64) -> Option<u32> {
 
 /// O instante em que o coro começa na estrofe `dono`: o primeiro depois de `corte`, ou o seguinte se o corte cai no meio de uma palavra
 /// (a sílaba anterior "continua": o pedaço que falta fica na estrofe).
-fn instante_do_coro(silabas: &[Silaba], dono: u32, corte: f64) -> Option<f64> {
+fn instante_do_coro(silabas: &[Silaba], (dono, corte): (u32, f64)) -> Option<f64> {
     let mut daestrofe: Vec<usize> = (0..silabas.len())
         .filter(|&i| silabas[i].verso == dono && com_letra(&silabas[i]))
         .collect();
@@ -97,7 +97,7 @@ pub(crate) fn separar_o_coro(silabas: &mut [Silaba]) -> usize {
     let Some(dono) = dona_do_resto(silabas, corte) else {
         return 0;
     };
-    let Some(t_inicio) = instante_do_coro(silabas, dono, corte) else {
+    let Some(t_inicio) = instante_do_coro(silabas, (dono, corte)) else {
         return 0;
     };
     let n = silabas_do_coro(silabas, (dono, t_inicio));
