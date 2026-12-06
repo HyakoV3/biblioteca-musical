@@ -26,10 +26,8 @@ def achar_musescore(entrada: Path, trabalho: Path, escolhido: str | None):
     escolhido = escolhido or os.environ.get("BM_MUSESCORE")
     if escolhido:
         return shlex.split(escolhido)
-    for comando in ("mscore", "musescore4", "musescore"):
-        if shutil.which(comando):
-            return [comando]
-    return _flatpak(entrada, trabalho)
+    comando = next((c for c in ("mscore", "musescore4", "musescore") if shutil.which(c)), None)
+    return [comando] if comando else _flatpak(entrada, trabalho)
 
 
 def ultimas_linhas(texto: str, quantas: int = 3) -> str:
@@ -50,7 +48,11 @@ def mscx_para_musicxml(musescore: list, arquivos: tuple, tempo: int = TEMPO_LIMI
         return f"não consegui rodar o MuseScore ({' '.join(musescore)}): {e}"
     if destino.exists() and destino.stat().st_size > 0:
         return None
-    # Em caso de sucesso o MuseScore também escreve avisos inofensivos; só se mostram quando não saiu arquivo.
+    return _motivo_sem_arquivo(r)
+
+
+def _motivo_sem_arquivo(r: subprocess.CompletedProcess) -> str:
+    """Por que o MuseScore não gerou o MusicXML. Em caso de sucesso ele também escreve avisos inofensivos; só se mostram quando não saiu arquivo."""
     motivo = f"o MuseScore não gerou o MusicXML (código {r.returncode})"
     detalhe = ultimas_linhas(r.stderr or r.stdout)
     return f"{motivo}: {detalhe}" if detalhe else motivo
