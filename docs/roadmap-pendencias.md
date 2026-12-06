@@ -9,7 +9,7 @@ Legenda: `[ ]` a fazer · **(depende de ...)** o que bloqueia o item. Aqui ficam
 
 ## 1. Publicação no GitHub
 
-- [ ] Imagem de pré-visualização do repositório (*social preview*): `usesCustomOpenGraphImage` segue `false` (conferido em 2026-12-02).
+- [ ] Imagem de pré-visualização do repositório (*social preview*): `usesCustomOpenGraphImage` segue `false` (conferido em 2026-12-06). **(depende do responsável)**: o envio da imagem só se faz pela página de configurações do repositório.
 
 ## 2. CI/CD (GitHub Actions)
 
@@ -27,14 +27,13 @@ Legenda: `[ ]` a fazer · **(depende de ...)** o que bloqueia o item. Aqui ficam
 O **vandame** é um aplicativo do GitHub (`vandame-bot`) que posta as revisões, junto com o `claude-code-action`. É o
 mesmo conjunto de fluxos que o responsável já usa em outros projetos.
 
-- [ ] Pontos que a revisão deve cobrir neste projeto: segurança (rede só para o servidor de sons, conferência de
+- [ ] O pedido do fluxo (`PROMPT_REVIEW` em `.github/workflows/claude-code-review.yml`) já é rigoroso (erros, recursos, corridas, segredos), mas ainda genérico. Pontos que a revisão deve cobrir neste projeto: segurança (rede só para o servidor de sons, conferência de
       SHA-256), acessibilidade (alvos de pelo menos 44 px, contraste, movimento reduzido) e dados de terceiros fora do Git.
       O pedido padrão do fluxo é genérico; dá para acrescentar esses pontos ao texto dele.
 
 ## 4. Testes automatizados
 
-- [ ] Testes de componentes Svelte e do store (`reproducao.svelte.ts`), que dependem do compilador do Svelte no
-      Vitest: ficam de fora por enquanto (a lógica pura já está coberta).
+- [ ] Testes de **componentes** Svelte (montar e interagir com os `.svelte`): ficam de fora por enquanto, nenhum teste monta componente (a lógica pura já está coberta). O store `reproducao.svelte.ts` já é testado (o Vitest compila as runes; ver `implementadas/operacao.md`).
 
 ## 5. Ambiente de teste (emulador)
 
@@ -47,10 +46,7 @@ mesmo conjunto de fluxos que o responsável já usa em outros projetos.
 
 ## 6. Produto (resumo)
 
-Feito: **karaokê, fase A** (a letra acompanhando a música), os **timbres sintetizados** (I-15), a **troca dos sons
-gravados para o GeneralUser GS**, os **créditos e licenças** em Ajustes e o teste das 4 vozes gravadas no celular. Depois:
-partitura (I-08) e, por último, o conteúdo completo. Detalhes
-em [`roadmap-implementadas.md`](roadmap-implementadas.md) (seção "Fases 1 e 2") e, para o que continua aberto, na seção 12 abaixo.
+Sem item aberto aqui: karaokê (fases A e B, I-12 e I-26), timbres sintetizados (I-15), sons gravados (GeneralUser GS), créditos e licenças, 4 vozes no celular e partitura (I-08) estão feitos (ver [`implementadas/ideias.md`](implementadas/ideias.md)). O que continua aberto está na seção 12 abaixo e em [`roadmap-ideas.md`](roadmap-ideas.md).
 
 ## 7. Pendências vindas das ideias já implementadas
 

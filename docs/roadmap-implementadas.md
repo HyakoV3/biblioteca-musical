@@ -29,6 +29,7 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 
 | Data | O que foi feito | Onde |
 |---|---|---|
+| 2026-11-26 | Store de reprodução testado no Vitest (runes compiladas pelo plugin do Svelte) | [operacao.md](implementadas/operacao.md), PR #202 |
 | 2026-12-06 | Snap do Android Studio removido (o Toolbox ficou só com a instalação própria) | [operacao.md](implementadas/operacao.md) |
 
 ### Releases ([`implementadas/releases.md`](implementadas/releases.md))
