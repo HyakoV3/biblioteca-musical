@@ -72,15 +72,17 @@ export function comLimite<T>(promessa: Promise<T>, ms: number, motivo: string): 
   return Promise.race([promessa, estouro]).finally(() => clearTimeout(relogio));
 }
 
+const CHAVE_ID = { keyPath: "id" };
+/** Os depósitos do banco, na ordem em que são criados. `pedacos` tem a chave `[id da sessão, número do pedaço]`. */
+const DEPOSITOS: readonly { nome: string; opcoes?: IDBObjectStoreParameters }[] = [{ nome: "meta", opcoes: CHAVE_ID }, { nome: "blobs" }, { nome: "sessoes", opcoes: CHAVE_ID }, { nome: "pedacos" }];
+
 /** Cria os depósitos que faltam: o mesmo código cria o banco do zero (versão 2) e atualiza o da versão 1, sem tocar nas gravações que já estão lá. */
 function criarDepositos(b: IDBDatabase): void {
-  if (!b.objectStoreNames.contains("meta")) {
-    const meta = b.createObjectStore("meta", { keyPath: "id" });
-    meta.createIndex("porData", ["criadaEm", "id"]); // da mais nova para a mais antiga, com o id desempatando
+  for (const { nome, opcoes } of DEPOSITOS) {
+    if (b.objectStoreNames.contains(nome)) continue;
+    const deposito = b.createObjectStore(nome, opcoes);
+    if (nome === "meta") deposito.createIndex("porData", ["criadaEm", "id"]); // da mais nova para a mais antiga, com o id desempatando
   }
-  if (!b.objectStoreNames.contains("blobs")) b.createObjectStore("blobs");
-  if (!b.objectStoreNames.contains("sessoes")) b.createObjectStore("sessoes", { keyPath: "id" });
-  if (!b.objectStoreNames.contains("pedacos")) b.createObjectStore("pedacos"); // chave: [id da sessão, número do pedaço]
 }
 
 /**
@@ -97,24 +99,28 @@ function vigiarConexao(b: IDBDatabase, esquecer: () => void): void {
 
 /** Uma tentativa de abrir o banco. Se o navegador não responder (nem sucesso, nem erro, nem bloqueio), a promessa fica pendente: quem chama põe o limite. */
 function abrirUma(idb: IDBFactory, esquecer: () => void): Promise<IDBDatabase> {
-  return new Promise<IDBDatabase>((ok, falha) => {
-    const r = idb.open(BANCO, VERSAO);
-    r.onupgradeneeded = () => {
-      rastro("armazenamento: criando ou atualizando o banco");
-      criarDepositos(r.result);
-    };
-    r.onsuccess = () => {
-      rastro("armazenamento: banco aberto");
-      vigiarConexao(r.result, esquecer);
-      ok(r.result);
-    };
-    r.onerror = () => falha(r.error ?? new Error("não abriu o armazenamento"));
-    r.onblocked = () => {
-      rastro("armazenamento: abertura bloqueada por outra conexão");
-      falha(new Error("armazenamento bloqueado"));
-    };
-  });
+  return new Promise<IDBDatabase>((ok, falha) => ligarAbertura(idb.open(BANCO, VERSAO), { ok, falha, esquecer }));
 }
+
+/** Os ouvintes de uma tentativa de abrir: o esquema, o sucesso (que passa a vigiar a conexão), o erro e o bloqueio. */
+function ligarAbertura(r: IDBOpenDBRequest, saida: { ok: (b: IDBDatabase) => void; falha: (e: Error) => void; esquecer: () => void }): void {
+  r.onupgradeneeded = () => {
+    rastro("armazenamento: criando ou atualizando o banco");
+    criarDepositos(r.result);
+  };
+  r.onsuccess = () => {
+    rastro("armazenamento: banco aberto");
+    vigiarConexao(r.result, saida.esquecer);
+    saida.ok(r.result);
+  };
+  r.onerror = () => saida.falha(r.error ?? new Error("não abriu o armazenamento"));
+  r.onblocked = () => {
+    rastro("armazenamento: abertura bloqueada por outra conexão");
+    saida.falha(new Error("armazenamento bloqueado"));
+  };
+}
+
+const rastroSemResposta = (numero: number): void => rastro(`armazenamento: sem resposta ao abrir (tentativa ${numero} de ${TENTATIVAS_DE_ABRIR})`);
 
 /** Uma tentativa com limite: o banco, ou nulo se não respondeu a tempo (aí a solicitação é abandonada: se abrir tarde, a conexão é fechada). Qualquer outro erro sobe. */
 async function tentarAbrir(idb: IDBFactory, esquecer: () => void, numero: number): Promise<IDBDatabase | null> {
@@ -123,8 +129,8 @@ async function tentarAbrir(idb: IDBFactory, esquecer: () => void, numero: number
     return await comLimite(tentativa, ESPERA_AO_ABRIR_MS, MOTIVO_SEM_RESPOSTA);
   } catch (e) {
     if (!(e instanceof Error && e.message === MOTIVO_SEM_RESPOSTA)) throw e;
-    tentativa.then((b) => b.close(), () => {}); // abandonada: se abrir tarde, não deixa a conexão pendurada
-    rastro(`armazenamento: sem resposta ao abrir (tentativa ${numero} de ${TENTATIVAS_DE_ABRIR})`);
+    tentativa.then((b) => b.close(), () => undefined); // abandonada: se abrir tarde, não deixa a conexão pendurada
+    rastroSemResposta(numero);
     return null;
   }
 }

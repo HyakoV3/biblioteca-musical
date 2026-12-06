@@ -4,14 +4,14 @@ import type { ContextoGravacao } from "./contexto";
 import type { FiltroDeRuido } from "./filtroDeRuido";
 import { pedido, transacao } from "./gravacoes-banco";
 import { ConsultasDasGravacoes } from "./gravacoes-consultas";
-import { faixaDaSessao, guardarArquivo, metaRecuperada, novoId, removerSessao } from "./gravacoes-registros";
+import { camposOpcionais, faixaDaSessao, guardarArquivo, metaRecuperada, novoId, removerSessao } from "./gravacoes-registros";
 import type { MetaGravacao, SessaoAberta } from "./gravacoes-registros";
 
 export class SessoesDasGravacoes extends ConsultasDasGravacoes {
   /** Abre uma sessão de gravação (AND-002): daqui em diante os pedaços entram por `guardarPedaco`. Devolve o id da sessão. */
   async abrirSessao(tipo: string, contexto?: ContextoGravacao | null, filtro?: FiltroDeRuido): Promise<string> {
     const banco = await this.banco();
-    const sessao: SessaoAberta = { id: novoId(), criadaEm: Date.now(), tipo, ...(contexto ? { contexto } : {}), ...(filtro ? { filtro } : {}) };
+    const sessao: SessaoAberta = { id: novoId(), criadaEm: Date.now(), tipo, ...camposOpcionais(contexto, filtro) };
     await transacao(banco, ["sessoes"], "readwrite", (t) => {
       t.objectStore("sessoes").put(sessao);
     });
@@ -24,8 +24,9 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
     if (this.encerradas.has(sessao)) return;
     const banco = await this.banco();
     if (this.encerradas.has(sessao)) return; // conferido de novo: a espera pelo banco pode ter passado do fechamento
+    const registro = { dados };
     await transacao(banco, ["pedacos"], "readwrite", (t) => {
-      t.objectStore("pedacos").put({ dados }, [sessao, indice]);
+      t.objectStore("pedacos").put(registro, [sessao, indice]);
     });
   }
 

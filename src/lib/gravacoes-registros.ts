@@ -34,6 +34,12 @@ export function removerSessao(t: IDBTransaction, sessao: string): void {
   t.objectStore("pedacos").delete(faixaDaSessao(sessao));
 }
 
+/** O contexto e o filtro só entram no registro quando existem (acrescentar campos não muda o banco). */
+export const camposOpcionais = (contexto?: ContextoGravacao | null, filtro?: FiltroDeRuido): { contexto?: ContextoGravacao; filtro?: FiltroDeRuido } => ({
+  ...(contexto ? { contexto } : {}),
+  ...(filtro ? { filtro } : {}),
+});
+
 export function novaMeta(blob: Blob, tipo: string, segundos: number, { contexto, filtro }: { contexto?: ContextoGravacao | null; filtro?: FiltroDeRuido } = {}): MetaGravacao {
   return {
     id: novoId(),
@@ -41,10 +47,11 @@ export function novaMeta(blob: Blob, tipo: string, segundos: number, { contexto,
     segundos: Number.isFinite(segundos) && segundos > 0 ? segundos : 0,
     tipo,
     bytes: blob.size,
-    ...(contexto ? { contexto } : {}),
-    ...(filtro ? { filtro } : {}),
+    ...camposOpcionais(contexto, filtro),
   };
 }
+
+const comMudanca = (c: ContextoGravacao): ContextoGravacao => ({ ...c, mudouDurante: true });
 
 /** A gravação montada com os pedaços de uma sessão que o app deixou aberta: a duração é estimada (um pedaço por segundo) e o contexto ganha a marca de que mudou durante. */
 export function metaRecuperada(s: SessaoAberta, pedacos: number, bytes: number): MetaGravacao {
@@ -54,8 +61,7 @@ export function metaRecuperada(s: SessaoAberta, pedacos: number, bytes: number):
     segundos: pedacos,
     tipo: s.tipo,
     bytes,
-    ...(s.contexto ? { contexto: { ...s.contexto, mudouDurante: true } } : {}),
-    ...(s.filtro ? { filtro: s.filtro } : {}),
+    ...camposOpcionais(s.contexto && comMudanca(s.contexto), s.filtro),
   };
 }
 
@@ -78,14 +84,17 @@ export function aplicarMudancas(atual: MetaGravacao, mudancas: Mudancas): MetaGr
   return normalizarMeta(novo); // grava o que a tela vai mostrar: um título inválido que já estava no banco sai agora
 }
 
+/** Entrega o valor do cursor a `passo` e, se ele manda continuar, avança. Falso quando acabou (ou parou). */
+function seguir(c: IDBCursorWithValue | null, passo: (valor: unknown) => boolean): boolean {
+  if (!c || !passo(c.value)) return false;
+  c.continue();
+  return true;
+}
+
 /** Percorre um cursor: `passo` recebe cada valor e diz se continua; ao acabar (ou parar), devolve `fim()`. */
 export function varrer<T>(r: IDBRequest<IDBCursorWithValue | null>, passo: (valor: unknown) => boolean, fim: () => T): Promise<T> {
   return new Promise<T>((ok, falha) => {
     r.onerror = () => falha(r.error ?? new Error("falha ao ler"));
-    r.onsuccess = () => {
-      const c = r.result;
-      if (!c || !passo(c.value)) return ok(fim());
-      c.continue();
-    };
+    r.onsuccess = () => void (seguir(r.result, passo) || ok(fim()));
   });
 }
