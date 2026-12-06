@@ -48,14 +48,10 @@ export function normalizarPref(bruto: unknown): PrefAfinador {
 
 const prefVazia = (): PrefAfinador => ({ recentes: [], limite: 0 });
 
-function lerGuardado(): unknown {
-  const bruto = localStorage.getItem(CHAVE_AFINADOR);
-  return bruto ? JSON.parse(bruto) : null;
-}
-
 export function lerAfinador(): PrefAfinador {
   try {
-    return normalizarPref(lerGuardado());
+    const bruto = localStorage.getItem(CHAVE_AFINADOR);
+    return normalizarPref(bruto ? JSON.parse(bruto) : null);
   } catch {
     return prefVazia();
   }

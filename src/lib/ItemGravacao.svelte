@@ -148,7 +148,7 @@
       if (!destruido) [falhouEnvio, contextoCopiado] = [r === "erro", r === "ok" && comContexto && contextoFoiCopiado()];
     } catch (e) {
       console.warn("gravador: não foi possível enviar a gravação", e);
-      if (!destruido) falhouEnvio = true;
+      falhouEnvio ||= !destruido;
     } finally {
       enviando = false;
     }

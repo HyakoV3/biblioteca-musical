@@ -43,8 +43,8 @@ export type Cena = {
 };
 
 /** Posição e duração, em segundos do relógio do contexto, de uma nota em batidas. */
-function quando(cena: Cena, t: number, dur: number): { ini: number; duracao: number } {
-  return { ini: cena.inicio + t * cena.seg, duracao: Math.max(dur * cena.seg, 0.05) };
+function quando(cena: Cena, nota: Nota): { ini: number; duracao: number } {
+  return { ini: cena.inicio + nota[0] * cena.seg, duracao: Math.max(nota[1] * cena.seg, 0.05) };
 }
 
 const notaDoSmplr = (note: number, q: { ini: number; duracao: number }) => ({ note, velocity: 90, time: q.ini, duration: q.duracao });
@@ -52,8 +52,9 @@ const notaDoSmplr = (note: number, q: { ini: number; duracao: number }) => ({ no
 /** Agenda as notas de uma voz no instrumento gravado (o smplr agenda cada nota). Devolve o fim da última, em segundos desde o início. */
 export function agendarGravada(cena: Cena, voz: Voz, real: InstrumentoGravado): number {
   let fim = 0;
-  for (const [t, dur, midi] of notasAPartirDe(voz.notas, cena.aPartirDe)) {
-    const q = quando(cena, t, dur);
+  for (const nota of notasAPartirDe(voz.notas, cena.aPartirDe)) {
+    const q = quando(cena, nota);
+    const midi = nota[2];
     real.start(notaDoSmplr(midi + cena.opcoes.transposicao, q));
     fim = Math.max(fim, q.ini + q.duracao - cena.inicio);
   }
@@ -64,8 +65,9 @@ export function agendarGravada(cena: Cena, voz: Voz, real: InstrumentoGravado): 
 export function agendarSintetizada(cena: Cena, voz: Voz, id: SinteticoId, destino: GainNode): { fim: number; fontes: AudioScheduledSourceNode[] } {
   let fim = 0;
   const fontes: AudioScheduledSourceNode[] = [];
-  for (const [t, dur, midi] of notasAPartirDe(voz.notas, cena.aPartirDe)) {
-    const { ini, duracao } = quando(cena, t, dur);
+  for (const nota of notasAPartirDe(voz.notas, cena.aPartirDe)) {
+    const { ini, duracao } = quando(cena, nota);
+    const midi = nota[2];
     fontes.push(...agendarNota(cena.ctx, cena.ondas, destino, { id, midi: midi + cena.opcoes.transposicao, ini, dur: duracao }));
     fim = Math.max(fim, ini + duracao - cena.inicio);
   }
