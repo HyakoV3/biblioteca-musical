@@ -27,30 +27,45 @@ export type LinhaDoEstado = { rotulo: string; valor: string };
 
 const oito = (sha: string | null | undefined): string | null => (sha ? sha.slice(0, 8) : null);
 
-function textoDoTom(t: Tr, plural: Plural, tom: TomDoEstado, embutidas: boolean): string {
-  const partes = [`${tom.nome}: ${plural("plural.partituras", tom.partituras)}`];
-  if (embutidas) partes.push(t("estado.embutidas"));
-  else {
-    const v = oito(tom.versao);
-    partes.push(v ? t("estado.pacote", { v }) : t("estado.pacote_sem_registro"));
-    if (tom.desatualizado) partes.push(t("estado.atualizacao"));
-  }
-  return partes.join(" · ");
+/** O que a montagem precisa para falar: a tradução e o plural. */
+export type Textos = { t: Tr; plural: Plural };
+
+/** O que se diz do pacote de um tom: a versão (ou que não há registro) e se há atualização. */
+function detalheDoPacote({ t }: Textos, tom: TomDoEstado): string[] {
+  const v = oito(tom.versao);
+  const partes = [v ? t("estado.pacote", { v }) : t("estado.pacote_sem_registro")];
+  if (tom.desatualizado) partes.push(t("estado.atualizacao"));
+  return partes;
 }
 
+function textoDoTom(i: Textos & { embutidas: boolean }, tom: TomDoEstado): string {
+  const origem = i.embutidas ? [i.t("estado.embutidas")] : detalheDoPacote(i, tom);
+  return [`${tom.nome}: ${i.plural("plural.partituras", tom.partituras)}`, ...origem].join(" · ");
+}
+
+function textoDosTons(i: Textos, d: DadosDoEstado): string {
+  if (d.tons.length === 0) return i.t("estado.nenhuma");
+  return d.tons.map((x) => textoDoTom({ ...i, embutidas: d.embutidas }, x)).join("; ");
+}
+
+function textoDoHinario({ t, plural }: Textos, h: DadosDoEstado["hinario"]): string {
+  return h ? `${h.nome} (${h.id}) · ${plural("plural.hinos", h.hinos)}` : t("ajustes.hinario_exemplo");
+}
+
+const linhaDoErro = ({ t }: Textos, erro: string | null): LinhaDoEstado[] => (erro ? [{ rotulo: t("estado.erro"), valor: erro }] : []);
+
 /** As linhas do estado, na ordem em que aparecem na tela e no texto copiado. */
-export function linhasDoEstado(t: Tr, plural: Plural, d: DadosDoEstado): LinhaDoEstado[] {
-  const hinario = d.hinario ? `${d.hinario.nome} (${d.hinario.id}) · ${plural("plural.hinos", d.hinario.hinos)}` : t("ajustes.hinario_exemplo");
-  const linhas: LinhaDoEstado[] = [
+export function linhasDoEstado(i: Textos, d: DadosDoEstado): LinhaDoEstado[] {
+  const { t } = i;
+  return [
     { rotulo: t("estado.versao"), valor: `${d.versao} (${d.commit})` },
-    { rotulo: t("estado.hinario"), valor: hinario },
+    { rotulo: t("estado.hinario"), valor: textoDoHinario(i, d.hinario) },
     { rotulo: t("estado.hinario_apk"), valor: oito(d.hinarioDoApk) ?? t("estado.nenhum") },
-    { rotulo: t("estado.partituras"), valor: d.tons.length === 0 ? t("estado.nenhuma") : d.tons.map((x) => textoDoTom(t, plural, x, d.embutidas)).join("; ") },
+    { rotulo: t("estado.partituras"), valor: textoDosTons(i, d) },
     { rotulo: t("estado.sons"), valor: t("estado.sons_de", { n: d.sons.instalados, total: d.sons.total }) },
     { rotulo: t("estado.idioma"), valor: d.idioma },
+    ...linhaDoErro(i, d.erro),
   ];
-  if (d.erro) linhas.push({ rotulo: t("estado.erro"), valor: d.erro });
-  return linhas;
 }
 
 /** O texto para colar num relato: o título e uma linha por item. */

@@ -21,33 +21,36 @@
   let aberto = $state(false);
   let aviso = $state<{ tipo: "sucesso" | "erro"; texto: string } | null>(null);
 
-  const dados = $derived.by((): DadosDoEstado => {
+  const tonsInstalados = () =>
+    partituras.tons
+      .filter((l) => l.instalado)
+      .map((l) => ({ nome: t(`partituras.tom.${l.tom}`), partituras: l.numeros.length, versao: versoes.de(l.tom) ?? null, desatualizado: l.desatualizada }));
+  const hinarioInstalado = (): DadosDoEstado["hinario"] => {
     const pacote = biblioteca.pacote;
-    const instalado = pacote !== null && !pacote.exemplo;
-    return {
-      versao: __APP_VERSAO__,
-      commit: __APP_COMMIT__,
-      hinario: instalado ? { id: pacote.hinario.hinario.id, nome: pacote.hinario.hinario.nome, hinos: pacote.hinario.hinos.length } : null,
-      hinarioDoApk: MANIFESTO_HINARIO.pacote?.sha256 ?? null,
-      tons: partituras.tons
-        .filter((l) => l.instalado)
-        .map((l) => ({ nome: t(`partituras.tom.${l.tom}`), partituras: l.numeros.length, versao: versoes.de(l.tom) ?? null, desatualizado: l.desatualizada })),
-      embutidas: pacote?.exemplo === true,
-      sons: { instalados: sons.pacotes.filter((p) => sons.pacoteInstalado(p)).length, total: sons.pacotes.length },
-      idioma: i18n.idioma,
-      erro: biblioteca.erro ? traduzirErro(biblioteca.erro, t) : null,
-    };
+    if (pacote === null || pacote.exemplo) return null;
+    return { id: pacote.hinario.hinario.id, nome: pacote.hinario.hinario.nome, hinos: pacote.hinario.hinos.length };
+  };
+
+  const dados = $derived<DadosDoEstado>({
+    versao: __APP_VERSAO__,
+    commit: __APP_COMMIT__,
+    hinario: hinarioInstalado(),
+    hinarioDoApk: MANIFESTO_HINARIO.pacote?.sha256 ?? null,
+    tons: tonsInstalados(),
+    embutidas: biblioteca.pacote?.exemplo === true,
+    sons: { instalados: sons.pacotes.filter((p) => sons.pacoteInstalado(p)).length, total: sons.pacotes.length },
+    idioma: i18n.idioma,
+    erro: biblioteca.erro ? traduzirErro(biblioteca.erro, t) : null,
   });
-  const linhas = $derived(linhasDoEstado(t, (base, n) => i18n.tn(base, n), dados));
+  const linhas = $derived(linhasDoEstado({ t, plural: (base, n) => i18n.tn(base, n) }, dados));
 
   async function copiar() {
     aviso = null;
-    try {
-      await navigator.clipboard.writeText(textoDoEstado(t, linhas));
-      aviso = { tipo: "sucesso", texto: t("estado.copiado") };
-    } catch {
-      aviso = { tipo: "erro", texto: t("estado.erro_copiar") };
-    }
+    const copia = Promise.resolve().then(() => navigator.clipboard.writeText(textoDoEstado(t, linhas)));
+    aviso = await copia.then(
+      () => ({ tipo: "sucesso" as const, texto: t("estado.copiado") }),
+      () => ({ tipo: "erro" as const, texto: t("estado.erro_copiar") }),
+    );
   }
 </script>
 
