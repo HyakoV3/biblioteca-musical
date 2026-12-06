@@ -106,7 +106,7 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | 2026-12-02 | Tag `v0.3.29-rc29` | [releases.md](implementadas/releases.md) |
 | 2026-12-04 | Tag `v0.3.33-rc33` (PR #489; linha em `apk-de-teste.md` no #490) | [releases.md](implementadas/releases.md) |
 | 2026-12-05 | Tags `v0.3.35-rc35` e `v0.3.36-rc36` (hinário `309ef6c5`) | [releases.md](implementadas/releases.md) |
-| 2026-12-06 | Tags `v0.3.37-rc37` (hinário `24d768fa`, primeira via `tools/release.py`) e `v0.3.38-rc38` (bump #551) | [releases.md](implementadas/releases.md) |
+| 2026-12-06 | Tags `v0.3.37-rc37` (hinário `24d768fa`, primeira via `tools/release.py`), `v0.3.38-rc38` (bump #551) e `v0.3.39-rc39` (bump #569) | [releases.md](implementadas/releases.md) |
 
 ### Hinário e partituras ([`implementadas/hinario.md`](implementadas/hinario.md))
 
