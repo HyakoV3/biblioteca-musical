@@ -34,7 +34,12 @@ def decodificar(b64):
     return np.frombuffer(r.stdout, dtype=np.float32).astype(np.float64)
 
 
-def rms_janelas(x, passo=0.005, janela=0.02):
+PASSO_RMS = 0.005  # s entre janelas
+JANELA_RMS = 0.02  # s de cada janela
+
+
+def rms_janelas(x):
+    passo, janela = PASSO_RMS, JANELA_RMS
     h, w = int(passo * SR), int(janela * SR)
     n = max(0, (len(x) - w) // h)
     return np.array([np.sqrt(np.mean(x[i * h : i * h + w] ** 2)) for i in range(n)]), passo

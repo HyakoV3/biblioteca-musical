@@ -50,6 +50,10 @@ def _medir_altura(amostras, midi):
     return cruz, nivel, rel
 
 
+def _colunas(valores):
+    return " ".join(f"{v:6.2f}" for v in valores)
+
+
 def _mostrar_perfil_gravado(rotulo, arquivo):
     """Imprime a tabela do órgão gravado e devolve o perfil médio das alturas (múltiplo -> amplitude relativa)."""
     amostras = ler_amostras(arquivo)
@@ -60,9 +64,9 @@ def _mostrar_perfil_gravado(rotulo, arquivo):
         cruz, nivel, rel = _medir_altura(amostras, midi)
         linhas.append(rel)
         nome_nota = f"{'C'}{midi // 12 - 1}"
-        print(f"{nome_nota:>8} {cruz*1000:5.0f}ms {nivel:6.3f} | " + " ".join(f"{v:6.2f}" for v in rel))
+        print(f"{nome_nota:>8} {cruz*1000:5.0f}ms {nivel:6.3f} | " + _colunas(rel))
     media = np.mean(linhas, axis=0)
-    print(f"{'média':>8} {'':>7} {'':>6} | " + " ".join(f"{v:6.2f}" for v in media))
+    print(f"{'média':>8} {'':>7} {'':>6} | " + _colunas(media))
     return dict(zip(MULTIPLOS, media))
 
 
