@@ -5,7 +5,8 @@ import type { Acustico, CodigoDoVeredito, EstadoDoContexto, EstadoDoMic, MedidaD
 import type { LacoDoDiagnostico } from "./diagnosticoLacoTipos";
 import { laco } from "./diagnosticoRelatorioLaco";
 import type { MusicaDoDiagnostico } from "./diagnosticoSomNotas";
-import { ACUSTICOS, ESTADOS, ISO, MICS, MODELO, MUSICAS, NOTAS_DA_MUSICA, RESULTADOS, SAIDAS, SO_NUMEROS, VEREDITOS, bool, campo, doConjunto, num, obj, rotulo, type Cru } from "./diagnosticoRelatorioCampos";
+import { ACUSTICOS, ISO, MODELO, SO_NUMEROS, VEREDITOS, campo, doConjunto, obj, rotulo, type Cru } from "./diagnosticoRelatorioCampos";
+import { appDe, contexto, microfone, musica, nativo, tom } from "./diagnosticoRelatorioPartes";
 
 export const FORMATO_DO_DIAGNOSTICO = "bibliotecamusical-diagnostico/3"; // /3 (fase 2, I-58): campo `laco`; o /2 (sem ele) segue legível
 
@@ -52,76 +53,14 @@ export type EntradaDoRelatorio = {
 
 export type Relatorio = ReturnType<typeof normalizar>;
 
-const contexto = (c: Cru) => ({
-  modo: rotulo(c.modo),
-  rota: rotulo(c.rota),
-  estado: doConjunto(c.estado, ESTADOS) ?? "desconhecido",
-  sampleRate: num(c.sampleRate, 0),
-  baseLatencyMs: num(c.baseLatencyMs, 1),
-  outputLatencyMs: num(c.outputLatencyMs, 1),
-  razaoRelogio: num(c.razaoRelogio, 3),
-  picoDoAppDb: num(c.picoDoAppDb, 1),
-  repeticaoPadrao: doConjunto(c.repeticaoPadrao, ACUSTICOS),
-});
-
-const microfone = (m: Cru) => ({
-  estado: doConjunto(m.estado, MICS) ?? "sem_dados",
-  permissao: rotulo(m.permissao),
-  muted: bool(m.muted),
-  readyState: rotulo(m.readyState),
-  echoCancellation: bool(m.echoCancellation),
-  noiseSuppression: bool(m.noiseSuppression),
-  autoGainControl: bool(m.autoGainControl),
-  sampleRate: num(m.sampleRate, 0),
-  pisoRmsDb: num(m.pisoRmsDb, 1),
-});
-
-const tom = (t: unknown) => {
-  const o = obj(t);
-  return { hz: num(o.hz, 0), nivelDb: num(o.nivelDb, 1), snrDb: num(o.snrDb, 1), resultado: doConjunto(o.resultado, RESULTADOS) ?? "nao" };
-};
-
-const nativo = (n: Cru) => ({
-  volumeMidia: num(n.volumeMidia, 0),
-  volumeMaximo: num(n.volumeMaximo, 0),
-  mudo: bool(n.mudo),
-  modo: num(n.modo, 0),
-  tocandoMidia: bool(n.tocandoMidia),
-  saidas: (Array.isArray(n.saidas) ? n.saidas : []).map((s) => doConjunto(s, SAIDAS)).filter((s): s is (typeof SAIDAS)[number] => s !== null).slice(0, 4),
-});
-
-const notaDaMusica = (t: unknown) => {
-  const n = obj(t);
-  return { midi: num(n.midi, 0), nivelDb: num(n.nivelDb, 1), snrDb: num(n.snrDb, 1), resultado: doConjunto(n.resultado, NOTAS_DA_MUSICA) ?? "nao" };
-};
-
-function musica(bruto: unknown) {
-  const resultado = doConjunto(obj(bruto).resultado, MUSICAS);
-  if (!resultado) return null;
-  const o = obj(bruto);
-  return {
-    resultado,
-    motivo: doConjunto(o.motivo, ["tons", "fone"] as const),
-    erro: doConjunto(o.erro, ["contexto", "interrompido"] as const),
-    origem: doConjunto(o.origem, ["sintetizado", "gravado"] as const),
-    instrumento: typeof o.instrumento === "string" && /^[a-z0-9_]{1,32}$/i.test(o.instrumento) ? o.instrumento : null, // o id do instrumento tem sublinhado ("orgao_principal"), que `rotulo` não aceita
-    transposicao: num(o.transposicao, 0),
-    andamento: num(o.andamento, 0),
-    detectadas: num(o.detectadas, 0),
-    validas: num(o.validas, 0),
-    notas: (Array.isArray(o.notas) ? o.notas : []).slice(0, 8).map(notaDaMusica),
-  };
-}
-
 /**
  * A lista branca, num lugar só: copia campo a campo, só números, booleanos e rótulos de listas fechadas. Serve para montar o relatório novo (`montarRelatorio`) E para reconstruir o que se lê do
  * armazenamento (`relatoriosDoTexto`): um valor antigo, adulterado ou escrito por outra versão do app nunca passa com campos a mais.
  */
 function normalizar(x: Cru, aparelho: AparelhoResumido) {
-  const app = obj(x.app);
   return {
     quando: typeof x.quando === "string" && x.quando.length <= 32 && ISO.test(x.quando) ? x.quando : "",
-    app: { versao: rotulo(app.versao), commit: rotulo(app.commit) },
+    app: appDe(obj(x.app)),
     aparelho,
     contexto: contexto(obj(x.contexto)),
     ouviu: doConjunto(x.ouviu, ["sim", "nao"] as const),

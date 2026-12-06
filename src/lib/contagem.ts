@@ -40,15 +40,17 @@ export class Contagem {
     }
     const fim = Date.now() + segundos * 1000;
     this.aoMudar(Math.ceil(segundos));
-    this.relogio = setInterval(() => {
-      const restante = segundosRestantes(fim, Date.now());
-      if (restante <= 0) {
-        this.cancelar();
-        this.aoTerminar();
-      } else {
-        this.aoMudar(restante);
-      }
-    }, PASSO_MS);
+    this.relogio = setInterval(() => this.passo(fim), PASSO_MS);
+  }
+
+  private passo(fim: number): void {
+    const restante = segundosRestantes(fim, Date.now());
+    if (restante > 0) {
+      this.aoMudar(restante);
+      return;
+    }
+    this.cancelar();
+    this.aoTerminar();
   }
 
   /** Para de contar e avisa que não há mais contagem. Pode ser chamada sem contagem em andamento. */

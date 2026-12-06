@@ -23,8 +23,10 @@ const FASES_ATIVAS = ["baixando", "conferindo", "instalando"];
 const comTexto = (texto: string): ResumoDoConteudo => ({ texto, alerta: false });
 const ativa = (a: Andamento): boolean => FASES_ATIVAS.includes(a.fase);
 
+type DownloadAtivo = { prefixo: Prefixo; andamento: Andamento };
+
 /** O primeiro download em andamento, na ordem hinário, partituras, sons (o progresso fica DENTRO do cartão e não se veria com ele fechado). */
-function downloadAtivo(): { prefixo: Prefixo; andamento: Andamento } | null {
+function downloadAtivo(): DownloadAtivo | null {
   if (ativa(hinario.andamento)) return { prefixo: "hinario", andamento: hinario.andamento };
   const tom = partituras.tons.find((l) => ativa(l.andamento));
   if (tom) return { prefixo: "partituras", andamento: tom.andamento };
@@ -32,7 +34,7 @@ function downloadAtivo(): { prefixo: Prefixo; andamento: Andamento } | null {
   return som ? { prefixo: "sons", andamento: som } : null;
 }
 
-function textoDoDownload(t: Tr, prefixo: Prefixo, a: Andamento): string {
+function textoDoDownload(t: Tr, { prefixo, andamento: a }: DownloadAtivo): string {
   const fase = a.fase === "baixando" ? t(`${prefixo}.baixando` as const, { n: porcentagemTotal(a.fase, a.progresso) }) : t(`${prefixo}.${a.fase === "conferindo" ? "conferindo" : "instalando"}` as const);
   return `${t(TITULOS[prefixo])}: ${fase}`;
 }
@@ -58,7 +60,7 @@ export function resumoDoConteudo(t: Tr, d: DadosDoResumo): ResumoDoConteudo {
   const algumErro = hinario.andamento.fase === "erro" || d.temErroNasPartituras || sons.pacotes.some((p) => sons.andamento(p.id).fase === "erro");
   if (algumErro) return { texto: t("ajustes.resumo_erro"), alerta: true };
   const ativo = downloadAtivo();
-  return comTexto(ativo ? textoDoDownload(t, ativo.prefixo, ativo.andamento) : resumoDasQuantidades(t, d));
+  return comTexto(ativo ? textoDoDownload(t, ativo) : resumoDasQuantidades(t, d));
 }
 
 /** "clarinete, trompete… · 480 partituras · 19,4 MB · Instalada" ou "… · 19,4 MB · Não instalada" (o de cada tom). `embutidas`: só o exemplo, com as partituras do próprio app. */

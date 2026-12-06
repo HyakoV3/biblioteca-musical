@@ -47,11 +47,13 @@
   // O `writeText` é chamado direto no clique (sem microtask no meio): o WebKit só deixa escrever na área de transferência dentro do gesto da pessoa.
   async function copiar() {
     aviso = null;
+    const copiado = { tipo: "sucesso" as const, texto: t("estado.copiado") };
+    const falhou = { tipo: "erro" as const, texto: t("estado.erro_copiar") };
     try {
       await navigator.clipboard.writeText(textoDoEstado(t, linhas));
-      aviso = { tipo: "sucesso", texto: t("estado.copiado") };
+      aviso = copiado;
     } catch {
-      aviso = { tipo: "erro", texto: t("estado.erro_copiar") };
+      aviso = falhou;
     }
   }
 </script>

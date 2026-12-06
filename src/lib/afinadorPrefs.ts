@@ -24,25 +24,36 @@ export function adicionarNota(lista: readonly NotaRecente[], nota: NotaRecente):
 
 const limiteValido = (v: unknown): v is Limite => (LIMITES as readonly unknown[]).includes(v);
 
-export function normalizarPref(bruto: unknown): PrefAfinador {
+const comoObjeto = (v: unknown): Record<string, unknown> | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+
+const mesmaNota = (a: NotaRecente, b: NotaRecente) => a.classe === b.classe && a.oitava === b.oitava;
+
+/** As notas válidas e sem repetição, na ordem salva (do topo para baixo), até `RECENTES_MAX`. */
+function lerRecentes(brutas: unknown): NotaRecente[] {
   const recentes: NotaRecente[] = [];
-  const salvo = bruto && typeof bruto === "object" && !Array.isArray(bruto) ? (bruto as Record<string, unknown>).limite : undefined;
-  const limite: Limite = limiteValido(salvo) ? salvo : 0; // valor inválido ou ausente: "até parar", o padrão de sempre
-  if (bruto && typeof bruto === "object" && !Array.isArray(bruto) && Array.isArray((bruto as Record<string, unknown>).recentes)) {
-    for (const r of (bruto as { recentes: unknown[] }).recentes) {
-      const n = lerNota(r);
-      if (n && !recentes.some((x) => x.classe === n.classe && x.oitava === n.oitava) && recentes.length < RECENTES_MAX) recentes.push(n); // a ordem salva é a do topo para baixo
-    }
+  if (!Array.isArray(brutas)) return recentes;
+  for (const r of brutas) {
+    const n = lerNota(r);
+    if (n && !recentes.some((x) => mesmaNota(x, n)) && recentes.length < RECENTES_MAX) recentes.push(n);
   }
-  return { recentes, limite };
+  return recentes;
 }
+
+export function normalizarPref(bruto: unknown): PrefAfinador {
+  const o = comoObjeto(bruto);
+  const salvo = o?.limite;
+  const limite: Limite = limiteValido(salvo) ? salvo : 0; // valor inválido ou ausente: "até parar", o padrão de sempre
+  return { recentes: lerRecentes(o?.recentes), limite };
+}
+
+const prefVazia = (): PrefAfinador => ({ recentes: [], limite: 0 });
 
 export function lerAfinador(): PrefAfinador {
   try {
     const bruto = localStorage.getItem(CHAVE_AFINADOR);
     return normalizarPref(bruto ? JSON.parse(bruto) : null);
   } catch {
-    return { recentes: [], limite: 0 };
+    return prefVazia();
   }
 }
 

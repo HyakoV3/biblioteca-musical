@@ -37,7 +37,8 @@ function quebrouAntes(c: Colhido): ResultadoDoLaco | null {
 }
 
 /** O pedaço do arquivo onde a nota de índice `i` deve estar, sem as margens (ms): o que o app toca num horário conhecido, a partir do começo da gravação. */
-function trechoDaNota(a: Float32Array, taxa: number, i: number): Float32Array {
+function trechoDaNota(c: Colhido, i: number): Float32Array {
+  const { amostras: a, taxa } = c;
   const ms = (v: number) => Math.min(a.length, Math.max(0, Math.round((v * taxa) / 1000)));
   return a.subarray(ms(inicioDaNotaMs(i) + LACO_MARGEM_MS), ms(inicioDaNotaMs(i) + LACO_NOTA_MS - LACO_MARGEM_MS));
 }
@@ -45,7 +46,7 @@ function trechoDaNota(a: Float32Array, taxa: number, i: number): Float32Array {
 /** O que se viu de uma nota: o Goertzel dela contra o piso (está no arquivo?) e, estando, o detector do Afinador sobre o trecho dela (reconhece?). */
 function analisarNota(c: Colhido, piso: ReturnType<typeof medirPiso>, i: number): NotaDoLaco {
   const alvo = LACO_NOTAS[i]!;
-  const trecho = trechoDaNota(c.amostras, c.taxa, i);
+  const trecho = trechoDaNota(c, i);
   const tom = medirTom(quadrosDe(trecho), c.taxa, alvo.hz, piso);
   const medidas = { midi: alvo.midi, nivelDb: tom.nivelDb, snrDb: tom.snrDb ?? undefined };
   if (tom.resultado !== "detectado") return { ...medidas, resultado: "sem_nota" };
@@ -66,7 +67,7 @@ function juntarNotas(notas: readonly NotaDoLaco[]): ResultadoDoLaco {
 }
 
 /** O RMS (dBFS, mediana dos quadros) do trecho do Lá5, como era com uma nota só: não mistura os outros tons nem os intervalos. */
-const rmsDoLa5 = (c: Colhido): number => percentil(quadrosDe(trechoDaNota(c.amostras, c.taxa, LACO_NOTAS.findIndex((n) => n.midi === LACO_MIDI))).map(rmsDbfs), 0.5);
+const rmsDoLa5 = (c: Colhido): number => percentil(quadrosDe(trechoDaNota(c, LACO_NOTAS.findIndex((n) => n.midi === LACO_MIDI))).map(rmsDbfs), 0.5);
 
 /**
  * O veredito do laço, na ordem do caminho: não tocou (pico baixo no fim do grafo do app) → não gravou (sem arquivo ou curto demais) → gravou mudo → ambiente barulhento demais (inconclusivo) → por nota

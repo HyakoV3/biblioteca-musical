@@ -120,27 +120,30 @@
 
   // Enquanto toca, lê o relógio do áudio a cada quadro (o `decorrido` do store só anda a cada 200 ms); parado ou pausado, lê uma vez a cada
   // mudança. Fora da aba, com o karaokê desligado ou sem compassos, não gasta nada e o destaque some.
-  $effect(() => {
+  /** Lê (e assim passa a acompanhar) tudo de que o karaokê depende; `ligado` diz se ele deve estar desenhando. */
+  function lerKaraoke() {
     const ligado = karaoke && ativa && !!compassos && !!folha && !!carga && "svg" in carga;
     void variante;
     const tocando = reproducao.estado === "tocando";
     void reproducao.atual;
     void gatilho;
     const salto = reproducao.revisaoDoPonto;
-    untrack(() => rolagem.aoMudarOEstado(salto, tocando));
     // Pausado, a posição só muda quando a pessoa arrasta a barra de progresso (o store anda o `decorrido`): relê então. Tocando, o laço de quadros
-    // abaixo já lê o relógio do áudio, e depender do `decorrido` (que anda a cada 200 ms) só recriaria o laço à toa.
-    if (!tocando) {
-      void reproducao.decorrido;
-      // (`revisaoDoPonto`, lido acima, avisa quando o som terminou de ir ao ponto escolhido: o `decorrido` muda antes)
-    }
-    if (!ligado) {
-      untrack(() => {
-        destaque.desligar();
-        rolagem.desligar();
-      });
-      return;
-    }
+    // abaixo já lê o relógio do áudio, e depender do `decorrido` (que anda a cada 200 ms) só recriaria o laço à toa. (`revisaoDoPonto`, lido acima,
+    // avisa quando o som terminou de ir ao ponto escolhido: o `decorrido` muda antes.)
+    void (tocando || reproducao.decorrido);
+    return { ligado, tocando, salto };
+  }
+
+  function desligarKaraoke() {
+    destaque.desligar();
+    rolagem.desligar();
+  }
+
+  $effect(() => {
+    const { ligado, tocando, salto } = lerKaraoke();
+    untrack(() => rolagem.aoMudarOEstado(salto, tocando));
+    if (!ligado) return untrack(desligarKaraoke);
     untrack(atualizarKaraoke);
     if (tocando) return aCadaQuadro(quadro);
     // Pausado só rola depois de um pedido (salto, zoom, desenho novo): pausar, ou rolar à mão, não leva a tela de volta sozinho.

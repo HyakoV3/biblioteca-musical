@@ -33,10 +33,15 @@ export const ehEscuro = (cor: Cor) => luminancia(cor) < 0.18;
 export const comoHex = (cor: Cor) => "#" + cor.map((v) => v.toString(16).padStart(2, "0")).join("");
 
 /** Manda ao Android o fundo de agora (`--fundo`, que já reflete tema, estilo e modo do sistema). Fora do Android não há ponte e nada acontece. */
+function enviarFundo(): void {
+  const cor = lerCor(getComputedStyle(document.documentElement).getPropertyValue("--fundo"));
+  if (!cor) return;
+  (window as unknown as { BmTema?: PonteTema }).BmTema?.definir?.(ehEscuro(cor), comoHex(cor));
+}
+
 export function aplicarBarras(): void {
   try {
-    const cor = lerCor(getComputedStyle(document.documentElement).getPropertyValue("--fundo"));
-    if (cor) (window as unknown as { BmTema?: PonteTema }).BmTema?.definir?.(ehEscuro(cor), comoHex(cor));
+    enviarFundo();
   } catch {
     // sem ponte ou ponte antiga: as barras ficam como o sistema deixa
   }

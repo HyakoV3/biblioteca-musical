@@ -13,9 +13,11 @@ export function limparParaMarkdown(s: string): string {
   return s.replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim();
 }
 
+const FORMATO_DA_LISTA: Intl.ListFormatOptions = { style: "long", type: "conjunction" };
+
 function lista(nomes: string[], idioma: string): string {
   try {
-    return new Intl.ListFormat(idioma, { style: "long", type: "conjunction" }).format(nomes);
+    return new Intl.ListFormat(idioma, FORMATO_DA_LISTA).format(nomes);
   } catch {
     return nomes.join(", ");
   }
@@ -53,7 +55,10 @@ function linhaDasVozes(h: ContextoHino, amb: Ambiente): LinhaDoContexto {
   const tocando = h.vozes.filter((v) => v.tocando).map((v) => nomeDaVoz(v, amb));
   const fora = h.vozes.filter((v) => !v.tocando).map((v) => nomeDaVoz(v, amb));
   if (tocando.length === 0) return { texto: t("ctx.sem_vozes") };
-  return { texto: t("ctx.vozes", { lista: lista(tocando, idioma) }), ...(fora.length ? { nota: t("ctx.sem", { lista: lista(fora, idioma) }) } : {}) };
+  const texto = t("ctx.vozes", { lista: lista(tocando, idioma) });
+  if (fora.length === 0) return { texto };
+  const nota = t("ctx.sem", { lista: lista(fora, idioma) });
+  return { texto, nota };
 }
 
 function linhaDoAndamento(h: ContextoHino, { t }: Ambiente): LinhaDoContexto {
@@ -69,16 +74,20 @@ function linhaDasPartesTocadas(h: ContextoHino, { t, idioma }: Ambiente): LinhaD
 
 function linhaDaParte(parte: ContextoHino["parte"], t: Tradutor): LinhaDoContexto[] {
   if (parte === "intro") return [{ texto: t("ctx.parte_intro") }];
-  if (typeof parte === "number") return [{ texto: t("ctx.parte_vez", { n: parte }) }];
-  return [];
+  if (typeof parte !== "number") return [];
+  const texto = t("ctx.parte_vez", { n: parte });
+  return [{ texto }];
 }
+
+const linhaSo = (texto: string): LinhaDoContexto => ({ texto });
 
 function linhasDoHino(h: ContextoHino, amb: Ambiente): LinhaDoContexto[] {
   const { t, idioma, notacao, limpo } = amb;
   // Abaixo do andamento e acima do tom do hino.
-  const linhas: LinhaDoContexto[] = [{ texto: t("ctx.com_hino", { numero: h.numero, titulo: limpo(h.titulo) }) }, linhaDasVozes(h, amb), linhaDoAndamento(h, amb), ...linhaDasPartesTocadas(h, amb)];
-  if (h.tonalidade) linhas.push({ texto: t("ctx.tom", { tom: limpo(nomeDaTonalidade(h.tonalidade, idioma as Idioma, notacao)) }) });
-  if (h.transposicao !== 0) linhas.push({ texto: t("ctx.transposicao", descreverTransposicao(h.transposicao, t)) });
+  const abertura = t("ctx.com_hino", { numero: h.numero, titulo: limpo(h.titulo) });
+  const linhas: LinhaDoContexto[] = [{ texto: abertura }, linhaDasVozes(h, amb), linhaDoAndamento(h, amb), ...linhaDasPartesTocadas(h, amb)];
+  if (h.tonalidade) linhas.push(linhaSo(t("ctx.tom", { tom: limpo(nomeDaTonalidade(h.tonalidade, idioma as Idioma, notacao)) })));
+  if (h.transposicao !== 0) linhas.push(linhaSo(t("ctx.transposicao", descreverTransposicao(h.transposicao, t))));
   return [...linhas, ...linhaDaParte(h.parte, t)];
 }
 
@@ -97,7 +106,9 @@ export function linhasDoContexto(c: ContextoGravacao, t: Tradutor, idioma: strin
 /** A linha do filtro de ruído que valeu na gravação (I-48), com o nome que Ajustes e o Gravador usam (Baixo, Médio, Alto); sem filtro, "Sem filtro de ruído". Gravação antiga, sem o dado, não tem a linha. */
 export function linhaDoFiltro(filtro: FiltroDeRuido | undefined, t: Tradutor): LinhaDoContexto[] {
   if (!filtro || !ehFiltroDeRuido(filtro)) return [];
-  return [{ texto: filtro === "desligado" ? t("ctx.sem_filtro") : t("ctx.filtro", { nome: t(`gravador.ruido_${filtro}`) }) }];
+  if (filtro === "desligado") return [linhaSo(t("ctx.sem_filtro"))];
+  const nome = t(`gravador.ruido_${filtro}`);
+  return [linhaSo(t("ctx.filtro", { nome }))];
 }
 
 /** O texto em Markdown (só `*negrito*`, `_itálico_` e `- ` de lista: o que os apps de mensagem entendem), no idioma de `t`. Linhas que não se aplicam não aparecem. */
@@ -113,12 +124,14 @@ export function textoDoEnvio(c: ContextoGravacao, t: Tradutor, idioma: string, {
   return linhas.join("\n");
 }
 
+function textoDaTransposicao(transposicao: number, t: Tradutor): string {
+  const { n, unidade } = descreverTransposicao(transposicao, t);
+  return `${n} ${unidade}`;
+}
+
 function resumoDoHino(h: ContextoHino, t: Tradutor): string {
   const partes = [t("gravador.resumo_hino", { numero: h.numero }), `${h.andamento} bpm`];
-  if (h.transposicao !== 0) {
-    const { n, unidade } = descreverTransposicao(h.transposicao, t);
-    partes.push(`${n} ${unidade}`);
-  }
+  if (h.transposicao !== 0) partes.push(textoDaTransposicao(h.transposicao, t));
   return partes.join(" · ");
 }
 

@@ -81,13 +81,8 @@
     else if (agora - ultimoSom > SEM_SOM_MAX_MS) parar(); // esquecida ligada: solta o microfone
   }
 
-  async function iniciar() {
-    if (emCurso.gravando) {
-      erro = "gravando"; // dois microfones abertos ao mesmo tempo esbarram no WebView: na v1 não se ouve enquanto grava
-      return;
-    }
-    const minha = ++tentativa;
-    erro = null;
+  /** Zera o que a escuta anterior deixou e abre o estado de "ouvindo". */
+  function prepararEscuta() {
     reproducao.parar();
     gravacaoTocando.parar();
     aoComecar();
@@ -95,13 +90,25 @@
     suavizador.reiniciar();
     ultimoSom = performance.now();
     ouvindo = true;
+  }
+
+  /** O sistema tirou o microfone: não fica "ouvindo" sem ouvir. */
+  function aoPerderOMicrofone(minha: number) {
+    if (minha !== tentativa) return;
+    parar();
+    erro = "falhou";
+  }
+
+  async function iniciar() {
+    if (emCurso.gravando) {
+      erro = "gravando"; // dois microfones abertos ao mesmo tempo esbarram no WebView: na v1 não se ouve enquanto grava
+      return;
+    }
+    const minha = ++tentativa;
+    erro = null;
+    prepararEscuta();
     try {
-      await escuta.iniciar(aoReceberSom, () => {
-        // o sistema tirou o microfone: não fica "ouvindo" sem ouvir
-        if (minha !== tentativa) return;
-        parar();
-        erro = "falhou";
-      });
+      await escuta.iniciar(aoReceberSom, () => aoPerderOMicrofone(minha));
       if (minha === tentativa) ultimoSom = performance.now(); // o relógio dos 2 min começa quando o microfone abre, e não no pedido de permissão
     } catch (e) {
       console.warn("afinador: não foi possível ouvir", e);

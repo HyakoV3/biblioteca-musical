@@ -70,31 +70,17 @@ type EntradaHino = NonNullable<Entrada["hino"]>;
 
 function contextoDeHino(h: EntradaHino): ContextoGravacao {
   const original = h.andamentoOriginal ?? undefined;
-  return {
-    v: VERSAO_DO_CONTEXTO,
-    fone: true,
-    origem: "hino",
-    hino: {
-      numero: h.numero,
-      titulo: h.titulo,
-      ...(h.tonalidade ? { tonalidade: h.tonalidade } : {}),
-      transposicao: h.transposicao,
-      andamento: h.andamento,
-      ...(original !== undefined && original !== h.andamento ? { andamentoOriginal: original } : {}),
-      parte: h.parte,
-      vozes: h.vozes.map((v) => ({ nome: v.nome, tocando: !v.muda })),
-    },
-  };
+  const tonalidade = h.tonalidade ? { tonalidade: h.tonalidade } : {};
+  const andamentoOriginal = original !== undefined && original !== h.andamento ? { andamentoOriginal: original } : {};
+  const vozes = h.vozes.map((v) => ({ nome: v.nome, tocando: !v.muda }));
+  const hino: ContextoHino = { numero: h.numero, titulo: h.titulo, ...tonalidade, transposicao: h.transposicao, andamento: h.andamento, ...andamentoOriginal, parte: h.parte, vozes };
+  return { v: VERSAO_DO_CONTEXTO, fone: true, origem: "hino", hino };
 }
 
 function contextoDeMetronomo(m: Entrada["metronomo"]): ContextoGravacao {
   const composto = COMPOSTOS.includes(m.compasso);
-  return {
-    v: VERSAO_DO_CONTEXTO,
-    fone: true,
-    origem: "metronomo",
-    metronomo: { bpm: m.bpm, cliques: m.compasso, familia: composto ? "composto" : "simples", tempos: composto ? m.compasso / 3 : m.compasso },
-  };
+  const metronomo: ContextoMetronomo = { bpm: m.bpm, cliques: m.compasso, familia: composto ? "composto" : "simples", tempos: composto ? m.compasso / 3 : m.compasso };
+  return { v: VERSAO_DO_CONTEXTO, fone: true, origem: "metronomo", metronomo };
 }
 
 /** O contexto do que está tocando agora, ou nulo se não há fone (o som não toca com a gravação) ou nada está tocando. O hino tem prioridade (os dois não tocam juntos). */
@@ -125,7 +111,9 @@ export function acrescentarParte(partes: ParteTocada[], parte: ParteTocada | nul
 /** Põe no contexto do hino as partes por que a gravação passou (só quando ele tocava "tudo"; tocada sozinha, a parte já está em `parte`). Sem partes, o contexto fica como está. */
 export function comPartesTocadas(c: ContextoGravacao | null, partes: ParteTocada[], vezFinal?: number): ContextoGravacao | null {
   if (!c || c.origem !== "hino" || !c.hino || c.hino.parte !== "tudo" || partes.length === 0) return c;
-  return { ...c, hino: { ...c.hino, partesTocadas: [...partes], ...(vezFinal !== undefined ? { vezFinal } : {}) } };
+  const final = vezFinal !== undefined ? { vezFinal } : {};
+  const hino = { ...c.hino, partesTocadas: [...partes], ...final };
+  return { ...c, hino };
 }
 
 const finito = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);

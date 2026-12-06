@@ -121,11 +121,10 @@
       if (minha === tentativa) contagem.iniciar(limite); // a contagem começa quando o tom começa de fato, e recomeça a cada nota nova
     } catch (e) {
       console.warn("afinador: não foi possível tocar o tom", e);
-      if (minha === tentativa) {
-        tom.parar(); // uma troca de nota que falha não deixa a nota antiga soando com a tela em "parado"
-        tocando = null;
-        erroAudio = true;
-      }
+      if (minha !== tentativa) return;
+      tom.parar(); // uma troca de nota que falha não deixa a nota antiga soando com a tela em "parado"
+      tocando = null;
+      erroAudio = true;
     }
   }
 
