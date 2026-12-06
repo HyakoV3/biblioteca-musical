@@ -87,16 +87,10 @@ fn id_com_caracteres_estranhos_funciona_como_marca() {
 
 // ---- falhas de leitura não viram "sem partitura" nem apagam nada ----
 
-/// Deixa `partituras/.hinario` ilegível (um diretório no lugar do arquivo: o erro não é "não existe").
-fn estraga_a_marca(d: &Path) {
-    std::fs::remove_file(d.join("partituras/do/.hinario")).unwrap();
-    std::fs::create_dir(d.join("partituras/do/.hinario")).unwrap();
-}
-
 #[test]
 fn marca_ilegivel_nao_apaga_as_partituras_e_o_erro_sobe() {
     let d = dir_com_pacote("marca_ilegivel", &pacote_ok());
-    estraga_a_marca(&d);
+    estraga_a_marca_do_tom(&d, "do");
     // alinhar (importar um JSON de outro hinário) NÃO pode tratar "não consegui ler" como "é de outro hinário"
     assert_eq!(codigo(&alinhar(&d, "outro").unwrap_err()), "partituras_ler");
     assert!(

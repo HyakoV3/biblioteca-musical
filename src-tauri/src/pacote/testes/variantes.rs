@@ -105,6 +105,7 @@ fn paisagem_que_nao_passa_na_limpeza_e_recusada_mas_o_retrato_entra() {
 
 #[test]
 fn paisagem_de_hino_que_o_hinario_nao_tem_e_recusada() {
+    // o hino 77 aparece UMA vez (pelo retrato); a paisagem dele é pulada, não contada de novo
     let (d, motivo) = importa_com_recusa(Caso {
         nome: "paisagem_sem_hino",
         arquivos: &[

@@ -16,12 +16,6 @@ fn instala_pacote_em(d: &std::path::Path, tons: &[&str]) {
     }
 }
 
-/// Deixa a marca do tom ilegível (um diretório no lugar do arquivo).
-fn estraga_a_marca_do_tom(d: &std::path::Path, tom: &str) {
-    std::fs::remove_file(d.join(format!("partituras/{tom}/.hinario"))).unwrap();
-    std::fs::create_dir(d.join(format!("partituras/{tom}/.hinario"))).unwrap();
-}
-
 fn base64_de(bytes: &[u8]) -> String {
     use base64::{Engine, engine::general_purpose::STANDARD};
     STANDARD.encode(bytes)
@@ -194,7 +188,7 @@ fn alinhar_le_todas_as_marcas_antes_de_apagar_algo() {
     let d = dir_com_hinario("alinhar_tudo_ou_nada");
     instala_pacote_em(&d, &["do", "fa"]);
     // `do` ficou com a marca de outro hinário (seria apagado) e a de `fa` ficou ilegível (um diretório no lugar do arquivo)
-    std::fs::write(d.join("partituras/do/.hinario"), r#"{"id":"outro"}"#).unwrap();
+    escrever(&d, "partituras/do/.hinario", r#"{"id":"outro"}"#);
     estraga_a_marca_do_tom(&d, "fa");
     assert_eq!(codigo(&alinhar(&d, "x").unwrap_err()), "partituras_ler");
     assert!(

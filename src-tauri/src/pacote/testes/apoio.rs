@@ -13,7 +13,7 @@ pub(super) const JSON: &str = r#"{"versao":1,"hinario":{"id":"x","nome":"X"},"hi
 
 pub(super) fn dir_teste(nome: &str) -> std::path::PathBuf {
     let d = std::env::temp_dir().join(format!("bm_pacote_{nome}_{}", std::process::id()));
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
     d
 }
 
@@ -115,6 +115,12 @@ pub(super) const SVG_COM_SCRIPT: &str =
 /// Apaga o diretório de teste (e ignora se já não existe).
 pub(super) fn limpar(d: &Path) {
     std::fs::remove_dir_all(d).ok();
+}
+
+/// Deixa a marca do tom ilegível (um diretório no lugar do arquivo: o erro não é "não existe").
+pub(super) fn estraga_a_marca_do_tom(d: &Path, tom: &str) {
+    std::fs::remove_file(d.join(format!("partituras/{tom}/.hinario"))).unwrap();
+    std::fs::create_dir(d.join(format!("partituras/{tom}/.hinario"))).unwrap();
 }
 
 /// Grava um arquivo (caminho relativo ao diretório de teste).
