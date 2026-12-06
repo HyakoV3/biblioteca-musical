@@ -21,6 +21,23 @@ class AcharMusescore(unittest.TestCase):
         self.entrada = Path("/ent")
         self.trabalho = Path("/trab")
 
+    def test_uma_lista_com_varios_itens_vale_como_esta_sem_dividir(self):
+        # `--musescore` repetido: cada item é um argumento, então um caminho com espaço não se parte.
+        pedido = ["C:\\Program Files\\MuseScore 4\\MuseScore4.exe", "--x"]
+        with mock.patch.dict(os.environ, {"BM_MUSESCORE": "do-ambiente"}):
+            self.assertEqual(g.achar_musescore(self.entrada, self.trabalho, pedido), pedido)
+
+    def test_uma_lista_de_um_item_e_dividida_como_texto(self):
+        # `--musescore "meu mscore --x"` (uma vez só) chega como lista de um item e continua valendo como texto.
+        self.assertEqual(g.achar_musescore(self.entrada, self.trabalho, ["meu mscore --x"]), ["meu", "mscore", "--x"])
+
+    def test_no_windows_a_barra_fica_e_as_aspas_saem(self):
+        texto = '"C:\\Program Files\\MuseScore 4\\MuseScore4.exe" --x'
+        self.assertEqual(g._dividir(texto, windows=True), ["C:\\Program Files\\MuseScore 4\\MuseScore4.exe", "--x"])
+
+    def test_no_linux_o_texto_e_dividido_como_no_shell(self):
+        self.assertEqual(g._dividir("flatpak run 'org.musescore.MuseScore'", windows=False), ["flatpak", "run", "org.musescore.MuseScore"])
+
     def test_o_argumento_vence_a_variavel_de_ambiente(self):
         with mock.patch.dict(os.environ, {"BM_MUSESCORE": "do-ambiente"}):
             self.assertEqual(g.achar_musescore(self.entrada, self.trabalho, "meu mscore --x"), ["meu", "mscore", "--x"])

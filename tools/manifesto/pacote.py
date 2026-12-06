@@ -14,6 +14,8 @@ from aplicar import aplicar_ou_simular, flag_aplicar  # noqa: E402
 
 # O `montar` de cada script: recebe o link e o arquivo e devolve o manifesto (ou levanta ValueError).
 Montar = Callable[[str, Path], dict]
+# O mesmo de `LIMITE_ZIP` em src/lib/sons/extrair.ts: acima disso o app recusa o download, e a falha só apareceria no aparelho.
+LIMITE_ZIP = 100 * 1024 * 1024
 
 
 def validar_https(link: str) -> None:
@@ -39,6 +41,8 @@ def montar_pacote(link: str, arquivo: Path, regras: Regras) -> dict:
     regras.link(link)
     regras.nome(arquivo)
     dados = arquivo.read_bytes()
+    if len(dados) > LIMITE_ZIP:
+        raise ValueError(f"{arquivo.name} tem {len(dados):,} bytes e o app recusa baixar acima de {LIMITE_ZIP:,} (LIMITE_ZIP em src/lib/sons/extrair.ts)")
     regras.corpo(arquivo.name, dados)
     return manifesto_do_pacote(link, arquivo.name, dados)
 
