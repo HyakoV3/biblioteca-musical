@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-27, I-30, I-39, I-40, I-42, I-43, I-44, I-45, I-46, I-47, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-41, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-30, I-39, I-40, I-42, I-43, I-44, I-45, I-46, I-47, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-41, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`roadmap-implementadas.md`](roadmap-implementadas.md); os textos originais completos estão em
@@ -288,28 +288,6 @@ Como o plugin de HTTP do Tauri trata cabeçalhos condicionais (ETag) no Android;
 - No máximo **uma consulta por dia**, e nenhuma se a verificação estiver desligada.
 - Um **APK antigo** não oferece um pacote que não entende.
 - O servidor de teste, com um manifesto de mentira, cobre isso num teste automatizado (o app não depende do servidor real para o CI passar).
-
----
-
-## I-27 — Mostrar na tela de versão qual APK está instalado e em que estado
-
-- **Status:** anotada, **em parte resolvida (2026-11-23):** o zip do APK leva o commit no nome (`BibliotecaMusical-teste-<commit7>.zip`) e Ajustes mostra `Versão (commit)`; **falta** reunir, junto da versão, o que o cartão Conteúdo de Ajustes já mostra (nome do hinário e quantidade de partituras).
-- **Origem:** ideia do assistente, 2026-11-17, depois do incidente do APK 025 (a aba Partitura e o botão de baixar sumiram no aparelho; voltou ao limpar os dados; a causa não foi achada)
-- **Prioridade:** a definir (pequena)
-- **Nota (2026-11-20):** o responsável prefere nomear os zips de teste pelo **final do commit** (ver a I-34), e não por número; como Ajustes já mostra `Versão (commit)`, isso resolve boa parte desta ideia: falta só a linha de diagnóstico (qual hinário, quantas partituras).
-
-### O problema
-O número da versão (`0.3.0`) é o mesmo em todos os zips; só o **commit** os distingue, e o **número do zip** (025, 026) não aparece em lugar nenhum. Quando algo some, não há como saber **qual APK** está instalado nem **em que estado** (qual hinário, quantas partituras) o app está.
-
-### O que se deseja
-Na linha de versão, algo como **"0.3.0 · teste 026 (43449fe)"**, e uma linha de diagnóstico, por exemplo no card "Sobre": **"Hinário: amostra-teste · Partituras instaladas: 5"**.
-
-### Perguntas em aberto
-1. Só em APK de teste (o build recebe o número por uma variável) ou sempre?
-2. O `id` do hinário e a contagem de partituras podem aparecer? (Não são dados pessoais.)
-
-### Impacto técnico (hipóteses)
-Uma variável de ambiente no build (por exemplo `BM_TESTE=026`) lida pelo `vite.config.js`; a linha em Ajustes; o texto nos 3 idiomas; um teste.
 
 ---
 
