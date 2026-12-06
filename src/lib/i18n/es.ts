@@ -469,6 +469,8 @@ export const es: Dicionario = {
   "ajustes.gravacao": "Grabación",
   "ajustes.aviso_guardada": "Avisar cuando una grabación se guarde fuera del Grabador",
   "ajustes.aviso_guardada_ajuda": "En la pantalla del himno, al detener la grabación aparece un aviso con el botón “Ver en el Grabador”. Desactivado, el aviso en pantalla se oculta, pero el lector de pantalla sigue anunciando que la grabación se guardó.",
+  "ajustes.liberar_ajuda": "Borra las grabaciones más antiguas para liberar espacio en el dispositivo. Ves la cantidad antes de confirmar.",
+  "ajustes.liberar_erro": "No se pudieron borrar las grabaciones. Inténtalo de nuevo.",
   "ajustes.aviso_guardada_ligado": "Aviso al guardar: activado",
   "ajustes.aviso_guardada_desligado": "Aviso al guardar: desactivado",
   "saida.explica": "De dónde sale el sonido cambia cómo puede crujir: el altavoz, los auriculares con cable, el cable o adaptador USB-C (el conversor va en él) y el Bluetooth se comportan distinto. Si el sonido cruje con los auriculares, pruebe los modos de abajo.",

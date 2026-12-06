@@ -469,6 +469,8 @@ export const en: Dicionario = {
   "ajustes.gravacao": "Recording",
   "ajustes.aviso_guardada": "Tell me when a recording is saved outside the Recorder",
   "ajustes.aviso_guardada_ajuda": "On the hymn screen, stopping a recording shows a notice with a “See in the Recorder” button. When off, the on-screen notice is hidden, but screen readers still announce that the recording was saved.",
+  "ajustes.liberar_ajuda": "Deletes the oldest recordings to free up space on the device. You see how many before you confirm.",
+  "ajustes.liberar_erro": "Could not delete the recordings. Try again.",
   "ajustes.aviso_guardada_ligado": "Saved notice: on",
   "ajustes.aviso_guardada_desligado": "Saved notice: off",
   "saida.explica": "Where the sound comes out changes how it can crackle: the speaker, a wired headset, a USB-C cable or adapter (the converter is inside it) and Bluetooth behave differently. If the sound crackles with headphones, try the modes below.",

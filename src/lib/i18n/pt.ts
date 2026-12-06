@@ -469,6 +469,8 @@ export const pt = {
   "ajustes.gravacao": "Gravação",
   "ajustes.aviso_guardada": "Avisar quando uma gravação for guardada fora do Gravador",
   "ajustes.aviso_guardada_ajuda": "Na tela do hino, ao parar a gravação, aparece um aviso com o botão “Ver no Gravador”. Desligado, o aviso na tela some, mas o leitor de tela ainda anuncia que a gravação foi guardada.",
+  "ajustes.liberar_ajuda": "Apaga as gravações mais antigas para liberar espaço no aparelho. Você vê a quantidade antes de confirmar.",
+  "ajustes.liberar_erro": "Não foi possível apagar as gravações. Tente de novo.",
   "ajustes.aviso_guardada_ligado": "Aviso ao guardar: ligado",
   "ajustes.aviso_guardada_desligado": "Aviso ao guardar: desligado",
   "saida.explica": "De onde o som sai muda o jeito de ele estalar: o alto-falante, o fone com fio, o cabo ou adaptador USB-C (o conversor fica nele) e o Bluetooth se comportam diferente. Se o som estala com o fone, teste os modos abaixo.",

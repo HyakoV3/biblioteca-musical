@@ -1586,6 +1586,11 @@ async function principal() {
   await dormir(900);
   const gd2 = await estadoGravador();
   confere(gd2.pressionado === "false" && gd2.ativos === 0 && gd2.audio === true, `Gravador: parar depois do toque duplo entrega a gravação e devolve o microfone: ${JSON.stringify(gd2)}`);
+  // I-39: com gravações na lista, o Gravador só tem o "Selecionar" (largura toda da linha); o "Liberar espaço" mora em Ajustes. "Sair da seleção" fica à direita.
+  const lote = await av(`(() => { const b = document.getElementById('selecionar'); const p = b?.parentElement.getBoundingClientRect(); const r = b?.getBoundingClientRect(); const livre = !!document.getElementById('liberar-espaco'); b?.click(); return { largura: !!b && Math.abs(r.width - p.width) < 2, livre, altura: r?.height }; })()`);
+  await dormir(200);
+  const sair = await av(`(() => { const b = document.getElementById('sair-selecao'); const p = document.getElementById('barra-lote').getBoundingClientRect(); const r = b?.getBoundingClientRect(); b?.click(); return { direita: !!b && p.right - r.right < 14, h: r?.height }; })()`);
+  confere(lote.largura && !lote.livre && lote.altura >= 44 && sair.direita, `Gravador: "Selecionar" ocupa a linha toda, sem "Liberar espaço" (foi para Ajustes), e "Sair da seleção" fica à direita: ${JSON.stringify({ lote, sair })}`);
   await av(`window.__atrasoMic = 0; 1`);
   await apagarPrimeira();
   await dormir(300);
