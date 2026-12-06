@@ -73,7 +73,7 @@ def _duracao_da_expressao(absolutos: dict, de: str, ate: str):
 
 
 def _ligadura(tk, m, tempos: tuple):
-    """A ligadura do `<g>` que `m` achou: `(id da curva, nota que abre, nota que fecha)` e, se for de expressão, a duração até a nota que fecha. None se não valer."""
+    """A ligadura do `<g>` que `m` achou: `(id da curva, nota que abre, nota que fecha)` e, se é de expressão, a duração até a nota que fecha. None se não valer."""
     real, absolutos = tempos
     a = tk.getElementAttr(m.group(1))
     inicio, fim = (a.get("startid") or "").lstrip("#"), (a.get("endid") or "").lstrip("#")

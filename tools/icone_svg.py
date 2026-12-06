@@ -17,7 +17,7 @@ class ErroIcone(Exception):
 
 
 def achar_grupo(svg: str):
-    """(início, fim) do grupo inicial de traços finos, que vem logo depois do <svg ...>. Levanta ErroIcone se não for o esperado."""
+    """(início, fim) do grupo inicial de traços finos, que vem logo depois do <svg ...>. Levanta ErroIcone se não é o esperado."""
     achou = re.search(r"<g[\s>/]", svg)
     if achou is None or "<svg" not in svg[: achou.start()]:
         raise ErroIcone("não achei o grupo de traços depois do <svg ...>: o arquivo não é o esperado")
