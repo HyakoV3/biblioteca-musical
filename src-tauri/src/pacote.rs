@@ -38,6 +38,7 @@ use tipos::invalido;
 #[cfg(test)]
 pub use atalhos::*;
 pub use disco::{alinhar, instaladas, remover_partituras, remover_todas};
+pub use instalacao::varrer_preparos;
 pub use leitura::ler_partitura;
 pub use tipos::{Importacao, Limites, TOM_PADRAO, conferir_tom};
 
