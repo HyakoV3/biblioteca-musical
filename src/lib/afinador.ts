@@ -89,22 +89,21 @@ export const palavraDeAfinacao = (cents: number, tolerancia: number = AFINADO_CE
 
 /** Limite da zona "perto" (I-50): de ±5 a ±15 cents é "perto"; além, "longe". Hipótese a conferir com o instrumento. */
 export const PERTO_CENTS = 15;
-/** Folga da histerese das zonas (I-50): entra na zona a (limite − folga) e só sai depois de (limite + folga), para o vibrato não piscar a cor no limite. */
+/** Folga da histerese entre "perto" e "longe" (I-50): entra em "perto" a (15 − folga) e só sai depois de (15 + folga), para o vibrato não piscar a cor no limite. */
 export const ZONA_FOLGA_CENTS = 1;
 
 export type Zona = "dentro" | "perto" | "longe";
 /**
  * A zona de afinação da faixa (I-50), a partir dos cents CALMOS (o mesmo valor da palavra): "dentro" (±`AFINADO_CENTS`), "perto" (até `PERTO_CENTS`) ou "longe".
- * Com histerese: dada a zona `anterior`, o limite que a separa da vizinha de fora sobe `ZONA_FOLGA_CENTS` (sai só depois de 6 e de 16 cents) e o de entrar
- * desce a mesma folga (entra a 4 e a 14). Sem `anterior`, vale o limite exato. Leitura inválida (NaN): nulo, e a faixa fica sem tinta.
+ * A borda de "dentro" NÃO tem histerese: é a da palavra ("Afinado"), para a cor e a palavra nunca discordarem (o valor calmo já tem a sua zona morta).
+ * A borda entre "perto" e "longe" tem histerese de `ZONA_FOLGA_CENTS` a partir da zona `anterior`: de "perto" só sai depois de 16 cents, e de "longe" só entra a 14.
+ * Sem `anterior`, vale o limite exato. Leitura inválida (NaN): nulo, e a faixa fica sem tinta.
  */
 export function zonaDeAfinacao(cents: number, anterior: Zona | null = null): Zona | null {
   if (!Number.isFinite(cents)) return null;
   const c = Math.abs(cents);
-  const f = ZONA_FOLGA_CENTS;
-  const limiteDentro = anterior === "dentro" ? AFINADO_CENTS + f : anterior === null ? AFINADO_CENTS : AFINADO_CENTS - f;
-  if (c <= limiteDentro) return "dentro";
-  const limitePerto = anterior === "longe" || anterior === null ? (anterior === null ? PERTO_CENTS : PERTO_CENTS - f) : PERTO_CENTS + f;
+  if (c <= AFINADO_CENTS) return "dentro";
+  const limitePerto = anterior === "perto" ? PERTO_CENTS + ZONA_FOLGA_CENTS : anterior === "longe" ? PERTO_CENTS - ZONA_FOLGA_CENTS : PERTO_CENTS;
   return c <= limitePerto ? "perto" : "longe";
 }
 
