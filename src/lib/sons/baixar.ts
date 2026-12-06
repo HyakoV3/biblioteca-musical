@@ -19,8 +19,10 @@ export async function baixarZip(
   estimativa: number,
   aoProgredir?: (fracao: number) => void,
   semDadosMs: number = TEMPO_SEM_DADOS_MS,
+  /** Teto do que se aceita baixar, em bytes (passado dele, recusa e solta a conexão) e prazo TOTAL em ms (sem prazo total, só o relógio de "nenhum dado" vale). */
+  opcoes: { limite?: number; totalMs?: number } = {},
 ): Promise<Uint8Array> {
-  const controle = criarControle(semDadosMs);
+  const controle = criarControle(semDadosMs, opcoes.limite ?? LIMITE_ZIP, opcoes.totalMs);
   try {
     return await baixarComControle(url, estimativa, aoProgredir, controle);
   } finally {
@@ -29,7 +31,7 @@ export async function baixarZip(
 }
 
 /** Monta o aborto, a corrida contra o tempo estourado e o relógio de "nenhum dado" (já armado, esperando a primeira resposta). */
-function criarControle(semDadosMs: number): Controle {
+function criarControle(semDadosMs: number, limite: number, totalMs?: number): Controle {
   const aborto = new AbortController();
   let relogio: ReturnType<typeof setTimeout> | undefined;
   let comResposta = false; // a mensagem diz se o servidor nunca respondeu ou se respondeu e parou de mandar dados
@@ -45,7 +47,9 @@ function criarControle(semDadosMs: number): Controle {
     relogio = setTimeout(() => aborto.abort(), semDadosMs);
   };
   armar();
+  const total = totalMs === undefined ? undefined : setTimeout(() => aborto.abort(), totalMs);
   return {
+    limite,
     signal: aborto.signal,
     estouro,
     armar,
@@ -54,6 +58,7 @@ function criarControle(semDadosMs: number): Controle {
     },
     encerrar: () => {
       clearTimeout(relogio);
+      clearTimeout(total);
       aborto.abort(); // solta a conexão em qualquer saída (erro de HTTP, tamanho recusado...); depois de um download completo não tem efeito
     },
   };
@@ -61,6 +66,8 @@ function criarControle(semDadosMs: number): Controle {
 
 /** O que `baixarZip` entrega ao download: o sinal de aborto, a corrida contra o tempo estourado e os ganchos do relógio. */
 interface Controle {
+  /** Teto do download, em bytes. */
+  limite: number;
   signal: AbortSignal;
   estouro: Promise<never>;
   armar: () => void;
@@ -74,7 +81,7 @@ async function baixarComControle(url: string, estimativa: number, aoProgredir: (
   if (!resposta.ok) throw new ErroPacote("rede", `HTTP ${resposta.status}`);
 
   const declarado = Number(resposta.headers.get("content-length") ?? 0);
-  if (declarado > LIMITE_ZIP) throw new ErroPacote("tamanho", `zip declara ${declarado} bytes`);
+  if (declarado > controle.limite) throw new ErroPacote("tamanho", `zip declara ${declarado} bytes`);
   const total = declarado > 0 ? declarado : estimativa;
 
   const leitor = resposta.body?.getReader();
@@ -91,10 +98,10 @@ async function abrirResposta(url: string, { signal, estouro }: Controle): Promis
   }
 }
 
-async function lerDeUmaVez(resposta: Response, { armar, estouro }: Controle, aoProgredir?: (fracao: number) => void): Promise<Uint8Array> {
+async function lerDeUmaVez(resposta: Response, { armar, estouro, limite }: Controle, aoProgredir?: (fracao: number) => void): Promise<Uint8Array> {
   armar(); // o relógio das respostas é o de "nenhum dado": recomeça aqui, em vez de contar a conexão junto
   const tudo = new Uint8Array(await Promise.race([resposta.arrayBuffer(), estouro]));
-  if (tudo.length > LIMITE_ZIP) throw new ErroPacote("tamanho", `zip passou de ${LIMITE_ZIP} bytes`);
+  if (tudo.length > limite) throw new ErroPacote("tamanho", `zip passou de ${limite} bytes`);
   aoProgredir?.(1);
   return tudo;
 }
@@ -121,9 +128,9 @@ async function acumular(leitor: ReadableStreamDefaultReader<Uint8Array>, control
     if (done) return partes;
     partes.push(value);
     feito += value.length;
-    if (feito > LIMITE_ZIP) {
+    if (feito > controle.limite) {
       await leitor.cancel();
-      throw new ErroPacote("tamanho", `zip passou de ${LIMITE_ZIP} bytes`);
+      throw new ErroPacote("tamanho", `zip passou de ${controle.limite} bytes`);
     }
     aoAvancar(feito);
   }

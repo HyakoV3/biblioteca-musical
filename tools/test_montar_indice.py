@@ -37,3 +37,26 @@ def test_recusa_versao_minima_invalida(tmp_path):
     r = _rodar("--app-minimo", "abc", "--aplicar", "--saida", str(tmp_path / "i.json"), cwd=tmp_path)
     assert r.returncode == 2 and "X.Y.Z" in r.stderr
     assert not (tmp_path / "i.json").exists()
+
+
+def test_recusa_manifesto_que_o_app_descartaria(tmp_path):
+    import importlib.util
+    import shutil
+
+    spec = importlib.util.spec_from_file_location("montar_indice", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    lib = tmp_path / "lib"
+    for pasta in ("hinario", "partituras", "sons"):
+        (lib / pasta).mkdir(parents=True)
+        shutil.copy(RAIZ / "src" / "lib" / pasta / "manifesto.json", lib / pasta / "manifesto.json")
+    assert mod.montar(None, lib)["versao"] == 1
+    caminho = lib / "hinario" / "manifesto.json"
+    original = json.loads(caminho.read_text(encoding="utf-8"))
+    for mudanca in ({"url": "https://outro.exemplo/x"}, {"url": original["pacote"]["url"] + "\t"}, {"bytes": True}, {"bytes": 10**10}, {"sha256": "abc"}, {"url": None}):
+        caminho.write_text(json.dumps({**original, "pacote": {**original["pacote"], **mudanca}}), encoding="utf-8")
+        try:
+            mod.montar(None, lib)
+        except ValueError:
+            continue
+        raise AssertionError(f"aceitou {mudanca}")

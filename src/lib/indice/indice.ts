@@ -34,7 +34,7 @@ const ehSha256 = (v: unknown): v is string => typeof v === "string" && SHA256.te
 export function urlPermitida(url: unknown): url is string {
   if (typeof url !== "string" || !url.startsWith(PREFIXO_DOS_PACOTES)) return false;
   const resto = url.slice(PREFIXO_DOS_PACOTES.length);
-  if (/[%?#\\@:]/.test(resto)) return false;
+  if (/[\u0000-\u0020\u007f%?#\\@:]/.test(resto)) return false; // inclui TAB/CR/LF, que o parser de URL apaga e disfarçaria um ".."
   return resto.split("/").every((p) => p !== "" && p !== "." && p !== "..");
 }
 
@@ -92,15 +92,18 @@ export function validar(bruto: unknown, appVersao: string): Indice | null {
   return indice;
 }
 
-/** Lê os bytes baixados como índice: UTF-8, JSON e `validar`. `null` se não serve. */
-export function lerIndice(bytes: Uint8Array, appVersao: string): Indice | null {
-  if (bytes.length === 0 || bytes.length > LIMITE_DO_INDICE_BYTES) return null;
+/** Os bytes baixados como JSON: UTF-8 e dentro do tamanho. `undefined` se não serve. */
+export function lerJson(bytes: Uint8Array): unknown {
+  if (bytes.length === 0 || bytes.length > LIMITE_DO_INDICE_BYTES) return undefined;
   try {
-    return validar(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)), appVersao);
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
-    return null;
+    return undefined;
   }
 }
+
+/** Lê os bytes baixados como índice: UTF-8, JSON e `validar`. `null` se não serve. */
+export const lerIndice = (bytes: Uint8Array, appVersao: string): Indice | null => validar(lerJson(bytes), appVersao);
 
 /** O pacote que vale para o hinário: o do índice, ou o embutido. */
 export const hinarioQueVale = (embutido: ManifestoDeUmPacote, indice: Indice | null): PacotePartituras | null => indice?.hinario ?? embutido.pacote;

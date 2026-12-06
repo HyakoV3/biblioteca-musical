@@ -14,7 +14,7 @@ import { MANIFESTO_HINARIO } from "../src/lib/hinario/manifesto";
 import { hinario } from "../src/lib/hinario/hinario.svelte";
 import { versaoDoHinario } from "../src/lib/hinario/versao.svelte";
 import { appAceita, hinarioQueVale, lerIndice, somQueVale, tomQueVale, urlPermitida, validar, URL_DO_INDICE } from "../src/lib/indice/indice";
-import { CHAVE_INDICE, UM_DIA_MS, devePerguntar, indice } from "../src/lib/indice/indice.svelte";
+import { CHAVE_INDICE, CHAVE_TENTATIVA, UM_DIA_MS, devePerguntar, indice } from "../src/lib/indice/indice.svelte";
 import { MANIFESTO } from "../src/lib/partituras/manifesto";
 import { MANIFESTO as SONS } from "../src/lib/sons/manifesto";
 
@@ -27,7 +27,7 @@ const bytes = (o: unknown) => new TextEncoder().encode(JSON.stringify(o));
 describe("urlPermitida", () => {
   it("só arquivos do release do repositório de pacotes, sem disfarce", () => {
     expect(urlPermitida(URL_DO_INDICE)).toBe(true);
-    for (const ruim of ["https://exemplo.com/x", `${G}`, `${G}a/../b`, `${G}a//b`, `${G}a%2fb/x`, `${G}a/b?x=1`, `${G}a/b#c`, `${G}u@h/x`, 5, undefined]) expect(urlPermitida(ruim)).toBe(false);
+    for (const ruim of ["https://exemplo.com/x", `${G}`, `${G}x/.\t./.\t./y`, `${G}a\nb/c`, `${G}a/../b`, `${G}a//b`, `${G}a%2fb/x`, `${G}a/b?x=1`, `${G}a/b#c`, `${G}u@h/x`, 5, undefined]) expect(urlPermitida(ruim)).toBe(false);
   });
 });
 
@@ -107,6 +107,10 @@ describe("verificar ao abrir", () => {
     expect(await indice.verificar(baixar, t0)).toBe(false);
     expect(indice.atual).toBeNull();
     expect(localStorage.getItem(CHAVE_INDICE)).toBeNull();
+    // a falha também conta como a consulta do dia: sem nova tentativa antes de 24 h
+    expect(localStorage.getItem(CHAVE_TENTATIVA)).toBe(String(t0));
+    expect(await indice.verificar(baixar, t0 + 1000)).toBe(false);
+    expect(baixar).toHaveBeenCalledTimes(1);
   });
 
   it("índice inválido é ignorado e a consulta pede só o endereço do índice", async () => {
@@ -120,11 +124,16 @@ describe("verificar ao abrir", () => {
     const baixar = vi.fn().mockResolvedValue(bytes(bom()));
     expect(await indice.verificar(baixar, t0)).toBe(true);
     expect(indice.atual?.hinario?.sha256).toBe(sha("b"));
-    expect(JSON.parse(localStorage.getItem(CHAVE_INDICE)!).em).toBe(t0);
+    expect(JSON.parse(localStorage.getItem(CHAVE_INDICE)!)).toMatchObject({ em: t0, app: "0.0.0", bruto: bom() });
     expect(await indice.verificar(baixar, t0 + 1000)).toBe(false);
     expect(baixar).toHaveBeenCalledTimes(1);
     expect(await indice.verificar(baixar, t0 + UM_DIA_MS)).toBe(true);
     expect(baixar).toHaveBeenCalledTimes(2);
+  });
+
+  it("o que fica guardado é o JSON bruto, que `validar` lê de volta igual", async () => {
+    await indice.verificar(vi.fn().mockResolvedValue(bytes(bom())), t0 + 5 * UM_DIA_MS);
+    expect(validar(JSON.parse(localStorage.getItem(CHAVE_INDICE)!).bruto, "0.0.0")).toEqual(indice.atual);
   });
 
   it("depois de uma falha, o último índice bom segue valendo", async () => {
