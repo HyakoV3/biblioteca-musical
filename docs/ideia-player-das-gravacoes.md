@@ -1,6 +1,6 @@
 # Ideia: player próprio para as gravações, no miniplayer do app (rascunho revisado, I-40)
 
-**Status:** **implementada na v1** (2026-12-05, PR #PRNUM; ver "Decisões tomadas" no fim). Rascunho **revisado** (2026-11-25): revisado por um subagente Opus 5 e conferido de novo contra o código. Nada foi implementado. Separo o que foi **conferido no código** e **lido na pesquisa** do que é **proposta minha**; o que não verifiquei está dito.
+**Status:** **implementada na v1** (2026-12-05, PR #521; ver "Decisões tomadas" no fim). Rascunho **revisado** (2026-11-25): revisado por um subagente Opus 5 e conferido de novo contra o código. Nada foi implementado. Separo o que foi **conferido no código** e **lido na pesquisa** do que é **proposta minha**; o que não verifiquei está dito.
 
 ## O pedido (2026-11-25, do responsável)
 

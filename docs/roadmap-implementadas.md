@@ -267,7 +267,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
   A duração do WebM sem duração vem de `meta.segundos` enquanto o motor não a descobre (o truque do `1e101` com a bandeira "corrigindo").
 - **Onde:** [`../ideia-player-das-gravacoes.md`](ideia-player-das-gravacoes.md) (decisões), `src/lib/gravacaoReproducao.svelte.ts`,
   `src/lib/gravacaoTocando.svelte.ts`, `src/lib/Miniplayer.svelte`, `src/lib/ItemGravacao.svelte`, `src/routes/+layout.svelte`,
-  `tests/gravacao-reproducao.test.ts`, `tests/e2e/karaoke.mjs`. **PR #PRNUM.**
+  `tests/gravacao-reproducao.test.ts`, `tests/e2e/karaoke.mjs`. **PR #521.**
 - **Pendente:** ver o roadmap de pendências (seção 7): segundo plano com a tela bloqueada, Android 17, seek em WebM longo, velocidade, pular, A-B.
 
 ## I-41 — Suavizar o movimento do "Qual nota é essa?"
