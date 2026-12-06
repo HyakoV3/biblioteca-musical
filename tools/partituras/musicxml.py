@@ -1,5 +1,6 @@
 """O MusicXML que o MuseScore escreve, sem o que não vai para a partitura (a letra e o texto de andamento) e com a anacruse numerada como compasso 0."""
 import re
+from itertools import accumulate
 
 # A letra da partitura sai: todo <lyric>...</lyric> do MusicXML (incluindo o sinal de elisão que o MuseScore escreve dentro dele). Só o
 # elemento <lyric> verdadeiro: <lyric-font> e <lyric-language>, que ficam em <defaults>, têm o mesmo começo e NÃO podem ser tocados (um
@@ -38,18 +39,20 @@ NUMERO_DO_COMPASSO = re.compile(r'\bnumber="(?P<n>[^"]*)"')
 ELEMENTO_COM_DURACAO = re.compile(r"<(note|backup|forward)(?:\s[^>]*)?>.*?</\1>", re.S)
 
 
+def _avanco_do_elemento(m: re.Match) -> int | None:
+    """Quanto o elemento move a posição no compasso (negativo no `<backup>`); None se não conta (sem duração, acorde ou nota de adorno)."""
+    bloco = m.group(0)
+    d = re.search(r"<duration>(\d+)</duration>", bloco)
+    if not d or (m.group(1) == "note" and ("<chord" in bloco or "<grace" in bloco)):
+        return None
+    valor = int(d.group(1))
+    return -valor if m.group(1) == "backup" else valor
+
+
 def _tamanho_do_compasso(corpo: str):
     """Quanto o compasso ocupa, na unidade do `<divisions>` (a maior posição que alguma voz alcança), ou None se não der para saber."""
-    posicao = alcance = 0
-    for m in ELEMENTO_COM_DURACAO.finditer(corpo):
-        bloco = m.group(0)
-        d = re.search(r"<duration>(\d+)</duration>", bloco)
-        if not d or (m.group(1) == "note" and ("<chord" in bloco or "<grace" in bloco)):
-            continue
-        valor = int(d.group(1))
-        posicao += -valor if m.group(1) == "backup" else valor
-        alcance = max(alcance, posicao)
-    return alcance or None
+    passos = [p for m in ELEMENTO_COM_DURACAO.finditer(corpo) if (p := _avanco_do_elemento(m)) is not None]
+    return max([0, *accumulate(passos)]) or None
 
 
 def _tamanho_inteiro(corpo: str):
