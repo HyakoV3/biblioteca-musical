@@ -20,15 +20,16 @@ def numero_curto(valor: float) -> str:
     return "0" if texto in ("", "-0") else texto
 
 
-def _ids_do_evento(evento: dict, chaves: tuple, real) -> list:
-    """Os ids do desenho dos elementos que o evento do `timemap` abre (ou fecha), na ordem das chaves."""
+def _ids_do_evento(evento: dict, abrir_ou_fechar: tuple) -> list:
+    """Os ids do desenho dos elementos que o evento do `timemap` abre (ou fecha), na ordem das chaves. `abrir_ou_fechar` = (chaves, `real`)."""
+    chaves, real = abrir_ou_fechar
     return [real(id_) for chave in chaves for id_ in evento.get(chave, [])]
 
 
-def _fechar(fechados: list, instante, estado: tuple):
+def _fechar(fechados: list, estado: tuple):
     """Os elementos que o evento fecha (já pelo id do desenho) ganham o `(início, fim)` dentro do compasso; só vale a primeira vez que soam.
-    `estado` = (`abertas`, `saida`): o que `tempos_no_compasso` vai preenchendo."""
-    abertas, saida = estado
+    `estado` = (`abertas`, `saida`, `instante`): o que `tempos_no_compasso` vai preenchendo, e o instante do evento."""
+    abertas, saida, instante = estado
     for r in filter(abertas.__contains__, fechados):
         inicio_do_compasso, inicio = abertas.pop(r)
         saida.setdefault(r, (inicio, instante - inicio_do_compasso))
@@ -44,9 +45,9 @@ def tempos_no_compasso(timemap: list, real) -> dict:
     saida: dict = {}
     for e in timemap:
         q = e["qstamp"]
-        _fechar(_ids_do_evento(e, CHAVES_QUE_FECHAM, real), q, (abertas, saida))
+        _fechar(_ids_do_evento(e, (CHAVES_QUE_FECHAM, real)), (abertas, saida, q))
         medida = q if "measureOn" in e else medida
-        abertas.update({r: (medida, q - medida) for r in _ids_do_evento(e, CHAVES_QUE_ABREM, real)})
+        abertas.update({r: (medida, q - medida) for r in _ids_do_evento(e, (CHAVES_QUE_ABREM, real))})
     return saida
 
 
@@ -54,7 +55,7 @@ def inicios_absolutos(timemap: list, real) -> dict:
     """Do `timemap`, o instante ABSOLUTO (em semínimas, desde o começo da peça) em que cada nota e pausa começa a soar, pelo id do desenho. Vale a primeira vez que o
     elemento soa. Serve para medir a distância entre duas notas de uma ligadura de expressão, que pode atravessar a barra de compasso."""
     saida: dict = {}
-    for r, instante in ((r, e["qstamp"]) for e in timemap for r in _ids_do_evento(e, CHAVES_QUE_ABREM, real)):
+    for r, instante in ((r, e["qstamp"]) for e in timemap for r in _ids_do_evento(e, (CHAVES_QUE_ABREM, real))):
         saida.setdefault(r, instante)
     return saida
 
@@ -65,16 +66,17 @@ def _traducao_das_copias(tk, svg: str):
     return lambda i: copia_para_real.get(i, i)  # sem repetição o Verovio não devolve cópias: o id do timemap já é o do desenho
 
 
-def _duracao_da_expressao(absolutos: dict, de: str, ate: str):
-    """A distância (em semínimas) entre o começo das duas notas da ligadura de expressão, ou None se não houver (nota sem tempo ou distância zero)."""
+def _duracao_da_expressao(absolutos: dict, notas: tuple):
+    """A distância (em semínimas) entre o começo das duas notas da ligadura de expressão, ou None se não houver (nota sem tempo ou distância zero). `notas` = (de, ate)."""
+    de, ate = notas
     if de in absolutos and ate in absolutos and absolutos[ate] - absolutos[de] > MINIMO:
         return absolutos[ate] - absolutos[de]
     return None
 
 
-def _ligadura(tk, m, tempos: tuple):
-    """A ligadura do `<g>` que `m` achou: `(id da curva, nota que abre, nota que fecha)` e, se é de expressão, a duração até a nota que fecha. None se não valer."""
-    real, absolutos = tempos
+def _ligadura(tk, achado: tuple):
+    """A ligadura do `<g>` que `m` achou: `(id da curva, nota que abre, nota que fecha)` e, se é de expressão, a duração até a nota que fecha. None se não valer. `achado` = (m, real, absolutos)."""
+    m, real, absolutos = achado
     a = tk.getElementAttr(m.group(1))
     inicio, fim = (a.get("startid") or "").lstrip("#"), (a.get("endid") or "").lstrip("#")
     if not (inicio and fim):
@@ -82,7 +84,7 @@ def _ligadura(tk, m, tempos: tuple):
     de, ate = real(inicio), real(fim)
     if m.group(2) == "tie":
         return (m.group(1), de, ate)
-    duracao = _duracao_da_expressao(absolutos, de, ate)
+    duracao = _duracao_da_expressao(absolutos, (de, ate))
     return None if duracao is None else (m.group(1), de, ate, duracao)
 
 
@@ -91,5 +93,5 @@ def tempos_do_desenho(tk, svg: str, timemap: list) -> tuple:
     (`getExpansionIdsForElement`) e as ligaduras (`startid` e `endid` de cada `<g class="tie">`, como lista de `(id da curva, nota que abre, nota que fecha)`)."""
     real = _traducao_das_copias(tk, svg)
     absolutos = inicios_absolutos(timemap, real)
-    achadas = (_ligadura(tk, m, (real, absolutos)) for m in LIGADURA_NO_SVG.finditer(svg))
+    achadas = (_ligadura(tk, (m, real, absolutos)) for m in LIGADURA_NO_SVG.finditer(svg))
     return tempos_no_compasso(timemap, real), [l for l in achadas if l is not None]
