@@ -149,6 +149,11 @@ class Manifesto(unittest.TestCase):
             f.writestr("partituras/hino-1.svg", SVG)
         return z
 
+    def recusa(self, args):
+        """`mm.montar(*args)` tem de levantar ValueError; se não levantar, a falha mostra os argumentos."""
+        with self.assertRaises(ValueError, msg=repr(args)):
+            mm.montar(*args)
+
     def test_tamanho_e_sha256_do_arquivo(self):
         with tempfile.TemporaryDirectory() as t:
             z = self.zip_de_teste(Path(t))
@@ -162,9 +167,9 @@ class Manifesto(unittest.TestCase):
             tmp = Path(t)
             z = self.zip_de_teste(tmp)
             for link in ("", "http://x/p.zip", "https://", "ftp://x", "x.zip", "https://x /p.zip", "https://x\n/p.zip"):
-                self.assertRaises(ValueError, mm.montar, link, z, "do")
+                self.recusa((link, z, "do"))
             for tom in ("", "DO", "../x", "mi", "sib ", "outro"):
-                self.assertRaises(ValueError, mm.montar, "https://x/p.zip", z, tom)
+                self.recusa(("https://x/p.zip", z, tom))
             nao = tmp / "nao.zip"
             nao.write_bytes(b"isto nao e um zip")
             with self.assertRaises(ValueError):
