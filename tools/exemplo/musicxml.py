@@ -28,6 +28,15 @@ def _tipo_de_viga(p: Peca) -> str | None:
     return figs[0][0] if ok else None
 
 
+_GANCHOS = {True: "backward hook", False: "forward hook"}  # gancho da semicolcheia sem vizinha de 16th: para trás se há vizinho antes
+
+
+def _chave_do_grupo(peca_e_tipo: tuple, grupo: Fraction):
+    """A chave do grupo de pulso da peça (início // grupo), ou None se ela não leva viga."""
+    peca, tipo = peca_e_tipo
+    return (peca.inicio // grupo) if tipo else None
+
+
 def _marca(antes: bool, depois: bool) -> str:
     return "continue" if antes and depois else ("end" if antes else "begin")
 
@@ -43,13 +52,13 @@ def _vigas_da_nota(tipo: str, vizinhos: tuple) -> str:
     liga_antes, liga_depois = antes == "16th", depois == "16th"
     if liga_antes or liga_depois:
         return saida + f'<beam number="2">{_marca(liga_antes, liga_depois)}</beam>'
-    return saida + f'<beam number="2">{"backward hook" if antes else "forward hook"}</beam>'
+    return saida + f'<beam number="2">{_GANCHOS[bool(antes)]}</beam>'
 
 
 def _vigas(pecas: list[Peca], grupo: Fraction) -> list[str]:
     """Para cada peça, o XML das vigas: notas de colcheia e semicolcheia vizinhas no mesmo grupo de pulso."""
     tipos = [_tipo_de_viga(p) for p in pecas]
-    chaves = [(p.inicio // grupo) if t else None for p, t in zip(pecas, tipos)]
+    chaves = [_chave_do_grupo(pt, grupo) for pt in zip(pecas, tipos)]
     return [_viga_da_peca((tipos, chaves), k) for k in range(len(tipos))]
 
 

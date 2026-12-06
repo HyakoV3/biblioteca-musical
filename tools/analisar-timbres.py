@@ -57,14 +57,19 @@ def _relatorio_pedido(args):
     return next((executar for ligado, executar in relatorios if ligado), None)
 
 
-def main():
-    args = _ler_argumentos()
+def _preparar(args):
+    """Aponta a fonte dos sons (--fonte) e confere que existe; avisa do nome antigo --escrever."""
     if args.fonte:
         config.FONTE = args.fonte.expanduser().resolve()
     if not config.FONTE.is_dir():
         sys.exit(f"sem {config.FONTE}: rode tools/baixar-sons-gm.py")
     if args.escrever:
         print("aviso: --escrever é o nome antigo; agora quem grava é --aplicar (use --calibrar --aplicar).", file=sys.stderr)
+
+
+def main():
+    args = _ler_argumentos()
+    _preparar(args)
     relatorio = _relatorio_pedido(args)
     if relatorio:
         relatorio()
