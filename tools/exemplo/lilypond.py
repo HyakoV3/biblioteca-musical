@@ -8,6 +8,8 @@ import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from .ligaduras import resolver_ligaduras
+
 
 class ErroFonte(Exception):
     """A fonte tem algo que este leitor não entende (ou as vozes não fecham)."""
@@ -128,12 +130,12 @@ COMANDOS = [
 
 def _comando(corpo: str, pos: int, voz: Voz) -> int | None:
     """Trata \\time, \\key e \\partial na posição; devolve a posição seguinte, ou None se não é um deles."""
-    for padrao, campo, converter in COMANDOS:
-        m = padrao.match(corpo, pos)
-        if m:
-            setattr(voz, campo, converter(m.groups()))
-            return m.end()
-    return None
+    achado = next(((m, campo, converter) for padrao, campo, converter in COMANDOS if (m := padrao.match(corpo, pos))), None)
+    if achado is None:
+        return None
+    m, campo, converter = achado
+    setattr(voz, campo, converter(m.groups()))
+    return m.end()
 
 
 def _marca_solta(corpo: str, pos: int, eventos: list[Evento]) -> int:
@@ -146,29 +148,11 @@ def _marca_solta(corpo: str, pos: int, eventos: list[Evento]) -> int:
     return pos + 1
 
 
-def _resolver_ligaduras(eventos: list[Evento]) -> None:
-    """Um arco entre duas notas de MESMA altura vale como ligadura de prolongamento; entre alturas diferentes, as notas sob o arco são melisma."""
-    aberto = None
-    for k, e in enumerate(eventos):
-        if e.tipo != "n":
-            continue
-        e.ligada_a_seguinte = e.tie and k + 1 < len(eventos)
-        # Fecha antes de abrir: uma nota `)(` encerra o arco anterior e já começa o seguinte.
-        if e.sl_f and aberto is not None:
-            _fechar_arco(eventos, aberto, k)
-            aberto = None
-        if e.sl_i:
-            aberto = k
-
-
-def _fechar_arco(eventos: list[Evento], a: int, k: int) -> None:
-    if a == k:
-        return
-    if k == a + 1 and eventos[a].midi == eventos[k].midi:
-        eventos[a].ligada_a_seguinte = True
-        return
-    for x in eventos[a + 1 : k + 1]:
-        x.melisma = True
+def _conferir_comandos_da_nota(mods: str) -> None:
+    """Só `\\fermata` é aceito colado à nota."""
+    extras = re.findall(r"\\[a-z]+", mods)
+    if extras and extras != ["\\fermata"]:
+        raise ErroFonte(f"comando de nota não suportado: {extras}")
 
 
 class _Leitor:
@@ -180,13 +164,17 @@ class _Leitor:
         self.voz = Voz([])
 
     def passo(self) -> None:
-        c = self.corpo[self.pos]
-        novo = None if c.isspace() else _comando(self.corpo, self.pos, self.voz)
-        if c.isspace():
+        if self.corpo[self.pos].isspace():
             self.pos += 1
-        elif novo is not None:
+        else:
+            self._item()
+
+    def _item(self) -> None:
+        """Um comando, uma marca solta ou uma nota/pausa, nesta ordem."""
+        novo = _comando(self.corpo, self.pos, self.voz)
+        if novo is not None:
             self.pos = novo
-        elif c in "()~[]":
+        elif self.corpo[self.pos] in "()~[]":
             self.pos = _marca_solta(self.corpo, self.pos, self.voz.eventos)
         else:
             self._nota()
@@ -199,16 +187,19 @@ class _Leitor:
         self.t += self.dur
         self.pos = m.end()
 
+    def _duracao_escrita(self, num: str, pontos: str) -> Fraction:
+        """A duração escrita na nota; sem número, vale a anterior (e ponto sem número é erro)."""
+        if num:
+            return duracao(num, pontos)
+        if pontos:
+            raise ErroFonte("ponto sem número")
+        return self.dur
+
     def _evento(self, m: re.Match) -> Evento:
         """O evento da nota ou pausa achada; atualiza `dur` (a duração vale para as próximas notas sem número)."""
         nome, marcas, num, pontos, mods = m.groups()
-        if num:
-            self.dur = duracao(num, pontos)
-        elif pontos:
-            raise ErroFonte("ponto sem número")
-        extras = re.findall(r"\\[a-z]+", mods)
-        if extras and extras != ["\\fermata"]:
-            raise ErroFonte(f"comando de nota não suportado: {extras}")
+        self.dur = self._duracao_escrita(num, pontos)
+        _conferir_comandos_da_nota(mods)
         if nome in ("r", "s"):
             return Evento(self.t, self.dur, nome)
         passo, alter, oitava = altura(nome, marcas)
@@ -222,7 +213,7 @@ def ler_voz(definicao: str) -> Voz:
     leitor = _Leitor(corpo, oitavas)
     while leitor.pos < len(corpo):
         leitor.passo()
-    _resolver_ligaduras(leitor.voz.eventos)
+    resolver_ligaduras(leitor.voz.eventos)
     leitor.voz.total = leitor.t
     return leitor.voz
 

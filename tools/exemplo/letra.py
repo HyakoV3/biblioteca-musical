@@ -37,12 +37,17 @@ class Alinhador:
         self._conferir_total(numero, versos)
         k, self.continua = 0, False
         for verso in versos:
-            for marca in verso:
-                self._marca(numero, self.alvos[k], marca)
-                k += 1
-            self.fins.add(id(self.alvos[k - 1]))
+            k = self._verso(numero, verso, k)
         if self.continua:
             raise ErroFonte(f"estrofe {numero + 1}: palavra aberta no fim da estrofe")
+
+    def _verso(self, numero: int, verso: list[str], k: int) -> int:
+        """Alinha as marcas do verso a partir da nota `k`; devolve a próxima nota livre."""
+        for marca in verso:
+            self._marca(numero, self.alvos[k], marca)
+            k += 1
+        self.fins.add(id(self.alvos[k - 1]))
+        return k
 
     def _marca(self, numero: int, peca: Peca, marca: str) -> None:
         """Põe a sílaba na peça e guarda em `continua` se a palavra segue na próxima nota (`_` não muda nada)."""
