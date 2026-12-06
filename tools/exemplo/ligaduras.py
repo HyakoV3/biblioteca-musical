@@ -10,9 +10,7 @@ if TYPE_CHECKING:
 def resolver_ligaduras(eventos: list[Evento]) -> None:
     """Um arco entre duas notas de MESMA altura vale como ligadura de prolongamento; entre alturas diferentes, as notas sob o arco são melisma."""
     aberto = None
-    for k, e in enumerate(eventos):
-        if e.tipo != "n":
-            continue
+    for k, e in _notas(eventos):
         e.ligada_a_seguinte = e.tie and k + 1 < len(eventos)
         # Fecha antes de abrir: uma nota `)(` encerra o arco anterior e já começa o seguinte.
         if e.sl_f and aberto is not None:
@@ -20,6 +18,11 @@ def resolver_ligaduras(eventos: list[Evento]) -> None:
             aberto = None
         if e.sl_i:
             aberto = k
+
+
+def _notas(eventos: list[Evento]):
+    """(posição, evento) só dos eventos que são nota."""
+    return ((k, e) for k, e in enumerate(eventos) if e.tipo == "n")
 
 
 def _fechar_arco(eventos: list[Evento], a: int, k: int) -> None:

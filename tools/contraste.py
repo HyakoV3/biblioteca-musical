@@ -171,11 +171,11 @@ def imprimir_par_texto(par, linha):
 
 def conferir_estilo(paletas, markdown):
     """Confere e imprime todos os pares de um estilo; `paletas` = (claro, escuro). Devolve quantos falharam."""
-    imprimir = imprimir_par_markdown if markdown else imprimir_par_texto
+    imprimir = {True: imprimir_par_markdown, False: imprimir_par_texto}[markdown]
     falhas = 0
     for par in PARES:
         linha = [(nome, *avaliar_par(par, paleta)) for nome, paleta in zip(("claro", "escuro"), paletas)]
-        falhas += sum(1 for _, _, ok in linha if not ok)
+        falhas += sum(not ok for _, _, ok in linha)
         imprimir(par, linha)
     return falhas
 
@@ -209,7 +209,7 @@ def conferir_par_alto(par, alto, markdown):
     r = razao(alto[fg], alto[bg])
     ok = r >= meta
     imprimir_par_alto(par, (meta, r, ok), markdown)
-    return 0 if ok else 1
+    return int(not ok)
 
 
 def conferir_alto_contraste(alto, markdown):
@@ -240,7 +240,7 @@ def main():
     falhas = conferir_estilos(estilos, markdown) + conferir_alto_contraste(alto, markdown)
     if not markdown:
         print("\nTudo dentro da meta." if falhas == 0 else f"\n{falhas} problema(s) encontrado(s).")
-    sys.exit(0 if falhas == 0 else 1)
+    sys.exit(int(falhas != 0))
 
 
 if __name__ == "__main__":

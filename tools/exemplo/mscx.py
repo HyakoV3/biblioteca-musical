@@ -23,7 +23,7 @@ def _figura(p: Peca, letra: str) -> str:
     partes = figuras(p.dur)
     if p.evento.tipo != "n":
         return "".join(f"<Rest><durationType>{tipo}</durationType>{_pontos(pontos)}</Rest>" for tipo, pontos, _ in partes)
-    notas = (f"<Chord>{letra if k == 0 else ''}<durationType>{tipo}</durationType>{_pontos(pontos)}"
+    notas = (f"<Chord>{letra * (k == 0)}<durationType>{tipo}</durationType>{_pontos(pontos)}"
              f"<Note>{_ligacao(p, (k, len(partes)))}<pitch>{p.evento.midi}</pitch></Note></Chord>" for k, (tipo, pontos, _) in enumerate(partes))
     return "".join(notas)
 
