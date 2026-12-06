@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-30, I-43, I-44, I-45, I-46, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-25, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-30, I-43, I-44, I-45, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-25, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`roadmap-implementadas.md`](roadmap-implementadas.md); os textos originais completos estão em
@@ -672,18 +672,6 @@ Levar os SVG como **recurso comprimido** do APK (assets do Android, lidos pelo l
 
 - Mesmo conteúdo, mesma limpeza, e os testes do `exemplo.rs` seguem valendo.
 - O APK universal encolhe o equivalente ao exemplo duplicado.
-
----
-
-## I-46 — Créditos do pacote de exemplo em Ajustes
-
-- **Status:** anotada (2026-11-27).
-- **Origem:** o assistente, 2026-11-27: a procedência dos 5 hinos (Mutopia Project e Wikisource) está só em `licencas-de-terceiros.md`, não no app.
-- **Prioridade:** baixa (domínio público não exige crédito).
-
-### O que se deseja
-
-Uma linha em Ajustes, "Créditos e licenças" (`src/lib/licencas.ts`), citando o Mutopia Project (digitadores Steve Dunlop e Peter Chubb) e as edições das letras, com o link da página de cada peça. Decisão do responsável: vale como cortesia?
 
 ---
 

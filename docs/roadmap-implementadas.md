@@ -52,6 +52,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-57** | Diagnóstico de som: segunda etapa com um trecho do soprano captado pelo microfone | feita (PR #406); a calibrar e ver no aparelho | `src/lib/diagnosticoSom.ts`, `src/lib/diagnosticoSomTeste.ts`, `src/lib/diagnosticoRelatorio.ts`, `src/lib/DiagnosticoSom.svelte`, `src/lib/sintetizador.ts` (`fechar()` e `origens()`), PR #406 |
 | **I-58** | Diagnóstico de som, fase 2: o app grava a si mesmo e confere se o detector do Afinador reconhece a nota | feita (PR #460; várias notas: Lá3, Lá4, Lá5 e Lá6); a calibrar e ver no aparelho | `src/lib/diagnosticoLaco*.ts`, `src/lib/diagnosticoSomLaco.ts`, `src/lib/diagnosticoRelatorioLaco.ts`, `src/lib/sessaoDeAudio.ts`, `src/lib/DiagnosticoSom.svelte`, `tests/diagnosticoLaco.test.ts`, PR #460 |
 | **I-27** | Mostrar na tela de versão qual APK está instalado e em que estado | feita; a ver no aparelho | `src/lib/EstadoDoApp.svelte`, `src/lib/estadoDoApp.ts`, `src/routes/ajustes/+page.svelte`, `src/lib/i18n/{pt,en,es}.ts`, `tests/estadoDoApp.test.ts` |
+| **I-46** | Créditos do pacote de exemplo em Ajustes (Mutopia e letras), como cortesia | feita, a ver no aparelho | `src/lib/licencas.ts`, `src/lib/CartoesSobre.svelte`, `tests/licencas.test.ts`, [`licencas-de-terceiros.md`](licencas-de-terceiros.md) |
 
 ---
 

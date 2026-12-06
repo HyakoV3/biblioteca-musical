@@ -2,7 +2,7 @@
   import Cartao from "./Cartao.svelte";
   import { i18n } from "./i18n/index.svelte";
   import type { Chave } from "./i18n/pt";
-  import { CREDITOS, semLicenca, textoDaLicenca } from "./licencas";
+  import { CREDITOS, dominioPublico, semLicenca, textoDaLicenca } from "./licencas";
 
   // Os cartões "Sobre o app" e "Créditos" de Ajustes. Os dois ficam fechados: o texto do Sobre é longo e os créditos são informação de licença, que quase ninguém precisa ler
   // no dia a dia. `aoAlternar` avisa quando a PESSOA abre ou fecha um deles (o acordeão de Ajustes).
@@ -54,10 +54,11 @@
             <strong>{c.nome}</strong>
             <span class="meta">{t("creditos.por", { autor: c.autoria })}</span>
             <span>{t(`creditos.uso.${c.id}` as Chave)}</span>
-            <span class="meta">{t("creditos.licenca", { licenca: semLicenca(c) ? t("creditos.reservado") : c.licenca })}</span>
+            <span class="meta">{t("creditos.licenca", { licenca: semLicenca(c) ? t("creditos.reservado") : dominioPublico(c) ? t("creditos.dominio") : c.licenca })}</span>
             {#if c.url}<span class="meta url">{c.url}</span>{/if}
+            {#each c.paginas ?? [] as pg}<span class="meta url">{pg}</span>{/each}
             <details class="licenca">
-              <summary>{t(semLicenca(c) ? "creditos.ver_direitos" : "creditos.ver")}</summary>
+              <summary>{t(semLicenca(c) || dominioPublico(c) ? "creditos.ver_direitos" : "creditos.ver")}</summary>
               {#each c.textos as tx}
                 <pre>{textoDaLicenca(tx)}</pre>
               {/each}

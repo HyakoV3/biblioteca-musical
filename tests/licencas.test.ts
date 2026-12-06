@@ -1,6 +1,10 @@
+// @ts-expect-error o projeto não instala @types/node (mesma solução do autorizacao.test.ts)
+import { readFileSync } from "node:fs";
+import { en } from "../src/lib/i18n/en";
+import { es } from "../src/lib/i18n/es";
 import { describe, expect, it } from "vitest";
 import { pt } from "../src/lib/i18n/pt";
-import { CREDITOS, semLicenca, textoDaLicenca } from "../src/lib/licencas";
+import { CREDITOS, dominioPublico, semLicenca, textoDaLicenca } from "../src/lib/licencas";
 import { TEXTO_APACHE_2, TEXTO_GENERALUSER, TEXTO_MIT, TEXTO_OFL } from "../src/lib/licencas-textos";
 
 describe("créditos e licenças", () => {
@@ -83,5 +87,40 @@ describe("créditos e licenças", () => {
     expect(CREDITOS.filter(semLicenca).map((c) => c.id)).toEqual(["eneias"]);
     expect(pt["creditos.reservado"]).toBe("Todos os direitos reservados");
     expect(pt["creditos.ver_direitos"]).not.toBe(pt["creditos.ver"]);
+  });
+});
+
+describe("créditos do pacote de exemplo (I-46)", () => {
+  const registro = readFileSync(new URL("../docs/licencas-de-terceiros.md", import.meta.url), "utf-8") as string;
+  const exemplo = CREDITOS.filter((c) => c.paginas);
+
+  it("os créditos do Mutopia e das letras existem, são de domínio público e só têm links https", () => {
+    expect(exemplo.map((c) => c.id)).toEqual(["mutopia", "letras-exemplo"]);
+    for (const c of exemplo) {
+      expect(dominioPublico(c), c.id).toBe(true);
+      expect(semLicenca(c), c.id).toBe(false);
+      expect(c.paginas!.length, c.id).toBe(5);
+      for (const p of c.paginas!) expect(p, c.id).toMatch(/^https:\/\//);
+    }
+  });
+
+  it("cada página e cada digitador citados estão em docs/licencas-de-terceiros.md (a fonte)", () => {
+    for (const c of exemplo) for (const p of c.paginas!) expect(registro, p).toContain(p);
+    for (const nome of ["Steve Dunlop", "Peter Chubb"]) expect(registro).toContain(nome);
+  });
+
+  it("não atribui a harmonização a ninguém e diz que não é confirmada", () => {
+    const m = textoDaLicenca(CREDITOS.find((c) => c.id === "mutopia")!.textos[0]);
+    expect(m).toContain("not confirmed");
+    expect(m).toContain("Steve Dunlop");
+    expect(m).toContain("Peter Chubb");
+  });
+
+  it("os rótulos novos existem nos três idiomas", () => {
+    for (const l of [pt, en, es]) {
+      expect(l["creditos.dominio"]).toBeTruthy();
+      expect(l["creditos.uso.mutopia"]).toBeTruthy();
+      expect(l["creditos.uso.letras-exemplo"]).toBeTruthy();
+    }
   });
 });
