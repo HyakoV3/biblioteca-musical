@@ -281,8 +281,8 @@
       {#if partes.length > 0}
         <div class="barra-letra" role="group" aria-label={t("letra.aparencia")}>
           <ControleDeTamanho
-            rotulos={rotulosControleTamanho(t, { grupo: "letra.tamanho", diminuir: "letra.diminuir", restaurar: "letra.restaurar", aumentar: "letra.aumentar" }, ESCALAS_LETRA[PASSO_PADRAO])}
-            {...propsControleTamanho(passoLetra, ESCALAS_LETRA.length, PASSO_PADRAO, tamanhoLetra)}
+            rotulos={rotulosControleTamanho(t, { chaves: { grupo: "letra.tamanho", diminuir: "letra.diminuir", restaurar: "letra.restaurar", aumentar: "letra.aumentar" }, escalaNormal: ESCALAS_LETRA[PASSO_PADRAO] })}
+            {...propsControleTamanho({ passo: passoLetra, passos: ESCALAS_LETRA.length, padrao: PASSO_PADRAO, aoMudar: tamanhoLetra })}
           />
           <div class="grupo" role="group" aria-label={t("letra.alinhamento")}>
             <button class="botao-barra" aria-label={t("letra.alinhar_esquerda")} aria-pressed={alinhamento === "esquerda"} onclick={() => alinharLetra("esquerda")}>

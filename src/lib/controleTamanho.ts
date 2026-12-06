@@ -2,7 +2,7 @@
 // então ela mora aqui em vez de repetida nas duas telas.
 export type AcaoTamanho = "menos" | "padrao" | "mais";
 
-export function propsControleTamanho(passo: number, passos: number, padrao: number, aoMudar: (acao: AcaoTamanho) => void) {
+export function propsControleTamanho({ passo, passos, padrao, aoMudar }: { passo: number; passos: number; padrao: number; aoMudar: (acao: AcaoTamanho) => void }) {
   return {
     podeDiminuir: passo > 0,
     podeAumentar: passo < passos - 1,
@@ -16,8 +16,7 @@ export function propsControleTamanho(passo: number, passos: number, padrao: numb
 /** Rótulos do controle: mesma montagem nas duas telas, só mudam as chaves de tradução. `escalaNormal` é a escala do passo padrão (1 = 100%). */
 export function rotulosControleTamanho<C extends string>(
   t: (chave: C, params?: Record<string, string | number>) => string,
-  chaves: { grupo: C; diminuir: C; restaurar: C; aumentar: C },
-  escalaNormal: number,
+  { chaves, escalaNormal }: { chaves: { grupo: C; diminuir: C; restaurar: C; aumentar: C }; escalaNormal: number },
 ) {
   return {
     grupo: t(chaves.grupo),

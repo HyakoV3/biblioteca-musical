@@ -53,8 +53,7 @@ export async function extrairDaPastaReal(pasta: Uint8Array, pacote: PacotePartit
  */
 export async function baixarEInstalar<T>(
   pacote: PacotePartituras,
-  dep: Dependencias<T>,
-  aoMudar: (fase: Fase, progresso: number) => void,
+  { dep, aoMudar }: { dep: Dependencias<T>; aoMudar: (fase: Fase, progresso: number) => void },
 ): Promise<T> {
   aoMudar("baixando", 0);
   const baixado = await dep.baixar(pacote.url, pacote.bytes, (f) => aoMudar("baixando", f));

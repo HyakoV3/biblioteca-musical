@@ -32,7 +32,7 @@ beforeEach(() => {
   for (const l of partituras.tons) versoes.limpar(l.tom);
   for (const l of partituras.tons) partituras.marcar(l.tom, false);
   instalados([]);
-  m.baixarEInstalar.mockImplementation(async (p, dep) => {
+  m.baixarEInstalar.mockImplementation(async (p, { dep }) => {
     await dep.instalar(new Uint8Array([1]));
     m.biblioteca.pacote!.partituras[p.tom] = [1, 2]; // o Rust passa a listar o tom
     return { recusadas: [] };

@@ -39,21 +39,21 @@ describe("o hinário baixável (o mesmo caminho conferido das partituras)", () =
 
   it("link do ARQUIVO: baixa, confere e entrega ao Rust o texto do hinário (UTF-8 inclusive)", async () => {
     const { dep, instalado } = falsas(BYTES);
-    expect(await baixarEInstalar(await pacoteDe(BYTES), dep, () => {})).toBe("ok");
+    expect(await baixarEInstalar(await pacoteDe(BYTES), { dep, aoMudar: () => {} })).toBe("ok");
     expect(instalado).toEqual([JSON_DO_HINARIO]);
   });
 
   it("link da PASTA: tira o arquivo do hinário de dentro do zip, pelo nome, e o confere", async () => {
     const pasta = zipSync({ "hinario-001.json": BYTES, "partituras-006.zip": Uint8Array.from([1, 2, 3]) }, { level: 0 });
     const { dep, instalado } = falsas(pasta);
-    await baixarEInstalar(await pacoteDe(BYTES), dep, () => {});
+    await baixarEInstalar(await pacoteDe(BYTES), { dep, aoMudar: () => {} });
     expect(instalado).toEqual([JSON_DO_HINARIO]);
   });
 
   it("um arquivo adulterado (SHA-256 diferente) é recusado e nada chega ao Rust", async () => {
     const adulterado = new TextEncoder().encode(JSON_DO_HINARIO.replace("teste", "falso"));
     const { dep, instalado } = falsas(adulterado);
-    await expect(baixarEInstalar(await pacoteDe(BYTES, { bytes: adulterado.length }), dep, () => {})).rejects.toBeInstanceOf(ErroPacote);
+    await expect(baixarEInstalar(await pacoteDe(BYTES, { bytes: adulterado.length }), { dep, aoMudar: () => {} })).rejects.toBeInstanceOf(ErroPacote);
     expect(instalado).toEqual([]);
   });
 

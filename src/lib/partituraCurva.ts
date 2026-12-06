@@ -132,7 +132,7 @@ export function removerCurva(c: CurvaAcesa) {
 }
 
 /** Anda a luz da ligadura até o ponto `local` (em batidas dentro do compasso); com pouco movimento, a curva aparece inteira de uma vez. */
-export function andarCurva(c: CurvaAcesa, local: number, reduzirMovimento: boolean) {
+export function andarCurva(c: CurvaAcesa, { local, reduzirMovimento }: { local: number; reduzirMovimento: boolean }) {
   // O zoom ou a janela mudaram a escala do desenho: refaz a folga do recorte e o raio do ponto.
   if (Math.abs(escalaDaTela(c.original) - c.escala) / c.escala > 0.01) ajustarEscala(c);
   const p = reduzirMovimento ? 1 : progressoDaCurva(c.n, local);

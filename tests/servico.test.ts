@@ -23,25 +23,25 @@ describe("serviço de reprodução (I-22)", () => {
 
   it("liga ao começar a tocar e desliga ao parar", async () => {
     const { sincronizarServico } = await carregar();
-    sincronizarServico(false, ""); // parado desde o começo: nada a desligar
-    sincronizarServico(true, "Cristo, meu Mestre");
-    sincronizarServico(false, "");
+    sincronizarServico({ tocando: false, titulo: "" }); // parado desde o começo: nada a desligar
+    sincronizarServico({ tocando: true, titulo: "Cristo, meu Mestre" });
+    sincronizarServico({ tocando: false, titulo: "" });
     expect(chamadas).toEqual(["iniciar:Cristo, meu Mestre", "parar"]);
   });
 
   it("repetir o mesmo estado não chama a ponte de novo", async () => {
     const { sincronizarServico } = await carregar();
-    sincronizarServico(true, "A");
-    sincronizarServico(true, "A");
-    sincronizarServico(false, "");
-    sincronizarServico(false, "");
+    sincronizarServico({ tocando: true, titulo: "A" });
+    sincronizarServico({ tocando: true, titulo: "A" });
+    sincronizarServico({ tocando: false, titulo: "" });
+    sincronizarServico({ tocando: false, titulo: "" });
     expect(chamadas).toEqual(["iniciar:A", "parar"]);
   });
 
   it("trocar de hino com o serviço ligado atualiza o título", async () => {
     const { sincronizarServico } = await carregar();
-    sincronizarServico(true, "A");
-    sincronizarServico(true, "B");
+    sincronizarServico({ tocando: true, titulo: "A" });
+    sincronizarServico({ tocando: true, titulo: "B" });
     expect(chamadas).toEqual(["iniciar:A", "iniciar:B"]);
   });
 
@@ -49,8 +49,8 @@ describe("serviço de reprodução (I-22)", () => {
     delete g.BmServico;
     const { sincronizarServico } = await carregar();
     expect(() => {
-      sincronizarServico(true, "A");
-      sincronizarServico(false, "");
+      sincronizarServico({ tocando: true, titulo: "A" });
+      sincronizarServico({ tocando: false, titulo: "" });
     }).not.toThrow();
   });
 
@@ -58,26 +58,26 @@ describe("serviço de reprodução (I-22)", () => {
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
     g.BmServico = { iniciar: () => { throw new Error("recusou"); }, parar: () => {} };
     const { sincronizarServico } = await carregar();
-    expect(() => sincronizarServico(true, "A")).not.toThrow();
+    expect(() => sincronizarServico({ tocando: true, titulo: "A" })).not.toThrow();
     expect(aviso).toHaveBeenCalled();
   });
 
   it("pausar o hino mantém a notificação (pausar) e tocar de novo religa", async () => {
     g.BmServico = { iniciar: (t: string) => chamadas.push(`iniciar:${t}`), parar: () => chamadas.push("parar"), pausar: (q: string) => chamadas.push(`pausar:${q}`) } as never;
     const { sincronizarServico } = await carregar();
-    sincronizarServico(true, "A");
-    sincronizarServico(false, "A", true);
-    sincronizarServico(false, "A", true); // repetir não chama de novo
-    sincronizarServico(true, "A");
-    sincronizarServico(false, "A", true);
-    sincronizarServico(false, "", false); // parar de vez
+    sincronizarServico({ tocando: true, titulo: "A" });
+    sincronizarServico({ tocando: false, titulo: "A", pausado: true });
+    sincronizarServico({ tocando: false, titulo: "A", pausado: true }); // repetir não chama de novo
+    sincronizarServico({ tocando: true, titulo: "A" });
+    sincronizarServico({ tocando: false, titulo: "A", pausado: true });
+    sincronizarServico({ tocando: false, titulo: "", pausado: false }); // parar de vez
     expect(chamadas).toEqual(["iniciar:A", "pausar:hino", "iniciar:A", "pausar:hino", "parar"]);
   });
 
   it("com uma ponte sem pausar, pausar solta o serviço como antes", async () => {
     const { sincronizarServico } = await carregar();
-    sincronizarServico(true, "A");
-    sincronizarServico(false, "A", true);
+    sincronizarServico({ tocando: true, titulo: "A" });
+    sincronizarServico({ tocando: false, titulo: "A", pausado: true });
     expect(chamadas).toEqual(["iniciar:A", "parar"]);
   });
 

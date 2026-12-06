@@ -45,7 +45,7 @@ describe.each(casos)("$nome", ({ loja, remover }) => {
 
   it("baixar: relata o andamento, volta a ocioso e libera a trava", async () => {
     const vistos: unknown[] = [];
-    m.baixarEInstalar.mockImplementation(async (_p, _d, aoMudar) => {
+    m.baixarEInstalar.mockImplementation(async (_p, { aoMudar }) => {
       aoMudar("baixando", 0.5);
       vistos.push({ ...loja.andamento }, instalando.ocupado);
       return { recusadas: [] };
@@ -83,7 +83,7 @@ describe.each(casos)("$nome", ({ loja, remover }) => {
 
 describe("hinario", () => {
   it("instalar importa o texto e limpa a reprodução; remover também limpa", async () => {
-    m.baixarEInstalar.mockImplementation(async (_p, dep) => dep.instalar(new TextEncoder().encode("{}")));
+    m.baixarEInstalar.mockImplementation(async (_p, { dep }) => dep.instalar(new TextEncoder().encode("{}")));
     m.biblioteca.importar.mockResolvedValue("ok");
     await hinario.baixar();
     expect(m.biblioteca.importar).toHaveBeenCalledOnce();
@@ -103,7 +103,7 @@ describe("partituras", () => {
   });
 
   it("baixar instala no tom certo e guarda as recusadas só desse tom; remover zera", async () => {
-    m.baixarEInstalar.mockImplementation(async (_p, dep) => {
+    m.baixarEInstalar.mockImplementation(async (_p, { dep }) => {
       await dep.instalar(new Uint8Array([1]));
       return { recusadas: [{ numero: 1 }] };
     });
@@ -118,7 +118,7 @@ describe("partituras", () => {
 
   it("o andamento de um tom não aparece nos outros, e `ocupado` vale enquanto algum baixa", async () => {
     let durante: { sib: string; la: string; ocupado: boolean } | null = null;
-    m.baixarEInstalar.mockImplementation(async (_p, _d, aoMudar) => {
+    m.baixarEInstalar.mockImplementation(async (_p, { aoMudar }) => {
       aoMudar("baixando", 0.3);
       durante = { sib: sib.andamento.fase, la: la.andamento.fase, ocupado: partituras.ocupado };
       return { recusadas: [] };

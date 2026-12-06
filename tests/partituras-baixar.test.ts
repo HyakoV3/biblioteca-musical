@@ -50,7 +50,7 @@ describe("baixar e instalar o pacote de partituras: link de um ARQUIVO (o servid
   it("baixa, confere e instala, nesta ordem, avisando cada fase (sem abrir pasta nenhuma)", async () => {
     const { dep, chamadas } = falsas(ZIP);
     const fases: [Fase, number][] = [];
-    const r = await baixarEInstalar(await pacoteDe(ZIP), dep, (f, p) => fases.push([f, p]));
+    const r = await baixarEInstalar(await pacoteDe(ZIP), { dep, aoMudar: (f, p) => fases.push([f, p]) });
     expect(r).toBe("instalado");
     expect(chamadas).toEqual([`baixar https://exemplo.invalid/p ${ZIP.length}`, "sha256", `instalar ${ZIP.length}`]);
     expect(fases).toEqual([["baixando", 0], ["baixando", 0.5], ["baixando", 1], ["conferindo", 1], ["instalando", 0]]);
@@ -60,18 +60,18 @@ describe("baixar e instalar o pacote de partituras: link de um ARQUIVO (o servid
     const { dep } = falsas(ZIP);
     const pacote = await pacoteDe(ZIP);
     pacote.sha256 = pacote.sha256.toUpperCase();
-    await expect(baixarEInstalar(pacote, dep, () => {})).resolves.toBe("instalado");
+    await expect(baixarEInstalar(pacote, { dep, aoMudar: () => {} })).resolves.toBe("instalado");
   });
 
   it("falha de rede sai como erro de rede e nada é conferido nem instalado", async () => {
     const { dep, chamadas } = falsas(ZIP, { falhaNaRede: true });
-    await expect(baixarEInstalar(await pacoteDe(ZIP), dep, () => {})).rejects.toMatchObject({ codigo: "rede" });
+    await expect(baixarEInstalar(await pacoteDe(ZIP), { dep, aoMudar: () => {} })).rejects.toMatchObject({ codigo: "rede" });
     expect(chamadas).toHaveLength(1);
   });
 
   it("o erro do Rust ao instalar passa como veio (a tela o traduz)", async () => {
     const { dep } = falsas(ZIP, { falhaAoInstalar: true });
-    await expect(baixarEInstalar(await pacoteDe(ZIP), dep, () => {})).rejects.toBe('["partituras_sem_hinario"]');
+    await expect(baixarEInstalar(await pacoteDe(ZIP), { dep, aoMudar: () => {} })).rejects.toBe('["partituras_sem_hinario"]');
   });
 });
 
@@ -79,7 +79,7 @@ describe("baixar e instalar o pacote de partituras: link de uma PASTA (o servido
   it("abre a pasta, acha o zip das partituras pelo nome (com o prefixo da pasta), confere e instala o de DENTRO", async () => {
     const pasta = pastaEmZip({ "BibliotecaMusicalPartituras/partituras-001.zip": ZIP, "BibliotecaMusicalPartituras/leia-me.txt": new TextEncoder().encode("oi") });
     const { dep, chamadas } = falsas(pasta);
-    const r = await baixarEInstalar(await pacoteDe(ZIP), dep, () => {});
+    const r = await baixarEInstalar(await pacoteDe(ZIP), { dep, aoMudar: () => {} });
     expect(r).toBe("instalado");
     // o de dentro é o que chega ao Rust (12 bytes), e não a pasta
     expect(chamadas.at(-1)).toBe(`instalar ${ZIP.length}`);
@@ -89,7 +89,7 @@ describe("baixar e instalar o pacote de partituras: link de uma PASTA (o servido
   it("zip das partituras SEM pasta na frente, ou com várias pastas, também é achado pelo nome", async () => {
     for (const nome of [NOME, `a/${NOME}`, `a/b/c/${NOME}`]) {
       const { dep } = falsas(pastaEmZip({ [nome]: ZIP }));
-      await expect(baixarEInstalar(await pacoteDe(ZIP), dep, () => {}), nome).resolves.toBe("instalado");
+      await expect(baixarEInstalar(await pacoteDe(ZIP), { dep, aoMudar: () => {} }), nome).resolves.toBe("instalado");
     }
   });
 
@@ -97,26 +97,26 @@ describe("baixar e instalar o pacote de partituras: link de uma PASTA (o servido
     const adulterado = Uint8Array.from(ZIP);
     adulterado[5] ^= 0xff; // mesmo tamanho, outro conteúdo
     const { dep, chamadas } = falsas(pastaEmZip({ [`P/${NOME}`]: adulterado }));
-    await expect(baixarEInstalar(await pacoteDe(ZIP), dep, () => {})).rejects.toMatchObject({ codigo: "integridade" });
+    await expect(baixarEInstalar(await pacoteDe(ZIP), { dep, aoMudar: () => {} })).rejects.toMatchObject({ codigo: "integridade" });
     expect(chamadas.some((c) => c.startsWith("instalar"))).toBe(false);
   });
 
   it("o zip de dentro com o tamanho diferente do manifesto é descartado", async () => {
     const maior = Uint8Array.from([...ZIP, 9]);
     const { dep, chamadas } = falsas(pastaEmZip({ [`P/${NOME}`]: maior }));
-    await expect(baixarEInstalar(await pacoteDe(ZIP), dep, () => {})).rejects.toMatchObject({ codigo: "integridade" });
+    await expect(baixarEInstalar(await pacoteDe(ZIP), { dep, aoMudar: () => {} })).rejects.toMatchObject({ codigo: "integridade" });
     expect(chamadas.some((c) => c.startsWith("instalar"))).toBe(false);
   });
 
   it("pasta sem o zip esperado (só outros arquivos) é recusada como 'faltando'", async () => {
     const { dep, chamadas } = falsas(pastaEmZip({ "P/outro.zip": ZIP, "P/partituras-999.zip": ZIP }));
-    await expect(baixarEInstalar(await pacoteDe(ZIP), dep, () => {})).rejects.toMatchObject({ codigo: "faltando" });
+    await expect(baixarEInstalar(await pacoteDe(ZIP), { dep, aoMudar: () => {} })).rejects.toMatchObject({ codigo: "faltando" });
     expect(chamadas.some((c) => c.startsWith("instalar"))).toBe(false);
   });
 
   it("o que veio não é zip nenhum (página de erro, por exemplo): recusado, sem instalar", async () => {
     const { dep, chamadas } = falsas(new TextEncoder().encode("<html>404</html>"));
-    await expect(baixarEInstalar(await pacoteDe(ZIP), dep, () => {})).rejects.toMatchObject({ codigo: "zip" });
+    await expect(baixarEInstalar(await pacoteDe(ZIP), { dep, aoMudar: () => {} })).rejects.toMatchObject({ codigo: "zip" });
     expect(chamadas.some((c) => c.startsWith("instalar"))).toBe(false);
   });
 
@@ -124,7 +124,7 @@ describe("baixar e instalar o pacote de partituras: link de uma PASTA (o servido
     const trocado = Uint8Array.from(ZIP);
     trocado[0] = 0x00;
     const { dep, chamadas } = falsas(trocado); // mesmo tamanho do manifesto, conteúdo diferente, e não é uma pasta zipada
-    await expect(baixarEInstalar(await pacoteDe(ZIP), dep, () => {})).rejects.toBeInstanceOf(ErroPacote);
+    await expect(baixarEInstalar(await pacoteDe(ZIP), { dep, aoMudar: () => {} })).rejects.toBeInstanceOf(ErroPacote);
     expect(chamadas.some((c) => c.startsWith("instalar"))).toBe(false);
   });
 });

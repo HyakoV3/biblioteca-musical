@@ -18,7 +18,7 @@ let hinoPausadoNoServico = false;
  * Liga o serviço quando o hino passa a tocar, atualiza o título da notificação se o hino mudou, deixa a notificação com o botão "Tocar" quando o hino
  * está `pausado` (I-47) e a desliga ao parar ou terminar. Chamar de novo com o mesmo estado não faz nada. Uma falha da ponte nunca derruba o som: vai para o console.
  */
-export function sincronizarServico(tocando: boolean, titulo: string, pausado = false): void {
+export function sincronizarServico({ tocando, titulo, pausado = false }: { tocando: boolean; titulo: string; pausado?: boolean }): void {
   const situacao = { tocando, pausado, titulo, ligadoCom, jaPausado: hinoPausadoNoServico };
   try {
     aplicarPasso(passoDoServico(situacao), titulo);
