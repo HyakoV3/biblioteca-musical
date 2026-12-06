@@ -42,13 +42,15 @@ export function pausaAcabou(agora: number, em: number = manualEm, espera: number
 /** Instala os ouvintes na janela (roda, toque fora de controles deslizantes e teclas que rolam); devolve a função que os tira. */
 export function instalar(): () => void {
   const rolou = () => marcar();
+  const tocou = (e: TouchEvent) => aoTocar(e); // closures próprios: duas instalações não dividem (nem removem) o mesmo ouvinte
+  const teclas = (e: KeyboardEvent) => aoTeclar(e);
   window.addEventListener("wheel", rolou, { passive: true });
-  window.addEventListener("touchmove", aoTocar, { passive: true });
-  window.addEventListener("keydown", aoTeclar);
+  window.addEventListener("touchmove", tocou, { passive: true });
+  window.addEventListener("keydown", teclas);
   return () => {
     window.removeEventListener("wheel", rolou);
-    window.removeEventListener("touchmove", aoTocar);
-    window.removeEventListener("keydown", aoTeclar);
+    window.removeEventListener("touchmove", tocou);
+    window.removeEventListener("keydown", teclas);
   };
 }
 

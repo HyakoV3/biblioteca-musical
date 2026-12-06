@@ -68,7 +68,13 @@ export function pontoDa(p: Posicao, e: EspacoLivre): Ponto {
 /** O alvo mais próximo de um ponto (canto de cima à esquerda do botão). Empate: o primeiro da lista (esquerda antes de direita, alta antes de baixa). */
 export function maisProxima(ponto: Ponto, alvos: readonly Alvo[]): Alvo {
   const distancia = (a: Alvo) => (a.x - ponto.x) ** 2 + (a.y - ponto.y) ** 2;
-  return alvos.reduce((melhor, a) => (distancia(a) < distancia(melhor) ? a : melhor), alvos[0]);
+  return alvos.reduce<{ a: Alvo; d: number }>(
+    (m, a) => {
+      const d = distancia(a);
+      return d < m.d ? { a, d } : m;
+    },
+    { a: alvos[0], d: Infinity },
+  ).a;
 }
 
 export type FaseDoToque = "esperando" | "arrasto" | "cancelado";

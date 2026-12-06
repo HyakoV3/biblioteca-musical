@@ -18,7 +18,7 @@ declare global {
 }
 
 /** O oscilador (ainda sem `start`) com o envelope de entrada: sobe ao ganho fixo no tempo do ataque do perfil. */
-function criarNota(ctx: AudioContext, { onda, frequencia }: { onda: PeriodicWave; frequencia: number }): { osc: OscillatorNode; env: GainNode } {
+function criarNota(ctx: AudioContext, { onda, frequencia }: { onda: PeriodicWave; frequencia: number }): { osc: OscillatorNode; env: GainNode; agora: number } {
   const agora = ctx.currentTime;
   const osc = ctx.createOscillator();
   osc.setPeriodicWave(onda);
@@ -27,7 +27,7 @@ function criarNota(ctx: AudioContext, { onda, frequencia }: { onda: PeriodicWave
   env.gain.setValueAtTime(0, agora);
   env.gain.linearRampToValueAtTime(GANHO, agora + PERFIL.ataque);
   osc.connect(env).connect(ctx.destination);
-  return { osc, env };
+  return { osc, env, agora };
 }
 
 /** Só em desenvolvimento: expõe o analisador e o estado do tom para o teste de ponta a ponta medir o som. */
@@ -76,9 +76,9 @@ export class TomSustentado {
     if (minha !== this.geracao || this.ctx !== ctx) return;
     this.soltar();
     this.onda ??= ctx.createPeriodicWave(new Float32Array(PERFIL.harmonicos.length), Float32Array.from(PERFIL.harmonicos));
-    const { osc, env } = criarNota(ctx, { onda: this.onda, frequencia });
+    const { osc, env, agora } = criarNota(ctx, { onda: this.onda, frequencia });
     if (import.meta.env.DEV) exporSonda(ctx, env, { tocando: () => this.tocando, frequencia: () => this.hz });
-    osc.start(ctx.currentTime);
+    osc.start(agora);
     this.osc = osc;
     this.env = env;
     this.hz = frequencia;
