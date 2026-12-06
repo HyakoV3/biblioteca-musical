@@ -42,4 +42,10 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 
 | Data | O que foi feito | Onde |
 |---|---|---|
+| 2026-11-21 | Roadmap do e2e do karaokê (levantamento das falhas do CI) arquivado: histórico de 21/11, os itens 1 a 3 já aplicados; a oscilação do e2e do Gravador segue em Pendências | [archive/roadmap-e2e-karaoke.md](archive/roadmap-e2e-karaoke.md) |
+| 2026-11-29 | Ideia dos textos do Tocar/Gravar e do círculo de gravar no Metrônomo arquivada: feita nas PRs #315 e #316, decisões fechadas | [archive/ideia-tocar-e-gravar.md](archive/ideia-tocar-e-gravar.md) |
+| 2026-12-02 | Handoff do release no GitHub arquivado: o workflow de release já roda aqui (I-34 dada por implementada) | [archive/handoff-release-github.md](archive/handoff-release-github.md) |
+| 2026-12-03 | Catálogo de violações do Tezcat arquivado: o próprio texto o marca como histórico (0 FAIL desde 2026-12-03) | [archive/tezcat-violacoes.md](archive/tezcat-violacoes.md) |
+| 2026-12-05 | Ideia I-39 (organizar muitas gravações) arquivada: implementada nas PRs 1 a 3 (#520 fechou a 3) | [archive/ideia-organizar-gravacoes.md](archive/ideia-organizar-gravacoes.md) |
+| 2026-12-05 | Ideia I-40 (player próprio das gravações) arquivada: implementada na v1 (PR #521) | [archive/ideia-player-das-gravacoes.md](archive/ideia-player-das-gravacoes.md) |
 

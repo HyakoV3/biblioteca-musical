@@ -489,7 +489,7 @@ Misturar o som **filtrado** com o **original** (seco e molhado) antes do gravado
 ### Critérios de aceitação (propostos)
 - 0 FAIL e média acima de 90 no Python, com o baseline só encolhendo.
 - Nenhuma mudança na saída gerada (hash igual antes e depois) e `python3 -m unittest` verde.
-- A decisão sobre `content/…/pipeline` e sobre o bloco do release registrada em `tezcat.toml` e em `docs/tezcat-violacoes.md`.
+- A decisão sobre `content/…/pipeline` e sobre o bloco do release registrada em `tezcat.toml` e em `docs/archive/tezcat-violacoes.md`.
 
 ---
 
@@ -525,7 +525,7 @@ Em ambos, o arquivo exportado leva o título e o número do hino; o contexto (I-
 2. O mix guarda só o resultado ou também **a lista de faixas e ajustes** (para reabrir e refazer)? Guardar a lista é mais útil e custa um campo `mix` em `MetaGravacao`.
 3. Privacidade: a voz de outra pessoa entra no arquivo; o app só avisa que o consentimento é de quem grava, ou não diz nada?
 4. Limite de faixas e de duração (sugestão: 6 faixas, 8 minutos).
-5. Fica na tela das gravações (junto do player, `ideia-player-das-gravacoes.md`) ou numa tela própria?
+5. Fica na tela das gravações (junto do player, `archive/ideia-player-das-gravacoes.md`) ou numa tela própria?
 
 ### Impacto técnico (hipóteses)
 - Função pura de mix (entrada: faixas com deslocamento em ms e ganho; saída: buffer) testável sem áudio real, com sinais sintéticos (senoides) e conferência de amplitude e de deslocamento.
