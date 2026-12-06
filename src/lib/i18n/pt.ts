@@ -260,6 +260,7 @@ export const pt = {
   "afinador.afinado": "afinado",
   "afinador.baixo": "baixo",
   "afinador.alto": "alto",
+  "afinador.som_real_rotulo": "Som real (concerto)",
   "afinador.som_real": "Som real (concerto): a nota que soa, não a que você lê no seu instrumento.",
   "afinador.soa": "Soa: {nota}",
   "afinador.valor_texto": "{cents}, {nota}",
