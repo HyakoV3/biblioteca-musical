@@ -567,3 +567,139 @@ Levantada no histórico inteiro do git (`src/lib/i18n/`, 596 commits da `main`) 
 - **Decisão sobre os "Textos já removidos" (um a um): nenhum volta atrás de um ⓘ.** `gravarhino.sem_fone`, `gravarmetro.sem_fone`, `player.parar_para_alterar` e `player.mudancas_ao_continuar` seguem só para o leitor de tela (a tela já diz com o círculo desligado e com o botão de troca rápida piscando). `gravador.privacidade`, `afinador.privacidade`, `gravador.reduzir_ruido_dica`, `afinador.inst_concerto` e os `*.explica` das abas ficam de fora: o microfone ligado já diz "Nada é gravado." e o Sobre diz o que o app faz com o áudio; o resto é repetição do que as telas já mostram. Os demais (créditos, `vez.dica`, `app.aviso`, etc.) eram de telas que mudaram.
 
 ---
+
+---
+
+## I-50 — Faixa "afinado" maior e com cor por proximidade, no "Qual nota é essa?"
+
+- **Status:** rascunho **revisado** (2026-11-27, subagente Opus; correções incorporadas abaixo); as **cores foram aprovadas** pelo responsável. **Extensão em 2026-12-05** (escala ampliada no centro, altura de 1,8 rem e marcas), **revisada** (subagente Opus, 2026-12-05; correções incorporadas abaixo).
+- **Origem:** o responsável, 2026-11-27: "o retângulo central podia ser ligeiramente maior e um pouco mais alto que a bola, e quando estivermos dentro dele ele pode mudar de cor, levemente esverdeado; quando fora, mais próximo, levemente alaranjado; perto das extremidades fica como é hoje".
+- **Prioridade:** baixa a média (acabamento do medidor).
+
+### O problema
+
+No medidor do "Qual nota é essa?" (`QualNota.svelte`), a faixa "afinado" é uma caixa de 1 rem de altura (±5 cents, 10% da trilha) e a bola tem 1,5 rem: **a bola cobre a faixa justamente quando a pessoa acerta**, e o único sinal de "acertei" é a palavra "Afinado" e a posição. A cor não ajuda a ver, de relance, se está longe, perto ou dentro.
+
+### O que se deseja
+
+1. A faixa fica **mais alta que a bola** (cerca de 2,25 rem, contra 1,5 rem; a trilha tem 2,5 rem, então cabe). *(Substituído por **1,8 rem** (120% da bola) na extensão de 2026-12-05, abaixo.)*
+2. A faixa muda de fundo conforme a **distância da afinação**, em três zonas:
+
+| Zona | Distância | Fundo da faixa |
+|---|---|---|
+| Dentro | ≤ 5 cents (`AFINADO_CENTS`) | esverdeado, com a borda cheia (0,125 rem sólidos) |
+| Perto | 5 a ~15 cents | alaranjado leve |
+| Longe | > 15 cents | como hoje (só a borda) |
+
+3. Novo token `--aviso` (laranja), porque `tema.css` só tem `--sucesso` e `--perigo`. O fundo é `color-mix` de **22%** da cor sobre a `--superficie`.
+
+**Cores aprovadas (2026-11-27):**
+
+| Tema | Verde (`--sucesso`) | Laranja novo (`--aviso`) |
+|---|---|---|
+| Normal claro | `#1a7f37` (atual) | `#c2570c` |
+| Normal escuro | `#56d364` (atual) | `#ffa657` |
+| Pergaminho claro | `#1d6a35` (atual) | `#c2570c` |
+| Pergaminho escuro | `#6fd183` (atual) | `#ffa657` |
+| Marinho claro | `#1b7a3a` (atual) | `#c2570c` |
+| Marinho escuro | `#62d67a` (atual) | `#ffa657` |
+| Alto contraste | sem tinta | sem tinta (só a borda mais grossa quando afinado) |
+
+**Contraste calculado (WCAG, recalculado pela revisão):** a bola (`--ouro-linha`) sobre o fundo tingido fica entre **3,9 e 5,3:1** em todas as paletas (mínimo para interface: 3:1). Não há texto dentro da faixa. A borda laranja `#c2570c` sobre a superfície clara dá **4,3 a 4,5:1** e, **sobre o próprio fundo laranja**, cai para **3,2 a 3,4:1** nas paletas claras: passa de 3:1, mas com pouca folga.
+
+### Largura da faixa: decisão a tomar
+
+A largura de hoje (10% da trilha) **é** a tolerância (±5 cents). Alargar só o desenho faria a cor dizer "afinado" enquanto a palavra ainda diz "baixo". Duas saídas: (a) **manter ±5** e aumentar só a altura (recomendado); (b) subir `AFINADO_CENTS` (por exemplo ±7) e a largura **juntos**, na mesma constante.
+
+### Acessibilidade
+
+- **A cor nunca é o único sinal:** a palavra (Afinado, Baixo, Alto), a posição da bola e a forma da faixa continuam. Verde e laranja são um par que o daltonismo vermelho-verde confunde, então a **borda cheia** marca "dentro" e o laranja só pinta o fundo.
+- A mudança de cor leva uma transição curta (~150 ms) e **nenhuma** com "reduzir movimento" (reaproveitar `movimento.css`, que já trata `prefers-reduced-motion`).
+- Sem leitura (zona nula), a faixa fica **sem tinta** (a trilha já esmaece a 0,55 de opacidade).
+- O leitor de tela já ouve "nota, afinado/baixo/alto" (`aria-live`); não muda.
+
+### Perguntas em aberto
+
+1. Largura: manter ±5 cents (só altura) ou subir a tolerância (a opção b)? *(Terceira saída, **(c) escala ampliada** (tolerância em ±5 e a faixa maior no desenho): ver a extensão de 2026-12-05.)*
+2. O limite de "perto" em 15 cents é bom? (hipótese; testar com o trompete e o vibrato.)
+3. Degraus com transição curta, ou mistura contínua entre as cores?
+4. ~~O verde do Marinho escuro~~ **Resolvida pela revisão:** o `--sucesso` atual é `#62d67a` (`tema.css:180,200`).
+5. A borda laranja basta (4,3 a 4,5:1 sobre a superfície; 3,2 a 3,4:1 sobre o fundo laranja), ou escurecer um pouco o `#c2570c`?
+6. **Histerese nos limites.** Com vibrato, um degrau fixo em 15 cents pisca entre laranja e nada. A zona sai do valor **calmo** (`suave.mostrado`, o mesmo da palavra), com folga na entrada e na saída de cada zona (por exemplo entra em 4 e sai em 6 cents)?
+
+### Impacto técnico (hipóteses)
+
+- `afinador.ts`: uma função pura `zonaDeAfinacao(cents)` ("dentro" | "perto" | "longe" | null para leitura inválida), com os limites em constantes junto de `AFINADO_CENTS`; testável sem áudio.
+- `QualNota.svelte`: a zona vem do valor **calmo** que alimenta a palavra (`suave.mostrado`), **não** do que move a bola (`suave.suave`, `QualNota.svelte:154-156`), senão a cor e a palavra discordam; a `.faixa` ganha `data-zona` e a altura nova; o CSS usa `color-mix(in srgb, var(--sucesso) 22%, var(--superficie))` e o equivalente com `--aviso`.
+- `color-mix` já é usado no app (`Segmentado.svelte:39`), então o suporte do WebView não é risco novo (pede WebView 111 ou mais nova; `minSdk` 24).
+- `tema.css`: `--aviso` nas seis paletas (e no alto contraste, igual ao amarelo, sem tinta); `docs/design-tokens.md` ganha a linha do token.
+- Teste unitário da função e do CSS por zona; e2e confere que a faixa muda de zona ao mexer nos cents.
+
+### Critérios de aceitação (propostos)
+
+- A faixa é mais alta que a bola (1,8 rem, ver a extensão de 2026-12-05) e continua cabendo em 20 rem (320 px) com a fonte a 100%.
+- Dentro de ±5 cents o fundo fica esverdeado e a borda cheia; entre 5 e 15, alaranjado; fora, como hoje.
+- Contraste da bola sobre cada fundo de pelo menos 3:1 nas seis paletas (verificado por conta, como acima).
+- No alto contraste não há tinta, só a borda mais grossa.
+- Com "reduzir movimento", a cor troca sem transição.
+- A palavra, a posição da bola e o leitor de tela continuam iguais.
+- A cor e a palavra nunca discordam (a zona usa o mesmo valor calmo da palavra) e não pisca com vibrato (histerese testada na função pura).
+- Sem leitura, a faixa não tem tinta.
+
+### Extensão (2026-12-05): escala ampliada no centro e marcas na trilha
+
+**Origem:** o responsável, 2026-12-05: o quadradinho do meio podia ficar **mais largo, e não só fisicamente: o espaço de dentro também fica maior**. "Dentro é 10, fora de cada lado 45; dentro continua 10, mas visualmente tem 20", para dar espaço e a pessoa entender; e talvez uma **divisão central** `|`, ou `[  |  |  |  ]`, para ajudar. Só uma sugestão, a rascunhar.
+
+**Pedido de altura (2026-12-05, mesmo dia):** a caixinha também está "pouco alta"; o responsável pediu uns **120% da bolinha que corre ali**. Lido como 120% do **tamanho** da bola (1,5 rem), isto é, **1,8 rem** (e não do raio, 0,75 rem, que daria 0,9 rem, menos que a faixa de hoje, 1 rem). **Isso substitui os ~2,25 rem do item 1 da I-50** (150% da bola); a trilha tem 2,5 rem, então cabe. *A confirmar com ele: 1,8 rem de tamanho da bola, e não do raio.*
+
+**Estado (2026-12-05): implementado** (escala por partes, faixa de 20%, 1,8 rem de altura confirmados pelo responsável, linha central; sem cor nem zonas, que ficam para a I-50). A conferir com o instrumento: a pergunta 1 (joelho com vibrato).
+
+**Em uma frase:** a tolerância continua ±5 cents (10 cents de largura), mas a faixa passa a ocupar **20% da trilha** em vez de 10% e a ter **1,8 rem de altura** (120% da bola), e as marcas ajudam a ler a posição.
+
+**Hoje** (`QualNota.svelte`, `afinador.ts`): a trilha vai de −50 a +50 cents, linear (`posicaoNaTrilha(c) = c / 50`, preso em ±1); a faixa tem `left: 45%; width: 10%`; a bola fica em `50% + posição × 50%`. Cada cent vale 1% da trilha em qualquer ponto, e a bola (1,5 rem) cobre quase toda a faixa (~1,7 rem em 20 rem de tela, com a fonte a 100%) e a cobre inteira com fonte grande.
+
+**Proposta: escala linear por partes** (função pura em `afinador.ts`, ao lado de `posicaoNaTrilha`):
+
+| Faixa de cents | Posição (−1 a 1) | Largura na trilha | Rendimento |
+|---|---|---|---|
+| \|c\| ≤ `AFINADO_CENTS` = 5 (dentro) | `c / AFINADO_CENTS × FAIXA_VISUAL` (= `c / 5 × 0,2`) | 20% (±10% do centro) | 2% da trilha por cent (hoje 1%) |
+| 5 < \|c\| ≤ 50 (fora) | `±(FAIXA_VISUAL + (\|c\| − AFINADO_CENTS) / (PONTA_CENTS − AFINADO_CENTS) × (1 − FAIXA_VISUAL))` (= `±(0,2 + (\|c\| − 5) / 45 × 0,8)`) | 40% de cada lado (hoje 45%) | ~0,89% da trilha por cent (hoje 1%) |
+| \|c\| > 50 | preso em ±1 | | |
+
+É contínua nos dois pontos de junção (±5 cents ficam em ±0,2) e simétrica. A faixa passa a `left: 40%; width: 20%`. A **zona de tolerância não muda**: a palavra "Afinado" continua em ±5 cents (`AFINADO_CENTS`); só o desenho cresce. Uma constante `FAIXA_VISUAL = 0,2` junto de `AFINADO_CENTS` guarda a **meia-largura da faixa em unidades de posição** (de −1 a 1; coincide com "20% da trilha" porque a trilha mede 2 unidades). A função usa `AFINADO_CENTS` e `PONTA_CENTS` (e, melhor, recebe a tolerância como parâmetro, como `palavraDeAfinacao(cents, tolerancia)`): se a tolerância mudar (opção b da I-50), a faixa visual segue em 20%. Resolve a pergunta 1 e a opção (c) da I-50 na largura.
+
+**Marcas (decorativas, `aria-hidden`):**
+```
+(fora de escala; os números não aparecem na tela)
+ -50                 -5     0     +5                  +50
+  |-------+----------[------|------]----------+--------|
+         -25            faixa (20%)            +25
+```
+- **Linha central** fina em 0 (a divisão `|` que a pessoa sugeriu): ajuda a ver quanto falta para o centro quando a bola está dentro da faixa. **Com a altura da trilha inteira (2,5 rem), e não da faixa (1,8 rem)**, para aparecer acima e abaixo da bola, como uma mira (senão some sob a bola justamente quando a pessoa está afinada).
+- **Bordas da faixa** em ±5 (a própria borda da faixa já marca).
+- **Marcas pequenas em −25 e +25** (opcional, a 22,2% e 77,8% da trilha), para dar noção de "meio caminho"; e as pontas em ±50.
+- Marcas em `rem`, na cor `--borda-controle` (feita para 3:1) e **não** `--borda` (divisória decorativa, bem abaixo de 3:1), com a cor definida também no alto contraste, e sem depender de cor (são traços); o CSS fica **escopado no `<style>` do `QualNota`**: a classe `.trilha-pendulo` é compartilhada com o metrônomo (`comum.css:26-28`, `PainelMetronomo.svelte`) e não se mexe nela nem no `::before` da trilha; nada novo para o leitor de tela (o número de cents, a palavra e o `aria-valuenow` continuam vindo do valor calmo, em cents).
+
+**Perguntas em aberto:**
+1. A escala por partes tem um "joelho" em ±5: a bola anda 2× mais rápido por cent dentro da faixa e um pouco mais devagar fora. Isso incomoda, ou ajuda a afinar fino? A alternativa contínua (potência, `(|c|/50)^0,7`, que também leva ±5 cents a ±0,2) não tem joelho, mas é sensível demais perto do zero (1 cent move 3,2% da trilha, 6,5% da meia-trilha), o que com vibrato fica nervoso. **Recomendação:** por partes. **Risco do joelho com vibrato:** a bola passa por um suavizador (constante de tempo de 150 ms); um vibrato de ±25 cents deixa um resíduo de uns ±5 cents, que cai justamente na zona de ganho 2×, então o tremor visível da bola dobra quando a pessoa está afinada. **Testar com o trompete antes de fechar;** se incomodar, a largura cai para 15% ou 16%.
+2. Largura visual de 20% é a certa? **Revisão:** 20% é o teto (25% ou 30% dariam ganho de 2,5× a 3× e mais tremor); se o teste com vibrato incomodar, 15% ou 16%.
+3. Marcas: só a linha central, ou `[ | | | ]` com as de ±25 também? **Revisão:** linha central (altura da trilha) e as bordas da própria faixa; as de ±25 ficam para depois (poluem em tela estreita e não guiam a afinação).
+4. ~~A mesma trilha aparece em outro lugar?~~ **Resolvida pela revisão:** `posicaoNaTrilha` só é usada no `QualNota` (e nos testes), mas a **classe** `.trilha-pendulo` é do metrônomo também (ver as marcas acima).
+5. Com a cor da I-50 (esverdeado dentro, alaranjado perto), a faixa de 20% muda de cor junto: a "zona perto" (5 a 15 cents) agora cai de 20% a 37,8% da meia-trilha. Vale desenhar também o limite de 15? **Revisão:** não; a cor da faixa já diz "perto", e uma marca em 31,1% e 68,9% da trilha (37,8% da meia-trilha) competiria com a borda da faixa.
+
+**Impacto técnico (hipóteses):**
+- `afinador.ts`: `posicaoNaTrilha` vira linear por partes (constante `FAIXA_VISUAL`; o comentário da função e o de `.faixa` em `QualNota.svelte` passam a citar a escala); teste da função pura: contínua em ±5 (±0,2), 15 cents em ~0,378, simétrica, crescente, ±50 em ±1, preso acima, `NaN` em 0, tolerância como parâmetro. **O teste de hoje (`tests/afinador.test.ts`, `posicaoNaTrilha(25) === 0.5`) passa a dar 5/9** e precisa de `toBeCloseTo`.
+- `QualNota.svelte`: `.faixa` com `left: 40%; width: 20%; height: 1.8rem` (hoje `1rem`, com `top: calc(50% - 0.9rem)` para centralizar na trilha de 2,5 rem); as marcas como `span`s absolutos na `.trilha-pendulo` (CSS em `rem`); a bola segue em `50% + posição × 50%`.
+- e2e: **o `karaoke.mjs` não simula microfone** (só tem os ganchos `__bmTom`, `__bmGravacao…` e `__bmServico…`, e nenhum teste do medidor do `QualNota`). Ou entra um gancho novo (injetar o estado do `QualNota` ou um `getUserMedia` falso com oscilador), ou o e2e confere só o CSS (`.faixa` com 20% de largura e 1,8 rem de altura, marcas com `aria-hidden`) e a posição fica só no teste unitário.
+- Interação com a I-50: a altura, as cores e as zonas valem sobre a faixa de 20%. **Ordem sugerida pela revisão:** primeiro esta extensão (função pura, largura, altura e marcas, sem token novo nem cor), pequena e testável com o instrumento; depois a I-50 (`--aviso`, `zonaDeAfinacao`, histerese, `data-zona`), cujas zonas dependem da geometria nova.
+
+**Critérios de aceitação (propostos):**
+- A faixa ocupa 20% da trilha, centralizada, com 1,8 rem de altura (120% da bola, 1,5 rem; sobram só ~0,025 rem entre a bola e a borda da faixa, o que se aceita porque a largura já resolve o "a bola esconde a faixa"), e a bola dentro dela fica visível dos dois lados em 20 rem (320 px) com a fonte a 100%. Com a fonte a 200% a faixa pode ficar do tamanho da bola (aceito).
+- ±5 cents caem nas bordas da faixa; a palavra "Afinado" e o número de cents não mudam.
+- A posição é contínua e simétrica (testada na função pura), sem salto ao cruzar ±5 cents. A bola segue o valor contínuo e a palavra o valor calmo (zona morta de ~1,5 cent): a bola pode aparecer até ~1,5 cent fora da borda com a palavra ainda "Afinado", e isso é aceito.
+- As marcas não aparecem no leitor de tela, têm contraste de pelo menos 3:1 e não dependem de cor.
+
+### Estado final (2026-12-06): implementado
+
+- **Decisões das perguntas em aberto:** "perto" fica em **15 cents** (`PERTO_CENTS`, hipótese a conferir com o instrumento); **degraus** com transição de ~150 ms (`var(--duracao)`, 0 com movimento reduzido), e não mistura contínua; histerese de **1 cent** (`ZONA_FOLGA_CENTS`): dentro entra a 4 e sai depois de 6; perto entra a 14 e sai depois de 16; borda laranja `#c2570c` mantida (a cor nunca é o único sinal).
+- **Código:** `zonaDeAfinacao(cents, anterior)` em `src/lib/afinador.ts` (constantes `PERTO_CENTS` e `ZONA_FOLGA_CENTS` junto de `AFINADO_CENTS`); `QualNota.svelte` guarda a zona a partir de `suave.mostrado` (o valor da palavra) e a põe em `data-zona` na `.faixa`; `--aviso` nas seis paletas e no alto contraste em `src/lib/tema.css` (alto contraste sem tinta, só borda de 0,25 rem quando dentro); a transição está em `src/lib/movimento.css`; linha do token em `docs/design-tokens.md`; testes em `tests/afinador.test.ts`.

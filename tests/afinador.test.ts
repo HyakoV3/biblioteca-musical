@@ -7,6 +7,8 @@ import {
   notaEscrita,
   palavraDeAfinacao,
   posicaoNaTrilha,
+  zonaDeAfinacao,
+  PERTO_CENTS,
   vizinhas,
   OITAVA_MAX,
   OITAVA_MIN,
@@ -332,5 +334,45 @@ describe("numeração das oitavas (científica x Yamaha)", () => {
     expect(ehNumeracao("c4")).toBe(true);
     expect(ehNumeracao("brasileira")).toBe(false);
     expect(ehNumeracao(null)).toBe(false);
+  });
+});
+
+describe("zonaDeAfinacao (I-50)", () => {
+  it("sem histerese: dentro até 5, perto até 15, longe além; simétrica", () => {
+    expect(zonaDeAfinacao(0)).toBe("dentro");
+    expect(zonaDeAfinacao(5)).toBe("dentro");
+    expect(zonaDeAfinacao(-5)).toBe("dentro");
+    expect(zonaDeAfinacao(5.5)).toBe("perto");
+    expect(zonaDeAfinacao(-15)).toBe("perto");
+    expect(zonaDeAfinacao(15.5)).toBe("longe");
+    expect(zonaDeAfinacao(50)).toBe("longe");
+    expect(PERTO_CENTS).toBe(15);
+  });
+  it("leitura inválida: nulo (sem tinta)", () => {
+    expect(zonaDeAfinacao(NaN)).toBeNull();
+    expect(zonaDeAfinacao(Infinity, "dentro")).toBeNull();
+  });
+  it("histerese: dentro só sai depois de 6 e só se entra a 4", () => {
+    expect(zonaDeAfinacao(5.5, "dentro")).toBe("dentro");
+    expect(zonaDeAfinacao(6, "dentro")).toBe("dentro");
+    expect(zonaDeAfinacao(6.5, "dentro")).toBe("perto");
+    expect(zonaDeAfinacao(4.5, "perto")).toBe("perto");
+    expect(zonaDeAfinacao(4, "perto")).toBe("dentro");
+    expect(zonaDeAfinacao(4.5, "longe")).toBe("perto");
+  });
+  it("histerese: perto só sai depois de 16 e longe só entra em perto a 14", () => {
+    expect(zonaDeAfinacao(16, "perto")).toBe("perto");
+    expect(zonaDeAfinacao(16.5, "perto")).toBe("longe");
+    expect(zonaDeAfinacao(14.5, "longe")).toBe("longe");
+    expect(zonaDeAfinacao(14, "longe")).toBe("perto");
+  });
+  it("vibrato em torno do limite não pisca", () => {
+    let z = zonaDeAfinacao(3, null);
+    const vistas: (string | null)[] = [];
+    for (const c of [4.5, 5.5, 4.8, 5.9, 5.2, -5.7, 4.6]) {
+      z = zonaDeAfinacao(c, z);
+      vistas.push(z);
+    }
+    expect(new Set(vistas)).toEqual(new Set(["dentro"]));
   });
 });

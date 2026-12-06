@@ -32,6 +32,7 @@
   --acento-texto: #ffffff;
   --perigo: #b42318;
   --sucesso: #1a7f37;
+  --aviso: #c2570c;
   /* Interruptor (toggle) no desenho do PrimeVue 4 (tema Aura): o trilho desligado é a --borda-controle (3:1, WCAG 1.4.11) e o ligado, o --acento; o miolo desligado é claro no tema claro e escuro no escuro, e o ligado é o --acento-texto. */
   --interruptor-miolo: #ffffff;
   --foco: #1768b3;
@@ -73,6 +74,7 @@
     --acento-texto: #10151d;
     --perigo: #ff928a;
     --sucesso: #56d364;
+    --aviso: #ffa657;
     --interruptor-miolo: #10151d;
     --foco: #7bbcff;
     --ouro: #f8b000;
@@ -98,6 +100,7 @@
   --acento-texto: #10151d;
   --perigo: #ff928a;
   --sucesso: #56d364;
+  --aviso: #ffa657;
   --interruptor-miolo: #10151d;
   --foco: #7bbcff;
   --ouro: #f8b000;
@@ -120,6 +123,7 @@
   --acento-texto: #fffaeb;
   --perigo: #a3201a;
   --sucesso: #1d6a35;
+  --aviso: #c2570c;
   --foco: #8a3f0a;
   --ouro: #f8b000;
   --ouro-sobre: #1f1300;
@@ -140,6 +144,7 @@
     --acento-texto: #2b261f;
     --perigo: #ff9a8f;
     --sucesso: #6fd183;
+    --aviso: #ffa657;
     --foco: #f2b27a;
     --ouro: #f8b000;
     --ouro-sobre: #1f1300;
@@ -160,6 +165,7 @@
   --acento-texto: #2b261f;
   --perigo: #ff9a8f;
   --sucesso: #6fd183;
+  --aviso: #ffa657;
   --foco: #f2b27a;
   --ouro: #f8b000;
   --ouro-sobre: #1f1300;
@@ -181,6 +187,7 @@
   --acento-texto: #ffffff;
   --perigo: #b3261e;
   --sucesso: #1b7a3a;
+  --aviso: #c2570c;
   --foco: #173f7a;
   --ouro: #f8b000;
   --ouro-sobre: #0b1d3f;
@@ -201,6 +208,7 @@
     --acento-texto: #041a3b;
     --perigo: #ff9a92;
     --sucesso: #62d67a;
+    --aviso: #ffa657;
     --foco: #8fbaf7;
     --ouro: #f8b000;
     --ouro-sobre: #041a3b;
@@ -221,6 +229,7 @@
   --acento-texto: #041a3b;
   --perigo: #ff9a92;
   --sucesso: #62d67a;
+  --aviso: #ffa657;
   --foco: #8fbaf7;
   --ouro: #f8b000;
   --ouro-sobre: #041a3b;
@@ -249,6 +258,7 @@
   --acento-texto: #000000;
   --perigo: #ff7777;
   --sucesso: #66ff66;
+  --aviso: #ffff00;
   --foco: #ffffff;
   --ouro: #ffff00;
   --ouro-sobre: #000000;
