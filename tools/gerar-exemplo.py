@@ -53,18 +53,23 @@ def fora_de_dia(textos: dict[str, str]) -> list[str]:
     return [n for n, t in textos.items() if not (FONTES / n).is_file() or (FONTES / n).read_text(encoding="utf-8") != t]
 
 
+def esvaziar(pasta: Path) -> None:
+    """Cria a pasta (se faltar) e apaga o que havia nela."""
+    pasta.mkdir(exist_ok=True)
+    for velho in pasta.glob("*"):
+        velho.unlink()
+
+
 def gravar(textos: dict[str, str]) -> None:
     """Regrava as pastas de saída (apaga o que havia nelas) com os textos."""
     for pasta in {Path(n).parent for n in textos}:
-        (FONTES / pasta).mkdir(exist_ok=True)
-        for velho in (FONTES / pasta).glob("*"):
-            velho.unlink()
+        esvaziar(FONTES / pasta)
     for n, t in textos.items():
         (FONTES / n).write_text(t, encoding="utf-8")
 
 
-def converter(dados: dict) -> str | None:
-    """Roda `tools/mscx2json`; devolve o hinario.json formatado (uma linha por hino), ou None (e imprime) se houve erro ou aviso."""
+def rodar_conversor(dados: dict) -> tuple[str | None, str]:
+    """Roda o `mscx2json`: devolve (stdout, texto dos avisos), ou (None, "") se o conversor falhou (imprime o erro)."""
     with tempfile.TemporaryDirectory() as t:
         avisos = Path(t) / "avisos.txt"
         cmd = ["cargo", "run", "--release", "--quiet", "--manifest-path", str(RAIZ / "tools" / "mscx2json" / "Cargo.toml"), "--",
@@ -72,20 +77,26 @@ def converter(dados: dict) -> str | None:
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stderr, file=sys.stderr)
-            return None
-        texto = avisos.read_text(encoding="utf-8").strip() if avisos.is_file() else ""
+            return None, ""
+        return r.stdout, avisos.read_text(encoding="utf-8").strip() if avisos.is_file() else ""
+
+
+def converter(dados: dict) -> str | None:
+    """Roda `tools/mscx2json`; devolve o hinario.json formatado (uma linha por hino), ou None (e imprime) se houve erro ou aviso."""
+    saida, texto = rodar_conversor(dados)
+    if saida is None:
+        return None
     if texto and texto != "sem avisos":
         print("avisos do conversor (o exemplo tem de sair limpo):\n" + texto, file=sys.stderr)
         return None
-    return formatar(com_titulos(json.loads(r.stdout), dados))
+    return formatar(com_titulos(json.loads(saida), dados))
 
 
 def com_titulos(h: dict, dados: dict) -> dict:
     """Junta o `titulos` (nome em pt, en e es) de cada hino, que o .mscx não carrega (ele só tem o título original)."""
-    por_numero = {x["numero"]: x.get("titulos") for x in dados["hinos"]}
+    por_numero = {x["numero"]: {"titulos": x["titulos"]} for x in dados["hinos"] if x.get("titulos")}
     for hino in h["hinos"]:
-        if por_numero.get(hino["numero"]):
-            hino["titulos"] = por_numero[hino["numero"]]
+        hino.update(por_numero.get(hino["numero"], {}))
     return h
 
 
@@ -124,9 +135,7 @@ def entrada_mscx(t: Path) -> Path:
 
 def regravar_svg(pasta: Path, novos: dict[str, bytes]) -> None:
     """Esvazia exemplo/partituras/ e grava os SVG novos."""
-    pasta.mkdir(exist_ok=True)
-    for velho in pasta.glob("*"):
-        velho.unlink()
+    esvaziar(pasta)
     for nome, dados in novos.items():
         (pasta / nome).write_bytes(dados)
 

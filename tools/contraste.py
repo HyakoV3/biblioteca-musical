@@ -78,6 +78,17 @@ def guardar_tokens(destinos, pilha, tokens):
         estilo["claro"].update(tokens)
 
 
+def _passo_do_css(texto, m, pilha, destinos):
+    """Trata um `{` (abre seletor e guarda os tokens do bloco) ou um `}` (fecha) do CSS."""
+    if m.group(0) == "}":
+        pilha.pop()
+        return
+    pilha.append(m.group(1).strip())
+    tokens = tokens_da_folha(texto, m)
+    if tokens:
+        guardar_tokens(destinos, pilha, tokens)
+
+
 def ler_tokens(texto):
     """Devolve ({estilo: {"claro": {...}, "escuro": [{...}, {...}]}}, {tokens do alto contraste}) percorrendo o CSS.
 
@@ -88,13 +99,7 @@ def ler_tokens(texto):
     alto = {}
     pilha = []  # seletores abertos
     for m in re.finditer(r"([^{};]*)\{|\}", texto):
-        if m.group(0) == "}":
-            pilha.pop()
-            continue
-        pilha.append(m.group(1).strip())
-        tokens = tokens_da_folha(texto, m)
-        if tokens:
-            guardar_tokens((estilos, alto), pilha, tokens)
+        _passo_do_css(texto, m, pilha, (estilos, alto))
     return estilos, alto
 
 
@@ -111,8 +116,9 @@ def erros_do_estilo(nome_estilo, est):
     return falhas
 
 
-def paletas_finais(estilos, nome_estilo, est):
+def paletas_finais(estilos, nome_estilo):
     """(claro, escuro) finais de um estilo, já com o que ele herda do normal."""
+    est = estilos[nome_estilo]
     escuros = est["escuro"]
     escuro = escuros[0] if escuros else {}
     # Cada estilo só redefine o que muda; o resto vem do normal (o :root padrão). Aqui conferimos a paleta final, na
@@ -162,16 +168,18 @@ def imprimir_par_texto(par, linha):
     print(f"{fg + ' / ' + bg:<32} (meta {minimo}:1)  {partes}")
 
 
-def conferir_estilo(claro, escuro, markdown):
-    """Confere e imprime todos os pares de um estilo (claro e escuro); devolve quantos falharam."""
+def avaliar_nas_paletas(par, paletas):
+    """[(tema, razão, passou)] de um par nas paletas (claro, escuro)."""
+    return [(nome, *avaliar_par(par, paleta)) for nome, paleta in zip(("claro", "escuro"), paletas)]
+
+
+def conferir_estilo(paletas, markdown):
+    """Confere e imprime todos os pares de um estilo; `paletas` = (claro, escuro). Devolve quantos falharam."""
     imprimir = imprimir_par_markdown if markdown else imprimir_par_texto
     falhas = 0
     for par in PARES:
-        linha = []
-        for nome, paleta in (("claro", claro), ("escuro", escuro)):
-            r, ok = avaliar_par(par, paleta)
-            falhas += 0 if ok else 1
-            linha.append((nome, r, ok))
+        linha = avaliar_nas_paletas(par, paletas)
+        falhas += sum(1 for _, _, ok in linha if not ok)
         imprimir(par, linha)
     return falhas
 
@@ -222,9 +230,8 @@ def conferir_estilos(estilos, markdown):
     falhas = 0
     for nome_estilo, est in estilos.items():
         falhas += erros_do_estilo(nome_estilo, est)
-        claro, escuro = paletas_finais(estilos, nome_estilo, est)
         cabecalho_do_estilo(nome_estilo, markdown)
-        falhas += conferir_estilo(claro, escuro, markdown)
+        falhas += conferir_estilo(paletas_finais(estilos, nome_estilo), markdown)
     return falhas
 
 

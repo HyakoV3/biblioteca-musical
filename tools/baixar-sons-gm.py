@@ -62,15 +62,17 @@ def _baixar_e_gravar(nome, app):
     return len(dados)
 
 
+def _baixar_se_falta(nome, app, refazer):
+    """Baixa um instrumento se falta (ou com `refazer`). Devolve os bytes baixados (0 se pulou)."""
+    if _arquivo_do(nome).exists() and not refazer:
+        print(f"{nome:12} já existe, pulando")
+        return 0
+    return _baixar_e_gravar(nome, app)
+
+
 def _baixar_todos(refazer):
     """Baixa os que faltam (ou todos, com `refazer`). Devolve o total de bytes baixados."""
-    total = 0
-    for nome, app in INSTRUMENTOS.items():
-        if _arquivo_do(nome).exists() and not refazer:
-            print(f"{nome:12} já existe, pulando")
-            continue
-        total += _baixar_e_gravar(nome, app)
-    return total
+    return sum(_baixar_se_falta(nome, app, refazer) for nome, app in INSTRUMENTOS.items())
 
 
 def main():

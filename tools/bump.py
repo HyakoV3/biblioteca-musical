@@ -99,15 +99,20 @@ def planejar(antiga: str, nova: str) -> Plano:
     return {r.arquivo: trocar((RAIZ / r.arquivo).read_bytes().decode("utf-8"), r, nova) for r in regras(antiga)}
 
 
+def _escrever_temporarios(plano: Plano, temporarios: dict[str, Path]) -> None:
+    """Escreve cada arquivo do plano em `.bump.tmp` e anota em `temporarios` (preenchido aos poucos, para a limpeza achar o que sobrou)."""
+    for caminho, conteudo in plano.items():
+        tmp = (RAIZ / caminho).with_name(Path(caminho).name + ".bump.tmp")
+        tmp.write_bytes(conteudo.encode("utf-8"))
+        temporarios[caminho] = tmp
+
+
 def gravar(plano: Plano) -> None:
     """Escreve tudo em `.bump.tmp` ao lado de cada arquivo e só então troca (os erros comuns, de permissão e de disco cheio, aparecem na
     primeira fase, antes de qualquer arquivo real mudar). Não converte quebras de linha: os bytes seguem como estavam."""
     temporarios: dict[str, Path] = {}
     try:
-        for caminho, conteudo in plano.items():
-            tmp = (RAIZ / caminho).with_name(Path(caminho).name + ".bump.tmp")
-            tmp.write_bytes(conteudo.encode("utf-8"))
-            temporarios[caminho] = tmp
+        _escrever_temporarios(plano, temporarios)
         for caminho, tmp in temporarios.items():
             os.replace(tmp, RAIZ / caminho)
     finally:
