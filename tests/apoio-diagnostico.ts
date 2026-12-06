@@ -2,7 +2,7 @@
 import type { EstadoNativo } from "../src/lib/diagnosticoRelatorio";
 import type { Ouviu } from "../src/lib/diagnosticoSom";
 import type { Opcoes, Voz } from "../src/lib/agendamento";
-import type { Controle, Deps, Passo } from "../src/lib/diagnosticoSomTeste";
+import { rodarDiagnostico, type Controle, type Deps, type Passo } from "../src/lib/diagnosticoSomTeste";
 import { gravacaoSinteticaNotas, type GravacaoDeNotas } from "./apoio-laco";
 
 // Um mundo falso com RELÓGIO VIRTUAL: `esperar` só avança o tempo. Os tons que o executor agenda ficam registrados, e o "microfone" gera amostras sintéticas (ruído de sala + o tom que estiver tocando,
@@ -187,4 +187,20 @@ export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: stri
   };
   void micFonte;
   return { deps, controle, log, criados };
+}
+
+/** Faz o microfone do mundo passar por `mexer` (que recebe a trilha de áudio) antes de ser entregue ao diagnóstico. */
+export function mexerNoMicrofone(deps: ReturnType<typeof mundo>["deps"], mexer: (s: MediaStream) => void): void {
+  const pedir = deps.pedirMicrofone;
+  deps.pedirMicrofone = async () => {
+    const s = await pedir();
+    mexer(s);
+    return s;
+  };
+}
+
+/** Roda o diagnóstico num mundo em que a pessoa cancela no passo dado. */
+export async function rodarCancelandoEm(passo: Passo) {
+  const m = mundo([{}], { cancelarEm: passo });
+  return { m, r: await rodarDiagnostico(m.deps, m.controle) };
 }
