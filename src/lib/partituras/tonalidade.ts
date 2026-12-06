@@ -12,7 +12,7 @@ const ARMADURAS = dados as Record<string, number[]>;
  * A tonalidade do hino escrita para o instrumento ("Fá maior"), no mesmo formato do hinário, ou a própria `tonalidade` quando não há o que trocar
  * (tom Dó, hino fora da tabela, armadura fora de -7..7 ou texto que não se reconhece).
  */
-export function tonalidadeNoTom(tonalidade: string, tom: Tom | null, numero: number): string {
+export function tonalidadeNoTom(tonalidade: string, { tom, numero }: { tom: Tom | null; numero: number }): string {
   if (tom === null || tom === TOM_PADRAO) return tonalidade;
   const armadura = ARMADURAS[tom]?.[numero - 1];
   const modo = /\b(maior|major|mayor)$/.test(tonalidade.trim()) ? "maior" : /\b(menor|minor)$/.test(tonalidade.trim()) ? "menor" : null;

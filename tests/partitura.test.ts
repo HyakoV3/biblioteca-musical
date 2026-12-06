@@ -146,10 +146,10 @@ describe("o tom (instrumento) das partituras", () => {
   });
 
   it("partituraDoHino: o tom ativo se tem o hino; senão outro tom instalado que tem; senão nao_tem; sem nenhum tom, sem_pacote", () => {
-    expect(partituraDoHino({}, null, 1)).toEqual({ estado: "sem_pacote", tom: null });
-    expect(partituraDoHino(instaladas, "sib", 2)).toEqual({ estado: "tem", tom: "sib" });
-    expect(partituraDoHino(instaladas, "la", 2)).toEqual({ estado: "tem", tom: "sib" }); // o Lá não tem o 2: cai no Si♭
-    expect(partituraDoHino(instaladas, "sib", 1)).toEqual({ estado: "tem", tom: "sib" });
-    expect(partituraDoHino(instaladas, "sib", 99)).toEqual({ estado: "nao_tem", tom: null });
+    expect(partituraDoHino({}, { escolhido: null, numero: 1 })).toEqual({ estado: "sem_pacote", tom: null });
+    expect(partituraDoHino(instaladas, { escolhido: "sib", numero: 2 })).toEqual({ estado: "tem", tom: "sib" });
+    expect(partituraDoHino(instaladas, { escolhido: "la", numero: 2 })).toEqual({ estado: "tem", tom: "sib" }); // o Lá não tem o 2: cai no Si♭
+    expect(partituraDoHino(instaladas, { escolhido: "sib", numero: 1 })).toEqual({ estado: "tem", tom: "sib" });
+    expect(partituraDoHino(instaladas, { escolhido: "sib", numero: 99 })).toEqual({ estado: "nao_tem", tom: null });
   });
 });

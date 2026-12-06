@@ -47,7 +47,7 @@
   const temAudio = $derived((hino?.vozes.length ?? 0) > 0);
   // Partitura (I-08): a aba existe nos hinos que têm partitura importada e, enquanto nenhum pacote com partituras foi importado,
   // em todos (com um aviso e um botão para Ajustes). Num pacote que tem partituras, não aparece nos hinos que não têm.
-  const daPartitura = $derived(partituraDoHino(biblioteca.pacote?.partituras ?? {}, escolhaDoTom.atual, numero));
+  const daPartitura = $derived(partituraDoHino(biblioteca.pacote?.partituras ?? {}, { escolhido: escolhaDoTom.atual, numero }));
   const temPartitura = $derived(temAbaPartitura(daPartitura.estado));
   // Os instrumentos (tons) em que ESTE hino tem partitura instalada: os botões de troca da aba Partitura (o escolhido fica lembrado, como em Ajustes).
   const tonsDoHino = $derived(daPartitura.estado === "tem" ? tonsInstalados(biblioteca.pacote?.partituras ?? {}).filter((tom) => biblioteca.pacote?.partituras[tom]?.includes(numero)) : []);
@@ -65,7 +65,7 @@
   // "Tom de Dó maior" etc., uma vez só: serve ao subtítulo e à alternativa textual da partitura (A11Y-009, que o desenho mostra e o leitor de tela não alcança).
   const textoDoTom = $derived(hino?.tonalidade ? t("hino.tonalidade", { tom: nomeDaTonalidade(hino.tonalidade, i18n.idioma, notacao.atual) }) : null);
   // Na aba Partitura, a tonalidade é a escrita para o instrumento escolhido (o Si♭ lê "Fá maior" onde o hinário diz "Mi♭ maior").
-  const tomEscrito = $derived(hino?.tonalidade ? tonalidadeNoTom(hino.tonalidade, daPartitura.tom, hino.numero) : null);
+  const tomEscrito = $derived(hino?.tonalidade ? tonalidadeNoTom(hino.tonalidade, { tom: daPartitura.tom, numero: hino.numero }) : null);
   const descricaoDaPartitura = $derived(descreverPartitura(tomEscrito ? t("hino.tonalidade", { tom: nomeDaTonalidade(tomEscrito, i18n.idioma, notacao.atual) }) : null, hino?.andamento));
   // Linhas de apoio sob o título: tonalidade e autoria, cada uma na sua linha, quando existirem.
   const subtitulo = $derived.by(() => {

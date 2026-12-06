@@ -78,8 +78,8 @@ export type Plano = { total: number; partes: ReturnType<typeof partesDoTudo>; vo
 export function planejar(hino: Hino, { parte, andamento }: { parte: Parte; andamento: number }): Plano {
   const total = vezesDoHino(hino);
   const pausa = (PAUSA_ENTRE_PARTES_S * andamento) / 60;
-  const partes = partesDoTudo(hino, total, pausa);
-  const vozes = parte === "tudo" ? montarTudo(hino, total, pausa) : parte === "intro" && temIntroducao(hino) ? vozesDaIntroducao(hino) : vozesDaVez(hino, typeof parte === "number" ? parte : 1, total);
+  const partes = partesDoTudo(hino, { total, pausa });
+  const vozes = parte === "tudo" ? montarTudo(hino, { total, pausa }) : parte === "intro" && temIntroducao(hino) ? vozesDaIntroducao(hino) : vozesDaVez(hino, { vez: typeof parte === "number" ? parte : 1, total });
   return { total, partes, vozes };
 }
 
@@ -92,7 +92,7 @@ export function descreverTocando(o: { hino: Hino; parte: Parte; c: Config; plano
     parte,
     total: plano.total,
     comFinal: temFinal(hino),
-    final: typeof parte === "number" && ehFinal(hino, parte, plano.total),
+    final: typeof parte === "number" && ehFinal(hino, { vez: parte, total: plano.total }),
     andamento: c.andamento,
     marcos: plano.partes.map(({ parte: p, inicio, fim }) => ({ parte: p, inicio, fim })),
   };

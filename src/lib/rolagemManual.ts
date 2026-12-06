@@ -35,7 +35,7 @@ export function ultimaEm(): number {
 }
 
 /** A pausa depois da rolagem manual já acabou em `agora`? */
-export function pausaAcabou(agora: number, em: number = manualEm, espera: number = ESPERA_ROLAGEM_MANUAL_MS): boolean {
+export function pausaAcabou(agora: number, { em = manualEm, espera = ESPERA_ROLAGEM_MANUAL_MS }: { em?: number; espera?: number } = {}): boolean {
   return agora - em >= espera;
 }
 

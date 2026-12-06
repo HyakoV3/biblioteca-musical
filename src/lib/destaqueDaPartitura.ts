@@ -105,7 +105,7 @@ export class DestaqueDaPartitura {
       this.limpar(); // trocou o jeito de mostrar o compasso: refaz do zero
     }
     this.destacar(compassoDoPonto(compassos, ponto));
-    this.destacarNotas(tem ? acesasDoPonto(compassos, ponto, this.indiceNotas) : []);
+    this.destacarNotas(tem ? acesasDoPonto({ compassos, ponto }, this.indiceNotas) : []);
   }
 
   private limparHalos(): void {

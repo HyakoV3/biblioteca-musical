@@ -33,8 +33,8 @@ describe("a rolagem manual (carimbo e ouvintes)", () => {
     expect(ultimaEm()).toBe(-Infinity);
     expect(pausaAcabou(0)).toBe(true);
     expect(ESPERA_ROLAGEM_MANUAL_MS).toBe(4000);
-    expect(pausaAcabou(3999, 0)).toBe(false);
-    expect(pausaAcabou(4000, 0)).toBe(true);
+    expect(pausaAcabou(3999, { em: 0 })).toBe(false);
+    expect(pausaAcabou(4000, { em: 0 })).toBe(true);
   });
   it("marcar guarda o instante e zerar esquece", () => {
     marcar(1234);

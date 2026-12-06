@@ -149,16 +149,16 @@ describe("bolinha", () => {
     { tempo: 2.5, indice: 3, n: 3 },
   ];
   it("antes do primeiro clique não há posição", () => {
-    expect(progressoNoCompasso(fila, 0.9, 120, 4)).toBeNull();
+    expect(progressoNoCompasso(fila, { agora: 0.9, bpm: 120, compasso: 4 })).toBeNull();
     expect(tempoAceso(fila, 0.9)).toBeNull();
   });
   it("desliza de 0 a 1 ao longo do compasso e passa pelas marcas dos tempos no clique", () => {
-    expect(progressoNoCompasso(fila, 1, 120, 4)).toBeCloseTo(0, 9);
-    expect(progressoNoCompasso(fila, 1.25, 120, 4)).toBeCloseTo(0.125, 9);
-    expect(progressoNoCompasso(fila, 1.5, 120, 4)).toBeCloseTo(0.25, 9);
-    expect(progressoNoCompasso(fila, 2.5, 120, 4)).toBeCloseTo(0.75, 9);
-    expect(progressoNoCompasso(fila, 2.99, 120, 4)!).toBeGreaterThan(0.95);
-    expect(progressoNoCompasso(fila, 2.99, 120, 4)!).toBeLessThanOrEqual(1);
+    expect(progressoNoCompasso(fila, { agora: 1, bpm: 120, compasso: 4 })).toBeCloseTo(0, 9);
+    expect(progressoNoCompasso(fila, { agora: 1.25, bpm: 120, compasso: 4 })).toBeCloseTo(0.125, 9);
+    expect(progressoNoCompasso(fila, { agora: 1.5, bpm: 120, compasso: 4 })).toBeCloseTo(0.25, 9);
+    expect(progressoNoCompasso(fila, { agora: 2.5, bpm: 120, compasso: 4 })).toBeCloseTo(0.75, 9);
+    expect(progressoNoCompasso(fila, { agora: 2.99, bpm: 120, compasso: 4 })!).toBeGreaterThan(0.95);
+    expect(progressoNoCompasso(fila, { agora: 2.99, bpm: 120, compasso: 4 })!).toBeLessThanOrEqual(1);
   });
   it("o tempo aceso é o do último clique que já soou", () => {
     expect(tempoAceso(fila, 1.49)).toBe(0);
@@ -170,7 +170,7 @@ describe("bolinha", () => {
 describe("bolinha depois de trocar o andamento", () => {
   it("usa o espaçamento até o próximo clique da fila, não o andamento novo (sem travar nem saltar)", () => {
     const fila: Clique[] = [{ tempo: 10, indice: 0, n: 0 }, { tempo: 12, indice: 1, n: 1 }]; // soaram a 30 bpm (2 s); o andamento atual já é 240
-    expect(progressoNoCompasso(fila, 11, 240, 4)).toBeCloseTo(0.125, 9); // metade dos 2 s do 1º tempo
+    expect(progressoNoCompasso(fila, { agora: 11, bpm: 240, compasso: 4 })).toBeCloseTo(0.125, 9); // metade dos 2 s do 1º tempo
   });
 });
 
@@ -182,23 +182,23 @@ describe("pêndulo", () => {
     { tempo: 2.5, indice: 0, n: 3 }, // compasso de 3: o 1º tempo seguinte cai do lado direito, como num metrônomo de verdade
   ];
   it("antes do primeiro clique não há posição nem lado", () => {
-    expect(posicaoDoPendulo(fila, 0.5, 120)).toBeNull();
+    expect(posicaoDoPendulo(fila, { agora: 0.5, bpm: 120 })).toBeNull();
     expect(ladoDoClique(fila, 0.5)).toBeNull();
   });
   it("cada clique é uma ponta (par à esquerda, ímpar à direita) e entre dois cliques a bolinha vai de uma ponta à outra", () => {
-    expect(posicaoDoPendulo(fila, 1, 120)).toBeCloseTo(0, 9);
-    expect(posicaoDoPendulo(fila, 1.25, 120)).toBeCloseTo(0.5, 9);
-    expect(posicaoDoPendulo(fila, 1.5, 120)).toBeCloseTo(1, 9);
-    expect(posicaoDoPendulo(fila, 1.75, 120)).toBeCloseTo(0.5, 9); // voltando
-    expect(posicaoDoPendulo(fila, 2, 120)).toBeCloseTo(0, 9);
-    expect(posicaoDoPendulo(fila, 2.5, 120)).toBeCloseTo(1, 9);
+    expect(posicaoDoPendulo(fila, { agora: 1, bpm: 120 })).toBeCloseTo(0, 9);
+    expect(posicaoDoPendulo(fila, { agora: 1.25, bpm: 120 })).toBeCloseTo(0.5, 9);
+    expect(posicaoDoPendulo(fila, { agora: 1.5, bpm: 120 })).toBeCloseTo(1, 9);
+    expect(posicaoDoPendulo(fila, { agora: 1.75, bpm: 120 })).toBeCloseTo(0.5, 9); // voltando
+    expect(posicaoDoPendulo(fila, { agora: 2, bpm: 120 })).toBeCloseTo(0, 9);
+    expect(posicaoDoPendulo(fila, { agora: 2.5, bpm: 120 })).toBeCloseTo(1, 9);
     expect(ladoDoClique(fila, 1.2)).toBe(0);
     expect(ladoDoClique(fila, 1.5)).toBe(1);
   });
   it("sem salto nem volta ao começo: a posição varia pouco entre instantes próximos, mesmo na virada do compasso", () => {
-    let antes = posicaoDoPendulo(fila, 1, 120)!;
+    let antes = posicaoDoPendulo(fila, { agora: 1, bpm: 120 })!;
     for (let a = 1.01; a < 2.9; a += 0.01) {
-      const p = posicaoDoPendulo(fila, a, 120)!;
+      const p = posicaoDoPendulo(fila, { agora: a, bpm: 120 })!;
       expect(Math.abs(p - antes)).toBeLessThan(0.05);
       expect(p).toBeGreaterThanOrEqual(0);
       expect(p).toBeLessThanOrEqual(1);
@@ -208,16 +208,16 @@ describe("pêndulo", () => {
   it("depois de batidas perdidas o pêndulo não salta: o intervalo cobre várias batidas e a bolinha faz o mesmo número de idas e vindas", () => {
     for (const perdidas of [1, 2, 3]) {
       const fila: Clique[] = [{ tempo: 10, indice: 0, n: 4 }, { tempo: 10 + 0.5 * (1 + perdidas), indice: (1 + perdidas) % 4, n: 5 + perdidas }];
-      let antes = posicaoDoPendulo(fila, 10, 120)!;
+      let antes = posicaoDoPendulo(fila, { agora: 10, bpm: 120 })!;
       expect(antes).toBeCloseTo(0, 9); // n = 4: esquerda
       for (let a = 10.01; a < 10 + 0.5 * (1 + perdidas); a += 0.01) {
-        const p = posicaoDoPendulo(fila, a, 120)!;
+        const p = posicaoDoPendulo(fila, { agora: a, bpm: 120 })!;
         expect(Math.abs(p - antes)).toBeLessThan(0.05); // sem salto de largura total
         expect(p).toBeGreaterThanOrEqual(0);
         expect(p).toBeLessThanOrEqual(1);
         antes = p;
       }
-      expect(posicaoDoPendulo(fila, 10 + 0.5 * (1 + perdidas), 120)).toBeCloseTo((5 + perdidas) % 2, 9); // a ponta certa do clique seguinte
+      expect(posicaoDoPendulo(fila, { agora: 10 + 0.5 * (1 + perdidas), bpm: 120 })).toBeCloseTo((5 + perdidas) % 2, 9); // a ponta certa do clique seguinte
     }
   });
 

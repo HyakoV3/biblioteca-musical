@@ -7,19 +7,19 @@ afterEach(() => vi.unstubAllGlobals());
 describe("quantos itens cabem na tela", () => {
   it("arredonda para baixo: nunca mostra um item cortado, e pode sobrar espaço", () => {
     // itens de 48 px com vão de 8: 1 item = 48, 2 = 104, 3 = 160, 4 = 216
-    expect(quantosCabem(215, 48, 8, 10)).toBe(3);
-    expect(quantosCabem(216, 48, 8, 10)).toBe(4);
-    expect(quantosCabem(300, 48, 8, 10)).toBe(5);
+    expect(quantosCabem(215, { item: 48, vao: 8, total: 10 })).toBe(3);
+    expect(quantosCabem(216, { item: 48, vao: 8, total: 10 })).toBe(4);
+    expect(quantosCabem(300, { item: 48, vao: 8, total: 10 })).toBe(5);
   });
   it("nunca mais do que existe, e ao menos 1 quando há itens (mesmo sem espaço)", () => {
-    expect(quantosCabem(10000, 48, 8, 3)).toBe(3);
-    expect(quantosCabem(5, 48, 8, 10)).toBe(1);
-    expect(quantosCabem(-50, 48, 8, 10)).toBe(1);
-    expect(quantosCabem(500, 48, 8, 0)).toBe(0);
+    expect(quantosCabem(10000, { item: 48, vao: 8, total: 3 })).toBe(3);
+    expect(quantosCabem(5, { item: 48, vao: 8, total: 10 })).toBe(1);
+    expect(quantosCabem(-50, { item: 48, vao: 8, total: 10 })).toBe(1);
+    expect(quantosCabem(500, { item: 48, vao: 8, total: 0 })).toBe(0);
   });
   it("sem medida válida mostra tudo (não esconde por um erro de medição)", () => {
-    expect(quantosCabem(500, 0, 8, 4)).toBe(4);
-    expect(quantosCabem(NaN, 48, 8, 4)).toBe(4);
+    expect(quantosCabem(500, { item: 0, vao: 8, total: 4 })).toBe(4);
+    expect(quantosCabem(NaN, { item: 48, vao: 8, total: 4 })).toBe(4);
   });
 });
 

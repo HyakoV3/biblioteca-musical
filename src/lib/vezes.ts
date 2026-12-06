@@ -31,15 +31,18 @@ export function totalDeVezes(h: HinoComFinal, estrofes: number): number {
   return Math.min(VEZES_MAX, Math.max(temFinal(h) ? 2 : 1, n));
 }
 
+/** Uma vez do hino (1 = primeira) e o total de vezes. */
+export type Rodada = { vez: number; total: number };
+
 /** Esta vez (1 = primeira) é a do final? Só a última de um hino que tem final. */
-export function ehFinal(h: HinoComFinal, vez: number, total: number): boolean {
+export function ehFinal(h: HinoComFinal, { vez, total }: Rodada): boolean {
   return temFinal(h) && vez === total;
 }
 
 /** As notas para tocar aquela vez. Vez fora do intervalo vira a primeira ou a última. */
-export function vozesDaVez(h: HinoComFinal, vez: number, total: number): Voz[] {
+export function vozesDaVez(h: HinoComFinal, { vez, total }: Rodada): Voz[] {
   const v = Math.min(Math.max(1, Math.floor(vez) || 1), Math.max(1, total));
-  return ehFinal(h, v, total) ? h.final!.vozes : h.vozes;
+  return ehFinal(h, { vez: v, total }) ? h.final!.vozes : h.vozes;
 }
 
 /** Pausa entre a introdução e a 1ª vez, e entre uma vez e a seguinte, em "Tocar o hino todo". */
@@ -59,15 +62,18 @@ export function vozesDaIntroducao(h: HinoComFinal): Voz[] {
 /** Uma parte do "hino todo": a introdução ou uma vez, com o trecho que ocupa (em batidas, já com as pausas). */
 export type ParteDoTudo = { parte: "intro" | number; inicio: number; fim: number; vozes: Voz[] };
 
+/** Quantas vezes o hino tem e a pausa (em batidas) entre as partes de "Tocar o hino todo". */
+export type RoteiroDoTudo = { total: number; pausa?: number };
+
 /**
  * As partes de "Tocar o hino todo", na ordem: introdução (se houver), 1ª vez, 2ª, ... até a última (o final, se
  * houver). Entre uma parte e a seguinte entra uma pausa de `pausa` batidas, para dar tempo de respirar.
  */
-export function partesDoTudo(h: HinoComFinal, total: number, pausa = 0): ParteDoTudo[] {
+export function partesDoTudo(h: HinoComFinal, { total, pausa = 0 }: RoteiroDoTudo): ParteDoTudo[] {
   const folga = Number.isFinite(pausa) ? Math.max(0, pausa) : 0;
   const brutas: { parte: "intro" | number; vozes: Voz[] }[] = [];
   if (temIntroducao(h)) brutas.push({ parte: "intro", vozes: h.introducao!.vozes });
-  for (let vez = 1; vez <= Math.max(1, total); vez++) brutas.push({ parte: vez, vozes: vozesDaVez(h, vez, total) });
+  for (let vez = 1; vez <= Math.max(1, total); vez++) brutas.push({ parte: vez, vozes: vozesDaVez(h, { vez, total }) });
   let desloc = 0;
   return brutas.map(({ parte, vozes }) => {
     const inicio = desloc;
@@ -81,8 +87,8 @@ export function partesDoTudo(h: HinoComFinal, total: number, pausa = 0): ParteDo
  * O hino todo, como é cantado: as partes de `partesDoTudo` em sequência, cada voz com as notas de todas elas.
  * É o que toca quando a pessoa não escolhe uma parte em particular.
  */
-export function montarTudo(h: HinoComFinal, total: number, pausa = 0): Voz[] {
-  const partes = partesDoTudo(h, total, pausa);
+export function montarTudo(h: HinoComFinal, roteiro: RoteiroDoTudo): Voz[] {
+  const partes = partesDoTudo(h, roteiro);
   return h.vozes.map((voz, i) => comNotas(voz.nome, notasDaVoz(partes, i)));
 }
 
@@ -93,11 +99,14 @@ const deslocar =
 /** As notas da voz `i` de todas as partes, uma depois da outra (cada parte já deslocada para o seu início). */
 const notasDaVoz = (partes: ParteDoTudo[], i: number): Nota[] => partes.flatMap(({ inicio, vozes }) => vozes[i].notas.map(deslocar(inicio)));
 
+/** O começo de cada parte, o que basta para saber qual está tocando. */
+type MarcoDeParte = Pick<ParteDoTudo, "parte" | "inicio">;
+
 /**
  * Qual parte está tocando no instante `batida` do hino todo. Na pausa entre duas partes vale a que acabou de
  * terminar (muda quando a próxima começa). Antes do início ou sem partes, devolve a primeira.
  */
-export function parteNaBatida(partes: Pick<ParteDoTudo, "parte" | "inicio">[], batida: number): "intro" | number | null {
+export function parteNaBatida(partes: MarcoDeParte[], batida: number): "intro" | number | null {
   if (partes.length === 0) return null;
   let atual = partes[0].parte;
   for (const p of partes) {

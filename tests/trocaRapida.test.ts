@@ -11,43 +11,43 @@ describe("botão de troca rápida (I-49): destino", () => {
   });
 
   it("no hino leva sempre ao Gravador", () => {
-    expect(destinoDaTroca("hino", "ouvir", false)).toBe("gravador");
-    expect(destinoDaTroca("hino", "gravador", true)).toBe("gravador");
+    expect(destinoDaTroca("hino", { aba: "ouvir", hinoLembradoExiste: false })).toBe("gravador");
+    expect(destinoDaTroca("hino", { aba: "gravador", hinoLembradoExiste: true })).toBe("gravador");
   });
 
   it("na aba Metrônomo leva ao Gravador, haja ou não hino lembrado", () => {
-    expect(destinoDaTroca("inicio", "metronomo", false)).toBe("gravador");
-    expect(destinoDaTroca("inicio", "metronomo", true)).toBe("gravador");
+    expect(destinoDaTroca("inicio", { aba: "metronomo", hinoLembradoExiste: false })).toBe("gravador");
+    expect(destinoDaTroca("inicio", { aba: "metronomo", hinoLembradoExiste: true })).toBe("gravador");
   });
 
   it("na tela inicial, fora do Metrônomo, só aparece na aba Gravador e com hino lembrado presente no hinário", () => {
-    expect(destinoDaTroca("inicio", "gravador", true)).toBe("hino");
-    expect(destinoDaTroca("inicio", "gravador", false)).toBeNull();
-    expect(destinoDaTroca("inicio", "hinos", true)).toBeNull();
-    expect(destinoDaTroca("inicio", "afinador", true)).toBeNull();
+    expect(destinoDaTroca("inicio", { aba: "gravador", hinoLembradoExiste: true })).toBe("hino");
+    expect(destinoDaTroca("inicio", { aba: "gravador", hinoLembradoExiste: false })).toBeNull();
+    expect(destinoDaTroca("inicio", { aba: "hinos", hinoLembradoExiste: true })).toBeNull();
+    expect(destinoDaTroca("inicio", { aba: "afinador", hinoLembradoExiste: true })).toBeNull();
   });
 
   it("nas outras telas não aparece", () => {
-    expect(destinoDaTroca("outra", "gravador", true)).toBeNull();
+    expect(destinoDaTroca("outra", { aba: "gravador", hinoLembradoExiste: true })).toBeNull();
   });
 });
 
 describe("botão de troca rápida (I-49): mostrar e esconder ao rolar", () => {
   const base = TOPO_SEMPRE_VISIVEL + 500;
   it("descendo esconde; subindo mostra", () => {
-    expect(visivelAoRolar(true, base + FOLGA_DESCER, base)).toBe(false);
-    expect(visivelAoRolar(false, base - FOLGA_SUBIR, base)).toBe(true);
+    expect(visivelAoRolar(true, { atual: base + FOLGA_DESCER, anterior: base })).toBe(false);
+    expect(visivelAoRolar(false, { atual: base - FOLGA_SUBIR, anterior: base })).toBe(true);
   });
 
   it("movimento pequeno mantém o estado (sem piscar)", () => {
-    expect(visivelAoRolar(true, base + 1, base)).toBe(true);
-    expect(visivelAoRolar(false, base + 1, base)).toBe(false);
-    expect(visivelAoRolar(false, base - 1, base)).toBe(false);
+    expect(visivelAoRolar(true, { atual: base + 1, anterior: base })).toBe(true);
+    expect(visivelAoRolar(false, { atual: base + 1, anterior: base })).toBe(false);
+    expect(visivelAoRolar(false, { atual: base - 1, anterior: base })).toBe(false);
   });
 
   it("no topo fica sempre visível, mesmo descendo", () => {
-    expect(visivelAoRolar(false, 0, 0)).toBe(true);
-    expect(visivelAoRolar(false, TOPO_SEMPRE_VISIVEL, TOPO_SEMPRE_VISIVEL - 100)).toBe(true);
+    expect(visivelAoRolar(false, { atual: 0, anterior: 0 })).toBe(true);
+    expect(visivelAoRolar(false, { atual: TOPO_SEMPRE_VISIVEL, anterior: TOPO_SEMPRE_VISIVEL - 100 })).toBe(true);
   });
 });
 

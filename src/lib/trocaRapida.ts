@@ -14,19 +14,25 @@ export function rotaDaTroca(caminho: string): RotaDaTroca {
   return /^\/hino\/[^/]+\/?$/.test(caminho) ? "hino" : "outra";
 }
 
+/** Em que aba o app está e se há um hino lembrado para voltar. */
+export type ContextoDaTroca = { aba: string; hinoLembradoExiste: boolean };
+
 /**
  * Para onde o botão leva, ou `null` se não deve aparecer. No hino e na aba Metrônomo: sempre ao Gravador (no Metrônomo é para onde o círculo de gravar, desligado
  * sem fone, manda a pessoa). Na tela inicial: na aba Gravador, e só com hino lembrado que existe no hinário instalado (sem isso não há para onde voltar).
  */
-export function destinoDaTroca(rota: RotaDaTroca, aba: string, hinoLembradoExiste: boolean): DestinoDaTroca | null {
+export function destinoDaTroca(rota: RotaDaTroca, { aba, hinoLembradoExiste }: ContextoDaTroca): DestinoDaTroca | null {
   if (rota === "hino") return "gravador";
   if (rota === "inicio" && aba === "metronomo") return "gravador";
   if (rota === "inicio" && aba === "gravador" && hinoLembradoExiste) return "hino";
   return null;
 }
 
+/** A posição da rolagem agora e na leitura anterior. */
+export type Rolagem = { atual: number; anterior: number };
+
 /** Mostrar ou esconder pela direção da rolagem: no topo, sempre à vista; descendo esconde; subindo mostra; movimento pequeno mantém o que estava. */
-export function visivelAoRolar(visivel: boolean, atual: number, anterior: number): boolean {
+export function visivelAoRolar(visivel: boolean, { atual, anterior }: Rolagem): boolean {
   if (atual <= TOPO_SEMPRE_VISIVEL) return true;
   const delta = atual - anterior;
   if (delta >= FOLGA_DESCER) return false;

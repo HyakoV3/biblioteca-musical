@@ -40,42 +40,42 @@ const lista: [number, number][] = [[0, 0], [4, 1], [8, 0]]; // o compasso 0 volt
 
 describe("notasEm", () => {
   it("acende a nota que soa e troca na hora em que a próxima começa", () => {
-    expect(nomes(notasEm(lista, 0, porCompasso))).toEqual(["do"]);
-    expect(nomes(notasEm(lista, 0.99, porCompasso))).toEqual(["do"]);
-    expect(nomes(notasEm(lista, 1, porCompasso))).toEqual(["re"]);
-    expect(nomes(notasEm(lista, 2.5, porCompasso))).toEqual(["mi-ligada"]);
+    expect(nomes(notasEm({ lista, batida: 0 }, porCompasso))).toEqual(["do"]);
+    expect(nomes(notasEm({ lista, batida: 0.99 }, porCompasso))).toEqual(["do"]);
+    expect(nomes(notasEm({ lista, batida: 1 }, porCompasso))).toEqual(["re"]);
+    expect(nomes(notasEm({ lista, batida: 2.5 }, porCompasso))).toEqual(["mi-ligada"]);
   });
   it("acende todas as vozes que soam juntas", () => {
     const pc = [[nota("soprano", 0, 2), nota("tenor", 0, 1), nota("baixo", 1, 2)]];
-    expect(nomes(notasEm([[0, 0]], 0.5, pc))).toEqual(["soprano", "tenor"]);
-    expect(nomes(notasEm([[0, 0]], 1.5, pc))).toEqual(["soprano", "baixo"]);
+    expect(nomes(notasEm({ lista: [[0, 0]], batida: 0.5 }, pc))).toEqual(["soprano", "tenor"]);
+    expect(nomes(notasEm({ lista: [[0, 0]], batida: 1.5 }, pc))).toEqual(["soprano", "baixo"]);
   });
   it("a nota ligada que passa da barra continua acesa no compasso seguinte, e não mais que isso", () => {
-    expect(nomes(notasEm(lista, 4, porCompasso))).toEqual(["mi-ligada", "fa"]);
-    expect(nomes(notasEm(lista, 4.99, porCompasso))).toEqual(["mi-ligada", "fa"]);
-    expect(nomes(notasEm(lista, 5, porCompasso))).toEqual(["fa"]);
+    expect(nomes(notasEm({ lista, batida: 4 }, porCompasso))).toEqual(["mi-ligada", "fa"]);
+    expect(nomes(notasEm({ lista, batida: 4.99 }, porCompasso))).toEqual(["mi-ligada", "fa"]);
+    expect(nomes(notasEm({ lista, batida: 5 }, porCompasso))).toEqual(["fa"]);
   });
   it("depois de um salto de repetição a nota ligada do compasso de antes não fica acesa (os compassos escritos não são consecutivos)", () => {
     // o compasso 1 (índice 0) termina com a ligada "mi-ligada" (fim 5 > 4); a execução vai 1 (índice 0) → 2 (índice 1) → volta ao índice 0
     const salto: [number, number][] = [[0, 1], [4, 0]];
-    expect(nomes(notasEm(salto, 4.5, porCompasso))).toEqual(["do"]);
+    expect(nomes(notasEm({ lista: salto, batida: 4.5 }, porCompasso))).toEqual(["do"]);
     // sem salto (índices consecutivos), a ligada continua, como antes
-    expect(nomes(notasEm([[0, 0], [4, 1]], 4.5, porCompasso))).toEqual(["mi-ligada", "fa"]);
+    expect(nomes(notasEm({ lista: [[0, 0], [4, 1]], batida: 4.5 }, porCompasso))).toEqual(["mi-ligada", "fa"]);
   });
   it("na repetição o mesmo compasso acende de novo, com o início do item da vez", () => {
-    expect(nomes(notasEm(lista, 9, porCompasso))).toEqual(["re"]);
+    expect(nomes(notasEm({ lista, batida: 9 }, porCompasso))).toEqual(["re"]);
   });
   it("depois da última nota nada acende (o compasso continua, a cargo do destaque do compasso)", () => {
-    expect(notasEm(lista, 8 + 6, porCompasso)).toEqual([]);
-    expect(notasEm(lista, 100, porCompasso)).toEqual([]);
+    expect(notasEm({ lista, batida: 8 + 6 }, porCompasso)).toEqual([]);
+    expect(notasEm({ lista, batida: 100 }, porCompasso)).toEqual([]);
   });
   it("antes do primeiro compasso, com batida inválida ou lista vazia: nada", () => {
-    expect(notasEm([[1, 0]], 0.5, porCompasso)).toEqual([]);
-    expect(notasEm(lista, Number.NaN, porCompasso)).toEqual([]);
-    expect(notasEm([], 3, porCompasso)).toEqual([]);
+    expect(notasEm({ lista: [[1, 0]], batida: 0.5 }, porCompasso)).toEqual([]);
+    expect(notasEm({ lista, batida: Number.NaN }, porCompasso)).toEqual([]);
+    expect(notasEm({ lista: [], batida: 3 }, porCompasso)).toEqual([]);
   });
   it("índice de compasso fora do desenho não quebra", () => {
-    expect(notasEm([[0, 9]], 1, porCompasso)).toEqual([]);
+    expect(notasEm({ lista: [[0, 9]], batida: 1 }, porCompasso)).toEqual([]);
   });
   it("posicaoEm devolve a posição na lista (não o índice do compasso)", () => {
     expect(posicaoEm(lista, 9)).toBe(2);
@@ -86,13 +86,13 @@ describe("notasEm", () => {
 describe("notasDoPonto", () => {
   const c: Compassos = { normal: [[0, 0]], introducao: [[0, 1]], final: [[0, 1]] } as Compassos;
   it("usa a lista da parte: introdução, vez normal e final (só na última vez)", () => {
-    expect(nomes(notasDoPonto(c, { parte: "intro", batida: 1, final: false }, porCompasso))).toEqual(["fa"]);
-    expect(nomes(notasDoPonto(c, { parte: 1, batida: 1, final: false }, porCompasso))).toEqual(["re"]);
-    expect(nomes(notasDoPonto(c, { parte: 1, batida: 1, final: true }, porCompasso))).toEqual(["fa"]);
+    expect(nomes(notasDoPonto({ compassos: c, ponto: { parte: "intro", batida: 1, final: false } }, porCompasso))).toEqual(["fa"]);
+    expect(nomes(notasDoPonto({ compassos: c, ponto: { parte: 1, batida: 1, final: false } }, porCompasso))).toEqual(["re"]);
+    expect(nomes(notasDoPonto({ compassos: c, ponto: { parte: 1, batida: 1, final: true } }, porCompasso))).toEqual(["fa"]);
   });
   it("sem compassos ou sem ponto: nada", () => {
-    expect(notasDoPonto(null, { parte: 1, batida: 0, final: false }, porCompasso)).toEqual([]);
-    expect(notasDoPonto(c, null, porCompasso)).toEqual([]);
+    expect(notasDoPonto({ compassos: null, ponto: { parte: 1, batida: 0, final: false } }, porCompasso)).toEqual([]);
+    expect(notasDoPonto({ compassos: c, ponto: null }, porCompasso)).toEqual([]);
   });
 });
 
@@ -140,9 +140,9 @@ describe("ligadura: a luz corre pela curva", () => {
     const curvaDela: NotaDoDesenho<string> = { el: "curva", t: 0, f: 2, ligadura: true };
     const segunda = nota("b", 2, 4);
     const porCompasso = [[primeira, curvaDela, segunda]];
-    expect(acesasEm(lista, 1, porCompasso).map((a) => [a.n.el, a.local])).toEqual([["a", 1], ["curva", 1]]);
-    expect(acesasEm(lista, 2, porCompasso).map((a) => a.n.el)).toEqual(["b"]);
-    expect(notasEm(lista, 1, porCompasso).map((n) => n.el)).toEqual(["a", "curva"]);
+    expect(acesasEm({ lista, batida: 1 }, porCompasso).map((a) => [a.n.el, a.local])).toEqual([["a", 1], ["curva", 1]]);
+    expect(acesasEm({ lista, batida: 2 }, porCompasso).map((a) => a.n.el)).toEqual(["b"]);
+    expect(notasEm({ lista, batida: 1 }, porCompasso).map((n) => n.el)).toEqual(["a", "curva"]);
   });
 });
 

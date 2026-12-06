@@ -56,13 +56,19 @@ export function progressoDaCurva(n: TempoDaNota, local: number): number {
   return Number.isFinite(p) ? Math.min(1, Math.max(0, p)) : 0;
 }
 
+/** Um instante da música: a batida e o compasso em cada item de `lista` (o começo na régua e o compasso escrito). */
+export type Instante = { lista: readonly InicioDeCompasso[]; batida: number };
+
+/** Onde se está na partitura: os compassos do hino e o ponto da reprodução. */
+export type Posicao = { compassos: Compassos | null | undefined; ponto: PontoDeCompasso | null };
+
 /**
  * As notas e pausas que soam em `batida`, dado o compasso em cada item de `lista` e as notas de cada compasso escrito. Olha o compasso que
  * toca e alguns antes dele, se forem os anteriores no papel (a nota ligada que atravessa a barra). A ordem é a do tempo (do compasso mais antigo ao que toca). Vazio antes do primeiro compasso, com a batida
  * inválida ou depois da última nota.
  */
-export function notasEm<E>(lista: readonly InicioDeCompasso[], batida: number, porCompasso: readonly (readonly NotaDoDesenho<E>[])[]): NotaDoDesenho<E>[] {
-  return acesasEm(lista, batida, porCompasso).map((a) => a.n);
+export function notasEm<E>(instante: Instante, porCompasso: readonly (readonly NotaDoDesenho<E>[])[]): NotaDoDesenho<E>[] {
+  return acesasEm(instante, porCompasso).map((a) => a.n);
 }
 
 /** As notas do compasso que soam no instante `local` (em batidas, dentro dele). */
@@ -73,7 +79,7 @@ export type Acesa<E> = { n: NotaDoDesenho<E>; local: number };
 
 const acesasNoCompasso = <E>(notas: readonly NotaDoDesenho<E>[], local: number): Acesa<E>[] => soandoEm(notas, local).map((n) => ({ n, local }));
 
-export function acesasEm<E>(lista: readonly InicioDeCompasso[], batida: number, porCompasso: readonly (readonly NotaDoDesenho<E>[])[]): Acesa<E>[] {
+export function acesasEm<E>({ lista, batida }: Instante, porCompasso: readonly (readonly NotaDoDesenho<E>[])[]): Acesa<E>[] {
   const atual = posicaoEm(lista, batida);
   if (atual === null) return [];
   // Só olha para trás enquanto os compassos ESCRITOS forem consecutivos: a ligadura une um compasso ao que vem logo depois no papel, e depois de um salto
@@ -85,17 +91,17 @@ export function acesasEm<E>(lista: readonly InicioDeCompasso[], batida: number, 
 }
 
 /** As notas que soam neste ponto da música (a lista certa: introdução, vez normal ou final), ou vazio se não há. */
-export function notasDoPonto<E>(c: Compassos | null | undefined, p: PontoDeCompasso | null, porCompasso: readonly (readonly NotaDoDesenho<E>[])[]): NotaDoDesenho<E>[] {
+export function notasDoPonto<E>({ compassos: c, ponto: p }: Posicao, porCompasso: readonly (readonly NotaDoDesenho<E>[])[]): NotaDoDesenho<E>[] {
   if (!c || !p) return [];
   const lista = listaDoPonto(c, p);
-  return lista ? notasEm(lista, p.batida, porCompasso) : [];
+  return lista ? notasEm({ lista, batida: p.batida }, porCompasso) : [];
 }
 
 /** Como `notasDoPonto`, com o instante local de cada uma. */
-export function acesasDoPonto<E>(c: Compassos | null | undefined, p: PontoDeCompasso | null, porCompasso: readonly (readonly NotaDoDesenho<E>[])[]): Acesa<E>[] {
+export function acesasDoPonto<E>({ compassos: c, ponto: p }: Posicao, porCompasso: readonly (readonly NotaDoDesenho<E>[])[]): Acesa<E>[] {
   if (!c || !p) return [];
   const lista = listaDoPonto(c, p);
-  return lista ? acesasEm(lista, p.batida, porCompasso) : [];
+  return lista ? acesasEm({ lista, batida: p.batida }, porCompasso) : [];
 }
 
 /** Duas listas de notas são a mesma (os mesmos elementos, na mesma ordem)? Para só mexer no desenho quando o conjunto muda. */
