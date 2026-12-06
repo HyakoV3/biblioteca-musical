@@ -137,18 +137,21 @@ describe("precisaDecidir", () => {
 
 describe("faixaUtil", () => {
   afterEach(() => vi.unstubAllGlobals());
-  function tela(cabecalho: number | null, miniplayer: string, navegacao: string, altura: number) {
+  type Tela = { cabecalho: number | null; miniplayer: string; navegacao: string; altura: number };
+  const elementoComBase = (bottom: number) => ({ getBoundingClientRect: () => ({ bottom }) });
+  function tela({ cabecalho, miniplayer, navegacao, altura }: Tela) {
     const css: Record<string, string> = { "--altura-miniplayer": miniplayer, "--altura-navegacao": navegacao };
-    vi.stubGlobal("document", { querySelector: () => (cabecalho === null ? null : { getBoundingClientRect: () => ({ bottom: cabecalho }) }), documentElement: {} });
+    const cabecalhoNaTela = cabecalho === null ? null : elementoComBase(cabecalho);
+    vi.stubGlobal("document", { querySelector: () => cabecalhoNaTela, documentElement: {} });
     vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: (n: string) => css[n] }));
     vi.stubGlobal("window", { innerHeight: altura });
   }
   it("vai da base do cabeçalho ao topo do miniplayer e das abas", () => {
-    tela(50, "60", "40", 800);
+    tela({ cabecalho: 50, miniplayer: "60", navegacao: "40", altura: 800 });
     expect(faixaUtil()).toEqual({ topo: 50, base: 700 });
   });
   it("sem cabeçalho e sem barras (variáveis ausentes), é a janela inteira", () => {
-    tela(null, "", "", 500);
+    tela({ cabecalho: null, miniplayer: "", navegacao: "", altura: 500 });
     expect(faixaUtil()).toEqual({ topo: 0, base: 500 });
   });
 });

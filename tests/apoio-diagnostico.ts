@@ -77,6 +77,11 @@ export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: stri
     return osc;
   };
 
+  const ganhoFalso = () => ({ gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} });
+  const ligarMicrofone = (a: { __mic?: boolean }) => {
+    a.__mic = true;
+    micFonte = a;
+  };
   const novoContexto = (indice: number) => {
     const cenario: Cenario = { ...padrao, ...(cenarios[Math.min(indice, cenarios.length - 1)] ?? {}) };
     const info = { cenario, tons: [] as { hz: number; ini: number }[] };
@@ -98,10 +103,10 @@ export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: stri
         ctx.state = "closed";
         log.ctxFechados++;
       },
-      createGain: () => ({ gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} }),
+      createGain: ganhoFalso,
       createDynamicsCompressor: () => ({ connect() {} }),
       createOscillator: () => criarOscilador(info),
-      createMediaStreamSource: () => ({ connect: (a: { __mic?: boolean }) => { a.__mic = true; micFonte = a; } }),
+      createMediaStreamSource: () => ({ connect: ligarMicrofone }),
       createAnalyser: () => criarAnalisador(info, cenario),
     };
     return ctx as unknown as AudioContext;

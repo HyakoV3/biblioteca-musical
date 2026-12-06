@@ -4,9 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => {
   const dados = new Map<string, string>();
   vi.stubGlobal("localStorage", { getItem: (k: string) => dados.get(k) ?? null, setItem: (k: string, v: string) => void dados.set(k, v), removeItem: (k: string) => void dados.delete(k), clear: () => dados.clear() });
-  return {
-    biblioteca: { pacote: null as { exemplo: boolean; partituras: Record<string, number[]> } | null, importar: vi.fn() },
-  };
+  const biblioteca = { pacote: null as { exemplo: boolean; partituras: Record<string, number[]> } | null, importar: vi.fn() };
+  return { biblioteca };
 });
 vi.mock("../src/lib/biblioteca.svelte", () => ({ biblioteca: m.biblioteca }));
 

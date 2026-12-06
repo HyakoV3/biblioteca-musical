@@ -37,13 +37,14 @@ describe("estilos de cor", () => {
     // Executa o script de verdade num contexto isolado: aplica o que está salvo e não cria variável global.
     const executar = (salvo: Record<string, string>) => {
       const script = appHtml.match(/<script>([\s\S]*?)<\/script>/i)?.[1] ?? "";
-      const documento = { documentElement: { dataset: {} as Record<string, string> } };
+      const dataset: Record<string, string> = {};
+      const documento = { documentElement: { dataset } };
       const contexto: Record<string, unknown> = {
         localStorage: { getItem: (k: string) => salvo[k] ?? null },
         document: documento,
       };
       runInNewContext(script, contexto);
-      return { aplicado: documento.documentElement.dataset, globais: Object.keys(contexto).sort() };
+      return { aplicado: dataset, globais: Object.keys(contexto).sort() };
     };
 
     it("aplica o modo e o estilo salvos antes da primeira pintura", () => {

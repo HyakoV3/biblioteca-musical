@@ -21,13 +21,12 @@ const codigoDe = async (p: Promise<unknown>) => {
 /** Um corpo que entrega os `pedacos` e depois fica parado (nunca termina) se `travar`. */
 function corpo(pedacos: Uint8Array[], travar = false): ReadableStream<Uint8Array> {
   let i = 0;
-  return new ReadableStream({
-    pull(c) {
-      if (i < pedacos.length) c.enqueue(pedacos[i++]);
-      else if (!travar) c.close();
-      else return new Promise(() => {}); // a rede parou
-    },
-  });
+  const pull = (c: ReadableStreamDefaultController<Uint8Array>) => {
+    if (i < pedacos.length) c.enqueue(pedacos[i++]);
+    else if (!travar) c.close();
+    else return new Promise<void>(() => {}); // a rede parou
+  };
+  return new ReadableStream({ pull });
 }
 
 beforeEach(() => {

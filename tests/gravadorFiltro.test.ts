@@ -56,6 +56,8 @@ class ContextoFalso {
   }
 }
 
+const navegadorComMicrofone = { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [new Trilha()] }) } };
+
 function preparar(taxa = 48000) {
   fonte = novoNo();
   vi.stubGlobal("MediaRecorder", RecorderFalso);
@@ -68,7 +70,7 @@ function preparar(taxa = 48000) {
       }
     },
   );
-  vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [new Trilha()] }) } });
+  vi.stubGlobal("navigator", navegadorComMicrofone);
 }
 
 afterEach(() => {

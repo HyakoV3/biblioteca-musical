@@ -6,14 +6,12 @@ const m = vi.hoisted(() => {
   const dados = new Map<string, string>();
   // O ambiente de teste é Node: um armazenamento de mentira, no lugar do localStorage do navegador.
   vi.stubGlobal("localStorage", { getItem: (k: string) => dados.get(k) ?? null, setItem: (k: string, v: string) => void dados.set(k, v), removeItem: (k: string) => void dados.delete(k), clear: () => dados.clear() });
-  return {
-  baixarEInstalar: vi.fn(),
-  biblioteca: {
+  const biblioteca = {
     pacote: null as { exemplo: boolean; partituras: Record<string, number[]> } | null,
     importarPartituras: vi.fn(),
     removerPartituras: vi.fn(),
-  },
   };
+  return { baixarEInstalar: vi.fn(), biblioteca };
 });
 
 vi.mock("../src/lib/biblioteca.svelte", () => ({ biblioteca: m.biblioteca }));

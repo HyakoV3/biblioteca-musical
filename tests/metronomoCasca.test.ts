@@ -60,8 +60,11 @@ class OscFalso {
     this.fim = t;
   }
 }
+function parametroFalso() {
+  return { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} };
+}
 function ganhoFalso() {
-  return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect: (n: unknown) => n, disconnect() {} };
+  return { gain: parametroFalso(), connect: (n: unknown) => n, disconnect() {} };
 }
 function contextoFalso() {
   const oscs: OscFalso[] = [];
