@@ -14,17 +14,23 @@
   let aberto = $state(false);
   let todas = $state.raw<readonly MetaGravacao[]>([]);
   let liberando = $state(false);
-  let erro = $state(false);
+  let erroLeitura = $state(false); // a leitura falhou: o aviso fica no cartão
+  let erroApagar = $state(false); // apagar falhou: o aviso vai DENTRO do diálogo (o modal cobre o cartão)
+  let abrindo = false; // ignora o segundo toque enquanto a leitura corre
   let botao = $state<HTMLButtonElement | null>(null);
 
   async function abrirLiberar() {
-    erro = false;
+    if (abrindo) return;
+    abrindo = true;
+    erroLeitura = erroApagar = false;
     try {
       todas = await gravacoes.listarTodas(); // lê só os metadados, na hora de abrir
       liberando = true;
     } catch (e) {
       console.warn("ajustes: não foi possível ler as gravações", e);
-      erro = true;
+      erroLeitura = true;
+    } finally {
+      abrindo = false;
     }
   }
   async function apagar(ids: string[]): Promise<boolean> {
@@ -35,7 +41,7 @@
       return true;
     } catch (e) {
       console.warn("ajustes: não foi possível apagar várias", e);
-      erro = true;
+      erroApagar = true;
       return false;
     }
   }
@@ -49,10 +55,10 @@
   <p class="meta">{t("ajustes.aviso_guardada_ajuda")}</p>
   <button class="botao liberar" id="liberar-espaco" bind:this={botao} onclick={abrirLiberar}>{t("gravador.liberar")}</button>
   <p class="meta">{t("ajustes.liberar_ajuda")}</p>
-  {#if erro}<p class="meta" id="liberar-erro" role="alert">{t("ajustes.liberar_erro")}</p>{/if}
+  {#if erroLeitura}<p class="meta" id="liberar-erro" role="alert">{t("ajustes.liberar_erro_leitura")}</p>{/if}
 </Cartao>
 {#if liberando}
-  <LiberarEspaco {todas} agora={Date.now()} aoApagar={apagar} aoFechar={() => (liberando = false)} aoConcluir={() => botao?.focus()} />
+  <LiberarEspaco {todas} agora={Date.now()} aoApagar={apagar} erro={erroApagar} aoFechar={() => ((liberando = false), (erroApagar = false))} aoConcluir={() => botao?.focus()} />
 {/if}
 
 <style>
