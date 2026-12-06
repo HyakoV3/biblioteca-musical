@@ -234,5 +234,5 @@
   .acoes { display: flex; gap: var(--espaco); flex-wrap: wrap; }
   .acoes .botao { flex: 1; }
   .arquivo summary { cursor: pointer; min-height: var(--toque-minimo); display: flex; align-items: center; color: var(--suave); }
-  .arquivo pre { margin: 0; max-height: 14rem; overflow: auto; font-size: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.5rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); }
+  .arquivo pre { margin: 0; max-height: 14rem; overflow: auto; overscroll-behavior: contain; font-size: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.5rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); }
 </style>

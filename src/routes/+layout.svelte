@@ -150,6 +150,9 @@
      o anel de foco do teclado (:focus-visible) não muda. */
   :global(*) { -webkit-tap-highlight-color: transparent; }
   :global(button, [role="tab"], [role="button"], summary, label, nav a, .botao) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* Sem puxar para atualizar nem o elástico/brilho de fim de rolagem na página (o app não recarrega assim). As listas que rolam por conta própria usam `overscroll-behavior-y: contain` (a rolagem delas
+     não vaza para a página). */
+  :global(html, body) { overscroll-behavior: none; }
   :global(body) { margin: 0; -webkit-text-size-adjust: 100%; padding-left: var(--largura-trilho, 0rem); }
   /* Anel de foco visível para teclado e leitores de tela com navegação por foco. */
   :global(:focus-visible) { outline: var(--anel-foco); outline-offset: var(--anel-foco-recuo); }

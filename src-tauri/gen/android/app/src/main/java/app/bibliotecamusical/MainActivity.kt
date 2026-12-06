@@ -2,6 +2,7 @@ package app.bibliotecamusical
 
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.webkit.WebView
 import android.graphics.Color
 import androidx.activity.SystemBarStyle
@@ -34,6 +35,8 @@ class MainActivity : TauriActivity() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
     // Quando o serviço de áudio acaba com o app ainda em segundo plano, garante que a WebView esteja pausada (senão o JavaScript e a renderização gastariam bateria à toa).
     ServicoAudio.aoOcioso = { runOnUiThread { pausarSeOcioso() } }
+    // Sem o brilho/elástico de fim de rolagem nem o gesto de puxar para atualizar: no app não há o que recarregar, e o efeito só atrapalha (o CSS `overscroll-behavior` cobre o resto).
+    webView.overScrollMode = View.OVER_SCROLL_NEVER
     registrarPontes(webView)
   }
 
