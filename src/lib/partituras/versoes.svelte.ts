@@ -10,14 +10,14 @@ type Versoes = Partial<Record<Tom, string>>;
 const lerGuardado = (): string | null => (typeof localStorage === "undefined" ? null : localStorage.getItem(CHAVE_VERSOES));
 
 function ler(): Versoes {
-  let bruto: unknown;
+  let lidas: Versoes = {};
   try {
-    bruto = JSON.parse(lerGuardado() ?? "{}");
+    const bruto: unknown = JSON.parse(lerGuardado() ?? "{}");
+    if (typeof bruto === "object" && bruto !== null) lidas = Object.fromEntries(Object.entries(bruto).filter(([tom, sha]) => ehTom(tom) && typeof sha === "string"));
   } catch {
-    return {};
+    /* sem armazenamento ou JSON inválido: nada instalado registrado */
   }
-  if (typeof bruto !== "object" || bruto === null) return {};
-  return Object.fromEntries(Object.entries(bruto).filter(([tom, sha]) => ehTom(tom) && typeof sha === "string"));
+  return lidas;
 }
 
 let atuais = $state<Versoes>(ler());

@@ -14,8 +14,9 @@ export async function reagendar(batida: number, pausado: boolean): Promise<boole
   if (!est.atual || !c || !motor.agendado) return false;
   motor.trocando = true;
   const g = motor.geracao;
+  const de = { batida, pausado };
   try {
-    return await reagendarSom(c, motor.agendado.vozes, { batida, pausado }, g);
+    return await reagendarSom(c, motor.agendado.vozes, de, g);
   } catch (e) {
     return falhouAoReagendar(e, g);
   } finally {

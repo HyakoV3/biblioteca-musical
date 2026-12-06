@@ -69,38 +69,28 @@ const ocupado = (id: string) => ["baixando", "conferindo", "instalando"].include
 async function baixar(id: string) {
   const pacote = achar(id);
   if (ocupado(id)) return;
-  andamentos[id] = emFase("baixando");
+  andamentos[id] = { fase: "baixando", progresso: 0, erro: "" };
+  const gravados: string[] = [];
   try {
     if (!armazenamento.disponivel()) throw new ErroPacote("armazenamento", "o aparelho não oferece o Cache API");
     await armazenamento.pedirPersistencia();
-    const zip = await baixarZip(pacote.url, bytesParaBaixar(pacote), (f) => (andamentos[id] = emFase("baixando", f)));
-    andamentos[id] = emFase("conferindo", 1);
+    const zip = await baixarZip(pacote.url, bytesParaBaixar(pacote), (f) => (andamentos[id] = { fase: "baixando", progresso: f, erro: "" }));
+    andamentos[id] = { fase: "conferindo", progresso: 1, erro: "" };
     const arquivos = await extrairEConferir(zip, pacote);
-    andamentos[id] = emFase("instalando"); // gravar no Cache API pode demorar em pacote grande
-    await gravarTodos(arquivos);
+    andamentos[id] = { fase: "instalando", progresso: 0, erro: "" }; // gravar no Cache API pode demorar em pacote grande
+    try {
+      for (const [nome, dados] of arquivos) {
+        await armazenamento.guardar(nome, dados, await sha256Hex(dados));
+        gravados.push(nome);
+      }
+    } catch (e) {
+      await armazenamento.apagar(gravados).catch(() => {}); // não deixa um pacote pela metade
+      throw new ErroPacote("armazenamento", String(e));
+    }
     await atualizar();
     andamentos[id] = OCIOSO;
   } catch (e) {
-    andamentos[id] = falhou(e instanceof ErroPacote ? e.codigo : "outro");
-  }
-}
-
-const emFase = (fase: Andamento["fase"], progresso = 0): Andamento => ({ fase, progresso, erro: "" });
-const falhou = (erro: Andamento["erro"]): Andamento => ({ fase: "erro", progresso: 0, erro });
-
-/** Grava os arquivos conferidos no Cache; se um falhar, apaga os já gravados (não deixa um pacote pela metade). */
-async function gravarTodos(arquivos: Map<string, Uint8Array>): Promise<void> {
-  const gravados: string[] = [];
-  await gravarUmPorUm(arquivos, gravados).catch(async (e) => {
-    await armazenamento.apagar(gravados).catch(() => {});
-    throw new ErroPacote("armazenamento", String(e));
-  });
-}
-
-async function gravarUmPorUm(arquivos: Map<string, Uint8Array>, gravados: string[]): Promise<void> {
-  for (const [nome, dados] of arquivos) {
-    await armazenamento.guardar(nome, dados, await sha256Hex(dados));
-    gravados.push(nome);
+    andamentos[id] = { fase: "erro", progresso: 0, erro: e instanceof ErroPacote ? e.codigo : "outro" };
   }
 }
 
@@ -111,7 +101,7 @@ async function remover(id: string) {
     await armazenamento.apagar(pacote.arquivos.map((a) => a.arquivo));
     andamentos[id] = OCIOSO;
   } catch {
-    andamentos[id] = falhou("armazenamento"); // o Cache pode recusar (disco cheio, cota, perfil bloqueado)
+    andamentos[id] = { fase: "erro", progresso: 0, erro: "armazenamento" }; // o Cache pode recusar (disco cheio, cota, perfil bloqueado)
   } finally {
     await atualizar(); // o que realmente ficou no Cache, com erro ou sem
   }

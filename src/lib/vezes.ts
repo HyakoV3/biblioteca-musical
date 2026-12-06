@@ -68,14 +68,13 @@ export function partesDoTudo(h: HinoComFinal, total: number, pausa = 0): ParteDo
   const brutas: { parte: "intro" | number; vozes: Voz[] }[] = [];
   if (temIntroducao(h)) brutas.push({ parte: "intro", vozes: h.introducao!.vozes });
   for (let vez = 1; vez <= Math.max(1, total); vez++) brutas.push({ parte: vez, vozes: vozesDaVez(h, vez, total) });
-  const partes: ParteDoTudo[] = [];
   let desloc = 0;
-  for (const { parte, vozes } of brutas) {
-    const fim = desloc + duracaoEmBatidas(vozes);
-    partes.push({ parte, inicio: desloc, fim, vozes });
+  return brutas.map(({ parte, vozes }) => {
+    const inicio = desloc;
+    const fim = inicio + duracaoEmBatidas(vozes);
     desloc = fim + folga;
-  }
-  return partes;
+    return { parte, inicio, fim, vozes };
+  });
 }
 
 /**
@@ -84,7 +83,13 @@ export function partesDoTudo(h: HinoComFinal, total: number, pausa = 0): ParteDo
  */
 export function montarTudo(h: HinoComFinal, total: number, pausa = 0): Voz[] {
   const partes = partesDoTudo(h, total, pausa);
-  return h.vozes.map((voz, i) => ({ nome: voz.nome, notas: partes.flatMap(({ inicio, vozes }) => vozes[i].notas.map(([ini, dur, midi]): Nota => [ini + inicio, dur, midi])) }));
+  return h.vozes.map((voz, i) => {
+    const notas: Nota[] = [];
+    for (const { inicio, vozes } of partes) {
+      for (const [ini, dur, midi] of vozes[i].notas) notas.push([ini + inicio, dur, midi]);
+    }
+    return { nome: voz.nome, notas };
+  });
 }
 
 /**

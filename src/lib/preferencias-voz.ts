@@ -18,12 +18,14 @@ const ehObjetoSimples = (v: unknown): v is Record<string, unknown> => !!v && typ
 const objetoOuVazio = (obj: unknown): Record<string, unknown> => (ehObjetoSimples(obj) ? obj : {});
 
 function lerTudo(): Record<string, unknown> {
+  let tudo: Record<string, unknown> = {};
   try {
     const bruto = localStorage.getItem(CHAVE);
-    return objetoOuVazio(JSON.parse(bruto ?? "{}"));
+    tudo = objetoOuVazio(JSON.parse(bruto ?? "{}") as unknown);
   } catch {
-    return {};
+    /* sem armazenamento ou JSON inválido: vale o vazio */
   }
+  return tudo;
 }
 
 /** O gravado só vale na voz para a qual ele existe (um baixo não aceita a flauta gravada guardada de outra voz). */

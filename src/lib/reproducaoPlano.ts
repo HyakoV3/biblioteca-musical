@@ -75,7 +75,7 @@ export type Plano = { total: number; partes: ReturnType<typeof partesDoTudo>; vo
  * "tudo" = o hino como é cantado, com uma pausa entre as partes (em segundos, então vale em batidas conforme o
  * andamento escolhido); "intro" = só a introdução; um número = só aquela vez, direto.
  */
-export function planejar(hino: Hino, parte: Parte, andamento: number): Plano {
+export function planejar(hino: Hino, { parte, andamento }: { parte: Parte; andamento: number }): Plano {
   const total = vezesDoHino(hino);
   const pausa = (PAUSA_ENTRE_PARTES_S * andamento) / 60;
   const partes = partesDoTudo(hino, total, pausa);
@@ -105,7 +105,7 @@ export function descreverTocando(o: { hino: Hino; parte: Parte; c: Config; plano
 export type Ponto = { parte: "intro" | number; batida: number; duracao: number; final: boolean };
 
 /** A posição, dado o que toca e o tempo que se ouve (em segundos). Nulo se `numero` não é o hino que toca ou pausa. */
-export function pontoDoHino(atual: Tocando | null, estado: Estado, numero: number, audivel: () => number): Ponto | null {
+export function pontoDoHino({ atual, estado, numero }: { atual: Tocando | null; estado: Estado; numero: number }, audivel: () => number): Ponto | null {
   if (!atual || atual.numero !== numero || estado === "parado") return null;
   const batida = (audivel() * atual.andamento) / 60;
   const parte = atual.parte === "tudo" ? parteNaBatida(atual.marcos, batida) : atual.parte;
@@ -119,7 +119,7 @@ export function pontoDoHino(atual: Tocando | null, estado: Estado, numero: numbe
 }
 
 /** Qual parte está tocando ("intro" ou o número da vez). Em "tudo" acompanha a música; na pausa entre duas partes vale a que acabou de terminar. Nulo se nada toca ou pausa. */
-export function parteTocandoDe(atual: Tocando | null, estado: Estado, decorrido: number): "intro" | number | null {
+export function parteTocandoDe({ atual, estado, decorrido }: { atual: Tocando | null; estado: Estado; decorrido: number }): "intro" | number | null {
   if (!atual || estado === "parado") return null;
   if (atual.parte !== "tudo") return atual.parte;
   return parteNaBatida(atual.marcos, (decorrido * atual.andamento) / 60);

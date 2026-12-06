@@ -104,15 +104,14 @@ export class RolagemDaPartitura {
     const el = unidadesDeLinha(folha);
     const atual = el[linha]?.getBoundingClientRect();
     if (!atual || atual.height === 0) return; // sem layout (painel escondido)
-    const doc = document.documentElement;
     const alvo = alvoDaRolagem({
       linha,
       atual,
       seguinte: el[linha + 1]?.getBoundingClientRect() ?? null,
       faixa: faixaUtil(),
       scrollY: window.scrollY,
-      scrollMax: doc.scrollHeight - window.innerHeight,
-      folga: FOLGA_REM * (parseFloat(getComputedStyle(doc).fontSize) || 16),
+      scrollMax: document.documentElement.scrollHeight - window.innerHeight,
+      folga: FOLGA_REM * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16),
     });
     // Sem `behavior`: a suavidade (ou o corte seco, com "reduzir movimento") vem do CSS (movimento.css).
     if (alvo !== null) window.scrollTo({ top: alvo });

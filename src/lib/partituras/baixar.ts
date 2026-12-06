@@ -35,7 +35,7 @@ export type Dependencias<T> = {
  * File Browser) entrega a pasta inteira em zip, com o zip das partituras dentro. Nos dois casos só passa o que tem EXATAMENTE o tamanho e o
  * SHA-256 do manifesto (`ErroPacote("integridade")` senão).
  */
-export async function zipConferido(baixado: Uint8Array, pacote: PacotePartituras, dep: Pick<Dependencias<unknown>, "sha256" | "extrairDaPasta">): Promise<Uint8Array> {
+export async function zipConferido({ baixado, pacote }: { baixado: Uint8Array; pacote: PacotePartituras }, dep: Pick<Dependencias<unknown>, "sha256" | "extrairDaPasta">): Promise<Uint8Array> {
   if (baixado.length === pacote.bytes && (await dep.sha256(baixado)) === pacote.sha256.toLowerCase()) return baixado;
   return dep.extrairDaPasta(baixado, pacote);
 }
@@ -59,7 +59,7 @@ export async function baixarEInstalar<T>(
   aoMudar("baixando", 0);
   const baixado = await dep.baixar(pacote.url, pacote.bytes, (f) => aoMudar("baixando", f));
   aoMudar("conferindo", 1);
-  const zip = await zipConferido(baixado, pacote, dep);
+  const zip = await zipConferido({ baixado, pacote }, dep);
   aoMudar("instalando", 0);
   return dep.instalar(zip, (f) => aoMudar("instalando", f));
 }

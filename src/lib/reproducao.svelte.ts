@@ -15,7 +15,7 @@ async function tocar(hino: Hino, parte: Parte = "tudo") {
   est.erro = "";
   const g = motor.geracao;
   try {
-    await iniciarSom(hino, parte, g);
+    await iniciarSom(hino, parte);
   } catch (e) {
     falhouAoTocar(e, g);
   } finally {
@@ -24,9 +24,10 @@ async function tocar(hino: Hino, parte: Parte = "tudo") {
 }
 
 /** O som do hino: agenda, e só então (se Parar não foi tocado no meio) passa a "tocando". */
-async function iniciarSom(hino: Hino, parte: Parte, g: number) {
+async function iniciarSom(hino: Hino, parte: Parte) {
+  const g = motor.geracao; // chamada logo no começo de `tocar`: é a mesma geração que ele guardou
   const c = config(hino);
-  const plano = planejar(hino, parte, c.andamento);
+  const plano = planejar(hino, { parte, andamento: c.andamento });
   pararRelogio();
   // Os ajustes de quando o som foi agendado, em cópia: a configuração é viva e a pessoa pode mexer nela enquanto o áudio carrega.
   const copia = { andamento: c.andamento, transposicao: c.transposicao, instrumentos: [...c.instrumentos] };
@@ -105,7 +106,7 @@ function limpar() {
  * hino `numero` não é o que está tocando ou pausado. Não é reativo: quem chama lê a cada quadro.
  */
 function ponto(numero: number): Ponto | null {
-  return pontoDoHino(est.atual, est.estado, numero, () => sint.audivel());
+  return pontoDoHino({ atual: est.atual, estado: est.estado, numero }, () => sint.audivel());
 }
 
 export const reproducao = {
@@ -127,7 +128,7 @@ export const reproducao = {
    * partes vale a que acabou de terminar. Nulo se não há nada tocando ou pausado.
    */
   get parteTocando(): "intro" | number | null {
-    return parteTocandoDe(est.atual, est.estado, est.decorrido);
+    return parteTocandoDe({ atual: est.atual, estado: est.estado, decorrido: est.decorrido });
   },
   get duracao() {
     return est.duracao;

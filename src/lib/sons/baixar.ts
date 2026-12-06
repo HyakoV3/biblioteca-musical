@@ -78,10 +78,10 @@ interface Controle {
   encerrar: () => void;
 }
 
-/** O que `baixarZip` pede ao download: o endereço, a estimativa do tamanho, o aviso de progresso e o controle de tempo e limite. */
+/** O que `baixarZip` pede ao download. */
 type Pedido = { url: string; estimativa: number; aoProgredir: ((fracao: number) => void) | undefined; controle: Controle };
 
-/** O controle com o aviso do quanto já chegou (em bytes) para a leitura em pedaços. */
+/** O controle mais o aviso de quantos bytes já chegaram. */
 type ControleComAviso = Controle & { aoAvancar: (feito: number) => void };
 
 async function baixarComControle({ url, estimativa, aoProgredir, controle }: Pedido): Promise<Uint8Array> {
@@ -102,8 +102,7 @@ async function abrirResposta(url: string, { signal, estouro }: Controle): Promis
   try {
     return await Promise.race([fetchNativo(url, { method: "GET", signal, connectTimeout: TEMPO_DE_CONEXAO_MS }), estouro]);
   } catch (e) {
-    if (e instanceof ErroPacote) throw e;
-    throw new ErroPacote("rede", String(e));
+    throw comoErroDeRede(e);
   }
 }
 
@@ -116,13 +115,10 @@ async function lerDeUmaVez(resposta: Response, { armar, estouro, limite }: Contr
 }
 
 async function lerEmPedacos(leitor: ReadableStreamDefaultReader<Uint8Array>, controle: ControleComAviso): Promise<Uint8Array> {
-  let partes: Uint8Array[];
-  try {
-    partes = await acumular(leitor, controle);
-  } catch (e) {
+  const partes = await acumular(leitor, controle).catch((e) => {
     leitor.cancel().catch(() => {}); // solta a conexão (no caso do tempo estourado, ela ainda está aberta)
     throw comoErroDeRede(e);
-  }
+  });
   return juntar(partes);
 }
 
@@ -138,12 +134,10 @@ async function acumular(leitor: ReadableStreamDefaultReader<Uint8Array>, control
     if (done) return partes;
     partes.push(value);
     feito += value.length;
-    if (feito > controle.limite) await recusarPorTamanho(leitor, controle.limite);
+    if (feito > controle.limite) {
+      await leitor.cancel();
+      throw new ErroPacote("tamanho", `zip passou de ${controle.limite} bytes`);
+    }
     controle.aoAvancar(feito);
   }
-}
-
-async function recusarPorTamanho(leitor: ReadableStreamDefaultReader<Uint8Array>, limite: number): Promise<never> {
-  await leitor.cancel();
-  throw new ErroPacote("tamanho", `zip passou de ${limite} bytes`);
 }
