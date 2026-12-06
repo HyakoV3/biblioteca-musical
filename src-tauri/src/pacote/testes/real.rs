@@ -32,7 +32,7 @@ fn conteudo_real() {
         numeros.len()
     );
     // a pasta de teste guarda o hinário e as partituras limpas (dezenas de MB): sai antes do assert, para valer também na falha
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
     assert!(
         r.partituras > 0 && !numeros.is_empty(),
         "nenhuma partitura importada"
@@ -98,5 +98,5 @@ fn pacote_real_e_importado_e_lido_de_volta() {
         "{com_paisagem} de {} com versão de paisagem",
         carregado.partituras["do"].len()
     );
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }

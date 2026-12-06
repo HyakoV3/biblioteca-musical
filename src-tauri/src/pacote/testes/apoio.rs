@@ -107,3 +107,78 @@ pub(super) fn aceita_no_limite_e_recusa_abaixo(
     let e = importar_zip_com(d, z, recusado).unwrap_err();
     assert_eq!(codigo(&e), codigo_esperado);
 }
+
+/// Um SVG que a limpeza recusa (tem `<script>`).
+pub(super) const SVG_COM_SCRIPT: &str =
+    r#"<svg xmlns="http://www.w3.org/2000/svg"><script>x</script></svg>"#;
+
+/// Apaga o diretório de teste (e ignora se já não existe).
+pub(super) fn limpar(d: &Path) {
+    std::fs::remove_dir_all(d).ok();
+}
+
+/// Grava um arquivo (caminho relativo ao diretório de teste).
+pub(super) fn escrever(d: &Path, relativo: &str, conteudo: impl AsRef<[u8]>) {
+    std::fs::write(d.join(relativo), conteudo).unwrap();
+}
+
+/// Um conteúdo um byte maior que o limite de um SVG.
+pub(super) fn svg_grande() -> Vec<u8> {
+    vec![b'x'; (Limites::default().svg + 1) as usize]
+}
+
+/// A listagem esperada do diretório depois de instalar `arquivos` (nomes dentro de `partituras/<tom>/`) no tom dado.
+pub(super) fn listagem(tom: &str, arquivos: &[&str]) -> Vec<String> {
+    let mut v: Vec<String> = ["hinario.json", "partituras"]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    v.push(format!("partituras/{tom}"));
+    v.push(format!("partituras/{tom}/.hinario"));
+    v.extend(arquivos.iter().map(|a| format!("partituras/{tom}/{a}")));
+    v
+}
+
+/// Um diretório com o hinário instalado e o zip dado já importado no tom Dó.
+pub(super) fn dir_com_pacote(nome: &str, z: &[u8]) -> std::path::PathBuf {
+    let d = dir_com_hinario(nome);
+    importar_zip(&d, z).unwrap();
+    d
+}
+
+/// Importa os arquivos dados (nome, conteúdo) num hinário novo, no tom Dó, e devolve o diretório e o resultado.
+pub(super) fn importa_pacote(
+    nome: &str,
+    arquivos: &[(&str, &str)],
+) -> (std::path::PathBuf, Importacao) {
+    let d = dir_com_hinario(nome);
+    let r = importar_zip(&d, &zip_de(arquivos)).unwrap();
+    (d, r)
+}
+
+/// Um pacote em que um só hino é recusado: o que se importa e o que se espera.
+pub(super) struct Caso<'a> {
+    pub(super) nome: &'a str,
+    pub(super) arquivos: &'a [(&'a str, &'a str)],
+    /// Os hinos que ficam com partitura no tom Dó.
+    pub(super) hinos: &'a [u32],
+    /// O único hino recusado.
+    pub(super) recusado: u32,
+}
+
+/// Importa o caso e confere os hinos aceitos e que só o hino `recusado` foi recusado; devolve o diretório e o motivo da recusa.
+pub(super) fn importa_com_recusa(c: Caso) -> (std::path::PathBuf, String) {
+    let (d, r) = importa_pacote(c.nome, c.arquivos);
+    assert_eq!(r.pacote.partituras["do"], c.hinos);
+    assert_eq!(r.recusadas.len(), 1, "{:?}", r.recusadas);
+    assert_eq!(r.recusadas[0].numero, c.recusado);
+    (d, r.recusadas[0].motivo.clone())
+}
+
+/// A leitura em tela larga cai no retrato (a paisagem não existe ou foi recusada).
+pub(super) fn paisagem_cai_no_retrato(d: &Path, hino: u32) {
+    assert_eq!(
+        ler_partitura_do(d, hino, true).unwrap(),
+        ler_partitura_do(d, hino, false).unwrap()
+    );
+}

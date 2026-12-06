@@ -16,7 +16,7 @@ fn importa_o_zip_em_base64() {
         hinario::carregar(Some(&d)).unwrap().partituras["do"],
         vec![1, 283]
     );
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -39,7 +39,7 @@ fn base64_aceita_espaco_nas_pontas_e_recusa_o_que_nao_e_base64() {
         codigo(&importar_base64(&d, "").unwrap_err()),
         "zip_invalido"
     );
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -96,5 +96,5 @@ fn base64_no_limite_do_zip_passa_e_um_byte_a_mais_nao() {
     )
     .unwrap_err();
     assert_eq!(codigo(&e), "zip_grande_demais");
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }

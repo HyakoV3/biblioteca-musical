@@ -22,7 +22,7 @@ fn zip_grande_demais() {
         ..pequenos()
     };
     assert!(importar_zip_com(&d, &z, &lim).is_ok());
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -48,7 +48,7 @@ fn arquivos_demais() {
         ),
         "zip_muitos_arquivos",
     );
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn total_descompactado_alto_demais_recusa_antes_de_descompactar() {
         ),
         "zip_descompactado_grande",
     );
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn svg_acima_do_limite_e_recusado_so_ele() {
         "{:?}",
         r.recusadas
     );
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -130,7 +130,7 @@ fn svg_no_limite_exato_entra_e_um_byte_a_mais_nao() {
     let r = importar_zip_com(&d, &nao, &lim).unwrap();
     assert_eq!(r.partituras, 0);
     assert_eq!(r.recusadas.len(), 1);
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -165,5 +165,5 @@ fn cabecalho_que_mente_sobre_o_tamanho_nao_fura_o_limite() {
     assert_eq!(codigo(&e), "zip_invalido", "{e}");
     assert!(!d.join("partituras/do/hino-1.svg").exists());
     assert_eq!(arquivos(&d), ["hinario.json"], "nada é gravado");
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
