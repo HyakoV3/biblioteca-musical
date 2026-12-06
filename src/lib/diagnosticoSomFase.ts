@@ -58,11 +58,13 @@ async function escutarTons(r: Rodada, piso: Piso) {
   const medidas: MedidaDoTom[] = [];
   const quadrosDeControle: Float32Array[] = [];
   let picoDoApp = -240;
+  const alvo = { taxa, hz: 0, piso };
   for (const hz of TONS_HZ) {
     checar(r.c);
     const tom = await escutarTom(r, hz);
     picoDoApp = Math.max(picoDoApp, tom.pico);
-    medidas.push(medirTom(tom.quadros, taxa, hz, piso));
+    alvo.hz = hz;
+    medidas.push(medirTom(tom.quadros, alvo));
     quadrosDeControle.push(...tom.quadros);
     await r.d.esperar(80); // um respiro entre os tons
   }
@@ -78,11 +80,12 @@ export async function fase(p: PedidoDaFase): Promise<Fase> {
   aoPasso("silencio");
   const silencio = await escutarSilencio(ouvido.ler, d, p.c);
   // As frequências da música entram no piso AGORA: `medirTom` e `medirNota` dão "nao" para frequência sem piso medido.
-  const piso = medirPiso(silencio, taxa, [...TONS_HZ, CONTROLE_HZ, ...(p.freqsExtras ?? [])]);
+  const piso = medirPiso(silencio, { taxa, freqs: [...TONS_HZ, CONTROLE_HZ, ...(p.freqsExtras ?? [])] });
   const todoOSilencio = juntarBlocos(silencio);
 
   aoPasso("tons");
   const { medidas, quadrosDeControle, picoDoApp } = await escutarTons({ ...p, ouvido }, piso);
-  const controle = medirTom(quadrosDeControle, taxa, CONTROLE_HZ, piso);
-  return { piso, tons: medidas, controle, acustico: juntarTons(medidas, piso, controle), picoDoApp, silencio: silencioDigital(todoOSilencio) };
+  const controle = medirTom(quadrosDeControle, { taxa, hz: CONTROLE_HZ, piso });
+  const acustico = juntarTons(medidas, { piso, controle });
+  return { piso, tons: medidas, controle, acustico, picoDoApp, silencio: silencioDigital(todoOSilencio) };
 }

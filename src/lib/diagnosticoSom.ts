@@ -43,7 +43,7 @@ export type Piso = {
 };
 
 /** Mede o piso a partir dos quadros de silêncio (cada um um bloco de amostras) para as frequências pedidas. */
-export function medirPiso(quadros: readonly ArrayLike<number>[], taxa: number, freqs: readonly number[]): Piso {
+export function medirPiso(quadros: readonly ArrayLike<number>[], { taxa, freqs }: { taxa: number; freqs: readonly number[] }): Piso {
   const porFreqDb: Record<number, number> = {};
   for (const f of freqs) porFreqDb[f] = percentil(quadros.map((q) => goertzelDbfs(q, taxa, f)), 0.9);
   return { rmsDb: percentil(quadros.map(rmsDbfs), 0.5), porFreqDb, quadros: quadros.length };
@@ -60,7 +60,7 @@ export const mediaDb = (a: number, b: number): number => 10 * Math.log10((10 ** 
  * Decide se um tom foi ouvido, a partir dos quadros gravados enquanto ele tocava (já sem o começo, em que o som ainda sobe). Passa o quadro cujo nível em `hz` está `SNR_DETECTADO_DB` acima do piso
  * DAQUELA frequência, se destaca da vizinhança e supera o nível absoluto mínimo; "detectado" se metade dos quadros passa, "fraco" se metade passa só o limiar baixo.
  */
-export function medirTom(quadros: readonly ArrayLike<number>[], taxa: number, hz: number, piso: Piso): MedidaDoTom {
+export function medirTom(quadros: readonly ArrayLike<number>[], { taxa, hz, piso }: { taxa: number; hz: number; piso: Piso }): MedidaDoTom {
   const base = piso.porFreqDb[hz];
   // Sem piso medido (nenhum quadro de silêncio, ou esta frequência não foi medida) não há contra o que comparar: conservador, "nao", nunca "detectado" por um piso fabricado.
   if (base === undefined || piso.quadros === 0) return { hz, nivelDb: percentil(quadros.map((q) => goertzelDbfs(q, taxa, hz)), 0.5), snrDb: null, resultado: "nao" };
@@ -88,7 +88,7 @@ export type Acustico = "detectado" | "fraco" | "nao" | "inconclusivo" | "pulado"
  * O resultado do conjunto de tons. Inconclusivo se o ambiente está barulhento demais (piso alto) ou se a frequência de controle (que não foi tocada) também "voltou" (ruído de banda larga).
  * `controle` é a medida da frequência de controle, ou null se não foi medida.
  */
-export function juntarTons(tons: readonly MedidaDoTom[], piso: Piso, controle: MedidaDoTom | null): Acustico {
+export function juntarTons(tons: readonly MedidaDoTom[], { piso, controle }: { piso: Piso; controle: MedidaDoTom | null }): Acustico {
   if (piso.quadros === 0 || piso.rmsDb > PISO_ALTO_DBFS) return "inconclusivo"; // sem piso medido, ou ambiente barulhento demais
   if (controle && controle.resultado === "detectado") return "inconclusivo";
   const bons = tons.filter((t) => t.resultado === "detectado").length;

@@ -98,7 +98,7 @@
     document.removeEventListener("visibilitychange", aoEsconder);
   });
 
-  const texto = () => JSON.stringify(arquivoDeDiagnostico(lerDiagnosticos(), `${__APP_VERSAO__}`, new Date().toISOString()), null, 2);
+  const texto = () => JSON.stringify(arquivoDeDiagnostico(lerDiagnosticos(), { app: `${__APP_VERSAO__}`, exportadoEm: new Date().toISOString() }), null, 2);
   const hoje = () => new Date().toISOString().slice(0, 10);
 
   async function compartilhar() {
