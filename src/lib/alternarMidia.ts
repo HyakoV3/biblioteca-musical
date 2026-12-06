@@ -16,8 +16,8 @@ export function alternarPelaNotificacao(): void {
   else if (alvo === "metronomo-pausado") void metronomo.iniciar();
 }
 
-/** Os vizinhos do hino que toca, na ordem da lista do hinário carregado (sem hinário ou sem hino tocando, nenhum). */
-export const vizinhosDoHinoAtual = () => vizinhosDoHino(biblioteca.pacote?.hinario.hinos ?? [], reproducao.atual?.numero ?? null);
+/** Os vizinhos do hino que toca, na ordem da lista do hinário carregado, só entre hinos com áudio (sem hinário ou sem hino tocando, nenhum). */
+export const vizinhosDoHinoAtual = () => vizinhosDoHino((biblioteca.pacote?.hinario.hinos ?? []).filter((h) => h.vozes.length > 0), reproducao.atual?.numero ?? null);
 
 /** "Anterior" e "Próximo" da notificação e do fone: toca o hino todo do vizinho (do começo). Sem vizinho (primeiro ou último da lista), não faz nada. */
 export function tocarVizinhoPelaNotificacao(direcao: "anterior" | "proximo"): void {

@@ -111,7 +111,7 @@ class ServicoAudio : Service() {
     private val trava by lazy { TravaDeCpu(this) }
     private val notificacao by lazy { NotificacaoServico(this) }
     // O play ou o pause do fone só vale se muda o estado (play com o som saindo, ou pause sem som, não faz nada).
-    private val sessaoPreguicosa = lazy { SessaoDeMidia(this, { querTocar -> if (querTocar != somSaindo(tocando, metronomo)) alternarPelaNotificacao() }, this::pararPelaNotificacao, { ms -> AvisosDoServico.aoIrPara?.invoke(ms) }, { AvisosDoServico.aoAnterior?.invoke() }, { AvisosDoServico.aoProximo?.invoke() }) }
+    private val sessaoPreguicosa = lazy { SessaoDeMidia(this, { querTocar -> if (querTocar != somSaindo(tocando, metronomo)) alternarPelaNotificacao() }, this::pararPelaNotificacao, { ms -> AvisosDoServico.aoIrPara?.invoke(ms) }, { if (!gravando) AvisosDoServico.aoAnterior?.invoke() }, { if (!gravando) AvisosDoServico.aoProximo?.invoke() }) }
     private val sessao by sessaoPreguicosa
 
     override fun onCreate() {
