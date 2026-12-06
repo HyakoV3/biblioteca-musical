@@ -239,3 +239,22 @@ pub(crate) fn nota_60(tipo: &str, marca: &str) -> String {
 pub(crate) fn nomes_das_vozes(h: &Hino) -> Vec<&str> {
     h.vozes.iter().map(|v| v.nome.as_str()).collect()
 }
+
+/// Uma `<Lyrics>`: (`syllabic` vazio se não há, `<no>` da estrofe se há, texto).
+fn letra_xml((sy, no, t): &(&str, Option<u32>, &str)) -> String {
+    let no = no.map(|n| format!("<no>{n}</no>")).unwrap_or_default();
+    let sy = if sy.is_empty() {
+        String::new()
+    } else {
+        format!("<syllabic>{sy}</syllabic>")
+    };
+    format!("<Lyrics>{no}{sy}<text>{t}</text></Lyrics>")
+}
+
+/// Um acorde de semínima com as letras dadas.
+pub(crate) fn acorde_de_quarta(sil: &[(&str, Option<u32>, &str)], pitch: u8) -> String {
+    let ls: String = sil.iter().map(letra_xml).collect();
+    format!(
+        "<Chord><durationType>quarter</durationType>{ls}<Note><pitch>{pitch}</pitch></Note></Chord>"
+    )
+}
