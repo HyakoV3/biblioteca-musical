@@ -56,8 +56,9 @@ def _pauta(idx: int, medidas: list[Medida], ctx: dict) -> str:
     return f'    <Staff id="{idx + 1}">\n' + "\n".join(linhas) + "\n    </Staff>"
 
 
-def montar(hino: dict, pautas: list[list[Medida]], ctx: dict) -> str:
-    """O .mscx do hino: uma pauta por voz, com título, letrista e compositor como textos de moldura."""
+def montar(pautas: list[list[Medida]], ctx: dict) -> str:
+    """O .mscx do hino (`ctx["hino"]`): uma pauta por voz, com título, letrista e compositor como textos de moldura."""
+    hino = ctx["hino"]
     nomes = ctx["nomes"]
     partes = "\n".join(f'    <Part><Staff id="{i + 1}"/><trackName>{nomes[i]}</trackName></Part>' for i in range(len(pautas)))
     moldura = "".join(f"<Text><style>{e}</style><text>{escape(hino[c])}</text></Text>" for e, c in (("Title", "titulo"), ("Lyricist", "letrista"), ("Composer", "compositor")))

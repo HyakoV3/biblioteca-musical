@@ -47,7 +47,7 @@ def _contexto(hino: dict, soprano: Voz) -> dict:
     n, d = soprano.compasso
     medida = Fraction(n * 4, d)
     return {"compasso": (n, d), "medida": medida, "grupo": Fraction(3, 2) if d == 8 and n % 3 == 0 else Fraction(1),
-            "armadura": armadura_em_numero(*soprano.armadura), "andamento": hino["andamento"], "nomes": NOMES_VOZ}
+            "armadura": armadura_em_numero(*soprano.armadura), "andamento": hino["andamento"], "nomes": NOMES_VOZ, "hino": hino}
 
 
 def preparar(hino: dict, pasta: Path) -> tuple[str, str]:
@@ -60,4 +60,4 @@ def preparar(hino: dict, pasta: Path) -> tuple[str, str]:
         ctx["letras"], ctx["fins"] = letra.alinhar(estrofes_de(hino), pautas[0])
     except ErroFonte as e:
         raise ErroFonte(f"hino {hino['numero']}, {e}") from e
-    return mscx.montar(hino, pautas, ctx), musicxml.montar(hino["titulo"], pautas, ctx)
+    return mscx.montar(pautas, ctx), musicxml.montar(pautas, ctx)
