@@ -50,16 +50,26 @@ pub(super) fn instalar_tom(
 
 /// Apaga as pastas de preparo órfãs (`partituras/<tom>.novo`): sobra de uma instalação que o app não terminou (foi fechado ou morreu no meio). Só varre com a tranca do
 /// conteúdo livre: uma instalação em andamento a segura, e a pasta de preparo dela não é sobra; ocupada, desiste (a próxima carga varre). Não falha: o carregamento do
-/// hinário não pode depender de uma limpeza.
+/// hinário não pode depender de uma limpeza (um erro ao apagar só vai para o log). **Não apaga a pasta-mãe `partituras/`**: a migração do formato antigo (`migrar`) roda
+/// sem esta tranca e a deixa vazia por um instante, entre dois `rename`; uma pasta vazia não faz mal. Como o resto do módulo (importar e remover), a tranca vale por
+/// processo e supõe uma instância só do app: no Android é sempre assim; no desktop de desenvolvimento, não abra duas.
 pub fn varrer_preparos(dir: &Path) {
     let Some(_tranca) = hinario::tentar_trancar() else {
         return;
     };
     for tom in TONS {
-        let novo = dir.join("partituras").join(format!("{tom}.novo"));
-        sem_erro_se_nao_existe(std::fs::remove_dir_all(novo)).ok();
+        apagar_sobra(&dir.join("partituras").join(format!("{tom}.novo")));
     }
-    std::fs::remove_dir(dir.join("partituras")).ok(); // sem nenhum tom, a pasta-mãe não fica vazia à toa (falha se ainda há outro tom: aí fica)
+}
+
+/// Apaga uma pasta de preparo órfã; a ausência não é erro, e qualquer outra falha só é registrada (a causa não fica invisível).
+fn apagar_sobra(novo: &Path) {
+    if let Err(e) = sem_erro_se_nao_existe(std::fs::remove_dir_all(novo)) {
+        eprintln!(
+            "não foi possível apagar a sobra de preparo {}: {e}",
+            novo.display()
+        );
+    }
 }
 
 /// `partituras/<tom>.novo`: onde as partituras do tom são montadas antes da troca.
