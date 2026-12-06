@@ -60,7 +60,7 @@ export function carregarGravados(reais: Gravados, ctx: AudioContext, pedido: { v
       const notas = notasDistintas(vozes[i]!.notas.map((n) => n[2] + opcoes.transposicao));
       if (notas.length === 0) return null;
       // Se o som gravado não carregar (pacote removido, sem arquivo), a voz toca na síntese padrão.
-      return reais.carregar(ctx, instrumento, i, ganhos[i]!, notas).catch(() => null);
+      return reais.carregar({ ctx, id: instrumento, voz: i, destino: ganhos[i]!, notas }).catch(() => null);
     }),
   );
 }

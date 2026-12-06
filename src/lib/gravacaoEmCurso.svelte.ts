@@ -36,6 +36,8 @@ export class GravacaoEmCurso {
   exigirServico = false;
   /** No Android o serviço em primeiro plano (microfone) assumiu a gravação: ela segue com a tela bloqueada, em outra aba e com a tela do hino aberta. */
   protegida = false;
+  /** Um pedido de microfone ou uma parada está em andamento: os toques em "Gravar" e "Parar" são ignorados até acabar (dois pedidos juntos deixavam um microfone órfão). Só esta classe escreve aqui. */
+  ocupado = false;
   /** Quem mostra a lista de gravações (a tela do Gravador, quando existe) recebe aqui o resultado de cada gravação. */
   aoTerminar: ((resultado: Resultado) => void) | null = null;
 
@@ -44,8 +46,6 @@ export class GravacaoEmCurso {
   private readonly sessoes = new SessoesDeRecuperacao(() => this.d.armazenamento);
   /** Numera os pedidos: uma resposta tardia do microfone não vale se a pessoa já mandou parar ou saiu da aba. */
   private tentativa = 0;
-  /** Um pedido de microfone ou uma parada está em andamento: os toques em "Gravar" e "Parar" são ignorados até acabar (dois pedidos juntos deixavam um microfone órfão). */
-  private ocupadoAgora = false;
   /** O contexto do instante em que a gravação começou; ao parar (lido ANTES de qualquer espera), vira o contexto guardado, com a marca de que algo mudou, se mudou. */
   private contextoDoInicio: ContextoGravacao | null = null;
   /** O filtro de ruído que de fato valeu nesta gravação (se o escolhido não carregou, "desligado"): vai para o registro da gravação (I-48). */
@@ -69,14 +69,10 @@ export class GravacaoEmCurso {
     return (this.deps ??= dependenciasReais());
   }
 
-  get ocupado(): boolean {
-    return this.ocupadoAgora;
-  }
-
   /** Os toques em "Gravar" e "Parar": ignorados enquanto um pedido ou uma parada está em andamento. Devolve o resultado do início, ou nulo se parou ou se ignorou o toque. */
   async alternar(filtro: FiltroDeRuido, opcoes: OpcoesDeIniciar = {}): Promise<ResultadoDeIniciar | null> {
-    if (this.ocupadoAgora) return null;
-    this.ocupadoAgora = true;
+    if (this.ocupado) return null;
+    this.ocupado = true;
     try {
       if (this.gravando) {
         await this.parar();
@@ -84,7 +80,7 @@ export class GravacaoEmCurso {
       }
       return await this.iniciar(filtro, opcoes);
     } finally {
-      this.ocupadoAgora = false;
+      this.ocupado = false;
     }
   }
 
@@ -93,16 +89,16 @@ export class GravacaoEmCurso {
    * com o pedido de microfone ainda esperando (o aviso de permissão do Android), cancela o pedido, e quem pediu desfaz o que começou (`cancelada`).
    */
   async pararPorFora(): Promise<void> {
-    if (this.ocupadoAgora) {
+    if (this.ocupado) {
       if (!this.gravando) this.tentativa++; // um pedido de microfone esperando: a resposta tardia não vale (`iniciar` devolve `cancelada`)
       return; // se já há uma parada em andamento, ela basta
     }
     if (!this.gravando) return;
-    this.ocupadoAgora = true;
+    this.ocupado = true;
     try {
       await this.parar();
     } finally {
-      this.ocupadoAgora = false;
+      this.ocupado = false;
     }
   }
 
