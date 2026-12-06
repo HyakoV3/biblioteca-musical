@@ -93,8 +93,9 @@
     if (salvandoEstrela) return;
     salvandoEstrela = true;
     erroAtualizar = false;
+    const mudanca = { favorita: meta.favorita !== true };
     try {
-      const ok = await aoAtualizar(meta.id, { favorita: meta.favorita !== true });
+      const ok = await aoAtualizar(meta.id, mudanca);
       if (!ok && !destruido) erroAtualizar = true;
     } finally {
       salvandoEstrela = false;

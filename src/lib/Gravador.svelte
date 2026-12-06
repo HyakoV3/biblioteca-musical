@@ -120,12 +120,14 @@
     );
   }
 
+  const ignorar = () => {};
+
   /** Se a escrita terminar depois do limite, a gravação JÁ está guardada: a lista e a contagem precisam saber (ou, se a pessoa já a descartou, ela é apagada de volta). */
   function aoGuardarDepois(nova: Gravacao, meta: MetaGravacao) {
     console.warn("gravador: a gravação foi guardada depois do limite de espera");
     if (lista.destruida) return;
     if (gravacao !== nova) {
-      void gravacoes.apagar(meta.id).catch(() => {});
+      void gravacoes.apagar(meta.id).catch(ignorar);
       return;
     }
     lista.inserir(meta);
