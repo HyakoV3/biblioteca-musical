@@ -29,10 +29,9 @@ def _fechar(fechados: list, instante, estado: tuple):
     """Os elementos que o evento fecha (já pelo id do desenho) ganham o `(início, fim)` dentro do compasso; só vale a primeira vez que soam.
     `estado` = (`abertas`, `saida`): o que `tempos_no_compasso` vai preenchendo."""
     abertas, saida = estado
-    for r in fechados:
-        if r in abertas:
-            inicio_do_compasso, inicio = abertas.pop(r)
-            saida.setdefault(r, (inicio, instante - inicio_do_compasso))
+    for r in filter(abertas.__contains__, fechados):
+        inicio_do_compasso, inicio = abertas.pop(r)
+        saida.setdefault(r, (inicio, instante - inicio_do_compasso))
 
 
 def tempos_no_compasso(timemap: list, real) -> dict:
@@ -46,10 +45,8 @@ def tempos_no_compasso(timemap: list, real) -> dict:
     for e in timemap:
         q = e["qstamp"]
         _fechar(_ids_do_evento(e, CHAVES_QUE_FECHAM, real), q, (abertas, saida))
-        if "measureOn" in e:
-            medida = q
-        for r in _ids_do_evento(e, CHAVES_QUE_ABREM, real):
-            abertas[r] = (medida, q - medida)
+        medida = q if "measureOn" in e else medida
+        abertas.update({r: (medida, q - medida) for r in _ids_do_evento(e, CHAVES_QUE_ABREM, real)})
     return saida
 
 
@@ -57,9 +54,8 @@ def inicios_absolutos(timemap: list, real) -> dict:
     """Do `timemap`, o instante ABSOLUTO (em semínimas, desde o começo da peça) em que cada nota e pausa começa a soar, pelo id do desenho. Vale a primeira vez que o
     elemento soa. Serve para medir a distância entre duas notas de uma ligadura de expressão, que pode atravessar a barra de compasso."""
     saida: dict = {}
-    for e in timemap:
-        for r in _ids_do_evento(e, CHAVES_QUE_ABREM, real):
-            saida.setdefault(r, e["qstamp"])
+    for r, instante in ((r, e["qstamp"]) for e in timemap for r in _ids_do_evento(e, CHAVES_QUE_ABREM, real)):
+        saida.setdefault(r, instante)
     return saida
 
 
