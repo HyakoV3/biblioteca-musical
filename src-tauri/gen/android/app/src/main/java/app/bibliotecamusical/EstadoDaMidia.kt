@@ -51,10 +51,13 @@ private const val ACOES_DE_MIDIA = PlaybackState.ACTION_PLAY or PlaybackState.AC
 /** As ações da sessão: sem o botão de alternar (gravação) só o stop vale; arrastar a barra só vale com o progresso conhecido (o hino): no metrônomo não há para onde ir. */
 internal fun acoesDeMidia(botoes: List<BotaoMidia>, progresso: Boolean): Long {
     val base = if (BotaoMidia.ALTERNAR in botoes) ACOES_DE_MIDIA else PlaybackState.ACTION_STOP
-    val anterior = if (BotaoMidia.ANTERIOR in botoes) PlaybackState.ACTION_SKIP_TO_PREVIOUS else 0L
-    val proximo = if (BotaoMidia.PROXIMO in botoes) PlaybackState.ACTION_SKIP_TO_NEXT else 0L // o duplo toque do fone chega como "próximo"
-    return base or anterior or proximo or (if (progresso) PlaybackState.ACTION_SEEK_TO else 0L)
+    val anterior = acaoSe(BotaoMidia.ANTERIOR in botoes, PlaybackState.ACTION_SKIP_TO_PREVIOUS)
+    val proximo = acaoSe(BotaoMidia.PROXIMO in botoes, PlaybackState.ACTION_SKIP_TO_NEXT) // o duplo toque do fone chega como "próximo"
+    return base or anterior or proximo or acaoSe(progresso, PlaybackState.ACTION_SEEK_TO)
 }
+
+/** A ação, se a condição vale; senão nenhuma (0). */
+private fun acaoSe(condicao: Boolean, acao: Long): Long = if (condicao) acao else 0L
 
 /** Os metadados da sessão: o título e, só com o progresso conhecido (`duracao` não nulo), a duração. */
 internal fun metadadosDaSessao(titulo: String, duracao: Long?): MediaMetadata {

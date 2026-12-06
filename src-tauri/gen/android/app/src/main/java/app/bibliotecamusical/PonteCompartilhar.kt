@@ -101,16 +101,10 @@ class PonteCompartilhar(private val atividade: MainActivity) {
     @JavascriptInterface
     @Synchronized
     fun enviarComTexto(titulo: String, texto: String): Boolean {
-        val f = arquivo
-        val fechou = fecharSaida(saida)
-        if (fechou) saida = null
-        if (!fechou || f == null || !f.exists() || f.length() == 0L) {
-            cancelar()
-            return false
-        }
+        val f = fecharArquivo() ?: return false
         return try {
             val folha = montarFolha(atividade, DadosEnvio(f, mime, titulo, texto))
-            val resultado = abrirFolha(atividade, folha, texto)
+            val resultado = abrirFolha(atividade, folha)
             if (resultado.abriu) copiouContexto = resultado.copiou
             if (!resultado.abriu) cancelar() else arquivo = null // aberta: o arquivo fica para o app de destino ler
             resultado.abriu
@@ -118,6 +112,18 @@ class PonteCompartilhar(private val atividade: MainActivity) {
             android.util.Log.w("bm", "compartilhar: não preparou o envio", e)
             false
         }
+    }
+
+    /** Fecha o arquivo e devolve-o se está pronto para enviar; se não (falhou ao fechar, sumiu ou está vazio), cancela o envio e devolve null. */
+    private fun fecharArquivo(): File? {
+        val f = arquivo
+        val fechou = fecharSaida(saida)
+        if (fechou) saida = null
+        if (!fechou || f == null || !f.exists() || f.length() == 0L) {
+            cancelar()
+            return null
+        }
+        return f
     }
 
     /** Descarta o envio em andamento: fecha o arquivo e apaga o que já foi escrito. Chamada pelo JavaScript quando algo falha depois de `comecar`. */

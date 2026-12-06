@@ -61,11 +61,9 @@ class MainActivity : TauriActivity() {
     super.onResume()
   }
 
-  private fun audioLigado() = ServicoAudio.tocando || ServicoAudio.gravando || ServicoAudio.metronomo
-
   /** O áudio acabou: se o app segue em segundo plano, garante que a WebView esteja pausada (hoje ela já foi pausada em `onPause`; isto é só uma segurança). */
   private fun pausarSeOcioso() {
-    if (emSegundoPlano && !audioLigado()) webView?.onPause()
+    if (emSegundoPlano && !(ServicoAudio.tocando || ServicoAudio.gravando || ServicoAudio.metronomo)) webView?.onPause()
   }
 
   override fun onDestroy() {

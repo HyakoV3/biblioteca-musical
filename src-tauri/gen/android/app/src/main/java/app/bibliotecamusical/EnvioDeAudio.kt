@@ -43,7 +43,7 @@ internal fun fecharSaida(saida: FileOutputStream?): Boolean =
 internal class DadosEnvio(val arquivo: File, val mime: String, val titulo: String, val texto: String)
 
 /** Monta a folha de compartilhamento do sistema para o arquivo (com o texto abaixo do áudio, se houver). */
-internal fun montarFolha(atividade: MainActivity, dados: DadosEnvio): Intent {
+internal fun montarFolha(atividade: MainActivity, dados: DadosEnvio): FolhaPronta {
     val uri = FileProvider.getUriForFile(atividade, "${atividade.packageName}.fileprovider", dados.arquivo)
     val envio = Intent(Intent.ACTION_SEND).apply {
         type = dados.mime
@@ -51,18 +51,21 @@ internal fun montarFolha(atividade: MainActivity, dados: DadosEnvio): Intent {
         if (dados.texto.isNotBlank()) putExtra(Intent.EXTRA_TEXT, dados.texto.take(4000))
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    return Intent.createChooser(envio, dados.titulo.take(80))
+    return FolhaPronta(Intent.createChooser(envio, dados.titulo.take(80)), dados.texto)
 }
+
+/** A folha montada e o texto que, além de ir com o áudio, também é copiado para a área de transferência. */
+internal class FolhaPronta(val intent: Intent, val texto: String)
 
 /** O resultado de abrir a folha: se abriu e, nesse caso, se o contexto foi copiado para a área de transferência. */
 internal class ResultadoDaFolha(val abriu: Boolean, val copiou: Boolean)
 
 /** Abre a folha na thread principal e espera o resultado de verdade (`startActivity` falha ali). */
-internal fun abrirFolha(atividade: MainActivity, folha: Intent, texto: String): ResultadoDaFolha {
+internal fun abrirFolha(atividade: MainActivity, folha: FolhaPronta): ResultadoDaFolha {
     val abrir = FutureTask<ResultadoDaFolha> {
         try {
-            atividade.startActivity(folha)
-            ResultadoDaFolha(true, copiarContexto(atividade, texto))
+            atividade.startActivity(folha.intent)
+            ResultadoDaFolha(true, copiarContexto(atividade, folha.texto))
         } catch (e: Exception) {
             android.util.Log.w("bm", "compartilhar: não abriu a folha", e)
             ResultadoDaFolha(false, false)
