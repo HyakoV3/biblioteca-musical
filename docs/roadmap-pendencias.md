@@ -243,6 +243,5 @@ Ordem combinada com o responsável; **bump, PR, mescla e tag do rc33 estão libe
 
 - [ ] **Conferir a rc38 no aparelho** (`v0.3.38-rc38`, versionCode 3038): a cor por zona da faixa "afinado" (verde dentro, laranja perto, borda mais grossa dentro; sem tinta no alto contraste; sem leitura, sem tinta), os três ⓘ novos (Reduzir ruído, temporizador e som real do Afinador, com o TalkBack) e as duas entradas novas de Créditos e licenças (Mutopia e letras do exemplo) em pt, en e es. Os itens detalhados estão na seção 7.
 - [ ] **Publicar o release `indice`** em `HyakoV3/biblioteca-musical-pacotes` (ver a I-25 na seção 7): sem ele o botão Atualizar não faz nada. **(depende do responsável)**
-- [ ] **Remover os worktrees dos agentes** em `.claude/worktrees/` (cerca de 30, quase todos de agentes que já terminaram).
-- [ ] **Remover o snap do Android Studio:** feito pelo responsável em 2026-12-06; o Toolbox ficou só com a instalação própria (Patch 3).
+- [ ] **Remover os worktrees dos agentes** em `.claude/worktrees/` (cerca de 40 em 2026-12-06, quase todos de agentes que já terminaram).
 
