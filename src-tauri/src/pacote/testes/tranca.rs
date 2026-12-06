@@ -28,7 +28,7 @@ fn importar_zip_espera_a_tranca() {
     let (d2, z) = (d.clone(), pacote_ok());
     let r = espera_a_tranca(&d, move || importar_zip(&d2, &z));
     assert_eq!(r.unwrap().partituras, 2);
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -37,7 +37,7 @@ fn importar_json_espera_a_tranca() {
     let d2 = d.clone();
     let r = espera_a_tranca(&d, move || hinario::importar(&d2, JSON));
     assert!(r.is_ok());
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -46,7 +46,7 @@ fn remover_espera_a_tranca() {
     let d2 = d.clone();
     let r = espera_a_tranca(&d, move || hinario::remover(&d2));
     assert!(r.unwrap().exemplo);
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -73,5 +73,5 @@ fn importacoes_em_paralelo_deixam_o_disco_consistente() {
     assert!(n == vec![1] || n == vec![2], "{n:?}");
     assert!(!d.join("partituras/do.novo").exists() && !d.join("hinario.json.tmp").exists());
     assert_eq!(hinario::carregar(Some(&d)).unwrap().partituras["do"], n);
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }

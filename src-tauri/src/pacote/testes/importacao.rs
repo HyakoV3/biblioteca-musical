@@ -17,14 +17,7 @@ fn importa_json_e_partituras() {
     assert!(!r.pacote.exemplo && r.pacote.hinario.hinos.len() == 3);
     assert_eq!(
         arquivos(&d),
-        [
-            "hinario.json",
-            "partituras",
-            "partituras/do",
-            "partituras/do/.hinario",
-            "partituras/do/hino-1.svg",
-            "partituras/do/hino-283.svg"
-        ]
+        listagem("do", &["hino-1.svg", "hino-283.svg"])
     );
     // o app relê tudo do disco
     let lido = hinario::carregar(Some(&d)).unwrap();
@@ -35,7 +28,7 @@ fn importa_json_e_partituras() {
             .unwrap()
             .starts_with("<svg xmlns=")
     );
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -56,7 +49,7 @@ fn importar_avisa_o_andamento_da_primeira_a_ultima_partitura() {
     )
     .unwrap();
     assert_eq!(avisos, vec![(0, 25), (10, 25), (20, 25), (25, 25)]);
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -71,7 +64,7 @@ fn o_que_fica_no_disco_e_o_svg_reescrito_e_nao_o_original() {
         !gravado.contains("<?xml") && !gravado.contains("xlink") && !gravado.contains('\n'),
         "{gravado}"
     );
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -82,7 +75,7 @@ fn zip_sem_nenhuma_partitura_e_recusado() {
         assert_eq!(codigo(&e), "partituras_nenhuma", "{e}");
     }
     assert_eq!(arquivos(&d), ["hinario.json"]);
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -90,10 +83,7 @@ fn svg_que_nao_passa_na_limpeza_e_recusado_e_o_resto_entra() {
     let d = dir_com_hinario("recusa");
     let z = zip_de(&[
         ("partituras/hino-1.svg", SVG),
-        (
-            "partituras/hino-2.svg",
-            r#"<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>"#,
-        ),
+        ("partituras/hino-2.svg", SVG_COM_SCRIPT),
         ("partituras/hino-283.svg", "não é xml"),
     ]);
     let r = importar_zip(&d, &z).unwrap();
@@ -112,7 +102,7 @@ fn svg_que_nao_passa_na_limpeza_e_recusado_e_o_resto_entra() {
         !d.join("partituras/do/hino-2.svg").exists()
             && !d.join("partituras/do/hino-283.svg").exists()
     );
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -131,7 +121,7 @@ fn svg_de_hino_que_o_hinario_nao_tem_e_recusado() {
             motivo: erro("pacote_sem_hino", &[])
         }]
     );
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -142,7 +132,7 @@ fn nenhuma_partitura_aceita_nao_deixa_pasta_nem_marca() {
     assert_eq!(r.partituras, 0);
     assert_eq!(r.recusadas.len(), 1);
     assert_eq!(arquivos(&d), ["hinario.json"]);
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -169,7 +159,7 @@ fn nome_inesperado_recusa_o_pacote_inteiro_sem_gravar_nada() {
             "{ruim}"
         );
         assert_eq!(arquivos(&d), ["hinario.json"], "{ruim}");
-        std::fs::remove_dir_all(&d).ok();
+        limpar(&d);
     }
 }
 
@@ -194,7 +184,7 @@ fn nome_repetido_recusa_o_pacote() {
     let e = importar_zip(&d, &z).unwrap_err();
     assert_eq!(codigo(&e), "zip_repetido", "{e}");
     assert_eq!(arquivos(&d), ["hinario.json"]);
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -204,7 +194,7 @@ fn zip_ruim_nao_grava_nada() {
         assert_eq!(codigo(&importar_zip(&d, lixo).unwrap_err()), "zip_invalido");
     }
     assert_eq!(arquivos(&d), ["hinario.json"]);
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -214,7 +204,7 @@ fn sem_hinario_instalado_nao_importa_e_nao_grava_nada() {
     let e = importar_zip(&d, &pacote_ok()).unwrap_err();
     assert_eq!(codigo(&e), "partituras_sem_hinario", "{e}");
     assert!(!d.exists() || arquivos(&d).is_empty(), "{:?}", arquivos(&d));
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
@@ -223,26 +213,16 @@ fn importar_partituras_nao_mexe_no_hinario_instalado() {
     let antes = std::fs::read(d.join("hinario.json")).unwrap();
     importar_zip(&d, &pacote_ok()).unwrap();
     assert_eq!(std::fs::read(d.join("hinario.json")).unwrap(), antes);
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
 fn importar_de_novo_troca_as_partituras_antigas() {
-    let d = dir_com_hinario("troca");
-    importar_zip(&d, &pacote_ok()).unwrap();
+    let d = dir_com_pacote("troca", &pacote_ok());
     let z = zip_de(&[("partituras/hino-2.svg", SVG)]);
     let r = importar_zip(&d, &z).unwrap();
     assert_eq!(r.pacote.partituras["do"], vec![2]);
-    assert_eq!(
-        arquivos(&d),
-        [
-            "hinario.json",
-            "partituras",
-            "partituras/do",
-            "partituras/do/.hinario",
-            "partituras/do/hino-2.svg"
-        ]
-    );
+    assert_eq!(arquivos(&d), listagem("do", &["hino-2.svg"]));
     // um zip sem nenhuma partitura é recusado e as que já estavam ficam
     assert_eq!(
         codigo(&importar_zip(&d, &zip_de(&[])).unwrap_err()),
@@ -259,17 +239,17 @@ fn importar_de_novo_troca_as_partituras_antigas() {
     assert_eq!(r.pacote.partituras["do"], vec![2]);
     assert_eq!(numeros(&d, "x").unwrap(), vec![2]);
     assert!(!d.join("partituras/do.novo").exists());
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
 
 #[test]
 fn sobra_de_importacao_interrompida_e_limpa() {
     let d = dir_com_hinario("sobra");
     std::fs::create_dir_all(d.join("partituras/do.novo")).unwrap();
-    std::fs::write(d.join("partituras/do.novo/hino-9.svg"), "lixo").unwrap();
+    escrever(&d, "partituras/do.novo/hino-9.svg", "lixo");
     importar_zip(&d, &pacote_ok()).unwrap();
     assert!(!d.join("partituras/do.novo").exists());
     assert!(!d.join("partituras/do/hino-9.svg").exists());
     assert!(!d.join("hinario.json.tmp").exists());
-    std::fs::remove_dir_all(&d).ok();
+    limpar(&d);
 }
