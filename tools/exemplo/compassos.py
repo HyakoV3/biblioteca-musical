@@ -54,19 +54,20 @@ class _Divisor:
         self.atual: list[Peca] = []
         self.medidas: list[Medida] = []
         self.ligada = False  # o evento anterior está ligado a este
+        self.liga = False  # o próximo pedaço continua um anterior
 
     def evento(self, e: Evento) -> None:
-        resta, primeiro = e.dur * 4, True
+        resta, self.liga = e.dur * 4, self.ligada
         while resta > 0:
-            resta -= self._pedaco(e, resta, primeiro)
-            primeiro = False
+            resta -= self._pedaco(e, resta)
         self.ligada = e.ligada_a_seguinte
 
-    def _pedaco(self, e: Evento, resta: Fraction, primeiro: bool) -> Fraction:
-        """Põe no compasso atual o quanto do evento couber; devolve a duração posta e fecha o compasso se encheu."""
+    def _pedaco(self, e: Evento, resta: Fraction) -> Fraction:
+        """Põe no compasso atual o quanto do evento couber; devolve a duração posta e fecha o compasso se encheu.
+        `liga` diz se o pedaço continua um anterior (o evento anterior ligado a este, ou um pedaço antes dele)."""
         cabe = min(resta, self.alvo - self.usado)
         adiante = cabe < resta or (e.ligada_a_seguinte and cabe == resta)
-        liga = (not primeiro) or self.ligada
+        liga, self.liga = self.liga, True
         self.atual.append(Peca(e, cabe, self.usado, liga, adiante, liga or e.melisma))
         self.usado += cabe
         if self.usado == self.alvo:

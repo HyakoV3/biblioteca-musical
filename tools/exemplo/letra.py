@@ -15,12 +15,6 @@ def notas_com_silaba(medidas: list[Medida]) -> list[Peca]:
     return [p for m in medidas for p in m.pecas if p.evento.tipo == "n" and not p.sem_silaba]
 
 
-def _lirica(estrofe: int, marca: str, continua: bool) -> str:
-    texto = marca.removesuffix("-").replace("+", " ")
-    silabico = SILABICO[(continua, marca.endswith("-"))]
-    return f"<Lyrics><no>{estrofe}</no><syllabic>{silabico}</syllabic><text>{escape(texto)}</text></Lyrics>"
-
-
 class Alinhador:
     """Põe as estrofes nas notas: `letras` (id da peça -> XML) acumula as sílabas e `fins` os últimos compassos de cada verso."""
 
@@ -49,12 +43,17 @@ class Alinhador:
             self.k += 1
         self.fins.add(id(self.alvos[self.k - 1]))
 
+    def _lirica(self, marca: str) -> str:
+        texto = marca.removesuffix("-").replace("+", " ")
+        silabico = SILABICO[(self.continua, marca.endswith("-"))]
+        return f"<Lyrics><no>{self.numero}</no><syllabic>{silabico}</syllabic><text>{escape(texto)}</text></Lyrics>"
+
     def _marca(self, marca: str) -> None:
         """Põe a sílaba na peça da vez (`alvos[k]`) e guarda em `continua` se a palavra segue na próxima nota (`_` não muda nada)."""
         if marca == "_":
             return
         peca = self.alvos[self.k]
-        self.letras[id(peca)] = self.letras.get(id(peca), "") + _lirica(self.numero, marca, self.continua)
+        self.letras[id(peca)] = self.letras.get(id(peca), "") + self._lirica(marca)
         self.continua = marca.endswith("-")
 
 
