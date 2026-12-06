@@ -58,8 +58,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         CFBundleLocalizations: [pt, en, es]
-        CFBundleShortVersionString: 0.3.38
-        CFBundleVersion: "0.3.38"
+        CFBundleShortVersionString: 0.3.39
+        CFBundleVersion: "0.3.39"
     entitlements:
       path: bibliotecamusical_iOS/bibliotecamusical_iOS.entitlements
     scheme:
