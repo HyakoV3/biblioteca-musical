@@ -76,7 +76,7 @@ fn pausa_escrita_na_segunda_camada_deixa_a_voz_em_silencio_no_arquivo_inteiro() 
 
 fn hino_com_nota(inicio: f64, dur: f64, midi: u8) -> Hino {
     let corpo = format!("{C44}{}", acorde("whole", 60));
-    let mut h = converter(&doc(&parte(1, "S"), &pauta(1, &compasso(&corpo))), 1).unwrap();
+    let mut h = hino_de(&corpo);
     h.vozes = vec![Voz {
         nome: "S".into(),
         notas: vec![Evento { inicio, dur, midi }],
