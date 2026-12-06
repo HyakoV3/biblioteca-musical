@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAGINA, SEM_FILTRO, agrupar, chaveDeBusca, diaCivil, filtrar, grupoDe, janela, maisNovaPrimeiro, mesclar, nomeDaGravacao, resumir } from "../src/lib/organizar";
+import { PAGINA, SEM_FILTRO, agrupar, chaveDeBusca, diaCivil, filtrar, grupoDe, janela, maisAntigasQue, maisNovaPrimeiro, mesclar, nomeDaGravacao, resumir } from "../src/lib/organizar";
 import type { MetaGravacao } from "../src/lib/gravacoes";
 import type { ContextoGravacao } from "../src/lib/contexto";
 
@@ -183,5 +183,23 @@ describe("favoritas, alteradas e o nome mostrado (I-39, PR 2)", () => {
     const k = (m: MetaGravacao) => chaveDeBusca(m, (x) => nomeDaGravacao(x, t, "pt-BR", agora), dataDe);
     expect(ids(filtrar(l, { filtro: "todas", busca: "ensaio" }, k))).toEqual(["a"]);
     expect(ids(filtrar(l, { filtro: "todas", busca: "gravacao" }, k))).toEqual(["b"]);
+  });
+});
+
+describe("maisAntigasQue (liberar espaço)", () => {
+  const dia = (n: number) => new Date(2026, 11, 5 - n, 12, 0).getTime();
+  const m = (id: string, atras: number, favorita?: boolean): MetaGravacao => ({ id, criadaEm: dia(atras), segundos: 1, tipo: "audio/webm", bytes: 5, ...(favorita ? { favorita } : {}) });
+  const agora = new Date(2026, 11, 5, 9, 0).getTime();
+
+  it("pega só as com MAIS que o prazo (em dias civis) e poupa as favoritas", () => {
+    const l = [m("hoje", 0), m("trinta", 30), m("trinta1", 31), m("fav", 100, true), m("velha", 200)];
+    expect(maisAntigasQue(l, 30, agora).map((x) => x.id)).toEqual(["trinta1", "velha"]);
+    expect(maisAntigasQue(l, 30, agora, true).map((x) => x.id)).toEqual(["trinta1", "fav", "velha"]);
+  });
+
+  it("a hora do dia não importa e a lista vazia dá vazio", () => {
+    expect(maisAntigasQue([], 30, agora)).toEqual([]);
+    const tarde = new Date(2026, 11, 5, 23, 59).getTime();
+    expect(maisAntigasQue([m("a", 30)], 30, tarde)).toEqual([]);
   });
 });

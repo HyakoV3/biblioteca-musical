@@ -121,6 +121,20 @@ export function grupoDe(criadaEm: number, agora: number): { chave: string; tipo:
   return { chave: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, tipo: "mes", ano: d.getFullYear(), mes: d.getMonth() };
 }
 
+// ---------- liberar espaço ----------
+
+/** Os prazos de "Apagar as mais antigas que…" (em dias). */
+export const PRAZOS_DE_LIMPEZA = [30, 90, 180] as const;
+
+/**
+ * As gravações com mais de `dias` dias (dias civis locais, como os grupos: `Δms / 86400000` erraria na mudança de horário de verão). As favoritas ficam de fora, a não ser que
+ * `comFavoritas` diga o contrário.
+ */
+export function maisAntigasQue(lista: readonly MetaGravacao[], dias: number, agora: number, comFavoritas = false): MetaGravacao[] {
+  const hoje = diaCivil(agora);
+  return lista.filter((m) => (comFavoritas || m.favorita !== true) && hoje - diaCivil(m.criadaEm) > dias);
+}
+
 /** Junta, em ordem, as gravações seguidas do mesmo grupo (a lista já vem da mais nova para a mais antiga, então cada grupo é um trecho só). */
 export function agrupar(lista: readonly MetaGravacao[], agora: number): Grupo[] {
   const grupos: Grupo[] = [];

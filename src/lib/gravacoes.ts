@@ -6,6 +6,7 @@
 import type { ContextoGravacao } from "./contexto";
 import type { FiltroDeRuido } from "./filtroDeRuido";
 import { rastro } from "./gravador";
+import { pedirPersistencia } from "./persistencia";
 import { pedido, transacao } from "./gravacoes-banco";
 import { SessoesDasGravacoes } from "./gravacoes-sessoes";
 import { aplicarMudancas, guardarArquivo, novaMeta, removerSessao } from "./gravacoes-registros";
@@ -56,6 +57,7 @@ export class Gravacoes extends SessoesDasGravacoes {
       if (sessao) removerSessao(t, sessao);
     });
     rastro(`transação confirmada em ${Math.round(performance.now() - comeco)} ms`);
+    void pedirPersistencia(); // a WebView perde as gravações ao limpar os dados ou faltar espaço: pede ao sistema que as guarde (repetir é barato)
     return meta;
   }
 
@@ -82,6 +84,35 @@ export class Gravacoes extends SessoesDasGravacoes {
     await transacao(banco, ["meta", "blobs"], "readwrite", (t) => {
       t.objectStore("meta").delete(id);
       t.objectStore("blobs").delete(id);
+    });
+  }
+
+  /** Muda várias de uma vez, numa transação só; pula as que já não existem. Devolve as que mudaram (as versões novas). */
+  async atualizarVarias(ids: readonly string[], mudancas: Mudancas): Promise<MetaGravacao[]> {
+    const banco = await this.banco();
+    // Mesma regra de `atualizar`: só se espera pedidos do IndexedDB aqui dentro.
+    return transacao(banco, ["meta"], "readwrite", async (t) => {
+      const loja = t.objectStore("meta");
+      const feitas: MetaGravacao[] = [];
+      for (const id of ids) {
+        const atual = (await pedido(loja.get(id))) as MetaGravacao | undefined;
+        if (!atual) continue;
+        const final = aplicarMudancas(atual, mudancas);
+        loja.put(final);
+        feitas.push(final);
+      }
+      return feitas;
+    });
+  }
+
+  /** Apaga várias (metadados e áudio) numa transação só: ou saem todas ou nenhuma. */
+  async apagarVarias(ids: readonly string[]): Promise<void> {
+    const banco = await this.banco();
+    await transacao(banco, ["meta", "blobs"], "readwrite", (t) => {
+      for (const id of ids) {
+        t.objectStore("meta").delete(id);
+        t.objectStore("blobs").delete(id);
+      }
     });
   }
 

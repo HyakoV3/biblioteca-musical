@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-30, I-39, I-43, I-44, I-45, I-46, I-47, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-40, I-41, I-42, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-30, I-43, I-44, I-45, I-46, I-47, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`roadmap-implementadas.md`](roadmap-implementadas.md); os textos originais completos estão em
@@ -380,15 +380,6 @@ da linha 4 e "A Rocha" no fim da estrofe 2.
 - Relatório consolidado por lote e um total.
 - Nenhum conteúdo de terceiros no repositório nem no CI.
 - Crédito ao Eneas e a origem registrados (`docs/licencas-de-terceiros.md` e tela "Sobre").
-
----
-
-## I-39 — Organizar muitas gravações (busca, filtros, favoritas, paginação)
-
-- **Status:** **PR 1 e PR 2 implementadas** (2026-11-25; a PR 2 traz renomear, favoritas, o filtro Favoritas, o nome padrão derivado e o contexto no card): busca, filtro de origem, grupos por dia, "Mostrar mais (20)", leitura única com mesclagem e a recém-gravada e a que toca sempre visíveis. Falta a PR 3 (lotes, "apagar as mais antigas", `persist()`), e a medida de desempenho no aparelho. Rascunho revisado (2026-11-25): o texto completo, com a pesquisa, o modelo de dados, a tela e as perguntas, está em [`ideia-organizar-gravacoes.md`](ideia-organizar-gravacoes.md).
-- **Origem:** o responsável, 2026-11-25: hoje são 4 gravações, mas com 100 ou 1000 é preciso organizar e paginar.
-- **Prioridade:** a definir.
-- **Em uma frase:** ler todos os metadados (o áudio fica fora), buscar, filtrar, ordenar e agrupar por dia na memória com funções puras, guardar nome, nota e favorita como campos opcionais, e trocar a rolagem infinita por "Mostrar mais (20)" com o total à vista.
 
 ---
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, tick } from "svelte";
+  import { onDestroy, tick, untrack } from "svelte";
   import Busca from "./Busca.svelte";
   import { gravacaoTocando } from "./gravacaoTocando.svelte";
   import { Confirmacao } from "./confirmacao.svelte";
@@ -20,13 +20,14 @@
     meta,
     aoApagar,
     aoAtualizar,
-    marca,
+    marca, selecionando = false, selecionada = false, aoSelecionar,
   }: {
     meta: MetaGravacao;
     aoApagar: (id: string) => void;
     /** Muda o nome ou a estrela (a lista grava e atualiza); devolve se deu certo. */
     aoAtualizar: (id: string, mudancas: Mudancas) => Promise<boolean>;
     marca?: "nova" | "tocando";
+    selecionando?: boolean; selecionada?: boolean; aoSelecionar?: (id: string) => void; // o modo "Selecionar" (I-39): a caixa no lugar das ações
   } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
@@ -161,6 +162,12 @@
     aoApagar(meta.id);
   }
 
+  // Entrar no modo "Selecionar" deixa para trás a edição do nome e a confirmação de apagar (um salvamento em andamento termina).
+  $effect(() => {
+    if (selecionando && !untrack(() => salvandoNome)) [editando, erroAtualizar] = [false, false];
+    if (selecionando) untrack(() => confirmacao.cancelar());
+  });
+
   onDestroy(() => {
     destruido = true;
     confirmacao.cancelar();
@@ -169,7 +176,9 @@
 
 <li class="gravacao-item" data-id={meta.id}>
   <div class="topo">
-    {#if editando}
+    {#if selecionando}
+      <label class="selecao"><input type="checkbox" checked={selecionada} onchange={() => aoSelecionar?.(meta.id)} aria-label={`${t("gravador.selecao_marcar")}: ${nome}`} /><strong class="nome">{meta.favorita ? "★ " : ""}{nome}</strong></label>
+    {:else if editando}
       <form
         class="renomear"
         onsubmit={(e) => {
@@ -225,7 +234,7 @@
       {#if contexto?.mudouDurante}<p class="meta">{t("ctx.mudou")}</p>{/if}
     </details>
   {/if}
-  <div class="acoes">
+  <div class="acoes" hidden={selecionando}>
     <button class="botao acao ouvir" onclick={ouvir} disabled={carregando} aria-label={`${t(tocando ? "audio.pausar" : "gravador.ouvir")}: ${nome}`} title={t(tocando ? "audio.pausar" : "gravador.ouvir")}><Icone nome={tocando ? "pause" : "play"} tamanho={24} /></button>
     <button class="botao acao renomear-botao" bind:this={botaoRenomear} disabled={editando} onclick={comecarRenomear} aria-label={`${t("gravador.renomear")}: ${nome}`} title={t("gravador.renomear")}><Icone nome="editar" tamanho={24} /></button>
     {#if sePodeEnviar}
@@ -262,11 +271,14 @@
   .tempo { font-variant-numeric: tabular-nums; }
   /* As ações são só o ícone, todas na mesma linha, repartindo a largura; o nome fica no aria-label e no title. */
   .acoes { display: flex; flex-wrap: wrap; gap: var(--espaco); }
+  .acoes[hidden] { display: none; } /* o modo "Selecionar" troca as ações pela caixa */
   .acoes .acao { flex: 1 1 0; min-width: var(--toque-minimo); min-height: var(--toque-minimo); display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
   /* Confirmando: o ícone vira a lixeira com X e a borda fica vermelha. O "Apagar mesmo?" não aparece escrito: fica no rótulo, no título e no aviso para o leitor de tela. */
   .acoes .acao.confirmando { flex: 2 1 auto; }
   .estrela { flex: none; min-width: 2.75rem; min-height: var(--toque-minimo); font-size: 1.5rem; line-height: 1; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); color: var(--texto); cursor: pointer; }
   .estrela[aria-pressed="true"] { border: var(--borda-destaque); }
+  .selecao { display: flex; align-items: center; gap: var(--espaco); min-height: var(--toque-minimo); cursor: pointer; }
+  .selecao input { width: 1.5rem; height: 1.5rem; flex: none; }
   .renomear { display: grid; gap: var(--espaco); }
   .renomear label { display: grid; gap: var(--espaco-p); }
   .botoes-nome { display: flex; flex-wrap: wrap; gap: var(--espaco); }

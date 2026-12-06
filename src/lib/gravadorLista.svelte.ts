@@ -4,6 +4,7 @@ import { gravacaoTocando } from "./gravacaoTocando.svelte";
 import { gravacoes, type MetaGravacao, type Mudancas } from "./gravacoes";
 import { focarVizinhoOuTitulo, itemTemOFoco, recuperarFoco, vizinhoNaOrdem } from "./gravadorFoco";
 import { PAGINA, mesclar } from "./organizar";
+import { LoteDeGravacoes } from "./gravadorLote.svelte";
 import { ConfirmacaoComPrazo } from "./confirmacaoComPrazo.svelte";
 import { tick } from "svelte";
 
@@ -31,6 +32,7 @@ export class ListaDeGravacoes {
   novaId = $state<string | null>(null);
   /** O primeiro toque em "Apagar todas" pede confirmação, que expira. */
   readonly confirmacao = new ConfirmacaoComPrazo(ESPERA_DA_CONFIRMACAO_MS);
+  readonly lote = new LoteDeGravacoes(this); // as ações em lote (selecionar, apagar e favoritar várias)
   /** O componente foi desmontado: o que chegar depois (a leitura atrasada, a escrita atrasada de uma gravação) não pode mexer no que já não existe. */
   destruida = false;
 
@@ -52,7 +54,7 @@ export class ListaDeGravacoes {
   }
 
   /** Tira da lista (e do que tocava e do "novo") o que já não existe. */
-  #remover(ids: readonly string[]): void {
+  remover(ids: readonly string[]): void {
     for (const id of ids) this.#registro?.apagadas.add(id);
     const fora = new Set(ids);
     this.todas = this.todas.filter((m) => !fora.has(m.id));
@@ -66,7 +68,9 @@ export class ListaDeGravacoes {
     const meu = (this.#registro = novoRegistro());
     try {
       const lidas = await gravacoes.listarTodas();
-      this.#receber(minha, meu, lidas);
+      if (this.destruida || minha !== this.#carga) return; // "Apagar todas" ou uma leitura mais nova aconteceu no meio: esta é do passado
+      this.todas = mesclar(lidas, meu.salvas, meu.apagadas, meu.alteradas);
+      this.erroCarga = false;
     } catch (e) {
       console.warn("gravador: não foi possível ler as gravações", e);
       if (minha === this.#carga) this.erroCarga = true;
@@ -78,12 +82,6 @@ export class ListaDeGravacoes {
     }
   }
 
-  #receber(minha: number, meu: Registro, lidas: MetaGravacao[]): void {
-    if (this.destruida || minha !== this.#carga) return; // "Apagar todas" ou uma leitura mais nova aconteceu no meio: esta é do passado
-    this.todas = mesclar(lidas, meu.salvas, meu.apagadas, meu.alteradas);
-    this.erroCarga = false;
-  }
-
   /** Muda o nome ou a estrela de uma gravação. Se ela já não existe (apagada em outro lugar), sai da lista. Devolve se deu certo. */
   async atualizarUma(id: string, mudancas: Mudancas): Promise<boolean> {
     // O foco não pode se perder quando a mudança TIRA o item da lista (tirar a estrela com o filtro "Favoritas"), nem quando o MOVE (da janela para o destaque: o navegador tira o foco
@@ -92,8 +90,8 @@ export class ListaDeGravacoes {
     const tinhaFoco = itemTemOFoco(id);
     try {
       const novo = await gravacoes.atualizar(id, mudancas);
-      if (novo) this.#aplicar(id, novo);
-      else this.#remover([id]); // apagada em outro lugar: sai da lista como em `apagarUma`
+      if (novo) this.aplicar([novo]);
+      else this.remover([id]); // apagada em outro lugar: sai da lista como em `apagarUma`
       await recuperarFoco(id, vizinho, tinhaFoco);
       return true;
     } catch (e) {
@@ -102,10 +100,11 @@ export class ListaDeGravacoes {
     }
   }
 
-  #aplicar(id: string, novo: MetaGravacao): void {
-    this.#registro?.alteradas.set(id, novo);
-    gravacaoTocando.atualizarMeta(novo); // o título do miniplayer acompanha o nome
-    this.todas = this.todas.map((m) => (m.id === id ? novo : m));
+  /** Põe na lista as versões novas (nome ou estrela mudados) e as guarda para a mesclagem de uma leitura em andamento. */
+  aplicar(novas: readonly MetaGravacao[]): void {
+    const porId = new Map(novas.map((m) => [m.id, m]));
+    novas.forEach((m) => { this.#registro?.alteradas.set(m.id, m); gravacaoTocando.atualizarMeta(m); }); // o título do miniplayer acompanha o nome
+    this.todas = this.todas.map((m) => porId.get(m.id) ?? m);
     this.erroAcao = false;
   }
 
@@ -114,7 +113,7 @@ export class ListaDeGravacoes {
     const vizinho = vizinhoNaOrdem(this.#ordem(), id);
     try {
       await gravacoes.apagar(id);
-      this.#remover([id]);
+      this.remover([id]);
       this.erroAcao = false;
       await tick();
       focarVizinhoOuTitulo(vizinho);
@@ -149,10 +148,10 @@ export class ListaDeGravacoes {
     this.todas = [];
     this.listaPronta = true; // sabemos o que há: nada
     gravacaoTocando.parar();
+    this.lote.sair();
     this.novaId = null;
     this.mostrando = PAGINA;
-    this.erroAcao = false;
-    this.erroCarga = false;
+    this.erroAcao = this.erroCarga = false;
   }
 
   destruir(): void {

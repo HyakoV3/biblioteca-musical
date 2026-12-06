@@ -5,6 +5,7 @@
   import ItemGravacao from "./ItemGravacao.svelte";
   import RuidoGravador from "./RuidoGravador.svelte";
   import FiltrosGravacoes from "./FiltrosGravacoes.svelte";
+  import BarraDeLote from "./BarraDeLote.svelte";
   import GravacaoNaoGuardada from "./GravacaoNaoGuardada.svelte";
   import { formatarTamanho, formatarTempo, type Gravacao, type MotivoDoErro } from "./gravador";
   import { gravacoes, type MetaGravacao } from "./gravacoes";
@@ -57,11 +58,9 @@
   const resumo = $derived(resumir(lista.todas));
   const chaveDe = criarChaveDe((k, p) => t(k as Parameters<typeof t>[0], p), () => i18n.idioma);
   const filtradas = $derived(filtrar(lista.todas, consulta, chaveDe));
-  const idsFiltradas = $derived(new Set(filtradas.map((m) => m.id)));
   const naJanela = $derived(janela(filtradas, lista.mostrando));
-  const idsNaJanela = $derived(new Set(naJanela.map((m) => m.id)));
   const grupos = $derived(agrupar(naJanela, agora));
-  const fixadas: Fixada[] = $derived(calcularFixadas({ novaId: lista.novaId, tocandoId: gravacaoTocando.atual?.id ?? null, todas: lista.todas, idsNaJanela, idsFiltradas }));
+  const fixadas: Fixada[] = $derived(calcularFixadas({ novaId: lista.novaId, tocandoId: gravacaoTocando.atual?.id ?? null, todas: lista.todas, idsNaJanela: new Set(naJanela.map((m) => m.id)), idsFiltradas: new Set(filtradas.map((m) => m.id)) }));
   const linhas = $derived(montarLinhas(fixadas, grupos));
   const consultaAtiva = $derived(consulta.filtro !== "todas" || consulta.busca.trim() !== "");
   const rotulo = (g: Grupo) => rotuloDoGrupo(g, { hoje: t("gravador.grupo_hoje"), ontem: t("gravador.grupo_ontem"), semana: t("gravador.grupo_semana") }, i18n.idioma);
@@ -195,6 +194,8 @@
   });
 </script>
 
+<svelte:window onkeydown={lista.lote.aoTeclar} />
+
 <div class="gravador">
   <button id="gravar" class="botao primario grande" data-ativo={gravando} data-nivel={nivel.toFixed(2)} onclick={alternar}>
     <!-- O medidor: uma barra atrás do texto que cresce da esquerda para a direita com o som que entra no microfone (só a largura muda, sem animação,
@@ -235,6 +236,7 @@
     {/if}
     {#if lista.todas.length > 0}
       <FiltrosGravacoes {consulta} aoMudar={mudarConsulta} bind:filtrosAbertos />
+      {#if lista.listaPronta && !lista.erroCarga}<BarraDeLote {lista} {filtradas} {agora} />{/if}
       <!-- UMA lista só, com chave por item: a gravação que toca muda de lugar (da janela para o destaque, de "Hoje" para "Ontem") sem ser desmontada, e o áudio segue. Os cabeçalhos de dia são
            linhas da lista (`<li>` com `<h3>`), para a navegação por títulos continuar. -->
       <ul class="lista" id="lista-gravacoes">
@@ -242,7 +244,7 @@
           {#if l.tipo === "grupo"}
             <li class="grupo" role="presentation"><h3 class="titulo-grupo">{rotulo(l.grupo)}</h3></li>
           {:else}
-            <ItemGravacao meta={l.meta} marca={l.marca} aoApagar={(id) => lista.apagarUma(id)} aoAtualizar={(id, m) => lista.atualizarUma(id, m)} />
+            <ItemGravacao meta={l.meta} marca={l.marca} selecionando={lista.lote.selecionando && !l.marca} selecionada={lista.lote.selecionadas.has(l.meta.id)} aoSelecionar={(id) => lista.lote.alternar(id)} aoApagar={(id) => lista.apagarUma(id)} aoAtualizar={(id, m) => lista.atualizarUma(id, m)} />
           {/if}
         {/each}
       </ul>
