@@ -35,7 +35,7 @@ fn sincronia_marca_a_posicao_na_linha_e_o_instante_de_cada_silaba() {
         ac(&[("end", None, "la"), ("", Some(1), "lá")], 62),
         ac(&[("", None, "um"), ("", Some(1), "dois")], 64),
     );
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &compasso_ms2(&c, ""))), 1).unwrap();
+    let h = hino_de_ms2(&c);
     assert_eq!(h.letra, vec!["1. bala", "um", "", "2. la lá", "dois"]);
     let s = h.sincronia.expect("deveria ter sincronia");
     assert!(s.passada_final.is_none());
@@ -114,14 +114,14 @@ fn sincronia_vai_para_o_json_e_some_sem_letra() {
     );
 
     let c = format!("{C44}{}", acorde("whole", 60));
-    let sem = converter(&doc(&parte(1, "S"), &pauta(1, &compasso(&c))), 1).unwrap();
+    let sem = hino_de(&c);
     assert!(sem.sincronia.is_none() && para_json(&sem).get("sincronia").is_none());
 }
 
 #[test]
 fn sem_letra_nao_gera_campo() {
     let c = format!("{C44}{}", acorde("whole", 60));
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &compasso(&c))), 1).unwrap();
+    let h = hino_de(&c);
     assert!(h.letra.is_empty() && para_json(&h).get("letra").is_none());
 }
 
@@ -174,7 +174,7 @@ fn titulo_e_autoria_vem_dos_textos_de_moldura() {
 fn sem_moldura_o_titulo_cai_no_metadado_e_depois_em_hino_n() {
     // doc() traz <metaTag name="workTitle">Título fictício</metaTag>
     let c = format!("{C44}{}", acorde("whole", 60));
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &compasso(&c))), 1).unwrap();
+    let h = hino_de(&c);
     assert_eq!(h.titulo, "Título fictício");
     assert_eq!(h.autoria, None);
     assert!(para_json(&h).get("autoria").is_none());

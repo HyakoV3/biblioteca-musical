@@ -30,30 +30,25 @@ fn introducao_inclui_a_nota_que_leva_o_asterisco() {
 /// O caso de 413 dos 480 hinos do Dó: "*", a última nota da introdução e a respiração que a fecha; depois a música continua.
 #[test]
 fn introducao_termina_junto_da_respiracao_e_nao_corta_a_ultima_nota() {
-    let marca = "<StaffText><text>*</text></StaffText>";
-    let m = format!(
-        "<Measure><voice>{C44}{}{marca}{}<Breath/>{}</voice></Measure>",
+    let corpo = format!(
+        "{}{ASTERISCO}{}<Breath/>{}",
         acorde("half", 62),
         acorde("quarter", 64),
         acorde("quarter", 65)
     );
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &m)), 1).unwrap();
     // 62 (0 a 2), "*" sobre o 64 (2 a 3), respiração aos 3 e o 65 já é da música.
-    assert_eq!(
-        notas_de(h.introducao.as_ref().expect("introdução"), 0),
-        vec![(0.0, 2.0, 62), (2.0, 1.0, 64)]
-    );
+    assert_eq!(intro_de(&corpo), vec![(0.0, 2.0, 62), (2.0, 1.0, 64)]);
 }
 
 #[test]
 fn asterisco_sobre_uma_pausa_vai_ate_o_fim_dela() {
-    let marca = "<StaffText><text>*</text></StaffText>";
-    let m = format!(
-        "<Measure><voice>{C44}{}{marca}<Rest><durationType>quarter</durationType></Rest>{}</voice></Measure>",
+    let corpo = format!(
+        "{}{ASTERISCO}<Rest><durationType>quarter</durationType></Rest>{}",
         acorde("half", 62),
         acorde("quarter", 64)
     );
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &m)), 1).unwrap();
+    let m = format!("<Measure><voice>{C44}{corpo}</voice></Measure>");
+    let h = hino_da_medida(&m);
     // a pausa (2 a 3) entra na introdução, mas não tem nota: só o 62 aparece, e o 64 (em 3) fica de fora
     assert_eq!(
         notas_de(h.introducao.as_ref().expect("introdução"), 0),
@@ -71,17 +66,13 @@ fn asterisco_sobre_uma_pausa_vai_ate_o_fim_dela() {
 /// Revisão do Vandame (#89): um texto de pauta e uma cifra "*" antes da mesma nota fecham os dois no fim dela; nenhum fica com o começo da nota.
 #[test]
 fn dois_asteriscos_antes_da_mesma_nota_fecham_os_dois() {
-    let m = format!(
-        "<Measure><voice>{C44}{}<StaffText><text>*</text></StaffText><Harmony><name>*</name></Harmony>{}<Breath/>{}</voice></Measure>",
+    let corpo = format!(
+        "{}{ASTERISCO}<Harmony><name>*</name></Harmony>{}<Breath/>{}",
         acorde("half", 62),
         acorde("quarter", 64),
         acorde("quarter", 65)
     );
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &m)), 1).unwrap();
-    assert_eq!(
-        notas_de(h.introducao.as_ref().expect("introdução"), 0),
-        vec![(0.0, 2.0, 62), (2.0, 1.0, 64)]
-    );
+    assert_eq!(intro_de(&corpo), vec![(0.0, 2.0, 62), (2.0, 1.0, 64)]);
 }
 
 /// Como no hino 250: o "*" vem depois de uma pausa invisível, um `tick` leva o tempo adiante e só então vem a respiração. A introdução termina na
@@ -98,32 +89,19 @@ fn respiracao_depois_do_asterisco_fecha_a_introducao_nela() {
 
 #[test]
 fn asterisco_logo_antes_da_respiracao_termina_onde_ela_esta() {
-    let marca = "<StaffText><text>*</text></StaffText>";
-    let m = format!(
-        "<Measure><voice>{C44}{}{marca}<Breath/>{}</voice></Measure>",
+    let corpo = format!(
+        "{}{ASTERISCO}<Breath/>{}",
         acorde("half", 62),
         acorde("half", 64)
     );
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &m)), 1).unwrap();
-    assert_eq!(
-        notas_de(h.introducao.as_ref().expect("introdução"), 0),
-        vec![(0.0, 2.0, 62)]
-    );
+    assert_eq!(intro_de(&corpo), vec![(0.0, 2.0, 62)]);
 }
 
 #[test]
 fn asterisco_como_cifra_harmony_tambem_vale() {
     let marca = "<Harmony><name>*</name></Harmony>";
-    let m = format!(
-        "<Measure><voice>{C44}{}{marca}{}</voice></Measure>",
-        acorde("half", 62),
-        acorde("half", 64)
-    );
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &m)), 1).unwrap();
-    assert_eq!(
-        notas_de(h.introducao.as_ref().expect("deveria ter introdução"), 0),
-        vec![(0.0, 2.0, 62), (2.0, 2.0, 64)]
-    );
+    let corpo = format!("{}{marca}{}", acorde("half", 62), acorde("half", 64));
+    assert_eq!(intro_de(&corpo), vec![(0.0, 2.0, 62), (2.0, 2.0, 64)]);
 }
 
 #[test]
@@ -212,7 +190,7 @@ fn passada_final_vai_para_o_json_e_mantem_as_vozes_na_mesma_ordem() {
 #[test]
 fn hino_sem_repeticao_nao_tem_passada_final() {
     let c = format!("{C44}{}", acorde("whole", 60));
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &compasso(&c))), 1).unwrap();
+    let h = hino_de(&c);
     assert!(h.passada_final.is_none());
     assert!(para_json(&h).get("final").is_none());
 }
@@ -226,7 +204,7 @@ fn estrutura_nao_reconhecida_le_em_ordem_e_avisa_em_vez_de_adivinhar() {
         comp_marcado("", 64),
     ]
     .concat();
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &medidas)), 1).unwrap();
+    let h = hino_da_medida(&medidas);
     assert!(h.passada_final.is_none());
     assert_eq!(notas(&h, 0).len(), 3); // lido uma vez, em ordem
     assert!(
@@ -243,6 +221,6 @@ fn estrutura_nao_reconhecida_le_em_ordem_e_avisa_em_vez_de_adivinhar() {
         comp_marcado(r#"<endSpanner id="3"/>"#, 65),
     ]
     .concat();
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &tres)), 1).unwrap();
+    let h = hino_da_medida(&tres);
     assert!(h.passada_final.is_none());
 }

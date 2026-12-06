@@ -166,3 +166,76 @@ pub(crate) fn acorde_letra(pitch: u8, letras: &str) -> String {
         "<Chord><durationType>quarter</durationType>{letras}<Note><pitch>{pitch}</pitch></Note></Chord>"
     )
 }
+
+/// Letra montada de uma estrofe de palavras de 1 em 1 batida, com respirações antes das palavras de índice `antes`.
+pub(crate) fn letra_da_estrofe(palavras: &[&str], antes: &[usize]) -> Vec<String> {
+    let (silabas, respiracoes) = estrofe_com_respiracoes(palavras, antes);
+    montar_letra(silabas, respiracoes).0
+}
+
+/// Letra montada de sílabas de 1 em 1 batida (texto, continua) e respirações dadas em batidas.
+pub(crate) fn letra_de_silabas(pares: &[(&str, bool)], respiracoes: Vec<f64>) -> Vec<String> {
+    let silabas = pares
+        .iter()
+        .enumerate()
+        .map(|(i, (t, c))| silaba_de(i as f64, t, *c))
+        .collect();
+    montar_letra(silabas, respiracoes).0
+}
+
+/// Converte o hino 1 de uma pauta "S" com um compasso de corpo `c`.
+pub(crate) fn hino_de(c: &str) -> Hino {
+    converter(&doc(&parte(1, "S"), &pauta(1, &compasso(c))), 1).unwrap()
+}
+
+/// Igual a `hino_de`, no formato do MuseScore 2 (sem `<voice>` em volta do corpo).
+pub(crate) fn hino_de_ms2(c: &str) -> Hino {
+    converter(&doc(&parte(1, "S"), &pauta(1, &compasso_ms2(c, ""))), 1).unwrap()
+}
+
+/// Texto de pauta "*" que marca o fim da introdução.
+pub(crate) const ASTERISCO: &str = "<StaffText><text>*</text></StaffText>";
+
+/// Converte o hino 1 de uma pauta "S" cujo conteúdo (compassos prontos) é `medidas`.
+pub(crate) fn hino_da_medida(medidas: &str) -> Hino {
+    converter(&doc(&parte(1, "S"), &pauta(1, medidas)), 1).unwrap()
+}
+
+/// Notas da introdução do hino de um compasso 4/4 com o corpo `corpo`.
+pub(crate) fn intro_de(corpo: &str) -> Vec<(f64, f64, u8)> {
+    let m = format!("<Measure><voice>{C44}{corpo}</voice></Measure>");
+    notas_de(
+        hino_da_medida(&m).introducao.as_ref().expect("introdução"),
+        0,
+    )
+}
+
+/// Confere a letra montada de uma estrofe `(palavras, antes)` contra as linhas esperadas.
+pub(crate) fn confere_estrofe(estrofe: (&[&str], &[usize]), esperado: &[&str]) {
+    assert_eq!(letra_da_estrofe(estrofe.0, estrofe.1), esperado);
+}
+
+/// Confere que sílabas `(texto, continua)` sem respirações montam uma letra de uma só linha.
+pub(crate) fn confere_silabas(pares: &[(&str, bool)], esperado: &str) {
+    assert_eq!(letra_de_silabas(pares, vec![]), [esperado]);
+}
+
+/// Seminima com uma sílaba simples e, antes da duração, um marcador extra (ex.: `<track>1</track>`).
+pub(crate) fn acorde_com_letra(texto: &str, altura_e_extra: (u8, &str)) -> String {
+    let (p, extra) = altura_e_extra;
+    format!(
+        "<Chord>{extra}<durationType>quarter</durationType><Lyrics><text>{texto}</text></Lyrics><Note><pitch>{p}</pitch></Note></Chord>"
+    )
+}
+
+/// Nota de altura 60 com a duração e um marcador (ligadura, fim de spanner...) dentro de `<Note>`.
+pub(crate) fn nota_60(tipo: &str, marca: &str) -> String {
+    format!(
+        "<Chord><durationType>{tipo}</durationType><Note>{marca}<pitch>60</pitch></Note></Chord>"
+    )
+}
+
+/// Nomes das vozes do hino, na ordem.
+pub(crate) fn nomes_das_vozes(h: &Hino) -> Vec<&str> {
+    h.vozes.iter().map(|v| v.nome.as_str()).collect()
+}

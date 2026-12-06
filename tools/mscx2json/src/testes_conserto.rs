@@ -108,46 +108,49 @@ fn as_marcas_do_karaoke_continuam_batendo_com_o_texto_da_linha() {
 #[test]
 fn pronome_colado_ao_verbo_acentuado_ganha_hifen() {
     // "cantá" + "lo": o autor esqueceu o hífen; "I" maiúsculo no lugar de "l" também é consertado.
-    let silabas = vec![
-        silaba_de(0.0, "can", true),
-        silaba_de(1.0, "tá", true),
-        silaba_de(2.0, "lo,", false),
-        silaba_de(3.0, "dê", true),
-        silaba_de(4.0, "Ihe", false),
-        silaba_de(5.0, "ba", true),
-        silaba_de(6.0, "la.", false),
-    ];
-    let (letra, _) = montar_letra(silabas, vec![]);
     // "ba" + "la" não é pronome: "ba" não termina em vogal acentuada.
-    assert_eq!(letra, vec!["1. cantá-lo, dê-lhe bala."]);
+    confere_silabas(
+        &[
+            ("can", true),
+            ("tá", true),
+            ("lo,", false),
+            ("dê", true),
+            ("Ihe", false),
+            ("ba", true),
+            ("la.", false),
+        ],
+        "1. cantá-lo, dê-lhe bala.",
+    );
 }
 
 #[test]
 fn palavra_com_la_ou_lo_final_sem_acento_antes_nao_ganha_hifen() {
-    let silabas = vec![
-        silaba_de(0.0, "es", true),
-        silaba_de(1.0, "tre", true),
-        silaba_de(2.0, "la", false),
-        silaba_de(3.0, "só", false),
-        silaba_de(4.0, "lo", false),
-    ];
-    let (letra, _) = montar_letra(silabas, vec![]);
     // "só" e "lo" são duas palavras (a primeira não continua): sem hífen.
-    assert_eq!(letra, vec!["1. estrela só lo"]);
+    confere_silabas(
+        &[
+            ("es", true),
+            ("tre", true),
+            ("la", false),
+            ("só", false),
+            ("lo", false),
+        ],
+        "1. estrela só lo",
+    );
 }
 
 #[test]
 fn til_literal_vira_espaco_e_o_que_e_ambiguo_fica_como_esta() {
     // "~" literal é a elisão: vira espaço. Já "mãc" poderia ser "mão" ou "mãe" e "Iba" no meio da palavra, "lba" ou "iba":
     // sem uma só leitura possível, o conversor não adivinha (isso é com o arquivo de correções).
-    let silabas = vec![
-        silaba_de(0.0, "a,~al", false),
-        silaba_de(1.0, "mãc", false),
-        silaba_de(2.0, "ca", true),
-        silaba_de(3.0, "Iba", false),
-    ];
-    let (letra, _) = montar_letra(silabas, vec![]);
-    assert_eq!(letra, vec!["1. a, al mãc caIba"]);
+    confere_silabas(
+        &[
+            ("a,~al", false),
+            ("mãc", false),
+            ("ca", true),
+            ("Iba", false),
+        ],
+        "1. a, al mãc caIba",
+    );
 }
 
 #[test]
@@ -170,18 +173,11 @@ fn as_marcas_seguem_o_texto_corrigido() {
 
 #[test]
 fn letra_duplicada_em_duas_camadas_vale_uma_vez() {
-    let l = |t: &str| format!("<Lyrics><text>{t}</text></Lyrics>");
-    let ch = |t: &str, p: u8, extra: &str| {
-        format!(
-            "<Chord>{extra}<durationType>quarter</durationType>{}<Note><pitch>{p}</pitch></Note></Chord>",
-            l(t)
-        )
-    };
     let c = format!(
         "{C44}{}<tick>0</tick>{}",
-        ch("la", 60, ""),
-        ch("la", 55, "<track>1</track>")
+        acorde_com_letra("la", (60, "")),
+        acorde_com_letra("la", (55, "<track>1</track>"))
     );
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &compasso_ms2(&c, ""))), 1).unwrap();
+    let h = hino_de_ms2(&c);
     assert_eq!(h.letra, vec!["1. la"]);
 }
