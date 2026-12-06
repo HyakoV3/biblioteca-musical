@@ -31,15 +31,14 @@ pub(crate) fn selecionar(
     montar_passada(inicios, segmentos, |saida, (_, ate), t0, acumulado| {
         let t1 = inicios[ate];
         let primeiro = saida.len();
-        for a in acordes
+        let do_segmento = acordes
             .iter()
-            .filter(|a| a.inicio >= t0 - EPS && a.inicio < t1 - EPS)
-        {
-            let mut novo = a.clone();
-            novo.inicio = a.inicio - t0 + acumulado;
-            novo.dur = a.dur.min(t1 - a.inicio);
-            saida.push(novo);
-        }
+            .filter(|a| a.inicio >= t0 - EPS && a.inicio < t1 - EPS);
+        saida.extend(do_segmento.map(|a| Acorde {
+            inicio: a.inicio - t0 + acumulado,
+            dur: a.dur.min(t1 - a.inicio),
+            ..a.clone()
+        }));
         cortar_ligaduras_do_segmento(&mut saida[primeiro..]);
     })
 }
@@ -56,9 +55,14 @@ pub(crate) fn cortar_ligaduras_do_segmento(acordes: &mut [Acorde]) {
     for i in 0..acordes.len() {
         let seguinte = acordes.get(i + 1).map(|a| a.notas.clone());
         let seguinte = seguinte.unwrap_or_default();
-        for nota in acordes[i].notas.iter_mut() {
-            nota.2 = nota.2 && continua_a_ligadura(&seguinte, nota.0);
-        }
+        cortar_ligaduras_do_acorde(&mut acordes[i], &seguinte);
+    }
+}
+
+/// Tira a marca de "começa ligadura" das notas do acorde que o acorde seguinte não continua.
+fn cortar_ligaduras_do_acorde(acorde: &mut Acorde, seguinte: &[(u8, bool, bool)]) {
+    for nota in acorde.notas.iter_mut() {
+        nota.2 = nota.2 && continua_a_ligadura(seguinte, nota.0);
     }
 }
 
@@ -69,9 +73,8 @@ pub(crate) fn compassos_da_passada(
     segmentos: &[(usize, usize)],
 ) -> Vec<InicioDeCompasso> {
     montar_passada(inicios, segmentos, |saida, (de, ate), t0, acumulado| {
-        for (i, &inicio) in inicios.iter().enumerate().take(ate).skip(de) {
-            saida.push((arredondar(inicio - t0 + acumulado), i));
-        }
+        let do_segmento = inicios.iter().enumerate().take(ate).skip(de);
+        saida.extend(do_segmento.map(|(i, &inicio)| (arredondar(inicio - t0 + acumulado), i)));
     })
 }
 

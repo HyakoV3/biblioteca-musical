@@ -55,16 +55,14 @@ pub(crate) fn palavra_a_partir(silabas: &[Silaba], i: usize) -> String {
     let mut atual = i;
     while silabas[atual].continua {
         let (verso, t) = (silabas[i].verso, silabas[atual].t);
-        match silabas[atual + 1..]
+        let Some(d) = silabas[atual + 1..]
             .iter()
             .position(|x| x.verso == verso && x.t > t + 1e-6)
-        {
-            Some(d) => {
-                atual += 1 + d;
-                palavra.push_str(&silabas[atual].texto);
-            }
-            None => break,
-        }
+        else {
+            break;
+        };
+        atual += 1 + d;
+        palavra.push_str(&silabas[atual].texto);
     }
     palavra
 }

@@ -15,6 +15,13 @@ fn quebras_ate(respiracoes: &[f64], t: f64) -> usize {
     respiracoes.iter().filter(|&&r| r <= t + EPS).count()
 }
 
+/// A palavra que cada sílaba abre.
+fn palavras_abertas(silabas: &[Silaba]) -> Vec<String> {
+    (0..silabas.len())
+        .map(|i| palavra_a_partir(silabas, i))
+        .collect()
+}
+
 /// Por estrofe, quantas respirações são seguidas de maiúscula (a palavra que cada sílaba abre está em `palavras`). Só com duas
 /// ou mais a maiúscula vale como pista de começo de verso.
 fn contar_maiusculas(
@@ -27,12 +34,10 @@ fn contar_maiusculas(
     for (i, sil) in silabas.iter().enumerate() {
         let quebras = quebras_ate(respiracoes, sil.t);
         let vista = vistas.entry(sil.verso).or_insert(0);
-        if quebras > *vista {
-            *vista = quebras;
-            // Mesma condição de `comeca_verso`, sem a linha anterior (ainda não existe): nome reverencial não é pista.
-            if comeca_verso(&palavras[i], "") {
-                *maiusculas.entry(sil.verso).or_insert(0) += 1;
-            }
+        let anterior = std::mem::replace(vista, (*vista).max(quebras));
+        // Mesma condição de `comeca_verso`, sem a linha anterior (ainda não existe): nome reverencial não é pista.
+        if quebras > anterior && comeca_verso(&palavras[i], "") {
+            *maiusculas.entry(sil.verso).or_insert(0) += 1;
         }
     }
     maiusculas
@@ -107,11 +112,8 @@ impl Estrofe {
         }
     }
 
-    /// Escreve o texto da sílaba na última linha e devolve a marca dele.
-    fn escrever(&mut self, texto: &str, sil: &Silaba) -> Marca {
-        // Linhas vazias só podem sobrar no fim (uma quebra nunca abre linha sobre linha vazia), então o índice daqui
-        // é o mesmo da linha na letra pronta.
-        let indice = self.linhas.len() - 1;
+    /// Põe o texto no fim da última linha (com um espaço antes, se a sílaba anterior não continua a palavra) e devolve onde ele começa.
+    fn acrescentar_na_linha(&mut self, texto: &str) -> usize {
         let espaco = self.espaco;
         let linha = self.linhas.last_mut().unwrap();
         if espaco && !linha.is_empty() {
@@ -120,6 +122,15 @@ impl Estrofe {
         // Posições em unidades UTF-16: é como o JavaScript do app indexa o texto.
         let de = linha.encode_utf16().count();
         linha.push_str(texto);
+        de
+    }
+
+    /// Escreve o texto da sílaba na última linha e devolve a marca dele.
+    fn escrever(&mut self, texto: &str, sil: &Silaba) -> Marca {
+        // Linhas vazias só podem sobrar no fim (uma quebra nunca abre linha sobre linha vazia), então o índice daqui
+        // é o mesmo da linha na letra pronta.
+        let indice = self.linhas.len() - 1;
+        let de = self.acrescentar_na_linha(texto);
         self.espaco = !sil.continua;
         Marca {
             verso: sil.verso,
@@ -186,12 +197,17 @@ fn juntar_estrofes(estrofes: BTreeMap<u32, Estrofe>) -> Vec<String> {
     }
     let mut saida = vec![];
     for (verso, e) in ordem {
-        if !saida.is_empty() {
-            saida.push(String::new());
-        }
+        separar_estrofe(&mut saida);
         saida.extend(rotular(verso, e.linhas));
     }
     saida
+}
+
+/// Entre uma estrofe e a seguinte vai uma linha vazia (a primeira não leva).
+fn separar_estrofe(saida: &mut Vec<String>) {
+    if !saida.is_empty() {
+        saida.push(String::new());
+    }
 }
 
 /// Monta a letra a partir das sílabas, **ordenadas pelo tempo da nota** (e não pela ordem no
@@ -210,9 +226,7 @@ pub(crate) fn montar_letra(
     corrigir_silabas(&mut silabas);
 
     // Pré-passo: a palavra que cada sílaba abre e, por estrofe, quantas respirações são seguidas de maiúscula.
-    let palavras: Vec<String> = (0..silabas.len())
-        .map(|i| palavra_a_partir(&silabas, i))
-        .collect();
+    let palavras = palavras_abertas(&silabas);
     let maiusculas = contar_maiusculas(&silabas, &palavras, &respiracoes);
     let mut letra = Letra {
         respiracoes: &respiracoes,
@@ -221,8 +235,9 @@ pub(crate) fn montar_letra(
         estrofes: BTreeMap::new(),
         marcas: vec![],
     };
-    for (i, sil) in silabas.iter().enumerate() {
-        letra.acrescentar(i, sil);
-    }
+    silabas
+        .iter()
+        .enumerate()
+        .for_each(|(i, sil)| letra.acrescentar(i, sil));
     (juntar_estrofes(letra.estrofes), letra.marcas)
 }

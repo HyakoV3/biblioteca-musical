@@ -30,11 +30,16 @@ pub(crate) fn ler_armadura(doc: &Document) -> (i8, Option<&'static str>, Option<
     let Some(bruto) = bruto else {
         return (0, modo, None);
     };
+    let (armadura, aviso) = armadura_do_texto(bruto);
+    (armadura, modo, aviso)
+}
+
+/// A armadura escrita (de -7 a 7); fora disso vale 0, com um aviso.
+fn armadura_do_texto(bruto: &str) -> (i8, Option<String>) {
     match bruto.parse::<i64>() {
-        Ok(a) if (-7..=7).contains(&a) => (a as i8, modo, None),
+        Ok(a) if (-7..=7).contains(&a) => (a as i8, None),
         _ => (
             0,
-            modo,
             Some(format!(
                 "tonalidade: armadura inválida ({bruto}); assumido 0"
             )),
@@ -56,6 +61,15 @@ pub(crate) fn ultima_nota(v: &Voz) -> Option<u8> {
         .map(|n| n.midi)
 }
 
+/// O modo cuja tônica (com essa armadura) é a classe de nota `pc`: maior, menor, ou `None` se nenhum.
+fn modo_da_tonica(armadura: i8, pc: u8) -> Option<&'static str> {
+    match pc {
+        _ if pc == tonica_pc(armadura, false) => Some("maior"),
+        _ if pc == tonica_pc(armadura, true) => Some("menor"),
+        _ => None,
+    }
+}
+
 /// Modo pela nota final do baixo (última voz): da passada final, se houver, senão da normal; se não bater com nenhuma tônica,
 /// pela primeira nota do baixo. `None` quando nada bate (o chamador assume maior e avisa).
 pub(crate) fn modo_pelo_baixo(
@@ -63,15 +77,7 @@ pub(crate) fn modo_pelo_baixo(
     vozes: &[Voz],
     final_: Option<&[Voz]>,
 ) -> Option<&'static str> {
-    let qual = |pc: u8| {
-        if pc == tonica_pc(armadura, false) {
-            Some("maior")
-        } else if pc == tonica_pc(armadura, true) {
-            Some("menor")
-        } else {
-            None
-        }
-    };
+    let qual = |pc: u8| modo_da_tonica(armadura, pc);
     let fim = final_
         .and_then(<[Voz]>::last)
         .or(vozes.last())

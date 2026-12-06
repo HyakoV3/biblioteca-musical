@@ -16,11 +16,7 @@ impl Leitura<'_> {
     ) {
         let camadas: Vec<Vec<Acorde>> = camadas.into_values().collect();
         let Some(plano) = &self.plano else {
-            let (linhas, omitidos) = dividir_em_vozes(camadas, nome.limite());
-            self.avisos
-                .extend(avisar_omitidos(&nome.rotulo(), omitidos));
-            self.vozes.extend(nome.nomear(linhas));
-            return;
+            return self.montar_vozes_sem_plano(&nome, camadas);
         };
         // Guarda as notas inteiras: se o final for descartado, as vozes são refeitas com a leitura única.
         self.pautas_guardadas.push((nome.clone(), camadas.clone()));
@@ -31,13 +27,31 @@ impl Leitura<'_> {
                 .collect()
         };
         let (normal, final_) = (recorte(&plano.normal), recorte(&plano.final_));
-        // Com o plano, a contagem é a da leitura recortada: só vale se o final for aceito.
+        let max = self.montar_vozes_da_passada_normal(&nome, normal);
+        self.montar_vozes_do_final(final_, &nome, max);
+    }
+
+    /// As vozes de uma partitura sem plano: a leitura única, em ordem.
+    fn montar_vozes_sem_plano(&mut self, nome: &NomeDaPauta, camadas: Vec<Vec<Acorde>>) {
+        let (linhas, omitidos) = dividir_em_vozes(camadas, nome.limite());
+        self.avisos
+            .extend(avisar_omitidos(&nome.rotulo(), omitidos));
+        self.vozes.extend(nome.nomear(linhas));
+    }
+
+    /// As vozes da passada normal recortada pelo plano; devolve quantas são. Com o plano, a contagem de notas omitidas é a da
+    /// leitura recortada: só vale se o final for aceito.
+    fn montar_vozes_da_passada_normal(
+        &mut self,
+        nome: &NomeDaPauta,
+        normal: Vec<Vec<Acorde>>,
+    ) -> usize {
         let (linhas, omitidos) = dividir_em_vozes(normal, nome.limite());
         self.avisos_do_recorte
             .extend(avisar_omitidos(&nome.rotulo(), omitidos));
         let max = linhas.len();
         self.vozes.extend(nome.nomear(linhas));
-        self.montar_vozes_do_final(final_, &nome, max);
+        max
     }
 
     fn montar_vozes_do_final(&mut self, camadas: Vec<Vec<Acorde>>, nome: &NomeDaPauta, max: usize) {

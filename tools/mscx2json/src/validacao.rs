@@ -30,15 +30,14 @@ struct Local<'a> {
 
 impl Local<'_> {
     fn conferir_voz(&self, voz: &Voz) -> Result<(), String> {
-        for (i, e) in voz.notas.iter().enumerate() {
-            if let Some(defeito) = defeito_da_nota(e) {
-                return Err(format!(
-                    "hino {}, {}, \"{}\", nota {i}: {defeito}",
-                    self.hino, self.onde, voz.nome
-                ));
-            }
-        }
-        Ok(())
+        let primeiro = (voz.notas.iter().enumerate())
+            .find_map(|(i, e)| defeito_da_nota(e).map(|defeito| (i, defeito)));
+        primeiro.map_or(Ok(()), |(i, defeito)| {
+            Err(format!(
+                "hino {}, {}, \"{}\", nota {i}: {defeito}",
+                self.hino, self.onde, voz.nome
+            ))
+        })
     }
 }
 
@@ -53,31 +52,31 @@ fn validar_vozes(h: &Hino) -> Result<(), String> {
             hino: h.numero,
             onde,
         };
-        for voz in vozes.into_iter().flatten() {
-            local.conferir_voz(voz)?;
-        }
+        vozes
+            .into_iter()
+            .flatten()
+            .try_for_each(|voz| local.conferir_voz(voz))?;
     }
     Ok(())
 }
 
 /// Os tempos da sincronia da letra e dos compassos.
 fn tempos_de_sincronia_e_compassos(h: &Hino) -> Vec<f64> {
-    let mut tempos: Vec<f64> = vec![];
-    if let Some(s) = &h.sincronia {
-        for e in s.normal.iter().chain(s.passada_final.iter().flatten()) {
-            tempos.extend(e.linhas.iter().flatten().map(|t| t.0));
-        }
-    }
-    if let Some(c) = &h.compassos {
-        for lista in [
-            Some(&c.normal),
-            c.passada_final.as_ref(),
-            c.introducao.as_ref(),
-        ] {
-            tempos.extend(lista.into_iter().flatten().map(|x| x.0));
-        }
-    }
-    tempos
+    let da_letra = (h.sincronia.iter())
+        .flat_map(|s| s.normal.iter().chain(s.passada_final.iter().flatten()))
+        .flat_map(|e| e.linhas.iter().flatten())
+        .map(|t| t.0);
+    let dos_compassos = (h.compassos.iter())
+        .flat_map(|c| {
+            [
+                Some(&c.normal),
+                c.passada_final.as_ref(),
+                c.introducao.as_ref(),
+            ]
+        })
+        .flat_map(|lista| lista.into_iter().flatten())
+        .map(|x| x.0);
+    da_letra.chain(dos_compassos).collect()
 }
 
 /// MSCX-007: confere a saída ANTES de gravar. Todo tempo e toda duração têm de ser finitos (tempo >= 0, duração > 0), todo MIDI de 0 a 127 e o

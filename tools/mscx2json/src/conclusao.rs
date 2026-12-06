@@ -4,7 +4,7 @@ use crate::estrutura::Plano;
 use crate::leitura::Leitura;
 use crate::modelo::{Compassos, Hino, Marca, Sincronia, Voz, arredondar};
 use crate::recortes::{compassos_da_introducao, compassos_da_passada, recortar_inicio};
-use crate::sincronia::estrofes_da_passada;
+use crate::sincronia::Regua;
 use crate::tonalidade::{ler_armadura, modo_pelo_baixo, nome_da_tonalidade};
 use crate::xml::{texto_completo, texto_de_estilo};
 use roxmltree::Document;
@@ -63,10 +63,13 @@ impl Recortes<'_> {
         if self.marcas.is_empty() || self.inicios.len() < 2 {
             return None;
         }
-        let normal = estrofes_da_passada(self.marcas, &self.trechos_normais(), self.inicios);
+        let inicios = self.inicios;
+        let regua = |segmentos| Regua { segmentos, inicios };
+        let trechos = self.trechos_normais();
+        let normal = regua(&trechos).estrofes(self.marcas);
         let final_ = self
             .plano_do_final()
-            .map(|p| estrofes_da_passada(self.marcas, &p.final_, self.inicios))
+            .map(|p| regua(&p.final_).estrofes(self.marcas))
             .filter(|f| !f.is_empty());
         (!normal.is_empty()).then_some(Sincronia {
             normal,
