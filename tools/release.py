@@ -144,7 +144,7 @@ def conferir_portao(sha: str) -> None:
 
 def avisar_se_nao_for_o_bump(sha: str, versao: str) -> None:
     assunto = rodar("git", "log", "-1", "--format=%s").strip()
-    if not assunto.startswith(f"chore(release): versão {versao}"):
+    if not assunto.startswith(titulo_da_pr(versao)):
         print(f"! o commit {sha[:8]} ({assunto}) não é o do bump da {versao}: a tag costuma sair no commit do bump (ou no que veio depois, se já está na main).")
 
 
@@ -181,7 +181,7 @@ def esperar_release(args: argparse.Namespace) -> dict:
     """Espera o release da tag aparecer (ele sai só no fim do workflow) e devolve o seu JSON."""
     for _ in range(args.tentativas):
         info = consultar_release(args.tag)
-        if info:
+        if info is not None:
             return info
         print(f"release {args.tag} ainda não existe; esperando {args.intervalo} s...")
         time.sleep(args.intervalo)
