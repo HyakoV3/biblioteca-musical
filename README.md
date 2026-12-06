@@ -56,12 +56,9 @@ npm install
 npm run tauri dev            # desktop
 npm run tauri android init   # uma vez
 npm run tauri android dev    # Android
-npm run check                # tipos (svelte-check, inclui tests/)
-npm test                     # testes da lógica (Vitest), só com dados fictícios ou de domínio público
-npm run test:e2e             # karaokê num Chrome de verdade (precisa de Chrome ou Chromium)
 ```
 
-Os testes do conversor e do leitor em Rust: `cargo test` em `tools/mscx2json` e `cargo test --lib` em `src-tauri`.
+Testes e verificações (tipos, Vitest, e2e, Python e Rust): a lista completa, a que o CI roda, está em [`CONTRIBUTING.md`](CONTRIBUTING.md#antes-de-abrir-a-pr).
 
 Instalar: [Android](docs/android.md) · [iPhone](docs/ios.md).
 

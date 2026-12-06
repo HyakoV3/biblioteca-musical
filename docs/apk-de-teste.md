@@ -6,12 +6,10 @@
 
 O app é **independente e não oficial** (não tem ligação com a Congregação Cristã no Brasil) e está em **teste fechado**: ainda pode errar. Para instalar:
 
-1. **Baixe a versão mais nova** na página de [Releases](https://github.com/HyakoV3/biblioteca-musical/releases) do projeto (a de cima da lista).
-2. **Baixe o arquivo que termina em `.apk`** (por exemplo `bibliotecamusical-0.3.38.apk`). Ignore o `.aab` e o `SHA256SUMS`: não são para instalar.
-3. **Permita a instalação de fora da loja** quando o Android perguntar (a opção "Instalar apps desconhecidos" do navegador ou do gerenciador de arquivos) e toque no arquivo para instalar.
-4. **Ao atualizar, instale por cima**: não desinstale. **Desinstalar apaga as gravações guardadas e os pacotes baixados** (o app não faz cópia de segurança das gravações). Se precisar desinstalar, mande antes, pelo botão **Enviar** do Gravador, as gravações que quiser guardar.
-5. **Confira a versão** em Ajustes, "Sobre o app", e diga qual é ao relatar um problema.
-6. **Para relatar:** conte ao responsável que lhe passou o link o que você fez, o que esperava e o que aconteceu, e a versão. Não envie dados pessoais.
+1. **Instale o APK** como em [`android.md`](android.md) (baixar o `.apk` da versão mais nova nos Releases, por exemplo `bibliotecamusical-0.3.38.apk`, ignorando o `.aab` e o `SHA256SUMS`, permitir a instalação de fora da loja e **atualizar por cima, sem desinstalar**).
+2. **Antes de desinstalar, por qualquer motivo,** lembre que isso apaga as gravações guardadas e os pacotes baixados (o app não faz cópia de segurança das gravações): mande antes, pelo botão **Enviar** do Gravador, as que quiser guardar.
+3. **Confira a versão** em Ajustes, "Sobre o app", e diga qual é ao relatar um problema.
+4. **Para relatar:** conte ao responsável que lhe passou o link o que você fez, o que esperava e o que aconteceu, e a versão. Não envie dados pessoais.
 
 O app já abre com **5 hinos de exemplo** (domínio público, com letra e partitura), para você ver como funciona. No primeiro acesso ele oferece **baixar o hinário** (cerca de 4 MB); as partituras e os sons gravados são opcionais, em Ajustes, "Conteúdo". Depois de baixados, tudo funciona sem internet.
 
@@ -102,7 +100,7 @@ responsável (quem perde a chave não consegue mais atualizar o app).
 
 ## Entrega pelo GitHub (padrão)
 
-O APK sai de uma **tag `vX.Y.Z`** (ou `vX.Y.Z-rcN`, pré-lançamento) pelo workflow `release.yml`, assinado com a chave de envio, como no Nicska: `bibliotecamusical-X.Y.Z.apk`, `bibliotecamusical-X.Y.Z.aab`, `SHA256SUMS` e as notas geradas das PRs. **Funcionou em 2026-11-24 com a `v0.3.0-rc1`** (passo a passo e estado: [`release-e-apk-no-github.md`](release-e-apk-no-github.md)). Esse APK usa a chave de envio, **diferente da chave de depuração** dos zips abaixo: o Android não instala um por cima do outro (desinstalar antes, exportando as gravações). Não se publica APK compilado na máquina no GitHub (foi feito duas vezes em 2026-11-24, `teste-add3ea6` e `teste-e2781c4`, e removido).
+O APK sai de uma **tag `vX.Y.Z`** (ou `vX.Y.Z-rcN`, pré-lançamento) pelo workflow `release.yml`, assinado com a chave de envio, como no Nicska: `bibliotecamusical-X.Y.Z.apk`, `bibliotecamusical-X.Y.Z.aab`, `SHA256SUMS` e as notas geradas das PRs. **Funcionou em 2026-11-24 com a `v0.3.0-rc1`** (passo a passo e estado: [`release-e-apk-no-github.md`](release-e-apk-no-github.md)). A chave de envio é **diferente da de depuração** dos zips abaixo, e o Android não instala um por cima do outro (ver "O que a assinatura muda para quem testa" em [`release-e-apk-no-github.md`](release-e-apk-no-github.md)). Não se publica APK compilado na máquina no GitHub (foi feito duas vezes em 2026-11-24, `teste-add3ea6` e `teste-e2781c4`, e removido).
 
 O fluxo manual abaixo (zip com o commit no nome, chave de depuração) fica como **reserva**, para testar uma branch sem criar tag.
 
@@ -283,5 +281,4 @@ binário ao Rust) e o 019 corrigiu isso mandando o zip em base64; o 020 troca es
 
 ## Instalar no celular
 
-Copie o `.apk` para o aparelho e abra. O Android pede para permitir "instalar apps desconhecidos" daquela origem, e o
-Play Protect pode avisar que o app não é conhecido (esperado num APK de teste).
+Copie o `.apk` para o aparelho e abra (o passo a passo, inclusive o aviso do Play Protect, está em [`android.md`](android.md)).
