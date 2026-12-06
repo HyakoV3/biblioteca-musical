@@ -41,7 +41,8 @@ async function decodificarNoContexto(blob: Blob, ctx: AudioContext) {
 
 /** A captação do laço de gravação (fase 2, I-58): o gravador do app, `decodeAudioData` no contexto do teste e a sessão de áudio do iOS. */
 function captacaoDoApp(): Captacao {
-  return { gravador: gravadorDoLaco(new Gravador()), decodificar: decodificarNoContexto, sessao: { entrar: () => entrarEmGravacao() } };
+  const sessao = { entrar: () => entrarEmGravacao() };
+  return { gravador: gravadorDoLaco(new Gravador()), decodificar: decodificarNoContexto, sessao };
 }
 
 /** As dependências reais do executor (só podem ser criadas depois de um gesto da pessoa, por causa do `AudioContext`). */

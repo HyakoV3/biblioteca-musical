@@ -15,6 +15,13 @@ export type DonoDosOuvintes = {
   parar: () => Promise<void>;
 };
 
+/** O serviço falhou: sem ele a gravação não está protegida. A recusa de verdade chega aqui, depois de `ligar()` ter dito que sim (o `startForeground` falha no Android 12+ ou sem a permissão): quem exigia o serviço não grava sem ele. */
+function aoFalharOServico(d: Dependencias, dono: DonoDosOuvintes): void {
+  dono.protegida = false;
+  if (dono.exigirServico && dono.gravando) return void recusar(dono);
+  if (dono.gravando && d.pagina.escondida()) void dono.parar();
+}
+
 /** Liga os ouvintes da gravação em curso e devolve o que os desfaz, na mesma ordem de antes. */
 export function ligarOuvintes(d: Dependencias, dono: DonoDosOuvintes): (() => void)[] {
   // O app já estava em segundo plano quando o microfone chegou (a permissão já estava dada e a pessoa saiu antes): o evento de esconder já passou.
@@ -26,12 +33,7 @@ export function ligarOuvintes(d: Dependencias, dono: DonoDosOuvintes): (() => vo
       if (dono.gravando) void dono.parar();
     }),
     // O serviço do Android não subiu (a ponte avisa depois de já ter dito que sim): sem ele a gravação não está protegida. Com a página escondida o microfone já se foi, então para e guarda o que houver.
-    d.servico.aoFalhar(() => {
-      dono.protegida = false;
-      // A recusa de verdade chega aqui, depois de `ligar()` ter dito que sim (o `startForeground` falha no Android 12+ ou sem a permissão): quem exigia o serviço não grava sem ele.
-      if (dono.exigirServico && dono.gravando) return void recusar(dono);
-      if (dono.gravando && d.pagina.escondida()) void dono.parar();
-    }),
+    d.servico.aoFalhar(() => aoFalharOServico(d, dono)),
     // App em segundo plano: para uma gravação EM CURSO e devolve o microfone, a menos que o Android a tenha assumido com o serviço (`protegida`).
     d.pagina.aoMudar(() => {
       if (d.pagina.escondida() && dono.gravando && !dono.protegida) void dono.parar();

@@ -16,12 +16,14 @@ export function criarContextoDeEscuta(): AudioContext {
   return new Contexto();
 }
 
+const MICROFONE_SEM_FILTROS = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } };
+
 /** Pede o microfone SEM os filtros do aparelho. Se falha, fecha o `contexto` e repassa o erro. */
 export async function pedirMicrofone(contexto: AudioContext): Promise<MediaStream> {
   try {
-    return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+    return await navigator.mediaDevices.getUserMedia(MICROFONE_SEM_FILTROS);
   } catch (e) {
-    void contexto.close().catch(() => {});
+    void contexto.close().catch(() => undefined);
     throw e;
   }
 }
