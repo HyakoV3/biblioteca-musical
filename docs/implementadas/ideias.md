@@ -1,0 +1,390 @@
+# Ideias implementadas (sumário)
+
+Um dos quatro arquivos de [`../roadmap-implementadas.md`](../roadmap-implementadas.md) (o índice).
+
+Este arquivo é um **sumário**: diz o que cada ideia concluída virou e **aponta para os arquivos onde o implementado está
+descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
+
+- O **texto original** de cada ideia (pedido, perguntas, decisões, o que se descobriu) está em
+  [`ideias-implementadas.md`](../archive/ideias-implementadas.md), movido sem alterações em 2026-11-16.
+- O que **ficou pendente** dentro de cada ideia (ver no celular, perguntas que dependem do responsável) está na seção 7 de
+  [`../roadmap-pendencias.md`](../roadmap-pendencias.md).
+- As ideias **ainda abertas** estão em [`../roadmap-ideas.md`](../roadmap-ideas.md).
+- Os números dos PRs são os de `HyakoV3/biblioteca-musical`. Onde não há PR numerado, a ideia veio antes dos PRs ou dentro do
+  trabalho de outra.
+
+| Ideia | O que é | Situação | Onde está o implementado |
+|---|---|---|---|
+| **I-01** | Tocar o hino com a passada do final | feita, a ouvir com o hino 457 | [`../FORMATO.md`](../FORMATO.md) (passadas e final), `tools/mscx2json`, `src/lib/vezes.ts` |
+| **I-02** | Estilo de cor Pergaminho | feita, a ver no celular | [`../design-tokens.md`](../design-tokens.md), `src/lib/tema.css`, PR #4 |
+| **I-04** | Tamanho e alinhamento da letra | feita, a ver no celular | `src/lib/leitura.ts`, aba Letra, PR #18 |
+| **I-05** | Arquivo de correções para a letra | feita, a usar nos hinos reais | [`../correcoes-da-letra.md`](../correcoes-da-letra.md), `tools/mscx2json/src/correcoes.rs`, `tools/mscx2json/README.md` |
+| **I-06** | Modo de baixa visão (preto sobre amarelo bem claro) | feita, a ver no celular e com quem tem baixa visão | [`../design-tokens.md`](../design-tokens.md), `src/lib/tema.css`, `tools/contraste.py`, `tests/estilos.test.ts` |
+| **I-07** | Sons de instrumentos mais realistas | feita (pacote opcional) | [`../pacote-de-sons.md`](../pacote-de-sons.md), [`../licencas-de-terceiros.md`](../licencas-de-terceiros.md), PRs #10, #11, #16 |
+| **I-09** | Mostrar em que parte do hino se está | feita, a ver no aparelho | `src/lib/Player.svelte`, `src/lib/vezes.ts` |
+| **I-10** | Trocar instrumento, andamento e tom na pausa | feita, a ver no aparelho | `src/lib/reproducao.svelte.ts`, `src/lib/sintetizador.ts` |
+| **I-11** | Ícones em SVG local | feita | `src/lib/Icone.svelte`, `src/lib/icones.json`, `tools/gerar-icones.mjs` |
+| **I-12 (fase A)** | Karaokê na letra | feita, a ver no aparelho | [`../FORMATO.md`](../FORMATO.md) (`sincronia`), `src/lib/karaoke.ts`, `tests/e2e/karaoke.mjs` |
+| **I-14** | Estilo de cor Marinho e ouro | feita, a ver no celular | [`../design-tokens.md`](../design-tokens.md), `src/lib/tema.css`, PR #4 |
+| **I-15** | Timbres sintetizados mais parecidos | feita, aprovada de ouvido em parte | `src/lib/timbres.ts`, `tools/analisar-timbres.py`, PRs #2, #6, #7 |
+| **I-21** | Slider do miniplayer em cima (embaixo, confundia com as abas) | feita, a ver no celular | `src/lib/Miniplayer.svelte`, `tests/e2e/karaoke.mjs`, PR #27 |
+| **I-08** | Partitura no hino (aba Partitura, pacotes de partituras) | feita e testada no celular (pacotes 003 a 005) | [`../pacote-de-partituras.md`](../pacote-de-partituras.md), [`../FORMATO.md`](../FORMATO.md), `tools/gerar-partituras.py`, `tools/montar-pacote.py`, `src-tauri/src/svg.rs`, `src/lib/Partitura.svelte` |
+| **I-12 (fase B)** | Karaokê na partitura: o compasso que toca | feita e testada no celular | [`../FORMATO.md`](../FORMATO.md) (`compassos`), `src/lib/compassos.ts`, `src/lib/Partitura.svelte`, PRs #52 e #54 |
+| **I-13** | Afinador, etapa 1 (dar o tom) | feita; **a etapa 2 (ouvir e medir) segue aberta na I-32** | `src/lib/Afinador.svelte`, `src/lib/afinador.ts`, `src/lib/contagem.ts`, [`../FORMATO.md`](../FORMATO.md) (tonalidade), PRs #66 e #67 |
+| **I-19** | Organizar como os hinos aparecem na letra | feita; faltam o negrito (I-33) e 4 hinos | [`../FORMATO.md`](../FORMATO.md), `tools/mscx2json/README.md`, `src/lib/letra.ts`, PRs #92 e #96 |
+| **I-22** | Continuar tocando com a tela bloqueada | feita e confirmada no celular (APK 030) | `ServicoAudio.kt`, `PonteServico.kt`, `src/lib/servico.ts`, PR #68 |
+| **I-24** | Ajustes em cartões, com o cartão Conteúdo | feita | `src/lib/Cartao.svelte`, `src/lib/LinhaPacote.svelte`, `src/routes/ajustes/+page.svelte` |
+| **I-26** | Karaokê na partitura por nota | feita e testada no celular (APK 044 e 045) | [`../FORMATO.md`](../FORMATO.md) ("Notas na partitura"), `src/lib/notas.ts`, `src/lib/Partitura.svelte`, `tools/gerar-partituras.py`, `tests/e2e/karaoke.mjs`, PRs #82, #86, #88 a #95 |
+| **I-28** | Abas na tela inicial (Hinos, Afinador, Gravador) | feita | `src/lib/Abas.svelte`, `src/routes/+page.svelte` |
+| **I-29** | Filtro de ruído no Gravador | feita e testada no aparelho; a intensidade segue na I-51 | `src/lib/RuidoGravador.svelte`, `src/lib/filtroDeRuido.ts`, `src/lib/filtroNeuralNoGravador.ts`, PRs #189 e #193 |
+| **I-31** | Servir hinário e partituras pelo GitHub | feita dentro da I-34; o nginx de reserva não foi feito | [`../pacote-do-hinario.md`](../pacote-do-hinario.md), `src-tauri/capabilities/default.json`, PRs #156, #158 e #163 |
+| **I-32 e I-35** | Afinador que ouve e diz a nota | feita; calibrar no aparelho | [`archive/ideia-detectar-nota-tocada.md`](../archive/ideia-detectar-nota-tocada.md), `src/lib/QualNota.svelte`, `src/lib/detector.ts`, PRs #172, #180 e #188 |
+| **I-37** | Busca inteligente | feita, a testar no aparelho | [`archive/ideia-busca-inteligente.md`](../archive/ideia-busca-inteligente.md), `src/lib/busca-*.ts`, PR #177 |
+| **I-38** | Gravar com contexto | feita | [`archive/ideia-gravacao-com-contexto.md`](../archive/ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, PRs #180 e #233 |
+| **I-39** | Organizar muitas gravações | feita (PR 1, 2 e 3); medir no aparelho | [`../ideia-organizar-gravacoes.md`](../ideia-organizar-gravacoes.md), `src/lib/organizar.ts`, `src/lib/gravadorLista.svelte.ts`, `src/lib/gravadorLote.svelte.ts`, `src/lib/FiltrosGravacoes.svelte`, `src/lib/BarraDeLote.svelte`, `src/lib/LiberarEspaco.svelte`, `src/lib/persistencia.ts`, PRs #184, #186 e a do lote |
+| **I-41** | Suavizar o "Qual nota é essa?" | feita; ajustar os números no aparelho | [`archive/ideia-suavizar-afinador.md`](../archive/ideia-suavizar-afinador.md), `src/lib/suavizador.ts`, PR #186 |
+| **I-42** | Comando de linha de comando para o bump e o RC | feita (`tools/release.py`: `preparar`, `tag`, `conferir`; simulação por padrão; falta o primeiro uso de verdade) | `tools/release.py`, `tools/bump.py`, `tools/test_release.py`, [`release-e-apk-no-github.md`](../release-e-apk-no-github.md) |
+| **I-43** | Explicações atrás do ⓘ no Gravador e no Afinador | feita; a ver no aparelho (TalkBack nos ⓘ) | [`archive/ideias-implementadas.md`](../archive/ideias-implementadas.md), `src/lib/BotaoInfo.svelte`, `src/lib/RuidoGravador.svelte`, `src/lib/Afinador.svelte`, `tests/botaoInfo.test.ts` |
+| **I-47** | Controles de mídia na notificação (miniplayer fora do app) | feita (anterior/seguinte, metrônomo e fone na PR desta etapa); a ver no aparelho | [`archive/ideias-implementadas.md`](../archive/ideias-implementadas.md), `src/lib/midiaVizinhos.ts`, `src/lib/alternarMidia.ts`, `src-tauri/gen/android/.../NotificacaoServico.kt`, `SessaoDeMidia.kt`, `EstadoDaMidia.kt` |
+| **I-48** | Registrar o filtro de ruído que valeu na gravação | feita (PR #465) | `src/lib/gravacoes-registros.ts` (`MetaGravacao.filtro`, `SessaoAberta.filtro`), `src/lib/gravacaoEmCurso.svelte.ts`, `src/lib/contexto-texto.ts` (`linhaDoFiltro`, `textoDoEnvio`), `src/lib/ItemGravacao.svelte`, `tests/contexto.test.ts`, `tests/gravacaoEmCurso.test.ts` |
+| **I-49** | Troca rápida entre o hino e o Gravador | feita (fases B e D, botão flutuante arrastável) | `src/lib/BotaoTroca.svelte`, `src/lib/lugarDoHino.svelte.ts`, `src/lib/GravarComHino.svelte`, PRs #304, #305, #307 e #308 |
+| **I-53 e I-54** | Partituras por instrumento, escolha múltipla e aviso de atualização | feita (rc19 a rc23) | [`archive/ideia-partituras-por-instrumento.md`](../archive/ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](../pacote-de-partituras.md), `src/lib/partituras/`, PRs #341 e #344 |
+| **I-55** | Site em bibliotecamusical.app | feita e no ar | repositório `HyakoV3/biblioteca-musical-landingpage`, PR #366 (Sobre) |
+| **I-34** | Distribuição pelo GitHub: release do app por tag e pacotes em Releases | feita (o responsável deu por implementada em 2026-12-02); o que sobrou está em Pendente | [`release-e-apk-no-github.md`](../release-e-apk-no-github.md), [`pacote-do-hinario.md`](../pacote-do-hinario.md), [`pacote-de-partituras.md`](../pacote-de-partituras.md), [`pacote-de-sons.md`](../pacote-de-sons.md), `.github/workflows/release.yml`, `src-tauri/capabilities/default.json`, PRs #135, #156, #158, #163 |
+| **I-56** | Rolagem proativa da partitura no karaokê (linha tocada no topo) | feita (PR #426); a ver no aparelho | `src/lib/rolagemPartitura.ts`, `src/lib/rolagemManual.ts`, `src/lib/Partitura.svelte`, `src/lib/partituraDestaque.ts`, `tests/rolagemPartitura.test.ts`, PRs #401 e #426 |
+| **I-57** | Diagnóstico de som: segunda etapa com um trecho do soprano captado pelo microfone | feita (PR #406); a calibrar e ver no aparelho | `src/lib/diagnosticoSom.ts`, `src/lib/diagnosticoSomTeste.ts`, `src/lib/diagnosticoRelatorio.ts`, `src/lib/DiagnosticoSom.svelte`, `src/lib/sintetizador.ts` (`fechar()` e `origens()`), PR #406 |
+| **I-58** | Diagnóstico de som, fase 2: o app grava a si mesmo e confere se o detector do Afinador reconhece a nota | feita (PR #460; várias notas: Lá3, Lá4, Lá5 e Lá6); a calibrar e ver no aparelho | `src/lib/diagnosticoLaco*.ts`, `src/lib/diagnosticoSomLaco.ts`, `src/lib/diagnosticoRelatorioLaco.ts`, `src/lib/sessaoDeAudio.ts`, `src/lib/DiagnosticoSom.svelte`, `tests/diagnosticoLaco.test.ts`, PR #460 |
+| **I-50** | Faixa "afinado" maior e com cor por proximidade, no "Qual nota é essa?" | feita, a conferir no aparelho (vibrato e o limite de 15 cents) | `src/lib/afinador.ts` (`zonaDeAfinacao`, `PERTO_CENTS`, `ZONA_FOLGA_CENTS`, `posicaoNaTrilha`), `src/lib/QualNota.svelte` (`data-zona`), `src/lib/tema.css` (`--aviso`), `src/lib/movimento.css`, [`../design-tokens.md`](../design-tokens.md), `tests/afinador.test.ts` |
+| **I-27** | Mostrar na tela de versão qual APK está instalado e em que estado | feita; a ver no aparelho | `src/lib/EstadoDoApp.svelte`, `src/lib/estadoDoApp.ts`, `src/routes/ajustes/+page.svelte`, `src/lib/i18n/{pt,en,es}.ts`, `tests/estadoDoApp.test.ts` |
+| **I-46** | Créditos do pacote de exemplo em Ajustes (Mutopia e letras), como cortesia | feita, a ver no aparelho | `src/lib/licencas.ts`, `src/lib/CartoesSobre.svelte`, `tests/licencas.test.ts`, [`licencas-de-terceiros.md`](../licencas-de-terceiros.md) |
+
+---
+
+## I-01 — Tocar o hino com a passada do final
+- **O que virou:** o conversor reconhece o padrão do hino 457 (duas casas de volta e um trecho "Final") e gera `vozes`, `final` e
+  `introducao`. O player tem "Tocar o hino todo" (com pausa de 2 s entre as partes) e botões Intro, 1ª, 2ª e a última com
+  bandeira de final.
+- **Onde:** [`../FORMATO.md`](../FORMATO.md) (seção "Passadas e final"), `tools/mscx2json/src/main.rs` (`introducao` e o aviso
+  "estrutura não reconhecida"), `src-tauri/src/hinario.rs`, `src/lib/vezes.ts`, `src/lib/rotulo-vez.ts`, `src/lib/Player.svelte`,
+  `tests/vezes.test.ts`.
+- **Pendente:** ouvir o 457; outras estruturas (três casas, D.C., coda) precisam de amostra real; ligadura que atravessa o corte.
+  Ver [`../roadmap-pendencias.md`](../roadmap-pendencias.md), seção 7.
+
+## I-02 e I-14 — Estilos de cor (Pergaminho, Marinho e ouro)
+- **O que virou:** em Ajustes, Aparência, há **Modo** (Automático, Claro, Escuro) e **Estilo** (Normal, Pergaminho, Marinho e
+  ouro): seis paletas, aplicadas ao app inteiro e antes da primeira pintura.
+- **Onde:** `src/lib/estilos.ts`, `src/lib/tema.css`, `src/lib/tema.svelte.ts`, `src/app.html`, `src/routes/ajustes/+page.svelte`,
+  `tools/contraste.py` (confere o contraste de cada par de cores nos seis temas), `tests/estilos.test.ts`,
+  [`../design-tokens.md`](../design-tokens.md), prévias em `design/identidade/`. **PR #4.**
+- **Pendente:** ver no celular; o quanto o pergaminho é amarelado e os nomes nos três idiomas.
+
+## I-04 — Tamanho e alinhamento da letra
+- **O que virou:** barra no topo da aba Letra com `A−`, `A` (restaurar) e `A+` (6 passos, de 85% a 160%, somando com a fonte do
+  sistema) e alinhar à esquerda, à direita ou justificar. A escolha vale para todos os hinos e fica no aparelho.
+- **Onde:** `src/lib/leitura.ts` (regras puras), `src/lib/preferencias.ts` (`prefs.letra`), `src/routes/hino/[numero]/+page.svelte`,
+  ícones de alinhamento em `tools/gerar-icones.mjs`, `tests/leitura.test.ts` e o e2e do karaokê. **PR #18.**
+- **Pendente:** ver no celular; o justificado abre espaços largos nos versos que quebram (ver com hinos reais); alinhamento à
+  direita para idiomas da direita para a esquerda.
+
+## I-07 — Sons de instrumentos mais realistas
+- **O que virou:** a síntese continua o som padrão, e os sons **gravados** são um pacote **opcional** baixado em Ajustes, com
+  conferência de SHA-256, armazenamento no aparelho (uso offline) e alternador Sintetizado | Gravado por voz. **O banco foi
+  trocado depois do texto original:** de FluidR3_GM para **GeneralUser GS** (PR #11), com o ganho de cada instrumento
+  recalculado para o mesmo nível médio no ouvido.
+- **Onde:** [`../pacote-de-sons.md`](../pacote-de-sons.md) (divisão, hospedagem, troca do banco, como gerar),
+  [`../licencas-de-terceiros.md`](../licencas-de-terceiros.md), `src/lib/sons/`, `src/lib/realista.ts` (`ganho`),
+  `tools/preparar-sons.py`, `tools/renderizar-banco.mjs`, `tools/montar-manifesto-sons.py`, `tools/analisar-timbres.py`
+  (`--calibrar`), `tests/realista.test.ts`, `tests/sons-extrair.test.ts`. **PRs #9, #10, #11, #16.**
+- **Pendente:** hospedagem em GitHub Releases; flugelhorn e bombardino gravados (nenhum banco livre os tem); registrar o teste de
+  baixar, instalar e remover.
+
+## I-09 — Mostrar em que parte do hino se está
+- **O que virou:** o botão da parte que soa (Intro, 1ª, 2ª...) fica em destaque dourado e **enche de dourado com o tempo**, também
+  no "hino todo" e com um ícone de nota (a informação não depende só da cor); o miniplayer diz a parte que soa.
+- **Onde:** `src/lib/Player.svelte`, `src/lib/Miniplayer.svelte`, `src/lib/vezes.ts`, `src/lib/reproducao.svelte.ts`
+  (`parteTocando`), `tests/vezes.test.ts`.
+- **Pendente:** ver no aparelho.
+
+## I-10 — Trocar instrumento, andamento e tom na pausa
+- **O que virou:** com a música pausada, o instrumento, o andamento e o tom podem mudar, e ao continuar o som é reagendado a
+  partir da batida em que parou. Tocando, esses controles ficam travados.
+- **Onde:** `src/lib/reproducao.svelte.ts` (`continuar` e `reagendar`), `src/lib/sintetizador.ts` (`notasAPartirDe`),
+  `src/lib/Player.svelte`, `tests/sintetizador.test.ts`. (O mesmo `reagendar` serve ao slider de avançar e retroceder, PR #17.)
+- **Pendente:** ver no aparelho; a pergunta de trocar o instrumento **tocando**.
+
+## I-11 — Ícones em SVG local
+- **O que virou:** nenhum emoji ou símbolo de ícone na interface: um conjunto local do Google Material Icons (Apache 2.0), hoje com
+  **20 ícones (4,4 KB)**, gerado por script, sem usar rede em tempo de uso. Os tamanhos são em `rem`.
+- **Onde:** `src/lib/Icone.svelte`, `src/lib/icones.ts`, `src/lib/icones.json`, `tools/gerar-icones.mjs`,
+  [`../licencas-de-terceiros.md`](../licencas-de-terceiros.md), prévia em `design/icones/`.
+- **Pendente:** nada de função.
+
+## I-12 (fase A) — Karaokê na letra
+- **O que virou:** na aba Letra, de hinos que trazem a sincronia, a estrofe, a linha e a sílaba que soa acendem e a tela rola até
+  a linha; botão de microfone no cabeçalho (ligado por padrão, lembrado). A pausa congela o destaque. A **fase B** (partitura) está
+  mais abaixo, junto da I-26.
+- **Onde:** [`../FORMATO.md`](../FORMATO.md) (campo `sincronia`), `tools/mscx2json/src/main.rs`, `src/lib/karaoke.ts`,
+  `src/routes/hino/[numero]/+page.svelte`, `src/lib/sintetizador.ts` (`audivel`, que compensa a latência da saída),
+  `tests/karaoke.test.ts` e `tests/e2e/karaoke.mjs` (o teste de ponta a ponta no Chrome; PRs #3 e #14).
+- **Pendente:** ver no aparelho; mudar o andamento na pausa e manter o lugar do karaokê não tem teste automatizado.
+
+## I-15 — Timbres sintetizados mais parecidos
+- **O que virou:** os **14 instrumentos que têm gravado de referência** têm o timbre medido por altura nas amostras (tabela de
+  harmônicos, filtro de brilho nos metais), e o flugelhorn e o bombardino, sem gravado, são **misturas 50/50 de instrumentos
+  medidos**. O volume de cada nota foi corrigido para o mesmo volume eficaz de antes. A distância espectral à gravação caiu, em
+  média, de 9,3 para 1,6 dB. (O `timbres.json` tem hoje **56 KB**, não os 28 KB do texto original.)
+- **Onde:** `src/lib/timbres.ts`, `src/lib/timbres.json`, `src/lib/sintetizador.ts` (`agendarNota`), `tools/analisar-timbres.py`,
+  `tools/previas-timbres.mjs` (prévias em MP3), `tests/timbres.test.ts`. **PRs #2, #6, #7.**
+- **Pendente:** ouvir os sintéticos novos de flauta doce, violino, clarinete, viola, violoncelo, contrabaixo e trompa; o teste
+  cego com o gravado; 4 vozes de metal no celular (custo do filtro por nota).
+
+## I-08 — Partitura no hino
+- **O que virou:** uma aba **Partitura** nos hinos que têm partitura, com zoom, nos três temas, em duas versões do mesmo desenho (retrato e paisagem, que segue a tela). As partituras
+  vêm num **pacote `.zip` à parte** (`partituras-NNN.zip`), baixado em Ajustes; o Rust confere e **limpa cada SVG** antes de mostrar. O gerador usa o MuseScore (`.mscx` para MusicXML) e o
+  Verovio (MusicXML para SVG). Pacotes: 003 (5 hinos), 004 e 005 (os 480).
+- **Onde:** [`../pacote-de-partituras.md`](../pacote-de-partituras.md), [`../FORMATO.md`](../FORMATO.md), `tools/gerar-partituras.py`, `tools/montar-pacote.py`, `tools/montar-manifesto-partituras.py`, `src-tauri/src/svg.rs`,
+  `src/lib/Partitura.svelte`, `src/lib/partitura.ts`.
+- **Pendente:** a **autorização do Enéias** para publicar os pacotes; a marca de andamento do autor sai do SVG no pacote 006; as partituras dos coros 1 a 6 não foram convertidas.
+
+## I-12 (fase B) e I-26 — Karaokê na partitura
+- **O que virou:** com o karaokê ligado (o mesmo botão da letra) o **compasso que toca** fica com a barra dourada à esquerda e a partitura rola até ele; cada **nota e pausa que soa** ganha um halo
+  dourado atrás (todas as vozes, a pausa também, o enfeite não); a **ligadura** leva uma faixa dourada de 0,6 rem atrás da curva, o traço fino por cima e um ponto brilhante que correm da esquerda
+  para a direita enquanto a 1ª nota soa, e a 2ª nota acende no tempo dela. O tempo vai **dentro do SVG** (`data-t` e `data-f` em cada nota, pausa e curva), sem arquivo novo. Sem esses atributos
+  (pacote antigo) o app cai no destaque por compasso. Nesse caminho saíram também a **introdução até o fim da última nota** (PR #89), o **coro** e o **final** em blocos próprios (I-19) e a correção
+  da **ligadura no som** (PR #93: o fim da ligadura do MuseScore 2 não era reconhecido).
+- **Onde:** [`../FORMATO.md`](../FORMATO.md) (`compassos`, "Notas na partitura"), `src/lib/compassos.ts`, `src/lib/notas.ts`, `src/lib/Partitura.svelte`, `tools/gerar-partituras.py`, `tools/mscx2json/src/main.rs`,
+  `src-tauri/src/svg.rs`, `tests/notas.test.ts`, `tests/e2e/karaoke.mjs`. **PRs #52, #54, #82, #86 e #88 a #95.**
+- **Pendente:** nenhum teste automático muda o zoom com a curva acesa (o código refaz a folga, mas só o celular conferiu); o e2e do Gravador falha com frequência no CI (outra frente, I-03).
+
+## I-13 — Afinador, etapa 1 (dar o tom)
+- **O que virou:** a aba **Afinador** na tela inicial: o **Lá 440 Hz** num botão largo e **outra nota** (12 notas, oitava), com **temporizador** (até parar, 10, 20 ou 30 s); o tom é sustentado, só um som de
+  cada vez, sem volume na tela. O conversor passou a gravar `armadura`, `modo` e `tonalidade`, que aparecem na lista e no cabeçalho do hino. O **"Tom de um hino" foi descartado** pelo responsável.
+- **Onde:** `src/lib/Afinador.svelte`, `src/lib/afinador.ts`, `src/lib/contagem.ts`, [`../FORMATO.md`](../FORMATO.md) (tonalidade), `tests/afinador.test.ts`, `tests/contagem.test.ts`. **PRs #66 e #67.**
+- **Pendente:** a **etapa 2 (ouvir e medir)**, agora a **I-32** em [`../roadmap-ideas.md`](../roadmap-ideas.md); o Rust ainda não declara `armadura` nem `modo`.
+
+## I-19 — Organizar como os hinos aparecem na letra
+- **O que virou:** o conversor quebra a linha só onde começa um verso (regra da maiúscula), conserta sozinho o hífen de pronome e o "~", e separa o **coro** (parágrafo `Coro. ...`, estrofe 0 na sincronia, depois
+  da estrofe 1, aceso depois de cada estrofe; 309 hinos) e o **final** (parágrafo `Final. ...` depois da última estrofe, aceso só na última vez; 33 dos 37 hinos com final). O app mostra o subtítulo de cada bloco
+  e não os conta como uma vez a mais. Em 2026-11-19 e 20 entrou ainda a regra do refrão com a estrofe trocada.
+- **Onde:** [`../FORMATO.md`](../FORMATO.md) ("Como o conversor decide as quebras", "Coro", "Final"), `tools/mscx2json/README.md`, `tools/mscx2json/src/main.rs`, `src/lib/letra.ts`, `src/lib/karaoke.ts`, `tests/letra.test.ts`. **PRs #92 e #96.**
+- **Pendente:** o **negrito** do coro e do final, como no hinário impresso (I-33); os hinos **61, 162, 185 e 238** ficaram sem o bloco "Final" (letra quebrada); o **283** (versos colados) precisa da foto do impresso;
+  os 45 hífens de pronome dos hinos 1 a 30 esperam o veto do responsável; pendências de letra do 61, 62, 185, 189, 198, 238 e 475.
+
+## I-22 — Continuar tocando com a tela bloqueada
+- **O que virou:** um **serviço em primeiro plano** de mídia (`ServicoAudio.kt`, com notificação que mostra o hino e tem o botão "Parar") e `WAKE_LOCK` parcial, ligados e desligados pelo estado da reprodução. **Confirmado
+  no celular do responsável (2026-11-19):** o hino segue tocando com a tela bloqueada.
+- **Onde:** `src-tauri/gen/android/` (`ServicoAudio.kt`, `PonteServico.kt`), `src/lib/servico.ts`, `src/routes/+layout.svelte`. **PR #68.**
+- **Pendente:** MediaSession (controles na tela de bloqueio além do "Parar"); o teste longo e o "hino todo" com as pausas de 2 s não foram registrados; o emulador não imita as economias de bateria dos fabricantes.
+
+## I-24 — Ajustes em cartões, com o cartão Conteúdo
+- **O que virou:** Ajustes em **cartões** recolhíveis (Aparência, Idioma, Conteúdo, Sobre, Créditos), com o estado numa linha de cima; o cartão **Conteúdo** reúne hinário, partituras e sons; os cartões abertos são
+  lembrados; "Abrir Ajustes" na aba Partitura leva direto ao Conteúdo.
+- **Onde:** `src/lib/Cartao.svelte`, `src/lib/LinhaPacote.svelte`, `src/routes/ajustes/+page.svelte`, `tests/e2e/karaoke.mjs`.
+- **Pendente:** nada de função.
+
+## I-28 — Abas na tela inicial
+- **O que virou:** a barra **Hinos | Afinador | Gravador** na tela inicial (o mesmo `Abas.svelte` do hino), painéis montados, busca preservada ao trocar de aba e aba reaberta ao voltar de um hino.
+- **Onde:** `src/lib/Abas.svelte`, `src/routes/+page.svelte`, `tests/e2e/karaoke.mjs`.
+- **Pendente:** a rolagem de cada aba é guardada mas sem teste de ponta a ponta; a ordem das abas (Hinos primeiro) espera a confirmação do responsável.
+
+## Envio da gravação em Ogg/Opus
+- **O que virou:** ao enviar, a gravação em WebM/Opus é convertida (sem recodificar) para **Ogg/Opus** (`.ogg`, tipo `audio/ogg`), que o WhatsApp e o Telegram aceitam como áudio; o interruptor `.webm | .weba` saiu. **Funcionou no aparelho do responsável (2026-11-22).**
+- **Onde:** [`archive/ideia-enviar-audio-por-app.md`](../archive/ideia-enviar-audio-por-app.md), `src/lib/webm.ts`, `src/lib/ogg.ts`, `src/lib/compartilhar.ts`, `tests/ogg.test.ts`. **PR #133.**
+- **Pendente:** Signal, Messages e WhatsApp Business; gravações longas (10, 30 e 60 min). Ver [`../roadmap-pendencias.md`](../roadmap-pendencias.md).
+
+## Saída de áudio e buffer
+- **O que virou:** **Ajustes → Saída de áudio**: a saída em uso e quatro modos (Automático, **Buffer alto, médio e baixo**), guardados por saída, com as medidas do contexto de áudio. O médio (`latencyHint: "balanced"`) entrou em 2026-11-22 depois de o alto e o baixo terem melhorado o estalo no fone USB-C.
+- **Onde:** [`../saida-de-audio.md`](../saida-de-audio.md), `src/lib/saidaAudio.ts`, `tests/saidaAudio.test.ts`. **PRs #127 e #139.**
+- **Pendente:** o estalo ao bloquear e desbloquear a tela (APK de diagnóstico `2952dc6`); testar o médio no aparelho.
+
+## Pacotes: nome por SHA-256 e barra única
+- **O que virou:** os pacotes baixáveis levam os 8 primeiros caracteres do **SHA-256** no nome (`hinario-eca41c3f.json`, `partituras-fcb6ca0f.zip`) e os zips de APK, o **commit**; a barra de hinário, partituras e sons é uma só (90% o download, o resto conferir e instalar). Os pacotes antigos ficam em pastas `*-archive/` do servidor, fora do link (o link entrega a pasta inteira em zip e o app recusa acima de 100 MiB).
+- **Onde:** [`../pacote-do-hinario.md`](../pacote-do-hinario.md), [`../pacote-de-partituras.md`](../pacote-de-partituras.md), [`../apk-de-teste.md`](../apk-de-teste.md), `src/lib/pacote.ts`, `src/lib/LinhaPacote.svelte`. **PRs #135 e #137.**
+- **Pendente:** progresso real da instalação (hoje são marcos fixos de 93% e 96%).
+
+## Tela ligada no hino e aviso "Concordo"
+- **O que virou:** o botão do olho na tela do hino mantém a tela acesa (`prefs.manter-tela`); o aviso "app independente e não oficial" em Ajustes tem o botão **Concordo** dentro da caixa e some depois (`prefs.aviso-independente`); o modal de baixar o hinário tem margem lateral.
+- **Onde:** `src/lib/telaLigada.svelte.ts`, `src/lib/AvisoHinario.svelte`, `src/lib/Aviso.svelte`, `src/routes/ajustes/+page.svelte`. **PRs #129 e #131.**
+
+## I-03 — Gravador de áudio para estudo e envio
+- **O que virou:** a aba **Gravador** (microfone; Opus a 64 kbps; permissão só ao gravar; medidor e aviso de "sem som"; gravações guardadas sem limite, em lista paginada, com Ouvir, Enviar, Apagar e Apagar todas); **gravar com a tela bloqueada** (serviço em primeiro plano com o tipo microfone) e **com o hino no fone**; **envio pela folha do sistema**, hoje como **Ogg/Opus** (ver "Envio da gravação em Ogg/Opus" acima). Testado no aparelho do responsável (gravação, medidor, envio no WhatsApp e em mais um destino).
+- **Onde:** `src/lib/Gravador.svelte`, `src/lib/gravador.ts`, `src/lib/gravacoes.ts`, `src/lib/compartilhar.ts`, `ServicoAudio.kt`, `PonteCompartilhar.kt`. **PRs #77 e seguintes.** Texto original em [`ideias-implementadas.md`](../archive/ideias-implementadas.md).
+- **Pendente:** renomear a gravação e ligá-la a um hino; o fone Bluetooth (atraso); confirmar no aparelho a gravação em segundo plano e com o hino no fone. Ver [`../roadmap-pendencias.md`](../roadmap-pendencias.md), seção 7.
+
+## I-20 — Metrônomo embutido
+- **O que virou:** aba própria, serviço Kotlin que segue com a tela bloqueada, Gravador em segundo plano, pêndulo que vai e volta, compassos simples (2, 3, 4) e compostos (6, 9, 12) e a lista dos últimos usados. Implementada em 2026-11-21.
+- **Onde:** `src/lib/metronomo.ts`, `src/lib/metronomo.svelte.ts`, `src/lib/PainelMetronomo.svelte`, `tests/metronomo.test.ts`. **PRs #103 a #112.** Texto original em [`ideias-implementadas.md`](../archive/ideias-implementadas.md).
+- **Pendente (futuro):** o gauge de ponteiro e os compassos irregulares 5 e 7, com agrupamentos. Ver [`../roadmap-pendencias.md`](../roadmap-pendencias.md), seção 7.
+
+## I-17 — Lembrar o último hino e marcá-lo na lista
+- **O que virou (2026-11-24):** o app guarda o **número do último hino aberto** (`prefs.ultimo-hino`, só no aparelho). Na lista de hinos esse hino leva um **anel dourado de 2 px** (o formato diz "este", e não só a cor), `aria-current` e o texto "Último hino aberto" para o leitor de tela; e, acima da lista, o atalho **Continuar de onde parou** (número e título), que só abre o hino (**nunca toca sozinho**). Atende também ao pedido do responsável: voltar da tela do hino 10 e ver o hino 10 marcado. Quando o hino toca ou está pausado, mandam a borda e o ícone de som ou pausa que já existiam.
+- **Onde:** `src/lib/ultimoHino.svelte.ts`, `src/lib/preferencias.ts`, `src/routes/+page.svelte`, `src/routes/hino/[numero]/+page.svelte`, `tests/preferencias.test.ts`, `tests/e2e/karaoke.mjs`. Texto original em [`ideias-implementadas.md`](../archive/ideias-implementadas.md).
+- **Pendente:** a **posição** (retomar de onde estava tocando) **não foi feita**: exigiria guardar a parte e o ponto e começar o hino pausado ali; guardar também andamento, tom e instrumentos escolhidos. Ver [`../roadmap-pendencias.md`](../roadmap-pendencias.md), seção 7.
+
+## I-33 — Negrito para o coro e o final
+- **O que virou (2026-11-24):** os blocos **Coro** e **Final** da aba Letra aparecem em **negrito**, como no hinário impresso. Só o app (CSS `.estrofe.coro-final p`); o hinário e os pacotes não mudaram. O negrito vale antes de a sílaba acender, então o karaokê não muda a largura do texto.
+- **Onde:** `src/routes/hino/[numero]/+page.svelte`. Texto original em [`ideias-implementadas.md`](../archive/ideias-implementadas.md).
+- **Pendente:** ver no celular o contraste nos temas (Alto contraste) e se o negrito atrapalha o destaque da sílaba que soa.
+
+## I-29 — Filtro de ruído no Gravador
+- **O que virou:** a escolha **Reduzir ruído** do Gravador é uma pílula só, com **Desligado · Baixo · Médio · Alto** e o nome técnico numa linha
+  miúda (Baixo = filtro do Android, Médio = RNNoise, Alto = GTCRN, os dois últimos por AudioWorklet + WebAssembly, empacotados, sem rede).
+  Desligado por padrão e lembrado em `prefs.reduzir-ruido`. Se o filtro falha, grava sem ele e avisa. Testado no aparelho (2026-11-27):
+  roda, não sai mudo, e o Alto filtra mais que o Médio.
+- **Onde:** `src/lib/RuidoGravador.svelte`, `src/lib/filtroDeRuido.ts`, `src/lib/filtroNeuralNoGravador.ts`, `src/lib/gravador.ts`,
+  `tests/filtroDeRuido.test.ts`, `tests/gravadorFiltro.test.ts`. **PRs #189 e #193** (a opção 1 entrou antes, no `4f90588`).
+- **Pendente:** o Médio e o Alto abafam notas longas de instrumento (I-51); o custo de CPU e de bateria não foi medido.
+
+## I-31 — Servir hinário e partituras pelo GitHub
+- **O que virou:** consolidada na I-34. Hinário, partituras e sons saem de Releases do repositório público
+  `HyakoV3/biblioteca-musical-pacotes`, com URL por arquivo; o app só libera esse caminho e deixou de usar o File Browser.
+- **Onde:** [`../pacote-do-hinario.md`](../pacote-do-hinario.md), [`../pacote-de-partituras.md`](../pacote-de-partituras.md),
+  [`../pacote-de-sons.md`](../pacote-de-sons.md), `src-tauri/capabilities/default.json`, `src/lib/*/manifesto.json`. **PRs #156, #158 e #163.**
+- **Pendente:** o nginx no Vidar (`bm.driit.co`) como reserva não foi feito (opcional); a cópia dos pacotes fora do GitHub.
+
+## I-32 e I-35 — Afinador: ouvir e dizer a nota
+- **O que virou:** o card **"Qual nota é essa?"** no Afinador ouve o microfone e mostra a nota no centro de um pêndulo de vizinhas
+  (a nota de baixo e a de cima), com os cents na bola. Detector `pitchy` com mediana, regra de oitava e histerese; instrumentos que
+  transpõem (Si♭, Mi♭, Fá) já na primeira versão. Dar o tom continua funcionando sem a permissão. Fecha a etapa 2 da I-13.
+- **Onde:** [`archive/ideia-detectar-nota-tocada.md`](../archive/ideia-detectar-nota-tocada.md), `src/lib/QualNota.svelte`, `src/lib/detector.ts`,
+  `src/lib/escuta.ts`, `src/lib/afinador.ts`, `tests/detector.test.ts`, `tests/escuta.test.ts`. **PRs #172, #180 (v0.3.3-rc4) e #188.**
+- **Pendente:** calibrar com gravações reais do responsável; fone Bluetooth; comparar com a nota da partitura (a futura I-36). Achados da revisão de 2026-12-02: o **metrônomo continua tocando quando "Ouvir" liga** (`QualNota.svelte` para o hino e o tom, não o metrônomo; sem fone vira nota falsa no medidor [I]) e não há e2e que toque em "Ouvir"; a histerese da palavra "afinado" fica para a I-50; o app já sabe se há fone (`foneConectado()`), o que reabre "ouvir com o tom soando, de fone" (decisão do responsável).
+
+## I-37 — Busca inteligente
+- **O que virou:** a busca acha por número (o exato fica no topo, o prefixo vem limitado), título, autoria, palavras da letra e tom (por
+  botões), com o índice guardado; o número deixa de ser a chave única antes de entrar um segundo acervo.
+- **Onde:** [`archive/ideia-busca-inteligente.md`](../archive/ideia-busca-inteligente.md), `src/lib/busca-hinos.ts`, `src/lib/busca-texto.ts`,
+  `src/lib/busca-tom.ts`, `src/lib/busca-normalizar.ts`, `tests/busca-hinos.test.ts`. **PR #177** (índice guardado na #211).
+- **Pendente:** testar no aparelho com o hinário completo.
+
+## I-38 — Gravar com contexto
+- **O que virou:** cada gravação guarda um `contexto` versionado do que tocava no fone ao começar (metrônomo ou hino, com vozes,
+  andamento e tom); o card mostra e o envio leva um texto curto em pt, en ou es (texto do envio, nome do arquivo e área de transferência).
+- **Onde:** [`archive/ideia-gravacao-com-contexto.md`](../archive/ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, `src/lib/contexto-texto.ts`,
+  `tests/contexto.test.ts`. **PRs #180 e #233.**
+- **Pendente:** qual canal o professor de fato vê em cada app de mensagem.
+
+## I-39 — Organizar muitas gravações
+- **O que virou:** a lista lê todos os metadados de uma vez (o áudio fica fora), com busca, filtros (Todas, Favoritas, Com hino, Com metrônomo), grupos por dia, "Mostrar mais (20)" com o total e a mesclagem que resolve a corrida entre a leitura e salvar ou apagar (PR 1); renomear, favoritas e o nome padrão com hino ou metrônomo (PR 2); e, na PR 3, **selecionar várias** (apagar e favoritar numa transação só, "Selecionar as filtradas", Esc para sair), **"Liberar espaço"** (apagar as com mais de 30, 90 ou 180 dias, com as favoritas poupadas por padrão, num diálogo que mostra a quantidade e o espaço antes de apagar, e o espaço que o app usa pelo `navigator.storage.estimate()`) e o **`navigator.storage.persist()`** ao guardar uma gravação.
+- **Decisões da PR 3 (perguntas abertas do rascunho):** pedir `persist()` a cada gravação guardada, sem repetir se já concedido (4); lote **sem desfazer**, com confirmação num diálogo que começa em "Cancelar" (5); o lote vale só para o que o filtro mostra (a marcada que um filtro escondeu não entra); título e nota **não** entram no texto enviado e **a nota não foi feita** (6); filtros e busca **limpos** ao sair (7); sem pastas nem etiquetas; backup (exportar tudo) segue como ideia à parte.
+- **Onde:** [`../ideia-organizar-gravacoes.md`](../ideia-organizar-gravacoes.md), `src/lib/organizar.ts` (`maisAntigasQue`), `src/lib/gravadorLote.svelte.ts`, `src/lib/BarraDeLote.svelte`, `src/lib/DialogoApagarLote.svelte`, `src/lib/LiberarEspaco.svelte`, `src/lib/persistencia.ts`, `src/lib/gravacoes.ts` (`apagarVarias`, `atualizarVarias`), `tests/gravador-lote.test.ts`, `tests/gravacoes-lote.test.ts`, `tests/persistencia.test.ts`, `tests/organizar.test.ts`.
+- **Pendente:** medir no Redmi 12C (cenário G de [`medicoes-redmi-12c.md`](../medicoes-redmi-12c.md): 1000 e 5000 gravações); a nota por gravação, o desfazer de uma exclusão e o backup (exportar tudo), na seção 7 de [`roadmap-pendencias.md`](../roadmap-pendencias.md).
+
+## I-40 — Player próprio para as gravações, no miniplayer do app
+- **O que virou:** um único `<audio>` global (`ReproducaoDeGravacao`, instância `gravacaoTocando`) no lugar do `<audio controls>` de cada item. O item da
+  lista tem o botão Ouvir/Pausar (o mesmo elemento) e, só na gravação que toca, a barra de tempo com o nome acessível "Posição: nome"; o miniplayer
+  mostra a gravação como mostra o hino (botão, barra fina, título ao vivo, tempo, parar), e o toque no título leva à aba Gravador. A gravação segue ao
+  trocar de aba e ao filtrar a lista; apagar a que toca (uma ou todas) a para; no fim o miniplayer some. Um som de cada vez em todos os pontos: tocar
+  uma gravação cala o hino, o metrônomo e a gravação em curso; o hino, o metrônomo, o tom de referência e o "Qual nota é essa?" calam a gravação. O
+  serviço de reprodução do Android (notificação com Parar e Tocar/Pausar) e o "manter a tela ligada" valem também para a gravação (opção B, só JavaScript).
+  A duração do WebM sem duração vem de `meta.segundos` enquanto o motor não a descobre (o truque do `1e101` com a bandeira "corrigindo").
+- **Onde:** [`../ideia-player-das-gravacoes.md`](../ideia-player-das-gravacoes.md) (decisões), `src/lib/gravacaoReproducao.svelte.ts`,
+  `src/lib/gravacaoTocando.svelte.ts`, `src/lib/Miniplayer.svelte`, `src/lib/ItemGravacao.svelte`, `src/routes/+layout.svelte`,
+  `tests/gravacao-reproducao.test.ts`, `tests/e2e/karaoke.mjs`. **PR #521.**
+- **Pendente:** ver o roadmap de pendências (seção 7): segundo plano com a tela bloqueada, Android 17, seek em WebM longo, velocidade, pular, A-B.
+
+## I-41 — Suavizar o movimento do "Qual nota é essa?"
+- **O que virou:** um suavizador puro (média exponencial dos cents, `τ` = 150 ms, salta na troca de nota e na volta do silêncio), uma
+  transição de ~60 ms só na bola, o número com zona morta de 1,5 cent e o leitor de tela com o mesmo valor calmo.
+- **Onde:** [`archive/ideia-suavizar-afinador.md`](../archive/ideia-suavizar-afinador.md), `src/lib/suavizador.ts`, `src/lib/QualNota.svelte`,
+  `tests/suavizador.test.ts`. **PR #186.**
+- **Pendente:** ajustar os números no aparelho (trompete); a mediana maior e a histerese da palavra, só se o responsável pedir.
+
+## I-49 — Troca rápida entre o hino e o Gravador
+- **O que virou:** um **botão flutuante de troca rápida** (⇄) leva do hino ao Gravador e volta ao mesmo hino, na mesma aba e rolagem (fase B);
+  no painel Ouvir, o círculo da pílula **[ Tocar hino | ● ]** toca e grava num toque, com o contexto garantido e o retorno "Guardada · Ver no
+  Gravador" (fase D). O botão arrasta por toque longo e encaixa em 6 posições, com a escolha também em Ajustes (cartão próprio); aparece
+  também no Metrônomo.
+- **Onde:** `src/lib/BotaoTroca.svelte`, `src/lib/trocaRapida.ts`, `src/lib/posicaoTroca.ts`, `src/lib/arrastoTroca.ts`, `src/lib/espacoLivre.ts`,
+  `src/lib/lugarDoHino.svelte.ts`, `src/lib/GravarComHino.svelte`, `src/lib/gravarComOHino.ts`, `src/lib/RetornoDaGravacao.svelte`,
+  `tests/trocaRapida.test.ts`, `tests/posicaoTroca.test.ts`, `tests/lugarDoHino.test.ts`, `tests/gravarComOHino.test.ts`.
+  **PRs #304, #305, #307, #308, #312, #319, #333 e #376.**
+- **Pendente:** o arrasto por toque só se prova no celular; a colisão com a faixa "Gravando" não é tratada.
+
+## I-53 e I-54 — Partituras por instrumento, escolha múltipla e aviso de atualização
+- **O que virou:** um pacote de partituras por tom (Dó, Ré, Mi♭ 2s, Fá, Sol, Lá e Si♭, os 480 hinos em cada um), publicados no
+  `biblioteca-musical-pacotes`. Em Ajustes, um resumo com chevron abre a lista com interruptores e um botão único que baixa e atualiza.
+  Na aba Partitura, botões trocam o instrumento sem sair do hino. O app guarda o SHA-256 instalado de cada tom e avisa "Atualização
+  disponível" quando o manifesto embutido traz outro.
+- **Onde:** [`archive/ideia-partituras-por-instrumento.md`](../archive/ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](../pacote-de-partituras.md),
+  `src/lib/partituras/` (`manifesto.json`, `versoes.svelte.ts`, `escolha.svelte.ts`, `armaduras.json`), `tests/partituras-atualizacao.test.ts`,
+  `tests/escolha-do-tom.test.ts`. **PRs #341, #344, #347, #355, #358 e #362.**
+- **Pendente:** o aviso só aparece com uma versão nova do app (o índice remoto da I-25 resolve, depois de publicado); confirmar com o Enéias a autorização dos 6 tons além do Dó (I-30).
+
+## I-55 — Site em bibliotecamusical.app
+- **O que virou:** o domínio `bibliotecamusical.app` com certificado, `www` redirecionando para o raiz, a landing e a política de privacidade
+  em pt, en e es (repositório `HyakoV3/biblioteca-musical-landingpage`); o app mostra o site e o contato no Sobre.
+- **Onde:** repositório da landing; `src/routes/ajustes/+page.svelte` (seção Privacidade). **PR #366** (v0.3.24-rc24). A infraestrutura fica fora deste repositório.
+- **Pendente:** o teste de envio e recebimento da caixa `contato@`; [I] a página de download do APK no site.
+
+## I-34 — Distribuição pelo GitHub: APK e pacotes
+- **O que virou:** o app sai por **tag** `v*` (`release.yml`: APK e AAB assinados com a chave própria, `SHA256SUMS`, conferência de certificado, permissões, 16 KB, arm64 e armv7, pré-lançamento automático para `-rcN`; 29 pré-lançamentos, de `v0.3.0-rc1` a `v0.3.29-rc29`). Sons, hinário e as partituras dos 7 tons saem de Releases do repositório público `HyakoV3/biblioteca-musical-pacotes`, com URL por arquivo e nome pelo SHA-256; o app só libera esse caminho e deixou de usar o File Browser. O envio à Play Store está escrito no workflow (só em tag final). O iOS compila para o simulador no CI (fase A, #385).
+- **Onde:** [`release-e-apk-no-github.md`](../release-e-apk-no-github.md), [`pacote-do-hinario.md`](../pacote-do-hinario.md), [`pacote-de-partituras.md`](../pacote-de-partituras.md), [`pacote-de-sons.md`](../pacote-de-sons.md), `.github/workflows/release.yml`, `.github/workflows/ios-pr.yml`, `src-tauri/capabilities/default.json`. **PRs #135, #156, #158, #163 e #385.**
+- **Pendente:** publicar o release `indice` (I-25, o app já o lê; ver a seção 7 de `roadmap-pendencias.md`); `tools/publicar-pacote.sh` (a publicação é à mão); a tag final sem `-rc` (o envio automático à Play nunca rodou); decidir se o nome do APK segue sem o commit; o README e a descrição do repositório de pacotes ainda dizem que hinário e partituras estão num servidor próprio (falso desde 2026-11-24); uma cópia dos pacotes fora desta máquina; o iOS além do simulador (depende da conta Apple ou da decisão por PWA).
+
+
+## I-25 — Verificar atualização dos pacotes ao abrir o app
+- **O que virou:** o app lê, ao abrir (no máximo uma vez por dia, com 8 s de limite e em silêncio se falhar), o `indice.json` do release `indice` do repositório de pacotes. Ele traz o mesmo desenho dos três manifestos (hinário, partituras por tom, sons) e **vale no lugar do manifesto embutido**: um pacote novo chega **sem APK novo**. O embutido é o plano B (sem internet, sem índice ou índice inválido); o último índice bom fica guardado no aparelho. Cada parte é validada (endereço só do release de pacotes, tamanho, SHA-256, tom conhecido, sons só com os mesmos instrumentos; `appMinimo` faz um app antigo ignorar o índice) e a parte ruim é descartada sozinha. O hinário ganhou o aviso "Atualização disponível" e o botão **Atualizar** (também nos sons; nas partituras já havia, da I-54). Nada baixa sozinho; a consulta não leva identificador nem a versão do app; o texto de privacidade do Sobre diz isso.
+- **Onde:** [`pacote-do-hinario.md`](../pacote-do-hinario.md) (seção "Índice remoto"), `src/lib/indice/` (`indice.ts`, `indice.svelte.ts`), `src/lib/hinario/versao.svelte.ts`, `src/lib/hinario/hinario.svelte.ts`, `src/lib/partituras/loja.svelte.ts`, `src/lib/sons/pacotes.svelte.ts`, `src/lib/LinhaPacote.svelte`, `tools/montar-indice.py`, `tests/indice.test.ts`, `tools/test_montar_indice.py`.
+- **Decisões:** só HTTPS e SHA-256 (sem assinar o índice: ele mora no mesmo repositório dos pacotes e o app só aceita endereços desse repositório); sem aviso de dados móveis (o app mostra o tamanho no botão); sem interruptor para desligar a consulta (uma por dia, sem dado do usuário); o mesmo endereço do escopo de rede (`releases/download/*`), então `capabilities/default.json` não mudou.
+- **Pendente:** ver a seção 7 de [`roadmap-pendencias.md`](../roadmap-pendencias.md) (publicar o release `indice`).
+
+## I-56 — Rolagem proativa da partitura no karaokê
+- **O que virou:** a aba Partitura rola **por linha de música** (`g.system`): ao entrar numa linha nova, a linha tocada vai para o topo da área útil (folga de 0,5 rem), e a linha 0 leva ao topo da página em qualquer troca de linha. Não rola se a linha atual e a seguinte cabem; respeita 4 s de pausa depois de rolagem manual (arrastar a barra de progresso não conta); salto alinha na hora; a horizontal continua por compasso; zoom realinha.
+- **Onde:** `src/lib/rolagemPartitura.ts`, `src/lib/rolagemManual.ts`, `src/lib/Partitura.svelte`, `src/lib/partituraDestaque.ts`, `src/lib/trocaRapida.ts`, `tests/rolagemPartitura.test.ts`, `tests/rolagemManual.test.ts`, `tests/e2e/karaoke.mjs`. **PRs #401 e #426.**
+- **Pendente:** só no aparelho: a suavidade no WebView, as alturas reais com recorte e barra de gestos, o arrasto e a inércia do dedo, o desempenho em aparelho fraco, o TalkBack e a rotação. A aba Letra não adotou "linha no topo" (fora do escopo).
+
+## I-57 — Diagnóstico de som: segunda etapa com um trecho do soprano
+- **O que virou:** depois dos 3 bipes detectados, o teste toca as 8 primeiras notas do soprano da Ode à Alegria (constante no código, uma oitava acima, no órgão sintetizado) por uma instância própria do sintetizador e mede no microfone, em até 3 harmônicos por nota, quantas chegam. Vereditos novos `musica_nao_chega`, `musica_parcial` e `inconclusivo_eco`; o relatório sobe para `bibliotecamusical-diagnostico/2`, com o campo `musica`.
+- **Onde:** `src/lib/diagnosticoSom.ts`, `src/lib/diagnosticoSomTeste.ts`, `src/lib/diagnosticoRelatorio.ts`, `src/lib/DiagnosticoSom.svelte`, `src/lib/sintetizador.ts`, `src/lib/i18n/{pt,en,es}.ts`, `tests/diagnosticoSom*.test.ts`. **PR #406** (rc30).
+- **Pendente:** a calibração dos limiares só no aparelho (o Motorola edge 30 pro e o Redmi passaram os bipes com folga, mas ninguém rodou ainda a etapa da música); o tempo de partida do segundo `AudioContext`; o efeito do cancelamento de eco; uma chamada recebida no meio do teste. O som gravado ficou de fora da primeira versão.
+
+## I-58 — Diagnóstico de som, fase 2: o app grava a si mesmo e confere se detecta
+- **O que virou:** depois da música (e só com os bipes detectados e a caixinha como saída), o teste toca o **Lá5 (880 Hz)** por 1,5 s e **grava** o microfone pelo mesmo caminho do Gravador (a classe `Gravador`, sem filtro, no formato que `isTypeSupported` escolhe). Decodifica o arquivo e mede duas coisas em sequência: (1) o Goertzel em 880 Hz contra o piso do próprio arquivo (a nota gravada está lá?) e (2) o `Medidor` e o `Estabilizador` do Afinador (`detector.ts`) sobre o arquivo, de 50 em 50 ms, com tolerância de ±30 cents. O relatório sobe para `bibliotecamusical-diagnostico/3` (o `/2` segue legível) com o campo `laco`: `resultado` (`ok`, `nao_tocou`, `nao_gravou`, `gravou_mudo`, `gravou_sem_nota`, `detector_nao_reconheceu`, `inconclusivo`, `pulado` por `tons` ou `fone`, `erro`), o formato gravado, a sessão de áudio de antes e as medidas (nível, SNR, RMS, leituras do detector, certas, nota acusada, cents). O veredito principal (`tudo_ok` etc.) não muda: o laço aparece numa linha à parte no resultado, em pt, en e es.
+- **Como funciona:** a análise é PURA (`diagnosticoLacoAnalise.ts` e `diagnosticoLacoDetector.ts`, testadas com sinais sintéticos); o executor (`diagnosticoSomLaco.ts`) orquestra o áudio com `Deps.captacao` injetada. No iOS a sessão de áudio vai para `play-and-record` antes de gravar e é restaurada depois (`sessaoDeAudio.ts`; achado da sonda, #455). Com fone ou Bluetooth o laço é pulado (a caixinha não toca). O áudio gravado fica só na memória e é descartado.
+- **Limiares iniciais (a calibrar, constantes nomeadas em `diagnosticoLacoTipos.ts`):** tolerância 30 cents; pelo menos 3 leituras certas e 60% das leituras do detector; pico do arquivo abaixo de -85 dBFS é "mudo"; 600 ms de silêncio antes e 400 ms depois da nota; gravação com menos de 1 s não vale.
+- **Onde:** `src/lib/diagnosticoLacoTipos.ts`, `diagnosticoLacoAnalise.ts`, `diagnosticoLacoDetector.ts`, `diagnosticoSomLaco.ts`, `diagnosticoRelatorioLaco.ts`, `sessaoDeAudio.ts`, `diagnosticoSomDeps.ts`, `DiagnosticoSom.svelte`, `src/lib/i18n/{pt,en,es}.ts`, `tests/diagnosticoLaco.test.ts`, `tests/sessaoDeAudio.test.ts`. **PR #460.**
+- **Várias notas (extensão da fase 2):** o laço passou a tocar e gravar, numa gravação só, **Lá3 (220 Hz), Lá4 (440), Lá5 (880) e Lá6 (1760)**, cada uma com 1,5 s e 0,4 s de intervalo (~8,25 s no total). A análise confere cada nota na sua janela de tempo (com margem de 300 ms para a latência de partida do gravador). O Lá3 e o Lá4 são só informativos: se o detector não os reconhecer (ou faltarem), o veredito é `ok_sem_grave` (não reprova, porque a caixinha do celular reproduz fraco o grave e o médio). Medido no Redmi 12C (rc32, 2026-12-05): Lá3 a −57 dBFS e Lá4 a −38 dBFS, contra −24 dBFS do Lá5 e do Lá6; o detector (corte de volume `VOLUME_MIN` = 0.01 de RMS, −40 dBFS) só reconheceu os dois últimos, 17 de 17, 0 cents. A nota informativa que está no arquivo mas abaixo desse corte (mais 3 dB de folga, `NOTA_FRACA_MARGEM_DB`) vira `nota_fraca` no relatório. Só Lá5 e Lá6 reprovam (`gravou_sem_nota`, `detector_nao_reconheceu`). Falta de uma nota essencial dá `gravou_sem_nota`; o detector não reconhecer uma delas dá `detector_nao_reconheceu`. O relatório continua `/3` e ganha `laco.notas` (por nota: `midi`, `resultado`, nível, SNR, leituras, certas, cents), lido por lista branca. A tela mostra "Notas conferidas" com cada faixa (grave, média, aguda, muito aguda). Pt, en e es.
+- **Pendente:** calibrar os limiares em pelo menos dois aparelhos (o Motorola e o Redmi); ver o que acontece com a caixinha tampada, com o volume em 0, 30 e 100% e com fone; testar no iPhone (a sessão `play-and-record` e o formato MP4/AAC decodificado); e o item opcional da ideia, **guardar o áudio gravado** para ouvir e compartilhar junto com o relatório (só a pedido da pessoa), que ficou de fora para não inflar o PR.
+
+## I-27 — Mostrar na tela de versão qual APK está instalado e em que estado
+- **O que virou:** o rodapé `Versão (commit)` de Ajustes virou o cartão recolhível **Versão e estado** (fechado, o último; a `Versão (commit)` fica no resumo ao lado do título). Aberto, lista: versão e commit, hinário instalado (nome, id e quantidade de hinos, ou "Pacote de exemplo"), o hinário que este APK sabe baixar (8 primeiros caracteres do SHA-256 do manifesto), as partituras por tom (quantidade, pacote instalado, "atualização disponível" ou "embutidas no app"), sons gravados (pacotes instalados), idioma e o erro de carga do conteúdo, se houver. O botão **Copiar o estado** põe o texto na área de transferência para colar num relato. Nada é enviado: só copia se a pessoa tocar. Texto nos 3 idiomas.
+- **Onde:** `src/lib/EstadoDoApp.svelte`, `src/lib/estadoDoApp.ts` (montagem pura), `src/routes/ajustes/+page.svelte`, `src/lib/i18n/{pt,en,es}.ts`, `tests/estadoDoApp.test.ts`.
+- **Pendente:** ver no aparelho (Android) o cartão, a cópia para a área de transferência e a leitura com o TalkBack. O "número do zip" (026) nunca entrou: o commit no nome do zip bastou (I-34).
+
+---
+
+## Fases 1 e 2 (arquivadas em 2026-12-02): o que foi entregue
+
+Os dois roadmaps antigos, [`roadmap-uxui-inicial.md`](../archive/roadmap-uxui-inicial.md) (fase 1, fechada em 2026-11-14) e [`roadmap-fase-2.md`](../archive/roadmap-fase-2.md) (fase 2), ficam aqui como registro. O que continua aberto deles está na seção 12 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md).
+
+**Fase 1: UX e UI (concluída)**
+- Esqueleto Tauri 2 + SvelteKit + Svelte 5 (MIT), leitor do `hinario.json` em Rust, `tools/mscx2json`, lista com busca, player por síntese com 4 vozes e preferências por voz, letra por estrofe.
+- Redesenho em 5 etapas: navegação e abas (Ouvir | Letra), miniplayer global, letra em estrofes, interface em português, espanhol e inglês (`docs/TRADUCOES.md`), idioma da interface separado do conteúdo, título e autoria lidos da partitura.
+- Identidade visual (dourado para "onde se está na música", azul para ações), ícone do app, animações discretas só em `src/lib/movimento.css` (respeitam "reduzir movimento"), roteiro de teste de uso (`docs/teste-de-uso.md`).
+- Android: app instalado e testado em emulador e em aparelho, APKs de teste (`docs/apk-de-teste.md`); código público no GitHub; níveis de volume entre instrumentos; sons gravados como pacote opcional.
+
+**Fase 2: do protótipo ao uso real**
+- **Etapa 1:** trocar instrumento, andamento e tom na pausa (I-10), andamento de 1 em 1 e de 5 em 5, barra de progresso que avança e retrocede, ícones em SVG local (I-11), tamanho e alinhamento da letra (I-04).
+- **Etapa 2:** sons mais realistas (I-07): pacote de sons gravados baixado sob demanda, troca do banco para o GeneralUser GS, créditos e licenças em Ajustes, órgão de tirantes escolhido de ouvido, 4 vozes gravadas ao mesmo tempo no celular, timbres sintetizados de metais e palhetas (I-15).
+- **Etapa 3:** partitura no hino (I-08), pacote de partituras, aba Partitura, karaokê na letra (I-12, fase A) e na partitura por nota (I-12, fase B e I-26).
+- **Etapa 4:** código publicado no GitHub, chave de assinatura própria (a chave de envio do release), mensagens de erro da importação traduzidas.
+- **Etapa 5:** autorização do transcritor (Enéias) registrada em 2026-11-26 (`../licencas-de-terceiros.md`).
+- **Etapa 6:** gravador (I-03), afinador (I-13) e metrônomo (I-20), busca por número, título, autoria, verso ou tom, "Continuar de onde parou", saída de áudio com buffers por rota.
+- **Depois da fase 2**, já entregue: Diagnóstico de som (0.3.27), barra de progresso arrastável na notificação, numeração das oitavas científica ou Yamaha, metrônomo por tempo nos compostos, controle segmentado nos Ajustes, cartão do botão de troca rápida, política de privacidade e site no ar (`bibliotecamusical.app`).
+
+---
+
+## Pendências já resolvidas de ideias concluídas
+
+Itens que estavam na seção 7 de `roadmap-pendencias.md` (e melhorias do app registradas nas seções 11, 13 e 14) e já foram feitos; movidos em 2026-12-06.
+
+- [x] ~~**I-07:** testar as 4 vozes gravadas ao mesmo tempo no celular~~ e ~~aceitar o tamanho do pacote (36 MB)~~: feitos e aprovados
+      pelo responsável em 2026-11-15.
+- [x] **I-29 (Reduzir ruído):** testado no aparelho em 2026-11-27: o AudioWorklet roda, a gravação não sai muda, o Alto filtra mais forte que o Médio, e o Médio e o Alto cortam notas longas (o Baixo, levemente); CPU e bateria **não foram medidos** (sem problema percebido).
+- [x] **I-42 (bump e RC por linha de comando):** primeiro uso real na rc37 (`preparar --aplicar` abriu a #522, `tag --aplicar` depois do CI da `main`, `conferir` bateu as somas). Falta só conferir o certificado com `apksigner` instalado (o `release.yml` já roda o `apksigner verify`).
+- [x] **Mensagens removidas da tela e mantidas para leitor de tela** (#327, #328): decidido na I-43 (2026-12-06) que nenhuma volta atrás de um ⓘ; seguem só para o leitor de tela.
+- [x] **1. Afinador com a numeração Yamaha** (**feito**, #488, no rc33): o texto "Tocando Lá…" (só para leitor de tela) tinha o `4` fixo; passa a usar `nomeLa`, que segue a numeração escolhida. O e2e novo (`tests/e2e/karaoke.mjs`) confere o texto de estado do Lá com a numeração Yamaha.
+- [x] **2. Caixinha do meio do medidor (extensão da I-50)** (**feito**; o responsável confirmou os **1,8 rem** em 2026-12-05): a faixa "afinado" ocupa 20% da trilha (±5 cents em ±0,2) com 1,8 rem de altura (120% da bola de 1,5 rem) e há uma linha central na altura da trilha (2,5 rem); `posicaoNaTrilha` ficou linear por partes (`FAIXA_VISUAL`) e `tests/afinador.test.ts` foi ajustado. As cores e zonas da I-50 seguem em PR separado. **Conferir no celular com o instrumento** (a escala dobra o movimento da bola dentro da faixa; ver a pergunta do joelho com vibrato na I-50).
+- [x] **3. LEVE-05b** (smplr e fflate sob demanda): **feito** (#493), foi no rc34 (ver I-62 em `roadmap-ideas.md`).
+- [x] **Gravador na aba Ouvir** (**feito**, #495): sem a faixa "Gravando · Parar" na aba Ouvir do hino (ela segue nas abas Letra e Partitura); o Parar do hino passa a parar música e gravação juntas (`emCurso.pararPorFora`, com a trava do Gravar e o cancelamento do pedido de microfone que esperava); o botão de gravar para só a gravação.
