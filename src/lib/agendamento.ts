@@ -68,7 +68,7 @@ export function agendarSintetizada(cena: Cena, voz: Voz, id: SinteticoId, destin
   for (const nota of notasAPartirDe(voz.notas, cena.aPartirDe)) {
     const { ini, duracao } = quando(cena, nota);
     const midi = nota[2];
-    fontes.push(...agendarNota(cena.ctx, cena.ondas, destino, { id, midi: midi + cena.opcoes.transposicao, ini, dur: duracao }));
+    fontes.push(...agendarNota(cena, { id, midi: midi + cena.opcoes.transposicao, ini, dur: duracao, destino }));
     fim = Math.max(fim, ini + duracao - cena.inicio);
   }
   return { fim, fontes };
