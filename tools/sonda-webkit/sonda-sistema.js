@@ -3,7 +3,8 @@
 const offlineAudio = () => sim(typeof OfflineAudioContext !== "undefined" || typeof webkitOfflineAudioContext !== "undefined", "");
 function compartilharArquivos() {
   if (typeof navigator.canShare !== "function") return falha("canShare ausente");
-  return sim(navigator.canShare({ files: [new File(["abc"], "a.txt", { type: "text/plain" })] }), "arquivo de texto");
+  const arquivo = new File(["abc"], "a.txt", { type: "text/plain" });
+  return sim(navigator.canShare({ files: [arquivo] }), "arquivo de texto");
 }
 async function wakeLock() {
   if (!("wakeLock" in navigator)) return falha("navigator.wakeLock ausente");
