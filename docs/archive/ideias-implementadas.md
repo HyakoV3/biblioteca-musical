@@ -261,3 +261,22 @@ Já existiam antes (etapas 1 e 2): notificação `MediaStyle` com `MediaSession`
 - **Metrônomo:** a segunda linha mostra "96 bpm · 4/4" (sem palavras: vale nos três idiomas); os botões de mais e menos 1 bpm **ficaram de fora** (a notificação tem no máximo 3 botões compactos e o andamento se muda no app).
 - **Gravação:** só "Parar"; o tempo gravado não aparece na notificação (decidido por simplicidade: exigiria atualizar a notificação a cada segundo), nem "pausar".
 - **Código:** `src/lib/midiaVizinhos.ts` (puro, `tests/midiaVizinhos.test.ts`), `EstadoDaMidia.kt` (botões por estado), `PonteServico.kt` (`navegacao`, `textoDoMetronomo`), textos em pt/en/es (`strings.xml`). Sem permissão nova.
+
+---
+
+## I-46 — Créditos do pacote de exemplo em Ajustes
+
+- **Status:** **implementada** (2026-12-06; PR desta ideia).
+- **Origem:** o assistente, 2026-11-27: a procedência dos 5 hinos (Mutopia Project e Wikisource) está só em `licencas-de-terceiros.md`, não no app.
+- **Prioridade:** baixa (domínio público não exige crédito).
+
+### O que se deseja
+
+Uma linha em Ajustes, "Créditos e licenças" (`src/lib/licencas.ts`), citando o Mutopia Project (digitadores Steve Dunlop e Peter Chubb) e as edições das letras, com o link da página de cada peça. Decisão do responsável: vale como cortesia?
+
+### O que foi feito (2026-12-06)
+
+- Dois créditos novos em `src/lib/licencas.ts`: **Mutopia Project** (Steve Dunlop, hinos 1 a 4; Peter Chubb, hino 5) e **Wikisource** (as edições das letras de Luther, Mohr, Heber, Newton e Schiller), cada um com o link da página das 5 peças (`paginas`), tipo de texto `dominio` e o rótulo traduzido "Domínio público".
+- **Vale como cortesia, não como obrigação**: o domínio público não exige crédito (decisão registrada aqui). A harmonização em quatro vozes de cada edição não tem autor confirmado: o crédito diz "não confirmado" e não a atribui a ninguém.
+- `tests/licencas.test.ts` confere que cada página e cada digitador citados estão em `docs/licencas-de-terceiros.md`, que os links são https e que os textos existem em pt, en e es.
+

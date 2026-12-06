@@ -3,7 +3,7 @@
 // (chave `licencas.uso.<id>`).
 import { TEXTO_APACHE_2, TEXTO_BSD_3, TEXTO_GENERALUSER, TEXTO_MIT, TEXTO_OFL } from "./licencas-textos";
 
-export type TipoTexto = "mit" | "bsd3" | "apache2" | "generaluser" | "ofl" | "reservado";
+export type TipoTexto = "mit" | "bsd3" | "apache2" | "generaluser" | "ofl" | "reservado" | "dominio";
 
 export type Credito = {
   id: string;
@@ -12,6 +12,8 @@ export type Credito = {
   /** Rótulo curto da licença, como aparece na lista. */
   licenca: string;
   url?: string;
+  /** Páginas das peças (uma por hino do pacote de exemplo), mostradas como o `url`. */
+  paginas?: readonly string[];
   /** As licenças que se aplicam, na ordem em que o texto é mostrado. */
   textos: { tipo: TipoTexto; direitos?: string }[];
 };
@@ -145,11 +147,59 @@ export const CREDITOS: readonly Credito[] = [
     url: "https://github.com/tauri-apps/tauri",
     textos: [{ tipo: "mit", direitos: "Copyright (c) 2017 - Present Tauri Apps Contributors" }],
   },
+  {
+    // Cortesia, não obrigação: o domínio público não exige crédito (docs/licencas-de-terceiros.md, "Pacote de exemplo"). Só consta o que está registrado lá; a harmonização em quatro vozes não tem autor confirmado e não é atribuída a ninguém.
+    id: "mutopia",
+    nome: "Mutopia Project: edições da música dos 5 hinos do exemplo",
+    autoria: "Steve Dunlop (hinos 1 a 4); Peter Chubb (hino 5)",
+    licenca: "Public Domain",
+    url: "https://www.mutopiaproject.org",
+    paginas: [
+      "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1237",
+      "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1295",
+      "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1284",
+      "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1283",
+      "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528",
+    ],
+    textos: [
+      {
+        tipo: "dominio",
+        direitos:
+          "Ein' Feste Burg (hymntune), Stille Nacht (hymntune), Nicaea (hymntune), New Britain (hymntune): typeset by Steve Dunlop, 2008.\nOde to Joy: typeset by Peter Chubb, 2009.\nPlaced in the public domain by the typesetters (Mutopia Project: \"Public Domain\").\nWho made the four-part harmonisation of each edition is not confirmed: the Mutopia pages do not credit it.",
+      },
+    ],
+  },
+  {
+    id: "letras-exemplo",
+    nome: "Wikisource: edições das letras dos 5 hinos do exemplo",
+    autoria: "Martin Luther; Joseph Mohr; Reginald Heber; John Newton; Friedrich Schiller",
+    licenca: "Domínio público",
+    url: "https://wikisource.org",
+    paginas: [
+      "https://de.wikisource.org/wiki/Ein_feste_Burg_ist_unser_Gott",
+      "https://de.wikisource.org/wiki/Stille_Nacht!_Heilige_Nacht!_(Gruber_VII)",
+      "https://en.wikisource.org/wiki/The_Army_and_Navy_Hymnal/Hymns/Holy,_Holy,_Holy,_Lord_God_Almighty",
+      "https://en.wikisource.org/wiki/Olney_Hymns_(1840)/Book_1/Hymn_41",
+      "https://de.wikisource.org/wiki/Ode_an_die_Freude",
+    ],
+    textos: [
+      {
+        tipo: "dominio",
+        direitos:
+          "Ein feste Burg ist unser Gott (Martin Luther, 1529): Wikisource (de), Deutsche Gedichte I, Insel 1984.\nStille Nacht! Heilige Nacht! (Joseph Mohr, 1816): Wikisource (de), autograph no. VII by Gruber.\nHoly, Holy, Holy! Lord God Almighty (Reginald Heber, 1826): Wikisource (en), The Army and Navy Hymnal (1920).\nAmazing Grace (John Newton, 1779): Wikisource (en), Olney Hymns (1840), Book I, hymn 41.\nAn die Freude (Friedrich Schiller): Wikisource (de), Gedichte, Zweiter Theil, 1808.\nThe authors are in the public domain; the app uses only their text, not the Wikisource transcription's own license. No translation is used.",
+      },
+    ],
+  },
 ] as const;
 
 /** O crédito não tem licença (só "direitos reservados")? Aí o rótulo e o botão não podem prometer um texto de licença: a tela usa `creditos.reservado` e `creditos.ver_direitos`. */
 export function semLicenca(c: Credito): boolean {
   return c.textos.length > 0 && c.textos.every((x) => x.tipo === "reservado");
+}
+
+/** O crédito é de domínio público? Aí o rótulo usa `creditos.dominio` (traduzido) e o botão abre os dados da edição, não um texto de licença. */
+export function dominioPublico(c: Credito): boolean {
+  return c.textos.length > 0 && c.textos.every((x) => x.tipo === "dominio");
 }
 
 /** Como cada tipo vira texto: recebe a linha de direitos (vazia quando não há). Um tipo novo entra aqui, sem mexer em `textoDaLicenca`. */
@@ -160,6 +210,7 @@ const MONTAR_TEXTO: Record<TipoTexto, (direitos: string) => string> = {
   generaluser: () => TEXTO_GENERALUSER,
   ofl: (direitos) => `${direitos}\n\n${TEXTO_OFL}`,
   reservado: (direitos) => direitos,
+  dominio: (direitos) => direitos,
 };
 
 /** O texto de uma licença para um crédito (com a linha de direitos autorais, quando há). */
