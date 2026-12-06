@@ -12,7 +12,7 @@ Link da loja: será preenchido assim que o app for lançado.
 
 ## Sem programa (o que existe hoje)
 
-- **`.ipa` sem assinatura.** Cada release no GitHub traz `bibliotecamusical-<versão>-sem-assinatura.ipa` (se o job do iOS falhar numa tag, o release sai sem ele). Ele **não instala sozinho**: precisa ser assinado com o seu Apple ID, num Mac. O passo a passo, os limites do perfil gratuito e o que já foi confirmado estão em [`ios-instalar-no-iphone.md`](ios-instalar-no-iphone.md).
+- **`.ipa` sem assinatura.** Cada release no GitHub traz `bibliotecamusical-<versão>-sem-assinatura.ipa` (se o job do iOS falhar numa tag, o release sai sem ele). Ele **não instala sozinho**: é preciso assiná-lo com o seu Apple ID, num Mac, pelo Sideloadly, AltStore ou Xcode. O perfil gratuito vale 7 dias. O passo a passo e os limites estão em [`ios-instalar-no-iphone.md`](ios-instalar-no-iphone.md). Que ele **instala, abre e toca no aparelho** ainda não está confirmado num iPhone.
 - **Simulador.** O `.github/workflows/ios-pr.yml` compila o app para o simulador do iPhone, sem assinatura, nas PRs que mexem no app. É só uma conferência de que compila; não é um jeito de distribuir.
 
 Como o release é gerado: [`release-e-apk-no-github.md`](release-e-apk-no-github.md).

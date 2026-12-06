@@ -14,12 +14,12 @@ Store link: will be added as soon as the app is released.
 
 1. Open the [Releases](https://github.com/HyakoV3/biblioteca-musical/releases) page and pick the newest version (the one at the top).
 2. Download the `bibliotecamusical-<version>.apk` file (the one ending in `.apk`).
-3. On the device, allow **installing unknown apps** for the browser or file manager, then tap the `.apk`.
+3. On the device, allow **installing unknown apps** for the browser or file manager, then tap the `.apk`. Play Protect may warn that the app is not known (expected for a test APK).
 4. When updating, install over the old one. **Do not uninstall**: uninstalling erases the recordings and the downloaded packages.
 
 With a computer and `adb` (USB debugging on): `adb install -r bibliotecamusical-<version>.apk`.
 
-The `.aab` in the same release is **not for installing**: it is the format only the store uses. The full walkthrough is in [`apk-de-teste.en.md`](apk-de-teste.en.md); how the release is built and signed is in the Portuguese [`release-e-apk-no-github.md`](release-e-apk-no-github.md).
+The `.aab` in the same release is **not for installing**: it is the format only the store uses; the `SHA256SUMS` is only for checking the file (see below). How the release is built and signed is in the Portuguese [`release-e-apk-no-github.md`](release-e-apk-no-github.md); the table of versions, sizes and sums is in the Portuguese [`apk-de-teste.md`](apk-de-teste.md).
 
 ### Check the downloaded file (SHA-256)
 

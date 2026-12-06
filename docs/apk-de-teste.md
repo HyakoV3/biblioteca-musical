@@ -281,4 +281,4 @@ binário ao Rust) e o 019 corrigiu isso mandando o zip em base64; o 020 troca es
 
 ## Instalar no celular
 
-Copie o `.apk` para o aparelho e abra (o passo a passo está em [`android.md`](android.md)). O Play Protect pode avisar que o app não é conhecido (esperado num APK de teste).
+Copie o `.apk` para o aparelho e abra (o passo a passo, inclusive o aviso do Play Protect, está em [`android.md`](android.md)).
