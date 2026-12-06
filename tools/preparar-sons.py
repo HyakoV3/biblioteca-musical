@@ -74,7 +74,7 @@ def nome_do_instrumento(arquivo: Path) -> str:
 def filtrar_pedidos(arquivos, instrumentos):
     """Só os arquivos dos `instrumentos` pedidos. Encerra com mensagem se faltar algum."""
     pedidos = set(instrumentos)
-    arquivos = [a for a in arquivos if nome_do_instrumento(a) in pedidos]
+    arquivos = list(filter(lambda a: nome_do_instrumento(a) in pedidos, arquivos))
     faltam = pedidos - {nome_do_instrumento(a) for a in arquivos}
     if faltam:
         sys.exit(f"instrumento(s) sem arquivo de entrada: {', '.join(sorted(faltam))}")
@@ -96,7 +96,7 @@ def _cortar_e_conferir(arq: Path, faixa):
     minimo, maximo = faixa
     instrumento = nome_do_instrumento(arq)
     todas = ler_como_o_smplr(arq.read_text(encoding="utf-8"))
-    mantidas = {k: v for k, v in todas.items() if minimo <= midi(k) <= maximo}
+    mantidas = dict(filter(lambda nota: minimo <= midi(nota[0]) <= maximo, todas.items()))
     if not mantidas:
         sys.exit(f"{instrumento}: nenhuma nota na faixa {minimo} a {maximo}")
     texto = escrever(instrumento, mantidas)
@@ -136,7 +136,7 @@ def main():
     args = ler_argumentos()
     arquivos = escolher_arquivos(args.entrada, args.instrumentos)
     saida = args.saida.expanduser()
-    gravar_em = saida if args.aplicar else None
+    gravar_em = (args.aplicar and saida) or None
     lista = [preparar_instrumento(arq, gravar_em, args.faixa) for arq in arquivos]
     nomes = ", ".join(a["instrumento"] for a in lista)
     if not aplicar_ou_simular(args.aplicar, f"prepararia {len(lista)} instrumento(s) ({nomes}) em {saida}, mais o manifesto.json"):

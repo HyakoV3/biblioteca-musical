@@ -28,6 +28,11 @@ def quebra_de_compatibilidade(commit: Commit) -> bool:
     return bool(m and "!" in assunto[: m.end()]) or bool(re.search(r"^BREAKING[ -]CHANGE:", corpo, flags=re.MULTILINE))
 
 
+def _tipos_dos_commits(commits: list[Commit]) -> set[str]:
+    """Os tipos (feat, fix, docs...) dos assuntos dos commits; "" onde o assunto não segue o padrão."""
+    return {(mudancas.ASSUNTO.match(a) or {"tipo": ""})["tipo"] for a, _ in commits}
+
+
 def proxima_versao(atual: str, commits: list[Commit]) -> tuple[str, str] | None:
     """(versão sugerida, motivo), ou None se não há commit a lançar.
     >= 1.0: `!` ou BREAKING CHANGE sobe o maior, `feat` o menor, o resto o patch. No 0.x: `!` sobe o menor e todo o resto (feat, fix, perf, docs...)
@@ -36,7 +41,7 @@ def proxima_versao(atual: str, commits: list[Commit]) -> tuple[str, str] | None:
         return None
     maior, menor, patch = bump.como_tupla(atual, "package.json")
     quebrou = any(map(quebra_de_compatibilidade, commits))
-    tipos = {(mudancas.ASSUNTO.match(a) or {"tipo": ""})["tipo"] for a, _ in commits}
+    tipos = _tipos_dos_commits(commits)
     for vale, nova, motivo in REGRAS_DE_VERSAO:
         if vale(maior, quebrou, tipos):
             return nova(maior, menor), motivo
@@ -74,7 +79,7 @@ def comando_da_pr(versao: str, corpo: str) -> list[str]:
 def checks_que_faltam(saida: str) -> list[str]:
     """`saida`: linhas `conclusão<TAB>nome` dos check-runs (como o release.yml lê). Devolve as verificações obrigatórias que não passaram."""
     passou = {linha.split("\t", 1)[1] for linha in saida.splitlines() if linha.startswith("success\t")}
-    return [c for c in CHECKS if c not in passou]
+    return list(filter(lambda c: c not in passou, CHECKS))
 
 
 def nome_da_tag(versao: str, rc: int | None) -> str:
