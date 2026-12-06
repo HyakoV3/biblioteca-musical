@@ -2,7 +2,7 @@
 
 # Biblioteca Musical
 
-A free, open-source app for musicians in training: study hymns by listening to each voice (soprano, alto, tenor and bass) while following the lyrics. Built with **Rust + Tauri 2** and a **Svelte 5 (SvelteKit) + TypeScript** interface. The main target is **Android**; the desktop build works for development.
+A free, open-source app for musicians in training: study hymns by listening to each voice (soprano, alto, tenor and bass) while following the lyrics. Built with **Tauri 2 + Svelte 5 (SvelteKit) + TypeScript + Rust**, with a native **Kotlin** bridge on Android (iOS is in preparation, with no native Swift bridge yet). The main target is **Android**; the desktop build works for development.
 
 > **Notice:** **unofficial** project, with no connection to the Christian Congregation in Brazil (Congregação Cristã no Brasil). The app is not sold and cannot be used to sell content.
 
