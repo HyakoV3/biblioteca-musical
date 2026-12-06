@@ -3,12 +3,13 @@
 
 mod leitura;
 mod tipos;
+mod tranca;
 
 pub use leitura::ler;
 pub use tipos::*;
+pub(crate) use tranca::{tentar_trancar, trancar};
 
 use std::path::Path;
-use std::sync::{Mutex, MutexGuard};
 
 const EXEMPLO: &str = include_str!("../exemplo/hinario.json");
 /// Conteúdo opcional levado dentro do binário por `BM_PACOTE` na hora do build (ver build.rs). Vazio no
@@ -58,6 +59,7 @@ fn carregar_instalado(dir: &Path) -> Result<Pacote, String> {
     let texto = std::fs::read_to_string(&arquivo)
         .map_err(|e| erro("ler", &[format!("{}: {e}", nome_de(&arquivo))]))?;
     let hinario = ler(&texto)?;
+    crate::pacote::varrer_preparos(dir); // sobra de uma instalação interrompida (`partituras/<tom>.novo`); não falha nem espera
     // Uma pasta `partituras/` ilegível não derruba o hinário: ele abre sem partituras e o motivo vai à parte.
     let (partituras, partituras_erro) = match crate::pacote::instaladas(dir, &hinario.hinario.id) {
         Ok(v) => (v, None),
@@ -104,17 +106,6 @@ fn semear(dir: &Path, incluso: &str) -> Result<(), String> {
 }
 
 pub(crate) const LIMITE_BYTES: usize = 20 * 1024 * 1024;
-
-static TRANCA: Mutex<()> = Mutex::new(());
-
-/// Uma importação ou remoção de cada vez. Os comandos `async` do Tauri rodam em paralelo, e todas essas operações usam os mesmos
-/// nomes de arquivo de preparo (`hinario.json.tmp`, `partituras.novo`): duas ao mesmo tempo se atropelariam e quebrariam o "tudo
-/// ou nada". Quem chama segura a guarda até acabar de trocar os arquivos. Não pode ser pega de novo na mesma thread (não é
-/// reentrante): por isso `carregar`, que pode chamar `importar` pelo `semear`, não a segura.
-pub(crate) fn trancar() -> MutexGuard<'static, ()> {
-    // Se uma thread caiu (panic) com a tranca, não há estado a recuperar: só os arquivos, que cada operação refaz.
-    TRANCA.lock().unwrap_or_else(|e| e.into_inner())
-}
 
 /// Confere um `hinario.json`: tamanho, estrutura, ao menos um hino e números sem repetição.
 pub(crate) fn validar(json: &str) -> Result<Hinario, String> {

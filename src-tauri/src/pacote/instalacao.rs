@@ -4,7 +4,8 @@ use super::Destino;
 use super::disco::{pasta_do_tom, sem_erro_se_nao_existe};
 use super::entradas::Svg;
 use super::preparo::{Preparo, preparar};
-use super::tipos::{Limites, Recusada, gravar};
+use super::tipos::{Limites, Recusada, TONS, gravar};
+use crate::hinario;
 use std::collections::HashSet;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
@@ -45,6 +46,20 @@ pub(super) fn instalar_tom(
     })?;
     trocar_pastas(destino, (&novo, !aceitas.is_empty()))?;
     Ok((aceitas, recusadas))
+}
+
+/// Apaga as pastas de preparo órfãs (`partituras/<tom>.novo`): sobra de uma instalação que o app não terminou (foi fechado ou morreu no meio). Só varre com a tranca do
+/// conteúdo livre: uma instalação em andamento a segura, e a pasta de preparo dela não é sobra; ocupada, desiste (a próxima carga varre). Não falha: o carregamento do
+/// hinário não pode depender de uma limpeza.
+pub fn varrer_preparos(dir: &Path) {
+    let Some(_tranca) = hinario::tentar_trancar() else {
+        return;
+    };
+    for tom in TONS {
+        let novo = dir.join("partituras").join(format!("{tom}.novo"));
+        sem_erro_se_nao_existe(std::fs::remove_dir_all(novo)).ok();
+    }
+    std::fs::remove_dir(dir.join("partituras")).ok(); // sem nenhum tom, a pasta-mãe não fica vazia à toa (falha se ainda há outro tom: aí fica)
 }
 
 /// `partituras/<tom>.novo`: onde as partituras do tom são montadas antes da troca.

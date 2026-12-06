@@ -6,6 +6,7 @@ mod disco;
 mod importacao;
 mod limites;
 mod nomes;
+mod preparos;
 mod real;
 mod tons;
 mod tranca;
