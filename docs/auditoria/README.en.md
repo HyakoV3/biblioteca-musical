@@ -53,7 +53,7 @@
 ## Important particularities of the project
 
 - **Unofficial** app, free of charge and still in closed testing; Android is the main target, desktop is used for development.
-- Stack: **Rust / Tauri 2**, **Svelte 5 / SvelteKit** and **TypeScript**.
+- Stack: **Tauri 2**, **Svelte 5 / SvelteKit**, **TypeScript** and **Rust**, with a native **Kotlin** bridge (Android).
 - Four musical voices, BPM/key control, introduction, repeats, special last time and mini-player.
 - Optional features: **recorded sounds** and **SVG scores**, with download and integrity checking.
 - pt/es/en interface, themes, local preferences and declared accessibility.
