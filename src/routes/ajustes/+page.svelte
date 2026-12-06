@@ -26,6 +26,7 @@
   import CartaoSaida from "#lib/CartaoSaida.svelte";
   import CartaoGravacao from "#lib/CartaoGravacao.svelte";
   import CartoesSobre from "#lib/CartoesSobre.svelte";
+  import EstadoDoApp from "#lib/EstadoDoApp.svelte";
   import Segmentado from "#lib/Segmentado.svelte";
   import { NOTACOES, NUMERACOES } from "#lib/notacao";
   import { notacao } from "#lib/notacao.svelte";
@@ -425,8 +426,8 @@
 
   <CartoesSobre aoAlternar={esquecerOsLembrados} />
 
-  <!-- A versão fica sozinha no fim, centralizada, fora do card. -->
-  <p class="meta versao">{t("ajustes.versao", { v: `${__APP_VERSAO__} (${__APP_COMMIT__})` })}</p>
+  <!-- Versão e estado (I-27): o último cartão; a `Versão (commit)` fica no resumo, à vista com ele fechado. -->
+  <EstadoDoApp aoAlternar={esquecerOsLembrados} />
 </main>
 
 <style>
@@ -434,7 +435,6 @@
   #aviso-concordo { min-height: var(--toque); }
   .nome-senhor { display: block; white-space: nowrap; font-size: clamp(0.7rem, 3.4vw, 1rem); font-weight: 600; color: var(--suave); text-align: end; }
   section { margin-bottom: 0.9rem; }
-  .versao { margin: 0 0 1.5rem; text-align: center; }
   /* O mini-celular do botão de troca: uma moldura 9:16 com o botão em uma das 6 posições (lado x altura), do tamanho real em proporção. */
   .troca-previa { display: flex; align-items: center; gap: var(--espaco-g); margin-bottom: 0.25rem; }
   .troca-previa .meta { margin: 0; }
