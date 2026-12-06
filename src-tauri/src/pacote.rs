@@ -152,13 +152,7 @@ fn importar_zip_com_progresso(
     progresso(tratadas, tratadas);
     let hinos_do_tom = hinos_do_tom(destino, &hinario.hinario.id, &aceitas)?;
     let pacote = montar_pacote(hinario, instaladas, (destino.tom, hinos_do_tom));
-    // Depois da troca, o que está instalado é o que foi lido ANTES dela mais o que foi aceito: não se relê o disco (uma falha de leitura
-    // aqui devolveria erro com as partituras novas já no lugar).
-    Ok(Importacao {
-        partituras: aceitas.len() as u32,
-        pacote,
-        recusadas,
-    })
+    Ok(resultado(pacote, aceitas.len() as u32, recusadas))
 }
 
 /// O hinário já instalado (as partituras valem para ele: é dele que vêm a marca da pasta) e os números de hino que ele aceita.
@@ -192,6 +186,16 @@ fn montar_pacote(
         exemplo: false,
         partituras: instaladas,
         partituras_erro: None,
+    }
+}
+
+/// A resposta da importação: o pacote com os tons instalados e o que foi recusado. Depois da troca, o que está instalado é o que foi lido ANTES dela mais
+/// o que foi aceito: não se relê o disco (uma falha de leitura aqui devolveria erro com as partituras novas já no lugar).
+fn resultado(pacote: Pacote, quantas: u32, recusadas: Vec<tipos::Recusada>) -> Importacao {
+    Importacao {
+        partituras: quantas,
+        pacote,
+        recusadas,
     }
 }
 

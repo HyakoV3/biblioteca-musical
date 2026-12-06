@@ -42,17 +42,13 @@ fn conteudo_real() {
 
 /// Lê cada partitura de volta (retrato e paisagem) e devolve quantas leituras falharam.
 fn ler_de_volta(d: &std::path::Path, numeros: &[u32]) -> usize {
-    let mut falhas = 0;
-    for n in numeros {
-        for paisagem in [false, true] {
-            let Err(e) = ler_partitura_do(d, *n, paisagem) else {
-                continue;
-            };
-            println!("  leitura falhou: hino {n}, paisagem={paisagem}: {e}");
-            falhas += 1;
-        }
-    }
-    falhas
+    let tentativas = numeros.iter().flat_map(|n| [(n, false), (n, true)]);
+    let falhas = tentativas.filter_map(|(n, paisagem)| {
+        let e = ler_partitura_do(d, *n, paisagem).err()?;
+        println!("  leitura falhou: hino {n}, paisagem={paisagem}: {e}");
+        Some(())
+    });
+    falhas.count()
 }
 
 /// Importa um pacote de partituras de verdade (não versionado), para o hinário real:
