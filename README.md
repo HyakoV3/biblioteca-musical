@@ -3,8 +3,9 @@
 # Biblioteca Musical
 
 Aplicativo gratuito e de código aberto para músicos em treino: estudar hinos ouvindo cada voz (soprano, contralto,
-tenor e baixo) e acompanhando a letra. Feito com **Rust + Tauri 2** e interface em **Svelte 5 (SvelteKit) +
-TypeScript**. O alvo principal é o **Android**; o desktop funciona para desenvolver.
+tenor e baixo) e acompanhando a letra. Feito com **Tauri 2 + Svelte 5 (SvelteKit) +
+TypeScript + Rust**, com ponte nativa em **Kotlin** no Android (o iOS está em preparo, ainda sem ponte nativa em Swift).
+O alvo principal é o **Android**; o desktop funciona para desenvolver.
 
 > **Aviso:** projeto **não oficial**, sem vínculo com a Congregação Cristã no Brasil. O app não é vendido e não pode
 > ser usado para vender conteúdo.

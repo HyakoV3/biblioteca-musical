@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-16, I-18, I-23, I-44, I-45, I-51, I-59, I-60, I-61 e I-63 (esta, "em análise"). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-16, I-18, I-23, I-44, I-45, I-51, I-59, I-60 e I-61; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
@@ -768,6 +768,23 @@ Motivos:
 2. Medir os cenários A e C de `medicoes-redmi-12c.md` (memória com o hinário completo e o órgão gravado): se ouvir já cabe com folga, separar não traz ganho.
 3. Comparar o `vite build` de hoje com um sem as rotas de Gravador, Afinador, Diagnóstico e partitura, e o heap do mesmo hino tocando: se a diferença for menor que ~10%, fica "junto".
 4. Sem código: fechar a pendência de direitos da CCB e levantar 5 hinos da Harpa com autor e tradutor confirmados, antes de modelar o catálogo de várias obras.
+
+---
+
+## I-64 — Levantamento de músicas e categorias em domínio público (Harpa Cristã, Hinários 1 a 4 da CCB e outras obras)
+
+- **Status:** em análise (pré-levantamento feito em 2026-12-06; haverá revisão).
+- **Origem:** o responsável, 2026-12-06: pré-levantamento de músicas e categorias em domínio público, com foco na Harpa Cristã e nos Hinários 1 a 4 da CCB, e todas as músicas em domínio público disponíveis na internet, para criarmos nossos pacotes.
+- **Prioridade:** a definir.
+- **Card completo:** [`ideia-dominio-publico.md`](ideia-dominio-publico.md) (longo, por isso fica em arquivo próprio; quando a ideia for concluída vai para `archive/`).
+
+**Conclusão em uma linha:** a Harpa Cristã **não** está em domínio público como coleção (cerca de 40% das letras são de Paulo Leivas Macalão, morto em 1982, e a CPAD reivindica os direitos); os Hinários 1 a 4 da CCB têm digitalizações, mas **sem transcrição digital em 4 vozes** e com prova de domínio público incompleta. O caminho mais seguro e barato são pacotes de **"hinos clássicos em português"** com letras de tradutores mortos até 1955 (Wright, Kalley, Rocha, Ginsburg, von Hafe) e música de edições livres (Open Hymnal, hymnary.org, corais de Bach em CC0), sem usar os nomes "Harpa Cristã" ou "CCB".
+
+**Recomendação:** pacote-piloto de 5 a 11 hinos com letra de H. M. Wright e melodia de compositor morto antes de 1955, com o texto de edição antiga datada; em paralelo, completar a **I-44** com "Castelo Forte" e "Noite Feliz".
+
+**Relação com outras ideias:** **I-30** (os Hinários 1 a 4 seguem sem fonte editável), **I-44** (traz a data de morte de von Hafe e a autoria de "Noite Feliz") e **I-63** (entrega o "primeiro passo" da revisão: a lista de hinos da Harpa com tradutor identificado).
+
+**Este levantamento não é parecer jurídico.** As regras de direitos e as linhas "a confirmar" ou "não verificado" estão no card completo.
 
 ---
 
