@@ -15,13 +15,15 @@ export async function pedirPersistencia(): Promise<boolean> {
 
 export type Espaco = { usado: number; cota: number };
 
+const estimativaValida = (e: StorageEstimate): e is { usage: number; quota: number } => typeof e.usage === "number" && typeof e.quota === "number" && e.quota > 0;
+
 /** Quanto o app usa e quanto o navegador interno lhe permite (estimativa; nulo quando o aparelho não informa). */
 export async function estimarEspaco(): Promise<Espaco | null> {
+  let e: StorageEstimate | undefined;
   try {
-    const e = await navigator.storage?.estimate?.();
-    if (!e || typeof e.usage !== "number" || typeof e.quota !== "number" || !(e.quota > 0)) return null;
-    return { usado: e.usage, cota: e.quota };
+    e = await navigator.storage?.estimate?.();
   } catch {
     return null;
   }
+  return e && estimativaValida(e) ? { usado: e.usage, cota: e.quota } : null;
 }

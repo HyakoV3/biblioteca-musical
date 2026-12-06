@@ -14,21 +14,27 @@ export type NoDeFiltro = AudioWorkletNode & { destroy(): void };
 const binarios = new Map<string, Promise<ArrayBuffer>>();
 const modulosCarregados = new WeakMap<BaseAudioContext, Set<string>>();
 
+async function carregarModulo(ctx: AudioContext, qual: "rnnoise" | "gtcrn"): Promise<void> {
+  const jaTem = modulosCarregados.get(ctx) ?? new Set<string>();
+  if (jaTem.has(qual)) return;
+  await ctx.audioWorklet.addModule(qual === "rnnoise" ? rnnoiseWorkletUrl : gtcrnWorkletUrl);
+  jaTem.add(qual);
+  modulosCarregados.set(ctx, jaTem);
+}
+
+function binarioDe(qual: "rnnoise" | "gtcrn"): Promise<ArrayBuffer> {
+  const guardado = binarios.get(qual);
+  if (guardado) return guardado;
+  const binario = qual === "rnnoise" ? loadRnnoise({ url: rnnoiseWasmUrl, simdUrl: rnnoiseSimdWasmUrl }) : loadGtcrn({ url: gtcrnWasmUrl });
+  binarios.set(qual, binario);
+  binario.catch(() => binarios.delete(qual)); // uma falha não fica guardada: a próxima gravação tenta de novo
+  return binario;
+}
+
 /** Liga o filtro neural em `ctx` (que deve estar a 48 kHz) e devolve o nó: a fonte entra nele e a saída vai ao gravador. Rejeita se o AudioWorklet ou o WebAssembly não estão disponíveis. */
 export async function criarFiltro(ctx: AudioContext, qual: "rnnoise" | "gtcrn"): Promise<NoDeFiltro> {
   if (!ctx.audioWorklet) throw new Error("este aparelho não tem AudioWorklet");
-  const jaTem = modulosCarregados.get(ctx) ?? new Set<string>();
-  if (!jaTem.has(qual)) {
-    await ctx.audioWorklet.addModule(qual === "rnnoise" ? rnnoiseWorkletUrl : gtcrnWorkletUrl);
-    jaTem.add(qual);
-    modulosCarregados.set(ctx, jaTem);
-  }
-  let binario = binarios.get(qual);
-  if (!binario) {
-    binario = qual === "rnnoise" ? loadRnnoise({ url: rnnoiseWasmUrl, simdUrl: rnnoiseSimdWasmUrl }) : loadGtcrn({ url: gtcrnWasmUrl });
-    binarios.set(qual, binario);
-    binario.catch(() => binarios.delete(qual)); // uma falha não fica guardada: a próxima gravação tenta de novo
-  }
-  const wasmBinary = await binario;
+  await carregarModulo(ctx, qual);
+  const wasmBinary = await binarioDe(qual);
   return qual === "rnnoise" ? new RnnoiseWorkletNode(ctx, { maxChannels: 1, wasmBinary }) : new GtcrnWorkletNode(ctx, { maxChannels: 1, wasmBinary });
 }

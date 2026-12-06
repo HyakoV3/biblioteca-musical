@@ -19,18 +19,21 @@ export const CHAVE_SAIDA_AUDIO = "prefs.saida-audio";
 export const rotaValida = (v: unknown): v is Rota => typeof v === "string" && (ROTAS as readonly string[]).includes(v);
 export const modoValido = (v: unknown): v is Modo => typeof v === "string" && (MODOS as readonly string[]).includes(v);
 
+function modosValidos(o: unknown): Partial<Record<Rota, Modo>> {
+  const saida: Partial<Record<Rota, Modo>> = {};
+  if (!o || typeof o !== "object") return saida;
+  for (const r of ROTAS) {
+    const v = (o as Record<string, unknown>)[r];
+    if (modoValido(v)) saida[r] = v;
+  }
+  return saida;
+}
+
 /** As escolhas de cada rota (só as que a pessoa mudou do padrão), SEMPRE validadas ao ler. */
 export function lerModos(): Partial<Record<Rota, Modo>> {
   try {
     const bruto = localStorage.getItem(CHAVE_SAIDA_AUDIO);
-    const o = bruto ? (JSON.parse(bruto) as unknown) : null;
-    if (!o || typeof o !== "object") return {};
-    const saida: Partial<Record<Rota, Modo>> = {};
-    for (const r of ROTAS) {
-      const v = (o as Record<string, unknown>)[r];
-      if (modoValido(v)) saida[r] = v;
-    }
-    return saida;
+    return modosValidos(JSON.parse(bruto || "null") as unknown);
   } catch {
     return {};
   }
@@ -94,7 +97,12 @@ export function criarContexto(): AudioContext {
     ctx = new AudioContext();
   }
   ultima = { rota, modo, taxa: ctx.sampleRate, base: ms(ctx.baseLatency), saida: ms(ctx.outputLatency) };
-  // Quem escuta é só a tela de Ajustes: o erro dele fica de fora, para o contexto criado ser devolvido e o som tocar.
+  avisarOuvintes();
+  return ctx;
+}
+
+/** Quem escuta é só a tela de Ajustes: o erro dele fica de fora, para o contexto criado ser devolvido e o som tocar. */
+function avisarOuvintes(): void {
   for (const fn of ouvintes) {
     try {
       fn();
@@ -102,5 +110,4 @@ export function criarContexto(): AudioContext {
       console.warn("saidaAudio: um ouvinte das medidas falhou", e);
     }
   }
-  return ctx;
 }

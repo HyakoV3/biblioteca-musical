@@ -7,14 +7,17 @@ export const CHAVE_VERSOES = "partituras.versoes";
 
 type Versoes = Partial<Record<Tom, string>>;
 
+const lerGuardado = (): string | null => (typeof localStorage === "undefined" ? null : localStorage.getItem(CHAVE_VERSOES));
+
 function ler(): Versoes {
+  let bruto: unknown;
   try {
-    const bruto: unknown = JSON.parse((typeof localStorage === "undefined" ? null : localStorage.getItem(CHAVE_VERSOES)) ?? "{}");
-    if (typeof bruto !== "object" || bruto === null) return {};
-    return Object.fromEntries(Object.entries(bruto).filter(([tom, sha]) => ehTom(tom) && typeof sha === "string"));
+    bruto = JSON.parse(lerGuardado() ?? "{}");
   } catch {
     return {};
   }
+  if (typeof bruto !== "object" || bruto === null) return {};
+  return Object.fromEntries(Object.entries(bruto).filter(([tom, sha]) => ehTom(tom) && typeof sha === "string"));
 }
 
 let atuais = $state<Versoes>(ler());

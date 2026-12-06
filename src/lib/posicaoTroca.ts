@@ -28,16 +28,19 @@ export const TOLERANCIA_TOQUE = 0.5;
 const ehLado = (x: unknown): x is Lado => (LADOS as readonly unknown[]).includes(x);
 const ehAltura = (x: unknown): x is Altura => (ALTURAS as readonly unknown[]).includes(x);
 
+const ERRO_JSON = Symbol("json inválido");
+function lerJsonOuNulo(texto: string): unknown {
+  try {
+    return JSON.parse(texto);
+  } catch {
+    return ERRO_JSON;
+  }
+}
+
 /** Valida o valor guardado (objeto, ou o JSON dele em texto): cada campo inválido ou ausente volta ao padrão (direita, baixa). */
 export function normalizarPosicao(valor: unknown): Posicao {
-  let v = valor;
-  if (typeof v === "string") {
-    try {
-      v = JSON.parse(v);
-    } catch {
-      return { ...POSICAO_PADRAO };
-    }
-  }
+  const v = typeof valor === "string" ? lerJsonOuNulo(valor) : valor;
+  if (v === ERRO_JSON) return { ...POSICAO_PADRAO };
   const o = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
   return {
     lado: ehLado(o.lado) ? o.lado : POSICAO_PADRAO.lado,
@@ -64,16 +67,8 @@ export function pontoDa(p: Posicao, e: EspacoLivre): Ponto {
 
 /** O alvo mais próximo de um ponto (canto de cima à esquerda do botão). Empate: o primeiro da lista (esquerda antes de direita, alta antes de baixa). */
 export function maisProxima(ponto: Ponto, alvos: readonly Alvo[]): Alvo {
-  let melhor = alvos[0];
-  let menor = Infinity;
-  for (const a of alvos) {
-    const d = (a.x - ponto.x) ** 2 + (a.y - ponto.y) ** 2;
-    if (d < menor) {
-      menor = d;
-      melhor = a;
-    }
-  }
-  return melhor;
+  const distancia = (a: Alvo) => (a.x - ponto.x) ** 2 + (a.y - ponto.y) ** 2;
+  return alvos.reduce((melhor, a) => (distancia(a) < distancia(melhor) ? a : melhor), alvos[0]);
 }
 
 export type FaseDoToque = "esperando" | "arrasto" | "cancelado";

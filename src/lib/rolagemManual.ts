@@ -42,20 +42,22 @@ export function pausaAcabou(agora: number, em: number = manualEm, espera: number
 /** Instala os ouvintes na janela (roda, toque fora de controles deslizantes e teclas que rolam); devolve a função que os tira. */
 export function instalar(): () => void {
   const rolou = () => marcar();
-  const tocou = (e: TouchEvent) => {
-    if (!eControleDeslizante(e.target)) marcar();
-  };
-  const teclas = (e: KeyboardEvent) => {
-    const alvo = e.target as { closest?: (seletor: string) => unknown } | null;
-    if (typeof alvo?.closest === "function" && alvo.closest(ALVO_DE_TECLA)) return;
-    if (TECLAS_QUE_ROLAM.includes(e.key)) marcar();
-  };
   window.addEventListener("wheel", rolou, { passive: true });
-  window.addEventListener("touchmove", tocou, { passive: true });
-  window.addEventListener("keydown", teclas);
+  window.addEventListener("touchmove", aoTocar, { passive: true });
+  window.addEventListener("keydown", aoTeclar);
   return () => {
     window.removeEventListener("wheel", rolou);
-    window.removeEventListener("touchmove", tocou);
-    window.removeEventListener("keydown", teclas);
+    window.removeEventListener("touchmove", aoTocar);
+    window.removeEventListener("keydown", aoTeclar);
   };
+}
+
+function aoTocar(e: TouchEvent): void {
+  if (!eControleDeslizante(e.target)) marcar();
+}
+
+function aoTeclar(e: KeyboardEvent): void {
+  const alvo = e.target as { closest?: (seletor: string) => unknown } | null;
+  if (typeof alvo?.closest === "function" && alvo.closest(ALVO_DE_TECLA)) return;
+  if (TECLAS_QUE_ROLAM.includes(e.key)) marcar();
 }

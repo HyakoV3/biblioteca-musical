@@ -115,11 +115,12 @@ async function lerEmPedacos(leitor: ReadableStreamDefaultReader<Uint8Array>, con
     partes = await acumular(leitor, controle, aoAvancar);
   } catch (e) {
     leitor.cancel().catch(() => {}); // solta a conexão (no caso do tempo estourado, ela ainda está aberta)
-    if (e instanceof ErroPacote) throw e;
-    throw new ErroPacote("rede", String(e));
+    throw comoErroDeRede(e);
   }
   return juntar(partes);
 }
+
+const comoErroDeRede = (e: unknown): ErroPacote => (e instanceof ErroPacote ? e : new ErroPacote("rede", String(e)));
 
 /** Lê pedaço a pedaço até o fim, devolvendo os pedaços; passa do limite, cancela a leitura e recusa. */
 async function acumular(leitor: ReadableStreamDefaultReader<Uint8Array>, controle: Controle, aoAvancar: (feito: number) => void): Promise<Uint8Array[]> {
@@ -131,10 +132,12 @@ async function acumular(leitor: ReadableStreamDefaultReader<Uint8Array>, control
     if (done) return partes;
     partes.push(value);
     feito += value.length;
-    if (feito > controle.limite) {
-      await leitor.cancel();
-      throw new ErroPacote("tamanho", `zip passou de ${controle.limite} bytes`);
-    }
+    if (feito > controle.limite) await recusarPorTamanho(leitor, controle.limite);
     aoAvancar(feito);
   }
+}
+
+async function recusarPorTamanho(leitor: ReadableStreamDefaultReader<Uint8Array>, limite: number): Promise<never> {
+  await leitor.cancel();
+  throw new ErroPacote("tamanho", `zip passou de ${limite} bytes`);
 }

@@ -42,11 +42,8 @@ export async function zipConferido(baixado: Uint8Array, pacote: PacotePartituras
 
 /** A versão de verdade de `extrairDaPasta`: reaproveita a conferência dos sons (só abre o arquivo esperado, pelo nome, e confere tamanho e SHA-256). */
 export async function extrairDaPastaReal(pasta: Uint8Array, pacote: PacotePartituras): Promise<Uint8Array> {
-  const arquivos = await extrairEConferir(pasta, {
-    id: "partituras",
-    url: pacote.url,
-    arquivos: [{ instrumento: "partituras", arquivo: pacote.arquivo, bytes: pacote.bytes, sha256: pacote.sha256.toLowerCase() }],
-  });
+  const esperado = { instrumento: "partituras", arquivo: pacote.arquivo, bytes: pacote.bytes, sha256: pacote.sha256.toLowerCase() };
+  const arquivos = await extrairEConferir(pasta, { id: "partituras", url: pacote.url, arquivos: [esperado] });
   return arquivos.get(pacote.arquivo)!; // `extrairEConferir` já recusou (ErroPacote) se faltasse
 }
 

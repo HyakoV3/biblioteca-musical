@@ -24,7 +24,8 @@ export async function pedirPersistencia(): Promise<void> {
 /** Guarda o arquivo junto do SHA-256 dele (cabeçalho `x-sha256`), para depois conferir o que está guardado com o manifesto. */
 export async function guardar(arquivo: string, dados: Uint8Array, sha256: string): Promise<void> {
   const cache = await caches.open(NOME);
-  await cache.put(chave(arquivo), new Response(new Blob([dados as BlobPart]), { headers: { "content-type": "text/javascript", [CABECALHO_SHA]: sha256 } }));
+  const headers = { "content-type": "text/javascript", [CABECALHO_SHA]: sha256 };
+  await cache.put(chave(arquivo), new Response(new Blob([dados as BlobPart]), { headers }));
 }
 
 /** Um arquivo guardado e o SHA-256 dele ("" se não deu para ler). */
@@ -39,22 +40,28 @@ export async function listar(): Promise<Guardado[]> {
   if (!disponivel()) return [];
   const cache = await caches.open(NOME);
   const saida: Guardado[] = [];
-  for (const r of await cache.keys()) {
-    const arquivo = arquivoDaChave(r.url);
-    try {
-      const resposta = await cache.match(r);
-      let sha256 = resposta?.headers.get(CABECALHO_SHA) ?? "";
-      if (resposta && !sha256) {
-        const dados = new Uint8Array(await resposta.arrayBuffer());
-        sha256 = await sha256Hex(dados);
-        await guardar(arquivo, dados, sha256); // da próxima vez o cabeçalho já está lá
-      }
-      saida.push({ arquivo, sha256 });
-    } catch {
-      saida.push({ arquivo, sha256: "" });
-    }
-  }
+  for (const r of await cache.keys()) saida.push(await guardadoDe(cache, r));
   return saida;
+}
+
+async function guardadoDe(cache: Cache, r: Request): Promise<Guardado> {
+  const arquivo = arquivoDaChave(r.url);
+  try {
+    return { arquivo, sha256: await shaDoGuardado(cache, r, arquivo) };
+  } catch {
+    return { arquivo, sha256: "" };
+  }
+}
+
+/** O SHA-256 do cabeçalho; sem ele (versão antiga do app), calcula do conteúdo e regrava com o cabeçalho. */
+async function shaDoGuardado(cache: Cache, r: Request, arquivo: string): Promise<string> {
+  const resposta = await cache.match(r);
+  const sha256 = resposta?.headers.get(CABECALHO_SHA) ?? "";
+  if (!resposta || sha256) return sha256;
+  const dados = new Uint8Array(await resposta.arrayBuffer());
+  const calculado = await sha256Hex(dados);
+  await guardar(arquivo, dados, calculado); // da próxima vez o cabeçalho já está lá
+  return calculado;
 }
 
 export async function apagar(arquivos: string[]): Promise<void> {

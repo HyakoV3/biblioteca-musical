@@ -74,8 +74,9 @@ export function lerAjustes(): AjustesAbertos {
 
 export function salvarAjustes(a: AjustesAbertos) {
   const { aparencia, idioma, conteudo } = a;
+  const json = JSON.stringify({ aparencia, idioma, conteudo });
   try {
-    localStorage.setItem(CHAVE_AJUSTES, JSON.stringify({ aparencia, idioma, conteudo }));
+    localStorage.setItem(CHAVE_AJUSTES, json);
   } catch {
     /* sem armazenamento: vale só nesta sessão */
   }

@@ -72,13 +72,19 @@ export function perfilDaNota(id: SinteticoId, midi: number): PerfilDaNota {
   const chave = `${id}:${Math.round(midi)}`;
   let p = cache.get(chave);
   if (!p) {
-    const harmonicos = harmonicosEm(id, Math.round(midi));
-    const fator = Math.min(2, Math.max(0.5, eficazRelativo(base.harmonicos) / Math.max(1e-6, eficazRelativo(harmonicos))));
-    p = { ...base, harmonicos, nivel: base.nivel * fator, ataque: ataqueMedido(id) };
-    const ab = aberturaMedida(id);
-    if (ab) p.abertura = ab;
+    p = montarPerfil(id, Math.round(midi));
     cache.set(chave, p);
   }
+  return p;
+}
+
+function montarPerfil(id: SinteticoId, midi: number): PerfilDaNota {
+  const base: Perfil = INSTRUMENTOS[id];
+  const harmonicos = harmonicosEm(id, midi);
+  const fator = Math.min(2, Math.max(0.5, eficazRelativo(base.harmonicos) / Math.max(1e-6, eficazRelativo(harmonicos))));
+  const p: PerfilDaNota = { ...base, harmonicos, nivel: base.nivel * fator, ataque: ataqueMedido(id) };
+  const ab = aberturaMedida(id);
+  if (ab) p.abertura = ab;
   return p;
 }
 
