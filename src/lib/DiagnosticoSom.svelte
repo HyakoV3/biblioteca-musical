@@ -137,11 +137,12 @@
   const nomeDoVeredito = (c: CodigoDoVeredito) => t(`diag.veredito.${c}`);
   /** A frase do laço de gravação (fase 2): nada se o laço não rodou por causa dos bipes; "pulado" só se explica com fone. */
   const textoDoLaco = (l: NonNullable<Relatorio["laco"]>): string | null => (l.resultado !== "pulado" ? t(`diag.laco.${l.resultado}`) : l.motivo === "fone" ? t("diag.laco.pulado_fone") : null);
-  /** As notas do laço, uma por faixa: "grave (220 Hz): não chegou à gravação; médio (440 Hz): reconhecida; ...". Sem a lista (relatório antigo), nada. */
+  /** Uma nota do laço: "faixa: resultado"; null se a faixa não existe. */
   const textoDaNota = (n: NonNullable<NonNullable<Relatorio["laco"]>["notas"]>[number]): string | null => {
     const faixa = LACO_NOTAS.find((a) => a.midi === n.midi)?.faixa;
     return faixa ? `${t(`diag.laco_faixa.${faixa}`)}: ${t(`diag.laco_nota.${n.resultado}`)}` : null;
   };
+  /** As notas do laço, uma por faixa: "grave (220 Hz): não chegou à gravação; médio (440 Hz): reconhecida; ...". Sem a lista (relatório antigo), nada. */
   const textoDasNotas = (l: NonNullable<Relatorio["laco"]>): string | null => {
     const lista = (l.notas ?? []).map(textoDaNota).filter((x): x is string => x !== null).join("; ");
     return lista ? t("diag.det_laco_notas", { lista }) : null;

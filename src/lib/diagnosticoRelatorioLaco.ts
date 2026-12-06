@@ -33,7 +33,7 @@ function notas(bruto: unknown): NotaDoLaco[] | undefined {
 
 const formato = (v: unknown): string | null => (typeof v === "string" && FORMATO.test(v) ? v : null);
 
-/** Copia o laço campo a campo pela lista branca; sem resultado reconhecido, null. */
+/** As medidas numéricas do laço (arredondadas; o que não for número some). */
 function medidasDoLaco(o: Record<string, unknown>) {
   return {
     segundos: num(o.segundos, 1) ?? undefined,
@@ -46,6 +46,7 @@ function medidasDoLaco(o: Record<string, unknown>) {
   };
 }
 
+/** Copia o laço campo a campo pela lista branca; sem resultado reconhecido, null. */
 export function laco(bruto: unknown): LacoDoDiagnostico | null {
   const o = obj(bruto);
   const resultado = doConjunto(o.resultado, RESULTADOS_DO_LACO);
