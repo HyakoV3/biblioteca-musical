@@ -171,6 +171,7 @@ Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
 - [ ] **I-58, nível do laço:** no Redmi 12C o nível do laço quase não mudou entre o volume da mídia 2/15 e 9/15 (−24,3 e −24,1 dBFS), enquanto os bipes mudaram uns 21 dB. Sem explicação ainda.
 - [ ] **Anel da lista (corrigido na `main`, #482):** o rc32 tem o anel dourado do último hino e o anel de foco do teclado cortados na lista; a correção só chega com o próximo bump.
 - [ ] **Outras ideias soltas:** botão **"Atualizar"** do hinário (ver a **I-25** em [`roadmap-ideas.md`](roadmap-ideas.md)); o estalo ao bloquear a tela e o hino 86 estão na seção 8.
+- [ ] **I-42 (bump e RC por linha de comando):** `tools/release.py` está pronto e testado só em simulação e com repositório de mentira; falta o **primeiro uso de verdade** (`preparar --aplicar`, `tag --aplicar` depois do CI da `main`, `conferir`) e ver se o diff sai igual ao de um bump manual. **(depende do responsável)**
 
 ## 8. Operação: servidor dos pacotes, entrega do APK e testes no aparelho
 
@@ -203,7 +204,7 @@ O que ficou em aberto depois da #225 e do `v0.3.9-rc10`. O guia do pacote é [`p
 - [ ] **Tezcat:** o baseline cresceu em **57 avisos (WARN)**, todos em `tools/exemplo/`, `tools/gerar-exemplo.py`, `src-tauri/src/exemplo.rs` e nos testes do `hinario.rs`; nenhum FAIL. Vale reduzi-los aos poucos (o baseline só deve encolher).
 - [ ] **`gerar-partituras.py`: `achar_musescore` aceitar uma lista** em vez de uma string (comentário do Vandame na #225: caminho com espaço e Windows com `shlex`). Hoje o gerador do exemplo monta o comando com `shlex.join`, o que cobre o Linux.
 - [ ] **e2e do Ajustes:** na rodada da #225 houve uma falha "depois de confirmar a remoção o foco não se perde no `<body>`" que não se repetiu; acompanhar se volta (junto do e2e do Gravador, que já oscila).
-- [ ] **Release final:** a `v0.3.9-rc10` é pré-lançamento; falta a tag sem sufixo e, se for o caso, `ENVIAR_PLAY_STORE=true` (ver [`release-e-apk-no-github.md`](release-e-apk-no-github.md)). A automação de bump e RC é a **I-42**.
+- [ ] **Release final:** a `v0.3.9-rc10` é pré-lançamento; falta a tag sem sufixo e, se for o caso, `ENVIAR_PLAY_STORE=true` (ver [`release-e-apk-no-github.md`](release-e-apk-no-github.md)). A automação de bump e RC é a **I-42** (`tools/release.py`; ver a pendência abaixo).
 - [ ] **Imagem de pré-visualização do repositório** (seção 1) e o que continuar da seção 7.
 
 ## 10. Google Play: o que falta para fechar o app (2026-11-30)
@@ -232,7 +233,7 @@ O app já foi criado na Play Console e um primeiro AAB foi enviado (por isso o I
 - [ ] **Numeração das oitavas.** O app usa a notação científica (Dó central = Dó4, Lá 440 Hz = Lá4); o responsável e o irmão dele, trompetistas em Si♭, dizem Lá3. Decidido manter Lá4 por coerência com as notas recentes e o seletor de oitava. Fica a ideia de um ajuste "numeração das oitavas" em Ajustes (Lá3 ou Lá4).
 - [ ] **Mensagens removidas da tela e mantidas para leitor de tela** (#327, #328): `gravarhino.sem_fone`, `gravarmetro.sem_fone`, `player.parar_para_alterar` e `player.mudancas_ao_continuar`. Estão na tabela "Textos já removidos" de [`roadmap-ideas.md`](roadmap-ideas.md); decidir junto da I-43 se algum volta à tela.
 - [ ] **Ícone da notificação (#323): melhorias sugeridas e não registradas.** A silhueta pequena precisa ser monocromática (o sistema a tinge); a imagem grande pode ser colorida. Rever o desenho em tamanhos pequenos e em temas diferentes.
-- [ ] **Status desatualizados em `roadmap-ideas.md`:** a **I-42** (bump e RC por linha de comando) diz "anotada", mas `tools/bump.py` já existe, com a lista de mudanças; a **I-47** (controles de mídia na notificação) diz "anotada", mas o app já tem o serviço e a notificação de mídia. Conferir e atualizar.
+- [ ] **Status desatualizados em `roadmap-ideas.md`:** a **I-47** (controles de mídia na notificação) diz "anotada", mas o app já tem o serviço e a notificação de mídia. Conferir e atualizar.
 - [ ] **CHANGELOG da 0.3.10 e anteriores sem a lista de commits.** O responsável disse "antes disso não precisa"; fica registrado como escolha, e `python3 tools/mudancas.py --historico` preenche se mudar de ideia.
 - [ ] **Arquivos do ícone de launcher do template do Android sem uso.** O ícone de verdade é colorido, adaptativo, com camada monocromática; os arquivos do template são sobras. O responsável pediu para não mexer; só registrar que existem.
 - [x] **Release 0.3.17-rc18 no ar.** O `v0.3.18-rc19` saiu em 2026-12-01 (`gh api` em `releases/tags/v0.3.18-rc19`), e hoje o último é o `v0.3.29-rc29`. Eram a falta do `v0.3.18-rc19` com o fix da contagem do Afinador (#337) e o que vier junto.
