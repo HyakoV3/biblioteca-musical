@@ -22,6 +22,8 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 
 | Data | O que foi feito | Onde |
 |---|---|---|
+| 2026-11-24 | I-07: sons gravados hospedados num GitHub Release (antes, só o servidor do responsável) | [I-07](implementadas/ideias.md), PR #156 |
+| 2026-11-29 | I-22: `MediaSession` (controles de mídia fora do app) já no código; primeiro commit com `MediaSessionCompat` (ícone da notificação, #323); depois #517 (I-47) | [I-22](implementadas/ideias.md) |
 
 ### Operação e infraestrutura ([`implementadas/operacao.md`](implementadas/operacao.md))
 
