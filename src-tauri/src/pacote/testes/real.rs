@@ -26,15 +26,7 @@ fn conteudo_real() {
         println!("  recusada {}: {}", x.numero, x.motivo);
     }
     let numeros = numeros(&d, &p.hinario.hinario.id).unwrap();
-    let mut falhas = 0;
-    for n in &numeros {
-        for paisagem in [false, true] {
-            if let Err(e) = ler_partitura_do(&d, *n, paisagem) {
-                println!("  leitura falhou: hino {n}, paisagem={paisagem}: {e}");
-                falhas += 1;
-            }
-        }
-    }
+    let falhas = ler_de_volta(&d, &numeros);
     println!(
         "hinos com partitura: {}; leituras com falha: {falhas}",
         numeros.len()
@@ -46,6 +38,17 @@ fn conteudo_real() {
         "nenhuma partitura importada"
     );
     assert!(r.recusadas.is_empty() && falhas == 0);
+}
+
+/// Lê cada partitura de volta (retrato e paisagem) e devolve quantas leituras falharam.
+fn ler_de_volta(d: &std::path::Path, numeros: &[u32]) -> usize {
+    let tentativas = numeros.iter().flat_map(|n| [(n, false), (n, true)]);
+    let falhas = tentativas.filter_map(|(n, paisagem)| {
+        let e = ler_partitura_do(d, *n, paisagem).err()?;
+        println!("  leitura falhou: hino {n}, paisagem={paisagem}: {e}");
+        Some(())
+    });
+    falhas.count()
 }
 
 /// Importa um pacote de partituras de verdade (não versionado), para o hinário real:

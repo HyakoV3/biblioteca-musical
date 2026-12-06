@@ -34,11 +34,8 @@ pub(crate) fn nome_de(caminho: &Path) -> String {
 /// Carrega `<dir>/hinario.json`; se não existir, usa o pacote de exemplo.
 /// Se existir mas estiver inválido, devolve o erro (não esconde com o exemplo).
 pub fn carregar(dir: Option<&Path>) -> Result<Pacote, String> {
-    if let Some(dir) = dir {
-        semear(dir, INCLUSO)?;
-        if dir.join("hinario.json").is_file() {
-            return carregar_instalado(dir);
-        }
+    if let Some(dir) = dir_instalado(dir)? {
+        return carregar_instalado(dir);
     }
     Ok(Pacote {
         hinario: ler(EXEMPLO)?,
@@ -46,6 +43,13 @@ pub fn carregar(dir: Option<&Path>) -> Result<Pacote, String> {
         partituras: crate::exemplo::por_tom(),
         partituras_erro: None,
     })
+}
+
+/// Semeia o conteúdo incluso e devolve `dir` se há um hinário importado nele (o `hinario.json` existe).
+fn dir_instalado(dir: Option<&Path>) -> Result<Option<&Path>, String> {
+    let Some(dir) = dir else { return Ok(None) };
+    semear(dir, INCLUSO)?;
+    Ok(dir.join("hinario.json").is_file().then_some(dir))
 }
 
 /// O hinário importado em `dir` (o `hinario.json` existe) e as partituras que ele tem.
@@ -174,15 +178,18 @@ pub fn remover_partituras(dir: &Path, tom: &str) -> Result<Pacote, String> {
 
 /// Remove o conteúdo importado (o hinário e as partituras); o app volta a mostrar o pacote de exemplo.
 pub fn remover(dir: &Path) -> Result<Pacote, String> {
-    {
-        let _tranca = trancar(); // solta antes do `carregar`, que pode importar (semear) e pegá-la
-        let arquivo = dir.join("hinario.json");
-        if arquivo.is_file() {
-            std::fs::remove_file(&arquivo).map_err(|e| erro("remover", &[e.to_string()]))?;
-        }
-        crate::pacote::remover_todas(dir)?;
-    }
+    apagar_conteudo(dir)?; // a tranca já foi solta: o `carregar` pode importar (semear) e pegá-la
     carregar(Some(dir))
+}
+
+/// Apaga o `hinario.json` e as partituras, com a tranca do conteúdo.
+fn apagar_conteudo(dir: &Path) -> Result<(), String> {
+    let _tranca = trancar();
+    let arquivo = dir.join("hinario.json");
+    if arquivo.is_file() {
+        std::fs::remove_file(&arquivo).map_err(|e| erro("remover", &[e.to_string()]))?;
+    }
+    crate::pacote::remover_todas(dir)
 }
 
 #[cfg(test)]

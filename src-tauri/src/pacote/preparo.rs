@@ -68,7 +68,7 @@ pub(super) fn preparar(
 }
 
 /// A recusa da paisagem diz que é a paisagem (o mesmo número de hino pode aparecer duas vezes na lista).
-fn recusa(numero: u32, variante: Variante, motivo: String) -> Recusada {
+fn recusa((numero, variante, _): Svg, motivo: String) -> Recusada {
     Recusada {
         numero,
         motivo: match variante {
@@ -86,14 +86,16 @@ impl Trabalho<'_, '_> {
         let total = ordem.len() as u32;
         for (pos, svg) in ordem.into_iter().enumerate() {
             // Avisa a cada 10 partituras (são ~960: perto de cem avisos, sem encher o canal).
-            if pos % 10 == 0 {
-                progresso(pos as u32, total);
-            }
-            if let Some(motivo) = self.tratar(svg)? {
-                self.estado.recusadas.push(recusa(svg.0, svg.1, motivo));
-            }
+            (pos % 10 == 0).then(|| progresso(pos as u32, total));
+            let recusada = self.tratar(svg)?.map(|motivo| recusa(svg, motivo));
+            self.estado.recusadas.extend(recusada);
         }
         Ok(())
+    }
+
+    /// O zip traz o retrato do hino `numero`.
+    fn retrato_no_zip(&self, numero: u32) -> bool {
+        (self.p.svgs.iter()).any(|&(m, v, _)| m == numero && v == Variante::Retrato)
     }
 
     /// Decide, sem ler o zip, se a partitura é pulada, recusada ou tratada.
@@ -103,12 +105,7 @@ impl Trabalho<'_, '_> {
         // "hinos 77, 77".
         let sem_retrato_aceito =
             variante == Variante::Paisagem && !self.estado.aceitas.contains(&numero);
-        let retrato_no_zip = self
-            .p
-            .svgs
-            .iter()
-            .any(|&(m, v, _)| m == numero && v == Variante::Retrato);
-        if sem_retrato_aceito && retrato_no_zip {
+        if sem_retrato_aceito && self.retrato_no_zip(numero) {
             return Destino::Pular;
         }
         if !self.p.hinos.contains(&numero) {
@@ -128,11 +125,7 @@ impl Trabalho<'_, '_> {
             Destino::Recusar(motivo) => return Ok(Some(motivo)),
             Destino::Tratar => {}
         }
-        let texto = match self.ler_texto(i)? {
-            Ok(texto) => texto,
-            Err(motivo) => return Ok(Some(motivo)),
-        };
-        let limpo = match svg::limpar(&texto) {
+        let limpo = match self.ler_texto(i)?.and_then(|texto| svg::limpar(&texto)) {
             Ok(limpo) => limpo,
             Err(motivo) => return Ok(Some(motivo)),
         };

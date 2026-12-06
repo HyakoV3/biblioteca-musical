@@ -137,7 +137,7 @@ fn importar_zip_com_progresso(
     let (hinario, hinos) = hinario_instalado(destino.dir)?;
 
     // Os outros tons já instalados, lidos ANTES da troca: se a leitura falhar, nada mudou no disco (depois da troca não se relê).
-    let instaladas = disco::instaladas_sem(destino.dir, &hinario.hinario.id, destino.tom)?;
+    let mut instaladas = disco::instaladas_sem(destino.dir, &hinario.hinario.id, destino.tom)?;
     let marca = marca(&hinario.hinario.id);
     let material = Material {
         destino,
@@ -151,7 +151,8 @@ fn importar_zip_com_progresso(
     let tratadas = svgs.len() as u32;
     progresso(tratadas, tratadas);
     let hinos_do_tom = hinos_do_tom(destino, &hinario.hinario.id, &aceitas)?;
-    let pacote = montar_pacote(hinario, instaladas, (destino.tom, hinos_do_tom));
+    instaladas.extend((!hinos_do_tom.is_empty()).then(|| (destino.tom.to_string(), hinos_do_tom)));
+    let pacote = montar_pacote(hinario, instaladas);
     Ok(resultado(pacote, aceitas.len() as u32, recusadas))
 }
 
@@ -172,15 +173,8 @@ fn hinos_do_tom(destino: Destino, id: &str, aceitas: &[u32]) -> Result<Vec<u32>,
     Ok(hinos)
 }
 
-/// O pacote da resposta: os outros tons (lidos antes da troca) mais o tom importado (um tom sem nenhum hino não entra).
-fn montar_pacote(
-    hinario: hinario::Hinario,
-    mut instaladas: BTreeMap<String, Vec<u32>>,
-    (tom, hinos): (&str, Vec<u32>),
-) -> Pacote {
-    if !hinos.is_empty() {
-        instaladas.insert(tom.to_string(), hinos);
-    }
+/// O pacote da resposta, com os tons instalados (os outros, lidos antes da troca, mais o tom importado se tem algum hino).
+fn montar_pacote(hinario: hinario::Hinario, instaladas: BTreeMap<String, Vec<u32>>) -> Pacote {
     Pacote {
         hinario,
         exemplo: false,

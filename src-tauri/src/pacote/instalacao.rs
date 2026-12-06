@@ -7,7 +7,7 @@ use super::preparo::{Preparo, preparar};
 use super::tipos::{Limites, Recusada, gravar};
 use std::collections::HashSet;
 use std::io::Cursor;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use zip::ZipArchive;
 
 /// O que `instalar_tom` precisa saber do pacote já lido: o destino, os SVG do zip, os hinos aceitos, a marca e os limites.
@@ -27,10 +27,7 @@ pub(super) fn instalar_tom(
 ) -> Result<(Vec<u32>, Vec<Recusada>), String> {
     let destino = material.destino;
     std::fs::create_dir_all(destino.dir.join("partituras")).map_err(gravar)?;
-    let novo = destino
-        .dir
-        .join("partituras")
-        .join(format!("{}.novo", destino.tom));
+    let novo = pasta_de_preparo(destino);
     let preparo = Preparo {
         svgs: material.svgs,
         hinos: material.hinos,
@@ -38,22 +35,18 @@ pub(super) fn instalar_tom(
         marca: material.marca,
         lim: material.lim,
     };
-    let (aceitas, recusadas) = preparar_ou_limpar(zip, &preparo, progresso).inspect_err(|_| {
-        std::fs::remove_dir(destino.dir.join("partituras")).ok(); // a pasta-mãe, se ficou vazia (falha se há outro tom: aí fica)
+    // Se a preparação falhar, a pasta de preparo não fica para trás, nem a pasta-mãe se ficou vazia (falha se há outro tom: aí fica).
+    let (aceitas, recusadas) = preparar(zip, &preparo, progresso).inspect_err(|_| {
+        std::fs::remove_dir_all(&novo).ok();
+        std::fs::remove_dir(destino.dir.join("partituras")).ok();
     })?;
     trocar_pastas(destino, &novo, !aceitas.is_empty())?;
     Ok((aceitas, recusadas))
 }
 
-/// Prepara as partituras; se falhar, a pasta de preparo não fica para trás.
-fn preparar_ou_limpar(
-    zip: &mut ZipArchive<Cursor<&[u8]>>,
-    preparo: &Preparo,
-    progresso: &mut dyn FnMut(u32, u32),
-) -> Result<(Vec<u32>, Vec<Recusada>), String> {
-    preparar(zip, preparo, progresso).inspect_err(|_| {
-        std::fs::remove_dir_all(preparo.novo).ok();
-    })
+/// `partituras/<tom>.novo`: onde as partituras do tom são montadas antes da troca.
+fn pasta_de_preparo(destino: Destino) -> PathBuf {
+    (destino.dir.join("partituras")).join(format!("{}.novo", destino.tom))
 }
 
 /// Troca: o que já havia no tom só sai agora que tudo o que vai entrar está pronto. Se nenhuma partitura foi aceita (todas recusadas), as

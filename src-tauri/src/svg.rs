@@ -67,24 +67,24 @@ fn e_use(no: &Node) -> bool {
 /// O primeiro elemento de cada `id` do documento.
 fn elementos_por_id<'a, 'i>(doc: &'a Document<'i>) -> HashMap<&'a str, Node<'a, 'i>> {
     let mut por_id = HashMap::new();
-    for n in doc.descendants().filter(|n| n.is_element()) {
-        if let Some(id) = n.attribute("id") {
-            por_id.entry(id).or_insert(n);
-        }
+    for (id, n) in doc
+        .descendants()
+        .filter_map(|n| Some((n.attribute("id")?, n)))
+    {
+        por_id.entry(id).or_insert(n);
     }
     por_id
 }
 
 /// Comentário e instrução de processamento fora do elemento raiz: recusados.
 fn sem_comentario_na_raiz(doc: &Document) -> Result<(), String> {
-    for no in doc.root().children() {
-        match no.node_type() {
-            NodeType::Comment => return Err(erro("svg_comentario", &[])),
-            NodeType::PI => return Err(erro("svg_instrucao", &[])),
-            _ => {}
-        }
-    }
-    Ok(())
+    doc.root()
+        .children()
+        .try_for_each(|no| match no.node_type() {
+            NodeType::Comment => Err(erro("svg_comentario", &[])),
+            NodeType::PI => Err(erro("svg_instrucao", &[])),
+            _ => Ok(()),
+        })
 }
 
 /// Recusa o `<use>` cujo alvo é, ou contém, outro `<use>`. O navegador resolve cada `<use>` copiando o alvo; um alvo que também usa
@@ -92,17 +92,19 @@ fn sem_comentario_na_raiz(doc: &Document) -> Result<(), String> {
 /// para `<symbol>` ou `<g>` sem `<use>` dentro.
 fn sem_use_encadeado(doc: &Document) -> Result<(), String> {
     let por_id = elementos_por_id(doc);
-    for uso in doc.descendants().filter(e_use) {
-        let Some(id) = uso.attribute("href").and_then(|h| h.strip_prefix('#')) else {
-            continue;
-        };
-        if let Some(alvo) = por_id.get(id)
-            && alvo.descendants().any(|n| e_use(&n))
-        {
-            return Err(erro("svg_use_encadeado", &[id.to_string()]));
-        }
+    let encadeado = doc
+        .descendants()
+        .filter(e_use)
+        .filter_map(|uso| uso.attribute("href")?.strip_prefix('#'))
+        .find(|id| {
+            por_id
+                .get(id)
+                .is_some_and(|alvo| alvo.descendants().any(|n| e_use(&n)))
+        });
+    match encadeado {
+        Some(id) => Err(erro("svg_use_encadeado", &[id.to_string()])),
+        None => Ok(()),
     }
-    Ok(())
 }
 
 #[cfg(test)]
@@ -529,41 +531,43 @@ mod testes {
         limpar_com(texto, limite).expect_err("devia recusar")
     }
 
+    /// Limpa um SVG gerado: `Some(motivo)` se foi recusado; o aceito tem de ser estável (limpar de novo não muda nada).
+    fn conferir_gerado(p: &std::path::Path) -> Option<String> {
+        let texto = std::fs::read_to_string(p).unwrap();
+        let limpo = match limpar(&texto) {
+            Ok(limpo) => limpo,
+            Err(m) => return Some(format!("{}: {m}", p.display())),
+        };
+        assert_eq!(
+            limpar(&limpo).unwrap(),
+            limpo,
+            "{} não é estável",
+            p.display()
+        );
+        // Opcional: grava a versão limpa para comparar o desenho com o original (BM_SVGS_LIMPOS=pasta).
+        if let Ok(destino) = std::env::var("BM_SVGS_LIMPOS") {
+            std::fs::create_dir_all(&destino).unwrap();
+            std::fs::write(
+                std::path::Path::new(&destino).join(p.file_name().unwrap()),
+                limpo,
+            )
+            .unwrap();
+        }
+        None
+    }
+
     /// Confere os SVG gerados de verdade: `BM_SVGS=pasta cargo test -- --ignored svgs_gerados`. Não roda no CI (as partituras
     /// ficam fora do Git); serve para ver se um lote novo passa na limpeza antes de empacotar.
     #[test]
     #[ignore = "precisa de BM_SVGS=pasta com hino-N.svg"]
     fn svgs_gerados_passam_na_limpeza() {
         let pasta = std::env::var("BM_SVGS").expect("defina BM_SVGS");
-        let mut total = 0;
-        let mut recusados = Vec::new();
-        for e in std::fs::read_dir(&pasta).unwrap() {
-            let p = e.unwrap().path();
-            if p.extension().is_some_and(|x| x == "svg") {
-                total += 1;
-                let texto = std::fs::read_to_string(&p).unwrap();
-                match limpar(&texto) {
-                    Ok(limpo) => {
-                        assert_eq!(
-                            limpar(&limpo).unwrap(),
-                            limpo,
-                            "{} não é estável",
-                            p.display()
-                        );
-                        // Opcional: grava a versão limpa para comparar o desenho com o original (BM_SVGS_LIMPOS=pasta).
-                        if let Ok(destino) = std::env::var("BM_SVGS_LIMPOS") {
-                            std::fs::create_dir_all(&destino).unwrap();
-                            std::fs::write(
-                                std::path::Path::new(&destino).join(p.file_name().unwrap()),
-                                limpo,
-                            )
-                            .unwrap();
-                        }
-                    }
-                    Err(m) => recusados.push(format!("{}: {m}", p.display())),
-                }
-            }
-        }
+        let arquivos: Vec<_> = (std::fs::read_dir(&pasta).unwrap())
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.extension().is_some_and(|x| x == "svg"))
+            .collect();
+        let total = arquivos.len();
+        let recusados: Vec<String> = arquivos.iter().filter_map(|p| conferir_gerado(p)).collect();
         assert!(total > 0, "nenhum .svg em {pasta}");
         assert!(
             recusados.is_empty(),

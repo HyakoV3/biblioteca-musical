@@ -10,18 +10,8 @@ const ANDAMENTO_MAX: u32 = 300;
 pub fn ler(json: &str) -> Result<Hinario, String> {
     let mut h: Hinario =
         serde_json::from_str(json).map_err(|e| erro("json_invalido", &[e.to_string()]))?;
-    if h.versao != VERSAO_SUPORTADA {
-        return Err(erro(
-            "versao",
-            &[h.versao.to_string(), VERSAO_SUPORTADA.to_string()],
-        ));
-    }
-    // PERS-003: faixa inválida recusa o hinário (diferente da sincronia e dos compassos, que são extras): uma nota com tempo negativo ou infinito,
-    // duração zero ou negativa, ou MIDI fora de 0 a 127 deixaria o sintetizador agendando lixo, e um andamento fora de 20 a 300 quebraria a conta de tempo.
-    for hino in &h.hinos {
-        conferir_andamento(hino)?;
-        conferir_notas(hino)?;
-    }
+    conferir_versao(&h)?;
+    conferir_faixas(&h)?;
     // O karaokê e o destaque do compasso na partitura são extras: sincronia e compassos malformados são descartados, sem recusar o hino.
     for hino in &mut h.hinos {
         limpar_extras(hino);
@@ -31,6 +21,26 @@ pub fn ler(json: &str) -> Result<Hinario, String> {
         conferir_vozes(hino)?;
     }
     Ok(h)
+}
+
+/// PERS-003: faixa inválida recusa o hinário (diferente da sincronia e dos compassos, que são extras): uma nota com tempo negativo ou infinito,
+/// duração zero ou negativa, ou MIDI fora de 0 a 127 deixaria o sintetizador agendando lixo, e um andamento fora de 20 a 300 quebraria a conta de tempo.
+fn conferir_faixas(h: &Hinario) -> Result<(), String> {
+    for hino in &h.hinos {
+        conferir_andamento(hino)?;
+        conferir_notas(hino)?;
+    }
+    Ok(())
+}
+
+fn conferir_versao(h: &Hinario) -> Result<(), String> {
+    if h.versao == VERSAO_SUPORTADA {
+        return Ok(());
+    }
+    Err(erro(
+        "versao",
+        &[h.versao.to_string(), VERSAO_SUPORTADA.to_string()],
+    ))
 }
 
 /// O andamento do hino, quando tem, fica entre `ANDAMENTO_MIN` e `ANDAMENTO_MAX`.
@@ -49,15 +59,16 @@ fn conferir_notas(hino: &Hino) -> Result<(), String> {
     let faixas = std::iter::once(&hino.vozes)
         .chain(hino.passada_final.iter().map(|f| &f.vozes))
         .chain(hino.introducao.iter().map(|i| &i.vozes));
-    for voz in faixas.flatten() {
-        if voz.notas.iter().any(|n| !n.valida()) {
-            return Err(erro(
-                "nota_invalida",
-                &[hino.numero.to_string(), voz.nome.clone()],
-            ));
-        }
+    match faixas
+        .flatten()
+        .find(|v| v.notas.iter().any(|n| !n.valida()))
+    {
+        Some(voz) => Err(erro(
+            "nota_invalida",
+            &[hino.numero.to_string(), voz.nome.clone()],
+        )),
+        None => Ok(()),
     }
-    Ok(())
 }
 
 /// Os extras do hino (sincronia, títulos por idioma, compassos): o que vem malformado é descartado.
@@ -73,29 +84,27 @@ fn limpar_extras(hino: &mut Hino) {
 
 /// O final e a introdução, quando existem, têm os mesmos nomes de voz, na mesma ordem, que a passada normal.
 fn conferir_vozes(hino: &Hino) -> Result<(), String> {
-    if let Some(f) = &hino.passada_final {
-        mesmas_vozes("vozes_final", hino, &f.vozes)?;
+    let finais = (hino.passada_final.iter())
+        .filter_map(|f| vozes_diferentes(hino, &f.vozes).map(|a| erro("vozes_final", &a)));
+    let intros = (hino.introducao.iter())
+        .filter_map(|i| vozes_diferentes(hino, &i.vozes).map(|a| erro("vozes_intro", &a)));
+    match finais.chain(intros).next() {
+        Some(e) => Err(e),
+        None => Ok(()),
     }
-    if let Some(i) = &hino.introducao {
-        mesmas_vozes("vozes_intro", hino, &i.vozes)?;
-    }
-    Ok(())
 }
 
-fn mesmas_vozes(codigo: &str, hino: &Hino, outras: &[Voz]) -> Result<(), String> {
+/// Os argumentos do erro (hino, vozes de fora, vozes da passada normal) se os nomes das vozes de `outras` diferem dos da passada normal.
+fn vozes_diferentes(hino: &Hino, outras: &[Voz]) -> Option<[String; 3]> {
     let normal = nomes_das_vozes(&hino.vozes);
     let outras = nomes_das_vozes(outras);
-    if normal == outras {
-        return Ok(());
-    }
-    Err(erro(
-        codigo,
-        &[
+    (normal != outras).then(|| {
+        [
             hino.numero.to_string(),
             outras.join(", "),
             normal.join(", "),
-        ],
-    ))
+        ]
+    })
 }
 
 fn nomes_das_vozes(vozes: &[Voz]) -> Vec<&str> {
