@@ -10,9 +10,9 @@
 </script>
 
 <span class="letras">
-  {#each itens as item}
+  {#each itens as item, i}
     <span class="letra" class:ligada={item.ligada} aria-hidden="true">{item.letra}</span>
-    <span class="so-leitor">{item.nome}</span>
+    <span class="so-leitor">{item.nome}{i < itens.length - 1 ? "; " : ""}</span>
   {/each}
 </span>
 

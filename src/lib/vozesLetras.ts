@@ -19,9 +19,10 @@ export function resumoDasVozes(vozes: { nome: string }[], mudas: boolean[], t: T
   return vozes.map((v, i) => {
     const tipo = tipoDaVoz(v.nome);
     const ligada = !mudas[i];
-    const nomeVoz = tipo ? t(`voz.${tipo}`) : v.nome;
+    const nomeVoz = tipo ? t(`voz.${tipo}`) : v.nome.trim() || String(i + 1);
+    // Array.from pega o caractere inteiro (emoji e alfabetos fora do BMP); toUpperCase não depende do idioma do navegador.
     return {
-      letra: tipo ? t(`voz.letra_${tipo}`) : v.nome.trim().charAt(0).toLocaleUpperCase(),
+      letra: tipo ? t(`voz.letra_${tipo}`) : (Array.from(nomeVoz)[0] ?? "?").toUpperCase(),
       nome: t(ligada ? "voz.ligada" : "voz.desligada", { voz: nomeVoz }),
       ligada,
     };

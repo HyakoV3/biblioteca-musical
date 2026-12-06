@@ -28,6 +28,11 @@ describe("resumoDasVozes", () => {
     expect(r.map((x) => x.letra)).toEqual(["S", "A", "T", "B"]);
     expect(r[0].nome).toBe("Soprano, on");
   });
+  it("nome vazio usa o número da voz; nome fora do BMP não quebra a letra", () => {
+    const r = resumoDasVozes([{ nome: "  " }, { nome: "😀 coro" }], [false, false], t(pt));
+    expect(r[0]).toEqual({ letra: "1", nome: "1, ligada", ligada: true });
+    expect(r[1].letra).toBe("😀");
+  });
   it("voz com outro nome usa a 1ª letra e o próprio nome", () => {
     const r = resumoDasVozes([{ nome: "parte I" }], [false], t(pt));
     expect(r[0]).toEqual({ letra: "P", nome: "parte I, ligada", ligada: true });
