@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from itertools import compress
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -198,7 +199,8 @@ def relativo(p: Path) -> str:
 
 def simular(com_partituras: bool) -> int:
     """O modo padrão: diz o que `--aplicar` gravaria, sem gravar nada (não roda o conversor nem o Verovio, que são o trabalho pesado)."""
-    faltando = [m for m, ausente in (("cargo", shutil.which("cargo") is None), ("verovio", com_partituras and importlib.util.find_spec("verovio") is None)) if ausente]
+    ausentes = (shutil.which("cargo") is None, com_partituras and importlib.util.find_spec("verovio") is None)
+    faltando = list(compress(("cargo", "verovio"), ausentes))
     if faltando:  # a simulação falha onde a execução real falharia
         print(f"erro: falta {', '.join(faltando)}", file=sys.stderr)
         return 2

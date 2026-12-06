@@ -57,7 +57,7 @@ def desenhar(svg: Path, saida: Path, largura: int):
         raise ErroIcone(f"o Inkscape passou de 300 s desenhando {svg.name}") from e
     except subprocess.CalledProcessError as e:
         detalhe = (e.stderr or e.stdout or "").strip()[-400:]
-        raise ErroIcone(f"o Inkscape falhou desenhando {svg.name} (código {e.returncode})" + (f": {detalhe}" if detalhe else "")) from e
+        raise ErroIcone(f"o Inkscape falhou desenhando {svg.name} (código {e.returncode})" + (detalhe and f": {detalhe}")) from e
     with Image.open(saida) as aberta:
         return aberta.convert("RGBA")
 
@@ -233,7 +233,7 @@ def gravar_icones(fonte: Path) -> int:
 
 def principal() -> int:
     args = argumentos()
-    fonte = args.fonte.resolve() if args.fonte else FONTE
+    fonte = (args.fonte or FONTE).resolve()
     if not fonte.is_file():
         print(f"erro: {fonte} não existe", file=sys.stderr)
         return 2

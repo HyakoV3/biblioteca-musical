@@ -64,7 +64,7 @@ def secoes(itens: list[tuple[str, str]]) -> list[str]:
     grupos: dict[str, list[str]] = {}
     for secao, texto in itens:
         grupos.setdefault(secao, []).append(texto)
-    return [f"#### {nome}\n\n" + "\n".join(f"* {item}" for item in grupos[nome]) for nome in ORDEM if nome in grupos]
+    return [f"#### {nome}\n\n" + "\n".join(map("* {}".format, grupos[nome])) for nome in ORDEM if nome in grupos]
 
 
 def lista(assuntos: list[str], limite: int = LIMITE) -> str:
@@ -81,22 +81,28 @@ def _titulo(texto: str, versao: str):
     return re.search(rf"^## \[{re.escape(versao)}\][^\r\n]*\r?\n(\r?\n)?", texto, flags=re.MULTILINE)
 
 
+def _ponto_de_insercao(texto: str, nova: str) -> int | None:
+    """Onde a lista entra (logo depois do título da versão); None se não há título (avisa) ou se a lista já está lá."""
+    m = _titulo(texto, nova)
+    if not m:
+        print(f"CHANGELOG.md sem o título da versão {nova}: a seção Mudanças não foi escrita.", file=sys.stderr)
+        return None
+    return None if texto[m.end():].startswith("### Mudanças") else m.end()
+
+
 def inserir(nova: str, bloco: str) -> None:
     """Põe a lista de mudanças logo abaixo do título da versão (antes do bloco do Tezcat), uma vez só."""
     caminho = RAIZ / "CHANGELOG.md"
     if not bloco or not caminho.exists():
         return
     texto = caminho.read_bytes().decode("utf-8")
-    m = _titulo(texto, nova)
-    if not m:
-        print(f"CHANGELOG.md sem o título da versão {nova}: a seção Mudanças não foi escrita.", file=sys.stderr)
-        return
-    if texto[m.end():].startswith("### Mudanças"):
+    ponto = _ponto_de_insercao(texto, nova)
+    if ponto is None:
         return
     quebra = "\r\n" if "\r\n" in texto else "\n"
     tmp = caminho.with_name(caminho.name + ".bump.tmp")
     try:
-        tmp.write_bytes((texto[: m.end()] + bloco.replace("\n", quebra) + texto[m.end():]).encode("utf-8"))
+        tmp.write_bytes((texto[:ponto] + bloco.replace("\n", quebra) + texto[ponto:]).encode("utf-8"))
         os.replace(tmp, caminho)
     finally:
         tmp.unlink(missing_ok=True)
@@ -131,7 +137,7 @@ def pendentes() -> list[tuple[str, str, str]]:
     versoes = versoes_do_changelog()
     pares = [(v, ultima_tag(a), ultima_tag(v)) for v, a in zip(versoes, versoes[1:]) if sem_lista(v)]
     avisar_sem_tag(pares)
-    return [(v, de, ate) for v, de, ate in pares if de and ate]
+    return list(filter(lambda par: par[1] and par[2], pares))
 
 
 def a_preencher() -> list[tuple[str, str, str, str]]:

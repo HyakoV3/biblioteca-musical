@@ -17,6 +17,8 @@ na barra de progresso. Sem ele, o app mostra a soma dos arquivos descompactados,
 import argparse
 import json
 import sys
+from itertools import chain
+from operator import itemgetter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -30,7 +32,7 @@ LIMITE_ZIP = 100 * 1024 * 1024  # o mesmo de LIMITE_ZIP em src/lib/sons/extrair.
 def _arquivos_do_id(id_, por_grupo):
     """Os arquivos que o link `id_` entrega: os de um grupo ou, em `todos`, os de todos eles. Sai do programa se o id não existe."""
     if id_ == "todos":
-        return [a for g in GRUPOS for a in por_grupo[g]]
+        return list(chain.from_iterable(por_grupo[g] for g in GRUPOS))
     if id_ in por_grupo:
         return por_grupo[id_]
     sys.exit(f"id desconhecido: {id_} (use {', '.join(GRUPOS)} ou todos)")
@@ -42,7 +44,7 @@ def _montar_pacote(item, por_grupo, tamanhos_zip):
     if not url.startswith("https://"):
         sys.exit(f"--link {id_}: o endereço precisa ser https://")
     arquivos = _arquivos_do_id(id_, por_grupo)
-    nomes = [a["arquivo"] for a in arquivos]
+    nomes = list(map(itemgetter("arquivo"), arquivos))
     if len(set(nomes)) != len(nomes):
         sys.exit(f"{id_}: nome de arquivo repetido")
     pacote = {"id": id_, "url": url}
@@ -57,9 +59,9 @@ def montar_pacotes(por_grupo, links, tamanhos_zip=None):
     tamanhos_zip = tamanhos_zip or {}
     pacotes = [_montar_pacote(item, por_grupo, tamanhos_zip) for item in links]
     ids = {p["id"] for p in pacotes}
-    sem_link = [id_ for id_ in tamanhos_zip if id_ not in ids]
-    if sem_link:
-        sys.exit(f"--zip {sem_link[0]}: não há --link com esse id")
+    sem_link = next(filter(lambda id_: id_ not in ids, tamanhos_zip), None)  # o primeiro --zip sem --link
+    if sem_link is not None:
+        sys.exit(f"--zip {sem_link}: não há --link com esse id")
     return pacotes
 
 

@@ -39,6 +39,7 @@ from release_versao import (
 )
 
 RAIZ = Path(__file__).resolve().parent.parent
+SO_NO_FINAL = " (final: também fala com a Play Store se ENVIAR_PLAY_STORE=true)"
 
 
 def rodar(*cmd: str, check: bool = True) -> str:
@@ -56,7 +57,7 @@ def commits_desde(tag: str) -> list[Commit]:
     """Os commits da main depois da tag (assunto e corpo), sem o ruído (o bump e a linha da tabela de APKs)."""
     bruto = rodar("git", "log", "--first-parent", "--format=%s%x1f%b%x1e", f"{tag}..HEAD")
     pares = [tuple(item.strip("\n").split("\x1f", 1)) for item in bruto.split("\x1e") if item.strip()]
-    return [(a, c) for a, c in pares if not mudancas.RUIDO.match(a)]
+    return list(filter(lambda par: not mudancas.RUIDO.match(par[0]), pares))
 
 
 # ---------- a PR ----------
@@ -160,12 +161,12 @@ def cmd_tag(args: argparse.Namespace) -> int:
     tag = nome_da_tag(versao, rc)
     if rodar("git", "tag", "--list", tag).strip():
         sys.exit(f"a tag {tag} já existe.")
-    print(f"Tag sugerida: {tag} em {sha[:8]} (versionCode {version_code(versao)}){' (final: também fala com a Play Store se ENVIAR_PLAY_STORE=true)' if args.final else ''}")
+    print(f"Tag sugerida: {tag} em {sha[:8]} (versionCode {version_code(versao)}){SO_NO_FINAL * args.final}")
     if not args.aplicar:
         print("Nada foi criado (simulação). Para valer, acrescente --aplicar (só com o CI da main verde no commit do bump).")
         return 0
     conferir_portao(sha)
-    rodar("git", "tag", "-a", tag, "-m", f"Versão {versao}" + ("" if rc is None else f" (candidata {rc})"))
+    rodar("git", "tag", "-a", tag, "-m", f"Versão {versao}" + f" (candidata {rc})" * (rc is not None))
     rodar("git", "push", "origin", tag)
     print(f"Tag {tag} enviada. Acompanhe: tools/release.py conferir {tag}")
     return 0
