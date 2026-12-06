@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-30, I-43, I-44, I-45, I-46, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-30, I-43, I-44, I-45, I-46, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-25, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`roadmap-implementadas.md`](roadmap-implementadas.md); os textos originais completos estão em
@@ -246,48 +246,6 @@ instrumento por voz): quanto mais combinações possíveis, mais a calibração 
 - **Volume geral:** o nível da mistura fica **dentro de ±1 dB do atual** (ou do novo alvo, se a pergunta 4 mudar).
 - **Compressor:** nos hinos de amostra, a redução de ganho fica **abaixo de ~3 dB** na maior parte do tempo (ou o compressor é substituído).
 - **De ouvido, no celular e no fone:** o responsável ouve 5 hinos com 3 combinações de instrumentos e **não aponta nenhuma voz saltando ou sumindo**.
-
----
-
-## I-25 — Verificar atualização dos pacotes (sons gravados e partituras) ao abrir o app
-
-- **Status:** anotada, **rascunho** (a revisar com o subagente Opus antes de implementar)
-- **Nota (2026-11-23):** vale incluir o **hinário** (hoje troca-se de pacote com Remover e Baixar de novo) e um botão **"Atualizar"**. Com o nome por SHA-256 (`hinario-<sha8>.json`, `partituras-<sha8>.zip`), comparar o `sha256` instalado com o de um manifesto lido do **servidor** (o índice da I-34) diz se há versão nova; com o manifesto embutido no app, só um APK novo traz versão nova (e o manifesto dos sons só tem o SHA por arquivo, não por pacote).
-- **Origem:** pedido do responsável, 2026-11-16: "seria interessante mais para frente, no importar partitura e importar sons gravados, que quando abrir ele fosse no servidor e visse se tem alguma atualização nesses pacotes .zip".
-- **Prioridade:** a definir ("mais para frente"; depende da I-24 para ter onde mostrar o aviso)
-
-### O problema
-Os pacotes mudam (o banco dos sons já trocou uma vez, do FluidR3 para o GeneralUser GS; as partituras vão crescer de 5 para 480 hinos), mas **o app não sabe disso**:
-- O manifesto dos sons (`src/lib/sons/manifesto.json`, com o SHA-256 de cada pacote) está **embutido no app**: um pacote novo no servidor **exige um APK novo**, e o APK antigo **recusa** o pacote novo (foi o que aconteceu no zip 010).
-- As partituras **já têm** cartão próprio em Ajustes e um pacote de teste no servidor de arquivos (PR #42; as 5 partituras de amostra), baixado como os sons. O que falta é a **publicação de verdade**, que depende da autorização do autor das transcrições (ver a pergunta 6, abaixo).
-- Quem instalou um pacote **não é avisado** de que há uma versão melhor, nem de que um arquivo foi corrigido.
-
-### O que se deseja
-**Ao abrir o app** (e no máximo uma vez por dia), ele pergunta ao servidor se há versão nova de cada pacote **instalado** e, se houver, **avisa sem atrapalhar** (por exemplo, o indicador "Atualização disponível" na linha do pacote em Ajustes e uma linha discreta na tela inicial), com o tamanho e uma frase do que mudou. **Nada baixa sozinho**: a pessoa toca em "Atualizar".
-
-### Perguntas em aberto
-1. **Onde mora a verdade sobre as versões?** Um **manifesto remoto** (um JSON pequeno no servidor, com versão, tamanho e SHA-256 de cada pacote, e uma frase de mudanças) que **substitui** o manifesto embutido: o app passa a aceitar pacotes novos **sem APK novo**. O embutido vira só o **plano B** offline.
-2. **Como confiar no manifesto?** O SHA-256 que vem do **mesmo servidor** não protege contra um servidor comprometido. **Assinar o manifesto** (por exemplo minisign/Ed25519, com a chave pública dentro do app) fecha isso; é mais trabalho. Vale agora, ou só HTTPS e SHA-256 por enquanto?
-3. **Dados móveis:** perguntar antes de baixar acima de X MB fora do Wi-Fi? (O app não sabe se a rede é paga no WebView; talvez só avisar o tamanho.)
-4. **Frequência e custo:** uma consulta por dia, com `If-None-Match` (ETag) para o servidor responder "sem mudança" em poucos bytes. Sem trabalho em segundo plano (só ao abrir).
-5. **Privacidade:** a consulta revela o **IP** e a **versão do app** ao servidor. Sem identificador, sem análise de uso, e o texto de privacidade do "Sobre" precisa dizer isso. Dá para **desligar** a verificação em Ajustes?
-6. **Os direitos das partituras:** o servidor **só pode publicar** o pacote de partituras **depois da autorização do autor das transcrições** (ainda pendente). Antes disso, o mecanismo existe, mas o manifesto das partituras fica **vazio** (ou só em endereço privado, para teste).
-
-### Caminhos possíveis (hipóteses)
-- **Manifesto remoto** (`manifesto.json` no servidor de arquivos que já serve os sons), lido com o plugin de HTTP que o app já usa para baixar os sons; guardado no aparelho com a data da última consulta.
-- **Atualização atômica:** baixa para uma pasta temporária, confere o SHA-256, e só então troca (como a importação de partituras já faz); se falhar, **fica a versão antiga**.
-- **Versões:** cada pacote tem um número de versão (inteiro crescente) e, se o formato mudar, uma `versaoMinimaDoApp`; um APK velho **não** oferece um pacote que não entende (evita o "recusa o pacote novo").
-- **Falha de rede é silenciosa:** sem internet, o app abre como sempre, sem erro na tela.
-
-### Pesquisar antes de construir (regra do projeto)
-Como o plugin de HTTP do Tauri trata cabeçalhos condicionais (ETag) no Android; padrões de atualização de conteúdo em apps offline-first; assinatura de manifesto leve (minisign) e verificação em Rust.
-
-### Critérios de aceitação (propostos)
-- Sem internet: o app abre **sem erro e sem demora** (a consulta tem tempo máximo curto).
-- Com um pacote novo no servidor: a linha do pacote mostra **"Atualização disponível"** (texto, não só cor) e, ao tocar, baixa, **confere o SHA-256** e troca; com o arquivo corrompido, **fica a versão antiga** e mostra o erro.
-- No máximo **uma consulta por dia**, e nenhuma se a verificação estiver desligada.
-- Um **APK antigo** não oferece um pacote que não entende.
-- O servidor de teste, com um manifesto de mentira, cobre isso num teste automatizado (o app não depende do servidor real para o CI passar).
 
 ---
 

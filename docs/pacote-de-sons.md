@@ -132,3 +132,7 @@ emulador ou no celular.
 - [ ] Aumentar o limite de banda do link (hoje ~500 KB/s: 29 MB levam ~60 s).
 - [x] Créditos e licenças em Ajustes (GeneralUser GS com a licença do autor na íntegra; o FluidR3 saiu do card em 2026-11-15, ver `docs/licencas-de-terceiros.md`).
 - [ ] Substituto do flugelhorn e do bombardino (ver a busca de euphonium acima).
+
+## Atualização pelo índice remoto (I-25)
+
+Se o índice remoto traz um pacote de sons com **os mesmos instrumentos** do embutido, o app passa a usar o endereço e os SHA-256 dele; os arquivos instalados de uma versão anterior continuam tocando e a linha mostra "Atualização disponível" com o botão Atualizar. Ver "Índice remoto" em [`pacote-do-hinario.md`](pacote-do-hinario.md).

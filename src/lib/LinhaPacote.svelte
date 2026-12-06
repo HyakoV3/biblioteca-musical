@@ -27,6 +27,8 @@
     selecionavel = false,
     selecionado = false,
     aoSelecionar,
+    rotuloAtualizar,
+    aoAtualizar,
   }: {
     titulo: string;
     detalhe: string;
@@ -53,6 +55,9 @@
     selecionavel?: boolean;
     selecionado?: boolean;
     aoSelecionar?: (marcado: boolean) => void;
+    /** Pacote instalado com versão mais nova publicada (I-25): com o rótulo, aparece o botão Atualizar antes do Remover. Nada baixa sozinho. */
+    rotuloAtualizar?: string;
+    aoAtualizar?: () => void;
   } = $props();
 
   // A confirmação em linha (UX-008): a mesma para o hinário, as partituras e os sons. O foco vai para Cancelar (a saída segura) e volta para Remover ao fechar.
@@ -107,6 +112,7 @@
     <progress value={progressoTotal(fase, progresso)} max="1" aria-label={fase === "baixando" ? textoBaixando : fase === "conferindo" ? textoConferindo : textoInstalando}></progress>
     <span class="meta" role={fase === "baixando" ? undefined : "status"}>{fase === "baixando" ? textoBaixando : fase === "conferindo" ? textoConferindo : textoInstalando}</span>
   {:else if instalado}
+    {#if rotuloAtualizar}<button class="botao primario" disabled={desabilitarBaixar} onclick={aoAtualizar}>{rotuloAtualizar}</button>{/if}
     <button class="botao" bind:this={botaoRemover} disabled={desabilitarRemover} onclick={pedir}>{rotuloRemover}</button>
     {#if confirmando && confirmarRemocao}
       <div class="confirma" role="alertdialog" aria-labelledby={`${uid}-titulo`} aria-describedby={`${uid}-texto`}>

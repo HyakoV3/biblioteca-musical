@@ -76,7 +76,8 @@
   // Cada bloco diz, numa linha só, quantos itens tem, o tamanho e o estado: "480 hinos · 4,1 MB · Instalado".
   const quantosHinos = $derived(hinarioInstalado && biblioteca.pacote ? biblioteca.pacote.hinario.hinos.length : 0);
   const estadoHinario = $derived.by(() => {
-    const estado = hinarioInstalado ? t("hinario.instalado") : hinario.disponivel ? t("hinario.nao_instalado") : t("hinario.indisponivel");
+    const instalado = hinario.desatualizado ? `${t("hinario.instalado")} · ${t("partituras.atualizacao")}` : t("hinario.instalado");
+    const estado = hinarioInstalado ? instalado : hinario.disponivel ? t("hinario.nao_instalado") : t("hinario.indisponivel");
     return [hinarioInstalado ? i18n.tn("plural.hinos", quantosHinos) : null, hinario.disponivel ? formatarMB(hinario.bytes, i18n.idioma) : null, estado].filter(Boolean).join(" · ");
   });
   const erroDoHinario = $derived(traduzirErroDoDownload(hinario.andamento.erro, t));
@@ -320,6 +321,8 @@
         aoRemover={remover}
         confirmarRemocao={{ titulo: t("ajustes.remover_titulo"), texto: t("ajustes.remover_texto") }}
         desabilitarRemover={instalando.ocupado}
+        rotuloAtualizar={hinarioInstalado && hinario.desatualizado ? t("pacote.atualizar", { tamanho: formatarMB(hinario.bytes, i18n.idioma) }) : undefined}
+        aoAtualizar={() => hinario.baixar()}
         rotuloBaixar={hinario.disponivel ? t("hinario.baixar", { tamanho: formatarMB(hinario.bytes, i18n.idioma) }) : undefined}
         aoBaixar={() => hinario.baixar()}
         desabilitarBaixar={instalando.ocupado}
@@ -407,12 +410,15 @@
           {@const tamanho = formatarMB(bytesDoPacote(p), i18n.idioma)}
           <LinhaPacote
             titulo={t(`sons.pacote_${p.id}` as Chave)}
-            detalhe={`${i18n.tn("plural.instrumentos", p.arquivos.length)} · ${tamanho} · ${instalado ? t("sons.instalado") : t("sons.nao_instalado")}`}
+            detalhe={`${i18n.tn("plural.instrumentos", p.arquivos.length)} · ${tamanho} · ${instalado ? (sons.desatualizado(p) ? `${t("sons.instalado")} · ${t("partituras.atualizacao")}` : t("sons.instalado")) : t("sons.nao_instalado")}`}
             {...andamentoDe("sons", and)}
             {instalado}
             rotuloRemover={t("sons.remover")}
             aoRemover={() => sons.remover(p.id)}
             confirmarRemocao={{ titulo: t("sons.remover_titulo"), texto: t("sons.remover_texto") }}
+            rotuloAtualizar={instalado && sons.desatualizado(p) ? t("pacote.atualizar", { tamanho: formatarMB(bytesParaBaixar(p), i18n.idioma) }) : undefined}
+            aoAtualizar={() => sons.baixar(p.id)}
+            desabilitarBaixar={instalando.ocupado}
             rotuloBaixar={t("sons.baixar", { tamanho: formatarMB(bytesParaBaixar(p), i18n.idioma) })}
             aoBaixar={() => sons.baixar(p.id)}
           />

@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Monta o `indice.json` (I-25): o índice remoto dos pacotes, que o app lê ao abrir para saber se há versão nova SEM precisar de APK novo.
+
+Uso:  python3 tools/montar-indice.py [--saida content/indice/indice.json] [--app-minimo 0.3.37] [--aplicar]
+
+O índice junta os três manifestos que estão na `main` (src/lib/hinario/manifesto.json, src/lib/partituras/manifesto.json e src/lib/sons/manifesto.json), no mesmo desenho
+deles. Fluxo para trocar um pacote sem APK: publique o arquivo novo (release `hinario-<sha8>` etc.), refaça o manifesto com `tools/montar-manifesto-*.py`, rode este script
+e publique o `indice.json` no release `indice` do repositório de pacotes (a publicação é manual, ver docs/pacote-do-hinario.md). O app só aceita o que tem endereço no
+release do repositório de pacotes, tamanho e SHA-256 válidos; o resto do índice é descartado (src/lib/indice/indice.ts).
+
+SIMULAÇÃO por padrão: sem `--aplicar` só mostra o que gravaria. Este script NUNCA publica nada: grava só o arquivo local.
+`--app-minimo X.Y.Z`: o app mais antigo que isto ignora o índice inteiro (para um formato de pacote que ele não entende).
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from aplicar import aplicar_ou_simular, flag_aplicar  # noqa: E402
+
+RAIZ = Path(__file__).resolve().parent.parent
+LIB = RAIZ / "src" / "lib"
+PADRAO = RAIZ / "content" / "indice" / "indice.json"
+VERSAO_DO_INDICE = 1  # VERSAO_DO_INDICE em src/lib/indice/indice.ts
+PREFIXO = "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/"
+LIMITE_BYTES = 256 * 1024  # LIMITE_DO_INDICE_BYTES em src/lib/indice/indice.ts
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+NOME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+LIMITE_PACOTE = 100 * 1024 * 1024  # LIMITE_DO_PACOTE_BYTES em src/lib/indice/indice.ts
+TONS = ("do", "re", "mib-2s", "fa", "sol", "la", "sib")  # TONS em src/lib/partituras/tipos.ts
+
+
+def _validar_pacote(rotulo: str, p: dict, com_arquivo: bool = True) -> None:
+    """Levanta ValueError se o pacote não passaria na validação do app (src/lib/indice/indice.ts): o app descarta em silêncio o que não passa."""
+    if not isinstance(p, dict):
+        raise ValueError(f"{rotulo}: entrada que não é um objeto")
+    url = p.get("url")
+    if not isinstance(url, str) or not url.startswith(PREFIXO):
+        raise ValueError(f"{rotulo}: o endereço precisa ser um arquivo do release de {PREFIXO}")
+    resto = url[len(PREFIXO):]
+    if re.search(r"[\x00-\x20\x7f%?#\\@:]", resto) or any(x in ("", ".", "..") for x in resto.split("/")):
+        raise ValueError(f"{rotulo}: endereço com caracteres ou segmentos que o app recusa")
+    if "bytes" in p:
+        b = p["bytes"]
+        if not isinstance(b, int) or isinstance(b, bool) or not 0 < b <= LIMITE_PACOTE:
+            raise ValueError(f"{rotulo}: tamanho inválido (de 1 a {LIMITE_PACOTE:,} bytes)")
+    if "sha256" in p and not (isinstance(p["sha256"], str) and SHA256.match(p["sha256"].lower())):
+        raise ValueError(f"{rotulo}: SHA-256 inválido")
+    if com_arquivo and not (isinstance(p.get("arquivo"), str) and NOME.match(p["arquivo"])):
+        raise ValueError(f"{rotulo}: nome de arquivo inválido")
+
+
+def montar(app_minimo: str | None, lib: Path = LIB) -> dict:
+    """O índice, a partir dos manifestos de `lib`. Levanta ValueError (ou OSError/JSONDecodeError ao ler) se algum não serve."""
+    ler = lambda sub: json.loads((lib / sub / "manifesto.json").read_text(encoding="utf-8"))  # noqa: E731
+    hinario, partituras, sons = ler("hinario"), ler("partituras"), ler("sons")
+    if hinario.get("pacote"):
+        _validar_pacote("hinário", hinario["pacote"])
+    for p in partituras["pacotes"]:
+        if p.get("tom") not in TONS:
+            raise ValueError(f"partituras: tom desconhecido {p.get('tom')!r}")
+        _validar_pacote(f"partituras {p['tom']}", p)
+    for p in sons["pacotes"]:
+        _validar_pacote(f"sons {p['id']}", {k: v for k, v in p.items() if k != "bytesZip"} | ({"bytes": p["bytesZip"]} if "bytesZip" in p else {}), com_arquivo=False)
+        if not p["arquivos"]:
+            raise ValueError(f"sons {p['id']}: sem arquivos")
+        for a in p["arquivos"]:
+            _validar_pacote(f"sons {p['id']}/{a.get('arquivo')}", {**a, "url": p["url"]})
+    indice: dict = {"versao": VERSAO_DO_INDICE}
+    if app_minimo:
+        if not re.fullmatch(r"\d+\.\d+\.\d+", app_minimo):
+            raise ValueError("--app-minimo é uma versão X.Y.Z")
+        indice["appMinimo"] = app_minimo
+    indice.update({"hinario": hinario, "partituras": partituras, "sons": sons})
+    tamanho = len((json.dumps(indice, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+    if tamanho > LIMITE_BYTES:
+        raise ValueError(f"o índice tem {tamanho:,} bytes e o app recusa acima de {LIMITE_BYTES:,}")
+    return indice
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Monta o indice.json (I-25) a partir dos manifestos do app.")
+    ap.add_argument("--saida", type=Path, default=PADRAO)
+    ap.add_argument("--app-minimo", default=None, help="versão mínima do app que aceita este índice (X.Y.Z)")
+    flag_aplicar(ap)
+    a = ap.parse_args()
+    try:
+        indice = montar(a.app_minimo)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        print(f"erro: {e}", file=sys.stderr)
+        return 2
+    texto = json.dumps(indice, indent=1, ensure_ascii=False) + "\n"
+    resumo = f"{a.saida}: {len(texto.encode('utf-8')):,} bytes, {len(indice['partituras']['pacotes'])} tons, {len(indice['sons']['pacotes'])} pacote(s) de sons"
+    if not aplicar_ou_simular(a.aplicar, f"gravaria o índice em {resumo}"):
+        return 0
+    a.saida.parent.mkdir(parents=True, exist_ok=True)
+    a.saida.write_text(texto, encoding="utf-8")
+    print(resumo)
+    print("Publicar é ação à parte (release `indice` do repositório de pacotes): este script só grava o arquivo local.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
