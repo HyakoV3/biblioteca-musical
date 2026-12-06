@@ -14,9 +14,7 @@ Ver docs/release-e-apk-no-github.md.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-import re
 import shutil
 import subprocess
 import sys
@@ -26,13 +24,21 @@ from pathlib import Path
 
 import bump
 import mudancas
+from release_versao import (
+    CHECKS,
+    Commit,
+    checks_que_faltam,
+    comando_da_pr,
+    conferir_soma,
+    faltam_artefatos,
+    nome_da_tag,
+    proximo_rc,
+    proxima_versao,
+    titulo_da_pr,
+    version_code,
+)
 
 RAIZ = Path(__file__).resolve().parent.parent
-# As mesmas 4 verificações que o release.yml exige no commit da tag.
-CHECKS = ["App (tipos, testes e verificadores)", "Karaokê num Chrome de verdade", "Leitor do hinário (Rust, src-tauri)", "Conversor de partituras (Rust)"]
-TAG_RC = re.compile(r"^v\d+\.\d+\.\d+-rc(\d+)$")
-TIPOS_DE_PATCH = {"feat", "fix", "perf"}  # no 0.x o feat também sobe só o patch, como se faz hoje
-Commit = tuple[str, str]  # (assunto, corpo)
 
 
 def rodar(*cmd: str, check: bool = True) -> str:
@@ -53,43 +59,6 @@ def commits_desde(tag: str) -> list[Commit]:
     return [(a, c) for a, c in pares if not mudancas.RUIDO.match(a)]
 
 
-def quebra_de_compatibilidade(commit: Commit) -> bool:
-    assunto, corpo = commit
-    m = mudancas.ASSUNTO.match(assunto)
-    return bool(m and "!" in assunto[: m.end()]) or bool(re.search(r"^BREAKING[ -]CHANGE:", corpo, flags=re.MULTILINE))
-
-
-def proxima_versao(atual: str, commits: list[Commit]) -> tuple[str, str] | None:
-    """(versão sugerida, motivo), ou None se não há commit a lançar.
-    >= 1.0: `!` ou BREAKING CHANGE sobe o maior, `feat` o menor, o resto o patch. No 0.x: `!` sobe o menor e todo o resto (feat, fix, perf, docs...)
-    sobe só o patch, como se faz hoje."""
-    if not commits:
-        return None
-    maior, menor, patch = bump.como_tupla(atual, "package.json")
-    quebrou = any(map(quebra_de_compatibilidade, commits))
-    tipos = {(mudancas.ASSUNTO.match(a) or {"tipo": ""})["tipo"] for a, _ in commits}
-    if maior >= 1 and quebrou:
-        return f"{maior + 1}.0.0", "mudança incompatível (! ou BREAKING CHANGE)"
-    if maior == 0 and quebrou:
-        return f"0.{menor + 1}.0", "mudança incompatível no 0.x sobe o menor"
-    if maior >= 1 and "feat" in tipos:
-        return f"{maior}.{menor + 1}.0", "há feat"
-    motivo = "há " + "/".join(sorted(tipos & TIPOS_DE_PATCH)) if tipos & TIPOS_DE_PATCH else "só mudanças menores (docs, chore, ci...)"
-    return f"{maior}.{menor}.{patch + 1}", motivo + (" (no 0.x o feat sobe só o patch)" if maior == 0 and "feat" in tipos else "")
-
-
-def proximo_rc(tags: list[str]) -> int:
-    """O próximo N do `-rcN`: o contador é global (não reinicia a cada versão), então vale o maior N de todas as tags + 1."""
-    numeros = [int(m[1]) for t in tags if (m := TAG_RC.match(t))]
-    return max(numeros, default=0) + 1
-
-
-def version_code(versao: str) -> int:
-    """A conta do Tauri para o `versionCode` do Android: maior * 1.000.000 + menor * 1.000 + patch (0.3.36 vira 3036)."""
-    a, b, c = bump.como_tupla(versao, "versão")
-    return a * 1_000_000 + b * 1_000 + c
-
-
 # ---------- a PR ----------
 
 
@@ -103,15 +72,6 @@ def corpo_da_pr(versao: str, assuntos: list[str]) -> str:
     )
 
 
-def titulo_da_pr(versao: str) -> str:
-    return f"chore(release): versão {versao}"
-
-
-def comando_da_pr(versao: str, corpo: str) -> list[str]:
-    """`gh pr create` com assignee e a etiqueta `chore` (o bump é chore). O corpo não leva co-autoria nem "Generated with"."""
-    return ["gh", "pr", "create", "--assignee", "@me", "--label", "chore", "--title", titulo_da_pr(versao), "--body", corpo]
-
-
 def conferir_arvore_limpa() -> None:
     if rodar("git", "status", "--porcelain").strip():
         sys.exit("a árvore de trabalho tem mudanças não commitadas: limpe antes (nada foi gravado).")
@@ -123,6 +83,20 @@ def conferir_na_main_atualizada() -> None:
         sys.exit("o HEAD não é o origin/main: faça o bump a partir da main atualizada (nada foi gravado).")
 
 
+def mostrar_plano(atual: str, tag: str, commits: list[Commit], sugestao: tuple[str, str] | None, args: argparse.Namespace) -> tuple[str, str]:
+    """Imprime a versão sugerida, o plano do bump e a PR; devolve a versão escolhida e o corpo da PR."""
+    versao = args.versao or sugestao[0]
+    bump.conferir_ordem(atual, versao)
+    print(f"Versão atual {atual}, última tag {tag}, {len(commits)} commit(s) desde então.")
+    if sugestao:
+        print(f"Sugerida: {sugestao[0]} ({sugestao[1]})" + ("" if args.versao in (None, sugestao[0]) else f"; você pediu {versao}"))
+    print(f"versionCode: {version_code(versao)}\n")
+    bump.mostrar(bump.planejar(atual, versao), (atual, versao), args.sem_tezcat)
+    corpo = corpo_da_pr(versao, [a for a, _ in commits])
+    print(f"\nBranch: release/{versao}\nPR: {titulo_da_pr(versao)}  (assignee @me, etiqueta chore, sem co-autoria)\n\n{corpo}")
+    return versao, corpo
+
+
 def cmd_preparar(args: argparse.Namespace) -> int:
     atual = bump.versao_atual()
     tag = mudancas.ultima_tag(atual)
@@ -132,16 +106,7 @@ def cmd_preparar(args: argparse.Namespace) -> int:
     sugestao = proxima_versao(atual, commits)
     if sugestao is None and not args.versao:
         sys.exit(f"nenhum commit depois de {tag}: nada a lançar.")
-    versao = args.versao or sugestao[0]
-    bump.conferir_ordem(atual, versao)
-    print(f"Versão atual {atual}, última tag {tag}, {len(commits)} commit(s) desde então.")
-    if sugestao:
-        print(f"Sugerida: {sugestao[0]} ({sugestao[1]})" + ("" if args.versao in (None, sugestao[0]) else f"; você pediu {versao}"))
-    print(f"versionCode: {version_code(versao)}\n")
-    plano = bump.planejar(atual, versao)
-    bump.mostrar(plano, (atual, versao), args.sem_tezcat)
-    corpo = corpo_da_pr(versao, [a for a, _ in commits])
-    print(f"\nBranch: release/{versao}\nPR: {titulo_da_pr(versao)}  (assignee @me, etiqueta chore, sem co-autoria)\n\n{corpo}")
+    versao, corpo = mostrar_plano(atual, tag, commits, sugestao, args)
     if not args.aplicar:
         print("Nada foi gravado (simulação). Para valer, acrescente --aplicar.")
         return 0
@@ -169,16 +134,6 @@ def aplicar_preparo(versao: str, corpo: str, sem_tezcat: bool) -> int:
 # ---------- a tag ----------
 
 
-def checks_que_faltam(saida: str) -> list[str]:
-    """`saida`: linhas `conclusão<TAB>nome` dos check-runs (como o release.yml lê). Devolve as verificações obrigatórias que não passaram."""
-    passou = {linha.split("\t", 1)[1] for linha in saida.splitlines() if linha.startswith("success\t")}
-    return [c for c in CHECKS if c not in passou]
-
-
-def nome_da_tag(versao: str, rc: int | None) -> str:
-    return f"v{versao}" if rc is None else f"v{versao}-rc{rc}"
-
-
 def conferir_portao(sha: str) -> None:
     repo = rodar("gh", "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner").strip()
     saida = rodar("gh", "api", "--paginate", f"repos/{repo}/commits/{sha}/check-runs?per_page=100", "--jq", '.check_runs[] | [.conclusion, .name] | @tsv')
@@ -187,13 +142,17 @@ def conferir_portao(sha: str) -> None:
         sys.exit("o CI da main ainda não passou neste commit (o release.yml recusaria a tag): " + "; ".join(faltam))
 
 
+def avisar_se_nao_for_o_bump(sha: str, versao: str) -> None:
+    assunto = rodar("git", "log", "-1", "--format=%s").strip()
+    if not assunto.startswith(f"chore(release): versão {versao}"):
+        print(f"! o commit {sha[:8]} ({assunto}) não é o do bump da {versao}: a tag costuma sair no commit do bump (ou no que veio depois, se já está na main).")
+
+
 def cmd_tag(args: argparse.Namespace) -> int:
     conferir_na_main_atualizada()
     versao = bump.versao_atual()
     sha = rodar("git", "rev-parse", "HEAD").strip()
-    assunto = rodar("git", "log", "-1", "--format=%s").strip()
-    if not assunto.startswith(f"chore(release): versão {versao}"):
-        print(f"! o commit {sha[:8]} ({assunto}) não é o do bump da {versao}: a tag costuma sair no commit do bump (ou no que veio depois, se já está na main).")
+    avisar_se_nao_for_o_bump(sha, versao)
     rc = None if args.final else proximo_rc(rodar("git", "tag", "--list", "v*").split())
     tag = nome_da_tag(versao, rc)
     if rodar("git", "tag", "--list", tag).strip():
@@ -212,44 +171,25 @@ def cmd_tag(args: argparse.Namespace) -> int:
 # ---------- a conferência do release ----------
 
 
-def conferir_soma(pasta: Path) -> list[str]:
-    """Os problemas do SHA256SUMS: arquivo que falta ou cuja soma não bate. Vazio = tudo certo."""
-    problemas = []
-    for linha in (pasta / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
-        soma, _, nome = linha.partition("  ")
-        nome = nome.strip().lstrip("*")
-        if not nome:
-            continue
-        alvo = pasta / nome
-        if not alvo.is_file():
-            problemas.append(f"{nome}: listado no SHA256SUMS, mas não baixado")
-        elif hashlib.sha256(alvo.read_bytes()).hexdigest() != soma:
-            problemas.append(f"{nome}: a soma não bate")
-    return problemas
+def consultar_release(tag: str) -> dict | None:
+    """O JSON do `gh release view` da tag, ou None se o release ainda não existe."""
+    r = subprocess.run(["gh", "release", "view", tag, "--json", "assets,url"], cwd=RAIZ, capture_output=True, text=True, check=False)
+    return json.loads(r.stdout) if r.returncode == 0 else None
 
 
-def faltam_artefatos(nomes: list[str], versao: str) -> list[str]:
-    esperados = [f"bibliotecamusical-{versao}.apk", f"bibliotecamusical-{versao}.aab", "SHA256SUMS"]
-    return [e for e in esperados if e not in nomes]
-
-
-def cmd_conferir(args: argparse.Namespace) -> int:
-    tag = args.tag
-    versao = tag.removeprefix("v").split("-rc")[0]
-    for _ in range(args.tentativas):  # o release sai só no fim do workflow
-        r = subprocess.run(["gh", "release", "view", tag, "--json", "assets,url"], cwd=RAIZ, capture_output=True, text=True, check=False)
-        if r.returncode == 0:
-            break
-        print(f"release {tag} ainda não existe; esperando {args.intervalo} s...")
+def esperar_release(args: argparse.Namespace) -> dict:
+    """Espera o release da tag aparecer (ele sai só no fim do workflow) e devolve o seu JSON."""
+    for _ in range(args.tentativas):
+        info = consultar_release(args.tag)
+        if info:
+            return info
+        print(f"release {args.tag} ainda não existe; esperando {args.intervalo} s...")
         time.sleep(args.intervalo)
-    else:
-        sys.exit(f"o release {tag} não apareceu: veja a execução em gh run list --workflow release.yml")
-    info = json.loads(r.stdout)
-    nomes = [a["name"] for a in info["assets"]]
-    print(f"Release: {info['url']}\nArquivos: {', '.join(nomes)}")
-    faltam = faltam_artefatos(nomes, versao)
-    if faltam:
-        sys.exit("faltam no release: " + ", ".join(faltam))
+    sys.exit(f"o release {args.tag} não apareceu: veja a execução em gh run list --workflow release.yml")
+
+
+def baixar_e_conferir(tag: str, versao: str) -> list[str]:
+    """Baixa os arquivos do release, confere as somas e, se houver apksigner, o certificado; devolve os problemas das somas."""
     with tempfile.TemporaryDirectory() as pasta:
         rodar("gh", "release", "download", tag, "--dir", pasta)
         problemas = conferir_soma(Path(pasta))
@@ -257,6 +197,19 @@ def cmd_conferir(args: argparse.Namespace) -> int:
             print(rodar("apksigner", "verify", "--print-certs", str(Path(pasta) / f"bibliotecamusical-{versao}.apk")).strip())
         else:
             print("apksigner não encontrado: o certificado não foi conferido (o release.yml já roda o `apksigner verify`).")
+    return problemas
+
+
+def cmd_conferir(args: argparse.Namespace) -> int:
+    tag = args.tag
+    versao = tag.removeprefix("v").split("-rc")[0]
+    info = esperar_release(args)
+    nomes = [a["name"] for a in info["assets"]]
+    print(f"Release: {info['url']}\nArquivos: {', '.join(nomes)}")
+    faltam = faltam_artefatos(nomes, versao)
+    if faltam:
+        sys.exit("faltam no release: " + ", ".join(faltam))
+    problemas = baixar_e_conferir(tag, versao)
     if problemas:
         sys.exit("SHA256SUMS: " + "; ".join(problemas))
     print("APK, AAB e SHA256SUMS conferidos (as somas batem).")
