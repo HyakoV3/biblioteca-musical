@@ -4,6 +4,9 @@ import type { Soundfont } from "smplr";
 import { REALISTAS, urlDoRealista, type RealistaId } from "./realista";
 import { armazenamentoDoSmplr } from "./sons/armazenamento";
 
+/** O que `carregar` precisa: o contexto, o instrumento, a voz, o ganho da voz (destino) e as notas que o hino usa. */
+export type PedidoGravado = { ctx: AudioContext; id: RealistaId; voz: number; destino: GainNode; notas: readonly number[] };
+
 export type InstrumentoGravado = ReturnType<typeof Soundfont>;
 
 type Carregado = { inst: InstrumentoGravado; saida: GainNode; notas: ReadonlySet<number> };
@@ -25,15 +28,16 @@ export class Gravados {
    * Se o hino (ou o tom) pede nota que o carregado não tem, o instrumento é solto e refeito com as notas novas; se a voz trocou de
    * instrumento, o antigo dela é solto. Se o carregamento falhar, esquece o instrumento para tentar de novo.
    */
-  carregar(ctx: AudioContext, id: RealistaId, voz: number, destino: GainNode, notas: readonly number[]): Promise<InstrumentoGravado> {
-    const minha = (this.fila.get(voz) ?? Promise.resolve()).catch(() => {}).then(() => this.carregarAgora(ctx, id, voz, destino, notas));
+  carregar(pedido: PedidoGravado): Promise<InstrumentoGravado> {
+    const { voz } = pedido;
+    const minha = (this.fila.get(voz) ?? Promise.resolve()).catch(() => {}).then(() => this.carregarAgora(pedido));
     this.fila.set(voz, minha);
     const limpar = () => void (this.fila.get(voz) === minha && this.fila.delete(voz));
     minha.then(limpar, limpar);
     return minha;
   }
 
-  private async carregarAgora(ctx: AudioContext, id: RealistaId, voz: number, destino: GainNode, notas: readonly number[]): Promise<InstrumentoGravado> {
+  private async carregarAgora({ ctx, id, voz, destino, notas }: PedidoGravado): Promise<InstrumentoGravado> {
     const { Soundfont } = await carregarSmplr(); // antes de tocar no mapa: daqui até o `await r.inst.ready` nada mais espera
     this.soltarOutrosDaVoz(voz, id);
     const chave = `${id}#${voz}`;
