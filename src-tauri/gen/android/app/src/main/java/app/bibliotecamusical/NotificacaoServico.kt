@@ -37,7 +37,7 @@ internal class NotificacaoServico(private val contexto: Context) {
     fun montar(titulo: String, token: MediaSession.Token): Notification {
         val construtor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(contexto, ServicoAudio.CANAL) else @Suppress("DEPRECATION") Notification.Builder(contexto)
         val botoes = botoesDaNotificacao(estadoDoServico())
-        botoes.forEach { construtor.addAction(acao(it)) }
+        botoes.forEach { construtor.addAction(criarAcao(visualDe(it))) }
         return construtor
             .setSmallIcon(R.drawable.ic_notificacao)
             .setLargeIcon(Icon.createWithResource(contexto, R.drawable.ic_notificacao_grande)) // claro ou escuro pelo tema do aparelho (drawable-night)
@@ -52,41 +52,15 @@ internal class NotificacaoServico(private val contexto: Context) {
             .build()
     }
 
-    /** Na visão recolhida cabem 3 botões: "Parar" e "Tocar ou Pausar" sempre ficam, e o terceiro é o próximo hino (ou o anterior, se não há próximo). */
-    private fun indicesCompactos(botoes: List<BotaoMidia>): IntArray {
-        val terceiro = if (BotaoMidia.PROXIMO in botoes) BotaoMidia.PROXIMO else BotaoMidia.ANTERIOR
-        return botoes.withIndex().filter { it.value == BotaoMidia.ALTERNAR || it.value == BotaoMidia.PARAR || it.value == terceiro }.map { it.index }.toIntArray()
-    }
-
-    private fun acao(botao: BotaoMidia): Notification.Action = when (botao) {
-        BotaoMidia.ANTERIOR -> criarAcao(Visual(R.drawable.ic_midia_anterior, R.string.notificacao_anterior), intencaoDoServico(3, ServicoAudio.ACAO_ANTERIOR))
-        BotaoMidia.PROXIMO -> criarAcao(Visual(R.drawable.ic_midia_proximo, R.string.notificacao_proximo), intencaoDoServico(4, ServicoAudio.ACAO_PROXIMO))
-        BotaoMidia.PARAR -> criarAcao(Visual(R.drawable.ic_midia_parar, R.string.notificacao_parar), intencaoDoServico(1, ServicoAudio.ACAO_PARAR))
-        BotaoMidia.ALTERNAR ->
-            if (somSaindo(ServicoAudio.tocando, ServicoAudio.metronomo)) criarAcao(Visual(R.drawable.ic_midia_pause, R.string.notificacao_pausar), intencaoDoServico(2, ServicoAudio.ACAO_ALTERNAR))
-            else criarAcao(Visual(R.drawable.ic_midia_play, R.string.notificacao_tocar), intencaoDoServico(2, ServicoAudio.ACAO_ALTERNAR))
-    }
-
-    private fun criarAcao(visual: Visual, intencao: PendingIntent): Notification.Action =
-        Notification.Action.Builder(Icon.createWithResource(contexto, visual.icone), contexto.getString(visual.rotulo), intencao).build()
-
-    /** O ícone e o rótulo (recursos) de um botão da notificação. */
-    private class Visual(val icone: Int, val rotulo: Int)
+    private fun criarAcao(visual: Visual): Notification.Action =
+        Notification.Action.Builder(Icon.createWithResource(contexto, visual.icone), contexto.getString(visual.rotulo), intencaoDoServico(visual.codigo, visual.comando)).build()
 
     /** A segunda linha: com o metrônomo tocando, o andamento e o compasso que o JavaScript mandou; no resto, o texto do estado. */
     private fun textoDaLinha(): String {
         val metro = ServicoAudio.textoMetronomo
         val estado = estadoDoServico()
-        return if (metro.isNotBlank() && !estado.gravando && !estado.tocando && !estado.hino && (estado.metronomo || estado.pausado)) metro else contexto.getString(texto())
+        return if (metro.isNotBlank() && !estado.gravando && !estado.tocando && !estado.hino && (estado.metronomo || estado.pausado)) metro else contexto.getString(textoDoEstado(estado))
     }
-
-    private fun texto(): Int =
-        when (situacaoDoServico(estadoDoServico())) {
-            Situacao.GRAVANDO -> R.string.notificacao_gravando
-            Situacao.METRONOMO -> R.string.notificacao_metronomo
-            Situacao.PAUSADO -> R.string.notificacao_pausado
-            Situacao.TOCANDO -> R.string.notificacao_tocando
-        }
 
     private fun intencaoDeAbrir(): PendingIntent = PendingIntent.getActivity(
         contexto,
@@ -101,4 +75,30 @@ internal class NotificacaoServico(private val contexto: Context) {
         Intent(contexto, ServicoAudio::class.java).setAction(acao),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
+}
+
+/** O ícone e o rótulo (recursos) de um botão da notificação, e o pedido (código e comando) que ele manda ao serviço. */
+private class Visual(val icone: Int, val rotulo: Int, val codigo: Int, val comando: String)
+
+private fun visualDe(botao: BotaoMidia): Visual = when (botao) {
+    BotaoMidia.ANTERIOR -> Visual(R.drawable.ic_midia_anterior, R.string.notificacao_anterior, 3, ServicoAudio.ACAO_ANTERIOR)
+    BotaoMidia.PROXIMO -> Visual(R.drawable.ic_midia_proximo, R.string.notificacao_proximo, 4, ServicoAudio.ACAO_PROXIMO)
+    BotaoMidia.PARAR -> Visual(R.drawable.ic_midia_parar, R.string.notificacao_parar, 1, ServicoAudio.ACAO_PARAR)
+    BotaoMidia.ALTERNAR ->
+        if (somSaindo(ServicoAudio.tocando, ServicoAudio.metronomo)) Visual(R.drawable.ic_midia_pause, R.string.notificacao_pausar, 2, ServicoAudio.ACAO_ALTERNAR)
+        else Visual(R.drawable.ic_midia_play, R.string.notificacao_tocar, 2, ServicoAudio.ACAO_ALTERNAR)
+}
+
+private fun textoDoEstado(estado: EstadoDoServico): Int =
+    when (situacaoDoServico(estado)) {
+        Situacao.GRAVANDO -> R.string.notificacao_gravando
+        Situacao.METRONOMO -> R.string.notificacao_metronomo
+        Situacao.PAUSADO -> R.string.notificacao_pausado
+        Situacao.TOCANDO -> R.string.notificacao_tocando
+    }
+
+/** Na visão recolhida cabem 3 botões: "Parar" e "Tocar ou Pausar" sempre ficam, e o terceiro é o próximo hino (ou o anterior, se não há próximo). */
+private fun indicesCompactos(botoes: List<BotaoMidia>): IntArray {
+    val terceiro = if (BotaoMidia.PROXIMO in botoes) BotaoMidia.PROXIMO else BotaoMidia.ANTERIOR
+    return botoes.withIndex().filter { it.value == BotaoMidia.ALTERNAR || it.value == BotaoMidia.PARAR || it.value == terceiro }.map { it.index }.toIntArray()
 }

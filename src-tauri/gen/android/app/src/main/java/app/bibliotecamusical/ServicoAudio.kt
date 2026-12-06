@@ -125,12 +125,17 @@ class ServicoAudio : Service() {
         when (intent?.action) {
             ACAO_PARAR -> pararPelaNotificacao()
             ACAO_ALTERNAR -> alternarPelaNotificacao()
-            ACAO_ANTERIOR -> if (!ativo) stopSelf() else if (!gravando) AvisosDoServico.aoAnterior?.invoke()
-            ACAO_PROXIMO -> if (!ativo) stopSelf() else if (!gravando) AvisosDoServico.aoProximo?.invoke()
+            ACAO_ANTERIOR -> navegarPelaNotificacao(AvisosDoServico.aoAnterior)
+            ACAO_PROXIMO -> navegarPelaNotificacao(AvisosDoServico.aoProximo)
             else -> subirEmPrimeiroPlano()
         }
         // Se o sistema matar o processo, o hino já se perdeu: não faz sentido ressuscitar o serviço sem som.
         return START_NOT_STICKY
+    }
+
+    /** Anterior ou próximo pela notificação: sem nada ativo o serviço se encerra; durante a gravação nada acontece; senão avisa o JavaScript. */
+    private fun navegarPelaNotificacao(aviso: (() -> Unit)?) {
+        if (!ativo) stopSelf() else if (!gravando) aviso?.invoke()
     }
 
     private fun subirEmPrimeiroPlano() {

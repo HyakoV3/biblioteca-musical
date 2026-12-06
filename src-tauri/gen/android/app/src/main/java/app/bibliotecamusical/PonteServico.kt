@@ -26,7 +26,7 @@ class PonteServico(atividade: MainActivity, webView: WebView) : PonteDoAparelho(
         AvisosDoServico.aoAlternar = { avisarJs(fraca, "__bmAlternadoPelaNotificacao") }
         AvisosDoServico.aoAnterior = { avisarJs(fraca, "__bmHinoAnteriorPelaNotificacao") }
         AvisosDoServico.aoProximo = { avisarJs(fraca, "__bmHinoProximoPelaNotificacao") }
-        AvisosDoServico.aoIrPara = { ms -> avisarJsComNumero(fraca, "__bmIrParaPelaNotificacao", ms / 1000.0) }
+        AvisosDoServico.aoIrPara = { ms -> executarJs(fraca, scriptJs("__bmIrParaPelaNotificacao", (ms / 1000.0).toString())) }
     }
 
     @JavascriptInterface
@@ -40,10 +40,7 @@ class PonteServico(atividade: MainActivity, webView: WebView) : PonteDoAparelho(
         }
     }
 
-    /**
-     * O progresso do hino para a barra da notificação: a posição e a duração, em milissegundos. O JavaScript manda ao começar, pausar, saltar e mudar o andamento; entre uma chamada e outra
-     * o Android anda a bolinha sozinho. Valores absurdos (negativos, ou posição além do fim) são limitados em `SessaoDeMidia`.
-     */
+    /** O progresso do hino para a barra da notificação (posição e duração, em ms): o JavaScript manda ao começar, pausar, saltar e mudar o andamento; entre uma chamada e outra o Android anda a bolinha sozinho. Valores absurdos são limitados em `SessaoDeMidia`. */
     @JavascriptInterface
     fun progresso(posicaoMs: Long, duracaoMs: Long) {
         atividade.runOnUiThread {
@@ -93,17 +90,21 @@ class PonteServico(atividade: MainActivity, webView: WebView) : PonteDoAparelho(
     @JavascriptInterface
     fun pausar(quem: String) {
         atividade.runOnUiThread {
-            when (quem) {
-                "hino" -> {
-                    ServicoAudio.tocando = false
-                    ServicoAudio.hinoPausado = true
-                }
-                "metronomo" -> {
-                    ServicoAudio.metronomo = false
-                    ServicoAudio.metronomoPausado = true
-                }
-            }
+            marcarPausa(quem)
             controle.desligarSeOcioso()
+        }
+    }
+
+    private fun marcarPausa(quem: String) {
+        when (quem) {
+            "hino" -> {
+                ServicoAudio.tocando = false
+                ServicoAudio.hinoPausado = true
+            }
+            "metronomo" -> {
+                ServicoAudio.metronomo = false
+                ServicoAudio.metronomoPausado = true
+            }
         }
     }
 
@@ -142,19 +143,5 @@ class PonteServico(atividade: MainActivity, webView: WebView) : PonteDoAparelho(
             ServicoAudio.gravando = false
             controle.desligarSeOcioso()
         }
-    }
-}
-
-/** Chama `window.<funcao>(numero)` na WebView (na thread dela), se ela ainda existir e a função estiver definida. */
-private fun avisarJsComNumero(fraca: WeakReference<WebView>, funcao: String, numero: Double) {
-    fraca.get()?.let { wv ->
-        wv.post { wv.evaluateJavascript("window.$funcao && window.$funcao($numero)", null) }
-    }
-}
-
-/** Chama `window.<funcao>()` na WebView (na thread dela), se ela ainda existir e a função estiver definida. */
-private fun avisarJs(fraca: WeakReference<WebView>, funcao: String) {
-    fraca.get()?.let { wv ->
-        wv.post { wv.evaluateJavascript("window.$funcao && window.$funcao()", null) }
     }
 }
