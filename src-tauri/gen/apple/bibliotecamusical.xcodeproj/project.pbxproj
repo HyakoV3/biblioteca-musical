@@ -47,6 +47,7 @@
 		5D0ADE798E2C530B9FABA56D /* bibliotecamusical_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = bibliotecamusical_iOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6BC893C8653A8BC4F35A33A2 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
 		6F1E49F078EC400B39C9C84D /* testes_disco.rs */ = {isa = PBXFileReference; path = testes_disco.rs; sourceTree = "<group>"; };
+		72C6FFCB24198260CF643C22 /* tranca.rs */ = {isa = PBXFileReference; path = tranca.rs; sourceTree = "<group>"; };
 		774D827C599BCED60A5C6961 /* atalhos.rs */ = {isa = PBXFileReference; path = atalhos.rs; sourceTree = "<group>"; };
 		77BFB47931C3C2378BB109FE /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		7A21A6FB9226B0033D275356 /* disco.rs */ = {isa = PBXFileReference; path = disco.rs; sourceTree = "<group>"; };
@@ -72,6 +73,7 @@
 		E0B7B4FFC4D4A9F11971B84C /* listas.rs */ = {isa = PBXFileReference; path = listas.rs; sourceTree = "<group>"; };
 		F26D1B268ED1BBE31DBE3D69 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F5D9C5CDE3281FFDC4C5211E /* leitura.rs */ = {isa = PBXFileReference; path = leitura.rs; sourceTree = "<group>"; };
+		F618B4DC6A74ECC62C91FDAD /* preparos.rs */ = {isa = PBXFileReference; path = preparos.rs; sourceTree = "<group>"; };
 		F7A7E1208246BEA31E74BEC1 /* tipos.rs */ = {isa = PBXFileReference; path = tipos.rs; sourceTree = "<group>"; };
 		F7BC499C55898AAC8B1C8FB3 /* pacote.rs */ = {isa = PBXFileReference; path = pacote.rs; sourceTree = "<group>"; };
 		F86C9B3766CCCA967BE1CFE7 /* testes_vozes.rs */ = {isa = PBXFileReference; path = testes_vozes.rs; sourceTree = "<group>"; };
@@ -107,6 +109,7 @@
 				DE25926F90D3C8FB0B25A39A /* testes_leitura.rs */,
 				F86C9B3766CCCA967BE1CFE7 /* testes_vozes.rs */,
 				BDA3A2C52B8C22C1DEE41A64 /* tipos.rs */,
+				72C6FFCB24198260CF643C22 /* tranca.rs */,
 			);
 			path = hinario;
 			sourceTree = "<group>";
@@ -150,6 +153,7 @@
 				428132AF8AAEC5D318E95D02 /* importacao.rs */,
 				805ED9658A64FD7C07F64FBA /* limites.rs */,
 				8926ED14182BA95A1E975D0F /* nomes.rs */,
+				F618B4DC6A74ECC62C91FDAD /* preparos.rs */,
 				9C6FDD5A0C79391D91879447 /* real.rs */,
 				2286C3B421A7AA4883F649B9 /* tons.rs */,
 				07EA091573AD420DB015A39B /* tranca.rs */,
