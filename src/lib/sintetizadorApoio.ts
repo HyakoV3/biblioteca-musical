@@ -72,24 +72,28 @@ export function sinteticoParaTocar(pedido: string | undefined): SinteticoId {
   return PADRAO;
 }
 
-/** Agenda cada voz (no instrumento gravado, se carregou; senão na síntese) e devolve o que for preciso para parar depois, e o fim (s) da mais longa. */
-export function agendarVozes(pedido: { cena: Cena; vozes: Voz[]; reais: (InstrumentoGravado | null)[]; ganhos: GainNode[] }): { fim: number; fontes: AudioScheduledSourceNode[]; reaisAtivos: InstrumentoGravado[] } {
-  const { cena, vozes, reais, ganhos } = pedido;
+/** Onde `agendarVozes` registra, voz a voz, o que for preciso para parar depois. */
+export type Registro = { fontes: AudioScheduledSourceNode[]; reaisAtivos: InstrumentoGravado[] };
+
+/**
+ * Agenda cada voz (no instrumento gravado, se carregou; senão na síntese) e devolve o fim (s) da mais longa. Cada voz é registrada em `registro` logo depois de agendada:
+ * se a voz seguinte lançar, as anteriores já estão registradas e `calarFontes` ainda as para.
+ */
+export function agendarVozes(pedido: { cena: Cena; vozes: Voz[]; reais: (InstrumentoGravado | null)[]; ganhos: GainNode[]; registro: Registro }): number {
+  const { cena, vozes, reais, ganhos, registro } = pedido;
   let fim = 0;
-  const fontes: AudioScheduledSourceNode[] = [];
-  const reaisAtivos: InstrumentoGravado[] = [];
   vozes.forEach((voz, i) => {
     const real = reais[i];
     if (real) {
       fim = Math.max(fim, agendarGravada(cena, voz, real));
-      reaisAtivos.push(real);
+      registro.reaisAtivos.push(real);
     } else {
       const sintetizada = agendarSintetizada(cena, voz, sinteticoParaTocar(cena.opcoes.instrumentos[i]), ganhos[i]!);
-      fontes.push(...sintetizada.fontes);
+      registro.fontes.push(...sintetizada.fontes);
       fim = Math.max(fim, sintetizada.fim);
     }
   });
-  return { fim, fontes, reaisAtivos };
+  return fim;
 }
 
 /** Executa `fn` ignorando o erro (o que se quer parar já estava parado, ou não existe). */

@@ -90,10 +90,8 @@ export class Sintetizador {
     this.inicio = ctx.currentTime + ATRASO_INICIAL;
     const cena: Cena = { ctx, opcoes, aPartirDe, seg, inicio: this.inicio, ondas: this.ondas };
 
-    const agendado = agendarVozes({ cena, vozes, reais, ganhos });
-    this.fontes.push(...agendado.fontes);
-    this.reaisAtivos.push(...agendado.reaisAtivos);
-    return this.base + agendado.fim;
+    const fim = agendarVozes({ cena, vozes, reais, ganhos, registro: { fontes: this.fontes, reaisAtivos: this.reaisAtivos } });
+    return this.base + fim;
   }
 
   /** O que de fato tocou em cada voz no último `tocar` (a falha de um som gravado é engolida e a voz cai na síntese: aqui se vê). */
