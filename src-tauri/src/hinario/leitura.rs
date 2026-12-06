@@ -84,29 +84,27 @@ fn limpar_extras(hino: &mut Hino) {
 
 /// O final e a introdução, quando existem, têm os mesmos nomes de voz, na mesma ordem, que a passada normal.
 fn conferir_vozes(hino: &Hino) -> Result<(), String> {
-    if let Some(f) = &hino.passada_final {
-        mesmas_vozes("vozes_final", hino, &f.vozes)?;
+    let finais = (hino.passada_final.iter())
+        .filter_map(|f| vozes_diferentes(hino, &f.vozes).map(|a| erro("vozes_final", &a)));
+    let intros = (hino.introducao.iter())
+        .filter_map(|i| vozes_diferentes(hino, &i.vozes).map(|a| erro("vozes_intro", &a)));
+    match finais.chain(intros).next() {
+        Some(e) => Err(e),
+        None => Ok(()),
     }
-    if let Some(i) = &hino.introducao {
-        mesmas_vozes("vozes_intro", hino, &i.vozes)?;
-    }
-    Ok(())
 }
 
-fn mesmas_vozes(codigo: &str, hino: &Hino, outras: &[Voz]) -> Result<(), String> {
+/// Os argumentos do erro (hino, vozes de fora, vozes da passada normal) se os nomes das vozes de `outras` diferem dos da passada normal.
+fn vozes_diferentes(hino: &Hino, outras: &[Voz]) -> Option<[String; 3]> {
     let normal = nomes_das_vozes(&hino.vozes);
     let outras = nomes_das_vozes(outras);
-    if normal == outras {
-        return Ok(());
-    }
-    Err(erro(
-        codigo,
-        &[
+    (normal != outras).then(|| {
+        [
             hino.numero.to_string(),
             outras.join(", "),
             normal.join(", "),
-        ],
-    ))
+        ]
+    })
 }
 
 fn nomes_das_vozes(vozes: &[Voz]) -> Vec<&str> {

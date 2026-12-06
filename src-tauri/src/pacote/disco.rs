@@ -108,21 +108,29 @@ pub fn migrar(dir: &Path) -> Result<(), String> {
     let pasta = dir.join("partituras");
     let migrando = dir.join("partituras.migrando");
     let antigo_novo = dir.join("partituras.novo"); // sobra de uma importação interrompida do formato antigo
-    let falha = |e: std::io::Error| erro("partituras_gravar", &[e.to_string()]);
-    sem_erro_se_nao_existe(std::fs::remove_dir_all(&antigo_novo)).map_err(falha)?;
+    sem_erro_se_nao_existe(std::fs::remove_dir_all(&antigo_novo)).map_err(falha_ao_gravar)?;
     if pasta.join(".hinario").is_file() && !migrando.exists() {
-        std::fs::rename(&pasta, &migrando).map_err(falha)?;
+        std::fs::rename(&pasta, &migrando).map_err(falha_ao_gravar)?;
     }
     if !migrando.is_dir() {
         return Ok(());
     }
-    std::fs::create_dir_all(&pasta).map_err(falha)?;
+    mover_para_o_tom_padrao(&pasta, &migrando)
+}
+
+fn falha_ao_gravar(e: std::io::Error) -> String {
+    erro("partituras_gravar", &[e.to_string()])
+}
+
+/// A pasta antiga (`migrando`) vira o tom Dó dentro de `pasta`.
+fn mover_para_o_tom_padrao(pasta: &Path, migrando: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(pasta).map_err(falha_ao_gravar)?;
     let destino = pasta.join(TOM_PADRAO);
     if destino.exists() {
         // O tom Dó novo já foi instalado depois: o que sobrou da pasta antiga não vale mais.
-        return sem_erro_se_nao_existe(std::fs::remove_dir_all(&migrando)).map_err(falha);
+        return sem_erro_se_nao_existe(std::fs::remove_dir_all(migrando)).map_err(falha_ao_gravar);
     }
-    std::fs::rename(&migrando, &destino).map_err(falha)
+    std::fs::rename(migrando, &destino).map_err(falha_ao_gravar)
 }
 
 /// Depois de importar um `hinario.json` sozinho: as partituras só ficam se forem do mesmo hinário (`id`). Cada tom é conferido à parte; se
