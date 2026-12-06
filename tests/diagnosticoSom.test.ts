@@ -43,7 +43,7 @@ describe("silêncio digital", () => {
     expect(silencioDigital([])).toBe("vazio");
   });
   it("ruído de sala quieta (-90 dBFS) NÃO é digital", () => {
-    expect(silencioDigital(ruido(4800, -90))).toBe("nao");
+    expect(silencioDigital(ruido(4800, { db: -90 }))).toBe("nao");
   });
   it("±1 LSB de 16 bits em poucos valores é 'quase' digital", () => {
     const lsb = 1 / 32768;
@@ -53,8 +53,8 @@ describe("silêncio digital", () => {
 
 describe("medirTom e juntarTons (taxa 48 kHz)", () => {
   const taxa = 48000;
-  const piso = (db = -80) => medirPiso(quadros(taxa, 10, (i) => ruido(N(taxa), db, 10 + i)), { taxa, freqs: [...TONS_HZ, CONTROLE_HZ] });
-  const comTom = (hz: number, dbTom: number, dbRuido = -80) => quadros(taxa, 8, (i) => somar(seno(N(taxa), taxa, hz, dbTom, i), ruido(N(taxa), dbRuido, 50 + i)));
+  const piso = (db = -80) => medirPiso(quadros(taxa, 10, (i) => ruido(N(taxa), { db, sem: 10 + i })), { taxa, freqs: [...TONS_HZ, CONTROLE_HZ] });
+  const comTom = (hz: number, dbTom: number, dbRuido = -80) => quadros(taxa, 8, (i) => somar(seno(N(taxa), taxa, hz, dbTom, i), ruido(N(taxa), { db: dbRuido, sem: 50 + i })));
 
   it("o piso de ruído sai perto do nível do ruído gerado", () => {
     expect(Math.abs(piso(-60).rmsDb + 60)).toBeLessThan(1);
@@ -95,7 +95,7 @@ describe("medirTom e juntarTons (taxa 48 kHz)", () => {
     expect(juntarTons(bons, { piso: p, controle })).toBe("inconclusivo");
   });
   it("ambiente barulhento (piso de RMS acima de -35 dBFS) → inconclusivo", () => {
-    const barulho = medirPiso(quadros(taxa, 6, (i) => ruido(N(taxa), -25, 90 + i)), { taxa, freqs: [1000] });
+    const barulho = medirPiso(quadros(taxa, 6, (i) => ruido(N(taxa), { db: -25, sem: 90 + i })), { taxa, freqs: [1000] });
     expect(juntarTons([], { piso: barulho, controle: null })).toBe("inconclusivo");
   });
   it("sem nenhum quadro de silêncio o piso não vale: nenhum tom é dado como ouvido, e o conjunto é inconclusivo (nada de piso fabricado de -240 dB)", () => {
@@ -107,12 +107,12 @@ describe("medirTom e juntarTons (taxa 48 kHz)", () => {
     expect(juntarTons([{ hz: 1000, nivelDb: -30, snrDb: 30, resultado: "detectado" }, { hz: 2000, nivelDb: -30, snrDb: 30, resultado: "detectado" }], { piso: semPiso, controle: null })).toBe("inconclusivo");
   });
   it("tom de uma frequência cujo piso não foi medido: conservador ('nao'), não 'detectado'", () => {
-    const so1000 = medirPiso(quadros(taxa, 10, (i) => ruido(N(taxa), -80, 10 + i)), { taxa, freqs: [1000] });
+    const so1000 = medirPiso(quadros(taxa, 10, (i) => ruido(N(taxa), { db: -80, sem: 10 + i })), { taxa, freqs: [1000] });
     expect(medirTom(comTom(2000, -30, -80), { taxa, hz: 2000, piso: so1000 }).resultado).toBe("nao");
   });
   it("ruído de banda larga forte NÃO passa por tom (a margem sobre a vizinhança barra)", () => {
     const p = piso(-80);
-    const m = medirTom(quadros(taxa, 8, (i) => ruido(N(taxa), -30, 70 + i)), { taxa, hz: 1000, piso: p });
+    const m = medirTom(quadros(taxa, 8, (i) => ruido(N(taxa), { db: -30, sem: 70 + i })), { taxa, hz: 1000, piso: p });
     expect(m.resultado).not.toBe("detectado");
   });
 });

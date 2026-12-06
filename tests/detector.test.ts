@@ -5,7 +5,7 @@ import { frequenciaDe, notaEscrita, notaMaisProxima } from "../src/lib/afinador"
 const TAXA = 48000;
 
 /** Uma janela de som sintético: soma de harmônicos (amplitudes relativas), com ruído opcional. */
-function som(freq: number, harmonicos: number[] = [1], ruido = 0, taxa = TAXA): Float32Array {
+function som(freq: number, { harmonicos = [1], ruido = 0, taxa = TAXA }: { harmonicos?: number[]; ruido?: number; taxa?: number } = {}): Float32Array {
   let semente = 12345;
   const alea = () => ((semente = (semente * 1664525 + 1013904223) >>> 0) / 2 ** 32) * 2 - 1;
   const soma = harmonicos.reduce((a, b) => a + b, 0);
@@ -28,14 +28,14 @@ describe("Medidor (pitchy)", () => {
   });
   it("acha a nota de um som de metal (fundamental fraco, harmônicos fortes)", () => {
     const f = frequenciaDe(58); // Si♭3, soa quando o trompete lê Dó4
-    const b = medidor.medir(som(f, [0.3, 1, 0.9, 0.7, 0.5, 0.3, 0.2]), TAXA)!;
+    const b = medidor.medir(som(f, { harmonicos: [0.3, 1, 0.9, 0.7, 0.5, 0.3, 0.2] }), TAXA)!;
     expect(notaMaisProxima(b.freq)?.midi).toBe(58);
     expect(b.clareza).toBeGreaterThan(0.9);
   });
   it("com ruído leve ainda acha; com ruído puro não vira nota", () => {
     const f = 440;
-    expect(notaMaisProxima(medidor.medir(som(f, [1, 0.5], 0.03), TAXA)!.freq)?.midi).toBe(69);
-    const ruido = som(440, [0], 0.3); // só ruído
+    expect(notaMaisProxima(medidor.medir(som(f, { harmonicos: [1, 0.5], ruido: 0.03 }), TAXA)!.freq)?.midi).toBe(69);
+    const ruido = som(440, { harmonicos: [0], ruido: 0.3 }); // só ruído
     const b = medidor.medir(ruido, TAXA);
     expect(leituraValida(b)).toBe(false);
   });

@@ -47,7 +47,7 @@ describe("decidir gravar com o hino (I-49, fase 2)", () => {
 
 const ok: ResultadoDeIniciar = { cancelada: false, erro: null, filtroFalhou: null };
 
-function atores(resultado: ResultadoDeIniciar | null, tocando = true, servicoExiste = true) {
+function atores(resultado: ResultadoDeIniciar | null, { tocando = true, servicoExiste = true }: { tocando?: boolean; servicoExiste?: boolean } = {}) {
   const ordem: string[] = [];
   const a: Atores = {
     hino: {
@@ -86,7 +86,7 @@ describe("gravar com o hino: a ação", () => {
   });
 
   it("onde não há o serviço do Android (navegador, desktop), não o exige", async () => {
-    const { a } = atores(ok, true, false);
+    const { a } = atores(ok, { tocando: true, servicoExiste: false });
     await gravarComOHino("nao-tocar", a);
     expect(a.gravar).toHaveBeenCalledWith({ exigirServico: false });
   });
@@ -124,7 +124,7 @@ describe("gravar com o hino: a ação", () => {
   });
 
   it("o hino não chegou a tocar (o áudio falhou): nem pede o microfone", async () => {
-    const { a, ordem } = atores(ok, false);
+    const { a, ordem } = atores(ok, { tocando: false });
     expect(await gravarComOHino("iniciar", a)).toEqual({ tipo: "nao-tocou" });
     expect(ordem).toEqual(["hino:iniciar"]);
   });
