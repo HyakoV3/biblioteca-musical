@@ -16,8 +16,7 @@ def _com_tempo(elemento: str, intervalo: tuple) -> str:
 
 def _marcar_elementos(svg: str, tempos: dict) -> tuple:
     """O SVG com o tempo em cada nota e pausa que tem tempo (e duração), e quantos foram marcados."""
-    novos = iter([_elemento_marcado(m, tempos) for m in ELEMENTO_COM_TEMPO.finditer(svg)])  # um por achado, na ordem do SVG; None = sem tempo
-    marcados = [n for n in novos]
+    marcados = [_elemento_marcado(m, tempos) for m in ELEMENTO_COM_TEMPO.finditer(svg)]  # um por achado, na ordem do SVG; None = sem tempo
     saida = iter(marcados)
     return ELEMENTO_COM_TEMPO.sub(lambda m: next(saida) or m.group(0), svg), sum(n is not None for n in marcados)
 
