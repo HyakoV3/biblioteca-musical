@@ -95,6 +95,7 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | 2026-12-04 | README e descrição do repositório de pacotes corrigidos (sem o servidor próprio; I-31/I-34) | [operacao.md](implementadas/operacao.md) |
 | 2026-12-04 | Anel do último hino e anel de foco da lista deixam de ser cortados (#482, no app desde o rc33) | [operacao.md](implementadas/operacao.md) |
 | 2026-12-06 | Snap do Android Studio removido (o Toolbox ficou só com a instalação própria) | [operacao.md](implementadas/operacao.md) |
+| 2026-12-06 | Worktrees e branches dos agentes removidos (47 worktrees, 4,6 GB; 102 branches); repositório só com a `main` | [operacao.md](implementadas/operacao.md) |
 | sem data registrada | App novo criado na Play Console com `app.bibliotecamusical` (rc23 em teste fechado; rc37 ao vivo) | [operacao.md](implementadas/operacao.md) |
 
 ### Releases ([`implementadas/releases.md`](implementadas/releases.md))
