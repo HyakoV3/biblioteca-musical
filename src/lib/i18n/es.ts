@@ -627,6 +627,7 @@ export const es: Dicionario = {
   "diag.titulo": "Diagnóstico de sonido",
   "diag.resumo_vazio": "Ninguna prueba hecha",
   "diag.resumo_n": "Pruebas guardadas: {n}",
+  "diag.curto": "Reproduce pitidos y una nota y enciende el micrófono unos 15 segundos.",
   "diag.explica": "Reproduce unos pitidos y una nota, y escucha y graba por el micrófono unos 15 segundos, para descubrir por qué el sonido no sale o no entra y si la app puede grabar y reconocer la nota. El audio grabado queda solo en la memoria durante la prueba, se mide y se descarta: el archivo tiene solo números de la prueba y datos del aparato, y tú decides si lo compartes.",
   "diag.aviso_mic": "El micrófono queda encendido unos 15 segundos y Android muestra el indicador de micrófono. Después de los pitidos, reproduce un fragmento de música de la app y una nota que se graba y se comprueba con el detector del afinador. Con auriculares o Bluetooth, solo se prueba el pitido.",
   "diag.rodar": "Hacer la prueba",

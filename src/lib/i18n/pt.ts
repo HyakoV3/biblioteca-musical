@@ -627,6 +627,7 @@ export const pt = {
   "diag.titulo": "Diagnóstico de som",
   "diag.resumo_vazio": "Nenhum teste feito",
   "diag.resumo_n": "Testes guardados: {n}",
+  "diag.curto": "Toca bipes e uma nota e liga o microfone por cerca de 15 segundos.",
   "diag.explica": "Toca alguns bipes e uma nota, escuta e grava pelo microfone por cerca de 15 segundos, para descobrir por que o som não sai ou não entra e se o app consegue gravar e reconhecer a nota. O áudio gravado fica só na memória durante o teste, é medido e descartado: o arquivo tem só números do teste e dados do aparelho, e você escolhe se compartilha.",
   "diag.aviso_mic": "O microfone fica ligado por cerca de 15 segundos e o Android mostra o indicador de microfone. Depois dos bipes, toca um trecho de música do app e uma nota que é gravada e conferida pelo detector do afinador. Com fone ou Bluetooth, só o bipe é testado.",
   "diag.rodar": "Rodar teste",

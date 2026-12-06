@@ -68,7 +68,7 @@
         </div>
       {/each}
     </dl>
-    <button class="botao" onclick={copiar}>{t("estado.copiar")}</button>
+    <button class="botao largo" onclick={copiar}>{t("estado.copiar")}</button>
     {#if aviso}<Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>{/if}
   </Cartao>
 </section>
@@ -78,5 +78,7 @@
   .estado { margin: 0 0 0.8rem; display: grid; gap: 0.5rem; }
   .estado div { display: grid; gap: 0.1rem; }
   .estado dt, .estado dd { margin: 0; }
+  /* O botão ocupa a largura toda do cartão. */
+  .largo { width: 100%; }
   .estado dd { line-height: 1.4; overflow-wrap: anywhere; }
 </style>
