@@ -33,17 +33,14 @@ def sem_comentarios(texto):
 def blocos(css):
     """Lista de (inicio, fim, cabecalho) de cada bloco { ... }."""
     pilha, res, ultimo = [], [], 0
-    for i, c in enumerate(css):
-        if c == "{":
-            cab = css[ultimo:i].split("}")[-1].split(";")[-1].strip()
-            pilha.append((i, cab))
-            ultimo = i + 1
-        elif c == "}":
+    for achado in re.finditer(r"[{};]", css):
+        i = achado.start()
+        if achado.group() == "{":
+            pilha.append((i, css[ultimo:i].split("}")[-1].split(";")[-1].strip()))
+        elif achado.group() == "}":
             ini, cab = pilha.pop()
             res.append((ini, i, cab))
-            ultimo = i + 1
-        elif c == ";":
-            ultimo = i + 1
+        ultimo = i + 1
     return res
 
 
