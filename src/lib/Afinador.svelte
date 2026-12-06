@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import Aviso from "./Aviso.svelte";
+  import BotaoInfo from "./BotaoInfo.svelte";
   import Cartao from "./Cartao.svelte";
   import Icone from "./Icone.svelte";
   import ListaRecentes from "./ListaRecentes.svelte";
@@ -38,6 +39,8 @@
   const instrumentoTranspoe = $derived(instrumento !== "concerto");
   /** O cartão "Temporizador" começa fechado e não é lembrado; o TEMPO escolhido (até parar, 10, 20 ou 30 s) é lembrado neste aparelho. */
   let temporizadorAberto = $state(false);
+  let infoTemporizador = $state(false);
+  let infoSomReal = $state(false);
   let limite = $state<Limite>(0);
   /** Segundos que faltam para o tom parar sozinho, ou nulo sem contagem (até parar, ou nada tocando). */
   let restante = $state<number | null>(null);
@@ -209,7 +212,13 @@
   {#if erroAudio}<Aviso tipo="erro">{t("player.erro_audio")}</Aviso>{/if}
 
   <Cartao titulo={t("afinador.outra_nota")} resumo={`${nomeNota} · ${hz(freqNota)} Hz`} bind:aberto={outraAberta} grade>
-    {#if instrumentoTranspoe}<p class="meta som-real" id="som-real">{t("afinador.som_real")}</p>{/if}
+    {#if instrumentoTranspoe}
+      <div class="linha-info" id="linha-som-real">
+        <span class="meta">{t("afinador.som_real_rotulo")}</span>
+        <BotaoInfo bind:aberto={infoSomReal} controla="som-real" rotulo={t("ajustes.explicacao", { secao: t("afinador.som_real_rotulo") })} />
+      </div>
+      {#if infoSomReal}<p class="meta som-real" id="som-real">{t("afinador.som_real")}</p>{/if}
+    {/if}
     <fieldset class="opcoes" aria-label={t("afinador.outra_nota")}>
       {#each Array.from({ length: 12 }, (_, n) => n) as n (n)}
         <label class:ativo={classe === n}>
@@ -242,7 +251,11 @@
   </Cartao>
 
   <Cartao id="cartao-temporizador" titulo={t("afinador.temporizador")} resumo={limite === 0 ? t("afinador.desligado") : `${limite} s`} bind:aberto={temporizadorAberto} grade>
-    <p class="meta" id="rotulo-limite">{t("afinador.parar_sozinho")}</p>
+    <div class="linha-info">
+      <p class="meta" id="rotulo-limite">{t("afinador.parar_sozinho")}</p>
+      <BotaoInfo bind:aberto={infoTemporizador} controla="temporizador-vale" rotulo={t("ajustes.explicacao", { secao: t("afinador.temporizador") })} />
+    </div>
+    {#if infoTemporizador}<p class="meta" id="temporizador-vale">{t("afinador.temporizador_vale")}</p>{/if}
     <fieldset class="tempos" aria-labelledby="rotulo-limite">
       <Segmentado
         nome="limite"
@@ -254,7 +267,6 @@
         }}
       />
     </fieldset>
-    <p class="meta">{t("afinador.temporizador_vale")}</p>
   </Cartao>
 
   <QualNota {ativa} bind:ouvindo bind:instrumento aoComecar={parar} />
@@ -275,6 +287,8 @@
 </div>
 
 <style>
+  .linha-info { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .linha-info p { margin: 0; }
   .afinador { display: grid; gap: var(--espaco-g); }
   .afinador > p { margin: 0; }
   .grande { position: relative; overflow: hidden; min-height: var(--toque-grande); font-size: 1.15rem; gap: var(--espaco); }

@@ -260,6 +260,7 @@ export const es: Dicionario = {
   "afinador.afinado": "afinado",
   "afinador.baixo": "bajo",
   "afinador.alto": "alto",
+  "afinador.som_real_rotulo": "Sonido real (concierto)",
   "afinador.som_real": "Sonido real (concierto): la nota que suena, no la que lee en su instrumento.",
   "afinador.soa": "Suena: {nota}",
   "afinador.valor_texto": "{cents}, {nota}",
