@@ -11,7 +11,7 @@ SAIDA    pasta onde ficam, para cada hino, hino-<número>.svg (RETRATO) e hino-<
 resultado **não vai para o Git** (as partituras são do autor das transcrições, como as letras).
 
 O MuseScore é procurado, nesta ordem: --musescore, a variável BM_MUSESCORE, os comandos mscore/musescore4/musescore
-no PATH e o Flatpak org.musescore.MuseScore. Ele roda sem janela (QT_QPA_PLATFORM=offscreen), com limite de tempo por hino
+no PATH e o Flatpak org.musescore.MuseScore. `--musescore` aceita um texto (dividido como no shell) ou, repetido, um argumento por vez (caminho com espaço). Ele roda sem janela (QT_QPA_PLATFORM=offscreen), com limite de tempo por hino
 (--tempo, em segundos). Se um hino falha, o motivo é impresso e o lote continua; o código de saída é 1 se algum falhou.
 
 **Duas versões de cada partitura.** O SVG é pré-desenhado, então as quebras de linha são FIXAS: ele não reorganiza os compassos quando a
@@ -183,7 +183,7 @@ def montar_parser() -> argparse.ArgumentParser:
     ap.add_argument("--largura-paisagem", type=inteiro_positivo, default=LARGURA_PAISAGEM, help=f"largura da página da PAISAGEM (padrão {LARGURA_PAISAGEM})")
     ap.add_argument("--so-retrato", action="store_true", help="não gera a versão de paisagem")
     ap.add_argument("--escala", type=inteiro_positivo, default=40, help="escala do Verovio, em %% (padrão 40)")
-    ap.add_argument("--musescore", help='comando do MuseScore, por exemplo "flatpak run org.musescore.MuseScore"')
+    ap.add_argument("--musescore", action="append", help='comando do MuseScore, por exemplo "flatpak run org.musescore.MuseScore"; com caminho com espaço, repita a opção, um argumento por vez')
     ap.add_argument("--tempo", type=inteiro_positivo, default=TEMPO_LIMITE, help=f"limite de segundos por hino no MuseScore (padrão {TEMPO_LIMITE})")
     return ap
 
