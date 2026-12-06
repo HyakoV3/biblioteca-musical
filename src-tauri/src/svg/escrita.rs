@@ -48,24 +48,28 @@ struct Posicao<'a> {
 }
 
 fn escrever_atributos(no: Node, pos: Posicao, saida: &mut String) -> Result<(), String> {
-    let Posicao { nome, nivel } = pos;
     for a in no.attributes() {
-        let completo = nome_do_atributo(&a, nome)?;
-        if !ATRIBUTOS.contains(&completo.as_str()) {
-            return Err(erro("svg_atributo", &[completo, nome.to_string()]));
-        }
-        if nivel == 0 && !atributo_do_raiz(&completo)? {
+        let Some((completo, valor)) = atributo_final(&a, pos)? else {
             continue;
-        }
-        let valor = valor_final(&completo, a.value())
-            .map_err(|m| erro("svg_valor", &[completo.clone(), nome.to_string(), m]))?;
-        saida.push(' ');
-        saida.push_str(&completo);
-        saida.push_str("=\"");
-        escapar(&valor, true, saida);
-        saida.push('"');
+        };
+        saida.push_str(&format!(" {completo}=\"{}\"", escapar(&valor, true)));
     }
     Ok(())
+}
+
+/// O nome e o valor com que o atributo sai; `None` quando o app o descarta (o `overflow` do `<svg>` raiz).
+fn atributo_final(a: &Attribute, pos: Posicao) -> Result<Option<(String, String)>, String> {
+    let Posicao { nome, nivel } = pos;
+    let completo = nome_do_atributo(a, nome)?;
+    if !ATRIBUTOS.contains(&completo.as_str()) {
+        return Err(erro("svg_atributo", &[completo, nome.to_string()]));
+    }
+    if nivel == 0 && !atributo_do_raiz(&completo)? {
+        return Ok(None);
+    }
+    let valor = valor_final(&completo, a.value())
+        .map_err(|m| erro("svg_valor", &[completo.clone(), nome.to_string(), m]))?;
+    Ok(Some((completo, valor)))
 }
 
 /// O nome do atributo como sai na página: sem espaço de nomes, ou `xml:...`. Outro espaço de nomes é recusado.
@@ -96,7 +100,7 @@ fn escrever_filhos(no: Node, pos: Posicao, saida: &mut String) -> Result<(), Str
             // O CSS do pacote é descartado (ver o cabeçalho): quem o escreveu não decide nada na página.
             NodeType::Element if is_style(filho) => {}
             NodeType::Element => escrever(filho, nivel + 1, saida)?,
-            NodeType::Text => escrever_texto(filho.text().unwrap_or(""), nome, saida)?,
+            NodeType::Text => saida.push_str(&escrever_texto(filho.text().unwrap_or(""), nome)?),
             NodeType::Comment => return Err(erro("svg_comentario", &[])),
             NodeType::PI => return Err(erro("svg_instrucao", &[])),
             NodeType::Root => {}
@@ -106,13 +110,14 @@ fn escrever_filhos(no: Node, pos: Posicao, saida: &mut String) -> Result<(), Str
 }
 
 /// Em `<text>` e `<tspan>` o espaço entre os filhos é mantido (faz parte de como o texto é desenhado); nos demais, só pode haver espaço.
-fn escrever_texto(texto: &str, nome: &str, saida: &mut String) -> Result<(), String> {
+fn escrever_texto(texto: &str, nome: &str) -> Result<String, String> {
     if COM_TEXTO.contains(&nome) {
-        escapar(texto, false, saida);
-    } else if !texto.trim().is_empty() {
-        return Err(erro("svg_texto", &[nome.to_string()]));
+        Ok(escapar(texto, false))
+    } else if texto.trim().is_empty() {
+        Ok(String::new())
+    } else {
+        Err(erro("svg_texto", &[nome.to_string()]))
     }
-    Ok(())
 }
 
 /// `<style>` do espaço de nomes do SVG (um `<style>` de outro espaço de nomes não é descartado: é recusado em `escrever`).

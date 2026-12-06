@@ -67,24 +67,24 @@ fn e_use(no: &Node) -> bool {
 /// O primeiro elemento de cada `id` do documento.
 fn elementos_por_id<'a, 'i>(doc: &'a Document<'i>) -> HashMap<&'a str, Node<'a, 'i>> {
     let mut por_id = HashMap::new();
-    for n in doc.descendants().filter(|n| n.is_element()) {
-        if let Some(id) = n.attribute("id") {
-            por_id.entry(id).or_insert(n);
-        }
+    for (id, n) in doc
+        .descendants()
+        .filter_map(|n| Some((n.attribute("id")?, n)))
+    {
+        por_id.entry(id).or_insert(n);
     }
     por_id
 }
 
 /// Comentário e instrução de processamento fora do elemento raiz: recusados.
 fn sem_comentario_na_raiz(doc: &Document) -> Result<(), String> {
-    for no in doc.root().children() {
-        match no.node_type() {
-            NodeType::Comment => return Err(erro("svg_comentario", &[])),
-            NodeType::PI => return Err(erro("svg_instrucao", &[])),
-            _ => {}
-        }
-    }
-    Ok(())
+    doc.root()
+        .children()
+        .try_for_each(|no| match no.node_type() {
+            NodeType::Comment => Err(erro("svg_comentario", &[])),
+            NodeType::PI => Err(erro("svg_instrucao", &[])),
+            _ => Ok(()),
+        })
 }
 
 /// Recusa o `<use>` cujo alvo é, ou contém, outro `<use>`. O navegador resolve cada `<use>` copiando o alvo; um alvo que também usa
@@ -92,17 +92,19 @@ fn sem_comentario_na_raiz(doc: &Document) -> Result<(), String> {
 /// para `<symbol>` ou `<g>` sem `<use>` dentro.
 fn sem_use_encadeado(doc: &Document) -> Result<(), String> {
     let por_id = elementos_por_id(doc);
-    for uso in doc.descendants().filter(e_use) {
-        let Some(id) = uso.attribute("href").and_then(|h| h.strip_prefix('#')) else {
-            continue;
-        };
-        if let Some(alvo) = por_id.get(id)
-            && alvo.descendants().any(|n| e_use(&n))
-        {
-            return Err(erro("svg_use_encadeado", &[id.to_string()]));
-        }
+    let encadeado = doc
+        .descendants()
+        .filter(e_use)
+        .filter_map(|uso| uso.attribute("href")?.strip_prefix('#'))
+        .find(|id| {
+            por_id
+                .get(id)
+                .is_some_and(|alvo| alvo.descendants().any(|n| e_use(&n)))
+        });
+    match encadeado {
+        Some(id) => Err(erro("svg_use_encadeado", &[id.to_string()])),
+        None => Ok(()),
     }
-    Ok(())
 }
 
 #[cfg(test)]

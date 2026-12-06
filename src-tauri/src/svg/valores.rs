@@ -64,14 +64,24 @@ fn sem_proibidos(valor: &str) -> Result<String, String> {
     }
 }
 
-pub(super) fn escapar(texto: &str, atributo: bool, saida: &mut String) {
+/// O texto pronto para a saída, com `&`, `<` e `>` (e `"` num atributo) trocados pelas entidades.
+pub(super) fn escapar(texto: &str, atributo: bool) -> String {
+    let mut saida = String::with_capacity(texto.len());
     for c in texto.chars() {
-        match c {
-            '&' => saida.push_str("&amp;"),
-            '<' => saida.push_str("&lt;"),
-            '>' => saida.push_str("&gt;"),
-            '"' if atributo => saida.push_str("&quot;"),
-            _ => saida.push(c),
+        match entidade(c, atributo) {
+            Some(e) => saida.push_str(e),
+            None => saida.push(c),
         }
+    }
+    saida
+}
+
+fn entidade(c: char, atributo: bool) -> Option<&'static str> {
+    match c {
+        '&' => Some("&amp;"),
+        '<' => Some("&lt;"),
+        '>' => Some("&gt;"),
+        '"' if atributo => Some("&quot;"),
+        _ => None,
     }
 }
