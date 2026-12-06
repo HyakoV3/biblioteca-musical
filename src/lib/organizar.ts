@@ -70,12 +70,9 @@ export function filtrar(lista: readonly MetaGravacao[], c: Consulta, chaveDe: (m
   const palavras = busca && numero === null ? busca.split(" ").filter(Boolean) : [];
   return lista.filter((m) => {
     if (!passaNoFiltro(m, c.filtro)) return false;
-    if (numero !== null) {
-      const x = contextoValido(m.contexto);
-      return x?.origem === "hino" && x.hino?.numero === numero;
-    }
-    if (palavras.length === 0) return true;
-    const chave = chaveDe(m);
+    const x = numero === null ? null : contextoValido(m.contexto);
+    if (numero !== null) return x?.origem === "hino" && x.hino?.numero === numero;
+    const chave = palavras.length === 0 ? "" : chaveDe(m); // sem palavras, `every` já dá `true`
     return palavras.every((p) => chave.includes(p));
   });
 }

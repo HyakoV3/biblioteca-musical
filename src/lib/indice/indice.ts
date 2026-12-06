@@ -83,9 +83,8 @@ export function appAceita(appMinimo: unknown, appVersao: string): boolean {
 /** Valida o JSON já lido. `null` se o índice não serve (não é objeto, formato de outra versão ou exige um app mais novo); senão, só as partes íntegras. */
 export function validar(bruto: unknown, appVersao: string): Indice | null {
   if (!ehObjeto(bruto) || bruto.versao !== VERSAO_DO_INDICE || !appAceita(bruto.appMinimo, appVersao)) return null;
-  const indice: Indice = {};
   const hinario = ehObjeto(bruto.hinario) ? pacoteSimples(bruto.hinario.pacote) : null;
-  if (hinario) indice.hinario = hinario;
+  const indice: Indice = hinario ? { hinario } : {};
   const partituras = validos(ehObjeto(bruto.partituras) ? bruto.partituras.pacotes : undefined, pacoteDoTom);
   if (partituras.length > 0) indice.partituras = partituras;
   const sons = validos(ehObjeto(bruto.sons) ? bruto.sons.pacotes : undefined, pacoteDeSom);
