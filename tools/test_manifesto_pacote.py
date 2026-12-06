@@ -33,6 +33,11 @@ class GuardaDeTamanho(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "recusa baixar acima de 100"):
                 pacote.montar_pacote(LINK, self._zip(pasta, 101), REGRAS)
 
+    def test_acima_do_limite_nao_le_o_arquivo(self):
+        with tempfile.TemporaryDirectory() as pasta, mock.patch.object(pacote, "LIMITE_ZIP", 100), mock.patch.object(Path, "read_bytes", side_effect=AssertionError("não devia ler")):
+            with self.assertRaises(ValueError):
+                pacote.montar_pacote(LINK, self._zip(pasta, 101), REGRAS)
+
     def test_o_limite_e_o_mesmo_do_app(self):
         # LIMITE_ZIP em src/lib/sons/extrair.ts: 100 MiB.
         extrair = (AQUI.parent / "src" / "lib" / "sons" / "extrair.ts").read_text(encoding="utf-8")

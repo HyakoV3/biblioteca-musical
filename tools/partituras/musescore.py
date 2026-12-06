@@ -3,6 +3,7 @@ import os
 import shlex
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 TEMPO_LIMITE = 180  # segundos por hino no MuseScore (nos hinos de amostra ele leva menos de 1 s)
@@ -24,7 +25,10 @@ def _flatpak(entrada: Path, trabalho: Path):
 def _dividir(texto: str, windows: bool) -> list[str]:
     """O comando escrito como texto vira uma lista de argumentos. No Windows a barra invertida do caminho é mantida e as aspas em volta de cada pedaço são tiradas
     (o `shlex` do Linux trataria a barra como escape)."""
-    pedacos = shlex.split(texto, posix=not windows)
+    try:
+        pedacos = shlex.split(texto, posix=not windows)
+    except ValueError as e:  # aspas sem fechar: sai com a mensagem (o padrão dos scripts de tools/ para entrada errada), em vez de um traceback
+        sys.exit(f"erro: o comando do MuseScore tem aspas sem fechar ({e}): {texto!r}")
     return [p[1:-1] if windows and len(p) > 1 and p[0] == p[-1] and p[0] in "\"'" else p for p in pedacos]
 
 

@@ -35,6 +35,12 @@ class AcharMusescore(unittest.TestCase):
         texto = '"C:\\Program Files\\MuseScore 4\\MuseScore4.exe" --x'
         self.assertEqual(g._dividir(texto, windows=True), ["C:\\Program Files\\MuseScore 4\\MuseScore4.exe", "--x"])
 
+    def test_aspas_sem_fechar_dao_um_erro_claro_e_nao_um_traceback(self):
+        with self.assertRaisesRegex(SystemExit, "aspas sem fechar"):
+            g._dividir('"C:\\Program Files\\MuseScore 4\\MuseScore4.exe --x', windows=True)
+        with self.assertRaisesRegex(SystemExit, "aspas sem fechar"):
+            g.achar_musescore(self.entrada, self.trabalho, 'meu "mscore --x')
+
     def test_no_linux_o_texto_e_dividido_como_no_shell(self):
         self.assertEqual(g._dividir("flatpak run 'org.musescore.MuseScore'", windows=False), ["flatpak", "run", "org.musescore.MuseScore"])
 
