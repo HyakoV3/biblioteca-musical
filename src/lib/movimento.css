@@ -38,6 +38,13 @@ li > a,
     background-color var(--duracao) ease;
 }
 
+/* A faixa "afinado" do "Qual nota é essa?" (I-50): a tinta da zona troca em ~150 ms (0 com movimento reduzido). */
+.faixa {
+  transition:
+    background-color var(--duracao) ease,
+    border-width var(--duracao) ease;
+}
+
 /* A barra de nível do botão Gravar (cresce do centro) acompanha o medidor sem tremer. */
 .nivel {
   transition: width var(--duracao) linear;

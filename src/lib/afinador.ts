@@ -87,6 +87,26 @@ export type Palavra = "afinado" | "baixo" | "alto";
 export const palavraDeAfinacao = (cents: number, tolerancia: number = AFINADO_CENTS): Palavra | null =>
   !Number.isFinite(cents) ? null : Math.abs(cents) <= tolerancia ? "afinado" : cents < 0 ? "baixo" : "alto";
 
+/** Limite da zona "perto" (I-50): de ±5 a ±15 cents é "perto"; além, "longe". Hipótese a conferir com o instrumento. */
+export const PERTO_CENTS = 15;
+/** Folga da histerese entre "perto" e "longe" (I-50): entra em "perto" a (15 − folga) e só sai depois de (15 + folga), para o vibrato não piscar a cor no limite. */
+export const ZONA_FOLGA_CENTS = 1;
+
+export type Zona = "dentro" | "perto" | "longe";
+/**
+ * A zona de afinação da faixa (I-50), a partir dos cents CALMOS (o mesmo valor da palavra): "dentro" (±`AFINADO_CENTS`), "perto" (até `PERTO_CENTS`) ou "longe".
+ * A borda de "dentro" NÃO tem histerese: é a da palavra ("Afinado"), para a cor e a palavra nunca discordarem (o valor calmo já tem a sua zona morta).
+ * A borda entre "perto" e "longe" tem histerese de `ZONA_FOLGA_CENTS` a partir da zona `anterior`: de "perto" só sai depois de 16 cents, e de "longe" só entra a 14.
+ * Sem `anterior`, vale o limite exato. Leitura inválida (NaN): nulo, e a faixa fica sem tinta.
+ */
+export function zonaDeAfinacao(cents: number, anterior: Zona | null = null): Zona | null {
+  if (!Number.isFinite(cents)) return null;
+  const c = Math.abs(cents);
+  if (c <= AFINADO_CENTS) return "dentro";
+  const limitePerto = anterior === "perto" ? PERTO_CENTS + ZONA_FOLGA_CENTS : anterior === "longe" ? PERTO_CENTS - ZONA_FOLGA_CENTS : PERTO_CENTS;
+  return c <= limitePerto ? "perto" : "longe";
+}
+
 /** As vizinhas de uma nota: a de baixo e a de cima (um semitom). */
 export const vizinhas = (midi: number): { abaixo: number; acima: number } => ({ abaixo: midi - 1, acima: midi + 1 });
 

@@ -29,6 +29,7 @@ usa cor fixa; todos usam estes nomes.
 | `--ouro-linha` | Linhas e marcas douradas: barra de progresso, aba selecionada, ⚑ do final e contorno da parte que toca. No claro é mais escuro (`#946200`) porque o `#f8b000` tem só 1,8:1 sobre o fundo claro |
 | `--perigo` | Ações destrutivas e avisos de erro |
 | `--sucesso` | Avisos de sucesso |
+| `--aviso` | Laranja de "quase": só como tinta de fundo (22% sobre `--superficie`) da faixa "afinado" do "Qual nota é essa?" quando está perto (5 a 15 cents). Claro `#c2570c`, escuro `#ffa657`; no alto contraste existe (`#ffff00`), mas não se usa tinta |
 | `--foco` | Anel de foco |
 
 ## Medidas repetidas
