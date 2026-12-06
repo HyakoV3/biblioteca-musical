@@ -88,7 +88,6 @@ fn importar_zip_com_progresso(
     let _tranca = hinario::trancar();
     let mut zip = abrir_zip(bytes, lim)?;
     let svgs = listar_svgs(&mut zip, lim)?;
-
     let (hinario, hinos) = hinario_instalado(destino.dir)?;
 
     // Os outros tons já instalados, lidos ANTES da troca: se a leitura falhar, nada mudou no disco (depois da troca não se relê).
