@@ -24,9 +24,7 @@ impl Trilha {
         if fim_liga && let Some(i) = self.pendentes.iter().position(|(m, _)| *m == midi) {
             let (_, idx) = self.pendentes.remove(i);
             self.notas[idx].dur += dur;
-            if ini_liga {
-                self.pendentes.push((midi, idx));
-            }
+            self.pendentes.extend(ini_liga.then_some((midi, idx)));
             return;
         }
         self.notas.push(Evento { inicio, dur, midi });
@@ -65,9 +63,10 @@ impl Camadas {
         };
         for (c, acordes) in camadas.into_iter().enumerate() {
             let (notas, pausas) = ler_camada(c, &acordes);
-            if !notas.is_empty() {
-                lidas.pausas.extend(pausas); // camada só de pausas não conta: não tem voz a calar
-            }
+            // camada só de pausas não conta: não tem voz a calar
+            lidas
+                .pausas
+                .extend(pausas.into_iter().filter(|_| !notas.is_empty()));
             lidas.eventos.extend(notas);
         }
         lidas
@@ -85,19 +84,8 @@ impl Camadas {
         cortes
     }
 
-    fn intervalo(&self, de: i64, ate: i64) -> Option<Intervalo> {
-        let eventos = &self.eventos;
-        let mut todos: Vec<usize> = (0..eventos.len())
-            .filter(|&i| {
-                chave(eventos[i].inicio) <= de && chave(eventos[i].inicio + eventos[i].dur) >= ate
-            })
-            .collect();
-        if todos.is_empty() {
-            return None;
-        }
-        todos.sort_by(|&x, &y| eventos[y].midi.cmp(&eventos[x].midi).then(x.cmp(&y)));
-        let mut distintos = todos.clone();
-        distintos.dedup_by_key(|i| eventos[*i].midi);
+    /// Quantas camadas estão em pausa escrita durante todo o trecho `de..ate`.
+    fn camadas_em_pausa(&self, de: i64, ate: i64) -> usize {
         let mut em_pausa: Vec<usize> = self
             .pausas
             .iter()
@@ -106,12 +94,34 @@ impl Camadas {
             .collect();
         em_pausa.sort_unstable();
         em_pausa.dedup();
+        em_pausa.len()
+    }
+
+    /// Os índices das notas que soam durante todo o trecho `de..ate`.
+    fn notas_ativas(&self, de: i64, ate: i64) -> Vec<usize> {
+        let eventos = &self.eventos;
+        (0..eventos.len())
+            .filter(|&i| {
+                chave(eventos[i].inicio) <= de && chave(eventos[i].inicio + eventos[i].dur) >= ate
+            })
+            .collect()
+    }
+
+    fn intervalo(&self, de: i64, ate: i64) -> Option<Intervalo> {
+        let eventos = &self.eventos;
+        let mut todos = self.notas_ativas(de, ate);
+        if todos.is_empty() {
+            return None;
+        }
+        todos.sort_by(|&x, &y| eventos[y].midi.cmp(&eventos[x].midi).then(x.cmp(&y)));
+        let mut distintos = todos.clone();
+        distintos.dedup_by_key(|i| eventos[*i].midi);
         Some(Intervalo {
             de,
             ate,
             distintos,
             todos,
-            em_pausa: em_pausa.len(),
+            em_pausa: self.camadas_em_pausa(de, ate),
         })
     }
 
@@ -126,16 +136,13 @@ impl Camadas {
 /// As notas de UMA camada, com as ligaduras unidas, e as pausas escritas dela.
 fn ler_camada(camada: usize, acordes: &[Acorde]) -> (Vec<Evento>, Vec<Pausa>) {
     let mut trilha = Trilha::default();
-    let mut pausas = vec![];
-    for a in acordes {
-        if a.notas.is_empty() {
-            pausas.push((camada, chave(a.inicio), chave(a.inicio + a.dur)));
-            continue;
-        }
-        for &nota in &a.notas {
-            trilha.registrar(a, nota);
-        }
-    }
+    let pausas = (acordes.iter())
+        .filter(|a| a.notas.is_empty())
+        .map(|a| (camada, chave(a.inicio), chave(a.inicio + a.dur)))
+        .collect();
+    (acordes.iter())
+        .flat_map(|a| a.notas.iter().map(move |&nota| (a, nota)))
+        .for_each(|(a, nota)| trilha.registrar(a, nota));
     (trilha.notas, pausas)
 }
 
@@ -228,6 +235,27 @@ impl Linha<'_> {
     }
 }
 
+/// Quantas vozes saem com o `limite` (se ele vale e é menor que o total) e quantos trechos têm notas omitidas por causa dele.
+fn aplicar_limite(limite: Option<usize>, intervalos: &[Intervalo]) -> (usize, usize) {
+    let total = vozes_do_trecho_mais_cheio(intervalos);
+    match limite.filter(|&l| l > 0 && l < total) {
+        Some(l) => (
+            l,
+            intervalos.iter().filter(|i| i.distintos.len() > l).count(),
+        ),
+        None => (total, 0),
+    }
+}
+
+/// Quantas vozes o trecho mais cheio tem, sem o limite.
+fn vozes_do_trecho_mais_cheio(intervalos: &[Intervalo]) -> usize {
+    intervalos
+        .iter()
+        .map(|i| i.distintos.len())
+        .max()
+        .unwrap_or(0)
+}
+
 /// Junta as camadas de uma pauta e separa em vozes pela altura das notas que soam juntas:
 /// a mais aguda é a voz 1, a mais grave a última. Se só uma nota soa, ela é repetida nas
 /// demais vozes (uníssono). Uma nota longa continua sendo uma nota só enquanto ficar na
@@ -240,17 +268,8 @@ pub(crate) fn dividir_em_vozes(
 ) -> (Vec<Vec<Evento>>, usize) {
     let camadas = Camadas::ler(camadas);
     let intervalos = camadas.intervalos();
-    let vozes_total = intervalos
-        .iter()
-        .map(|i| i.distintos.len())
-        .max()
-        .unwrap_or(0);
-    let mut max = vozes_total;
-    let mut omitidos = 0;
-    if let Some(l) = limite.filter(|&l| l > 0 && l < max) {
-        omitidos = intervalos.iter().filter(|i| i.distintos.len() > l).count();
-        max = l;
-    }
+    let vozes_total = vozes_do_trecho_mais_cheio(&intervalos);
+    let (max, omitidos) = aplicar_limite(limite, &intervalos);
     let montador = Montador {
         camadas: &camadas,
         intervalos: &intervalos,

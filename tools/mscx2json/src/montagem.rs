@@ -15,6 +15,13 @@ fn quebras_ate(respiracoes: &[f64], t: f64) -> usize {
     respiracoes.iter().filter(|&&r| r <= t + EPS).count()
 }
 
+/// A palavra que cada sílaba abre.
+fn palavras_abertas(silabas: &[Silaba]) -> Vec<String> {
+    (0..silabas.len())
+        .map(|i| palavra_a_partir(silabas, i))
+        .collect()
+}
+
 /// Por estrofe, quantas respirações são seguidas de maiúscula (a palavra que cada sílaba abre está em `palavras`). Só com duas
 /// ou mais a maiúscula vale como pista de começo de verso.
 fn contar_maiusculas(
@@ -24,16 +31,14 @@ fn contar_maiusculas(
 ) -> BTreeMap<u32, usize> {
     let mut vistas: BTreeMap<u32, usize> = BTreeMap::new();
     let mut maiusculas: BTreeMap<u32, usize> = BTreeMap::new();
-    for (i, sil) in silabas.iter().enumerate() {
+    let apos_respiracao_nova = silabas.iter().enumerate().filter(|(_, sil)| {
         let quebras = quebras_ate(respiracoes, sil.t);
         let vista = vistas.entry(sil.verso).or_insert(0);
-        if quebras > *vista {
-            *vista = quebras;
-            // Mesma condição de `comeca_verso`, sem a linha anterior (ainda não existe): nome reverencial não é pista.
-            if comeca_verso(&palavras[i], "") {
-                *maiusculas.entry(sil.verso).or_insert(0) += 1;
-            }
-        }
+        quebras > std::mem::replace(vista, (*vista).max(quebras))
+    });
+    // Mesma condição de `comeca_verso`, sem a linha anterior (ainda não existe): nome reverencial não é pista.
+    for (_, sil) in apos_respiracao_nova.filter(|(i, _)| comeca_verso(&palavras[*i], "")) {
+        *maiusculas.entry(sil.verso).or_insert(0) += 1;
     }
     maiusculas
 }
@@ -107,17 +112,15 @@ impl Estrofe {
         }
     }
 
-    /// Escreve o texto da sílaba na última linha e devolve a marca dele.
+    /// Escreve o texto da sílaba na última linha e devolve a marca dele. Linhas vazias só podem sobrar no fim (uma quebra nunca abre
+    /// linha sobre linha vazia), então o índice da última é o mesmo da linha na letra pronta. As posições são em unidades UTF-16: é como
+    /// o JavaScript do app indexa o texto.
     fn escrever(&mut self, texto: &str, sil: &Silaba) -> Marca {
-        // Linhas vazias só podem sobrar no fim (uma quebra nunca abre linha sobre linha vazia), então o índice daqui
-        // é o mesmo da linha na letra pronta.
         let indice = self.linhas.len() - 1;
-        let espaco = self.espaco;
         let linha = self.linhas.last_mut().unwrap();
-        if espaco && !linha.is_empty() {
+        if self.espaco && !linha.is_empty() {
             linha.push(' ');
         }
-        // Posições em unidades UTF-16: é como o JavaScript do app indexa o texto.
         let de = linha.encode_utf16().count();
         linha.push_str(texto);
         self.espaco = !sil.continua;
@@ -186,12 +189,17 @@ fn juntar_estrofes(estrofes: BTreeMap<u32, Estrofe>) -> Vec<String> {
     }
     let mut saida = vec![];
     for (verso, e) in ordem {
-        if !saida.is_empty() {
-            saida.push(String::new());
-        }
+        separar_estrofe(&mut saida);
         saida.extend(rotular(verso, e.linhas));
     }
     saida
+}
+
+/// Entre uma estrofe e a seguinte vai uma linha vazia (a primeira não leva).
+fn separar_estrofe(saida: &mut Vec<String>) {
+    if !saida.is_empty() {
+        saida.push(String::new());
+    }
 }
 
 /// Monta a letra a partir das sílabas, **ordenadas pelo tempo da nota** (e não pela ordem no
@@ -208,11 +216,7 @@ pub(crate) fn montar_letra(
     silabas.sort_by(|a, b| a.t.total_cmp(&b.t).then(a.voz.cmp(&b.voz)));
     respiracoes.sort_by(|a, b| a.total_cmp(b));
     corrigir_silabas(&mut silabas);
-
-    // Pré-passo: a palavra que cada sílaba abre e, por estrofe, quantas respirações são seguidas de maiúscula.
-    let palavras: Vec<String> = (0..silabas.len())
-        .map(|i| palavra_a_partir(&silabas, i))
-        .collect();
+    let palavras = palavras_abertas(&silabas);
     let maiusculas = contar_maiusculas(&silabas, &palavras, &respiracoes);
     let mut letra = Letra {
         respiracoes: &respiracoes,
@@ -221,8 +225,9 @@ pub(crate) fn montar_letra(
         estrofes: BTreeMap::new(),
         marcas: vec![],
     };
-    for (i, sil) in silabas.iter().enumerate() {
-        letra.acrescentar(i, sil);
-    }
+    silabas
+        .iter()
+        .enumerate()
+        .for_each(|(i, sil)| letra.acrescentar(i, sil));
     (juntar_estrofes(letra.estrofes), letra.marcas)
 }

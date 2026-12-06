@@ -84,16 +84,18 @@ fn tuplo(c: Node, t: &mut f64, est: &mut Estado) -> Result<(), String> {
     Ok(())
 }
 
+/// O instante, em batidas, que um `<tick>` (MuseScore 2) marca, se o texto dele é um número.
+fn instante_do_tick(c: Node, divisao: f64) -> Option<f64> {
+    let ticks: f64 = c.text()?.trim().parse().ok()?;
+    Some(ticks / divisao)
+}
+
 /// O tempo e o ritmo: andamento, tercinas e o `tick` do MuseScore 2.
 fn ritmo(c: Node, t: &mut f64, est: &mut Estado) -> Result<(), String> {
     match c.tag_name().name() {
         "Tempo" if est.andamento.is_none() => andamento(c, est),
         "Tuplet" => tuplo(c, t, est)?,
-        "tick" if est.plano => {
-            if let Some(v) = c.text().and_then(|x| x.trim().parse::<f64>().ok()) {
-                *t = v / est.divisao;
-            }
-        }
+        "tick" if est.plano => *t = instante_do_tick(c, est.divisao).unwrap_or(*t),
         "endTuplet" => {
             est.tuplos.pop();
         }

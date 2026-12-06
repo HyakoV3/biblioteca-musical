@@ -26,10 +26,7 @@ pub(crate) fn refrao_com_estrofe_trocada(silabas: &mut [Silaba]) -> usize {
     if contagem.len() < 2 {
         return 0;
     }
-    let (alvo, _) = contagem.iter().fold(
-        (0, 0),
-        |(av, ac), (&v, &c)| if c > ac { (v, c) } else { (av, ac) },
-    );
+    let alvo = estrofe_com_mais_silabas(&contagem);
     let mut mudaram = 0;
     for s in silabas
         .iter_mut()
@@ -39,4 +36,13 @@ pub(crate) fn refrao_com_estrofe_trocada(silabas: &mut [Silaba]) -> usize {
         mudaram += 1;
     }
     mudaram
+}
+
+/// A estrofe com mais sílabas (empate: o menor número).
+fn estrofe_com_mais_silabas(contagem: &BTreeMap<u32, usize>) -> u32 {
+    let (alvo, _) = contagem.iter().fold(
+        (0, 0),
+        |(av, ac), (&v, &c)| if c > ac { (v, c) } else { (av, ac) },
+    );
+    alvo
 }

@@ -164,21 +164,26 @@ fn ler_hino(chave: &str, lista: &Value) -> Result<(u32, Vec<Correcao>), String> 
 /// sílabas...) é um erro, para o arquivo do responsável não falhar em silêncio.
 pub fn ler(texto: &str) -> Result<Correcoes, String> {
     let raiz: Value = serde_json::from_str(texto).map_err(|e| format!("JSON inválido: {e}"))?;
-    if let Some(v) = raiz.get("versao")
-        && v.as_u64() != Some(1)
-    {
-        return Err("só a \"versao\" 1 é suportada".into());
-    }
+    conferir_versao(&raiz)?;
     let hinos = raiz
         .get("hinos")
         .and_then(Value::as_object)
         .ok_or("falta \"hinos\" (um objeto: número do hino -> lista de correções)")?;
+    let lidos = hinos
+        .iter()
+        .map(|(chave, lista)| ler_hino(chave, lista))
+        .collect::<Result<Vec<_>, _>>()?;
     let mut saida = Correcoes::new();
-    for (chave, lista) in hinos {
-        let (numero, correcoes) = ler_hino(chave, lista)?;
-        if !correcoes.is_empty() {
-            saida.entry(numero).or_default().extend(correcoes);
-        }
+    for (numero, correcoes) in lidos.into_iter().filter(|(_, c)| !c.is_empty()) {
+        saida.entry(numero).or_default().extend(correcoes);
     }
     Ok(saida)
+}
+
+/// A `versao`, se vier, tem que ser 1.
+fn conferir_versao(raiz: &Value) -> Result<(), String> {
+    match raiz.get("versao") {
+        Some(v) if v.as_u64() != Some(1) => Err("só a \"versao\" 1 é suportada".into()),
+        _ => Ok(()),
+    }
 }

@@ -75,14 +75,17 @@ fn instante_do_coro(silabas: &[Silaba], dono: u32, corte: f64) -> Option<f64> {
         .filter(|&i| silabas[i].verso == dono && com_letra(&silabas[i]))
         .collect();
     daestrofe.sort_by(|&a, &b| silabas[a].t.total_cmp(&silabas[b].t));
-    let mut inicio = daestrofe.iter().position(|&i| silabas[i].t > corte + EPS);
-    while let Some(k) = inicio {
-        if k == 0 || !silabas[daestrofe[k - 1]].continua {
-            break;
-        }
-        inicio = (k + 1 < daestrofe.len()).then_some(k + 1);
-    }
-    inicio.map(|k| silabas[daestrofe[k]].t)
+    let inicio = daestrofe.iter().position(|&i| silabas[i].t > corte + EPS)?;
+    let k = (inicio..daestrofe.len()).find(|&k| k == 0 || !silabas[daestrofe[k - 1]].continua)?;
+    Some(silabas[daestrofe[k]].t)
+}
+
+/// Quantas sílabas com letra da estrofe `dono` caem do instante `t_inicio` em diante.
+fn silabas_do_coro(silabas: &[Silaba], (dono, t_inicio): (u32, f64)) -> usize {
+    silabas
+        .iter()
+        .filter(|s| s.t >= t_inicio - EPS && s.verso == dono && com_letra(s))
+        .count()
 }
 
 /// Separa o refrão: tudo o que é cantado depois do último instante com estrofes juntas vira o **coro**, um bloco à parte da
@@ -97,10 +100,7 @@ pub(crate) fn separar_o_coro(silabas: &mut [Silaba]) -> usize {
     let Some(t_inicio) = instante_do_coro(silabas, dono, corte) else {
         return 0;
     };
-    let n = silabas
-        .iter()
-        .filter(|s| s.t >= t_inicio - EPS && s.verso == dono && com_letra(s))
-        .count();
+    let n = silabas_do_coro(silabas, (dono, t_inicio));
     if n < SILABAS_MINIMAS_DO_CORO {
         return 0;
     }

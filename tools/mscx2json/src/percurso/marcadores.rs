@@ -11,12 +11,9 @@ pub(crate) fn fecha_asteriscos_na_respiracao(
     t: f64,
 ) {
     pendentes.retain(|&i| {
-        if asteriscos[i] <= t + 1e-6 {
-            asteriscos[i] = t;
-            false
-        } else {
-            true
-        }
+        let fecha = asteriscos[i] <= t + 1e-6;
+        fecha.then(|| asteriscos[i] = t);
+        !fecha
     });
 }
 
@@ -25,12 +22,9 @@ pub(crate) fn fecha_asteriscos_na_respiracao(
 pub(crate) fn fecha_asterisco(est: &mut Estado, inicio: f64, fim: f64) {
     let asteriscos = &mut *est.asteriscos;
     est.asteriscos_pendentes.retain(|&i| {
-        if inicio >= asteriscos[i] - 1e-6 {
-            asteriscos[i] = fim;
-            false
-        } else {
-            true
-        }
+        let fecha = inicio >= asteriscos[i] - 1e-6;
+        fecha.then(|| asteriscos[i] = fim);
+        !fecha
     });
 }
 

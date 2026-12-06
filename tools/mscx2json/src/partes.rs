@@ -5,21 +5,23 @@ use crate::modelo::{Evento, Hino, Voz};
 /// "Parte I..IV" -> vozes do coro, na ordem do hinário.
 pub fn nomes_satb(h: &mut Hino) {
     // As vozes da passada do final precisam ter os mesmos nomes das da passada normal.
-    for v in h
-        .vozes
+    h.vozes
         .iter_mut()
         .chain(h.passada_final.iter_mut().flatten())
         .chain(h.introducao.iter_mut().flatten())
-    {
-        let novo = match v.nome.as_str() {
-            "Parte I" => "Soprano",
-            "Parte II" => "Contralto",
-            "Parte III" => "Tenor",
-            "Parte IV" => "Baixo",
-            _ => continue,
-        };
-        v.nome = novo.to_string();
-    }
+        .for_each(renomear_satb);
+}
+
+/// Troca o nome da voz pelo do coro, se for uma das quatro partes.
+fn renomear_satb(v: &mut Voz) {
+    let novo = match v.nome.as_str() {
+        "Parte I" => "Soprano",
+        "Parte II" => "Contralto",
+        "Parte III" => "Tenor",
+        "Parte IV" => "Baixo",
+        _ => return,
+    };
+    v.nome = novo.to_string();
 }
 
 pub(crate) fn e_romano(s: &str) -> bool {

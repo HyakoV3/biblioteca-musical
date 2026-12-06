@@ -27,15 +27,8 @@ fn indices_por_tempo(silabas: &[Silaba], verso: u32) -> Vec<usize> {
 /// Os índices das sílabas de uma estrofe, em ordem de tempo e sem a cópia da mesma sílaba vinda de outra camada
 /// (como `montar_letra` faz).
 fn sequencia(silabas: &[Silaba], verso: u32) -> Vec<usize> {
-    let mut seq: Vec<usize> = vec![];
-    for i in indices_por_tempo(silabas, verso) {
-        if let Some(&u) = seq.last()
-            && copia_de_outra_camada(&silabas[i], &silabas[u])
-        {
-            continue;
-        }
-        seq.push(i);
-    }
+    let mut seq = indices_por_tempo(silabas, verso);
+    seq.dedup_by(|i, u| copia_de_outra_camada(&silabas[*i], &silabas[*u]));
     seq
 }
 
@@ -72,9 +65,8 @@ fn ligar(silabas: &mut [Silaba], indices: &[usize], continua: bool) {
 fn efetivar(silabas: &mut [Silaba], seq: &[usize], inicio: usize, acao: &Acao) {
     match acao {
         Acao::Trocar { por, .. } => {
-            for (j, texto) in por.iter().enumerate() {
-                silabas[seq[inicio + j]].texto = texto.clone();
-            }
+            let alvos = seq[inicio..].iter().zip(por);
+            alvos.for_each(|(&i, texto)| silabas[i].texto = texto.clone());
         }
         Acao::Juntar(p) => ligar(silabas, &seq[inicio..inicio + p.len() - 1], true),
         Acao::Separar(p) => ligar(silabas, &seq[inicio..inicio + p.len() - 1], false),

@@ -6,6 +6,16 @@ use crate::montagem::montar_letra;
 use crate::vozes::dividir_em_vozes;
 use roxmltree::Document;
 
+/// A partitura tem alguma marca de repetição, salto ou volta?
+fn tem_repeticao(doc: &Document) -> bool {
+    doc.descendants().any(|n| {
+        matches!(
+            n.tag_name().name(),
+            "startRepeat" | "endRepeat" | "Jump" | "Volta"
+        )
+    })
+}
+
 impl Leitura<'_> {
     pub(crate) fn avisar_correcoes_sem_letra(&mut self) {
         if !self.ajustes.is_empty() && !self.correcoes_tentadas {
@@ -59,13 +69,7 @@ impl Leitura<'_> {
             ));
             return;
         }
-        let tem_repeticao = doc.descendants().any(|n| {
-            matches!(
-                n.tag_name().name(),
-                "startRepeat" | "endRepeat" | "Jump" | "Volta"
-            )
-        });
-        if !final_descartado && tem_repeticao {
+        if !final_descartado && tem_repeticao(doc) {
             self.avisos.push(
                 "há repetições/saltos numa estrutura não reconhecida: a partitura é lida uma vez, em ordem".to_string(),
             );

@@ -4,10 +4,11 @@ use crate::estrutura::Plano;
 use crate::leitura::Leitura;
 use crate::modelo::{Compassos, Hino, Marca, Sincronia, Voz, arredondar};
 use crate::recortes::{compassos_da_introducao, compassos_da_passada, recortar_inicio};
-use crate::sincronia::estrofes_da_passada;
+use crate::sincronia::Regua;
 use crate::tonalidade::{ler_armadura, modo_pelo_baixo, nome_da_tonalidade};
 use crate::xml::{texto_completo, texto_de_estilo};
 use roxmltree::Document;
+use std::collections::HashSet;
 
 /// Título: texto de moldura com estilo "Title"; senão o metadado workTitle; senão "Hino N".
 fn titulo_do_hino(doc: &Document, numero_hino: u32) -> String {
@@ -25,12 +26,11 @@ fn titulo_do_hino(doc: &Document, numero_hino: u32) -> String {
 
 /// Autoria: textos de moldura com estilo "Lyricist" e "Composer", sem repetir e na ordem do arquivo.
 fn autoria_do_hino(doc: &Document) -> Option<String> {
-    let mut nomes: Vec<String> = vec![];
-    for n in texto_de_estilo(doc, &["Lyricist", "Composer"]) {
-        if !nomes.contains(&n) {
-            nomes.push(n);
-        }
-    }
+    let mut vistos = HashSet::new();
+    let nomes: Vec<String> = texto_de_estilo(doc, &["Lyricist", "Composer"])
+        .into_iter()
+        .filter(|n| vistos.insert(n.clone()))
+        .collect();
     (!nomes.is_empty()).then(|| nomes.join(" · "))
 }
 
@@ -63,10 +63,13 @@ impl Recortes<'_> {
         if self.marcas.is_empty() || self.inicios.len() < 2 {
             return None;
         }
-        let normal = estrofes_da_passada(self.marcas, &self.trechos_normais(), self.inicios);
+        let inicios = self.inicios;
+        let regua = |segmentos| Regua { segmentos, inicios };
+        let trechos = self.trechos_normais();
+        let normal = regua(&trechos).estrofes(self.marcas);
         let final_ = self
             .plano_do_final()
-            .map(|p| estrofes_da_passada(self.marcas, &p.final_, self.inicios))
+            .map(|p| regua(&p.final_).estrofes(self.marcas))
             .filter(|f| !f.is_empty());
         (!normal.is_empty()).then_some(Sincronia {
             normal,
@@ -130,13 +133,11 @@ impl Leitura<'_> {
     }
 
     fn montar_hino(mut self, doc: &Document, fluxos: Fluxos) -> Hino {
-        let titulo = titulo_do_hino(doc, self.numero_hino);
-        let autoria = autoria_do_hino(doc);
         let (armadura, modo) = self.tonalidade(doc, fluxos.passada_final.as_deref());
         Hino {
             numero: self.numero_hino,
-            titulo,
-            autoria,
+            titulo: titulo_do_hino(doc, self.numero_hino),
+            autoria: autoria_do_hino(doc),
             andamento: self.andamento,
             armadura,
             modo,

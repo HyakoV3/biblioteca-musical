@@ -51,22 +51,16 @@ pub(crate) fn primeira_palavra(texto: &str) -> String {
 
 /// A palavra que começa na sílaba `i`: ela mais as seguintes da mesma estrofe enquanto a palavra continua ("Je" + "sus").
 pub(crate) fn palavra_a_partir(silabas: &[Silaba], i: usize) -> String {
-    let mut palavra = silabas[i].texto.clone();
-    let mut atual = i;
-    while silabas[atual].continua {
-        let (verso, t) = (silabas[i].verso, silabas[atual].t);
-        match silabas[atual + 1..]
-            .iter()
-            .position(|x| x.verso == verso && x.t > t + 1e-6)
-        {
-            Some(d) => {
-                atual += 1 + d;
-                palavra.push_str(&silabas[atual].texto);
-            }
-            None => break,
-        }
-    }
-    palavra
+    let verso = silabas[i].verso;
+    let seguinte = |atual: usize| {
+        let t = silabas[atual].t;
+        let d = (silabas[atual + 1..].iter()).position(|x| x.verso == verso && x.t > t + 1e-6);
+        d.map(|d| atual + 1 + d)
+    };
+    let cadeia = std::iter::successors(Some(i), |&atual| {
+        silabas[atual].continua.then(|| seguinte(atual)).flatten()
+    });
+    cadeia.map(|k| silabas[k].texto.as_str()).collect()
 }
 
 pub(crate) fn termina_com_pontuacao(linha: &str) -> bool {
