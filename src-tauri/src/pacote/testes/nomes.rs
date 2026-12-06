@@ -5,8 +5,15 @@ use crate::pacote::tipos::*;
 
 // ---- nomes ----
 
+/// Todos os nomes recusados (`None`).
+fn recusa_todos(nomes: &[&str]) {
+    for ruim in nomes {
+        assert_eq!(classificar(ruim), None, "{ruim:?}");
+    }
+}
+
 #[test]
-fn classifica_so_os_nomes_exatos() {
+fn aceita_a_paisagem_de_numero_canonico_e_recusa_o_resto() {
     // a versão de paisagem (opcional), do mesmo jeito: número canônico
     assert_eq!(
         classificar("partituras/hino-1-paisagem.svg"),
@@ -16,7 +23,7 @@ fn classifica_so_os_nomes_exatos() {
         classificar("partituras/hino-283-paisagem.svg"),
         Some(Entrada::Svg(283, Variante::Paisagem))
     );
-    for ruim in [
+    recusa_todos(&[
         "partituras/hino-0-paisagem.svg",
         "partituras/hino-01-paisagem.svg",
         "partituras/hino--paisagem.svg",
@@ -30,9 +37,11 @@ fn classifica_so_os_nomes_exatos() {
         "partituras/hino-1-paisagem",
         "partituras/sub/hino-1-paisagem.svg",
         "partituras/hino-1000000000-paisagem.svg",
-    ] {
-        assert_eq!(classificar(ruim), None, "{ruim:?}");
-    }
+    ]);
+}
+
+#[test]
+fn aceita_a_pasta_e_o_retrato_de_numero_canonico() {
     // o zip é só de partituras: o hinario.json NÃO é um nome aceito
     assert_eq!(classificar("hinario.json"), None);
     assert_eq!(classificar("partituras/"), Some(Entrada::Pasta));
@@ -48,7 +57,7 @@ fn classifica_so_os_nomes_exatos() {
         classificar("partituras/hino-999999999.svg"),
         Some(Entrada::Svg(999_999_999, Variante::Retrato))
     );
-    for ruim in [
+    recusa_todos(&[
         "",
         "/",
         "hinario.json/",
@@ -78,7 +87,5 @@ fn classifica_so_os_nomes_exatos() {
         "partituras/hino-1.timemap.json",
         "partituras/.hinario",
         "partituras/Leipzig.woff2",
-    ] {
-        assert_eq!(classificar(ruim), None, "{ruim:?}");
-    }
+    ]);
 }
