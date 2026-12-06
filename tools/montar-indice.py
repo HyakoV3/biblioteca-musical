@@ -32,24 +32,65 @@ LIMITE_PACOTE = 100 * 1024 * 1024  # LIMITE_DO_PACOTE_BYTES em src/lib/indice/in
 TONS = ("do", "re", "mib-2s", "fa", "sol", "la", "sib")  # TONS em src/lib/partituras/tipos.ts
 
 
-def _validar_pacote(rotulo: str, p: dict, com_arquivo: bool = True) -> None:
-    """Levanta ValueError se o pacote não passaria na validação do app (src/lib/indice/indice.ts): o app descarta em silêncio o que não passa."""
-    if not isinstance(p, dict):
-        raise ValueError(f"{rotulo}: entrada que não é um objeto")
+def _validar_url(rotulo: str, p: dict) -> None:
     url = p.get("url")
     if not isinstance(url, str) or not url.startswith(PREFIXO):
         raise ValueError(f"{rotulo}: o endereço precisa ser um arquivo do release de {PREFIXO}")
     resto = url[len(PREFIXO):]
     if re.search(r"[\x00-\x20\x7f%?#\\@:]", resto) or any(x in ("", ".", "..") for x in resto.split("/")):
         raise ValueError(f"{rotulo}: endereço com caracteres ou segmentos que o app recusa")
-    if "bytes" in p:
-        b = p["bytes"]
-        if not isinstance(b, int) or isinstance(b, bool) or not 0 < b <= LIMITE_PACOTE:
-            raise ValueError(f"{rotulo}: tamanho inválido (de 1 a {LIMITE_PACOTE:,} bytes)")
+
+
+def _validar_bytes(rotulo: str, p: dict) -> None:
+    if "bytes" not in p:
+        return
+    b = p["bytes"]
+    if not isinstance(b, int) or isinstance(b, bool) or not 0 < b <= LIMITE_PACOTE:
+        raise ValueError(f"{rotulo}: tamanho inválido (de 1 a {LIMITE_PACOTE:,} bytes)")
+
+
+def _validar_sha256(rotulo: str, p: dict) -> None:
     if "sha256" in p and not (isinstance(p["sha256"], str) and SHA256.match(p["sha256"].lower())):
         raise ValueError(f"{rotulo}: SHA-256 inválido")
-    if com_arquivo and not (isinstance(p.get("arquivo"), str) and NOME.match(p["arquivo"])):
+
+
+def _validar_nome_do_arquivo(rotulo: str, p: dict) -> None:
+    if not (isinstance(p.get("arquivo"), str) and NOME.match(p["arquivo"])):
         raise ValueError(f"{rotulo}: nome de arquivo inválido")
+
+
+def _validar_pacote(rotulo: str, p: dict, com_arquivo: bool = True) -> None:
+    """Levanta ValueError se o pacote não passaria na validação do app (src/lib/indice/indice.ts): o app descarta em silêncio o que não passa."""
+    if not isinstance(p, dict):
+        raise ValueError(f"{rotulo}: entrada que não é um objeto")
+    verificacoes = [_validar_url, _validar_bytes, _validar_sha256] + ([_validar_nome_do_arquivo] if com_arquivo else [])
+    for verificar in verificacoes:
+        verificar(rotulo, p)
+
+
+def _validar_partituras(partituras: dict) -> None:
+    for p in partituras["pacotes"]:
+        if p.get("tom") not in TONS:
+            raise ValueError(f"partituras: tom desconhecido {p.get('tom')!r}")
+        _validar_pacote(f"partituras {p['tom']}", p)
+
+
+def _validar_pacote_de_sons(p: dict) -> None:
+    _validar_pacote(f"sons {p['id']}", {k: v for k, v in p.items() if k != "bytesZip"} | ({"bytes": p["bytesZip"]} if "bytesZip" in p else {}), com_arquivo=False)
+    if not p["arquivos"]:
+        raise ValueError(f"sons {p['id']}: sem arquivos")
+    for a in p["arquivos"]:
+        _validar_pacote(f"sons {p['id']}/{a.get('arquivo')}", {**a, "url": p["url"]})
+
+
+def _validar_sons(sons: dict) -> None:
+    for p in sons["pacotes"]:
+        _validar_pacote_de_sons(p)
+
+
+def _validar_app_minimo(app_minimo: str) -> None:
+    if not re.fullmatch(r"\d+\.\d+\.\d+", app_minimo):
+        raise ValueError("--app-minimo é uma versão X.Y.Z")
 
 
 def montar(app_minimo: str | None, lib: Path = LIB) -> dict:
@@ -58,20 +99,11 @@ def montar(app_minimo: str | None, lib: Path = LIB) -> dict:
     hinario, partituras, sons = ler("hinario"), ler("partituras"), ler("sons")
     if hinario.get("pacote"):
         _validar_pacote("hinário", hinario["pacote"])
-    for p in partituras["pacotes"]:
-        if p.get("tom") not in TONS:
-            raise ValueError(f"partituras: tom desconhecido {p.get('tom')!r}")
-        _validar_pacote(f"partituras {p['tom']}", p)
-    for p in sons["pacotes"]:
-        _validar_pacote(f"sons {p['id']}", {k: v for k, v in p.items() if k != "bytesZip"} | ({"bytes": p["bytesZip"]} if "bytesZip" in p else {}), com_arquivo=False)
-        if not p["arquivos"]:
-            raise ValueError(f"sons {p['id']}: sem arquivos")
-        for a in p["arquivos"]:
-            _validar_pacote(f"sons {p['id']}/{a.get('arquivo')}", {**a, "url": p["url"]})
+    _validar_partituras(partituras)
+    _validar_sons(sons)
     indice: dict = {"versao": VERSAO_DO_INDICE}
     if app_minimo:
-        if not re.fullmatch(r"\d+\.\d+\.\d+", app_minimo):
-            raise ValueError("--app-minimo é uma versão X.Y.Z")
+        _validar_app_minimo(app_minimo)
         indice["appMinimo"] = app_minimo
     indice.update({"hinario": hinario, "partituras": partituras, "sons": sons})
     tamanho = len((json.dumps(indice, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
