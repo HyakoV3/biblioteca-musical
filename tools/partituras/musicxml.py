@@ -44,9 +44,7 @@ def _tamanho_do_compasso(corpo: str):
     for m in ELEMENTO_COM_DURACAO.finditer(corpo):
         bloco = m.group(0)
         d = re.search(r"<duration>(\d+)</duration>", bloco)
-        if m.group(1) == "note" and ("<chord" in bloco or "<grace" in bloco):
-            continue
-        if not d:
+        if not d or (m.group(1) == "note" and ("<chord" in bloco or "<grace" in bloco)):
             continue
         valor = int(d.group(1))
         posicao += -valor if m.group(1) == "backup" else valor
@@ -64,29 +62,32 @@ def _tamanho_inteiro(corpo: str):
     return int(div.group(1)) * 4 * int(tempos.group(1)) // int(unidade.group(1))
 
 
-def _renumerar_parte(parte: str) -> str:
-    compassos = list(COMPASSO_MUSICXML.finditer(parte))
-    if len(compassos) < 2:
-        return parte
-    primeiro = compassos[0]
+def _comeca_por_anacruse(primeiro: re.Match) -> bool:
+    """O primeiro compasso é numerado 1, não está marcado como implícito e é menor que um compasso cheio."""
     attrs = primeiro.group("attrs")
     n = NUMERO_DO_COMPASSO.search(attrs)
     if 'implicit="yes"' in attrs or not n or n.group("n") != "1":
-        return parte  # já marcada pelo autor (ou numeração que não conheço): não mexe
+        return False  # já marcada pelo autor (ou numeração que não conheço): não mexe
     cheio, tamanho = _tamanho_inteiro(primeiro.group("corpo")), _tamanho_do_compasso(primeiro.group("corpo"))
-    if cheio is None or tamanho is None or tamanho >= cheio:
-        return parte  # o primeiro compasso é inteiro: não é anacruse
-    # os `number` que não são inteiros ("12a", "X1") ficam como estão; os inteiros descem um
-    def trocar(m):
-        antes = NUMERO_DO_COMPASSO.search(m.group("attrs"))
-        if m.start() == primeiro.start():
-            novo = NUMERO_DO_COMPASSO.sub('number="0"', m.group("attrs"), count=1) + ' implicit="yes"'
-        elif antes and antes.group("n").isdigit():
-            novo = NUMERO_DO_COMPASSO.sub(f'number="{int(antes.group("n")) - 1}"', m.group("attrs"), count=1)
-        else:
-            novo = m.group("attrs")
-        return f"<measure{novo}>{m.group('corpo')}</measure>"
-    return COMPASSO_MUSICXML.sub(trocar, parte)
+    return cheio is not None and tamanho is not None and tamanho < cheio  # senão o primeiro compasso é inteiro: não é anacruse
+
+
+def _renumerar_compasso(m: re.Match, inicio_do_primeiro: int) -> str:
+    """O compasso com o `number` novo: o primeiro vira 0 (implícito); os `number` inteiros descem um; os demais ("12a", "X1") ficam como estão."""
+    attrs = m.group("attrs")
+    antes = NUMERO_DO_COMPASSO.search(attrs)
+    if m.start() == inicio_do_primeiro:
+        attrs = NUMERO_DO_COMPASSO.sub('number="0"', attrs, count=1) + ' implicit="yes"'
+    elif antes and antes.group("n").isdigit():
+        attrs = NUMERO_DO_COMPASSO.sub(f'number="{int(antes.group("n")) - 1}"', attrs, count=1)
+    return f"<measure{attrs}>{m.group('corpo')}</measure>"
+
+
+def _renumerar_parte(parte: str) -> str:
+    compassos = list(COMPASSO_MUSICXML.finditer(parte))
+    if len(compassos) < 2 or not _comeca_por_anacruse(compassos[0]):
+        return parte
+    return COMPASSO_MUSICXML.sub(lambda m: _renumerar_compasso(m, compassos[0].start()), parte)
 
 
 def numerar_anacruse(xml: str) -> str:
