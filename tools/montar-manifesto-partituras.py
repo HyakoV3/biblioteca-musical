@@ -43,12 +43,15 @@ def montar(link: str, zip_: Path, tom: str) -> dict:
     return {"tom": tom, **pacote}
 
 
+def _pacotes_de(manifesto: dict | None) -> list:
+    """A lista `pacotes` do manifesto, ou [] se ele não existe ou é de outro formato."""
+    anteriores = manifesto.get("pacotes") if isinstance(manifesto, dict) else None
+    return anteriores if isinstance(anteriores, list) else []
+
+
 def juntar(atual: dict | None, entrada: dict) -> dict:
     """O manifesto com `entrada` no lugar do pacote do mesmo tom, na ordem dos tons. Um manifesto de outro formato (sem `pacotes`) recomeça do zero."""
-    anteriores = atual.get("pacotes") if isinstance(atual, dict) else None
-    if not isinstance(anteriores, list):
-        anteriores = []
-    pacotes = [p for p in anteriores if isinstance(p, dict) and p.get("tom") != entrada["tom"] and p.get("tom") in TONS]
+    pacotes = [p for p in _pacotes_de(atual) if isinstance(p, dict) and p.get("tom") != entrada["tom"] and p.get("tom") in TONS]
     pacotes.append(entrada)
     pacotes.sort(key=lambda p: TONS.index(p["tom"]))
     return {"versao": VERSAO, "pacotes": pacotes}
@@ -71,19 +74,26 @@ def _argumentos():
     return ap.parse_args()
 
 
+def _gravar(a: argparse.Namespace) -> str | None:
+    """Monta e grava o manifesto. Devolve o resumo, ou None se só simulou. Levanta OSError ou ValueError."""
+    entrada = montar(a.link, a.pacote, a.tom)
+    manifesto = juntar(_ler(a.saida), entrada)
+    resumo = f"{a.saida}: tom {a.tom}, {entrada['bytes']:,} bytes, sha256 {entrada['sha256'][:12]}… ({len(manifesto['pacotes'])} pacote(s) no manifesto)"
+    if not aplicar_ou_simular(a.aplicar, f"gravaria o manifesto em {resumo}"):
+        return None
+    gravar_manifesto(a.saida, manifesto)
+    return resumo
+
+
 def principal() -> int:
     a = _argumentos()
     try:
-        entrada = montar(a.link, a.pacote, a.tom)
-        manifesto = juntar(_ler(a.saida), entrada)
-        resumo = f"{a.saida}: tom {a.tom}, {entrada['bytes']:,} bytes, sha256 {entrada['sha256'][:12]}… ({len(manifesto['pacotes'])} pacote(s) no manifesto)"
-        if not aplicar_ou_simular(a.aplicar, f"gravaria o manifesto em {resumo}"):
-            return 0
-        gravar_manifesto(a.saida, manifesto)
+        resumo = _gravar(a)
     except (OSError, ValueError) as e:
         print(f"erro: {e}", file=sys.stderr)
         return 2
-    print(resumo)
+    if resumo:
+        print(resumo)
     return 0
 
 

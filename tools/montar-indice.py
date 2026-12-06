@@ -68,19 +68,27 @@ def _validar_pacote(rotulo: str, p: dict, com_arquivo: bool = True) -> None:
         verificar(rotulo, p)
 
 
+def _validar_pacote_de_tom(p: dict) -> None:
+    if p.get("tom") not in TONS:
+        raise ValueError(f"partituras: tom desconhecido {p.get('tom')!r}")
+    _validar_pacote(f"partituras {p['tom']}", p)
+
+
 def _validar_partituras(partituras: dict) -> None:
     for p in partituras["pacotes"]:
-        if p.get("tom") not in TONS:
-            raise ValueError(f"partituras: tom desconhecido {p.get('tom')!r}")
-        _validar_pacote(f"partituras {p['tom']}", p)
+        _validar_pacote_de_tom(p)
 
 
-def _validar_pacote_de_sons(p: dict) -> None:
-    _validar_pacote(f"sons {p['id']}", {k: v for k, v in p.items() if k != "bytesZip"} | ({"bytes": p["bytesZip"]} if "bytesZip" in p else {}), com_arquivo=False)
+def _validar_arquivos_de_sons(p: dict) -> None:
     if not p["arquivos"]:
         raise ValueError(f"sons {p['id']}: sem arquivos")
     for a in p["arquivos"]:
         _validar_pacote(f"sons {p['id']}/{a.get('arquivo')}", {**a, "url": p["url"]})
+
+
+def _validar_pacote_de_sons(p: dict) -> None:
+    _validar_pacote(f"sons {p['id']}", {k: v for k, v in p.items() if k != "bytesZip"} | ({"bytes": p["bytesZip"]} if "bytesZip" in p else {}), com_arquivo=False)
+    _validar_arquivos_de_sons(p)
 
 
 def _validar_sons(sons: dict) -> None:
@@ -127,11 +135,15 @@ def main() -> int:
     resumo = f"{a.saida}: {len(texto.encode('utf-8')):,} bytes, {len(indice['partituras']['pacotes'])} tons, {len(indice['sons']['pacotes'])} pacote(s) de sons"
     if not aplicar_ou_simular(a.aplicar, f"gravaria o índice em {resumo}"):
         return 0
-    a.saida.parent.mkdir(parents=True, exist_ok=True)
-    a.saida.write_text(texto, encoding="utf-8")
+    _gravar(a.saida, texto)
     print(resumo)
     print("Publicar é ação à parte (release `indice` do repositório de pacotes): este script só grava o arquivo local.")
     return 0
+
+
+def _gravar(saida: Path, texto: str) -> None:
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    saida.write_text(texto, encoding="utf-8")
 
 
 if __name__ == "__main__":

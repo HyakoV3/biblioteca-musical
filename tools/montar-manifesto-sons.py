@@ -56,10 +56,17 @@ def montar_pacotes(por_grupo, links, tamanhos_zip=None):
     """Os pacotes do manifesto: um por `ID=URL`, com os arquivos do grupo e, se `tamanhos_zip` o traz, o `bytesZip`."""
     tamanhos_zip = tamanhos_zip or {}
     pacotes = [_montar_pacote(item, por_grupo, tamanhos_zip) for item in links]
-    for id_ in tamanhos_zip:
-        if id_ not in {p["id"] for p in pacotes}:
-            sys.exit(f"--zip {id_}: não há --link com esse id")
+    ids = {p["id"] for p in pacotes}
+    sem_link = [id_ for id_ in tamanhos_zip if id_ not in ids]
+    if sem_link:
+        sys.exit(f"--zip {sem_link[0]}: não há --link com esse id")
     return pacotes
+
+
+def _conferir_tamanho(pasta, a):
+    """Sai do programa se o arquivo `a` não existe em `pasta` ou o tamanho dele não bate com o do manifesto do grupo."""
+    if len((pasta / a["arquivo"]).read_bytes()) != a["bytes"]:
+        sys.exit(f"{pasta.name}/{a['arquivo']}: o tamanho no disco não bate com o do manifesto do grupo")
 
 
 def _ler_grupo(dist, g):
@@ -67,9 +74,7 @@ def _ler_grupo(dist, g):
     m = json.loads((dist / g / "manifesto.json").read_text(encoding="utf-8"))
     arquivos = [{"instrumento": a["instrumento"], "arquivo": a["arquivo"], "bytes": a["bytes"], "sha256": a["sha256"]} for a in m["arquivos"]]
     for a in arquivos:  # o arquivo precisa existir e bater, senão o manifesto prometeria o que o servidor não tem
-        dados = (dist / g / a["arquivo"]).read_bytes()
-        if len(dados) != a["bytes"]:
-            sys.exit(f"{g}/{a['arquivo']}: o tamanho no disco não bate com o do manifesto do grupo")
+        _conferir_tamanho(dist / g, a)
     return arquivos
 
 
@@ -85,16 +90,22 @@ def _tamanho_do_zip(id_, caminho):
     return tamanho
 
 
+def _tamanho_do_item(item, ja_lidos):
+    """(id, tamanho) de um `--zip ID=ARQUIVO`. Sai do programa se o item é mal formado ou o id já está em `ja_lidos`."""
+    id_, _, caminho = item.partition("=")
+    if not id_ or not caminho:
+        sys.exit(f"--zip {item!r}: use ID=ARQUIVO")
+    if id_ in ja_lidos:
+        sys.exit(f"--zip {id_}: o id aparece duas vezes")
+    return id_, _tamanho_do_zip(id_, caminho)
+
+
 def _ler_tamanhos_zip(itens):
     """Os tamanhos dos `--zip ID=ARQUIVO`, por id. Sai do programa se algum item é mal formado, repetido ou inválido."""
     tamanhos_zip = {}
     for item in itens:
-        id_, _, caminho = item.partition("=")
-        if not id_ or not caminho:
-            sys.exit(f"--zip {item!r}: use ID=ARQUIVO")
-        if id_ in tamanhos_zip:
-            sys.exit(f"--zip {id_}: o id aparece duas vezes")
-        tamanhos_zip[id_] = _tamanho_do_zip(id_, caminho)
+        id_, tamanho = _tamanho_do_item(item, tamanhos_zip)
+        tamanhos_zip[id_] = tamanho
     return tamanhos_zip
 
 
