@@ -9,13 +9,10 @@ const m = vi.hoisted(() => {
     andamentos: {} as Record<string, Andamento>,
     andamento: (id: string): Andamento => sons.andamentos[id] ?? ocioso,
   };
-  return {
-    ocioso,
-    biblioteca: { pacote: null as { exemplo: boolean } | null },
-    hinario: { andamento: ocioso },
-    partituras: { tons: [] as unknown[], aBaixar: [] as unknown[], aAtualizar: [] as unknown[] },
-    sons,
-  };
+  const biblioteca = { pacote: null as { exemplo: boolean } | null };
+  const hinario = { andamento: ocioso };
+  const partituras = { tons: [] as unknown[], aBaixar: [] as unknown[], aAtualizar: [] as unknown[] };
+  return { ocioso, biblioteca, hinario, partituras, sons };
 });
 vi.mock("../src/lib/biblioteca.svelte", () => ({ biblioteca: m.biblioteca }));
 vi.mock("../src/lib/hinario/hinario.svelte", () => ({ hinario: m.hinario }));

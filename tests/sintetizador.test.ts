@@ -41,7 +41,8 @@ class FakeCtx {
     return {};
   }
   createBiquadFilter() {
-    const f = { ...this.no(), type: "", Q: this.param(), frequency: { ...this.param(), exponentialRampToValueAtTime() {} } };
+    const frequency = { ...this.param(), exponentialRampToValueAtTime() {} };
+    const f = { ...this.no(), type: "", Q: this.param(), frequency };
     reg.filtros.push(f);
     return f;
   }

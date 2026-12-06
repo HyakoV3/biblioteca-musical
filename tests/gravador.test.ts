@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DetectorDeSom, FORMATOS_PREFERIDOS, Gravador, LIMIAR_SOM, LIMITE_PARA_PARAR_MS, PISO_DB, QUEDA_DA_BARRA, SILENCIO_MS, corrigirDuracao, escolherFormato, formatarTamanho, formatarTempo, motivoDoErro, nivelDeRms, nivelParaBarra, nomeDoFormato, rmsDeAmostras, suavizarBarra } from "../src/lib/gravador";
 
+const navegadorCom = (getUserMedia: (c: MediaStreamConstraints) => Promise<unknown>) => ({ mediaDevices: { getUserMedia } });
+
 describe("formato da gravação", () => {
   it("escolhe o primeiro formato preferido que o navegador grava", () => {
     expect(escolherFormato(() => true)).toBe("audio/ogg;codecs=opus");
@@ -137,10 +139,11 @@ describe("Gravador (com um MediaRecorder falso)", () => {
     }
   }
   let trilha: Trilha;
+  const microfoneComTrilha = async () => ({ getTracks: () => [trilha] });
   function preparar() {
     trilha = new Trilha();
     vi.stubGlobal("MediaRecorder", RecorderFalso);
-    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [trilha] }) } });
+    vi.stubGlobal("navigator", navegadorCom(microfoneComTrilha));
   }
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -151,14 +154,13 @@ describe("Gravador (com um MediaRecorder falso)", () => {
     const pedidos: MediaStreamConstraints[] = [];
     trilha = new Trilha();
     vi.stubGlobal("MediaRecorder", RecorderFalso);
-    vi.stubGlobal("navigator", {
-      mediaDevices: {
-        getUserMedia: async (c: MediaStreamConstraints) => {
-          pedidos.push(c);
-          return { getTracks: () => [trilha] };
-        },
-      },
-    });
+    vi.stubGlobal(
+      "navigator",
+      navegadorCom(async (c) => {
+        pedidos.push(c);
+        return { getTracks: () => [trilha] };
+      }),
+    );
     const g = new Gravador();
     expect(await g.iniciar()).toBe("desligado");
     await g.parar();
@@ -416,7 +418,7 @@ describe("medidor do Gravador (com um AudioContext falso)", () => {
   }
   function preparar(globais: Record<string, unknown>) {
     vi.stubGlobal("MediaRecorder", RecorderFalso);
-    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [new Trilha()] }) } });
+    vi.stubGlobal("navigator", navegadorCom(async () => ({ getTracks: () => [new Trilha()] })));
     for (const [nome, valor] of Object.entries(globais)) vi.stubGlobal(nome, valor);
   }
   afterEach(() => {
