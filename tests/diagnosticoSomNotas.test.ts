@@ -3,7 +3,7 @@ import hinarioJson from "../src-tauri/exemplo/hinario.json";
 import { medirPiso } from "../src/lib/diagnosticoSom";
 import {
   BLOCOS_MINIMOS_POR_NOTA, TRECHO_DO_DIAGNOSTICO, blocosDaNota, frequenciaDaNota, frequenciasDaNota, frequenciasDoTrecho, juntarNotas, medirNota,
-  type BlocoDeMusica, type MedidaDaNota, type ResultadoDaMusica,
+  type BlocoDeMusica, type MedidaDaNota,
 } from "../src/lib/diagnosticoSomNotas";
 import { quadros, ruido, seno, somar } from "./apoio-sinais";
 
