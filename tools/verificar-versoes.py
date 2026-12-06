@@ -17,6 +17,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 SEMVER = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+", re.ASCII)
+Versoes = dict[str, list[str]]  # rótulo -> valores achados
 PLIST = "src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist"
 YML = "src-tauri/gen/apple/project.yml"
 
@@ -34,7 +35,7 @@ def _cargo(texto: str) -> list[str]:
     return [m[1]] if m else []
 
 
-def ler_versoes(raiz: Path) -> dict[str, list[str]]:
+def ler_versoes(raiz: Path) -> Versoes:
     """Rótulo -> valores achados (lista vazia = não achou). Levanta OSError se um arquivo não abre."""
 
     def ler(rel: str) -> str:
@@ -67,7 +68,7 @@ def _erro_da_tag(tag: str | None, versao: str) -> list[str]:
     return [f"a tag {tag} não bate com a versão v{versao}"]
 
 
-def _erro_de_divergencia(versoes: dict[str, list[str]]) -> list[str]:
+def _erro_de_divergencia(versoes: Versoes) -> list[str]:
     """Android e iOS (todos os arquivos) precisam ter a mesma versão."""
     if len({v[0] for v in versoes.values()}) <= 1:
         return []
@@ -75,7 +76,7 @@ def _erro_de_divergencia(versoes: dict[str, list[str]]) -> list[str]:
     return [f"as versões do Android e do iOS precisam ser iguais ({detalhe})"]
 
 
-def conferir(versoes: dict[str, list[str]], tag: str | None = None) -> list[str]:
+def conferir(versoes: Versoes, tag: str | None = None) -> list[str]:
     """Lista de problemas (vazia = tudo certo)."""
     erros = [e for e in (_erro_do_valor(r, v) for r, v in versoes.items()) if e]
     erros = erros or _erro_de_divergencia(versoes)
@@ -84,21 +85,25 @@ def conferir(versoes: dict[str, list[str]], tag: str | None = None) -> list[str]
     return _erro_da_tag(tag, next(iter(versoes.values()))[0])
 
 
+def _acrescentar(destino: str, linha: str) -> None:
+    with open(destino, "a", encoding="utf-8") as f:
+        f.write(linha)
+
+
 def _gravar_saida(versao: str) -> int:
     """Grava `versao=` em GITHUB_OUTPUT, se existir (0 ok, 2 se não conseguir gravar)."""
     destino = os.environ.get("GITHUB_OUTPUT")
     if not destino:
         return 0
     try:
-        with open(destino, "a", encoding="utf-8") as f:
-            f.write(f"versao={versao}\n")
+        _acrescentar(destino, f"versao={versao}\n")
     except OSError as erro:
         print(f"erro: não consegui gravar GITHUB_OUTPUT: {erro}", file=sys.stderr)
         return 2
     return 0
 
 
-def _mostrar_valores(versoes: dict[str, list[str]]) -> None:
+def _mostrar_valores(versoes: Versoes) -> None:
     for rotulo, valores in versoes.items():
         print(f"{rotulo} = {', '.join(valores) or '(não achei)'}")
 

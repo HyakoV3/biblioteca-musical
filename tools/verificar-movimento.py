@@ -51,9 +51,9 @@ def dentro_de_sem_reduzir(pos, lista):
     return any(ini < pos < fim and "prefers-reduced-motion: no-preference" in cab for ini, fim, cab in lista)
 
 
-def problema_de_transition(css, m, linha):
-    """Mensagem se a transition não usa var(--duracao); None se usa."""
-    valor = re.match(r"transition\s*:([^;]*);", css[m.start():], re.S)
+def problema_de_transition(css_a_partir_dela, linha):
+    """Mensagem se a transition não usa var(--duracao); None se usa. `css_a_partir_dela` é o CSS do início da transition em diante."""
+    valor = re.match(r"transition\s*:([^;]*);", css_a_partir_dela, re.S)
     if valor and "var(--duracao)" in valor.group(1):
         return None
     return f"movimento.css:{linha}: transition sem var(--duracao) e fora do bloco no-preference"
@@ -68,7 +68,7 @@ def problema_do_achado(css, m, lista):
     if SE_MOVE.match(m.group(0)):
         return f"movimento.css:{linha}: '{trecho}' fora de @media (prefers-reduced-motion: no-preference)"
     if trecho.startswith("transition"):
-        return problema_de_transition(css, m, linha)
+        return problema_de_transition(css[m.start():], linha)
     return None
 
 
@@ -101,6 +101,14 @@ def problemas_de_arquivo(arq):
     return [f"{rel}:{texto.count(chr(10), 0, m.start()) + 1}: '{m.group(0).strip()}' fora de movimento.css" for m in achados]
 
 
+def listar_problemas(problemas):
+    """Imprime os problemas e encerra com código 1."""
+    print(f"\n{len(problemas)} problema(s):")
+    for p in problemas:
+        print("  -", p)
+    sys.exit(1)
+
+
 def main():
     problemas = problemas_do_movimento_css()
     for arq in arquivos_de_fora():
@@ -109,10 +117,7 @@ def main():
     print(f"verificados: movimento.css + {len(list(SRC.rglob('*.svelte')))} componentes (permitidos: "
           f"{', '.join(str(p.relative_to(RAIZ)) for p in PERMITIDOS)})")
     if problemas:
-        print(f"\n{len(problemas)} problema(s):")
-        for p in problemas:
-            print("  -", p)
-        sys.exit(1)
+        listar_problemas(problemas)
     print("Movimento consistente: tudo que se move respeita 'reduzir movimento'.")
 
 
