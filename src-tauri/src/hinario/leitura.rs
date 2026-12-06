@@ -11,12 +11,7 @@ pub fn ler(json: &str) -> Result<Hinario, String> {
     let mut h: Hinario =
         serde_json::from_str(json).map_err(|e| erro("json_invalido", &[e.to_string()]))?;
     conferir_versao(&h)?;
-    // PERS-003: faixa inválida recusa o hinário (diferente da sincronia e dos compassos, que são extras): uma nota com tempo negativo ou infinito,
-    // duração zero ou negativa, ou MIDI fora de 0 a 127 deixaria o sintetizador agendando lixo, e um andamento fora de 20 a 300 quebraria a conta de tempo.
-    for hino in &h.hinos {
-        conferir_andamento(hino)?;
-        conferir_notas(hino)?;
-    }
+    conferir_faixas(&h)?;
     // O karaokê e o destaque do compasso na partitura são extras: sincronia e compassos malformados são descartados, sem recusar o hino.
     for hino in &mut h.hinos {
         limpar_extras(hino);
@@ -26,6 +21,16 @@ pub fn ler(json: &str) -> Result<Hinario, String> {
         conferir_vozes(hino)?;
     }
     Ok(h)
+}
+
+/// PERS-003: faixa inválida recusa o hinário (diferente da sincronia e dos compassos, que são extras): uma nota com tempo negativo ou infinito,
+/// duração zero ou negativa, ou MIDI fora de 0 a 127 deixaria o sintetizador agendando lixo, e um andamento fora de 20 a 300 quebraria a conta de tempo.
+fn conferir_faixas(h: &Hinario) -> Result<(), String> {
+    for hino in &h.hinos {
+        conferir_andamento(hino)?;
+        conferir_notas(hino)?;
+    }
+    Ok(())
 }
 
 fn conferir_versao(h: &Hinario) -> Result<(), String> {

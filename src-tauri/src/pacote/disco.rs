@@ -125,12 +125,13 @@ pub fn alinhar(dir: &Path, id: &str) -> Result<(), String> {
     migrar(dir)?;
     // Lê TODAS as marcas antes de apagar qualquer coisa: uma marca ilegível não pode deixar o disco meio alterado.
     let esperada = marca(id);
-    let mut a_remover = Vec::new();
-    for tom in TONS {
-        if de_outro_hinario(&pasta_do_tom(dir, tom), &esperada)? {
-            a_remover.push(tom);
-        }
-    }
+    let a_remover = TONS
+        .into_iter()
+        .filter_map(|tom| {
+            let outro = de_outro_hinario(&pasta_do_tom(dir, tom), &esperada);
+            outro.map(|o| o.then_some(tom)).transpose()
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     for tom in a_remover {
         remover_partituras(dir, tom)?;
     }

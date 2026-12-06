@@ -13,7 +13,7 @@ pub(super) fn escrever(no: Node, nivel: usize, saida: &mut String) -> Result<(),
     if nivel == 0 {
         saida.push_str(&format!(" xmlns=\"{NS_SVG}\""));
     }
-    escrever_atributos(no, Posicao { nome, nivel }, saida)?;
+    saida.push_str(&escrever_atributos(no, Posicao { nome, nivel })?);
     if nivel == 0 {
         saida.push_str(" overflow=\"hidden\"");
     }
@@ -47,29 +47,27 @@ struct Posicao<'a> {
     nivel: usize,
 }
 
-fn escrever_atributos(no: Node, pos: Posicao, saida: &mut String) -> Result<(), String> {
+fn escrever_atributos(no: Node, pos: Posicao) -> Result<String, String> {
+    let mut saida = String::new();
     for a in no.attributes() {
-        let Some((completo, valor)) = atributo_final(&a, pos)? else {
-            continue;
-        };
-        saida.push_str(&format!(" {completo}=\"{}\"", escapar(&valor, true)));
+        saida.push_str(&atributo_escrito(&a, pos)?);
     }
-    Ok(())
+    Ok(saida)
 }
 
-/// O nome e o valor com que o atributo sai; `None` quando o app o descarta (o `overflow` do `<svg>` raiz).
-fn atributo_final(a: &Attribute, pos: Posicao) -> Result<Option<(String, String)>, String> {
+/// O atributo como sai (` nome="valor"`); vazio quando o app o descarta (o `overflow` do `<svg>` raiz).
+fn atributo_escrito(a: &Attribute, pos: Posicao) -> Result<String, String> {
     let Posicao { nome, nivel } = pos;
     let completo = nome_do_atributo(a, nome)?;
     if !ATRIBUTOS.contains(&completo.as_str()) {
         return Err(erro("svg_atributo", &[completo, nome.to_string()]));
     }
     if nivel == 0 && !atributo_do_raiz(&completo)? {
-        return Ok(None);
+        return Ok(String::new());
     }
     let valor = valor_final(&completo, a.value())
         .map_err(|m| erro("svg_valor", &[completo.clone(), nome.to_string(), m]))?;
-    Ok(Some((completo, valor)))
+    Ok(format!(" {completo}=\"{}\"", escapar(&valor, true)))
 }
 
 /// O nome do atributo como sai na página: sem espaço de nomes, ou `xml:...`. Outro espaço de nomes é recusado.

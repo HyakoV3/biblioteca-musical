@@ -39,10 +39,7 @@ pub(super) fn listar_svgs(
         let nome = nome_utf8(&f)?;
         let tipo = classificar(&nome).ok_or_else(|| erro("zip_inesperado", &[curto(&nome)]))?;
         declarado = declarado.saturating_add(f.size());
-        svgs.extend(match tipo {
-            Entrada::Svg(n, v) => Some((n, v, i)),
-            _ => None,
-        });
+        svgs.extend(svg_da_entrada(tipo, i));
     }
     if declarado > lim.descompactado {
         return Err(erro("zip_descompactado_grande", &[]));
@@ -51,6 +48,14 @@ pub(super) fn listar_svgs(
         return Err(erro("partituras_nenhuma", &[]));
     }
     Ok(svgs)
+}
+
+/// A partitura que a entrada `i` é (as outras entradas, como a pasta, não são).
+fn svg_da_entrada(tipo: Entrada, i: usize) -> Option<Svg> {
+    match tipo {
+        Entrada::Svg(n, v) => Some((n, v, i)),
+        Entrada::Pasta => None,
+    }
 }
 
 /// O nome da entrada. Um nome que não é UTF-8 válido nunca é um dos nomes exatos aceitos.
