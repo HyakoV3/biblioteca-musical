@@ -30,6 +30,7 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | Data | O que foi feito | Onde |
 |---|---|---|
 | 2026-11-26 | Store de reprodução testado no Vitest (runes compiladas pelo plugin do Svelte) | [operacao.md](implementadas/operacao.md), PR #202 |
+| 2026-12-03 | iOS: `.ipa` de aparelho sem assinatura no CI e no release (antes, 2026-12-02, build no simulador e, 2026-12-03, projeto Xcode versionado) | [operacao.md](implementadas/operacao.md) (PRs #385, #404, #457, #458) |
 | 2026-12-06 | Snap do Android Studio removido (o Toolbox ficou só com a instalação própria) | [operacao.md](implementadas/operacao.md) |
 
 ### Releases ([`implementadas/releases.md`](implementadas/releases.md))
@@ -41,6 +42,7 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 
 | Data | O que foi feito | Onde |
 |---|---|---|
+| 2026-11-20 | Os 480 hinos do Dó convertidos, com o pacote de partituras 004 | [hinario.md](implementadas/hinario.md) (PR #86) |
 
 ### Documentos arquivados ([`archive/`](archive/))
 
