@@ -63,6 +63,7 @@ Voltar ao índice: [`../roadmap-implementadas.md`](../roadmap-implementadas.md).
       Chrome ou Chromium (variável `CHROME` indica o executável) e não sobra processo nem pasta temporária.
 - [x] O conversor `tools/mscx2json` tem testes em Rust, dentro do repositório (`cargo test`: 142), e o leitor do app também
       (`cargo test --lib` em `src-tauri`: 120, mais 4 que só rodam sob pedido, com conteúdo real). As ferramentas em Python têm os seus (`pytest tools`: 165).
+- [x] **Store de reprodução testado** (`tests/reproducao.test.ts`, `tests/gravacao-reproducao.test.ts`): o Vitest compila as runes de `reproducao.svelte.ts` com o plugin do Svelte (`vitest.config.ts`), com um sintetizador falso (PR #202, 2026-11-26). Falta só montar componentes `.svelte` (seção 4 de `../roadmap-pendencias.md`).
 - [x] Tudo isso roda no **CI** (seção 2), inclusive o teste de ponta a ponta.
 
 ## Operação do dia a dia
