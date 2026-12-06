@@ -1,8 +1,9 @@
 // O apoio do `Sintetizador`: o que não depende do estado dele (o prazo do `resume()`, a cadeia de ganhos e a carga dos sons gravados).
 
-import type { Opcoes, Voz } from "./agendamento";
+import { agendarGravada, agendarSintetizada, type Cena, type Opcoes, type Voz } from "./agendamento";
 import { notasDistintas, type Gravados, type InstrumentoGravado } from "./gravados";
-import { ehRealista } from "./realista";
+import { INSTRUMENTOS, PADRAO, type SinteticoId } from "./instrumentos";
+import { ehRealista, sinteticoEquivalente } from "./realista";
 
 /** Quanto o `resume()` do contexto de áudio pode demorar antes de o hino desistir e avisar (ms). */
 const PRAZO_DO_AUDIO_MS = 1500;
@@ -62,4 +63,55 @@ export function carregarGravados(reais: Gravados, ctx: AudioContext, pedido: { v
       return reais.carregar(ctx, instrumento, i, ganhos[i]!, notas).catch(() => null);
     }),
   );
+}
+
+/** O sintetizado que toca o instrumento pedido: ele mesmo; se é um gravado (que falhou ao carregar), o equivalente dele; sem par, o padrão. */
+export function sinteticoParaTocar(pedido: string | undefined): SinteticoId {
+  if (pedido && pedido in INSTRUMENTOS) return pedido as SinteticoId;
+  if (pedido && ehRealista(pedido)) return sinteticoEquivalente(pedido) ?? PADRAO;
+  return PADRAO;
+}
+
+/** Onde `agendarVozes` registra, voz a voz, o que for preciso para parar depois. */
+export type Registro = { fontes: AudioScheduledSourceNode[]; reaisAtivos: InstrumentoGravado[] };
+
+/**
+ * Agenda cada voz (no instrumento gravado, se carregou; senão na síntese) e devolve o fim (s) da mais longa. Cada voz é registrada em `registro` logo depois de agendada:
+ * se a voz seguinte lançar, as anteriores já estão registradas e `calarFontes` ainda as para.
+ */
+export function agendarVozes(pedido: { cena: Cena; vozes: Voz[]; reais: (InstrumentoGravado | null)[]; ganhos: GainNode[]; registro: Registro }): number {
+  const { cena, vozes, reais, ganhos, registro } = pedido;
+  let fim = 0;
+  vozes.forEach((voz, i) => {
+    const real = reais[i];
+    if (real) {
+      fim = Math.max(fim, agendarGravada(cena, voz, real));
+      registro.reaisAtivos.push(real);
+    } else {
+      const sintetizada = agendarSintetizada(cena, voz, sinteticoParaTocar(cena.opcoes.instrumentos[i]), ganhos[i]!);
+      registro.fontes.push(...sintetizada.fontes);
+      fim = Math.max(fim, sintetizada.fim);
+    }
+  });
+  return fim;
+}
+
+/** Executa `fn` ignorando o erro (o que se quer parar já estava parado, ou não existe). */
+function tentar(fn: () => void): void {
+  try {
+    fn();
+  } catch {
+    /* já parado, ou sem agendador */
+  }
+}
+
+/** Para as fontes sintetizadas e esvazia a fila dos gravados. */
+export function calarFontes(fontes: AudioScheduledSourceNode[], reaisAtivos: InstrumentoGravado[]): void {
+  for (const o of fontes) tentar(() => o.stop());
+  for (const inst of reaisAtivos) {
+    // `stop()` só cala as notas que já estão soando. As notas futuras ficam na fila do agendador do smplr e
+    // seguiriam disparando no andamento antigo por cima do novo: é preciso esvaziar a fila também.
+    tentar(() => inst.scheduler.stop());
+    tentar(() => inst.stop());
+  }
 }
