@@ -4,6 +4,7 @@
   import Busca from "./Busca.svelte";
   import type { Hino } from "./biblioteca.svelte";
   import { i18n } from "#lib/i18n/index.svelte";
+  import VozesLetras from "#lib/VozesLetras.svelte";
   import { ORGAOS, PADRAO, instrumentosDaVoz, tipoDaVoz, type TipoVoz } from "./instrumentos";
   import { lerCartoes, padrao, salvarCartoes, salvarVozes } from "./preferencias";
   import Cartao from "./Cartao.svelte";
@@ -160,7 +161,6 @@
   const resumoAjustes = $derived(
     `${t("player.bpm", { n: cfg.andamento })} · ${i18n.tn("plural.semitons", Math.abs(cfg.transposicao), { n: sinal(cfg.transposicao) })}`,
   );
-  const resumoVozes = $derived(`${cfg.mudas.filter((m) => !m).length}/${hino.vozes.length}`);
 </script>
 
 <section class="player" aria-label={t("player.titulo")}>
@@ -283,7 +283,7 @@
   <!-- Card 3: vozes. Mixer: cada voz tem dois controles distintos. Interruptor = liga/desliga a voz;
        controle deslizante = volume. O instrumento fica no card seguinte. -->
   <Cartao titulo={t("player.vozes")} bind:aberto={cartoes.vozes} name="cartoes-ouvir" grade>
-    {#snippet resumo()}<Icone nome="som" tamanho={16} /> {resumoVozes}{/snippet}
+    {#snippet resumo()}<VozesLetras vozes={hino.vozes} mudas={cfg.mudas} />{/snippet}
       <div class="vozes" role="group" aria-label={t("player.vozes")}>
         {#each hino.vozes as v, i}
           <div class="voz" class:silenciada={cfg.mudas[i]}>

@@ -95,6 +95,12 @@ export const pt = {
   "voz.contralto": "Contralto",
   "voz.tenor": "Tenor",
   "voz.baixo": "Baixo",
+  "voz.letra_soprano": "S",
+  "voz.letra_contralto": "C",
+  "voz.letra_tenor": "T",
+  "voz.letra_baixo": "B",
+  "voz.ligada": "{voz}, ligada",
+  "voz.desligada": "{voz}, desligada",
 
   "inst.orgao_suave": "Órgão suave (flauta 8')",
   "inst.orgao_principal": "Órgão principal",
