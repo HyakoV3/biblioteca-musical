@@ -56,7 +56,7 @@ class Comando(NamedTuple):
     padrao: Path
 
 
-def _montar_e_gravar(a: argparse.Namespace, fazer_manifesto: Callable[[], dict]) -> str | None:
+def _montar_e_gravar(a: argparse.Namespace, fazer_manifesto: Callable) -> str | None:
     """Monta o manifesto e, com `--aplicar`, grava; devolve o resumo a mostrar (None se só simulou)."""
     manifesto = fazer_manifesto()
     p = manifesto["pacote"]
