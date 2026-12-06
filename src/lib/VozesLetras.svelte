@@ -1,0 +1,27 @@
+<script lang="ts">
+  import { i18n } from "./i18n/index.svelte";
+  import { resumoDasVozes } from "./vozesLetras";
+
+  // Resumo do cartão Vozes, visível com o cartão fechado: uma letra por voz (S C T B; em inglês S A T B), cheia quando a voz está ligada e
+  // só contorno, tracejada e riscada quando está desligada (não depende só de cor). É um indicador, não um botão: ligar e desligar
+  // fica dentro do cartão. O leitor de tela lê o nome por extenso ("Soprano, ligada") e a letra é escondida dele.
+  let { vozes, mudas }: { vozes: { nome: string }[]; mudas: boolean[] } = $props();
+  const itens = $derived(resumoDasVozes(vozes, mudas, (c, p) => i18n.t(c, p)));
+</script>
+
+<span class="letras">
+  {#each itens as item, i}
+    <span class="letra" class:ligada={item.ligada} aria-hidden="true">{item.letra}</span>
+    <span class="so-leitor">{item.nome}{i < itens.length - 1 ? "; " : ""}</span>
+  {/each}
+</span>
+
+<style>
+  .letras { display: inline-flex; gap: 0.25rem; }
+  .letra {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; box-sizing: border-box;
+    font-size: 0.9rem; font-weight: 700; line-height: 1; border-radius: 0.375rem;
+    border: 0.125rem dashed var(--borda-controle); color: var(--texto); background: transparent; text-decoration: line-through;
+  }
+  .letra.ligada { border-style: solid; border-color: var(--acento); background: var(--acento); color: var(--acento-texto); text-decoration: none; }
+</style>

@@ -95,6 +95,12 @@ export const es: Dicionario = {
   "voz.contralto": "Contralto",
   "voz.tenor": "Tenor",
   "voz.baixo": "Bajo",
+  "voz.letra_soprano": "S",
+  "voz.letra_contralto": "C",
+  "voz.letra_tenor": "T",
+  "voz.letra_baixo": "B",
+  "voz.ligada": "{voz}, activada",
+  "voz.desligada": "{voz}, desactivada",
 
   "inst.orgao_suave": "Órgano suave (flauta 8')",
   "inst.orgao_principal": "Órgano principal",
