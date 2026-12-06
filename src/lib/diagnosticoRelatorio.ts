@@ -76,6 +76,8 @@ const microfone = (m: Cru) => ({
   pisoRmsDb: num(m.pisoRmsDb, 1),
 });
 
+const appDe = (a: Cru) => ({ versao: rotulo(a.versao), commit: rotulo(a.commit) });
+
 const tom = (t: unknown) => {
   const o = obj(t);
   return { hz: num(o.hz, 0), nivelDb: num(o.nivelDb, 1), snrDb: num(o.snrDb, 1), resultado: doConjunto(o.resultado, RESULTADOS) ?? "nao" };
@@ -95,6 +97,8 @@ const notaDaMusica = (t: unknown) => {
   return { midi: num(n.midi, 0), nivelDb: num(n.nivelDb, 1), snrDb: num(n.snrDb, 1), resultado: doConjunto(n.resultado, NOTAS_DA_MUSICA) ?? "nao" };
 };
 
+const ID_DO_INSTRUMENTO = /^[a-z0-9_]{1,32}$/i; // o id do instrumento tem sublinhado ("orgao_principal"), que `rotulo` não aceita
+
 function musica(bruto: unknown) {
   const resultado = doConjunto(obj(bruto).resultado, MUSICAS);
   if (!resultado) return null;
@@ -104,7 +108,7 @@ function musica(bruto: unknown) {
     motivo: doConjunto(o.motivo, ["tons", "fone"] as const),
     erro: doConjunto(o.erro, ["contexto", "interrompido"] as const),
     origem: doConjunto(o.origem, ["sintetizado", "gravado"] as const),
-    instrumento: typeof o.instrumento === "string" && /^[a-z0-9_]{1,32}$/i.test(o.instrumento) ? o.instrumento : null, // o id do instrumento tem sublinhado ("orgao_principal"), que `rotulo` não aceita
+    instrumento: typeof o.instrumento === "string" && ID_DO_INSTRUMENTO.test(o.instrumento) ? o.instrumento : null,
     transposicao: num(o.transposicao, 0),
     andamento: num(o.andamento, 0),
     detectadas: num(o.detectadas, 0),
@@ -118,10 +122,9 @@ function musica(bruto: unknown) {
  * armazenamento (`relatoriosDoTexto`): um valor antigo, adulterado ou escrito por outra versão do app nunca passa com campos a mais.
  */
 function normalizar(x: Cru, aparelho: AparelhoResumido) {
-  const app = obj(x.app);
   return {
     quando: typeof x.quando === "string" && x.quando.length <= 32 && ISO.test(x.quando) ? x.quando : "",
-    app: { versao: rotulo(app.versao), commit: rotulo(app.commit) },
+    app: appDe(obj(x.app)),
     aparelho,
     contexto: contexto(obj(x.contexto)),
     ouviu: doConjunto(x.ouviu, ["sim", "nao"] as const),

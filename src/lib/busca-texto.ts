@@ -29,20 +29,28 @@ function destacar(textoOriginal: string, termos: readonly string[], inteira: (t:
     let fim = mapa[m.index + termo.length - 1]! + 1;
     // texto em NFD: a marca de acento que vem logo depois da letra pertence ao trecho que casou (o normalizador a descarta e ela não tem posição própria)
     while (fim < textoOriginal.length && /[\u0300-\u036f]/.test(textoOriginal[fim]!)) fim++;
-    const CONTEXTO = 28;
-    // O corte é em unidades UTF-16: se cair no meio de um par substituto (um emoji), recua ou avança uma unidade para não deixar metade dele.
-    const meioDePar = (k: number) => /[\uDC00-\uDFFF]/.test(textoOriginal[k] ?? "");
-    let a = Math.max(0, ini - CONTEXTO);
-    if (a > 0 && meioDePar(a)) a--;
-    let d = Math.min(textoOriginal.length, fim + CONTEXTO);
-    if (d < textoOriginal.length && meioDePar(d)) d++;
-    return {
-      antes: (a > 0 ? "…" : "") + textoOriginal.slice(a, ini),
-      achado: textoOriginal.slice(ini, fim),
-      depois: textoOriginal.slice(fim, d) + (d < textoOriginal.length ? "…" : ""),
-    };
+    return recortar(textoOriginal, [ini, fim]);
   }
   return null;
+}
+
+type Faixa = readonly [number, number]; // início e fim do trecho que casou
+
+/** O trecho da `faixa` com o contexto de cada lado (e reticências onde o texto continua). */
+function recortar(textoOriginal: string, faixa: Faixa): { antes: string; achado: string; depois: string } {
+  const [ini, fim] = faixa;
+  const CONTEXTO = 28;
+  // O corte é em unidades UTF-16: se cair no meio de um par substituto (um emoji), recua ou avança uma unidade para não deixar metade dele.
+  const meioDePar = (k: number) => /[\uDC00-\uDFFF]/.test(textoOriginal[k] ?? "");
+  let a = Math.max(0, ini - CONTEXTO);
+  if (a > 0 && meioDePar(a)) a--;
+  let d = Math.min(textoOriginal.length, fim + CONTEXTO);
+  if (d < textoOriginal.length && meioDePar(d)) d++;
+  return {
+    antes: (a > 0 ? "…" : "") + textoOriginal.slice(a, ini),
+    achado: textoOriginal.slice(ini, fim),
+    depois: textoOriginal.slice(fim, d) + (d < textoOriginal.length ? "…" : ""),
+  };
 }
 
 function pontuar<T extends ItemBusca>(e: Entrada<T>, termos: readonly string[], consultaN: string): { r: Resultado<T>; pontos: number } | null {

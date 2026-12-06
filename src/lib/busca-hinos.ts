@@ -40,15 +40,13 @@ function tituloIndexado(t: string): { inteiro: string; palavras: string[] } {
 
 /** Prepara o acervo uma vez (normaliza título, autoria e letra); cada busca depois só varre. */
 export function indexar<T extends ItemBusca>(itens: readonly T[]): Indice<T> {
-  const entradas = itens.map<Entrada<T>>((item) => {
-    return {
-      item,
-      titulos: todosOsTitulos(item).map(tituloIndexado),
-      autoriaPalavras: palavrasDe(normalizar(item.autoria ?? "")),
-      linhas: item.letra.map((l) => palavrasDe(normalizar(l))),
-      tom: tomDoHino(item.tonalidade),
-    };
-  });
+  const entradas = itens.map<Entrada<T>>((item) => ({
+    item,
+    titulos: todosOsTitulos(item).map(tituloIndexado),
+    autoriaPalavras: palavrasDe(normalizar(item.autoria ?? "")),
+    linhas: item.letra.map((l) => palavrasDe(normalizar(l))),
+    tom: tomDoHino(item.tonalidade),
+  }));
   return { entradas, maiorNumero: itens.reduce((m, i) => Math.max(m, i.numero), 0) };
 }
 
@@ -74,9 +72,10 @@ function buscarNumero<T extends ItemBusca>(ind: Indice<T>, n: number, op: Opcoes
   const limite = op.expandirPrefixo ? prefixos.length : (op.limitePrefixo ?? LIMITE_PREFIXO);
   const mostrados = prefixos.slice(0, limite);
   const lista = exato ? [exato, ...mostrados] : mostrados;
+  const resultados = lista.map((item) => ({ item, destaque: null }));
   return {
     intencao: "numero",
-    resultados: lista.map((item) => ({ item, destaque: null })),
+    resultados,
     exato,
     maisNumeros: prefixos.length - mostrados.length,
   };

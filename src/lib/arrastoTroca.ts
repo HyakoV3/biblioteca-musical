@@ -71,6 +71,10 @@ class Arrasto {
     if (this.ativo) e.preventDefault();
   };
 
+  atualizar = (novas: OpcoesArrasto) => {
+    this.o = novas;
+  };
+
   aoClicar = (e: Event) => {
     if (!this.cliqueSuprimido) return;
     this.cliqueSuprimido = false;
@@ -104,10 +108,10 @@ class Arrasto {
   }
 }
 
-/** Ação do Svelte: liga o gesto de toque longo + arrasto ao elemento. */
-export function arrastavel(no: HTMLElement, opcoes: OpcoesArrasto) {
-  const a = new Arrasto(no, opcoes);
-  const ouvintes: [string, EventListener, AddEventListenerOptions | boolean][] = [
+type Ouvinte = [string, EventListener, AddEventListenerOptions | boolean];
+
+function ouvintesDe(a: Arrasto): Ouvinte[] {
+  return [
     ["pointerdown", a.aoPressionar as EventListener, false],
     ["pointermove", a.aoMovimentar as EventListener, false],
     ["pointerup", a.aoSoltar as EventListener, false],
@@ -117,14 +121,16 @@ export function arrastavel(no: HTMLElement, opcoes: OpcoesArrasto) {
     ["contextmenu", a.impedirSeArrastando, false],
     ["click", a.aoClicar, true],
   ];
+}
+
+/** Ação do Svelte: liga o gesto de toque longo + arrasto ao elemento. */
+export function arrastavel(no: HTMLElement, opcoes: OpcoesArrasto) {
+  const a = new Arrasto(no, opcoes);
+  const ouvintes = ouvintesDe(a);
   for (const [nome, f, op] of ouvintes) no.addEventListener(nome, f, op);
-  return {
-    update(novas: OpcoesArrasto) {
-      a.o = novas;
-    },
-    destroy() {
-      a.encerrar();
-      for (const [nome, f, op] of ouvintes) no.removeEventListener(nome, f, op);
-    },
+  const desligar = () => {
+    a.encerrar();
+    for (const [nome, f, op] of ouvintes) no.removeEventListener(nome, f, op);
   };
+  return { update: a.atualizar, destroy: desligar };
 }
