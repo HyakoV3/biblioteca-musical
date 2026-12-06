@@ -77,7 +77,7 @@
 
   // Os botões "anterior" e "seguinte" da notificação: só aparecem se o hino que toca tem vizinho na lista. Vem DEPOIS do efeito do serviço (que o liga).
   $effect(() => {
-    if (reproducao.estado === "parado") return;
+    if (reproducao.estado === "parado") return informarNavegacaoDoHino(false, false); // sem hino (ou com uma gravação da lista tocando): nada de anterior nem seguinte
     const v = vizinhosDoHinoAtual();
     informarNavegacaoDoHino(v.anterior !== null, v.proximo !== null);
   });
