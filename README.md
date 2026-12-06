@@ -63,6 +63,8 @@ npm run test:e2e             # karaokê num Chrome de verdade (precisa de Chrome
 
 Os testes do conversor e do leitor em Rust: `cargo test` em `tools/mscx2json` e `cargo test --lib` em `src-tauri`.
 
+Instalar: [Android](docs/android.md) · [iPhone](docs/ios.md).
+
 APK de teste fechado: [`docs/apk-de-teste.md`](docs/apk-de-teste.md) (como é gerado, assinado e entregue; o zip leva o commit no nome).
 
 Para contribuir (o que a PR precisa ter e o que o CI exige): [`CONTRIBUTING.md`](CONTRIBUTING.md).
