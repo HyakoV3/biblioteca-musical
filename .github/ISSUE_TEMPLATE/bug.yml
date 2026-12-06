@@ -29,7 +29,7 @@ body:
     attributes:
       label: Versão do app
       description: Em Ajustes, em Sobre.
-      placeholder: "0.3.36"
+      placeholder: "0.3.37"
     validations:
       required: true
   - type: dropdown

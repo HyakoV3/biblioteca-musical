@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.3.37] (2026-12-06)
+
+### Mudanças
+
+#### Novidades
+
+* índice remoto com verificação ao abrir e botão Atualizar (I-25) (#519)
+* hino anterior e seguinte, texto do metrônomo e duplo toque do fone na notificação (I-47) (#517)
+* selecionar várias, liberar espaço e pedir persistência do armazenamento (I-39, PR 3) (#520)
+* player próprio das gravações no miniplayer, com um único áudio global (I-40) (#521)
+* tools/release.py sugere a versão, abre a PR do bump e cria a tag do RC (I-42) (#518)
+* cartão Versão e estado com hinário, partituras e botão Copiar (I-27) (#516)
+
+#### Correções
+
+* coros dos hinos 145, 17, 175 e 263 em menos linhas (manifesto 24d768fa) (#514)
+
+#### Documentação
+
+* limpeza (ideias implementadas para archive/), pendências conferidas e decisões do 1 e do coro 445 (#515)
+* I-63 player à parte (leve) com playlist e outras obras em domínio público, com a revisão de viabilidade (#513)
+
+#### Automação
+
+* repete o build até 3 vezes (erro de rede ao clonar o swift-rs derrubou o release da rc36) (#511)
+
+<!-- tezcat: bibliotecamusical v0.3.37 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ❌ **SRP** (Single Responsibility Principle) — 6 violação(ões) crítica(s).
+* ❌ **OCP** (Open/Closed Principle) — 6 violação(ões) crítica(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ❌ **DIP** (Dependency Inversion Principle) — 3 violação(ões) crítica(s).
+* ❌ **Clean Code** (tamanho, nesting, parâmetros) — 8 violação(ões) crítica(s).
+
+* 🟢 Score médio **97.4/100** — 640/656 classe(s) aprovada(s), 16 reprovada(s).
+
 ## [0.3.36] (2026-12-05)
 
 ### Mudanças
