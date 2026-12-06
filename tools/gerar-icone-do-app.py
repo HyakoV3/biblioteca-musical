@@ -181,8 +181,8 @@ def problema_no_ambiente(fonte: Path):
     """Texto do que impede de rodar (fonte ausente, programa faltando) ou None se está tudo no lugar."""
     if not fonte.is_file():
         return f"{fonte} não existe"
-    faltando = [f for f in ("inkscape", "npx") if shutil.which(f) is None]
-    return f"falta o programa '{faltando[0]}'" if faltando else None
+    faltando = next(filter(lambda f: shutil.which(f) is None, ("inkscape", "npx")), None)
+    return f"falta o programa '{faltando}'" if faltando else None
 
 
 def argumentos() -> argparse.Namespace:
