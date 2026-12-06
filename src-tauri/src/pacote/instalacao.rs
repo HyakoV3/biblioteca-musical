@@ -35,8 +35,10 @@ pub(super) fn instalar_tom(
         marca: material.marca,
         lim: material.lim,
     };
-    let (aceitas, recusadas) = preparar_ou_limpar(zip, &preparo, progresso).inspect_err(|_| {
-        std::fs::remove_dir(destino.dir.join("partituras")).ok(); // a pasta-mãe, se ficou vazia (falha se há outro tom: aí fica)
+    // Se a preparação falhar, a pasta de preparo não fica para trás, nem a pasta-mãe se ficou vazia (falha se há outro tom: aí fica).
+    let (aceitas, recusadas) = preparar(zip, &preparo, progresso).inspect_err(|_| {
+        std::fs::remove_dir_all(&novo).ok();
+        std::fs::remove_dir(destino.dir.join("partituras")).ok();
     })?;
     trocar_pastas(destino, &novo, !aceitas.is_empty())?;
     Ok((aceitas, recusadas))
@@ -45,17 +47,6 @@ pub(super) fn instalar_tom(
 /// `partituras/<tom>.novo`: onde as partituras do tom são montadas antes da troca.
 fn pasta_de_preparo(destino: Destino) -> PathBuf {
     (destino.dir.join("partituras")).join(format!("{}.novo", destino.tom))
-}
-
-/// Prepara as partituras; se falhar, a pasta de preparo não fica para trás.
-fn preparar_ou_limpar(
-    zip: &mut ZipArchive<Cursor<&[u8]>>,
-    preparo: &Preparo,
-    progresso: &mut dyn FnMut(u32, u32),
-) -> Result<(Vec<u32>, Vec<Recusada>), String> {
-    preparar(zip, preparo, progresso).inspect_err(|_| {
-        std::fs::remove_dir_all(preparo.novo).ok();
-    })
 }
 
 /// Troca: o que já havia no tom só sai agora que tudo o que vai entrar está pronto. Se nenhuma partitura foi aceita (todas recusadas), as
