@@ -13,3 +13,33 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 - Ideia concluída: sai de [`roadmap-ideas.md`](roadmap-ideas.md), ganha um bloco em `implementadas/ideias.md` e o texto completo vai para `archive/ideias-implementadas.md`.
 - Item feito de [`roadmap-pendencias.md`](roadmap-pendencias.md): sai de lá e vai para o arquivo certo acima. Em `roadmap-pendencias.md` ficam só os `[ ]`.
 - O que ficou pendente dentro de uma ideia (ver no aparelho, decisão do responsável) vai para a seção 7 de `roadmap-pendencias.md`.
+
+## Resumo com datas
+
+**Tudo o que foi feito entra aqui, em uma linha, com a data** (AAAA-MM-DD: a data em que foi mesclado ou concluído, tirada da PR, do commit ou da tag; se não der para saber, escreva `sem data registrada`). O detalhe de cada item está no arquivo de `implementadas/` ao qual a linha aponta. Dentro de cada tabela, as linhas ficam em ordem de data.
+
+### Ideias ([`implementadas/ideias.md`](implementadas/ideias.md))
+
+| Data | O que foi feito | Onde |
+|---|---|---|
+
+### Operação e infraestrutura ([`implementadas/operacao.md`](implementadas/operacao.md))
+
+| Data | O que foi feito | Onde |
+|---|---|---|
+
+### Releases ([`implementadas/releases.md`](implementadas/releases.md))
+
+| Data | O que foi feito | Onde |
+|---|---|---|
+
+### Hinário e partituras ([`implementadas/hinario.md`](implementadas/hinario.md))
+
+| Data | O que foi feito | Onde |
+|---|---|---|
+
+### Documentos arquivados ([`archive/`](archive/))
+
+| Data | O que foi feito | Onde |
+|---|---|---|
+
