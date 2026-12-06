@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { lerVoz, ajustesPadrao, cartoesPadrao, lerAjustes, lerCartoes, lerKaraoke, lerCiente, lerManterTela, lerAvisoGuardada, salvarAvisoGuardada, salvarAjustes, salvarCartoes, salvarCiente, salvarKaraoke, salvarManterTela } from "../src/lib/preferencias";
 import { instalarArmazenamentoEmMemoria } from "./apoio-testes";
 
@@ -7,6 +7,7 @@ let mem: Record<string, string>;
 beforeEach(() => {
   mem = instalarArmazenamentoEmMemoria();
 });
+afterEach(() => vi.unstubAllGlobals());
 
 const com = (v: string) => {
   mem["prefs.cartoes"] = v;

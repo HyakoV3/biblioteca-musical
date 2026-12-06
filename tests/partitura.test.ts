@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectEscalaDoPasso, expectEscalas, expectLimitador, instalarArmazenamentoEmMemoria } from "./apoio-testes";
 import {
   ESCALAS_PARTITURA,
@@ -76,6 +76,7 @@ describe("zoom salvo no aparelho", () => {
   beforeEach(() => {
     mem = instalarArmazenamentoEmMemoria();
   });
+  afterEach(() => vi.unstubAllGlobals());
 
   it("nada salvo: padrão; salva a ESCALA e lê de volta o mesmo passo", () => {
     expect(lerZoomPartitura()).toBe(ZOOM_PADRAO);

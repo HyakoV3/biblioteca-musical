@@ -1,6 +1,6 @@
 import { expect, vi } from "vitest";
 
-/** localStorage simples, em memória: devolve o objeto com o que foi gravado (chave -> texto). */
+/** localStorage simples, em memória: devolve o objeto com o que foi gravado (chave -> texto). Quem chama deve desfazer com `vi.unstubAllGlobals()` num `afterEach`. */
 export function instalarArmazenamentoEmMemoria(): Record<string, string> {
   const mem: Record<string, string> = {};
   vi.stubGlobal("localStorage", {
@@ -28,7 +28,7 @@ export function expectCrescente(escalas: readonly number[]): void {
   for (let i = 1; i < escalas.length; i++) expect(escalas[i]).toBeGreaterThan(escalas[i - 1]);
 }
 
-/** Um limitador de passo: dentro dos limites passa; fora vira o limite; inválido vira o padrão. */
+/** Um limitador de passo: dentro dos limites passa; fora vira o limite; inválido vira o padrão. Pré-condição: 3 <= ultimo < 99 (usa 2.6 e 99 como entradas). */
 export function expectLimitador(opcoes: { limitar: (v: unknown) => number; padrao: number; ultimo: number }): void {
   const { limitar, padrao, ultimo } = opcoes;
   expect(limitar(0)).toBe(0);
@@ -48,7 +48,7 @@ export function expectEscalas(opcoes: { escalas: readonly number[]; primeira: nu
   expectCrescente(escalas);
 }
 
-/** A escala de um passo: o primeiro, o padrão e, fora dos limites, a escala da ponta mais próxima. */
+/** A escala de um passo: o primeiro, o padrão e, fora dos limites, a escala da ponta mais próxima. Pré-condição: menos de 100 passos (usa 100 como passo fora do limite). */
 export function expectEscalaDoPasso(opcoes: { escalaDo: (v: number) => number; primeira: number; ultima: number; padrao: number }): void {
   const { escalaDo, primeira, ultima, padrao } = opcoes;
   expect(escalaDo(0)).toBe(primeira);

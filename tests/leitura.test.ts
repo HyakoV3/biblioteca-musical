@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ALINHAMENTOS, ESCALAS_LETRA, PASSO_PADRAO, escalaDoPasso, leituraPadrao, limitarPasso, normalizarLeitura } from "../src/lib/leitura";
 import { lerLeitura, salvarLeitura } from "../src/lib/preferencias";
 import { expectEscalaDoPasso, expectEscalas, expectLimitador, instalarArmazenamentoEmMemoria } from "./apoio-testes";
@@ -50,6 +50,7 @@ describe("preferência salva no aparelho", () => {
   beforeEach(() => {
     mem = instalarArmazenamentoEmMemoria();
   });
+  afterEach(() => vi.unstubAllGlobals());
 
   it("nada salvo: padrão", () => {
     expect(lerLeitura()).toEqual(leituraPadrao());
