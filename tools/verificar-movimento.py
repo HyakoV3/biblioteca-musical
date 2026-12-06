@@ -67,9 +67,7 @@ def problema_do_achado(css, m, lista):
     trecho = m.group(0).strip()
     if SE_MOVE.match(m.group(0)):
         return f"movimento.css:{linha}: '{trecho}' fora de @media (prefers-reduced-motion: no-preference)"
-    if trecho.startswith("transition"):
-        return problema_de_transition(css[m.start():], linha)
-    return None
+    return (trecho.startswith("transition") and problema_de_transition(css[m.start():], linha)) or None
 
 
 def verificar_movimento_css(css):

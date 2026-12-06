@@ -50,7 +50,8 @@ def nivel_do_instrumento(instrumento, ganho):
     """(rms, ouvido, celular, pico) do instrumento, na faixa das vozes dele, com o ganho dado (dB, e o pico em amplitude). `instrumento` = (arquivo, vozes)."""
     arquivo, vozes = instrumento
     amostras = ler_amostras(arquivo)
-    acum = [n for n in (_niveis_da_nota(amostras[midi], ganho) for midi in _alturas_das_vozes(vozes)) if n is not None]
+    medidos = [_niveis_da_nota(amostras[midi], ganho) for midi in _alturas_das_vozes(vozes)]
+    acum = list(filter(lambda n: n is not None, medidos))
     if not acum:
         sys.exit(f"{arquivo}: todas as notas medidas estão mudas em {config.FONTE}")
     a = np.array(acum)

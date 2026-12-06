@@ -11,6 +11,7 @@ O TypeScript já acusa chave faltando; este script cobre também parâmetros e p
 """
 import re
 import sys
+from itertools import chain
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parent.parent / "src" / "lib" / "i18n"
@@ -51,13 +52,14 @@ def problemas_de_parametros(c, dicts):
     """Textos de um idioma cujos parâmetros diferem dos do português (só nas chaves comuns)."""
     d, ref = dicts[c], dicts[REFERENCIA]
     achados = (problema_de_parametros(f"{c}: {k!r}", v, d[k]) for k, v in ref.items() if k in d)
-    return [p for p in achados if p]
+    return list(filter(None, achados))
 
 
 def problemas_de_plural(c, d):
     """Chaves de plural sem a forma '.outros'."""
     bases = {k.rsplit(".", 1)[0] for k in d if k.startswith("plural.") and k.rsplit(".", 1)[1] in SUFIXOS_PLURAL}
-    return [f"{c}: a chave de plural {b!r} não tem a forma '.outros'" for b in sorted(bases) if f"{b}.outros" not in d]
+    sem_outros = filter(lambda b: f"{b}.outros" not in d, sorted(bases))
+    return [f"{c}: a chave de plural {b!r} não tem a forma '.outros'" for b in sem_outros]
 
 
 def problemas_do_idioma(c, dicts):
@@ -84,7 +86,7 @@ def imprimir_resumo(codigos, dicts):
 def main():
     codigos = codigos_de_idioma()
     dicts = {c: ler(c) for c in codigos}
-    problemas = [p for c in dicts for p in problemas_do_idioma(c, dicts)]
+    problemas = list(chain.from_iterable(problemas_do_idioma(c, dicts) for c in dicts))
 
     imprimir_resumo(codigos, dicts)
     if problemas:

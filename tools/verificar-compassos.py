@@ -17,6 +17,7 @@ import sys
 import zipfile
 from pathlib import Path
 
+ROTULO = {True: "paisagem", False: "retrato"}  # a versão do SVG, por `paisagem`
 NOME = re.compile(r"(?:partituras/)?hino-([1-9][0-9]{0,8})(-paisagem)?\.svg$")
 MEDIDA = re.compile(r'<g\b[^>]*\bclass="[^"]*\bmeasure\b[^"]*"')
 
@@ -47,7 +48,7 @@ def ler_svgs(origem: Path) -> dict:
     """{(número, paisagem): texto do SVG} de uma pasta ou de um zip."""
     itens = itens_da_pasta(origem) if origem.is_dir() else itens_do_zip(origem)
     chaves = ((_chave_do_nome(nome), texto) for nome, texto in itens)
-    return {chave: texto for chave, texto in chaves if chave}
+    return dict(filter(lambda item: item[0], chaves))
 
 
 def maior_indice(compassos: dict):
@@ -59,7 +60,7 @@ def maior_indice(compassos: dict):
 def problemas_do_hino(n, maior: int, contagem: dict) -> list:
     """Problemas de um hino, dado o maior índice de `compassos` e {paisagem: compassos do SVG}."""
     problemas = [
-        f"hino {n} ({'paisagem' if paisagem else 'retrato'}): o `compassos` chega ao índice {maior}, mas o SVG desenha só {quantos} compassos"
+        f"hino {n} ({ROTULO[paisagem]}): o `compassos` chega ao índice {maior}, mas o SVG desenha só {quantos} compassos"
         for paisagem, quantos in contagem.items()
         if maior + 1 > quantos
     ]

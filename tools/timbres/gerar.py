@@ -51,11 +51,16 @@ def _gravar(saida, so_um):
     print(f"gravado {config.SAIDA} ({config.SAIDA.stat().st_size / 1024:.1f} KB)")
 
 
+def _escolhidos(instrumento):
+    """Os (nome, dados) dos instrumentos a medir: só `instrumento`, se dado; senão todos."""
+    return [(nome, dados) for nome, dados in INSTRUMENTOS.items() if not instrumento or instrumento == nome]
+
+
 def gerar(instrumento, modo):
     """Mede os instrumentos (só `instrumento`, se dado) e grava o JSON só com `aplicar` (sem ele, simula); com `diagnostico` só mostra as medidas. `modo` = (diagnostico, aplicar)."""
     diagnostico, aplicar = modo
     medidos = {nome: {"arquivo": arquivo, "faixa": [lo, hi], "ancoras": medir_ancoras((nome, arquivo, lo, hi), diagnostico)}
-               for nome, (arquivo, lo, hi) in INSTRUMENTOS.items() if not instrumento or instrumento == nome}
+               for nome, (arquivo, lo, hi) in _escolhidos(instrumento)}
     saida = {"fonte": "FluidR3_GM (licença MIT), medido por tools/analisar-timbres.py", "instrumentos": medidos}
     if diagnostico:
         return
