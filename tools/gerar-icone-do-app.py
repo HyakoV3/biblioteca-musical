@@ -112,20 +112,22 @@ def silhueta(img: Image.Image) -> Image.Image:
     return Image.frombytes("RGBA", rgba.size, bytes(dados))
 
 
+def _regravar_sem_alfa(p: Path, cor: str) -> None:
+    with Image.open(p) as aberta:
+        img = aberta.convert("RGBA")
+    fundo = Image.new("RGBA", img.size, cor)
+    Image.alpha_composite(fundo, img).convert("RGB").save(p, optimize=True)
+
+
 def sem_alfa(pasta: Path, cor: str) -> int:
     """Regrava como RGB (sem canal alfa) todo PNG da pasta, compondo sobre `cor`. A App Store recusa ícone com canal alfa, mesmo que opaco,
     e o `tauri icon` grava os do iOS em RGBA. Devolve quantos arquivos foram regravados."""
     arquivos = sorted(pasta.glob("*.png")) if pasta.is_dir() else []
     if not arquivos:
         raise ErroIcone(f"não achei PNG em {pasta}: o tauri icon não gerou os ícones do iOS?")
-    n = 0
     for p in arquivos:
-        with Image.open(p) as aberta:
-            img = aberta.convert("RGBA")
-        fundo = Image.new("RGBA", img.size, cor)
-        Image.alpha_composite(fundo, img).convert("RGB").save(p, optimize=True)
-        n += 1
-    return n
+        _regravar_sem_alfa(p, cor)
+    return len(arquivos)
 
 
 def desenhar_camadas(pasta: Path, partes: tuple) -> dict:
@@ -153,32 +155,34 @@ def gravar_fontes(pasta: Path, imagens: dict, cor_placa: str) -> Image.Image:
     return padrao
 
 
-def gerar(cabecalho: str, placa, simbolo) -> int:
-    """Desenha as camadas, roda o `tauri icon` e acerta o iOS e o favicon. Levanta ErroIcone se algo falhar."""
-    cor_placa = placa[1][0]
-    with tempfile.TemporaryDirectory(prefix="bm-icones-") as t:
-        pasta = Path(t)
-        padrao = gravar_fontes(pasta, desenhar_camadas(pasta, (cabecalho, placa, simbolo)), cor_placa)
-        r = subprocess.run(["npx", "tauri", "icon", str(pasta / "manifesto.json")], cwd=RAIZ, capture_output=True, text=True)
-        sys.stdout.write(r.stdout)
-        if r.returncode != 0:
-            sys.stderr.write(r.stderr)
-            return r.returncode
-        print(f"iOS sem canal alfa: {sem_alfa(RAIZ / 'src-tauri' / 'icons' / 'ios', cor_placa)} arquivos")
-        favicon = RAIZ / "static" / "favicon.png"
-        padrao.resize((FAVICON, FAVICON), Image.LANCZOS).save(favicon, optimize=True)
-        print(f"{favicon.relative_to(RAIZ)}: {FAVICON}x{FAVICON}")
+def gerar_na_pasta(pasta: Path, partes: tuple) -> int:
+    """Desenha as camadas em `pasta`, roda o `tauri icon` e acerta o iOS e o favicon. `partes` = (cabecalho, placa, simbolo)."""
+    cor_placa = partes[1][1][0]
+    padrao = gravar_fontes(pasta, desenhar_camadas(pasta, partes), cor_placa)
+    r = subprocess.run(["npx", "tauri", "icon", str(pasta / "manifesto.json")], cwd=RAIZ, capture_output=True, text=True)
+    sys.stdout.write(r.stdout)
+    if r.returncode != 0:
+        sys.stderr.write(r.stderr)
+        return r.returncode
+    print(f"iOS sem canal alfa: {sem_alfa(RAIZ / 'src-tauri' / 'icons' / 'ios', cor_placa)} arquivos")
+    favicon = RAIZ / "static" / "favicon.png"
+    padrao.resize((FAVICON, FAVICON), Image.LANCZOS).save(favicon, optimize=True)
+    print(f"{favicon.relative_to(RAIZ)}: {FAVICON}x{FAVICON}")
     return 0
+
+
+def gerar(partes: tuple) -> int:
+    """Roda `gerar_na_pasta` numa pasta temporária. `partes` = (cabecalho, placa, simbolo). Levanta ErroIcone se algo falhar."""
+    with tempfile.TemporaryDirectory(prefix="bm-icones-") as t:
+        return gerar_na_pasta(Path(t), partes)
 
 
 def problema_no_ambiente(fonte: Path):
     """Texto do que impede de rodar (fonte ausente, programa faltando) ou None se está tudo no lugar."""
     if not fonte.is_file():
         return f"{fonte} não existe"
-    for ferramenta in ("inkscape", "npx"):
-        if shutil.which(ferramenta) is None:
-            return f"falta o programa '{ferramenta}'"
-    return None
+    faltando = next(filter(lambda f: shutil.which(f) is None, ("inkscape", "npx")), None)
+    return f"falta o programa '{faltando}'" if faltando else None
 
 
 def argumentos() -> argparse.Namespace:
@@ -221,7 +225,7 @@ def gravar_icones(fonte: Path) -> int:
         print(f"erro: {e}", file=sys.stderr)
         return 2
     try:
-        return gerar(cabecalho, placa, simbolo)
+        return gerar((cabecalho, placa, simbolo))
     except ErroIcone as e:
         print(f"erro: {e}", file=sys.stderr)
         return 1
