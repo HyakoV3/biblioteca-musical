@@ -35,6 +35,7 @@ from aplicar import aplicar_ou_simular, flag_aplicar  # noqa: E402
 from exemplo.lilypond import ErroFonte  # noqa: E402
 from exemplo.montagem import preparar  # noqa: E402
 
+Svgs = dict[str, bytes]  # nome do SVG -> conteúdo
 EXEMPLO = RAIZ / "src-tauri" / "exemplo"
 FONTES = EXEMPLO / "fontes"
 
@@ -102,8 +103,8 @@ def com_titulos(h: dict, dados: dict) -> dict:
     """Junta o `titulos` (nome em pt, en e es) de cada hino, que o .mscx não carrega (ele só tem o título original)."""
     por_numero = {x["numero"]: x.get("titulos") for x in dados["hinos"]}
     for hino in h["hinos"]:
-        if por_numero.get(hino["numero"]):
-            hino["titulos"] = por_numero[hino["numero"]]
+        titulos = por_numero.get(hino["numero"])
+        hino.update(titulos and {"titulos": titulos} or {})  # sem titulos (ausente ou vazio), o hino fica como está
     return h
 
 
@@ -114,8 +115,9 @@ def formatar(h: dict) -> str:
     return "\n".join(linhas + ["  ]", "}"]) + "\n"
 
 
-def argumentos_do_gerador(entrada: Path, saida: Path, copiador: str) -> list[str]:
-    """A linha de comando do `gerar-partituras`. Leva `--aplicar`: sem ela o gerador só simula e não grava nenhum SVG."""
+def argumentos_do_gerador(pastas: tuple, copiador: str) -> list[str]:
+    """A linha de comando do `gerar-partituras`. Leva `--aplicar`: sem ela o gerador só simula e não grava nenhum SVG. `pastas` = (entrada, saida)."""
+    entrada, saida = pastas
     return ["gerar-partituras", str(entrada), str(saida), "--aplicar", "--musescore", copiador]
 
 
@@ -127,7 +129,7 @@ def desenhar(entrada: Path, saida: Path) -> dict[str, bytes] | None:
     opcoes = gp.opcoes_verovio
     gp.opcoes_verovio = lambda largura, escala: {**opcoes(largura, escala), "xmlIdSeed": 1}  # ids fixos: o mesmo MusicXML dá os mesmos bytes
     copiador = shlex.join([sys.executable, str(RAIZ / "tools" / "exemplo" / "copiar_musicxml.py")])
-    sys.argv = argumentos_do_gerador(entrada, saida, copiador)
+    sys.argv = argumentos_do_gerador((entrada, saida), copiador)
     return {p.name: p.read_bytes() for p in saida.glob("*.svg")} if gp.principal() == 0 else None
 
 
@@ -140,7 +142,7 @@ def entrada_mscx(t: Path) -> Path:
     return entrada
 
 
-def regravar_svg(pasta: Path, novos: dict[str, bytes]) -> None:
+def regravar_svg(pasta: Path, novos: Svgs) -> None:
     """Esvazia exemplo/partituras/ e grava os SVG novos."""
     esvaziar(pasta)
     for nome, dados in novos.items():

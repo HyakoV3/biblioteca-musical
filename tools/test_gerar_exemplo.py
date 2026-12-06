@@ -60,15 +60,15 @@ def test_recusa_o_que_nao_entende():
 
 
 def test_nota_que_atravessa_a_barra_vira_duas_ligadas_e_figuras_somam():
-    medidas = dividir(_voz(r"\time 4/4 c'2 d'1"), Fraction(4), None)
+    medidas = dividir(_voz(r"\time 4/4 c'2 d'1"), (Fraction(4), None))
     assert [m.usado for m in medidas] == [4, 2]
     assert medidas[0].pecas[1].liga_adiante and medidas[1].pecas[0].liga_de_antes and medidas[1].pecas[0].sem_silaba
-    assert [m.usado for m in dividir(_voz(r"c'4 d'1"), Fraction(4), Fraction(1))] == [1, 4]
+    assert [m.usado for m in dividir(_voz(r"c'4 d'1"), (Fraction(4), Fraction(1)))] == [1, 4]
     assert [f[2] for f in figuras(Fraction(3, 2))] == [Fraction(3, 2)] and sum(f[2] for f in figuras(Fraction(5, 4))) == Fraction(5, 4)
 
 
 def v_dividir(ly_corpo):
-    return dividir(_voz(ly_corpo), Fraction(2), None)
+    return dividir(_voz(ly_corpo), (Fraction(2), None))
 
 
 def test_letra_com_contagem_errada_e_recusada_e_a_certa_marca_as_silabas():
@@ -150,7 +150,7 @@ def test_formatar_escreve_um_hino_por_linha():
 
 def test_o_gerador_de_partituras_e_chamado_com_aplicar():
     """Sem `--aplicar` o gerar-partituras só simula: o gerar-exemplo apagaria os SVG versionados e não gravaria nada no lugar."""
-    argv = cli.argumentos_do_gerador(Path("entrada"), Path("saida"), "copiador")
+    argv = cli.argumentos_do_gerador((Path("entrada"), Path("saida")), "copiador")
     assert "--aplicar" in argv and argv[:3] == ["gerar-partituras", "entrada", "saida"]
 
 

@@ -55,7 +55,7 @@ def preparar(hino: dict, pasta: Path) -> tuple[str, str]:
     vozes = vozes_do_hino(hino, pasta)
     ctx = _contexto(hino, vozes[0])
     anacruse = vozes[0].anacruse * 4 if vozes[0].anacruse else None
-    pautas = [dividir(v, ctx["medida"], anacruse) for v in vozes]
+    pautas = [dividir(v, (ctx["medida"], anacruse)) for v in vozes]
     try:
         ctx["letras"], ctx["fins"] = letra.alinhar(estrofes_de(hino), pautas[0])
     except ErroFonte as e:
