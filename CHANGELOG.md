@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.3.38] (2026-12-06)
+
+### Mudanças
+
+#### Novidades
+
+* cor por zona na faixa afinado (I-50) (#524)
+* explicações do Gravador e do Afinador atrás do ⓘ (I-43) (#526)
+* créditos do Mutopia e das letras do pacote de exemplo em Ajustes (I-46) (#525)
+
+#### Código
+
+* zera o FAIL de DRY nos testes Rust do pacote (tons e variantes) (#550)
+* tira a duplicação dos testes do mscx2json com helpers em testes_apoio (#548)
+* tira duplicação de confirmacao, leitura e suavizador (#547)
+* extrai a troca de versão repetida em test_bump.py (tira o FAIL de DRY) (#549)
+* tira 52 avisos das ferramentas de exemplo, timbres, partituras, sonda e manifesto (#546)
+* reduz 45 avisos do Tezcat em TypeScript de src/lib (parte 4) (#545)
+* mata avisos do Tezcat nos scripts Python (79 para 59) (#537)
+
+… e mais 18 mudança(s).
+
+<!-- tezcat: bibliotecamusical v0.3.38 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ⚠️ **SRP** (Single Responsibility Principle) — 44 aviso(s).
+* ⚠️ **OCP** (Open/Closed Principle) — 49 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ⚠️ **Clean Code** (tamanho, nesting, parâmetros) — 343 aviso(s).
+
+* 🟢 Score médio **98.4/100** — 683/683 classe(s) aprovada(s).
+
 ## [0.3.37] (2026-12-06)
 
 ### Mudanças
