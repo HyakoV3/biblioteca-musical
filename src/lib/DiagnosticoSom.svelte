@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import Aviso from "./Aviso.svelte";
+  import BotaoInfo from "./BotaoInfo.svelte";
   import { arquivoDeDiagnostico, montarRelatorio, type Relatorio } from "./diagnosticoRelatorio";
   import { apagarDiagnosticos, acrescentarRelatorio, lerDiagnosticos, salvarDiagnosticos } from "./diagnosticoRelatorioGuardado";
   import { depsDoApp } from "./diagnosticoSomDeps";
@@ -29,6 +30,7 @@
   let aviso = $state<{ tipo: "sucesso" | "erro" | "info"; texto: string } | null>(null);
   let apagando = $state(false);
   let verArquivo = $state(false);
+  let info = $state(false);
 
   const ultimo = $derived(relatorios[0] ?? null);
   const bloqueio = $derived<"gravando" | "escuta" | "hino" | "metronomo" | null>(
@@ -150,8 +152,16 @@
   const descDoVeredito = (r: Relatorio) => (r.veredito === "tudo_ok" && r.musica?.resultado === "detectada" ? t("diag.veredito_desc.tudo_ok_musica") : t(`diag.veredito_desc.${r.veredito}`));
 </script>
 
-<p class="meta">{t("diag.explica")}</p>
-<p class="meta">{t("diag.aviso_mic")}</p>
+<div class="linha-info">
+  <p class="meta curto">{t("diag.curto")}</p>
+  <BotaoInfo bind:aberto={info} controla="diag-info" rotulo={t("ajustes.explicacao", { secao: t("diag.titulo") })} />
+</div>
+{#if info}
+  <div id="diag-info">
+    <p class="meta">{t("diag.explica")}</p>
+    <p class="meta">{t("diag.aviso_mic")}</p>
+  </div>
+{/if}
 
 {#if bloqueio && !rodando}<Aviso tipo="info">{t(`diag.bloqueado.${bloqueio}`)}</Aviso>{/if}
 {#if aviso}<Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>{/if}
@@ -166,10 +176,10 @@
         <button class="botao" onclick={() => responder?.("nao")}>{t("diag.nao")}</button>
       </div>
     {/if}
-    <button class="botao" onclick={cancelar}>{t("diag.cancelar")}</button>
+    <button class="botao largo" onclick={cancelar}>{t("diag.cancelar")}</button>
   </div>
 {:else}
-  <button id="diag-rodar" class="botao primario" disabled={bloqueio !== null} onclick={rodar}>{ultimo ? t("diag.de_novo") : t("diag.rodar")}</button>
+  <button id="diag-rodar" class="botao primario largo" disabled={bloqueio !== null} onclick={rodar}>{ultimo ? t("diag.de_novo") : t("diag.rodar")}</button>
 {/if}
 
 {#if ultimo && !rodando}
@@ -209,6 +219,10 @@
 
 <style>
   .meta { margin: 0.4rem 0; }
+  .linha-info { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco); }
+  .curto { margin: 0.4rem 0; }
+  /* Os botões de rodar e cancelar ocupam a largura toda do cartão. */
+  .largo { width: 100%; }
   .andamento { display: flex; flex-direction: column; gap: var(--espaco); margin: 0.5rem 0; }
   .passo { margin: 0; font-weight: 600; }
   .pergunta { margin: 0; font-weight: 700; }

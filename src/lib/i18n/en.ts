@@ -627,6 +627,7 @@ export const en: Dicionario = {
   "diag.titulo": "Sound diagnostics",
   "diag.resumo_vazio": "No test yet",
   "diag.resumo_n": "Saved tests: {n}",
+  "diag.curto": "Plays beeps and a note and turns the microphone on for about 15 seconds.",
   "diag.explica": "Plays a few beeps and a note, and listens and records through the microphone for about 15 seconds, to find out why sound does not come out or go in and whether the app can record and recognise the note. The recorded audio stays in memory only during the test, is measured and discarded: the file has only test numbers and device data, and you choose whether to share it.",
   "diag.aviso_mic": "The microphone stays on for about 15 seconds and Android shows the microphone indicator. After the beeps, it plays a short piece of music from the app and a note that is recorded and checked by the tuner's detector. With headphones or Bluetooth, only the beep is tested.",
   "diag.rodar": "Run test",

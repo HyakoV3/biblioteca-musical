@@ -2296,6 +2296,21 @@ async function principal() {
   })()`);
   confere(diagRodou.terminou && diagRodou.respondeu && diagRodou.formato === 'bibliotecamusical-diagnostico/3' && ['detectada', 'parcial', 'nao', 'inconclusivo', 'pulado', 'erro'].includes(diagRodou.musica) && ['ok', 'nao_tocou', 'nao_gravou', 'gravou_mudo', 'gravou_sem_nota', 'detector_nao_reconheceu', 'inconclusivo', 'pulado', 'erro'].includes(diagRodou.laco) && diagRodou.faixas >= 1 && diagRodou.vivas === 0 && !diagRodou.guardado,
     `Ajustes: "Rodar teste" termina, o arquivo é /3 com musica e laco de resultado válido, nenhuma faixa do microfone fica ligada e apagar limpa o que foi guardado: ${JSON.stringify(diagRodou)}`);
+  // O aviso longo do Diagnóstico de som fica atrás do ⓘ (aria-expanded/aria-controls) e o botão de rodar ocupa a largura toda do cartão.
+  const diagInfo = await av(`(async () => {
+    const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+    const c = document.getElementById('cartao-diagnostico');
+    const i = c.querySelector('button.info');
+    const rodar = document.getElementById('diag-rodar');
+    const antes = { aberto: i.getAttribute('aria-expanded'), texto: !!document.getElementById('diag-info'), controla: i.getAttribute('aria-controls') };
+    const larguraCheia = Math.abs(rodar.getBoundingClientRect().width - rodar.parentElement.getBoundingClientRect().width) < 2;
+    i.click(); await espera(100);
+    const aberto = { aberto: i.getAttribute('aria-expanded'), texto: !!document.getElementById('diag-info'), controla: i.getAttribute('aria-controls') };
+    i.click(); await espera(100);
+    return { antes, aberto, fechado: !document.getElementById('diag-info'), larguraCheia };
+  })()`);
+  confere(diagInfo.antes.aberto === 'false' && !diagInfo.antes.texto && !diagInfo.antes.controla && diagInfo.aberto.aberto === 'true' && diagInfo.aberto.texto && diagInfo.aberto.controla === 'diag-info' && diagInfo.fechado && diagInfo.larguraCheia,
+    `Ajustes: o ⓘ do Diagnóstico de som abre e fecha o aviso longo e "Rodar teste" tem a largura toda: ${JSON.stringify(diagInfo)}`);
   const saida2 = await av(`localStorage.getItem('prefs.saida-audio')`);
   confere(saida2 === '{}', `voltar ao automático apaga a escolha guardada: ${saida2}`);
 

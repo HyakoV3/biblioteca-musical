@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { page } from "$app/state";
+  import BotaoInfo from "#lib/BotaoInfo.svelte";
   import Icone from "#lib/Icone.svelte";
   import type { Chave } from "#lib/i18n/pt";
   import { sons } from "#lib/sons/pacotes.svelte";
@@ -52,6 +53,7 @@
   const { lembrar, esquecerOsLembrados } = ouvintesDoAcordeao(lembrado);
   let aparenciaAberta = $state(lembrado.aparencia);
   let idiomaAberto = $state(lembrado.idioma);
+  let infoOitavas = $state(false);
   let conteudoAberto = $state(lembrado.conteudo);
   let trocaAberta = $state(false);
   let diagnosticoAberto = $state(false);
@@ -277,11 +279,14 @@
         />
       </fieldset>
       <!-- A numeração das oitavas (Afinador): na científica o Dó central é o Dó4 e os 440 Hz são o Lá4; nos teclados Yamaha o Dó central é o Dó3 e os 440 Hz são o Lá3. A nota é a mesma. -->
-      <p class="rotulo-grupo" id="rotulo-oitavas">{t("ajustes.oitavas")}</p>
-      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-oitavas" aria-describedby="nota-oitavas">
+      <div class="linha-info">
+        <p class="rotulo-grupo" id="rotulo-oitavas">{t("ajustes.oitavas")}</p>
+        <BotaoInfo bind:aberto={infoOitavas} controla="nota-oitavas" rotulo={t("ajustes.explicacao", { secao: t("ajustes.oitavas") })} />
+      </div>
+      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-oitavas" aria-describedby={infoOitavas ? "nota-oitavas" : undefined}>
         <Segmentado nome="oitavas" valor={oitavas.atual} opcoes={NUMERACOES.map((id) => ({ valor: id, rotulo: t(`oitavas.${id}`) }))} aoEscolher={(id) => (oitavas.atual = id)} />
       </fieldset>
-      <p class="meta" id="nota-oitavas">{t("ajustes.oitavas_nota")}</p>
+      {#if infoOitavas}<p class="meta" id="nota-oitavas">{t("ajustes.oitavas_nota")}</p>{/if}
     </Cartao>
   </section>
 
@@ -470,6 +475,8 @@
   /* Aparência: três opções lado a lado; a escolhida tem "✓", negrito e borda de acento (não só cor). */
   .acao-partituras { display: grid; gap: var(--espaco); margin: 0.6rem 0; }
   .rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
+  /* O rótulo com o ⓘ à direita; o ⓘ tem margem negativa e não aumenta a linha. */
+  .linha-info { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
   .rotulo-grupo:first-of-type { margin-top: 0.4rem; }
   .segmentos { display: flex; gap: 0.4rem; margin: 0; padding: 0; border: 0; }
   /* "Mostrar partitura em": nomes curtos, 3 a 4 por linha no celular em pé. */
