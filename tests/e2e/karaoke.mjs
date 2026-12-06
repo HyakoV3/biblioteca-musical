@@ -1529,8 +1529,8 @@ async function principal() {
   confere(g2.pressionado === "false" && g2.audio === true && g2.ativos === 0 && /^0:0[1-3] · .+ · (webm|ogg|mp4)/.test(g2.info ?? ""), `Gravador: ao parar entrega a gravação (tempo, tamanho e formato) e devolve o microfone: ${JSON.stringify(g2)}`);
   await av(`document.querySelector('.gravacao-item .ouvir')?.click(); 1`);
   await dormir(500);
-  const tocavel = await av(`new Promise((ok) => { const a = document.querySelector('.gravacao-item audio'); if (!a) return ok(null); const fim = setTimeout(() => ok(null), 4000); a.addEventListener('durationchange', () => { if (Number.isFinite(a.duration)) { clearTimeout(fim); ok({ duracao: a.duration, erro: !!a.error }); } }); a.load(); })`);
-  confere(tocavel && tocavel.erro === false && Number.isFinite(tocavel.duracao) && tocavel.duracao > 1 && tocavel.duracao < 4, `Gravador: o arquivo gravado carrega no player, com a duração certa (~2 s, e não infinita): ${JSON.stringify(tocavel)}`);
+  const tocavel = await av(`(() => { const m = document.querySelector('.mini'); const t = m?.querySelector('.tempo')?.textContent.replace(/\\s+/g, ' ').trim() ?? null; return m ? { tempo: t, barra: !!document.querySelector('.gravacao-item .posicao input[type=range]'), tocando: /Pausar|Pause/.test(m.querySelector('.acao')?.getAttribute('aria-label') ?? '') } : null; })()`);
+  confere(tocavel && tocavel.tocando && tocavel.barra && /\/ 0:0[1-3]$/.test(tocavel.tempo ?? ''), `Gravador: "Ouvir" toca no miniplayer, com a barra no item e a duração certa (~2 s, e não infinita): ${JSON.stringify(tocavel)}`);
   await apagarPrimeira();
   const g3 = await estadoGravador();
   confere(g3.audio === false, `Gravador: apagar (com confirmação) tira a gravação da lista: ${JSON.stringify(g3)}`);
@@ -1792,13 +1792,13 @@ async function principal() {
   await esperarGravacao(antesDeParar + 1);
   await av(`document.querySelector('.gravacao-item .ouvir')?.click(); 1`);
   await dormir(900);
-  const tocaDeVerdade = await av(`(() => { const a = document.querySelector('.gravacao-item audio'); return a ? { pausado: a.paused, tempo: a.currentTime, erro: !!a.error } : null; })()`);
-  confere(tocaDeVerdade && tocaDeVerdade.pausado === false && tocaDeVerdade.tempo > 0 && tocaDeVerdade.erro === false, `Gravador: o primeiro "Ouvir" toca e não se pausa sozinho: ${JSON.stringify(tocaDeVerdade)}`);
+  const tocaDeVerdade = await av(`(() => { const m = document.querySelector('.mini'); return m ? { tocando: /Pausar|Pause/.test(m.querySelector('.acao')?.getAttribute('aria-label') ?? ''), item: !!document.querySelector('.gravacao-item .posicao') } : null; })()`);
+  confere(tocaDeVerdade && tocaDeVerdade.tocando === true && tocaDeVerdade.item === true, `Gravador: o primeiro "Ouvir" toca (miniplayer e barra no item) e não se pausa sozinho: ${JSON.stringify(tocaDeVerdade)}`);
   await av(`document.getElementById('gravar').click(); 1`); // grava de novo: a gravação que tocava para
   await dormir(500);
-  const gravaParaOItem = await av(`({ gravando: document.getElementById('gravar').getAttribute('data-ativo'), pausado: document.querySelector('.gravacao-item audio')?.paused ?? null })`);
-  confere(gravaParaOItem.gravando === "true" && gravaParaOItem.pausado === true, `Gravador: gravar para a gravação da lista que estava tocando: ${JSON.stringify(gravaParaOItem)}`);
-  await av(`document.querySelectorAll('.gravacao-item audio')[0]?.play(); 1`); // tocar um item com a gravação em andamento
+  const gravaParaOItem = await av(`({ gravando: document.getElementById('gravar').getAttribute('data-ativo'), miniplayer: !!document.querySelector('.mini') })`);
+  confere(gravaParaOItem.gravando === "true" && gravaParaOItem.miniplayer === false, `Gravador: gravar para a gravação da lista que estava tocando e tira o miniplayer: ${JSON.stringify(gravaParaOItem)}`);
+  await av(`document.querySelector('.gravacao-item .ouvir')?.click(); 1`); // tocar um item com a gravação em andamento
   await dormir(1500);
   const itemParaAGravacao = await estadoGravador();
   confere(itemParaAGravacao.pressionado === "false" && itemParaAGravacao.itens === 2 && itemParaAGravacao.ativos === 0, `Gravador: tocar uma gravação da lista com outra em andamento a para, guarda o gravado e devolve o microfone: ${JSON.stringify(itemParaAGravacao)}`);
@@ -1939,7 +1939,7 @@ async function principal() {
   // Um arquivo que não toca (os zeros semeados não decodificam): a tela explica e devolve o botão "Ouvir" para tentar de novo, em vez de deixar um player cinza.
   await av(`document.querySelectorAll('.gravacao-item .ouvir')[0].click(); 1`);
   await dormir(1200);
-  const naoToca = await av(`(() => { const i = document.querySelectorAll('.gravacao-item')[0]; return { audio: !!i.querySelector('audio'), erro: i.querySelector('.erro-item')?.textContent.trim() ?? null, ouvir: !!i.querySelector('.ouvir') }; })()`);
+  const naoToca = await av(`(() => { const i = document.querySelectorAll('.gravacao-item')[0]; return { audio: !!i.querySelector('.posicao') || !!document.querySelector('.mini'), erro: i.querySelector('.erro-item')?.textContent.trim() ?? null, ouvir: !!i.querySelector('.ouvir') }; })()`);
   confere(naoToca.audio === false && naoToca.ouvir === true && /Could not open|Não foi possível abrir|No se pudo abrir/.test(naoToca.erro ?? ""), `Gravador: um arquivo que não toca mostra o erro e devolve o botão Ouvir: ${JSON.stringify(naoToca)}`);
   // Apagar todas: o primeiro toque só pede confirmação; o segundo esvazia a lista e o resumo.
   await av(`document.getElementById('apagar-todas').click(); 1`);

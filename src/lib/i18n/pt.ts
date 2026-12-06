@@ -313,6 +313,7 @@ export const pt = {
   "gravador.recebendo": "Recebendo som.",
   "gravador.sem_som": "Não estou ouvindo nenhum som. Confira se o microfone não está tapado e se o volume de entrada do aparelho está ligado.",
   "gravador.nome": "Gravação {data}",
+  "gravador.posicao": "Posição: {nome}",
   "gravador.ouvir": "Ouvir",
   "gravador.apagar": "Apagar",
   "gravador.enviar": "Enviar",

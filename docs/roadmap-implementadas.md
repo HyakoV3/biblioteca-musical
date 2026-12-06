@@ -257,6 +257,19 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
   `tests/contexto.test.ts`. **PRs #180 e #233.**
 - **Pendente:** qual canal o professor de fato vê em cada app de mensagem.
 
+## I-40 — Player próprio para as gravações, no miniplayer do app
+- **O que virou:** um único `<audio>` global (`ReproducaoDeGravacao`, instância `gravacaoTocando`) no lugar do `<audio controls>` de cada item. O item da
+  lista tem o botão Ouvir/Pausar (o mesmo elemento) e, só na gravação que toca, a barra de tempo com o nome acessível "Posição: nome"; o miniplayer
+  mostra a gravação como mostra o hino (botão, barra fina, título ao vivo, tempo, parar), e o toque no título leva à aba Gravador. A gravação segue ao
+  trocar de aba e ao filtrar a lista; apagar a que toca (uma ou todas) a para; no fim o miniplayer some. Um som de cada vez em todos os pontos: tocar
+  uma gravação cala o hino, o metrônomo e a gravação em curso; o hino, o metrônomo, o tom de referência e o "Qual nota é essa?" calam a gravação. O
+  serviço de reprodução do Android (notificação com Parar e Tocar/Pausar) e o "manter a tela ligada" valem também para a gravação (opção B, só JavaScript).
+  A duração do WebM sem duração vem de `meta.segundos` enquanto o motor não a descobre (o truque do `1e101` com a bandeira "corrigindo").
+- **Onde:** [`../ideia-player-das-gravacoes.md`](ideia-player-das-gravacoes.md) (decisões), `src/lib/gravacaoReproducao.svelte.ts`,
+  `src/lib/gravacaoTocando.svelte.ts`, `src/lib/Miniplayer.svelte`, `src/lib/ItemGravacao.svelte`, `src/routes/+layout.svelte`,
+  `tests/gravacao-reproducao.test.ts`, `tests/e2e/karaoke.mjs`. **PR #PRNUM.**
+- **Pendente:** ver o roadmap de pendências (seção 7): segundo plano com a tela bloqueada, Android 17, seek em WebM longo, velocidade, pular, A-B.
+
 ## I-41 — Suavizar o movimento do "Qual nota é essa?"
 - **O que virou:** um suavizador puro (média exponencial dos cents, `τ` = 150 ms, salta na troca de nota e na volta do silêncio), uma
   transição de ~60 ms só na bola, o número com zona morta de 1,5 cent e o leitor de tela com o mesmo valor calmo.

@@ -1,34 +1,29 @@
 <script lang="ts">
   import { onDestroy, tick } from "svelte";
+  import Busca from "./Busca.svelte";
+  import { gravacaoTocando } from "./gravacaoTocando.svelte";
   import { Confirmacao } from "./confirmacao.svelte";
   import { compartilharGravacao, contextoFoiCopiado, nomeDoArquivo, podeCompartilhar, tipoSemCodec } from "./compartilhar";
   import Icone from "./Icone.svelte";
   import { contextoValido, linhaDoFiltro, linhasDoContexto, resumoDoContexto, textoDoEnvio as montarTextoDoEnvio } from "./contexto";
-  import { corrigirDuracao, formatarTamanho, formatarTempo, nomeDoFormato } from "./gravador";
+  import { formatarTamanho, formatarTempo, nomeDoFormato } from "./gravador";
   import { gravacoes, type MetaGravacao, type Mudancas } from "./gravacoes";
   import { i18n } from "./i18n/index.svelte";
   import { TITULO_MAX, cortarGrafemas } from "./metaGravacao";
   import { notacao } from "./notacao.svelte";
   import { nomeDaGravacao } from "./organizar";
 
-  // Uma gravação da lista: nome (data e hora), duração, tamanho e formato, "Ouvir", "Enviar" (folha de compartilhamento do sistema) e "Apagar". O arquivo de áudio só é lido do armazenamento quando a pessoa toca
-  // em "Ouvir" (a lista carrega só os metadados). Apagar pede confirmação: o primeiro toque muda o botão para "Apagar mesmo?" e o segundo apaga; sem o segundo toque em
-  // 4 s o botão volta. Só uma gravação toca de cada vez (`tocandoId`); `aoTocar` avisa a lista e `aoApagar` pede para tirá-la.
+  // Uma gravação da lista: nome (data e hora), duração, tamanho e formato, "Ouvir/Pausar", "Enviar" (folha de compartilhamento do sistema) e "Apagar". O som sai do player global
+  // (`gravacaoTocando`, I-40), que o miniplayer também mostra; o item só tem o botão e, quando é a que toca, a barra de tempo. O arquivo é lido do armazenamento só ao tocar em "Ouvir" (a lista carrega
+  // só os metadados). Apagar pede confirmação: o primeiro toque muda o botão para "Apagar mesmo?" e o segundo apaga; sem o segundo toque em 4 s o botão volta. `aoApagar` pede para tirá-la.
   let {
     meta,
-    tocandoId,
-    aoTocar,
     aoApagar,
-    aoParar,
     aoAtualizar,
     marca,
   }: {
     meta: MetaGravacao;
-    tocandoId: string | null;
-    aoTocar: (id: string) => void;
     aoApagar: (id: string) => void;
-    /** O áudio pausou ou terminou: a lista deixa de considerá-la "tocando" (senão um filtro que a esconda a fixaria no topo sem som). */
-    aoParar: (id: string) => void;
     /** Muda o nome ou a estrela (a lista grava e atualiza); devolve se deu certo. */
     aoAtualizar: (id: string, mudancas: Mudancas) => Promise<boolean>;
     marca?: "nova" | "tocando";
@@ -36,12 +31,13 @@
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
-  let url = $state<string | null>(null);
-  let carregando = $state(false);
-  let falhou = $state(false);
   const confirmacao = new Confirmacao();
-  let audio = $state<HTMLAudioElement | null>(null);
   let destruido = false;
+  /** Esta é a gravação do player (tocando, pausada ou carregando). */
+  const ativa = $derived(gravacaoTocando.atual?.id === meta.id);
+  const tocando = $derived(ativa && gravacaoTocando.estado === "tocando");
+  const carregando = $derived(ativa && gravacaoTocando.estado === "carregando");
+  const falhou = $derived(gravacaoTocando.erroId === meta.id);
 
   const tr = (c: string, p?: Record<string, string | number>) => t(c as Parameters<typeof i18n.t>[0], p);
   /** O nome mostrado: o da pessoa, ou o padrão (com o hino ou o metrônomo e a data), derivado na hora. */
@@ -104,25 +100,9 @@
     }
   }
 
-  async function ouvir() {
-    if (carregando) return;
-    if (url) {
-      void audio?.play().catch(() => {});
-      return;
-    }
-    carregando = true;
-    falhou = false;
-    try {
-      const blob = await gravacoes.blob(meta.id);
-      if (destruido) return;
-      if (!blob) throw new Error("sem arquivo");
-      url = URL.createObjectURL(blob);
-    } catch (e) {
-      console.warn("gravador: não foi possível abrir a gravação", e);
-      falhou = true;
-    } finally {
-      carregando = false;
-    }
+  /** O mesmo botão toca, pausa e continua (o rótulo muda); o foco fica nele. */
+  function ouvir() {
+    if (!carregando) void gravacaoTocando.alternarOuTocar(meta);
   }
 
   let enviando = $state(false);
@@ -181,49 +161,9 @@
     aoApagar(meta.id);
   }
 
-  /** O arquivo não toca (gravação quase vazia, corrompida, formato que a WebView não decodifica): explica e devolve o botão "Ouvir" para tentar de novo. */
-  function aoFalhar() {
-    falhou = true;
-    if (url) URL.revokeObjectURL(url);
-    url = null;
-  }
-
-  /**
-   * Ação do <audio>: corrige a duração de um WebM sem ela, toca ao aparecer (a pessoa acabou de tocar em "Ouvir") e avisa a lista quando começa. Avisa a lista
-   * ANTES de tocar: o evento "play" só chega numa tarefa depois, e nesse intervalo o `$effect` abaixo (que pausa quem não é o `tocandoId`) pausaria este áudio.
-   */
-  function player(el: HTMLAudioElement) {
-    const desfazer = corrigirDuracao(el);
-    const aoComecar = () => aoTocar(meta.id); // o usuário apertou play nos controles do player
-    const aoPausar = () => aoParar(meta.id);
-    el.addEventListener("play", aoComecar);
-    el.addEventListener("pause", aoPausar);
-    el.addEventListener("ended", aoPausar);
-    el.addEventListener("error", aoFalhar);
-    aoTocar(meta.id);
-    void el.play().catch((e) => {
-      if (e instanceof DOMException && e.name === "NotSupportedError") aoFalhar();
-    });
-    return {
-      destroy() {
-        desfazer();
-        el.removeEventListener("play", aoComecar);
-        el.removeEventListener("pause", aoPausar);
-        el.removeEventListener("ended", aoPausar);
-        el.removeEventListener("error", aoFalhar);
-      },
-    };
-  }
-
-  // Outra gravação passou a tocar (ou a aba saiu de cena): esta para.
-  $effect(() => {
-    if (tocandoId !== meta.id && audio && !audio.paused) audio.pause();
-  });
-
   onDestroy(() => {
     destruido = true;
     confirmacao.cancelar();
-    if (url) URL.revokeObjectURL(url);
   });
 </script>
 
@@ -260,8 +200,17 @@
     {#if marca}<span class="marca">{t(marca === "nova" ? "gravador.marca_nova" : "gravador.marca_tocando")}</span>{/if}
     <span class="info meta">{formatarTempo(meta.segundos)} · {formatarTamanho(meta.bytes, i18n.idioma)} · {nomeDoFormato(meta.tipo)}</span>
   </div>
-  {#if url}
-    <audio bind:this={audio} controls src={url} use:player aria-label={nome}></audio>
+  {#if ativa}
+    <div class="posicao">
+      <Busca
+        decorrido={gravacaoTocando.decorrido}
+        duracao={gravacaoTocando.duracao}
+        habilitado={gravacaoTocando.estado !== "carregando" && gravacaoTocando.duracao > 0}
+        aoBuscar={(s) => gravacaoTocando.irPara(s)}
+        rotulo={t("gravador.posicao", { nome })}
+      />
+      <span class="meta tempo">{formatarTempo(gravacaoTocando.decorrido)} / {formatarTempo(gravacaoTocando.duracao)}</span>
+    </div>
   {/if}
   {#if falhou}<p class="meta erro-item" role="alert">{t("gravador.erro_abrir")}</p>{/if}
   {#if falhouEnvio}<p class="meta erro-item" role="alert">{t("gravador.erro_enviar")}</p>{/if}
@@ -277,9 +226,7 @@
     </details>
   {/if}
   <div class="acoes">
-    {#if !url}
-      <button class="botao acao ouvir" onclick={ouvir} disabled={carregando} aria-label={`${t("gravador.ouvir")}: ${nome}`} title={t("gravador.ouvir")}><Icone nome="play" tamanho={24} /></button>
-    {/if}
+    <button class="botao acao ouvir" onclick={ouvir} disabled={carregando} aria-label={`${t(tocando ? "audio.pausar" : "gravador.ouvir")}: ${nome}`} title={t(tocando ? "audio.pausar" : "gravador.ouvir")}><Icone nome={tocando ? "pause" : "play"} tamanho={24} /></button>
     <button class="botao acao renomear-botao" bind:this={botaoRenomear} disabled={editando} onclick={comecarRenomear} aria-label={`${t("gravador.renomear")}: ${nome}`} title={t("gravador.renomear")}><Icone nome="editar" tamanho={24} /></button>
     {#if sePodeEnviar}
       <button class="botao acao enviar" onclick={pedirEnvio} disabled={enviando} aria-label={`${t("gravador.enviar")}: ${nome}`} title={t("gravador.enviar")}><Icone nome="compartilhar" tamanho={24} /></button>
@@ -310,7 +257,9 @@
   .nome { font-size: 1rem; }
   .marca { justify-self: start; padding: 0.1rem 0.5rem; border: var(--borda-destaque); border-radius: var(--raio); font-size: 0.85rem; font-weight: 700; }
   .info, .erro-item { margin: 0; font-variant-numeric: tabular-nums; }
-  audio { width: 100%; }
+  /* A barra de tempo da gravação que toca (a do miniplayer vem depois de todo o conteúdo: no leitor de tela, a lista toda ficaria no meio do caminho). */
+  .posicao { display: grid; gap: 0.25rem; }
+  .tempo { font-variant-numeric: tabular-nums; }
   /* As ações são só o ícone, todas na mesma linha, repartindo a largura; o nome fica no aria-label e no title. */
   .acoes { display: flex; flex-wrap: wrap; gap: var(--espaco); }
   .acoes .acao { flex: 1 1 0; min-width: var(--toque-minimo); min-height: var(--toque-minimo); display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }

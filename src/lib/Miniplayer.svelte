@@ -2,25 +2,43 @@
   import { i18n } from "#lib/i18n/index.svelte";
   import Busca from "./Busca.svelte";
   import Icone from "./Icone.svelte";
+  import { gravacaoTocando, tituloDaGravacao } from "./gravacaoTocando.svelte";
   import { reproducao } from "./reproducao.svelte";
   import { rotuloDaParte } from "./rotulo-vez";
+  import { irAoGravador } from "./irAoGravador";
   import { formatarTempo } from "./tempo";
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
   // Aparece enquanto há um hino tocando ou pausado, exceto na tela do próprio hino com o painel
   // Ouvir aberto (lá os controles completos já estão visíveis).
-  const atual = $derived(reproducao.atual);
-  const visivel = $derived(atual !== null && reproducao.painelNumero !== atual.numero);
-  const tocando = $derived(reproducao.estado === "tocando");
+  // Uma gravação da lista (I-40) tem o mesmo miniplayer; hino e gravação nunca tocam juntos, e a gravação, por ser a mais recente, vence.
+  const gravacao = $derived(gravacaoTocando.atual);
+  const doHino = $derived(reproducao.atual);
+  const atual = $derived(gravacao ? null : doHino);
+  const visivel = $derived(gravacao !== null || (atual !== null && reproducao.painelNumero !== atual.numero));
+  const estado = $derived(gravacao ? gravacaoTocando.estado : reproducao.estado);
+  const tocando = $derived(estado === "tocando");
+  const decorrido = $derived(gravacao ? gravacaoTocando.decorrido : reproducao.decorrido);
+  const duracao = $derived(gravacao ? gravacaoTocando.duracao : reproducao.duracao);
+  const alternar = () => (gravacao ? gravacaoTocando.alternar() : void reproducao.alternarAtual());
+  const parar = () => (gravacao ? gravacaoTocando.parar() : reproducao.parar());
+  const irPara = (s: number) => (gravacao ? gravacaoTocando.irPara(s) : void reproducao.irPara(s));
   // O ponto que a pessoa está arrastando na barra (nulo quando não arrasta).
   let previaBusca = $state<number | null>(null);
   // Diz qual parte está soando ("Introdução", "Terceira vez · final"), também dentro do "hino todo".
   const parte = $derived.by(() => {
+    if (gravacao) return "";
     const p = reproducao.parteTocando;
     if (!atual || p === null || (p !== "intro" && atual.total <= 1)) return "";
     return rotuloDaParte(p, atual.comFinal && p === atual.total);
   });
+
+  /** O título da gravação leva à aba Gravador (sem recarregar a página). */
+  function irAoGravadorDoMini(e: MouseEvent) {
+    e.preventDefault();
+    irAoGravador();
+  }
 
   // Reserva espaço no fim das telas para o miniplayer não cobrir o conteúdo. Usa a altura medida
   // (cresce com fonte ampliada), em vez de um valor fixo.
@@ -30,32 +48,41 @@
   });
 </script>
 
-{#if visivel && atual}
+{#if visivel && (gravacao || atual)}
   <div class="mini" role="region" aria-label={t("mini.regiao")} bind:clientHeight={altura}>
     <!-- O slider fica EM CIMA: embaixo, o dourado dele ficava a ~0,5rem do traço dourado da aba ativa e parecia parte da barra de abas. -->
     <Busca
       fino
-      decorrido={reproducao.decorrido}
-      duracao={reproducao.duracao}
-      habilitado={reproducao.duracao > 0}
-      aoBuscar={(s) => reproducao.irPara(s)}
+      decorrido={decorrido}
+      duracao={duracao}
+      habilitado={duracao > 0 && estado !== "carregando"}
+      aoBuscar={irPara}
+      rotulo={gravacao ? t("gravador.posicao", { nome: tituloDaGravacao(gravacao) }) : undefined}
       bind:previa={previaBusca}
     />
     <div class="coluna linha">
       <button
         class="acao"
-        onclick={() => reproducao.alternarAtual()}
+        onclick={alternar}
         aria-label={tocando ? t("audio.pausar") : t("audio.continuar")}
       >
         <Icone nome={tocando ? "pause" : "play"} tamanho={24} />
       </button>
-      <a class="info" href={`/hino/${atual.numero}`}>
-        <span class="titulo">{atual.numero} · {atual.titulo}</span>
-        <span class="tempo"
-          >{parte ? `${parte} · ` : ""}{formatarTempo(previaBusca ?? reproducao.decorrido)} / {formatarTempo(reproducao.duracao)}</span
-        >
-      </a>
-      <button class="acao" onclick={() => reproducao.parar()} aria-label={t("audio.parar")}><Icone nome="stop" tamanho={24} /></button>
+      {#if gravacao}
+        <!-- v1: o toque no título leva à aba Gravador, onde a lista e a barra da gravação estão. -->
+        <a class="info" href="/" onclick={irAoGravadorDoMini}>
+          <span class="titulo">{tituloDaGravacao(gravacao)}</span>
+          <span class="tempo">{formatarTempo(previaBusca ?? decorrido)} / {formatarTempo(duracao)}</span>
+        </a>
+      {:else if atual}
+        <a class="info" href={`/hino/${atual.numero}`}>
+          <span class="titulo">{atual.numero} · {atual.titulo}</span>
+          <span class="tempo"
+            >{parte ? `${parte} · ` : ""}{formatarTempo(previaBusca ?? decorrido)} / {formatarTempo(duracao)}</span
+          >
+        </a>
+      {/if}
+      <button class="acao" onclick={parar} aria-label={t("audio.parar")}><Icone nome="stop" tamanho={24} /></button>
     </div>
   </div>
 {/if}

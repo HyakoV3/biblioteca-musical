@@ -1,5 +1,6 @@
 // O estado da lista de gravações guardadas (a aba Gravador): ler tudo, inserir, apagar, renomear/favoritar e "Apagar todas", com o foco devolvido a um lugar sensato. A tela só mostra isto.
 import { apagarCopiasEnviadas } from "./compartilhar";
+import { gravacaoTocando } from "./gravacaoTocando.svelte";
 import { gravacoes, type MetaGravacao, type Mudancas } from "./gravacoes";
 import { focarVizinhoOuTitulo, itemTemOFoco, recuperarFoco, vizinhoNaOrdem } from "./gravadorFoco";
 import { PAGINA, mesclar } from "./organizar";
@@ -28,8 +29,6 @@ export class ListaDeGravacoes {
   mostrando = $state(PAGINA);
   /** A gravação que acabou de ser feita: aparece sempre, mesmo fora do filtro, até a próxima troca de filtro ou busca. */
   novaId = $state<string | null>(null);
-  /** Qual gravação da lista está tocando (só uma por vez). */
-  tocandoId = $state<string | null>(null);
   /** O primeiro toque em "Apagar todas" pede confirmação, que expira. */
   readonly confirmacao = new ConfirmacaoComPrazo(ESPERA_DA_CONFIRMACAO_MS);
   /** O componente foi desmontado: o que chegar depois (a leitura atrasada, a escrita atrasada de uma gravação) não pode mexer no que já não existe. */
@@ -57,7 +56,7 @@ export class ListaDeGravacoes {
     for (const id of ids) this.#registro?.apagadas.add(id);
     const fora = new Set(ids);
     this.todas = this.todas.filter((m) => !fora.has(m.id));
-    if (this.tocandoId !== null && fora.has(this.tocandoId)) this.tocandoId = null;
+    gravacaoTocando.pararSeFor(ids); // a que tocava e foi apagada cala (o item desmontado já não calava o som, que agora é global)
     if (this.novaId !== null && fora.has(this.novaId)) this.novaId = null;
   }
 
@@ -105,6 +104,7 @@ export class ListaDeGravacoes {
 
   #aplicar(id: string, novo: MetaGravacao): void {
     this.#registro?.alteradas.set(id, novo);
+    gravacaoTocando.atualizarMeta(novo); // o título do miniplayer acompanha o nome
     this.todas = this.todas.map((m) => (m.id === id ? novo : m));
     this.erroAcao = false;
   }
@@ -148,7 +148,7 @@ export class ListaDeGravacoes {
     this.#registro = null;
     this.todas = [];
     this.listaPronta = true; // sabemos o que há: nada
-    this.tocandoId = null;
+    gravacaoTocando.parar();
     this.novaId = null;
     this.mostrando = PAGINA;
     this.erroAcao = false;

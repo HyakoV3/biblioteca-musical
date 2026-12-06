@@ -14,6 +14,7 @@
     aoBuscar,
     fino = false,
     previa = $bindable(null),
+    rotulo,
   }: {
     decorrido: number;
     duracao: number;
@@ -24,12 +25,14 @@
     fino?: boolean;
     /** O ponto que a pessoa está arrastando (nulo quando não arrasta), para quem mostra o tempo ao lado. */
     previa?: number | null;
+    /** O nome acessível da barra; o padrão é o genérico "Progresso da reprodução". */
+    rotulo?: string;
   } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
   const mostrado = $derived(previa ?? decorrido);
-  const maximo = $derived(Math.max(1, Math.ceil(duracao)));
+  const maximo = $derived(Math.max(1, Math.ceil(Number.isFinite(duracao) ? duracao : 0)));
   const valorTexto = $derived(t("player.progresso", { atual: formatarTempo(mostrado), total: formatarTempo(duracao) }));
 
   function soltou(e: Event) {
@@ -50,7 +53,7 @@
     step="1"
     value={mostrado}
     disabled={!habilitado}
-    aria-label={t("player.progresso_rotulo")}
+    aria-label={rotulo ?? t("player.progresso_rotulo")}
     aria-valuetext={valorTexto}
     oninput={(e) => (previa = Number(e.currentTarget.value))}
     onchange={soltou}

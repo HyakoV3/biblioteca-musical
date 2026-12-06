@@ -15,6 +15,7 @@
   import { Contagem, LIMITES, fracaoFeita, type Limite } from "./contagem";
   import { i18n } from "./i18n/index.svelte";
   import { reproducao } from "./reproducao.svelte";
+  import { gravacaoTocando } from "./gravacaoTocando.svelte";
   import { TomSustentado } from "./tom";
 
   // A aba Afinador (I-13, etapa 1: dar o tom). Toca uma nota de referência SUSTENTADA: o Lá 440 ou uma nota escolhida, até a pessoa apertar de
@@ -70,6 +71,7 @@
     oitava = n.oitava;
     registrarNota();
     reproducao.parar();
+    gravacaoTocando.parar();
     ouvindo = false;
     await soar("nota", frequenciaDe(midiDe(n.classe, n.oitava), LA_PADRAO));
   }
@@ -127,7 +129,8 @@
   /** Liga ou desliga uma das duas notas; ligar uma com a outra soando troca de nota. */
   async function alternar(qual: "la" | "nota") {
     if (tocando === qual) return parar();
-    reproducao.parar(); // um som de cada vez: dar o tom para o hino que tocava (ou que ainda estava carregando)
+    reproducao.parar();
+    gravacaoTocando.parar(); // um som de cada vez: dar o tom para o hino que tocava (ou que ainda estava carregando)
     ouvindo = false; // e a escuta do microfone não ouviria o próprio tom
     if (qual === "nota") registrarNota(); // só entra nos recentes a nota pedida de propósito (como no metrônomo): trocar de nota ou de oitava com o tom soando não registra
     await soar(qual, qual === "la" ? LA_PADRAO : freqNota);
