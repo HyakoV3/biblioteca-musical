@@ -22,7 +22,7 @@ export async function baixarZip(
   /** Teto do que se aceita baixar, em bytes (passado dele, recusa e solta a conexão) e prazo TOTAL em ms (sem prazo total, só o relógio de "nenhum dado" vale). */
   opcoes: { limite?: number; totalMs?: number } = {},
 ): Promise<Uint8Array> {
-  const controle = criarControle(semDadosMs, opcoes.limite ?? LIMITE_ZIP, opcoes.totalMs);
+  const controle = criarControle({ semDadosMs, limite: opcoes.limite ?? LIMITE_ZIP, totalMs: opcoes.totalMs });
   try {
     return await baixarComControle(url, estimativa, aoProgredir, controle);
   } finally {
@@ -31,17 +31,11 @@ export async function baixarZip(
 }
 
 /** Monta o aborto, a corrida contra o tempo estourado e o relógio de "nenhum dado" (já armado, esperando a primeira resposta). */
-function criarControle(semDadosMs: number, limite: number, totalMs?: number): Controle {
+function criarControle({ semDadosMs, limite, totalMs }: { semDadosMs: number; limite: number; totalMs?: number }): Controle {
   const aborto = new AbortController();
   let relogio: ReturnType<typeof setTimeout> | undefined;
   let comResposta = false; // a mensagem diz se o servidor nunca respondeu ou se respondeu e parou de mandar dados
-  // Rejeita quando o tempo estoura: serve de corrida contra `fetch` e `read`, que podem nunca responder.
-  const estouro = new Promise<never>((_, rejeitar) => {
-    aborto.signal.addEventListener("abort", () =>
-      rejeitar(new ErroPacote("rede", comResposta ? `sem dados por ${semDadosMs / 1000} s` : `sem resposta do servidor em ${semDadosMs / 1000} s`)),
-    );
-  });
-  estouro.catch(() => {}); // sem ninguém esperando, a rejeição não pode virar erro solto
+  const estouro = criarEstouro(aborto.signal, () => (comResposta ? `sem dados por ${semDadosMs / 1000} s` : `sem resposta do servidor em ${semDadosMs / 1000} s`));
   const armar = () => {
     clearTimeout(relogio);
     relogio = setTimeout(() => aborto.abort(), semDadosMs);
@@ -62,6 +56,15 @@ function criarControle(semDadosMs: number, limite: number, totalMs?: number): Co
       aborto.abort(); // solta a conexão em qualquer saída (erro de HTTP, tamanho recusado...); depois de um download completo não tem efeito
     },
   };
+}
+
+/** Rejeita quando o tempo estoura: serve de corrida contra `fetch` e `read`, que podem nunca responder. */
+function criarEstouro(signal: AbortSignal, motivo: () => string): Promise<never> {
+  const estouro = new Promise<never>((_, rejeitar) => {
+    signal.addEventListener("abort", () => rejeitar(new ErroPacote("rede", motivo())));
+  });
+  estouro.catch(() => {}); // sem ninguém esperando, a rejeição não pode virar erro solto
+  return estouro;
 }
 
 /** O que `baixarZip` entrega ao download: o sinal de aborto, a corrida contra o tempo estourado e os ganchos do relógio. */

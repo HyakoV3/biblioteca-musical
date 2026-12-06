@@ -25,13 +25,18 @@ const temPacoteMaisNovo = (pacote: PacoteDoTom): boolean =>
 /** As partituras só entram em um hinário JÁ instalado (o Rust recusa com `partituras_sem_hinario`): com só o pacote de exemplo não dá para baixar. */
 const hinarioPermiteBaixar = (): boolean => !!biblioteca.pacote && !biblioteca.pacote.exemplo;
 
-/** Baixa e instala o pacote de um tom, se der: com só o exemplo instalado, com outro download em curso ou já baixando este, não faz nada. Devolve as recusadas. */
-async function baixarPacote(pacote: PacoteDoTom, importacao: Importacao, aoComecar: () => void): Promise<Recusada[] | null> {
-  if (!pacote.url || importacaoOcupada(importacao)) return null;
-  if (!hinarioPermiteBaixar()) return null;
-  if (instalando.ocupado) return null; // outro download (o hinário ou outro tom) está em andamento: um de cada vez
-  const r = await importacao.baixar(pacote, (zip, aoProgredir) => biblioteca.importarPartituras(zip, pacote.tom, aoProgredir), aoComecar);
-  return r?.recusadas ?? null;
+/**
+ * Baixa e instala o pacote de um tom, se der: com só o exemplo instalado, com outro download em curso ou já baixando este, não faz nada.
+ * Entrega as recusadas a `guardarRecusadas` (vazias ao começar) e, se instalou, grava a versão.
+ */
+async function baixarPacote(pacote: PacoteDoTom, importacao: Importacao, guardarRecusadas: (r: Recusada[]) => void): Promise<void> {
+  if (!pacote.url || importacaoOcupada(importacao)) return;
+  if (!hinarioPermiteBaixar()) return;
+  if (instalando.ocupado) return; // outro download (o hinário ou outro tom) está em andamento: um de cada vez
+  const r = await importacao.baixar(pacote, (zip, aoProgredir) => biblioteca.importarPartituras(zip, pacote.tom, aoProgredir), () => guardarRecusadas([]));
+  if (!r) return;
+  guardarRecusadas(r.recusadas);
+  versoes.gravar(pacote.tom, pacote.sha256);
 }
 
 /** Remove o pacote de um tom e, se deu certo, esquece a versão que estava instalada. */
@@ -60,13 +65,8 @@ export function criarLoja(embutido: PacoteDoTom) {
     get recusadas() {
       return recusadas;
     },
-    async baixar() {
-      const pacote = vigente(); // o mesmo que foi baixado, mesmo que o índice mude no meio
-      const novas = await baixarPacote(pacote, importacao, () => (recusadas = []));
-      if (!novas) return;
-      recusadas = novas;
-      versoes.gravar(pacote.tom, pacote.sha256);
-    },
+    // `vigente()` vale uma vez só: o mesmo pacote que foi baixado é o que se grava, mesmo que o índice mude no meio
+    baixar: () => baixarPacote(vigente(), importacao, (r) => (recusadas = r)),
     async remover() {
       recusadas = [];
       await removerPacote(embutido, importacao);

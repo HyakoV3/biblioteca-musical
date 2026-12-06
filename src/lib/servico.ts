@@ -3,9 +3,10 @@
 // WebView como `window.BmServico`. Fora do Android (navegador, computador, testes) a ponte não existe e tudo aqui não faz nada.
 
 import { passoDoServico, type PassoDoServico } from "./servicoPasso";
-import { desligarPelaPonte, ligarPelaPonte, ponte, registrarAviso, type Ponte } from "./servicoPonte";
+import { desligarPelaPonte, ligarPelaPonte, ponte, type Ponte } from "./servicoPonte";
 
 export { estadoDoAudio } from "./servicoEstadoAudio";
+export * from "./servicoAvisos";
 
 let ligadoCom: string | null = null;
 
@@ -47,12 +48,6 @@ function aplicarPasso(passo: PassoDoServico, titulo: string): void {
   hinoPausadoNoServico = passo === "pausar";
 }
 
-/**
- * O botão "Tocar ou Pausar" da notificação (ou do fone) chama isto (o Android avisa o JavaScript): `quando` deve alternar o hino ou o metrônomo, o que
- * estiver à mão, e o novo estado volta ao Android por `sincronizarServico` e pelo metrônomo. Devolve a função que remove o aviso.
- */
-export const aoAlternarPelaNotificacao = (quando: () => void): (() => void) => registrarAviso("__bmAlternadoPelaNotificacao", quando);
-
 /** O metrônomo foi pausado: o serviço e a notificação ficam, com o botão "Tocar" (sem a ponte nova, solta o serviço como antes). */
 export function pausarServicoDoMetronomo(): void {
   try {
@@ -64,11 +59,6 @@ export function pausarServicoDoMetronomo(): void {
   }
 }
 
-/** O botão "Parar" da notificação chama isto (o Android avisa o JavaScript): `quando` deve parar o hino de verdade. */
-export function aoPararPelaNotificacao(quando: () => void): void {
-  (globalThis as { __bmParadoPelaNotificacao?: () => void }).__bmParadoPelaNotificacao = quando;
-}
-
 /**
  * O Gravador começou a gravar: liga o serviço com o tipo microfone, para a gravação seguir com a tela bloqueada ou o app em segundo plano.
  * Devolve `true` se o Android assumiu a gravação (aí o app NÃO deve parar de gravar ao sair da tela); fora do Android, ou se a ponte falhar,
@@ -78,9 +68,6 @@ export const ligarServicoDeGravacao = (): boolean => ligarPelaPonte("iniciarGrav
 
 /** A gravação terminou (ou nunca começou): solta o serviço. Sem efeito fora do Android. */
 export const desligarServicoDeGravacao = (): void => desligarPelaPonte("pararGravacao", "de gravação");
-
-/** O botão "Parar" da notificação, durante uma gravação: `quando` deve parar a gravação de verdade. */
-export const aoPararGravacaoPelaNotificacao = (quando: () => void): (() => void) => registrarAviso("__bmGravacaoParadaPelaNotificacao", quando);
 
 /**
  * Há um fone de ouvido (com fio, USB ou Bluetooth) ligado? Com ele o hino pode tocar enquanto o Gravador grava, porque o som não volta ao microfone.
@@ -96,12 +83,6 @@ export function foneConectado(): boolean {
 }
 
 /**
- * O Android recusou ou derrubou o serviço de gravação depois de a ponte já ter dito que o assumira: `quando` deve tirar a proteção da gravação
- * (e, se o app está em segundo plano, pará-la, porque o microfone se foi). Devolve a função que remove o aviso.
- */
-export const aoFalharServicoDeGravacao = (quando: () => void): (() => void) => registrarAviso("__bmServicoDeGravacaoFalhou", quando);
-
-/**
  * O metrônomo ligou: liga o serviço em primeiro plano (tipo mídia, wake lock sem limite) para o clique seguir com a tela bloqueada. Devolve `true` se o Android o assumiu;
  * fora do Android, ou com uma ponte antiga, devolve `false` (o clique segue só enquanto a página tiver os temporizadores).
  */
@@ -109,12 +90,6 @@ export const ligarServicoDoMetronomo = (): boolean => ligarPelaPonte("iniciarMet
 
 /** O metrônomo parou: solta o serviço (ele só se encerra se hino e gravação também estão parados). */
 export const desligarServicoDoMetronomo = (): void => desligarPelaPonte("pararMetronomo", "do metrônomo");
-
-/** O botão "Parar" da notificação com o metrônomo ligado: `quando` deve parar o clique de verdade. Devolve a função que remove o aviso. */
-export const aoPararMetronomoPelaNotificacao = (quando: () => void): (() => void) => registrarAviso("__bmMetronomoParadoPelaNotificacao", quando);
-
-/** O Android recusou ou derrubou o serviço do metrônomo: `quando` deve parar o clique e avisar na tela. Devolve a função que remove o aviso. */
-export const aoFalharServicoDoMetronomo = (quando: () => void): (() => void) => registrarAviso("__bmServicoDoMetronomoFalhou", quando);
 
 /**
  * De onde o som sai agora: "usb", "fio" (3,5 mm), "bluetooth" ou "alto-falante". Fora do Android, sem a ponte (um APK antigo) ou se ela falhar,
@@ -155,10 +130,6 @@ export function informarProgressoDoHino(posicaoS: number, duracaoS: number): voi
   }
 }
 
-/** Arrastar a bolinha da barra na notificação chama isto (em segundos): `quando` salta o hino para esse ponto. Devolve a função que remove o aviso. */
-export const aoIrParaPelaNotificacao = (quando: (segundos: number) => void): (() => void) => registrarAviso<[number]>("__bmIrParaPelaNotificacao", quando);
-
-
 /**
  * Diz ao Android se o hino que toca tem anterior e seguinte na lista (I-47): só então a notificação mostra esses botões (e o duplo toque do fone vale como "próximo").
  * Sem a ponte, com um APK antigo (sem `navegacao`) ou com falha, não faz nada.
@@ -180,8 +151,3 @@ export function informarTextoDoMetronomo(texto: string): void {
   }
 }
 
-/** O botão "Anterior" da notificação (ou do fone) chama isto: `quando` toca o hino anterior da lista. Devolve a função que remove o aviso. */
-export const aoHinoAnteriorPelaNotificacao = (quando: () => void): (() => void) => registrarAviso("__bmHinoAnteriorPelaNotificacao", quando);
-
-/** O botão "Próximo" da notificação (ou o duplo toque do fone) chama isto: `quando` toca o hino seguinte da lista. Devolve a função que remove o aviso. */
-export const aoHinoProximoPelaNotificacao = (quando: () => void): (() => void) => registrarAviso("__bmHinoProximoPelaNotificacao", quando);

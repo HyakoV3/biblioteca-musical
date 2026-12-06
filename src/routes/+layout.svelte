@@ -59,11 +59,10 @@
 
   // Um hino ou o metrônomo que começa a tocar cala a gravação da lista (um som de cada vez; o play da gravação já cala os dois).
   $effect(() => {
-    if (reproducao.estado === "tocando" || metronomo.ligado) {
-      untrack(() => {
-        if (gravacaoTocando.atual) gravacaoTocando.parar();
-      });
-    }
+    if (reproducao.estado !== "tocando" && !metronomo.ligado) return;
+    untrack(() => {
+      if (gravacaoTocando.atual) gravacaoTocando.parar();
+    });
   });
 
   // Uma gravação nova (inclusive "Gravar com o hino") não captura a da lista que tocava no alto-falante.
