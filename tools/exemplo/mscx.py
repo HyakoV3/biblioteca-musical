@@ -14,18 +14,17 @@ def _ligacao(p: Peca, k: int, total: int) -> str:
     return inicio + (LIGA_FIM if (p.liga_de_antes or k > 0) else "")
 
 
+def _pontos(pontos: int) -> str:
+    return "<dots>1</dots>" if pontos else ""
+
+
 def _figura(p: Peca, letra: str) -> str:
     partes = figuras(p.dur)
-    saida = []
-    for k, (tipo, pontos, _) in enumerate(partes):
-        extra = "<dots>1</dots>" if pontos else ""
-        if p.evento.tipo != "n":
-            saida.append(f"<Rest><durationType>{tipo}</durationType>{extra}</Rest>")
-        else:
-            corpo = letra if k == 0 else ""
-            nota = f"<Note>{_ligacao(p, k, len(partes))}<pitch>{p.evento.midi}</pitch></Note>"
-            saida.append(f"<Chord>{corpo}<durationType>{tipo}</durationType>{extra}{nota}</Chord>")
-    return "".join(saida)
+    if p.evento.tipo != "n":
+        return "".join(f"<Rest><durationType>{tipo}</durationType>{_pontos(pontos)}</Rest>" for tipo, pontos, _ in partes)
+    notas = (f"<Chord>{letra if k == 0 else ''}<durationType>{tipo}</durationType>{_pontos(pontos)}"
+             f"<Note>{_ligacao(p, k, len(partes))}<pitch>{p.evento.midi}</pitch></Note></Chord>" for k, (tipo, pontos, _) in enumerate(partes))
+    return "".join(notas)
 
 
 def _cabecalho(idx: int, ctx: dict) -> str:
