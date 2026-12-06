@@ -27,7 +27,7 @@ Also download the `SHA256SUMS` of the same release, into the same folder as the 
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS      # Linux
-shasum -a 256 -c SHA256SUMS                   # macOS (complains about files you did not download)
+grep "\.apk" SHA256SUMS | shasum -a 256 -c            # macOS
 ```
 
 On Windows (PowerShell): `Get-FileHash .\bibliotecamusical-<version>.apk -Algorithm SHA256` and compare the value with the file's line in `SHA256SUMS`. An `OK` line (or an equal value) means the file was not altered.

@@ -22,7 +22,7 @@ How the release is built: [`release-e-apk-no-github.md`](release-e-apk-no-github
 Download the `SHA256SUMS` of the same release, into the same folder as the `.ipa`:
 
 ```sh
-shasum -a 256 -c --ignore-missing SHA256SUMS   # macOS
+grep "\.ipa" SHA256SUMS | shasum -a 256 -c            # macOS
 sha256sum -c --ignore-missing SHA256SUMS       # Linux
 ```
 
