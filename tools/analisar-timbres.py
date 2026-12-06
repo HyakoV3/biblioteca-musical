@@ -69,7 +69,7 @@ def main():
     if relatorio:
         relatorio()
     else:
-        gerar(args.instrumento, args.diagnostico, args.aplicar)
+        gerar(args.instrumento, (args.diagnostico, args.aplicar))
 
 
 if __name__ == "__main__":

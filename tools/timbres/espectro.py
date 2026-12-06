@@ -15,20 +15,23 @@ def magnitude(x):
     return mag, np.fft.rfftfreq(NFFT, 1 / SR)
 
 
-def banda(freqs, centro, semitons):
-    """Máscara das frequências a até `semitons` semitons do centro."""
+def banda(freqs, faixa):
+    """Máscara das frequências a até `semitons` semitons do centro. `faixa` = (centro, semitons)."""
+    centro, semitons = faixa
     return (freqs >= centro * 2 ** (-semitons / 12)) & (freqs <= centro * 2 ** (semitons / 12))
 
 
-def fundamental_medida(mag, freqs, f0):
-    """Afina a fundamental: pico perto da nominal (±60 centésimos)."""
-    sel = banda(freqs, f0, 0.6)
+def fundamental_medida(espectro, f0):
+    """Afina a fundamental: pico perto da nominal (±60 centésimos). `espectro` = (mag, freqs)."""
+    mag, freqs = espectro
+    sel = banda(freqs, (f0, 0.6))
     return freqs[sel][np.argmax(mag[sel])] if sel.any() else f0
 
 
-def pico_perto(mag, freqs, centro):
-    """Maior magnitude a até 35 centésimos do centro (0 se não há frequência ali)."""
-    sel = banda(freqs, centro, 0.35)
+def pico_perto(espectro, centro):
+    """Maior magnitude a até 35 centésimos do centro (0 se não há frequência ali). `espectro` = (mag, freqs)."""
+    mag, freqs = espectro
+    sel = banda(freqs, (centro, 0.35))
     return float(mag[sel].max()) if sel.any() else 0.0
 
 
@@ -37,7 +40,7 @@ def _amplitudes_dos_harmonicos(espectro, harmonicos):
     mag, freqs = espectro
     f_med, n_harm = harmonicos
     frequencias = takewhile(lambda fk: fk <= LIMITE_HARMONICOS, (f_med * k for k in range(1, n_harm + 1)))
-    return np.array([pico_perto(mag, freqs, fk) for fk in frequencias])
+    return np.array([pico_perto(espectro, fk) for fk in frequencias])
 
 
 def _fracao_fora_dos_harmonicos(espectro, harmonicos):
@@ -46,14 +49,15 @@ def _fracao_fora_dos_harmonicos(espectro, harmonicos):
     f_med, n_harm = harmonicos
     perto = np.zeros(len(freqs), bool)
     for k in range(1, n_harm + 1):
-        perto |= banda(freqs, f_med * k, 0.5)
+        perto |= banda(freqs, (f_med * k, 0.5))
     return float(np.sum(mag[~perto & (freqs < 12000)] ** 2) / max(1e-12, np.sum(mag[freqs < 12000] ** 2)))
 
 
-def espectro_harmonico(x, f0, n_harm):
-    """Amplitudes dos harmônicos 1..n_harm de um trecho estável (janela de Hann, FFT com preenchimento)."""
+def espectro_harmonico(x, harmonicos):
+    """Amplitudes dos harmônicos 1..n_harm de um trecho estável (janela de Hann, FFT com preenchimento). `harmonicos` = (f0, n_harm)."""
+    f0, n_harm = harmonicos
     mag, freqs = magnitude(x)
-    f_med = fundamental_medida(mag, freqs, f0)
+    f_med = fundamental_medida((mag, freqs), f0)
     amps = _amplitudes_dos_harmonicos((mag, freqs), (f_med, n_harm))
     return amps, f_med, _fracao_fora_dos_harmonicos((mag, freqs), (f_med, len(amps)))
 
@@ -92,9 +96,10 @@ def corte_de_abertura(amps_cedo, amps_fim):
     return _melhor_corte((_erro_do_corte(fc, (k, r, peso)), fc) for fc in np.arange(1.5, 40, 0.25))
 
 
-def amplitudes_em(x, f0_nominal, multiplos):
+def amplitudes_em(x, nota):
     """Amplitude (janela de Hann) em cada múltiplo da frequência da nota, inclusive meios múltiplos (0,5 e 1,5 são os
-    registros de 16' e de 5⅓' de um órgão de tirantes, abaixo da nota)."""
+    registros de 16' e de 5⅓' de um órgão de tirantes, abaixo da nota). `nota` = (f0_nominal, multiplos)."""
+    f0_nominal, multiplos = nota
     mag, freqs = magnitude(x)
-    f_med = fundamental_medida(mag, freqs, f0_nominal)
-    return np.array([pico_perto(mag, freqs, f_med * m) if f_med * m < LIMITE_HARMONICOS else 0.0 for m in multiplos]), f_med
+    f_med = fundamental_medida((mag, freqs), f0_nominal)
+    return np.array([pico_perto((mag, freqs), f_med * m) if f_med * m < LIMITE_HARMONICOS else 0.0 for m in multiplos]), f_med

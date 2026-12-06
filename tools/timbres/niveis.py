@@ -46,11 +46,11 @@ def _media_em_db(a, coluna):
     return 10 * np.log10(np.mean(10 ** (a[:, coluna] / 10)))
 
 
-def nivel_do_instrumento(arquivo, vozes, ganho):
-    """(rms, ouvido, celular, pico) do instrumento, na faixa das vozes dele, com o ganho dado (dB, e o pico em amplitude)."""
+def nivel_do_instrumento(instrumento, ganho):
+    """(rms, ouvido, celular, pico) do instrumento, na faixa das vozes dele, com o ganho dado (dB, e o pico em amplitude). `instrumento` = (arquivo, vozes)."""
+    arquivo, vozes = instrumento
     amostras = ler_amostras(arquivo)
-    medidos = [_niveis_da_nota(amostras[midi], ganho) for midi in _alturas_das_vozes(vozes)]
-    acum = [n for n in medidos if n is not None]
+    acum = [n for n in (_niveis_da_nota(amostras[midi], ganho) for midi in _alturas_das_vozes(vozes)) if n is not None]
     if not acum:
         sys.exit(f"{arquivo}: todas as notas medidas estão mudas em {config.FONTE}")
     a = np.array(acum)
@@ -97,7 +97,7 @@ def comparar_niveis():
     print("  rms    = o que a calibração atual igualou;  ouvido = ponderado pela curva A;  celular = curva A sem os graves abaixo de ~250 Hz.\n")
     linhas = []
     for id_, arquivo, ganho, vozes in parse_realistas():
-        r, o, c, pico = nivel_do_instrumento(arquivo, vozes, ganho)
+        r, o, c, pico = nivel_do_instrumento((arquivo, vozes), ganho)
         linhas.append((id_, ganho, r, o, c, pico))
     _mostrar_tabela_de_niveis(linhas)
     _mostrar_tirantes_x_sinteticos()
@@ -118,7 +118,7 @@ def _calcular_ganhos(alvo):
     print(f"{'instrumento':<22}{'ganho':>7}{'(antes)':>9} | {'ouvido':>7}{'celular':>9}{'pico':>6}")
     resultados = []
     for id_, arquivo, ganho_atual, vozes in parse_realistas():
-        r, o, c, pico = nivel_do_instrumento(arquivo, vozes, 1.0)
+        r, o, c, pico = nivel_do_instrumento((arquivo, vozes), 1.0)
         ganho, limitado = _ganho_para_o_alvo(alvo, (o, pico))
         marca = "  <== limitado pelo pico" if limitado else ""
         resultados.append((id_, ganho))
