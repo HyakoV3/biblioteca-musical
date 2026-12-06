@@ -8,7 +8,8 @@
   import { lerCartoes, padrao, salvarCartoes, salvarVozes } from "./preferencias";
   import Cartao from "./Cartao.svelte";
   import ControleAndamento from "./ControleAndamento.svelte";
-  import { ehRealista, gravadoEquivalente, realistasDaVoz, sinteticoEquivalente } from "./realista";
+  import { ehRealista, realistasDaVoz, sinteticoEquivalente } from "./realista";
+  import { instrumentoAoMudarModo, percentual, prefsDasVozes, sinal, transposicaoApos } from "./playerAjustes";
   import { emCurso } from "./gravacaoEmCurso.svelte";
   import { sons } from "./sons/pacotes.svelte";
   import { TRANSPOSICAO_MAX, reproducao, vezesDoHino } from "./reproducao.svelte";
@@ -50,12 +51,7 @@
 
   // Instrumento, volume e silenciar de cada voz são lembrados no aparelho.
   $effect(() => {
-    salvarVozes(
-      hino.vozes.map((v, i) => ({
-        nome: v.nome,
-        pref: { instrumento: cfg.instrumentos[i], volume: cfg.volumes[i], muda: cfg.mudas[i] },
-      })),
-    );
+    salvarVozes(prefsDasVozes(hino.vozes, cfg));
   });
 
   // Nomes do arquivo como "Soprano"/"Baixo" são traduzidos; outros ("Parte I") ficam como estão.
@@ -107,16 +103,9 @@
   // Sons gravados (pacote opcional): só aparecem os que já foram baixados e servem à voz. O alternador troca o modo da
   // voz mantendo o instrumento quando há equivalente (flauta sintetizada <-> flauta gravada).
   const gravadosDaVoz = (tipo: TipoVoz | null) => realistasDaVoz(tipo).filter((id) => sons.instalado(id));
-  function mudarModo(i: number, tipo: TipoVoz | null, gravado: boolean) {
-    const atual = cfg.instrumentos[i];
-    if (gravado) {
-      const lista = gravadosDaVoz(tipo);
-      const par = gravadoEquivalente(atual);
-      cfg.instrumentos[i] = par && lista.includes(par) ? par : (lista[0] ?? atual);
-    } else {
-      cfg.instrumentos[i] = ehRealista(atual) ? (sinteticoEquivalente(atual) ?? PADRAO) : atual;
-    }
-  }
+  const mudarModo = (i: number, tipo: TipoVoz | null, gravado: boolean) => {
+    cfg.instrumentos[i] = instrumentoAoMudarModo(cfg.instrumentos[i], gravado, gravadosDaVoz(tipo));
+  };
   // Um instrumento gravado que não está (mais) instalado, por exemplo depois de remover o pacote, volta ao sintetizado.
   $effect(() => {
     if (!sons.carregado || !editavel) return;
@@ -151,10 +140,7 @@
     cfg.transposicao = 0;
   }
 
-  const mudarTom = (d: number) =>
-    (cfg.transposicao = Math.min(TRANSPOSICAO_MAX, Math.max(-TRANSPOSICAO_MAX, cfg.transposicao + d)));
-  const sinal = (n: number) => (n > 0 ? `+${n}` : String(n));
-  const percentual = (v: number) => Math.round(v * 100);
+  const mudarTom = (d: number) => (cfg.transposicao = transposicaoApos(cfg.transposicao, d));
 
   // Cards recolhíveis: só um fica aberto por vez (abrir um fecha os outros, para economizar tela) e o que está aberto fica
   // lembrado no aparelho. O card "Tocar" é fixo (sem ele, com a música tocando, não haveria como pausar daqui).

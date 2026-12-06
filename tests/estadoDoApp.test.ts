@@ -16,7 +16,7 @@ const base: DadosDoEstado = {
   idioma: "pt",
   erro: null,
 };
-const valor = (d: DadosDoEstado, rotulo: string) => linhasDoEstado(t, p, d).find((l) => l.rotulo === rotulo)?.valor;
+const valor = (d: DadosDoEstado, rotulo: string) => linhasDoEstado({ t, plural: p }, d).find((l) => l.rotulo === rotulo)?.valor;
 
 describe("estado do app (I-27)", () => {
   it("junta versão, commit, hinário e partituras", () => {
@@ -37,7 +37,7 @@ describe("estado do app (I-27)", () => {
   });
   it("o erro só aparece quando existe, e o texto copiado leva uma linha por item", () => {
     expect(valor(base, "estado.erro")).toBeUndefined();
-    const linhas = linhasDoEstado(t, p, { ...base, erro: "falhou" });
+    const linhas = linhasDoEstado({ t, plural: p }, { ...base, erro: "falhou" });
     expect(valor({ ...base, erro: "falhou" }, "estado.erro")).toBe("falhou");
     const texto = textoDoEstado(t, linhas).split("\n");
     expect(texto[0]).toBe("estado.titulo_relato");

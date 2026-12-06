@@ -1,5 +1,6 @@
 // O player das gravações (I-40): um único `<audio>` fora de qualquer item, para o som seguir ao trocar de aba, filtrar a lista ou desmontar o item. O miniplayer, o item que toca e o serviço
 // do Android leem o estado daqui. Esta classe não conhece o resto do app (recebe o que precisa em `Dependencias`); a instância do app, com as ligações reais, está em `gravacaoTocando.svelte.ts`.
+import { CorrecaoDeDuracao } from "./gravacaoDuracao";
 import type { MetaGravacao } from "./gravacoes";
 
 export type EstadoDaGravacao = "parado" | "carregando" | "tocando" | "pausado";
@@ -12,8 +13,16 @@ export type Dependencias = {
   pararOutros: () => void;
 };
 
-/** Pula o player para um ponto absurdo para o motor descobrir o fim de um WebM sem duração (o truque de `corrigirDuracao`, aqui com a bandeira "corrigindo"). */
-const PONTO_ABSURDO = 1e101;
+/** O ouvinte que só age fora da correção da duração (nela o motor dispara eventos falsos). */
+const foraDaCorrecao = (correcao: CorrecaoDeDuracao, acao: () => void) => () => {
+  if (!correcao.ativa) acao();
+};
+
+/** A duração que o `<audio>` informa; sem ela (WebM sem duração, `Infinity`) vale a da gravação; `null` quando não há nenhuma das duas. */
+function duracaoLida(audio: HTMLAudioElement, meta: MetaGravacao | null): number | null {
+  if (Number.isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+  return meta ? meta.segundos : null;
+}
 
 export class ReproducaoDeGravacao {
   /** A gravação que toca (ou está pausada ou carregando); nula parada. */
@@ -32,11 +41,7 @@ export class ReproducaoDeGravacao {
   /** Numera os pedidos: tocar A e logo B enquanto o arquivo de A é lido descarta A. */
   #geracao = 0;
   /** Durante o truque da duração o motor dispara `timeupdate`, `seeking`, `pause` e `ended` falsos: todos são ignorados. */
-  #corrigindo = false;
-  /** Cancela os ouvintes da correção em andamento (o `<audio>` é reaproveitado: os de uma gravação não podem agir na seguinte). */
-  #cancelarCorrecao: AbortController | null = null;
-  /** Um salto pedido durante a correção da duração: o `currentTime = 0` dela o sobrescreveria, então vale só depois. */
-  #saltoPendente: number | null = null;
+  readonly #correcao = new CorrecaoDeDuracao();
   readonly #dep: Dependencias;
 
   constructor(dep: Dependencias) {
@@ -70,10 +75,7 @@ export class ReproducaoDeGravacao {
       if (g !== this.#geracao) return;
       if (e instanceof DOMException && e.name === "AbortError") return; // o `play()` foi interrompido por uma troca de `src`: a troca cuida do resto
       console.warn("gravador: não foi possível abrir a gravação", e);
-      this.#soltar();
-      this.atual = null;
-      this.estado = "parado";
-      this.erroId = meta.id;
+      this.parar(meta.id);
     }
   }
 
@@ -86,31 +88,31 @@ export class ReproducaoDeGravacao {
     if (this.estado === "tocando") {
       this.estado = "pausado";
       audio.pause();
-    } else if (this.estado === "pausado") {
-      this.#dep.pararOutros(); // retomar durante uma gravação a capturaria
-      this.estado = "tocando";
-      void audio.play().catch(() => {});
+      return;
     }
+    if (this.estado !== "pausado") return;
+    this.#dep.pararOutros(); // retomar durante uma gravação a capturaria
+    this.estado = "tocando";
+    void audio.play().catch(() => {});
   }
 
   irPara(segundos: number): void {
     if (!this.#audio || !this.atual) return;
     const alvo = Math.max(0, Math.min(segundos, this.duracao));
-    if (this.#corrigindo) this.#saltoPendente = alvo;
-    else this.#audio.currentTime = alvo;
+    this.#correcao.saltar(this.#audio, alvo);
     this.decorrido = alvo;
     this.revisao++;
   }
 
-  /** Para de vez e esquece a gravação (o miniplayer some). */
-  parar(): void {
+  /** Para de vez e esquece a gravação (o miniplayer some). `erroId`: a gravação que não pôde ser aberta (o item mostra o aviso). */
+  parar(erroId: string | null = null): void {
     this.#geracao++;
     this.#soltar();
     this.atual = null;
     this.estado = "parado";
     this.decorrido = 0;
     this.duracao = 0;
-    this.erroId = null;
+    this.erroId = erroId;
   }
 
   /** Para se a gravação que toca é uma destas (apagada). */
@@ -127,70 +129,35 @@ export class ReproducaoDeGravacao {
     if (this.#audio) return this.#audio;
     const audio = this.#dep.criarAudio();
     audio.addEventListener("loadedmetadata", () => this.#aoCarregar(audio));
-    audio.addEventListener("durationchange", () => this.#medirDuracao(audio));
-    audio.addEventListener("timeupdate", () => {
-      if (!this.#corrigindo) this.decorrido = audio.currentTime;
+    audio.addEventListener("durationchange", () => {
+      this.duracao = duracaoLida(audio, this.atual) ?? this.duracao;
     });
-    audio.addEventListener("play", () => {
-      if (!this.#corrigindo && this.atual) this.estado = "tocando";
+    const c = this.#correcao;
+    audio.addEventListener("timeupdate", foraDaCorrecao(c, () => (this.decorrido = audio.currentTime)));
+    audio.addEventListener("play", foraDaCorrecao(c, () => this.atual && (this.estado = "tocando")));
+    audio.addEventListener("pause", foraDaCorrecao(c, () => !audio.ended && this.estado === "tocando" && (this.estado = "pausado")));
+    audio.addEventListener("ended", foraDaCorrecao(c, () => this.parar())); // terminou: o miniplayer some, como o do hino
+    audio.addEventListener("error", () => {
+      // O arquivo não toca (quase vazio, corrompido, formato que a WebView não decodifica).
+      if (this.atual && audio.getAttribute("src")) this.parar(this.atual.id);
     });
-    audio.addEventListener("pause", () => {
-      if (!this.#corrigindo && !audio.ended && this.estado === "tocando") this.estado = "pausado";
-    });
-    audio.addEventListener("ended", () => {
-      if (!this.#corrigindo) this.parar(); // terminou: o miniplayer some, como o do hino
-    });
-    audio.addEventListener("error", () => this.#aoFalhar());
     this.#audio = audio;
     return audio;
   }
 
-  #medirDuracao(audio: HTMLAudioElement): void {
-    if (Number.isFinite(audio.duration) && audio.duration > 0) this.duracao = audio.duration;
-    else if (this.atual) this.duracao = this.atual.segundos;
-  }
-
   #aoCarregar(audio: HTMLAudioElement): void {
-    this.#medirDuracao(audio);
-    if (audio.duration !== Infinity || this.#corrigindo) return;
-    this.#corrigindo = true;
-    const ac = (this.#cancelarCorrecao = new AbortController());
-    const { signal } = ac;
-    const voltou = () => {
-      if (audio.seeking) return; // o `seeked` do salto ao ponto absurdo, ainda na fila: espera o da volta ao começo
-      ac.abort();
-      this.#corrigindo = false;
-      this.#medirDuracao(audio);
-      if (this.#saltoPendente !== null) audio.currentTime = this.#saltoPendente;
-      this.#saltoPendente = null;
+    this.duracao = duracaoLida(audio, this.atual) ?? this.duracao;
+    if (audio.duration !== Infinity) return;
+    this.#correcao.iniciar(audio, () => {
+      this.duracao = duracaoLida(audio, this.atual) ?? this.duracao;
       if (this.estado === "tocando" && audio.paused) void audio.play().catch(() => {});
       else if (this.estado === "pausado" && !audio.paused) audio.pause();
-    };
-    const volta = () => {
-      audio.addEventListener("seeked", voltou, { signal });
-      audio.currentTime = 0;
-    };
-    audio.addEventListener("timeupdate", volta, { once: true, signal });
-    audio.currentTime = PONTO_ABSURDO;
-  }
-
-  /** O arquivo não toca (quase vazio, corrompido, formato que a WebView não decodifica). */
-  #aoFalhar(): void {
-    const meta = this.atual;
-    if (!meta || !this.#audio?.getAttribute("src")) return;
-    this.#geracao++;
-    this.#soltar();
-    this.atual = null;
-    this.estado = "parado";
-    this.erroId = meta.id;
+    });
   }
 
   /** Solta o decodificador e a URL do arquivo (só uma URL de áudio existe por vez). */
   #soltar(): void {
-    this.#cancelarCorrecao?.abort();
-    this.#cancelarCorrecao = null;
-    this.#saltoPendente = null;
-    this.#corrigindo = false;
+    this.#correcao.cancelar();
     const audio = this.#audio;
     if (audio) {
       audio.pause();
