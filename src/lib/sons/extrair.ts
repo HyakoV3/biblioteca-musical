@@ -22,7 +22,7 @@ export class ErroPacote extends Error {
 
 export async function sha256Hex(dados: Uint8Array): Promise<string> {
   const h = await crypto.subtle.digest("SHA-256", dados as BufferSource);
-  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 const nomeBase = (caminho: string): string => caminho.split("/").pop() ?? "";
@@ -37,7 +37,7 @@ export async function extrairEConferir(zip: Uint8Array, pacote: PacoteSom): Prom
   try {
     extraidos = await descompactar(zip, esperados);
   } catch (e) {
-    if (e instanceof ErroPacote || e instanceof FalhaAoCarregar) throw e; // falhar ao carregar o código não é zip inválido
+    if (e instanceof ErroPacote || temMarca(e, FALHA_AO_CARREGAR)) throw e; // falhar ao carregar o código não é zip inválido
     throw new ErroPacote("zip", String(e));
   }
 
@@ -49,9 +49,13 @@ export async function extrairEConferir(zip: Uint8Array, pacote: PacoteSom): Prom
 /** Quanto o worker pode levar para responder (descompactar ~30 MB leva cerca de 1 s): passado isso, vale a versão síncrona. */
 export const TEMPO_DO_WORKER_MS = 15_000;
 
-class SemWorker extends Error {}
+/** Marca de erro que não é do zip: o worker não respondeu (cai na versão síncrona). */
+const SEM_WORKER = Symbol("semWorker");
 /** O código do descompactador (fflate) não carregou: não diz nada sobre o zip, então não vira `ErroPacote("zip")` (a tela mostra "algo deu errado, tente de novo"). */
-class FalhaAoCarregar extends Error {}
+const FALHA_AO_CARREGAR = Symbol("falhaAoCarregar");
+
+const erroMarcado = (marca: symbol, mensagem: string): Error => Object.assign(new Error(mensagem), { [marca]: true });
+const temMarca = (e: unknown, marca: symbol): boolean => typeof e === "object" && e !== null && marca in e;
 
 /**
  * Descompacta num Web Worker (`unzip` assíncrono do fflate), para os ~30 MB não travarem a tela. O fflate só escuta o `onmessage` do worker
@@ -63,24 +67,24 @@ async function descompactar(zip: Uint8Array, esperados: Set<string>): Promise<Un
   const opcoes = () => ({ filter: filtroDoPacote(esperados) });
   // O fflate (~8 KB minificado) só entra quando se instala um pacote (LEVE-05b); fica fora do limite de tempo do worker, que mede só o worker.
   const { unzip, unzipSync } = await import("fflate").catch((e) => {
-    throw new FalhaAoCarregar(String(e));
+    throw erroMarcado(FALHA_AO_CARREGAR, String(e));
   });
   let relogio: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       new Promise<Unzipped>((resolve, rejeitar) => {
         try {
-          unzip(zip, opcoes(), (erro, dados) => (erro ? rejeitar(erro) : dados ? resolve(dados) : rejeitar(new SemWorker("worker sem resposta"))));
+          unzip(zip, opcoes(), (erro, dados) => (erro ? rejeitar(erro) : dados ? resolve(dados) : rejeitar(erroMarcado(SEM_WORKER, "worker sem resposta"))));
         } catch (e) {
           rejeitar(e); // o filtro roda aqui, na chamada
         }
       }),
       new Promise<never>((_, rejeitar) => {
-        relogio = setTimeout(() => rejeitar(new SemWorker(`worker sem resposta em ${TEMPO_DO_WORKER_MS / 1000} s`)), TEMPO_DO_WORKER_MS);
+        relogio = setTimeout(() => rejeitar(erroMarcado(SEM_WORKER, `worker sem resposta em ${TEMPO_DO_WORKER_MS / 1000} s`)), TEMPO_DO_WORKER_MS);
       }),
     ]);
   } catch (e) {
-    if (e instanceof ErroPacote || !(e instanceof SemWorker || semWorker(e))) throw e;
+    if (e instanceof ErroPacote || !(temMarca(e, SEM_WORKER) || semWorker(e))) throw e;
     return unzipSync(zip, opcoes());
   } finally {
     clearTimeout(relogio);

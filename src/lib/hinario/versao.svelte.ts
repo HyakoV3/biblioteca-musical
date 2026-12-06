@@ -2,13 +2,17 @@
 // fica em localStorage; sem armazenamento nada é lembrado e o app supõe o hinário do manifesto embutido.
 export const CHAVE_VERSAO_DO_HINARIO = "hinario.versao";
 
-function ler(): string | undefined {
+function lerBruto(): string | null {
   try {
-    const v = typeof localStorage === "undefined" ? null : localStorage.getItem(CHAVE_VERSAO_DO_HINARIO);
-    return v && /^[0-9a-f]{64}$/.test(v) ? v : undefined;
+    return typeof localStorage === "undefined" ? null : localStorage.getItem(CHAVE_VERSAO_DO_HINARIO);
   } catch {
-    return undefined;
+    return null;
   }
+}
+
+function ler(): string | undefined {
+  const v = lerBruto();
+  return v && /^[0-9a-f]{64}$/.test(v) ? v : undefined;
 }
 
 let guardada = $state<string | undefined>(ler());
