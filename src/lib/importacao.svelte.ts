@@ -10,15 +10,19 @@ const OCIOSO: Andamento = { fase: "ocioso", progresso: 0, erro: null };
 
 type Definir = (novo: Andamento) => void;
 
+const andamentoDe = (fase: Andamento["fase"], progresso: number): Andamento => ({ fase, progresso, erro: null });
+const erroBruto = (e: unknown): Andamento["erro"] => ({ bruto: String(e) });
+const andamentoComErro = (erro: Andamento["erro"]): Andamento => ({ fase: "erro", progresso: 0, erro });
+
 /** Baixa e instala com a trava `instalando`, relatando cada fase por `definir`. Devolve o que `instalar` devolveu, ou `undefined` se falhou. */
 async function executar<T>(definir: Definir, pacote: PacotePartituras, instalar: Dependencias<T>["instalar"]): Promise<T | undefined> {
   const dep = { baixar: baixarZip, sha256: sha256Hex, extrairDaPasta: extrairDaPastaReal, instalar };
   try {
-    const r = await baixarEInstalar(pacote, dep, (fase, progresso) => definir({ fase, progresso, erro: null }));
+    const r = await baixarEInstalar(pacote, dep, (fase, progresso) => definir(andamentoDe(fase, progresso)));
     definir(OCIOSO);
     return r;
   } catch (e) {
-    definir({ fase: "erro", progresso: 0, erro: erroDoPacote(e) });
+    definir(andamentoComErro(erroDoPacote(e)));
     return undefined;
   }
 }
@@ -29,7 +33,7 @@ async function remover(definir: Definir, remocao: () => Promise<unknown>) {
     await remocao();
     definir(OCIOSO);
   } catch (e) {
-    definir({ fase: "erro", progresso: 0, erro: { bruto: String(e) } });
+    definir(andamentoComErro(erroBruto(e)));
   }
 }
 
@@ -38,7 +42,7 @@ async function baixar<T>(definir: Definir, pacote: PacotePartituras, instalar: D
   instalando.ocupar();
   try {
     aoComecar?.();
-    definir({ fase: "baixando", progresso: 0, erro: null });
+    definir(andamentoDe("baixando", 0));
     return await executar(definir, pacote, instalar);
   } finally {
     instalando.liberar();

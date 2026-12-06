@@ -75,10 +75,7 @@ export class ListaDeGravacoes {
       console.warn("gravador: não foi possível ler as gravações", e);
       if (minha === this.#carga) this.erroCarga = true;
     } finally {
-      if (minha === this.#carga) {
-        this.#registro = null;
-        this.listaPronta = true;
-      }
+      if (minha === this.#carga) [this.#registro, this.listaPronta] = [null, true];
     }
   }
 

@@ -26,19 +26,21 @@ export function lerTempo(t: string | null, f: string | null): TempoDaNota | null
 type ComAtributos = { getAttribute(nome: string): string | null };
 type Medida<E extends ComAtributos> = { querySelectorAll(seletor: string): ArrayLike<E> };
 
+/** O elemento do SVG como nota (ou pausa, ou ligadura) com tempo, ou `null` se os atributos de tempo faltam ou não valem. */
+function notaDoElemento<E extends ComAtributos>(el: E): NotaDoDesenho<E> | null {
+  const tempo = lerTempo(el.getAttribute("data-t"), el.getAttribute("data-f"));
+  if (!tempo) return null;
+  const classes = (el.getAttribute("class") ?? "").split(/\s+/);
+  const ligadura = classes.includes("tie") || classes.includes("slur");
+  return ligadura ? { ...tempo, el, ligadura } : { ...tempo, el };
+}
+
 /** Para cada compasso escrito (a ordem dos `g.measure` do SVG), as notas e pausas com tempo. Um compasso sem nada fica com lista vazia. */
 export function indexarNotas<E extends ComAtributos>(medidas: ArrayLike<Medida<E>>): NotaDoDesenho<E>[][] {
   const saida: NotaDoDesenho<E>[][] = [];
   for (let i = 0; i < medidas.length; i++) {
-    const lista: NotaDoDesenho<E>[] = [];
-    for (const el of Array.from(medidas[i].querySelectorAll("g.note[data-t], g.rest[data-t], g.tie[data-t], g.slur[data-t]"))) {
-      const tempo = lerTempo(el.getAttribute("data-t"), el.getAttribute("data-f"));
-      if (!tempo) continue;
-      const classes = (el.getAttribute("class") ?? "").split(/\s+/);
-      const ligadura = classes.includes("tie") || classes.includes("slur");
-      lista.push(ligadura ? { ...tempo, el, ligadura } : { ...tempo, el });
-    }
-    saida.push(lista);
+    const elementos = Array.from(medidas[i].querySelectorAll("g.note[data-t], g.rest[data-t], g.tie[data-t], g.slur[data-t]"));
+    saida.push(elementos.map(notaDoElemento).filter((n): n is NotaDoDesenho<E> => n !== null));
   }
   return saida;
 }
@@ -63,23 +65,23 @@ export function notasEm<E>(lista: readonly InicioDeCompasso[], batida: number, p
   return acesasEm(lista, batida, porCompasso).map((a) => a.n);
 }
 
+/** As notas do compasso que soam no instante `local` (em batidas, dentro dele). */
+const soandoEm = <E>(notas: readonly NotaDoDesenho<E>[], local: number): NotaDoDesenho<E>[] => notas.filter((n) => n.t - EPS <= local && local < n.f - EPS);
+
 /** Como `notasEm`, mas com o instante local (em batidas, dentro do compasso onde cada uma está): é o que mede o quanto de uma curva já foi percorrido. */
 export type Acesa<E> = { n: NotaDoDesenho<E>; local: number };
+
+const acesasNoCompasso = <E>(notas: readonly NotaDoDesenho<E>[], local: number): Acesa<E>[] => soandoEm(notas, local).map((n) => ({ n, local }));
+
 export function acesasEm<E>(lista: readonly InicioDeCompasso[], batida: number, porCompasso: readonly (readonly NotaDoDesenho<E>[])[]): Acesa<E>[] {
   const atual = posicaoEm(lista, batida);
   if (atual === null) return [];
-  const acesas: Acesa<E>[] = [];
   // Só olha para trás enquanto os compassos ESCRITOS forem consecutivos: a ligadura une um compasso ao que vem logo depois no papel, e depois de um salto
   // de repetição (7, 8 e volta ao 1) a nota ligada do 8 não continua no 1.
   let inicio = atual;
   while (inicio > 0 && atual - inicio < COMPASSOS_PARA_TRAS && lista[inicio - 1][1] === lista[inicio][1] - 1) inicio--;
-  for (let j = inicio; j <= atual; j++) {
-    const local = batida - lista[j][0];
-    for (const n of porCompasso[lista[j][1]] ?? []) {
-      if (n.t - EPS <= local && local < n.f - EPS && !acesas.some((a) => a.n === n)) acesas.push({ n, local });
-    }
-  }
-  return acesas;
+  const todas = lista.slice(inicio, atual + 1).flatMap(([comeco, escrito]) => acesasNoCompasso(porCompasso[escrito] ?? [], batida - comeco));
+  return todas.filter((a, i) => todas.findIndex((b) => b.n === a.n) === i); // a mesma nota não entra duas vezes
 }
 
 /** As notas que soam neste ponto da música (a lista certa: introdução, vez normal ou final), ou vazio se não há. */

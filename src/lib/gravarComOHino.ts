@@ -18,13 +18,15 @@ export type ComOHino = "nao-tocar" | "ja-tocando" | "iniciar" | "continuar";
 
 export type Decisao = { tipo: "parar" } | { tipo: "bloqueado"; motivo: "escutando" } | { tipo: "gravar"; hino: ComOHino };
 
+/** O que fazer com o hino quando há fone: o que já toca fica como está, o pausado continua e o resto começa do início. */
+const comOHinoQueJaEsta: Partial<Record<Estado, ComOHino>> = { tocando: "ja-tocando", pausado: "continuar" };
+
 /** Parar se já grava; bloquear se o "Qual nota" ouve; sem fone, gravar sem tocar; com fone, tocar (ou continuar) o hino e gravar com ele. */
 export function decidirGravarComOHino(e: EntradaDaDecisao): Decisao {
   if (e.gravando) return { tipo: "parar" };
   if (e.escutando) return { tipo: "bloqueado", motivo: "escutando" };
   if (!e.fone) return { tipo: "gravar", hino: "nao-tocar" };
-  if (e.hino === "tocando") return { tipo: "gravar", hino: "ja-tocando" };
-  return { tipo: "gravar", hino: e.hino === "pausado" ? "continuar" : "iniciar" };
+  return { tipo: "gravar", hino: comOHinoQueJaEsta[e.hino] ?? "iniciar" };
 }
 
 /** O que o hino precisa fazer para desfazer o que o botão fez com ele: parar o que começou, pausar o que continuou. */
@@ -51,13 +53,17 @@ async function prepararOHino(c: ComOHino, hino: Atores["hino"]): Promise<boolean
   return c === "nao-tocar" || hino.tocando(); // o áudio pode não ter iniciado (o Player mostra o erro)
 }
 
+async function desfazerOQueFezComOHino(c: ComOHino, hino: Atores["hino"]): Promise<void> {
+  const desfazer = desfazerDoHino(c);
+  if (desfazer === "parar") hino.parar();
+  else if (desfazer === "pausar") await hino.pausar();
+}
+
 /** Toca o hino (se preciso) e começa a gravar, nesta ordem: o contexto (I-38) é lido quando o microfone chega, e o hino já tem de estar tocando. Desfaz o hino se a gravação não começou. */
 export async function gravarComOHino(c: ComOHino, a: Atores): Promise<Desfecho> {
   if (!(await prepararOHino(c, a.hino))) return { tipo: "nao-tocou" };
   const r = await a.gravar({ exigirServico: a.servicoExiste });
   if (r && !r.cancelada && !r.erro && !r.servicoRecusou) return { tipo: "gravando" };
-  const desfazer = desfazerDoHino(c);
-  if (desfazer === "parar") a.hino.parar();
-  else if (desfazer === "pausar") await a.hino.pausar();
+  await desfazerOQueFezComOHino(c, a.hino);
   return r?.servicoRecusou ? { tipo: "servico-recusou" } : { tipo: "nao-comecou", resultado: r ?? { cancelada: true, erro: null, filtroFalhou: null } };
 }

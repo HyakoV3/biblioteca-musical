@@ -24,6 +24,28 @@ export function formatarData(criadaEm: number, idioma: string, comAno = false): 
   return new Intl.DateTimeFormat(idioma, opcoes).format(new Date(criadaEm));
 }
 
+/** Aplica as mudanças aos ids dentro da transação (os que já não existem ficam de fora). Só se espera pedidos do IndexedDB aqui. */
+async function atualizarIdsNa(t: IDBTransaction, ids: readonly string[], mudancas: Mudancas): Promise<MetaGravacao[]> {
+  const loja = t.objectStore("meta");
+  const feitas: MetaGravacao[] = [];
+  for (const id of ids) {
+    const atual = (await pedido(loja.get(id))) as MetaGravacao | undefined;
+    if (!atual) continue;
+    const final = aplicarMudancas(atual, mudancas);
+    loja.put(final);
+    feitas.push(final);
+  }
+  return feitas;
+}
+
+/** Apaga os ids (o registro e o arquivo) dentro da transação. */
+function apagarIdsNa(t: IDBTransaction, ids: readonly string[]): void {
+  for (const id of ids) {
+    t.objectStore("meta").delete(id);
+    t.objectStore("blobs").delete(id);
+  }
+}
+
 /** O que `salvar` recebe: o arquivo gravado e de onde ele veio. */
 export type EntradaDeGravacao = {
   blob: Blob;
@@ -91,29 +113,13 @@ export class Gravacoes extends SessoesDasGravacoes {
   async atualizarVarias(ids: readonly string[], mudancas: Mudancas): Promise<MetaGravacao[]> {
     const banco = await this.banco();
     // Mesma regra de `atualizar`: só se espera pedidos do IndexedDB aqui dentro.
-    return transacao(banco, ["meta"], "readwrite", async (t) => {
-      const loja = t.objectStore("meta");
-      const feitas: MetaGravacao[] = [];
-      for (const id of ids) {
-        const atual = (await pedido(loja.get(id))) as MetaGravacao | undefined;
-        if (!atual) continue;
-        const final = aplicarMudancas(atual, mudancas);
-        loja.put(final);
-        feitas.push(final);
-      }
-      return feitas;
-    });
+    return transacao(banco, ["meta"], "readwrite", (t) => atualizarIdsNa(t, ids, mudancas));
   }
 
   /** Apaga várias (metadados e áudio) numa transação só: ou saem todas ou nenhuma. */
   async apagarVarias(ids: readonly string[]): Promise<void> {
     const banco = await this.banco();
-    await transacao(banco, ["meta", "blobs"], "readwrite", (t) => {
-      for (const id of ids) {
-        t.objectStore("meta").delete(id);
-        t.objectStore("blobs").delete(id);
-      }
-    });
+    await transacao(banco, ["meta", "blobs"], "readwrite", (t) => apagarIdsNa(t, ids));
   }
 
   async apagarTodas(): Promise<void> {

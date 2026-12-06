@@ -15,17 +15,17 @@ export type Marca = { t: number; estrofe: number; linha: number; de: number; ate
 
 const EPS = 1e-6;
 
+/** O trecho tem tempo e posições que cabem numa linha de `tamanho` caracteres? */
+function trechoValido([t, de, ate]: Trecho, tamanho: number): boolean {
+  if (!Number.isFinite(t) || t < 0 || !Number.isInteger(de) || !Number.isInteger(ate)) return false;
+  return de >= 0 && de < ate && ate <= tamanho;
+}
+
 function confere(letra: ReturnType<typeof estrofes>, lista: EstrofeSinc[]): boolean {
   for (const e of lista) {
     const alvo = letra.find((x) => x.numero === e.estrofe);
     if (!alvo || e.linhas.length > alvo.linhas.length) return false;
-    for (let i = 0; i < e.linhas.length; i++) {
-      const tamanho = alvo.linhas[i].length;
-      for (const [t, de, ate] of e.linhas[i]) {
-        if (!Number.isFinite(t) || t < 0 || !Number.isInteger(de) || !Number.isInteger(ate)) return false;
-        if (de < 0 || de >= ate || ate > tamanho) return false;
-      }
-    }
+    if (!e.linhas.every((trechos, i) => trechos.every((tr) => trechoValido(tr, alvo.linhas[i].length)))) return false;
   }
   return true;
 }
@@ -48,12 +48,7 @@ export function sincroniaCombina(letra: string[], s: Sincronia | null | undefine
  * na vez das outras). No meio da música, outras estrofes não interferem: a estrofe da vez manda. Em ordem de tempo.
  */
 export function marcasDaVez(estrofesSinc: EstrofeSinc[], estrofeDaVez: number): Marca[] {
-  const todas: Marca[] = [];
-  for (const e of estrofesSinc) {
-    e.linhas.forEach((linha, i) => {
-      for (const [t, de, ate] of linha) todas.push({ t, estrofe: e.estrofe, linha: i, de, ate });
-    });
-  }
+  const todas: Marca[] = estrofesSinc.flatMap((e) => e.linhas.flatMap((linha, i) => linha.map(([t, de, ate]) => ({ t, estrofe: e.estrofe, linha: i, de, ate }))));
   const ultimaDaVez = Math.max(-Infinity, ...todas.filter((m) => m.estrofe === estrofeDaVez).map((m) => m.t));
   return todas
     .filter((m) => m.estrofe === estrofeDaVez || m.t > ultimaDaVez + EPS)

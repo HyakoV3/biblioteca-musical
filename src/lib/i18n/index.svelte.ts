@@ -59,6 +59,28 @@ const emCarga = new Map<Idioma, Promise<boolean>>();
 /** A última troca de idioma pedida em Ajustes: uma carga lenta de uma escolha antiga não pode sobrescrever a escolha mais nova. */
 let ultimaEscolha: Idioma | null = null;
 
+/** Registra o dicionário que chegou. */
+function guardarDicionario(id: Idioma, dic: Dicionario): true {
+  carregados = { ...carregados, [id]: dic };
+  return true;
+}
+
+function avisarFalhaDeCarga(id: Idioma, e: unknown): false {
+  console.error(`não foi possível carregar o idioma ${id}`, e);
+  return false;
+}
+
+/** Depois da carga: vale a escolha se o dicionário veio e ninguém escolheu outro idioma no meio; a preferência é salva (se o armazenamento deixar). */
+function aplicarIdioma(v: Idioma, ok: boolean): void {
+  if (!ok || ultimaEscolha !== v) return;
+  atual = v;
+  try {
+    localStorage.setItem(CHAVE, v);
+  } catch {
+    /* preferência não salva */
+  }
+}
+
 /**
  * Baixa o dicionário do idioma (se ainda não está) e o registra. Devolve se o dicionário está disponível: falha de rede ou de arquivo
  * vai para o console e devolve `false`, sem derrubar o app (o texto segue no português).
@@ -68,14 +90,8 @@ export function carregarIdioma(id: Idioma): Promise<boolean> {
   const carga =
     emCarga.get(id) ??
     CARGAS[id as Exclude<Idioma, "pt">]()
-      .then((dic) => {
-        carregados = { ...carregados, [id]: dic };
-        return true;
-      })
-      .catch((e: unknown) => {
-        console.error(`não foi possível carregar o idioma ${id}`, e);
-        return false;
-      })
+      .then((dic) => guardarDicionario(id, dic))
+      .catch((e: unknown) => avisarFalhaDeCarga(id, e))
       .finally(() => emCarga.delete(id));
   emCarga.set(id, carga);
   return carga;
@@ -99,15 +115,7 @@ export const i18n = {
    */
   set idioma(v: Idioma) {
     ultimaEscolha = v;
-    void carregarIdioma(v).then((ok) => {
-      if (!ok || ultimaEscolha !== v) return;
-      atual = v;
-      try {
-        localStorage.setItem(CHAVE, v);
-      } catch {
-        /* preferência não salva */
-      }
-    });
+    void carregarIdioma(v).then((ok) => aplicarIdioma(v, ok));
   },
   /** Texto na língua atual; `{nome}` é substituído pelos parâmetros. Falta de chave cai no português. */
   t(chave: Chave, params?: Record<string, string | number>): string {
