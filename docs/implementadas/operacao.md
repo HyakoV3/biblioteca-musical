@@ -50,7 +50,7 @@ Voltar ao índice: [`../roadmap-implementadas.md`](../roadmap-implementadas.md).
 
 ## Testes automatizados
 
-- [x] **Testes do app no repositório** (`tests/`, executor Vitest): `npm test`. **690 testes em 53 arquivos** (2026-11-27), só com dados
+- [x] **Testes do app no repositório** (`tests/`, executor Vitest): `npm test`. **690 testes em 53 arquivos** (2026-11-27; hoje cerca de 1255, em 111 arquivos), só com dados
       **fictícios** (`tests/amostras.ts`) ou o pacote de exemplo de domínio público (`tests/exemplo.test.ts`, `tests/titulo.test.ts`; nenhum outro hino real entra no Git): partes e vezes do hino (introdução, final,
       pausas), sintetizador (reagendar na pausa, tempo audível, filtro de abertura dos metais, uma onda por altura),
       timbres por altura (interpolação das medidas, volume preservado; `tests/timbres.test.ts`), karaokê (validação e escolha da sílaba), pacote de
@@ -63,7 +63,7 @@ Voltar ao índice: [`../roadmap-implementadas.md`](../roadmap-implementadas.md).
       um hino fictício por um `invoke` simulado do Tauri e confere sílaba, estrofe, tempo, pausa e o botão. Precisa de
       Chrome ou Chromium (variável `CHROME` indica o executável) e não sobra processo nem pasta temporária.
 - [x] O conversor `tools/mscx2json` tem testes em Rust, dentro do repositório (`cargo test`: 142), e o leitor do app também
-      (`cargo test --lib` em `src-tauri`: 120, mais 4 que só rodam sob pedido, com conteúdo real). As ferramentas em Python têm os seus (`pytest tools`: 165).
+      (`cargo test --lib` em `src-tauri`: 131, mais 4 que só rodam sob pedido, com conteúdo real). As ferramentas em Python têm os seus (`pytest tools`: 183, em 2026-12-06).
 - [x] **Store de reprodução testado** (`tests/reproducao.test.ts`, `tests/gravacao-reproducao.test.ts`): o Vitest compila as runes de `reproducao.svelte.ts` com o plugin do Svelte (`vitest.config.ts`), com um sintetizador falso (PR #202, 2026-11-26). Falta só montar componentes `.svelte` (seção 4 de `../roadmap-pendencias.md`).
 - [x] Tudo isso roda no **CI** (seção 2), inclusive o teste de ponta a ponta.
 
