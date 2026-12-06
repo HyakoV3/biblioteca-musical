@@ -31,14 +31,14 @@ fn contar_maiusculas(
 ) -> BTreeMap<u32, usize> {
     let mut vistas: BTreeMap<u32, usize> = BTreeMap::new();
     let mut maiusculas: BTreeMap<u32, usize> = BTreeMap::new();
-    for (i, sil) in silabas.iter().enumerate() {
+    let apos_respiracao_nova = silabas.iter().enumerate().filter(|(_, sil)| {
         let quebras = quebras_ate(respiracoes, sil.t);
         let vista = vistas.entry(sil.verso).or_insert(0);
-        let anterior = std::mem::replace(vista, (*vista).max(quebras));
-        // Mesma condição de `comeca_verso`, sem a linha anterior (ainda não existe): nome reverencial não é pista.
-        if quebras > anterior && comeca_verso(&palavras[i], "") {
-            *maiusculas.entry(sil.verso).or_insert(0) += 1;
-        }
+        quebras > std::mem::replace(vista, (*vista).max(quebras))
+    });
+    // Mesma condição de `comeca_verso`, sem a linha anterior (ainda não existe): nome reverencial não é pista.
+    for (_, sil) in apos_respiracao_nova.filter(|(i, _)| comeca_verso(&palavras[*i], "")) {
+        *maiusculas.entry(sil.verso).or_insert(0) += 1;
     }
     maiusculas
 }
@@ -112,25 +112,17 @@ impl Estrofe {
         }
     }
 
-    /// Põe o texto no fim da última linha (com um espaço antes, se a sílaba anterior não continua a palavra) e devolve onde ele começa.
-    fn acrescentar_na_linha(&mut self, texto: &str) -> usize {
-        let espaco = self.espaco;
+    /// Escreve o texto da sílaba na última linha e devolve a marca dele. Linhas vazias só podem sobrar no fim (uma quebra nunca abre
+    /// linha sobre linha vazia), então o índice da última é o mesmo da linha na letra pronta. As posições são em unidades UTF-16: é como
+    /// o JavaScript do app indexa o texto.
+    fn escrever(&mut self, texto: &str, sil: &Silaba) -> Marca {
+        let indice = self.linhas.len() - 1;
         let linha = self.linhas.last_mut().unwrap();
-        if espaco && !linha.is_empty() {
+        if self.espaco && !linha.is_empty() {
             linha.push(' ');
         }
-        // Posições em unidades UTF-16: é como o JavaScript do app indexa o texto.
         let de = linha.encode_utf16().count();
         linha.push_str(texto);
-        de
-    }
-
-    /// Escreve o texto da sílaba na última linha e devolve a marca dele.
-    fn escrever(&mut self, texto: &str, sil: &Silaba) -> Marca {
-        // Linhas vazias só podem sobrar no fim (uma quebra nunca abre linha sobre linha vazia), então o índice daqui
-        // é o mesmo da linha na letra pronta.
-        let indice = self.linhas.len() - 1;
-        let de = self.acrescentar_na_linha(texto);
         self.espaco = !sil.continua;
         Marca {
             verso: sil.verso,
@@ -224,8 +216,6 @@ pub(crate) fn montar_letra(
     silabas.sort_by(|a, b| a.t.total_cmp(&b.t).then(a.voz.cmp(&b.voz)));
     respiracoes.sort_by(|a, b| a.total_cmp(b));
     corrigir_silabas(&mut silabas);
-
-    // Pré-passo: a palavra que cada sílaba abre e, por estrofe, quantas respirações são seguidas de maiúscula.
     let palavras = palavras_abertas(&silabas);
     let maiusculas = contar_maiusculas(&silabas, &palavras, &respiracoes);
     let mut letra = Letra {

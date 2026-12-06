@@ -64,25 +64,35 @@ pub(crate) fn executar_conversao(args: Vec<String>) -> Result<(), String> {
     let id = opcoes.id.clone().ok_or(AJUDA)?;
     let nome = opcoes.nome.clone().ok_or(AJUDA)?;
     let correcoes = carregar_correcoes(&opcoes.arquivo_correcoes)?;
-    let arquivos = listar_arquivos(opcoes.entradas.clone())?;
-    if arquivos.is_empty() {
-        return Err(AJUDA.into());
-    }
-    let conversao = Conversao {
-        correcoes: &correcoes,
-        renomear: opcoes.renomear,
-    };
-    let mut resultado = converter_arquivos(arquivos, conversao)?;
+    let arquivos = arquivos_da_conversao(&opcoes)?;
+    let mut resultado = converter_arquivos(arquivos, conversao_de(&opcoes, &correcoes))?;
     avisar_correcoes_sem_hino(&correcoes, &mut resultado);
     let json = montar_json(
         cabecalho(&id, &nome, opcoes.idioma.as_deref()),
         &resultado.hinos,
     )?;
-    emitir(&opcoes, &resultado, &json)
+    emitir(&opcoes, (&resultado, &json))
+}
+
+/// O que vale para todos os arquivos: as correções e se os nomes das vozes são renomeados.
+fn conversao_de<'a>(opcoes: &Opcoes, correcoes: &'a Correcoes) -> Conversao<'a> {
+    Conversao {
+        correcoes,
+        renomear: opcoes.renomear,
+    }
+}
+
+/// Os arquivos a converter; nenhum é um pedido errado (a ajuda sai como erro).
+fn arquivos_da_conversao(opcoes: &Opcoes) -> Result<Vec<PathBuf>, String> {
+    let arquivos = listar_arquivos(opcoes.entradas.clone())?;
+    if arquivos.is_empty() {
+        return Err(AJUDA.into());
+    }
+    Ok(arquivos)
 }
 
 /// O relatório sai ANTES do JSON: se não der para gravá-lo, o erro vem sem que o stdout já tenha recebido uma saída "boa".
-fn emitir(opcoes: &Opcoes, resultado: &Resultado, json: &str) -> Result<(), String> {
+fn emitir(opcoes: &Opcoes, (resultado, json): (&Resultado, &str)) -> Result<(), String> {
     if let Some(c) = &opcoes.arquivo_avisos {
         gravar_relatorio(c, resultado)?;
     }

@@ -48,6 +48,23 @@ impl Resultado {
     pub(super) fn avisar(&mut self, arquivo: PathBuf, avisos: Vec<String>) {
         self.avisos_por_arquivo.push((arquivo, avisos));
     }
+
+    /// Converte o arquivo; um nome fora do padrão `hino-<número>.mscx` é só ignorado, com um aviso.
+    fn converter_ou_ignorar(&mut self, arq: PathBuf, conversao: Conversao) -> Result<(), String> {
+        let Some(n) = numero_do_arquivo(&arq) else {
+            eprintln!(
+                "aviso: {} ignorado (nome fora do padrão hino-<número>.mscx)",
+                arq.display()
+            );
+            let aviso = "ignorado (nome fora do padrão hino-<número>.mscx)".to_string();
+            self.avisar(arq, vec![aviso]);
+            return Ok(());
+        };
+        let h = converter_arquivo(&arq, n, conversao)?;
+        self.avisar(arq, h.avisos.clone());
+        self.hinos.push(h);
+        Ok(())
+    }
 }
 
 /// O que vale para todos os arquivos de uma conversão: as correções da letra e se os nomes das vozes são renomeados.
@@ -81,31 +98,10 @@ pub(super) fn converter_arquivos(
 ) -> Result<Resultado, String> {
     let mut resultado = Resultado::default();
     for arq in arquivos {
-        converter_ou_ignorar(&mut resultado, arq, conversao)?;
+        resultado.converter_ou_ignorar(arq, conversao)?;
     }
     resultado.hinos.sort_by_key(|h| h.numero);
     Ok(resultado)
-}
-
-/// Converte o arquivo; um nome fora do padrão `hino-<número>.mscx` é só ignorado, com um aviso.
-fn converter_ou_ignorar(
-    resultado: &mut Resultado,
-    arq: PathBuf,
-    conversao: Conversao,
-) -> Result<(), String> {
-    let Some(n) = numero_do_arquivo(&arq) else {
-        eprintln!(
-            "aviso: {} ignorado (nome fora do padrão hino-<número>.mscx)",
-            arq.display()
-        );
-        let aviso = "ignorado (nome fora do padrão hino-<número>.mscx)".to_string();
-        resultado.avisar(arq, vec![aviso]);
-        return Ok(());
-    };
-    let h = converter_arquivo(&arq, n, conversao)?;
-    resultado.avisar(arq, h.avisos.clone());
-    resultado.hinos.push(h);
-    Ok(())
 }
 
 /// Avisa das correções que são de um hino que não está nesta conversão.

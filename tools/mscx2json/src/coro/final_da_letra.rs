@@ -13,6 +13,11 @@ fn fim_da_estrofe(silabas: &[Silaba], verso: u32) -> f64 {
         .fold(f64::NEG_INFINITY, f64::max)
 }
 
+/// O que não passa para o bloco FINAL fica na última estrofe.
+fn verso_do_fecho(vira_final: bool, ultima: u32) -> u32 {
+    if vira_final { FINAL } else { ultima }
+}
+
 /// O texto escolhido por `escolhida` está todo sob UMA estrofe?
 fn de_uma_estrofe_so(silabas: &[Silaba], escolhida: impl Fn(&Silaba) -> bool) -> bool {
     let origem: BTreeSet<u32> = silabas
@@ -42,7 +47,7 @@ pub(crate) fn separar_o_final(silabas: &mut [Silaba], t_final: f64) -> usize {
     let mut no_final = 0;
     for sil in silabas.iter_mut().filter(|s| da_segunda_casa(s)) {
         let vira_final = sil.t > fim_da_ultima + EPS;
-        sil.verso = if vira_final { FINAL } else { ultima };
+        sil.verso = verso_do_fecho(vira_final, ultima);
         no_final += usize::from(vira_final);
     }
     no_final

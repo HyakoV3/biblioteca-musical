@@ -30,35 +30,40 @@ pub(super) fn pausa(c: Node, t: &mut f64, est: &mut Estado) -> Result<(), String
 
 /// As notas de um acorde como (midi, termina_ligadura, começa_ligadura), sem as que não tocam.
 pub(super) fn notas_do_acorde(c: Node) -> Result<Vec<(u8, bool, bool)>, String> {
-    let mut notas = vec![];
-    for nota in c.children().filter(|n| n.has_tag_name("Note")) {
-        if texto(nota, "play") == Some("0") {
-            continue;
-        }
-        let midi: u8 = numero(nota, "pitch").ok_or("nota sem <pitch> válido")?;
-        notas.push((midi, liga_fim(nota), liga_inicio(nota)));
-    }
-    Ok(notas)
+    c.children()
+        .filter(|n| n.has_tag_name("Note") && texto(*n, "play") != Some("0"))
+        .map(|nota| {
+            let midi: u8 = numero(nota, "pitch").ok_or("nota sem <pitch> válido")?;
+            Ok((midi, liga_fim(nota), liga_inicio(nota)))
+        })
+        .collect()
+}
+
+/// O texto de uma `<Lyrics>`, se não é vazio.
+fn texto_da_silaba(l: Node) -> Option<String> {
+    filho(l, "text")
+        .map(texto_completo)
+        .filter(|t| !t.is_empty())
 }
 
 /// As sílabas da letra que o acorde carrega, cantadas no instante `t`.
 pub(super) fn silabas_do_acorde(c: Node, t: f64, est: &mut Estado) {
     let voz = voz_do(c, est);
-    for l in c.children().filter(|x| x.has_tag_name("Lyrics")) {
-        let sil = filho(l, "text")
-            .map(texto_completo)
-            .filter(|t| !t.is_empty());
-        if let Some(sil) = sil {
-            est.silabas.push(Silaba {
+    let silabas = c
+        .children()
+        .filter(|x| x.has_tag_name("Lyrics"))
+        .filter_map(|l| {
+            let sil = texto_da_silaba(l)?;
+            Some(Silaba {
                 t,
                 voz,
                 verso: numero(l, "no").filter(|&v| v < FINAL).unwrap_or(0),
                 continua: matches!(texto(l, "syllabic"), Some("begin" | "middle")),
                 quebra_antes: false,
                 texto: sil,
-            });
-        }
-    }
+            })
+        });
+    est.silabas.extend(silabas);
 }
 
 pub(super) fn acorde(c: Node, t: &mut f64, est: &mut Estado) -> Result<(), String> {

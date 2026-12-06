@@ -79,9 +79,7 @@ fn texto_com_hifen(sil: &Silaba, anterior: &str) -> Option<String> {
 /// 2. "~" literal (o autor o usa como a elisão) vira espaço, como o símbolo de elisão do MuseScore.
 pub(crate) fn corrigir_silabas(silabas: &mut [Silaba]) {
     for sil in silabas.iter_mut() {
-        if sil.texto.contains('~') {
-            sil.texto = sil.texto.replace('~', " ");
-        }
+        sil.texto = sil.texto.replace('~', " ");
     }
     let mut estado: BTreeMap<u32, Vista> = BTreeMap::new();
     for sil in silabas.iter_mut() {

@@ -81,7 +81,7 @@ fn instante_do_coro(silabas: &[Silaba], dono: u32, corte: f64) -> Option<f64> {
 }
 
 /// Quantas sílabas com letra da estrofe `dono` caem do instante `t_inicio` em diante.
-fn silabas_do_coro(silabas: &[Silaba], dono: u32, t_inicio: f64) -> usize {
+fn silabas_do_coro(silabas: &[Silaba], (dono, t_inicio): (u32, f64)) -> usize {
     silabas
         .iter()
         .filter(|s| s.t >= t_inicio - EPS && s.verso == dono && com_letra(s))
@@ -100,7 +100,7 @@ pub(crate) fn separar_o_coro(silabas: &mut [Silaba]) -> usize {
     let Some(t_inicio) = instante_do_coro(silabas, dono, corte) else {
         return 0;
     };
-    let n = silabas_do_coro(silabas, dono, t_inicio);
+    let n = silabas_do_coro(silabas, (dono, t_inicio));
     if n < SILABAS_MINIMAS_DO_CORO {
         return 0;
     }

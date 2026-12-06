@@ -97,13 +97,19 @@ impl Camadas {
         em_pausa.len()
     }
 
-    fn intervalo(&self, de: i64, ate: i64) -> Option<Intervalo> {
+    /// Os índices das notas que soam durante todo o trecho `de..ate`.
+    fn notas_ativas(&self, de: i64, ate: i64) -> Vec<usize> {
         let eventos = &self.eventos;
-        let mut todos: Vec<usize> = (0..eventos.len())
+        (0..eventos.len())
             .filter(|&i| {
                 chave(eventos[i].inicio) <= de && chave(eventos[i].inicio + eventos[i].dur) >= ate
             })
-            .collect();
+            .collect()
+    }
+
+    fn intervalo(&self, de: i64, ate: i64) -> Option<Intervalo> {
+        let eventos = &self.eventos;
+        let mut todos = self.notas_ativas(de, ate);
         if todos.is_empty() {
             return None;
         }
