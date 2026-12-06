@@ -43,7 +43,25 @@ O que medir, como e onde guardar os números do trabalho de "app leve em celular
 | C | Órgão gravado nas 4 vozes, tocar, depois 5 trocas de instrumento | Memória do renderizador a cada troca; o timbre segue igual ao de antes; trocar o tom com o hino pausado ainda toca |
 | D | Hino longo sintetizado com vibrato: "tudo", 5 saltos na barra, mudar o andamento na pausa | Tempo até o som (`performance.now()` em volta de `tocar`); render capacity; estalos |
 | E | Tocar um hino e o metrônomo, parar tudo; 10 min na lista e 10 min com a tela apagada; depois "Tocar" pela notificação do metrônomo | Trilhas no `audio_flinger`; CPU do renderizador; bateria; o "Tocar" da notificação volta a soar sem tocar na tela |
+| G | **Lista de gravações com muitas gravações (I-39)**: semear 1000 e 5000 registros sintéticos (receita abaixo), abrir a aba Gravador a frio, digitar uma busca, trocar o filtro, "Mostrar mais (20)" 5× e "Selecionar as filtradas" + "Apagar" | Tempo de `listarTodas` (orçamento: 1000 em < 200 ms, 5000 em < 1 s); filtrar e ordenar 5000 (< 30 ms por mudança); memória do renderizador com 5000 (o `$state.raw` e a chave de busca única existem por isto); apagar 300 de uma vez (uma transação) |
 | F | Instalar as partituras de um tom | Pico de memória do renderizador (`dumpsys` a cada 1 s); a tela responde? |
+
+**Receita do cenário G (build com `devtools`, no console do `chrome://inspect`):** o banco é `bm-gravacoes` (versão 2), com as lojas `meta` e `blobs`. Os registros sintéticos levam só o `meta` (o áudio de verdade não importa para a lista; "Ouvir" mostrará "não foi possível abrir", e é esperado). Para semear `N` (troque o `5000`) e depois limpar, rode:
+
+```js
+const N = 5000, agora = Date.now();
+const db = await new Promise((ok, no) => { const r = indexedDB.open("bm-gravacoes"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+await new Promise((ok, no) => {
+  const t = db.transaction("meta", "readwrite"), l = t.objectStore("meta");
+  for (let i = 0; i < N; i++) l.put({ id: `sint-${i}`, criadaEm: agora - i * 3_600_000, segundos: 30, tipo: "audio/ogg", bytes: 380_000, ...(i % 7 === 0 ? { favorita: true } : {}) });
+  t.oncomplete = ok; t.onerror = () => no(t.error);
+});
+// medir a leitura: performance.now() em volta de await gravacoes.listarTodas() não é acessível do console; use a aba Performance e recarregue a página.
+// limpar: apaga só os sintéticos
+await new Promise((ok) => { const t = db.transaction("meta", "readwrite"), l = t.objectStore("meta"); l.openCursor().onsuccess = (e) => { const c = e.target.result; if (!c) return; if (String(c.key).startsWith("sint-")) c.delete(); c.continue(); }; t.oncomplete = ok; });
+```
+
+Sem o inspetor, dá para sentir o cenário (a lista abre sem travar, a busca acompanha a digitação) e medir só a memória por `adb` (`dumpsys meminfo`) com 1000 e 5000 registros semeados por esse mesmo script num build de depuração. Linha de base: **0.3.36**; as PRs da I-39 entram a partir do rc seguinte.
 
 O cenário D decide se vale agendar as vozes sintetizadas em janelas (LEVE-04): só se o tempo até o som passar de ~300 ms ou houver estalo. O cenário F decide o LEVE-06 (download das partituras no Rust).
 
