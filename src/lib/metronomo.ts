@@ -9,7 +9,7 @@
 import { JANELA, JANELA_ESCONDIDA, agendar, compassoValido, limitarBpm, novoEstado } from "./metronomoAgenda";
 import { cancelarAgendados, soarClique, type Agendado } from "./metronomoClique";
 import { LeituraDoMetronomo } from "./metronomoLeitura";
-import { aoPerderAudio, devolverContexto, podar } from "./metronomoPoda";
+import { aoPerderAudio, devolverContexto, podar, suspenderContexto } from "./metronomoPoda";
 import { Vigia } from "./metronomoVigia";
 import { criarContexto } from "./saidaAudio";
 
@@ -82,7 +82,7 @@ export class Metronomo extends LeituraDoMetronomo {
     // Enquanto o áudio iniciava, a pessoa pode ter parado, saído da aba (fechar) ou iniciado de novo: este já não vale.
     if (minha !== this.geracao || this.ctx !== ctx) {
       // Parou antes de o áudio acordar: o contexto acordou e ficaria rodando à toa. Só o suspende se nenhum `iniciar()` mais novo veio depois (esse é dono dele).
-      if (this.ctx === ctx && this.ultimoIniciar === minha) this.suspender(ctx);
+      if (this.ctx === ctx && this.ultimoIniciar === minha) suspenderContexto(ctx);
       return;
     }
     // Alguns navegadores (WebKit/iOS) resolvem `resume()` com o contexto ainda suspenso ou interrompido: o relógio não anda e nenhum `statechange` vem. Não liga e avisa.
@@ -93,11 +93,6 @@ export class Metronomo extends LeituraDoMetronomo {
     this.ligar(ctx);
   }
 
-  /** Suspende o contexto parado: com ele rodando, a thread de áudio segue calculando silêncio (CPU e bateria à toa). O próximo `iniciar()` o retoma. */
-  private suspender(ctx: AudioContext): void {
-    if (ctx.state === "running") void ctx.suspend().catch((e: unknown) => console.warn("não foi possível suspender o contexto de áudio", e));
-  }
-
   /** Para na hora: os cliques agendados que ainda não soaram são cancelados (senão soariam ao reiniciar). O contexto fica aberto, mas suspenso (como o do afinador, que o reaproveita). */
   parar(): void {
     this.geracao++;
@@ -106,7 +101,7 @@ export class Metronomo extends LeituraDoMetronomo {
     this.fila = [];
     const estava = this._ligado;
     this._ligado = false;
-    if (this.ctx) this.suspender(this.ctx); // depois de `_ligado = false`: o ouvinte de `statechange` ignora esta suspensão
+    if (this.ctx) suspenderContexto(this.ctx); // depois de `_ligado = false`: o ouvinte de `statechange` ignora esta suspensão
     if (estava) this.aoMudar?.();
   }
 

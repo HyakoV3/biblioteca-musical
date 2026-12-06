@@ -27,3 +27,8 @@ export function aoPerderAudio(ctx: AudioContext, aindaVale: () => boolean, aviso
     if (ctx.state !== "running" && aindaVale()) aviso();
   };
 }
+
+/** Suspende o contexto parado: com ele rodando, a thread de áudio segue calculando silêncio (CPU e bateria à toa). O próximo `iniciar()` o retoma. */
+export function suspenderContexto(ctx: AudioContext): void {
+  if (ctx.state === "running") void ctx.suspend().catch((e: unknown) => console.warn("não foi possível suspender o contexto de áudio", e));
+}

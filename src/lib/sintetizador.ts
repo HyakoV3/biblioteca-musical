@@ -3,14 +3,13 @@
 // Pausar suspende o relógio do AudioContext: as notas já agendadas retomam do ponto certo.
 // Para mudar instrumento, andamento ou tom no meio do hino, `tocar` reagenda tudo a partir de uma posição em batidas.
 import { chaveAtual, criarContexto } from "./saidaAudio";
-import { INSTRUMENTOS, PADRAO, type SinteticoId } from "./instrumentos";
-import { ehRealista, sinteticoEquivalente } from "./realista";
 import { Gravados, type InstrumentoGravado } from "./gravados";
-import { carregarGravados, montarCadeia, retomarOuSuspender } from "./sintetizadorApoio";
-import { agendarGravada, agendarSintetizada, notasAPartirDe, type Cena, type Nota, type Opcoes, type Voz } from "./agendamento";
+import { agendarVozes, calarFontes, carregarGravados, montarCadeia, retomarOuSuspender } from "./sintetizadorApoio";
+import type { Cena, Nota, Opcoes, Voz } from "./agendamento";
 
 export { agendarNota, frequencia } from "./sintese-nota";
 export { notasAPartirDe, type Nota, type Opcoes, type Voz } from "./agendamento";
+export { sinteticoParaTocar } from "./sintetizadorApoio";
 
 /** Como `tocar` deve começar. */
 export type Partida = {
@@ -22,23 +21,6 @@ export type Partida = {
 
 /** Antecedência do início, em segundos, para dar tempo de agendar todas as notas. */
 const ATRASO_INICIAL = 0.1;
-
-/** O sintetizado que toca o instrumento pedido: ele mesmo; se é um gravado (que falhou ao carregar), o equivalente dele; sem par, o padrão. */
-export function sinteticoParaTocar(pedido: string | undefined): SinteticoId {
-  if (pedido && pedido in INSTRUMENTOS) return pedido as SinteticoId;
-  if (pedido && ehRealista(pedido)) return sinteticoEquivalente(pedido) ?? PADRAO;
-  return PADRAO;
-}
-
-
-/** Executa `fn` ignorando o erro (o que se quer parar já estava parado, ou não existe). */
-function tentar(fn: () => void): void {
-  try {
-    fn();
-  } catch {
-    /* já parado, ou sem agendador */
-  }
-}
 
 export class Sintetizador {
   private ctx: AudioContext | null = null;
@@ -108,19 +90,10 @@ export class Sintetizador {
     this.inicio = ctx.currentTime + ATRASO_INICIAL;
     const cena: Cena = { ctx, opcoes, aPartirDe, seg, inicio: this.inicio, ondas: this.ondas };
 
-    let fim = 0;
-    vozes.forEach((voz, i) => {
-      const real = reais[i];
-      if (real) {
-        fim = Math.max(fim, agendarGravada(cena, voz, real));
-        this.reaisAtivos.push(real);
-      } else {
-        const sintetizada = agendarSintetizada(cena, voz, sinteticoParaTocar(opcoes.instrumentos[i]), ganhos[i]);
-        this.fontes.push(...sintetizada.fontes);
-        fim = Math.max(fim, sintetizada.fim);
-      }
-    });
-    return this.base + fim;
+    const agendado = agendarVozes({ cena, vozes, reais, ganhos });
+    this.fontes.push(...agendado.fontes);
+    this.reaisAtivos.push(...agendado.reaisAtivos);
+    return this.base + agendado.fim;
   }
 
   /** O que de fato tocou em cada voz no último `tocar` (a falha de um som gravado é engolida e a voz cai na síntese: aqui se vê). */
@@ -178,14 +151,8 @@ export class Sintetizador {
 
   /** Para as fontes, esvazia a fila dos gravados e desliga o mestre, sem tocar no estado do contexto. */
   private silenciar() {
-    for (const o of this.fontes) tentar(() => o.stop());
+    calarFontes(this.fontes, this.reaisAtivos);
     this.fontes = [];
-    for (const inst of this.reaisAtivos) {
-      // `stop()` só cala as notas que já estão soando. As notas futuras ficam na fila do agendador do smplr e
-      // seguiriam disparando no andamento antigo por cima do novo: é preciso esvaziar a fila também.
-      tentar(() => inst.scheduler.stop());
-      tentar(() => inst.stop());
-    }
     this.reaisAtivos = [];
     this.ganhos = [];
     this.mestre?.disconnect();
