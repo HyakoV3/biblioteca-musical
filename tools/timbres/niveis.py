@@ -126,8 +126,9 @@ def _calcular_ganhos(alvo):
     return resultados
 
 
-def _gravar_ganhos(ts_caminho, resultados):
-    ts = ts_caminho.read_text(encoding="utf-8")
+def _gravar_ganhos(realista, resultados):
+    """Grava os ganhos em realista.ts; `realista` = (caminho, texto lido no início de `calibrar`)."""
+    ts_caminho, ts = realista
     for id_, ganho in resultados:
         ts, n = re.subn(rf"({id_}:\s*\{{\s*arquivo:\s*\"\w+\",\s*ganho:\s*)[\d.]+", rf"\g<1>{ganho}", ts)
         if n != 1:
@@ -140,7 +141,8 @@ def calibrar(alvo, aplicar):
     """Calcula o ganho de cada gravado para ficarem todos no MESMO nível médio no ouvido (curva A), na faixa das vozes dele.
     Sem --aplicar só mostra (simula); com --aplicar grava os ganhos em src/lib/realista.ts."""
     ts_caminho = RAIZ / "src" / "lib" / "realista.ts"
+    ts = ts_caminho.read_text(encoding="utf-8")
     print(f"Alvo: {alvo:.1f} dB no ouvido (curva A). Ganho = o que leva o nível medido com ganho 1 ao alvo; limitado pelo pico de {PICO_MAXIMO}.\n")
     resultados = _calcular_ganhos(alvo)
     if aplicar_ou_simular(aplicar, f"gravaria o ganho de {len(resultados)} instrumentos em {ts_caminho}"):
-        _gravar_ganhos(ts_caminho, resultados)
+        _gravar_ganhos((ts_caminho, ts), resultados)

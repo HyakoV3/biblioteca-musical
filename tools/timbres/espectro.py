@@ -73,6 +73,14 @@ def _erro_do_corte(fc, medida):
     return float(np.sum(peso * (np.log(r) - np.log(modelo)) ** 2))
 
 
+def _melhor_corte(erros_e_cortes):
+    """O corte de menor erro (o primeiro, num empate); levanta ValueError se nenhum tem erro finito (NaN, p. ex. sem energia no fim)."""
+    validos = [(e, fc) for e, fc in erros_e_cortes if e < 1e9]
+    if not validos:
+        raise ValueError("sem corte de abertura válido: o trecho final não tem energia medível")
+    return float(min(validos)[1])
+
+
 def corte_de_abertura(amps_cedo, amps_fim):
     """Frequência de corte de um passa-baixa (em múltiplos de f0) que leva o espectro final ao do começo.
     Ajuste por mínimos quadrados em log da curva 1/sqrt(1+(f/fc)^4) (filtro de 2ª ordem)."""
@@ -81,7 +89,7 @@ def corte_de_abertura(amps_cedo, amps_fim):
     k = np.arange(1, n + 1)
     r = _razao_de_abertura(amps_cedo, amps_fim)
     peso = amps_fim / amps_fim.max()  # só vale onde há energia no fim: pesa pelos harmônicos fortes
-    return float(min(np.arange(1.5, 40, 0.25), key=lambda fc: _erro_do_corte(fc, (k, r, peso))))
+    return _melhor_corte((_erro_do_corte(fc, (k, r, peso)), fc) for fc in np.arange(1.5, 40, 0.25))
 
 
 def amplitudes_em(x, f0_nominal, multiplos):

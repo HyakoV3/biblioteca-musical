@@ -130,6 +130,6 @@ def montar(pautas: list[list[Medida]], ctx: dict) -> str:
     """O MusicXML do hino (`ctx["hino"]`; `pautas`: as medidas de cada voz, na ordem soprano, contralto, tenor, baixo)."""
     compassos = "\n".join(_compasso(i, [p[i] for p in pautas], ctx) for i in range(len(pautas[0])))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="3.1">\n'
-            f"<work><work-title>{escape(ctx["hino"]["titulo"])}</work-title></work>\n"
+            f"<work><work-title>{escape(ctx['hino']['titulo'])}</work-title></work>\n"
             '<part-list><score-part id="P1"><part-name print-object="no">Coro</part-name></score-part></part-list>\n'
             f'<part id="P1">\n{compassos}\n</part>\n</score-partwise>\n')
