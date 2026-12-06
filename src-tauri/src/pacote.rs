@@ -17,6 +17,8 @@
 //! Há um pacote por **tom** (instrumento): cada um mora em `partituras/<tom>/` e leva a marca `.hinario` com o `id` do hinário a que pertence: se o hinário
 //! trocar, ela não vale. Dentro do zip os nomes são sempre os mesmos (`partituras/hino-N.svg`); o tom só diz em que pasta o app os instala.
 
+#[cfg(test)]
+mod atalhos;
 mod disco;
 mod entradas;
 mod instalacao;
@@ -33,49 +35,19 @@ use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 use tipos::invalido;
 
+#[cfg(test)]
+pub use atalhos::*;
 pub use disco::{alinhar, instaladas, remover_partituras, remover_todas};
 pub use leitura::ler_partitura;
 pub use tipos::{Importacao, Limites, TOM_PADRAO, conferir_tom};
-// Só os testes usam estas formas curtas (tom Dó): o app sempre diz o tom.
-
-/// Os hinos com partitura do tom Dó (forma curta usada pelos testes).
-#[cfg(test)]
-pub fn numeros(dir: &Path, id: &str) -> Result<Vec<u32>, String> {
-    disco::numeros(dir, id, TOM_PADRAO)
-}
-
-/// A partitura do hino no tom Dó (forma curta usada pelos testes).
-#[cfg(test)]
-pub fn ler_partitura_do(dir: &Path, numero: u32, paisagem: bool) -> Result<String, String> {
-    leitura::ler_partitura(dir, numero, paisagem, TOM_PADRAO)
-}
-
-/// Importa o pacote que a interface manda como **texto base64**. Os bytes não podem ir como corpo binário da chamada: no Android o
-/// `InvokeBody::Raw` **não existe** (o WebView não entrega o corpo de uma requisição ao protocolo customizado, e o Tauri usa só o
-/// `postMessage`, que é texto), e o comando recebia sempre "a chamada não trouxe os bytes do arquivo". Texto base64 vale em todas as
-/// plataformas, e é a forma que a própria documentação do Tauri indica para bytes no Android.
-#[cfg(test)]
-pub fn importar_base64(dir: &Path, texto: &str) -> Result<Importacao, String> {
-    importar_base64_com(dir, texto, &Limites::default())
-}
-
-#[cfg(test)]
-pub fn importar_base64_com(dir: &Path, texto: &str, lim: &Limites) -> Result<Importacao, String> {
-    let destino = Destino {
-        dir,
-        tom: TOM_PADRAO,
-    };
-    importar_base64_com_progresso(Importar { destino, lim }, texto, &mut |_, _| {})
-}
 
 /// Como `importar_base64`, avisando o andamento: `progresso(feito, total)` conta as partituras já tratadas (a limpeza de cada SVG é a parte lenta).
 pub fn importar_base64_progresso(
-    destino: Destino,
-    texto: &str,
+    (destino, texto): (Destino, &str),
     progresso: &mut dyn FnMut(u32, u32),
 ) -> Result<Importacao, String> {
     let lim = Limites::default();
-    importar_base64_com_progresso(Importar { destino, lim: &lim }, texto, progresso)
+    importar_base64_com_progresso((Importar { destino, lim: &lim }, texto), progresso)
 }
 
 /// Onde as partituras de um tom entram: a pasta do conteúdo e o tom (a pasta `partituras/<tom>/`).
@@ -93,8 +65,7 @@ struct Importar<'a> {
 }
 
 fn importar_base64_com_progresso(
-    imp: Importar,
-    texto: &str,
+    (imp, texto): (Importar, &str),
     progresso: &mut dyn FnMut(u32, u32),
 ) -> Result<Importacao, String> {
     let Importar { destino, lim } = imp;
@@ -106,54 +77,35 @@ fn importar_base64_com_progresso(
     let bytes = STANDARD
         .decode(texto.trim())
         .map_err(|e| invalido(format!("base64: {e}")))?;
-    importar_zip_com_progresso(imp, &bytes, progresso)
-}
-
-/// Só os testes entram por aqui (com os bytes já prontos); o app entra por `importar_base64_progresso`.
-#[cfg(test)]
-pub fn importar_zip(dir: &Path, bytes: &[u8]) -> Result<Importacao, String> {
-    importar_zip_com(dir, bytes, &Limites::default())
-}
-
-#[cfg(test)]
-pub fn importar_zip_com(dir: &Path, bytes: &[u8], lim: &Limites) -> Result<Importacao, String> {
-    let destino = Destino {
-        dir,
-        tom: TOM_PADRAO,
-    };
-    importar_zip_com_progresso(Importar { destino, lim }, bytes, &mut |_, _| {})
+    importar_zip_com_progresso((imp, &bytes), progresso)
 }
 
 fn importar_zip_com_progresso(
-    imp: Importar,
-    bytes: &[u8],
+    (imp, bytes): (Importar, &[u8]),
     progresso: &mut dyn FnMut(u32, u32),
 ) -> Result<Importacao, String> {
     let Importar { destino, lim } = imp;
     let _tranca = hinario::trancar();
     let mut zip = abrir_zip(bytes, lim)?;
     let svgs = listar_svgs(&mut zip, lim)?;
-
     let (hinario, hinos) = hinario_instalado(destino.dir)?;
 
     // Os outros tons já instalados, lidos ANTES da troca: se a leitura falhar, nada mudou no disco (depois da troca não se relê).
     let mut instaladas = disco::instaladas_sem(destino.dir, &hinario.hinario.id, destino.tom)?;
-    let marca = marca(&hinario.hinario.id);
     let material = Material {
         destino,
         svgs: &svgs,
         hinos: &hinos,
-        marca: &marca,
+        marca: &marca(&hinario.hinario.id),
         lim,
     };
-    let (aceitas, recusadas) = instalar_tom(&material, &mut zip, progresso)?;
+    let (aceitas, recusadas) = instalar_tom(&material, (&mut zip, progresso))?;
     // O 100% só sai agora: a limpeza, a gravação da marca e a troca da pasta já terminaram. Nos caminhos de erro nenhum 100% é enviado.
-    let tratadas = svgs.len() as u32;
-    progresso(tratadas, tratadas);
-    let hinos_do_tom = hinos_do_tom(destino, &hinario.hinario.id, &aceitas)?;
+    progresso(svgs.len() as u32, svgs.len() as u32);
+    let hinos_do_tom = hinos_do_tom(destino, (&hinario.hinario.id, &aceitas))?;
     instaladas.extend((!hinos_do_tom.is_empty()).then(|| (destino.tom.to_string(), hinos_do_tom)));
     let pacote = montar_pacote(hinario, instaladas);
-    Ok(resultado(pacote, aceitas.len() as u32, recusadas))
+    Ok(resultado(pacote, (aceitas.len() as u32, recusadas)))
 }
 
 /// O hinário já instalado (as partituras valem para ele: é dele que vêm a marca da pasta) e os números de hino que ele aceita.
@@ -164,7 +116,7 @@ fn hinario_instalado(dir: &Path) -> Result<(hinario::Hinario, HashSet<u32>), Str
 }
 
 /// Os hinos do tom importado, em ordem. Se nenhuma partitura foi aceita, nada foi trocado e o que o tom já tinha continua no disco.
-fn hinos_do_tom(destino: Destino, id: &str, aceitas: &[u32]) -> Result<Vec<u32>, String> {
+fn hinos_do_tom(destino: Destino, (id, aceitas): (&str, &[u32])) -> Result<Vec<u32>, String> {
     let mut hinos = aceitas.to_vec();
     hinos.sort_unstable();
     if hinos.is_empty() {
@@ -185,7 +137,7 @@ fn montar_pacote(hinario: hinario::Hinario, instaladas: BTreeMap<String, Vec<u32
 
 /// A resposta da importação: o pacote com os tons instalados e o que foi recusado. Depois da troca, o que está instalado é o que foi lido ANTES dela mais
 /// o que foi aceito: não se relê o disco (uma falha de leitura aqui devolveria erro com as partituras novas já no lugar).
-fn resultado(pacote: Pacote, quantas: u32, recusadas: Vec<tipos::Recusada>) -> Importacao {
+fn resultado(pacote: Pacote, (quantas, recusadas): (u32, Vec<tipos::Recusada>)) -> Importacao {
     Importacao {
         partituras: quantas,
         pacote,

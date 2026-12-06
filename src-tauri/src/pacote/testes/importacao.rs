@@ -43,8 +43,7 @@ fn importar_avisa_o_andamento_da_primeira_a_ultima_partitura() {
     let texto = STANDARD.encode(&z);
     let mut avisos: Vec<(u32, u32)> = Vec::new();
     importar_base64_progresso(
-        Destino { dir: &d, tom: "do" },
-        &texto,
+        (Destino { dir: &d, tom: "do" }, &texto),
         &mut |feito, total| avisos.push((feito, total)),
     )
     .unwrap();

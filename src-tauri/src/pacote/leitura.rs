@@ -1,11 +1,11 @@
 //! A leitura de uma partitura já instalada (ver `pacote.rs`): a versão da tela, com a conferência de cada arquivo.
 
+use super::Destino;
 use super::disco::{migrar, pasta_do_tom};
 use super::tipos::{Limites, MIB, Variante, conferir_tom};
 use crate::hinario::{self, erro};
 use crate::svg;
 use std::io::Read;
-use std::path::Path;
 
 /// As versões a tentar, em ordem: a de paisagem cai no retrato se faltar ou for recusada; o retrato não tem para onde cair.
 fn ordem_de_leitura(paisagem: bool) -> &'static [Variante] {
@@ -20,23 +20,15 @@ fn ordem_de_leitura(paisagem: bool) -> &'static [Variante] {
 /// `numero`, na versão da tela: `paisagem` pede a versão larga, e se o pacote não a trouxe, ou se ela não passa na conferência (grande demais, não
 /// é UTF-8, SVG recusado), vale a de retrato (o motivo vai ao log: a tela larga é um extra, e sem ela o hino ainda abre). O retrato recusado é erro.
 /// O arquivo é aberto uma vez e lido só até o limite (nada de olhar o tamanho e ler depois: ele pode mudar entre as duas coisas).
-pub fn ler_partitura(dir: &Path, numero: u32, paisagem: bool, tom: &str) -> Result<String, String> {
-    conferir_tom(tom)?;
-    migrar(dir)?;
+pub fn ler_partitura(destino: Destino, (numero, paisagem): (u32, bool)) -> Result<String, String> {
+    conferir_tom(destino.tom)?;
+    migrar(destino.dir)?;
     let mut recusada: Option<String> = None;
     for variante in ordem_de_leitura(paisagem) {
-        match ler_variante(dir, numero, *variante, tom)? {
+        match ler_variante(destino, (numero, *variante))? {
             None => continue,
             Some(Ok(svg)) => return Ok(svg),
-            Some(Err(motivo)) if *variante == Variante::Paisagem => {
-                eprintln!(
-                    "partitura {numero}: a versão de paisagem foi recusada ({motivo}); usando o retrato"
-                );
-                recusada = Some(motivo);
-            }
-            Some(Err(motivo)) => {
-                return Err(erro("partitura_invalida", &[numero.to_string(), motivo]));
-            }
+            Some(Err(motivo)) => recusada = Some(recusar(numero, (*variante, motivo))?),
         }
     }
     // Só a paisagem existia e foi recusada: sem retrato para cair, o motivo é o erro.
@@ -46,15 +38,22 @@ pub fn ler_partitura(dir: &Path, numero: u32, paisagem: bool, tom: &str) -> Resu
     }
 }
 
+/// Uma versão foi recusada: a de paisagem cai no retrato (o motivo vai ao log e é guardado); a de retrato é erro.
+fn recusar(numero: u32, (variante, motivo): (Variante, String)) -> Result<String, String> {
+    if variante != Variante::Paisagem {
+        return Err(erro("partitura_invalida", &[numero.to_string(), motivo]));
+    }
+    eprintln!("partitura {numero}: a versão de paisagem foi recusada ({motivo}); usando o retrato");
+    Ok(motivo)
+}
+
 /// Lê uma versão da partitura: `Ok(None)` se o arquivo não existe, `Ok(Some(Ok(svg)))` se passou na conferência, `Ok(Some(Err(motivo)))` se foi
 /// recusada, e `Err` se o disco falhou (esse erro não é "recusada": não cai em outra versão).
 fn ler_variante(
-    dir: &Path,
-    numero: u32,
-    variante: Variante,
-    tom: &str,
+    destino: Destino,
+    (numero, variante): (u32, Variante),
 ) -> Result<Option<Result<String, String>>, String> {
-    let arquivo = pasta_do_tom(dir, tom).join(variante.arquivo(numero));
+    let arquivo = pasta_do_tom(destino.dir, destino.tom).join(variante.arquivo(numero));
     let falha = |e: std::io::Error| {
         erro(
             "partituras_ler",

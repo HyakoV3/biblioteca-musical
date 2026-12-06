@@ -5,14 +5,14 @@ use crate::hinario;
 use crate::pacote::*;
 
 /// Importa o pacote de `pacote_ok` (hinos 1 e 283) no tom dado.
-fn importar_no_tom(d: &std::path::Path, tom: &str, bytes: &[u8]) -> Importacao {
-    importar_base64_progresso(Destino { dir: d, tom }, &base64_de(bytes), &mut |_, _| {}).unwrap()
+fn importar_no_tom(d: &std::path::Path, (tom, bytes): (&str, &[u8])) -> Importacao {
+    importar_base64_progresso((Destino { dir: d, tom }, &base64_de(bytes)), &mut |_, _| {}).unwrap()
 }
 
 /// Instala o `pacote_ok` em cada um dos tons dados.
 fn instala_pacote_em(d: &std::path::Path, tons: &[&str]) {
     for tom in tons {
-        importar_no_tom(d, tom, &pacote_ok());
+        importar_no_tom(d, (tom, &pacote_ok()));
     }
 }
 
@@ -24,8 +24,8 @@ fn base64_de(bytes: &[u8]) -> String {
 #[test]
 fn dois_tons_convivem_cada_um_na_sua_pasta() {
     let d = dir_com_hinario("dois_tons");
-    importar_no_tom(&d, "sib", &pacote_ok());
-    let r = importar_no_tom(&d, "mib-2s", &zip_de(&[("partituras/hino-2.svg", SVG)]));
+    importar_no_tom(&d, ("sib", &pacote_ok()));
+    let r = importar_no_tom(&d, ("mib-2s", &zip_de(&[("partituras/hino-2.svg", SVG)])));
     assert_eq!(r.pacote.partituras["sib"], vec![1, 283]);
     assert_eq!(r.pacote.partituras["mib-2s"], vec![2]);
     // o app relê do disco e vê o mesmo
@@ -34,13 +34,31 @@ fn dois_tons_convivem_cada_um_na_sua_pasta() {
     assert_eq!(lido.partituras["mib-2s"], vec![2]);
     assert!(!lido.partituras.contains_key("do"));
     // cada tom lê a sua partitura, e o que não instalou é erro
-    assert!(leitura::ler_partitura(&d, 1, false, "sib").is_ok());
+    assert!(
+        leitura::ler_partitura(
+            Destino {
+                dir: &d,
+                tom: "sib"
+            },
+            (1, false)
+        )
+        .is_ok()
+    );
     assert_eq!(
-        codigo(&leitura::ler_partitura(&d, 1, false, "mib-2s").unwrap_err()),
+        codigo(
+            &leitura::ler_partitura(
+                Destino {
+                    dir: &d,
+                    tom: "mib-2s"
+                },
+                (1, false)
+            )
+            .unwrap_err()
+        ),
         "sem_partitura"
     );
     assert_eq!(
-        codigo(&leitura::ler_partitura(&d, 1, false, "fa").unwrap_err()),
+        codigo(&leitura::ler_partitura(Destino { dir: &d, tom: "fa" }, (1, false)).unwrap_err()),
         "sem_partitura"
     );
     limpar(&d);
@@ -50,7 +68,7 @@ fn dois_tons_convivem_cada_um_na_sua_pasta() {
 fn importar_de_novo_so_troca_o_tom_dele() {
     let d = dir_com_hinario("troca_um_tom");
     instala_pacote_em(&d, &["sib", "la"]);
-    let r = importar_no_tom(&d, "sib", &zip_de(&[("partituras/hino-2.svg", SVG)]));
+    let r = importar_no_tom(&d, ("sib", &zip_de(&[("partituras/hino-2.svg", SVG)])));
     assert_eq!(r.pacote.partituras["sib"], vec![2]);
     assert_eq!(
         r.pacote.partituras["la"],
@@ -89,14 +107,15 @@ fn tom_desconhecido_e_recusado_sem_tocar_no_disco() {
         "mi♭",
     ] {
         let e = importar_base64_progresso(
-            Destino { dir: &d, tom: ruim },
-            &base64_de(&pacote_ok()),
+            (Destino { dir: &d, tom: ruim }, &base64_de(&pacote_ok())),
             &mut |_, _| {},
         )
         .unwrap_err();
         assert_eq!(codigo(&e), "tom_invalido", "{ruim:?}");
         assert_eq!(
-            codigo(&leitura::ler_partitura(&d, 1, false, ruim).unwrap_err()),
+            codigo(
+                &leitura::ler_partitura(Destino { dir: &d, tom: ruim }, (1, false)).unwrap_err()
+            ),
             "tom_invalido"
         );
         assert_eq!(
@@ -154,7 +173,7 @@ fn migracao_interrompida_termina_na_proxima_abertura() {
 #[test]
 fn migracao_nao_pisa_num_tom_do_novo_ja_instalado() {
     let d = dir_com_hinario("migra_conflito");
-    importar_no_tom(&d, "do", &zip_de(&[("partituras/hino-2.svg", SVG)]));
+    importar_no_tom(&d, ("do", &zip_de(&[("partituras/hino-2.svg", SVG)])));
     std::fs::create_dir_all(d.join("partituras.migrando")).unwrap();
     escrever(&d, "partituras.migrando/hino-1.svg", SVG);
     let p = hinario::carregar(Some(&d)).unwrap();
@@ -203,7 +222,7 @@ fn reinstalar_um_tom_ilegivel_conserta_sem_derrubar_os_outros() {
     let d = dir_com_hinario("tom_ilegivel");
     instala_pacote_em(&d, &["do", "fa"]);
     estraga_a_marca_do_tom(&d, "fa");
-    let r = importar_no_tom(&d, "fa", &pacote_ok());
+    let r = importar_no_tom(&d, ("fa", &pacote_ok()));
     assert_eq!(r.pacote.partituras["fa"], vec![1, 283]);
     assert_eq!(r.pacote.partituras["do"], vec![1, 283]);
     limpar(&d);

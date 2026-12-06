@@ -98,8 +98,7 @@ pub(super) fn curto(nome: &str) -> String {
 /// Lê a entrada `i` do zip, cortando no limite (o tamanho do cabeçalho não é confiável).
 pub(super) fn ler_entrada(
     zip: &mut ZipArchive<Cursor<&[u8]>>,
-    i: usize,
-    limite: u64,
+    (i, limite): (usize, u64),
 ) -> Result<Vec<u8>, Falha> {
     let arquivo = zip.by_index(i).map_err(|e| Falha::Zip(e.to_string()))?;
     let mut buf = Vec::new();

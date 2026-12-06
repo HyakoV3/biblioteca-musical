@@ -103,8 +103,8 @@ pub(super) fn aceita_no_limite_e_recusa_abaixo(
     (aceito, recusado): (&Limites, &Limites),
     codigo_esperado: &str,
 ) {
-    assert!(importar_zip_com(d, z, aceito).is_ok());
-    let e = importar_zip_com(d, z, recusado).unwrap_err();
+    assert!(importar_zip_com(d, (z, aceito)).is_ok());
+    let e = importar_zip_com(d, (z, recusado)).unwrap_err();
     assert_eq!(codigo(&e), codigo_esperado);
 }
 

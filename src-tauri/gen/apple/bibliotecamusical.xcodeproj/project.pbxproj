@@ -47,6 +47,7 @@
 		5D0ADE798E2C530B9FABA56D /* bibliotecamusical_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = bibliotecamusical_iOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6BC893C8653A8BC4F35A33A2 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
 		6F1E49F078EC400B39C9C84D /* testes_disco.rs */ = {isa = PBXFileReference; path = testes_disco.rs; sourceTree = "<group>"; };
+		774D827C599BCED60A5C6961 /* atalhos.rs */ = {isa = PBXFileReference; path = atalhos.rs; sourceTree = "<group>"; };
 		77BFB47931C3C2378BB109FE /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		7A21A6FB9226B0033D275356 /* disco.rs */ = {isa = PBXFileReference; path = disco.rs; sourceTree = "<group>"; };
 		7F01DF5162065A594FB8F533 /* lib.rs */ = {isa = PBXFileReference; path = lib.rs; sourceTree = "<group>"; };
@@ -194,6 +195,7 @@
 		ACA344E677CD27CD0F7A7775 /* pacote */ = {
 			isa = PBXGroup;
 			children = (
+				774D827C599BCED60A5C6961 /* atalhos.rs */,
 				DD09CB9E9B4E9D4FE7CE38B7 /* disco.rs */,
 				BC743F24CB5D08DF54645349 /* entradas.rs */,
 				24D245DEE4AB01A9EFB99D37 /* instalacao.rs */,

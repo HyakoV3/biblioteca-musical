@@ -10,6 +10,10 @@ use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use zip::ZipArchive;
 
+/// O zip aberto e a função que recebe o andamento (`feito`, `total`).
+type ZipAberto<'a> = ZipArchive<Cursor<&'a [u8]>>;
+type Progresso<'a> = &'a mut dyn FnMut(u32, u32);
+
 /// O que `instalar_tom` precisa saber do pacote já lido: o destino, os SVG do zip, os hinos aceitos, a marca e os limites.
 pub(super) struct Material<'a> {
     pub destino: Destino<'a>,
@@ -22,8 +26,7 @@ pub(super) struct Material<'a> {
 /// Limpa e grava os SVG numa pasta de preparo (`partituras/<tom>.novo`) e a troca pela do tom. Devolve as partituras aceitas e as recusadas.
 pub(super) fn instalar_tom(
     material: &Material,
-    zip: &mut ZipArchive<Cursor<&[u8]>>,
-    progresso: &mut dyn FnMut(u32, u32),
+    (zip, progresso): (&mut ZipAberto, Progresso),
 ) -> Result<(Vec<u32>, Vec<Recusada>), String> {
     let destino = material.destino;
     std::fs::create_dir_all(destino.dir.join("partituras")).map_err(gravar)?;
@@ -36,11 +39,11 @@ pub(super) fn instalar_tom(
         lim: material.lim,
     };
     // Se a preparação falhar, a pasta de preparo não fica para trás, nem a pasta-mãe se ficou vazia (falha se há outro tom: aí fica).
-    let (aceitas, recusadas) = preparar(zip, &preparo, progresso).inspect_err(|_| {
+    let (aceitas, recusadas) = preparar((zip, &preparo), progresso).inspect_err(|_| {
         std::fs::remove_dir_all(&novo).ok();
         std::fs::remove_dir(destino.dir.join("partituras")).ok();
     })?;
-    trocar_pastas(destino, &novo, !aceitas.is_empty())?;
+    trocar_pastas(destino, (&novo, !aceitas.is_empty()))?;
     Ok((aceitas, recusadas))
 }
 
@@ -51,7 +54,7 @@ fn pasta_de_preparo(destino: Destino) -> PathBuf {
 
 /// Troca: o que já havia no tom só sai agora que tudo o que vai entrar está pronto. Se nenhuma partitura foi aceita (todas recusadas), as
 /// que já estavam instaladas ficam como estão.
-fn trocar_pastas(destino: Destino, novo: &Path, ha_aceitas: bool) -> Result<(), String> {
+fn trocar_pastas(destino: Destino, (novo, ha_aceitas): (&Path, bool)) -> Result<(), String> {
     let Destino { dir, tom } = destino;
     if !ha_aceitas {
         let r = sem_erro_se_nao_existe(std::fs::remove_dir_all(novo)).map_err(gravar);

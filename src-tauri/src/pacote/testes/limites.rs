@@ -14,14 +14,14 @@ fn zip_grande_demais() {
         ..pequenos()
     };
     assert_eq!(
-        codigo(&importar_zip_com(&d, &z, &lim).unwrap_err()),
+        codigo(&importar_zip_com(&d, (&z, &lim)).unwrap_err()),
         "zip_grande_demais"
     );
     let lim = Limites {
         zip: z.len(),
         ..pequenos()
     };
-    assert!(importar_zip_com(&d, &z, &lim).is_ok());
+    assert!(importar_zip_com(&d, (&z, &lim)).is_ok());
     limpar(&d);
 }
 
@@ -89,7 +89,7 @@ fn svg_acima_do_limite_e_recusado_so_ele() {
         descompactado: 10_000,
         ..pequenos()
     };
-    let r = importar_zip_com(&d, &z, &lim).unwrap();
+    let r = importar_zip_com(&d, (&z, &lim)).unwrap();
     assert_eq!(r.pacote.partituras["do"], vec![1]);
     assert_eq!(r.recusadas.len(), 1);
     assert_eq!(r.recusadas[0].numero, 2);
@@ -119,7 +119,7 @@ fn svg_no_limite_exato_entra_e_um_byte_a_mais_nao() {
     assert_eq!(exato.len() as u64, lim.svg);
     let passa = zip_de(&[("partituras/hino-1.svg", &exato)]);
     assert_eq!(
-        importar_zip_com(&d, &passa, &lim)
+        importar_zip_com(&d, (&passa, &lim))
             .unwrap()
             .pacote
             .partituras["do"],
@@ -127,7 +127,7 @@ fn svg_no_limite_exato_entra_e_um_byte_a_mais_nao() {
     );
     let passou = com_tamanho(lim.svg as usize + 1);
     let nao = zip_de(&[("partituras/hino-1.svg", &passou)]);
-    let r = importar_zip_com(&d, &nao, &lim).unwrap();
+    let r = importar_zip_com(&d, (&nao, &lim)).unwrap();
     assert_eq!(r.partituras, 0);
     assert_eq!(r.recusadas.len(), 1);
     limpar(&d);
@@ -161,7 +161,7 @@ fn cabecalho_que_mente_sobre_o_tamanho_nao_fura_o_limite() {
         descompactado: 20_000,
         ..pequenos()
     };
-    let e = importar_zip_com(&d, &z, &lim).unwrap_err();
+    let e = importar_zip_com(&d, (&z, &lim)).unwrap_err();
     assert_eq!(codigo(&e), "zip_invalido", "{e}");
     assert!(!d.join("partituras/do/hino-1.svg").exists());
     assert_eq!(arquivos(&d), ["hinario.json"], "nada é gravado");

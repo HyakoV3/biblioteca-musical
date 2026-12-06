@@ -6,7 +6,6 @@
 
 use crate::hinario::erro;
 use crate::{pacote, svg};
-use std::path::Path;
 
 /// (número do hino, retrato, paisagem).
 const PARTITURAS: [(u32, &str, &str); 5] = [
@@ -59,17 +58,15 @@ pub fn ler(numero: u32, paisagem: bool) -> Result<String, String> {
 /// A partitura que o comando `ler_partitura` entrega: sem hinário instalado (`hinario.json` ausente em `dir`) vale a embutida do exemplo; com
 /// hinário instalado, só a do disco (a embutida não vaza para o hino de mesmo número de outro hinário).
 pub fn ler_partitura_do_app(
-    dir: &Path,
-    numero: u32,
-    paisagem: bool,
-    tom: &str,
+    destino: pacote::Destino,
+    (numero, paisagem): (u32, bool),
 ) -> Result<String, String> {
-    if dir.join("hinario.json").is_file() {
-        return pacote::ler_partitura(dir, numero, paisagem, tom);
+    if destino.dir.join("hinario.json").is_file() {
+        return pacote::ler_partitura(destino, (numero, paisagem));
     }
     // O exemplo só tem o tom Dó; os outros tons dão o mesmo erro do caminho instalado.
-    pacote::conferir_tom(tom)?;
-    if tom != pacote::TOM_PADRAO {
+    pacote::conferir_tom(destino.tom)?;
+    if destino.tom != pacote::TOM_PADRAO {
         return Err(erro("sem_partitura", &[numero.to_string()]));
     }
     ler(numero, paisagem)
@@ -78,6 +75,7 @@ pub fn ler_partitura_do_app(
 #[cfg(test)]
 mod testes {
     use super::*;
+    use crate::pacote::Destino;
 
     #[test]
     fn as_cinco_partituras_passam_na_limpeza_nas_duas_versoes() {
@@ -112,16 +110,30 @@ mod testes {
         std::fs::remove_dir_all(&d).ok();
         std::fs::create_dir_all(&d).unwrap();
         assert!(
-            ler_partitura_do_app(&d, 1, true, "do")
+            ler_partitura_do_app(Destino { dir: &d, tom: "do" }, (1, true))
                 .unwrap()
                 .starts_with("<svg")
         );
-        let e = ler_partitura_do_app(&d, 1, false, "../x").unwrap_err();
+        let e = ler_partitura_do_app(
+            Destino {
+                dir: &d,
+                tom: "../x",
+            },
+            (1, false),
+        )
+        .unwrap_err();
         assert!(e.contains("tom_invalido"), "{e}");
-        let e = ler_partitura_do_app(&d, 1, false, "sib").unwrap_err();
+        let e = ler_partitura_do_app(
+            Destino {
+                dir: &d,
+                tom: "sib",
+            },
+            (1, false),
+        )
+        .unwrap_err();
         assert!(e.contains("sem_partitura"), "{e}");
         std::fs::write(d.join("hinario.json"), "{}").unwrap();
-        let e = ler_partitura_do_app(&d, 1, false, "do").unwrap_err();
+        let e = ler_partitura_do_app(Destino { dir: &d, tom: "do" }, (1, false)).unwrap_err();
         assert!(e.contains("sem_partitura"), "{e}");
         std::fs::remove_dir_all(&d).ok();
     }
