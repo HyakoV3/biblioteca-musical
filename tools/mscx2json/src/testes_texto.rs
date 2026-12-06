@@ -2,21 +2,23 @@
 
 use crate::testes_apoio::*;
 
-fn letra_de(chords: &[String]) -> Vec<String> {
-    let c = format!("{C44}{}", chords.concat());
-    converter(&doc(&parte(1, "S"), &pauta(1, &compasso_ms2(&c, ""))), 1)
-        .unwrap()
-        .letra
+/// Letra de uma estrofe de sílabas `(altura, silabico, texto)`, uma por nota.
+fn letra_de(silabas: &[(u8, &str, &str)]) -> Vec<String> {
+    let chords: String = silabas
+        .iter()
+        .map(|(p, sy, t)| acorde_letra(*p, &sil(sy, t)))
+        .collect();
+    hino_de_ms2(&format!("{C44}{chords}")).letra
 }
 
 #[test]
 fn elisao_vira_espaco_e_nao_perde_as_letras() {
     // Elisão do MuseScore: <text>to<sym>lyricsElisionWide</sym>a</text> = "to a" numa nota só.
     let letra = letra_de(&[
-        acorde_letra(60, &sil("begin", "Ba")),
-        acorde_letra(62, &sil("middle", "ra")),
-        acorde_letra(64, &sil("middle", "to<sym>lyricsElisionWide</sym>a")),
-        acorde_letra(65, &sil("end", "li")),
+        (60, "begin", "Ba"),
+        (62, "middle", "ra"),
+        (64, "middle", "to<sym>lyricsElisionWide</sym>a"),
+        (65, "end", "li"),
     ]);
     assert_eq!(letra, vec!["1. Barato ali"]);
 }
@@ -24,11 +26,7 @@ fn elisao_vira_espaco_e_nao_perde_as_letras() {
 #[test]
 fn numero_de_estrofe_escrito_na_primeira_silaba_nao_duplica() {
     // A primeira sílaba traz o número da estrofe: "1. Pa".
-    let letra = letra_de(&[
-        acorde_letra(60, &sil("", "1. Pa")),
-        acorde_letra(62, &sil("", "ra,")),
-        acorde_letra(64, &sil("", "meu")),
-    ]);
+    let letra = letra_de(&[(60, "", "1. Pa"), (62, "", "ra,"), (64, "", "meu")]);
     assert_eq!(letra, vec!["1. Pa ra, meu"]);
 }
 
@@ -36,14 +34,15 @@ fn numero_de_estrofe_escrito_na_primeira_silaba_nao_duplica() {
 fn duas_silabas_diferentes_no_mesmo_instante_ficam_so_a_repetida_de_outra_camada_sai() {
     // mesma camada, mesmo instante, textos diferentes: as duas ficam
     let duas = format!("{}{}", sil("", "a"), sil("", "b"));
-    assert_eq!(letra_de(&[acorde_letra(60, &duas)]), vec!["1. a b"]);
+    let c = format!("{C44}{}", acorde_letra(60, &duas));
+    assert_eq!(hino_de_ms2(&c).letra, vec!["1. a b"]);
     // textos diferentes em camadas diferentes no mesmo instante também ficam (não é duplicata)
     let c = format!(
         "{C44}{}<tick>0</tick><Chord><track>1</track><durationType>quarter</durationType>{}<Note><pitch>55</pitch></Note></Chord>",
         acorde_letra(60, &sil("", "a")),
         sil("", "b")
     );
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &compasso_ms2(&c, ""))), 1).unwrap();
+    let h = hino_de_ms2(&c);
     assert_eq!(h.letra, vec!["1. a b"]);
 }
 
@@ -90,8 +89,7 @@ fn parte_i_e_ii_vira_duas_vozes_com_unissono() {
         1,
     )
     .unwrap();
-    let nomes: Vec<_> = h.vozes.iter().map(|v| v.nome.as_str()).collect();
-    assert_eq!(nomes, vec!["Parte I", "Parte II"]);
+    assert_eq!(nomes_das_vozes(&h), vec!["Parte I", "Parte II"]);
     assert_eq!(notas(&h, 0), vec![(0.0, 2.0, 67), (2.0, 2.0, 65)]);
     assert_eq!(notas(&h, 1), vec![(0.0, 2.0, 60), (2.0, 2.0, 65)]);
 }
@@ -107,8 +105,10 @@ fn duas_pautas_e_duas_vozes_viram_vozes_separadas() {
     );
     let s2 = pauta(2, &compasso(&format!("{C44}{}", acorde("whole", 48))));
     let h = converter(&doc(&partes, &(s1 + &s2)), 1).unwrap();
-    let nomes: Vec<_> = h.vozes.iter().map(|v| v.nome.as_str()).collect();
-    assert_eq!(nomes, vec!["Soprano (1)", "Soprano (2)", "Baixo"]);
+    assert_eq!(
+        nomes_das_vozes(&h),
+        vec!["Soprano (1)", "Soprano (2)", "Baixo"]
+    );
     assert_eq!(notas(&h, 0), vec![(0.0, 4.0, 72)]);
     assert_eq!(notas(&h, 1), vec![(0.0, 4.0, 60)]);
     assert_eq!(notas(&h, 2), vec![(0.0, 4.0, 48)]);
