@@ -32,8 +32,9 @@ def _marca(antes: bool, depois: bool) -> str:
     return "continue" if antes and depois else ("end" if antes else "begin")
 
 
-def _vigas_da_nota(tipo: str, antes: str | None, depois: str | None) -> str:
-    """As marcas de viga de uma nota, dados os tipos dos vizinhos do MESMO grupo de pulso (None se não há vizinho)."""
+def _vigas_da_nota(tipo: str, vizinhos: tuple) -> str:
+    """As marcas de viga de uma nota, dados os tipos dos vizinhos (antes, depois) do MESMO grupo de pulso (None se não há vizinho)."""
+    antes, depois = vizinhos
     if antes is None and depois is None:
         return ""
     saida = f'<beam number="1">{_marca(antes is not None, depois is not None)}</beam>'
@@ -57,25 +58,29 @@ def _viga_da_peca(grupos: tuple, k: int) -> str:
     tipos = grupos[0]
     if not tipos[k]:
         return ""
-    return _vigas_da_nota(tipos[k], _vizinho(grupos, k, k - 1), _vizinho(grupos, k, k + 1))
+    return _vigas_da_nota(tipos[k], (_vizinho(grupos, (k, k - 1)), _vizinho(grupos, (k, k + 1))))
 
 
-def _vizinho(grupos: tuple, k: int, outro: int) -> str | None:
-    """O tipo de viga da peça `outro`, se ela existe e está no mesmo grupo de pulso que a `k`."""
+def _vizinho(grupos: tuple, par: tuple) -> str | None:
+    """O tipo de viga da peça `outro`, se ela existe e está no mesmo grupo de pulso que a `k` (`par` = (k, outro))."""
     tipos, chaves = grupos
+    k, outro = par
     mesmo = 0 <= outro < len(tipos) and chaves[outro] == chaves[k]
     return tipos[outro] if mesmo else None
 
 
-def _liga(p: Peca, k: int, total: int) -> tuple[str, str]:
-    """(elementos <tie>, notações <tied>) de uma figura."""
+def _liga(p: Peca, posicao: tuple) -> tuple[str, str]:
+    """(elementos <tie>, notações <tied>) de uma figura; `posicao` = (k, total de figuras da peça)."""
+    k, total = posicao
     fim = p.liga_de_antes or k > 0
     ini = k < total - 1 or p.liga_adiante
-    tied = _marcas_de_liga("tied", fim, ini)
-    return _marcas_de_liga("tie", fim, ini), (f"<notations>{tied}</notations>" if tied else "")
+    tied = _marcas_de_liga("tied", (fim, ini))
+    return _marcas_de_liga("tie", (fim, ini)), (f"<notations>{tied}</notations>" if tied else "")
 
 
-def _marcas_de_liga(tag: str, fim: bool, ini: bool) -> str:
+def _marcas_de_liga(tag: str, extremos: tuple) -> str:
+    """As marcas `stop` e `start` do elemento `tag`; `extremos` = (fim, ini)."""
+    fim, ini = extremos
     return (f'<{tag} type="stop"/>' if fim else "") + (f'<{tag} type="start"/>' if ini else "")
 
 
@@ -95,7 +100,7 @@ def _nota(p: Peca, voz: int, vigas: str) -> str:
         if p.evento.tipo != "n":
             saida.append(_pausa(p, voz, base + escrita))
             continue
-        tie, tied = _liga(p, k, len(figs))
+        tie, tied = _liga(p, (k, len(figs)))
         haste = f"<stem>{HASTE_DA_VOZ[voz]}</stem><staff>{PAUTA_DA_VOZ[voz]}</staff>"
         saida.append(f"<note>{_altura(p.evento)}{base}{tie}{escrita}{haste}{vigas if len(figs) == 1 else ''}{tied}</note>")
     return "".join(saida)
@@ -121,10 +126,10 @@ def _compasso(numero: int, vozes: list[Medida], ctx: dict) -> str:
     return f'<measure number="{numero + 1}"{implicito}>{_atributos(ctx) if numero == 0 else ""}{_vozes_do_compasso(vozes, ctx)}</measure>'
 
 
-def montar(titulo: str, pautas: list[list[Medida]], ctx: dict) -> str:
-    """O MusicXML do hino (`pautas`: as medidas de cada voz, na ordem soprano, contralto, tenor, baixo)."""
+def montar(pautas: list[list[Medida]], ctx: dict) -> str:
+    """O MusicXML do hino (`ctx["hino"]`; `pautas`: as medidas de cada voz, na ordem soprano, contralto, tenor, baixo)."""
     compassos = "\n".join(_compasso(i, [p[i] for p in pautas], ctx) for i in range(len(pautas[0])))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="3.1">\n'
-            f"<work><work-title>{escape(titulo)}</work-title></work>\n"
+            f"<work><work-title>{escape(ctx['hino']['titulo'])}</work-title></work>\n"
             '<part-list><score-part id="P1"><part-name print-object="no">Coro</part-name></score-part></part-list>\n'
             f'<part id="P1">\n{compassos}\n</part>\n</score-partwise>\n')

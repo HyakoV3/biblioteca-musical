@@ -50,7 +50,11 @@ def mscx_para_musicxml(musescore: list, arquivos: tuple, tempo: int = TEMPO_LIMI
         return f"não consegui rodar o MuseScore ({' '.join(musescore)}): {e}"
     if destino.exists() and destino.stat().st_size > 0:
         return None
-    # Em caso de sucesso o MuseScore também escreve avisos inofensivos; só se mostram quando não saiu arquivo.
+    return _motivo_sem_arquivo(r)
+
+
+def _motivo_sem_arquivo(r: subprocess.CompletedProcess) -> str:
+    """Por que o MuseScore não gerou o MusicXML. Em caso de sucesso ele também escreve avisos inofensivos; só se mostram quando não saiu arquivo."""
     motivo = f"o MuseScore não gerou o MusicXML (código {r.returncode})"
     detalhe = ultimas_linhas(r.stderr or r.stdout)
     return f"{motivo}: {detalhe}" if detalhe else motivo

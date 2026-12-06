@@ -56,6 +56,17 @@ class Comando(NamedTuple):
     padrao: Path
 
 
+def _montar_e_gravar(a: argparse.Namespace, fazer_manifesto: Callable) -> str | None:
+    """Monta o manifesto e, com `--aplicar`, grava; devolve o resumo a mostrar (None se só simulou)."""
+    manifesto = fazer_manifesto()
+    p = manifesto["pacote"]
+    resumo = f"{a.saida}: {p['bytes']:,} bytes, sha256 {p['sha256'][:12]}…"
+    if not aplicar_ou_simular(a.aplicar, f"gravaria o manifesto em {resumo}"):
+        return None
+    gravar_manifesto(a.saida, manifesto)
+    return resumo
+
+
 def principal_pacote(comando: Comando, montar: Montar) -> int:
     """A linha de comando `LINK ARQUIVO [--saida X] [--aplicar]`: monta e resume; só grava com `--aplicar` (sem ele, simula). Devolve o código de saída (2 se o link, o arquivo ou a gravação não servem)."""
     ap = argparse.ArgumentParser(description=comando.descricao)
@@ -65,14 +76,10 @@ def principal_pacote(comando: Comando, montar: Montar) -> int:
     flag_aplicar(ap)
     a = ap.parse_args()
     try:
-        manifesto = montar(a.link, getattr(a, comando.argumento))
-        p = manifesto["pacote"]
-        resumo = f"{a.saida}: {p['bytes']:,} bytes, sha256 {p['sha256'][:12]}…"
-        if not aplicar_ou_simular(a.aplicar, f"gravaria o manifesto em {resumo}"):
-            return 0
-        gravar_manifesto(a.saida, manifesto)
+        resumo = _montar_e_gravar(a, lambda: montar(a.link, getattr(a, comando.argumento)))
     except (OSError, ValueError) as e:
         print(f"erro: {e}", file=sys.stderr)
         return 2
-    print(resumo)
+    if resumo is not None:
+        print(resumo)
     return 0

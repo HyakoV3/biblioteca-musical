@@ -62,16 +62,15 @@ def _harmonicos_da_nota(amostra, midi):
     return analisar_nota(x, midi)["h"]
 
 
-def _notas_fora_das_ancoras(amostras, faixa, ancoras):
-    """Notas gravadas da faixa (lo, hi) que não são âncoras nem estão mudas: [(midi, medida dos harmônicos)]."""
-    medidas = [(m, _harmonicos_da_nota(amostras[m], m)) for m in _candidatas(amostras, faixa, ancoras)]
+def _notas_fora_das_ancoras(amostras, livres):
+    """Notas gravadas entre os midi `livres` (a faixa sem as âncoras) que não estão mudas: [(midi, medida dos harmônicos)]."""
+    medidas = [(m, _harmonicos_da_nota(amostras[m], m)) for m in _candidatas(amostras, livres)]
     return [(m, h) for m, h in medidas if h is not None]
 
 
-def _candidatas(amostras, faixa, ancoras):
-    """Os midi da faixa (lo, hi) que têm amostra e não são âncora."""
-    em_ancora = {a["midi"] for a in ancoras}
-    return [m for m in range(faixa[0], faixa[1] + 1) if m not in em_ancora and m in amostras]
+def _candidatas(amostras, livres):
+    """Os midi livres (em ordem) que têm amostra."""
+    return [m for m in sorted(livres) if m in amostras]
 
 
 def _distancias_do_instrumento(nome, ancoras):
@@ -79,7 +78,8 @@ def _distancias_do_instrumento(nome, ancoras):
     arquivo, lo, hi = INSTRUMENTOS[nome]
     amostras = ler_amostras(arquivo)
     antiga = tabela_antiga(nome)  # antes de decodificar qualquer nota, como no original: se faltar a tabela, falha logo
-    notas = _notas_fora_das_ancoras(amostras, (lo, hi), ancoras)
+    livres = set(range(lo, hi + 1)) - {a["midi"] for a in ancoras}
+    notas = _notas_fora_das_ancoras(amostras, livres)
     antes = [distancia_espectral(antiga, medida) for _, medida in notas]
     agora = [distancia_espectral(interpolar(ancoras, midi)[: len(medida)], medida) for midi, medida in notas]
     return antes, agora

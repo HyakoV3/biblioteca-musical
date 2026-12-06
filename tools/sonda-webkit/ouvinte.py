@@ -16,6 +16,20 @@ PORTA = int(sys.argv[2]) if len(sys.argv) > 2 else 8765
 LIMITE = 1 << 20  # 1 MiB: o relatório tem poucos KB
 
 
+def _tamanho_do_corpo(cabecalhos):
+    """O Content-Length, ou -1 se não vier um número."""
+    try:
+        return int(cabecalhos.get("Content-Length", ""))
+    except ValueError:
+        return -1
+
+
+def _guardar_relatorio(corpo):
+    tmp = SAIDA.with_name(SAIDA.name + ".tmp")
+    tmp.write_bytes(corpo)
+    os.replace(tmp, SAIDA)  # atômico: quem faz polling nunca lê o arquivo pela metade
+
+
 class Ouvinte(BaseHTTPRequestHandler):
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -33,27 +47,23 @@ class Ouvinte(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b"ok")
 
+    def _responder(self, codigo, corpo=b""):
+        self.send_response(codigo)
+        self._cors()
+        self.end_headers()
+        self.wfile.write(corpo)
+
     def do_POST(self):
-        try:
-            tamanho = int(self.headers.get("Content-Length", ""))
-        except ValueError:
-            tamanho = -1
+        tamanho = _tamanho_do_corpo(self.headers)
         if not 0 <= tamanho <= LIMITE:
-            self.send_response(413 if tamanho > LIMITE else 400)
-            self._cors()
-            self.end_headers()
+            self._responder(413 if tamanho > LIMITE else 400)
             return
         corpo = self.rfile.read(tamanho)
         print(f"POST {self.path} {len(corpo)} bytes", flush=True)
         if self.path == "/relatorio":
-            tmp = SAIDA.with_name(SAIDA.name + ".tmp")
-            tmp.write_bytes(corpo)
-            os.replace(tmp, SAIDA)  # atômico: quem faz polling nunca lê o arquivo pela metade
+            _guardar_relatorio(corpo)
             threading.Thread(target=self.server.shutdown, daemon=True).start()
-        self.send_response(200)
-        self._cors()
-        self.end_headers()
-        self.wfile.write(b"ok")
+        self._responder(200, b"ok")
 
     def log_message(self, *args):
         pass

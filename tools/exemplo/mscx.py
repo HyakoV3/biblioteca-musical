@@ -9,23 +9,23 @@ LIGA_INICIO = '<Spanner type="Tie"><Tie/><next><location><fractions>1/4</fractio
 LIGA_FIM = '<Spanner type="Tie"><prev><location><fractions>-1/4</fractions></location></prev></Spanner>'
 
 
-def _ligacao(p: Peca, k: int, total: int) -> str:
+def _ligacao(p: Peca, posicao: tuple) -> str:
+    k, total = posicao
     inicio = LIGA_INICIO if (k < total - 1 or p.liga_adiante) else ""
     return inicio + (LIGA_FIM if (p.liga_de_antes or k > 0) else "")
 
 
+def _pontos(pontos: int) -> str:
+    return "<dots>1</dots>" if pontos else ""
+
+
 def _figura(p: Peca, letra: str) -> str:
     partes = figuras(p.dur)
-    saida = []
-    for k, (tipo, pontos, _) in enumerate(partes):
-        extra = "<dots>1</dots>" if pontos else ""
-        if p.evento.tipo != "n":
-            saida.append(f"<Rest><durationType>{tipo}</durationType>{extra}</Rest>")
-        else:
-            corpo = letra if k == 0 else ""
-            nota = f"<Note>{_ligacao(p, k, len(partes))}<pitch>{p.evento.midi}</pitch></Note>"
-            saida.append(f"<Chord>{corpo}<durationType>{tipo}</durationType>{extra}{nota}</Chord>")
-    return "".join(saida)
+    if p.evento.tipo != "n":
+        return "".join(f"<Rest><durationType>{tipo}</durationType>{_pontos(pontos)}</Rest>" for tipo, pontos, _ in partes)
+    notas = (f"<Chord>{letra if k == 0 else ''}<durationType>{tipo}</durationType>{_pontos(pontos)}"
+             f"<Note>{_ligacao(p, (k, len(partes)))}<pitch>{p.evento.midi}</pitch></Note></Chord>" for k, (tipo, pontos, _) in enumerate(partes))
+    return "".join(notas)
 
 
 def _cabecalho(idx: int, ctx: dict) -> str:
@@ -56,8 +56,9 @@ def _pauta(idx: int, medidas: list[Medida], ctx: dict) -> str:
     return f'    <Staff id="{idx + 1}">\n' + "\n".join(linhas) + "\n    </Staff>"
 
 
-def montar(hino: dict, pautas: list[list[Medida]], ctx: dict) -> str:
-    """O .mscx do hino: uma pauta por voz, com título, letrista e compositor como textos de moldura."""
+def montar(pautas: list[list[Medida]], ctx: dict) -> str:
+    """O .mscx do hino (`ctx["hino"]`): uma pauta por voz, com título, letrista e compositor como textos de moldura."""
+    hino = ctx["hino"]
     nomes = ctx["nomes"]
     partes = "\n".join(f'    <Part><Staff id="{i + 1}"/><trackName>{nomes[i]}</trackName></Part>' for i in range(len(pautas)))
     moldura = "".join(f"<Text><style>{e}</style><text>{escape(hino[c])}</text></Text>" for e, c in (("Title", "titulo"), ("Lyricist", "letrista"), ("Composer", "compositor")))

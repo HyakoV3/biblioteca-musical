@@ -28,13 +28,19 @@ class Medida:
     pecas: list[Peca]
 
 
+def _maior_figura(d: Fraction) -> tuple[Fraction, str, int]:
+    """A maior figura que cabe em `d` (em semínimas)."""
+    achada = next(((v, t, p) for v, t, p in FIGURAS if v <= d), None)
+    if achada is None:
+        raise ErroFonte(f"duração sem figura: {d}")
+    return achada
+
+
 def figuras(d: Fraction) -> list[tuple[str, int, Fraction]]:
     """Decompõe uma duração (em semínimas) em figuras; mais de uma figura vira notas ligadas."""
     partes = []
     while d > 0:
-        valor, tipo, pontos = next(((v, t, p) for v, t, p in FIGURAS if v <= d), (None, None, None))
-        if valor is None:
-            raise ErroFonte(f"duração sem figura: {d}")
+        valor, tipo, pontos = _maior_figura(d)
         partes.append((tipo, pontos, valor))
         d -= valor
     return partes
@@ -48,20 +54,25 @@ class _Divisor:
         self.atual: list[Peca] = []
         self.medidas: list[Medida] = []
         self.ligada = False  # o evento anterior está ligado a este
+        self.liga = False  # o próximo pedaço continua um anterior
 
     def evento(self, e: Evento) -> None:
-        resta, primeiro = e.dur * 4, True
+        resta, self.liga = e.dur * 4, self.ligada
         while resta > 0:
-            cabe = min(resta, self.alvo - self.usado)
-            adiante = cabe < resta or (e.ligada_a_seguinte and cabe == resta)
-            liga = (not primeiro) or self.ligada
-            self.atual.append(Peca(e, cabe, self.usado, liga, adiante, liga or e.melisma))
-            self.usado += cabe
-            resta -= cabe
-            primeiro = False
-            if self.usado == self.alvo:
-                self.fechar()
+            resta -= self._pedaco(e, resta)
         self.ligada = e.ligada_a_seguinte
+
+    def _pedaco(self, e: Evento, resta: Fraction) -> Fraction:
+        """Põe no compasso atual o quanto do evento couber; devolve a duração posta e fecha o compasso se encheu.
+        `liga` diz se o pedaço continua um anterior (o evento anterior ligado a este, ou um pedaço antes dele)."""
+        cabe = min(resta, self.alvo - self.usado)
+        adiante = cabe < resta or (e.ligada_a_seguinte and cabe == resta)
+        liga, self.liga = self.liga, True
+        self.atual.append(Peca(e, cabe, self.usado, liga, adiante, liga or e.melisma))
+        self.usado += cabe
+        if self.usado == self.alvo:
+            self.fechar()
+        return cabe
 
     def fechar(self) -> None:
         self.medidas.append(Medida(self.usado, self.atual))

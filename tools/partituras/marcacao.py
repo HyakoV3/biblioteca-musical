@@ -34,13 +34,9 @@ def _agrupar_pedacos(ligaduras: list) -> tuple:
     """Os pedaços de uma ligadura partida pelo fim da linha só se juntam aos da MESMA espécie: uma ligadura de prolongamento e uma de expressão sobre as mesmas
     duas notas são curvas diferentes, e dividir o tempo entre elas daria meio tempo a cada uma. Devolve (ids por `(expressão?, de, até)`, duração por `(de, até)`)."""
     pedacos = {}
-    duracoes = {}
-    for item in ligaduras:
-        gid, de, ate = item[:3]
-        expressao = len(item) > 3
-        pedacos.setdefault((expressao, de, ate), []).append(gid)
-        if expressao:
-            duracoes[(de, ate)] = item[3]
+    for gid, de, ate, *resto in ligaduras:
+        pedacos.setdefault((bool(resto), de, ate), []).append(gid)
+    duracoes = {(item[1], item[2]): item[3] for item in ligaduras if len(item) > 3}
     return pedacos, duracoes
 
 
@@ -48,11 +44,7 @@ def _dividir_entre_pedacos(ids: list, intervalo: tuple, desenho: dict) -> dict:
     """O tempo de cada curva (id -> (início, fim)): os pedaços são os desenhos DIFERENTES, na ordem do SVG; as duplicatas de um mesmo desenho (ou curvas sem
     desenho conhecido, cada uma por si) ficam no mesmo pedaço. `intervalo` = (início, fim)."""
     inicio, fim = intervalo
-    lugares: list = []
-    for gid in ids:
-        chave = desenho.get(gid, gid)
-        if chave not in lugares:
-            lugares.append(chave)
+    lugares = list(dict.fromkeys(desenho.get(gid, gid) for gid in ids))
     passo = (fim - inicio) / len(lugares)
     saida = {}
     for gid in ids:
@@ -61,18 +53,24 @@ def _dividir_entre_pedacos(ids: list, intervalo: tuple, desenho: dict) -> dict:
     return saida
 
 
+def _intervalo_da_curva(da_nota: tuple | None, duracao_da_expressao: float | None) -> tuple | None:
+    """`(início, fim)` da curva a partir do tempo da nota que abre; na de expressão o fim é o começo da nota que fecha. None sem tempo ou sem duração."""
+    if da_nota is None:
+        return None
+    inicio, fim = da_nota
+    if duracao_da_expressao is not None:
+        fim = inicio + duracao_da_expressao
+    return (inicio, fim) if fim - inicio > MINIMO else None
+
+
 def _tempo_das_curvas(ligaduras: list, tempos: dict, desenho: dict) -> dict:
     """O tempo de cada curva: o da nota que abre (na de expressão, até o começo da nota que fecha), dividido entre os pedaços da mesma ligadura."""
     pedacos, duracoes = _agrupar_pedacos(ligaduras)
     saida = {}
     for (expressao, de, ate), ids in pedacos.items():
-        if de not in tempos:
-            continue
-        inicio, fim = tempos[de]
-        if expressao:
-            fim = inicio + duracoes[(de, ate)]  # expressão: até o começo da nota que fecha
-        if fim - inicio > MINIMO:
-            saida.update(_dividir_entre_pedacos(ids, (inicio, fim), desenho))
+        intervalo = _intervalo_da_curva(tempos.get(de), duracoes[(de, ate)] if expressao else None)
+        if intervalo is not None:
+            saida.update(_dividir_entre_pedacos(ids, intervalo, desenho))
     return saida
 
 

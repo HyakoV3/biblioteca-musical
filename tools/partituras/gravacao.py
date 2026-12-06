@@ -1,4 +1,5 @@
 """Os arquivos de saída: quais versões gerar, gravação segura e limpeza das versões que não foram pedidas."""
+from itertools import product
 from pathlib import Path
 
 # O sufixo do nome do arquivo de cada versão (o app lê estes nomes: src-tauri/src/pacote.rs).
@@ -21,21 +22,29 @@ def gravar(saida: Path, arquivos: dict):
     novo, que ele é gravado inteiro."""
     temporarios = [((saida / nome).with_name(nome + ".tmp"), saida / nome, dados) for nome, dados in arquivos.items()]
     try:
-        for tmp, _, dados in temporarios:
-            tmp.write_bytes(dados)
-        for tmp, destino, _ in temporarios:
-            tmp.replace(destino)
+        _escrever_e_trocar(temporarios)
     finally:
-        for tmp, _, _ in temporarios:
-            tmp.unlink(missing_ok=True)
+        _apagar_temporarios(temporarios)
+
+
+def _escrever_e_trocar(temporarios: list) -> None:
+    """Escreve todos os temporários e só então troca cada um pelo destino (`temporarios` = (temporário, destino, bytes))."""
+    for tmp, _, dados in temporarios:
+        tmp.write_bytes(dados)
+    for tmp, destino, _ in temporarios:
+        tmp.replace(destino)
+
+
+def _apagar_temporarios(temporarios: list) -> None:
+    for tmp, _, _ in temporarios:
+        tmp.unlink(missing_ok=True)
 
 
 def apagar_versoes_nao_pedidas(saida: Path, n: int, versoes_: list):
     """A versão não pedida nesta rodada não pode sobrar de uma rodada anterior: o montador de pacote empacotaria a paisagem velha ao lado
     do retrato novo, e o app mostraria desenhos diferentes ao girar o aparelho."""
-    for sufixo in {"", SUFIXO_PAISAGEM} - {s for s, _ in versoes_}:
-        for extensao in EXTENSOES:
-            (saida / f"hino-{n}{sufixo}{extensao}").unlink(missing_ok=True)
+    for sufixo, extensao in product({"", SUFIXO_PAISAGEM} - {s for s, _ in versoes_}, EXTENSOES):
+        (saida / f"hino-{n}{sufixo}{extensao}").unlink(missing_ok=True)
 
 
 def simular(pastas: tuple, hinos: list, versoes_: list):
