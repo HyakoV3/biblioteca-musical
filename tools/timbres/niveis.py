@@ -33,9 +33,9 @@ def _alturas_das_vozes(vozes):
     return [lo, (lo + hi) // 2, hi]
 
 
-def _niveis_da_nota(amostras, midi, ganho):
+def _niveis_da_nota(amostra, ganho):
     """Níveis do trecho sustentado de uma nota gravada; None se o banco a deixou muda (ex.: o contrabaixo acima da nota 59)."""
-    x = decodificar(amostras[midi])
+    x = decodificar(amostra)
     s = localizar_sustentado(x)
     if s.env.max() < 1e-4:
         return None
@@ -49,7 +49,7 @@ def _media_em_db(a, coluna):
 def nivel_do_instrumento(arquivo, vozes, ganho):
     """(rms, ouvido, celular, pico) do instrumento, na faixa das vozes dele, com o ganho dado (dB, e o pico em amplitude)."""
     amostras = ler_amostras(arquivo)
-    medidos = [_niveis_da_nota(amostras, midi, ganho) for midi in _alturas_das_vozes(vozes)]
+    medidos = [_niveis_da_nota(amostras[midi], ganho) for midi in _alturas_das_vozes(vozes)]
     acum = [n for n in medidos if n is not None]
     if not acum:
         sys.exit(f"{arquivo}: todas as notas medidas estão mudas em {config.FONTE}")
@@ -103,8 +103,9 @@ def comparar_niveis():
     _mostrar_tirantes_x_sinteticos()
 
 
-def _ganho_para_o_alvo(alvo, ouvido, pico):
-    """(ganho, limitado): o que leva o nível medido com ganho 1 ao alvo, limitado pelo pico máximo."""
+def _ganho_para_o_alvo(alvo, medida):
+    """(ganho, limitado): o que leva o nível medido com ganho 1 ao alvo, limitado pelo pico máximo. `medida` = (ouvido, pico)."""
+    ouvido, pico = medida
     ganho = 10 ** ((alvo - ouvido) / 20)
     limitado = pico * ganho > PICO_MAXIMO
     if limitado:
@@ -118,14 +119,15 @@ def _calcular_ganhos(alvo):
     resultados = []
     for id_, arquivo, ganho_atual, vozes in parse_realistas():
         r, o, c, pico = nivel_do_instrumento(arquivo, vozes, 1.0)
-        ganho, limitado = _ganho_para_o_alvo(alvo, o, pico)
+        ganho, limitado = _ganho_para_o_alvo(alvo, (o, pico))
         marca = "  <== limitado pelo pico" if limitado else ""
         resultados.append((id_, ganho))
         print(f"{id_:<22}{ganho:7.2f}{ganho_atual:9.2f} | {o + 20 * np.log10(ganho):7.1f}{c + 20 * np.log10(ganho):9.1f}{pico * ganho:6.2f}{marca}")
     return resultados
 
 
-def _gravar_ganhos(ts_caminho, ts, resultados):
+def _gravar_ganhos(ts_caminho, resultados):
+    ts = ts_caminho.read_text(encoding="utf-8")
     for id_, ganho in resultados:
         ts, n = re.subn(rf"({id_}:\s*\{{\s*arquivo:\s*\"\w+\",\s*ganho:\s*)[\d.]+", rf"\g<1>{ganho}", ts)
         if n != 1:
@@ -138,8 +140,7 @@ def calibrar(alvo, aplicar):
     """Calcula o ganho de cada gravado para ficarem todos no MESMO nível médio no ouvido (curva A), na faixa das vozes dele.
     Sem --aplicar só mostra (simula); com --aplicar grava os ganhos em src/lib/realista.ts."""
     ts_caminho = RAIZ / "src" / "lib" / "realista.ts"
-    ts = ts_caminho.read_text(encoding="utf-8")
     print(f"Alvo: {alvo:.1f} dB no ouvido (curva A). Ganho = o que leva o nível medido com ganho 1 ao alvo; limitado pelo pico de {PICO_MAXIMO}.\n")
     resultados = _calcular_ganhos(alvo)
     if aplicar_ou_simular(aplicar, f"gravaria o ganho de {len(resultados)} instrumentos em {ts_caminho}"):
-        _gravar_ganhos(ts_caminho, ts, resultados)
+        _gravar_ganhos(ts_caminho, resultados)

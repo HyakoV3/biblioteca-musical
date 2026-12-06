@@ -1,4 +1,6 @@
 """Medidas no espectro de um trecho: harmônicos, energia fora deles, amplitude em múltiplos da nota e a abertura do filtro."""
+from itertools import takewhile
+
 import numpy as np
 
 from .config import SR
@@ -30,21 +32,18 @@ def pico_perto(mag, freqs, centro):
     return float(mag[sel].max()) if sel.any() else 0.0
 
 
-def _amplitudes_dos_harmonicos(espectro, f_med, n_harm):
-    """Pico de cada harmônico 1..n_harm; para antes de passar do limite de Nyquist. `espectro` = (mag, freqs)."""
+def _amplitudes_dos_harmonicos(espectro, harmonicos):
+    """Pico de cada harmônico 1..n_harm; para antes de passar do limite de Nyquist. `espectro` = (mag, freqs); `harmonicos` = (f_med, n_harm)."""
     mag, freqs = espectro
-    amps = []
-    for k in range(1, n_harm + 1):
-        fk = f_med * k
-        if fk > LIMITE_HARMONICOS:
-            break
-        amps.append(pico_perto(mag, freqs, fk))
-    return np.array(amps)
+    f_med, n_harm = harmonicos
+    frequencias = takewhile(lambda fk: fk <= LIMITE_HARMONICOS, (f_med * k for k in range(1, n_harm + 1)))
+    return np.array([pico_perto(mag, freqs, fk) for fk in frequencias])
 
 
-def _fracao_fora_dos_harmonicos(espectro, f_med, n_harm):
-    """Energia fora dos harmônicos (±0,5 semitom) contra o total, até 12 kHz: o resto é ruído e inarmônico. `espectro` = (mag, freqs)."""
+def _fracao_fora_dos_harmonicos(espectro, harmonicos):
+    """Energia fora dos harmônicos (±0,5 semitom) contra o total, até 12 kHz: o resto é ruído e inarmônico. `espectro` = (mag, freqs); `harmonicos` = (f_med, n_harm)."""
     mag, freqs = espectro
+    f_med, n_harm = harmonicos
     perto = np.zeros(len(freqs), bool)
     for k in range(1, n_harm + 1):
         perto |= banda(freqs, f_med * k, 0.5)
@@ -55,8 +54,8 @@ def espectro_harmonico(x, f0, n_harm):
     """Amplitudes dos harmônicos 1..n_harm de um trecho estável (janela de Hann, FFT com preenchimento)."""
     mag, freqs = magnitude(x)
     f_med = fundamental_medida(mag, freqs, f0)
-    amps = _amplitudes_dos_harmonicos((mag, freqs), f_med, n_harm)
-    return amps, f_med, _fracao_fora_dos_harmonicos((mag, freqs), f_med, len(amps))
+    amps = _amplitudes_dos_harmonicos((mag, freqs), (f_med, n_harm))
+    return amps, f_med, _fracao_fora_dos_harmonicos((mag, freqs), (f_med, len(amps)))
 
 
 def _razao_de_abertura(amps_cedo, amps_fim):
@@ -66,9 +65,9 @@ def _razao_de_abertura(amps_cedo, amps_fim):
     return np.clip(r, 1e-3, 1.5)
 
 
-def _erro_do_corte(fc, k, medida):
-    """Erro (em log, pesado) da curva 1/sqrt(1+(f/fc)^4) contra a razão medida. `medida` = (razão, peso)."""
-    r, peso = medida
+def _erro_do_corte(fc, medida):
+    """Erro (em log, pesado) da curva 1/sqrt(1+(f/fc)^4) contra a razão medida. `medida` = (múltiplos de f0, razão, peso)."""
+    k, r, peso = medida
     modelo = 1 / np.sqrt(1 + (k / fc) ** 4)
     modelo = modelo / modelo[0]
     return float(np.sum(peso * (np.log(r) - np.log(modelo)) ** 2))
@@ -82,12 +81,7 @@ def corte_de_abertura(amps_cedo, amps_fim):
     k = np.arange(1, n + 1)
     r = _razao_de_abertura(amps_cedo, amps_fim)
     peso = amps_fim / amps_fim.max()  # só vale onde há energia no fim: pesa pelos harmônicos fortes
-    melhor, erro_melhor = None, 1e9
-    for fc in np.arange(1.5, 40, 0.25):
-        e = _erro_do_corte(fc, k, (r, peso))
-        if e < erro_melhor:
-            melhor, erro_melhor = fc, e
-    return float(melhor)
+    return float(min(np.arange(1.5, 40, 0.25), key=lambda fc: _erro_do_corte(fc, (k, r, peso))))
 
 
 def amplitudes_em(x, f0_nominal, multiplos):

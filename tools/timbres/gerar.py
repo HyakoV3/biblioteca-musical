@@ -29,14 +29,12 @@ def medir_ancoras(nome, instrumento, diagnostico):
     """Âncoras do instrumento: uma nota a cada PASSO_ANCORAS semitons da faixa dele (as que existem e não estão mudas)."""
     arquivo, lo, hi = instrumento
     amostras = ler_amostras(arquivo)
+    medidas = (_medir_ancora(nome, amostras, midi) if midi in amostras else None for midi in range(lo, hi + 1, PASSO_ANCORAS))
+    mostrar = _mostrar_diagnostico if diagnostico else (lambda nome, m: None)
     ancoras = []
-    for midi in range(lo, hi + 1, PASSO_ANCORAS):
-        m = _medir_ancora(nome, amostras, midi) if midi in amostras else None
-        if m is None:
-            continue
+    for m in filter(None, medidas):  # as mudas (None) ficam de fora; lazy: o diagnóstico sai medida a medida
         ancoras.append(m)
-        if diagnostico:
-            _mostrar_diagnostico(nome, m)
+        mostrar(nome, m)
     return ancoras
 
 
@@ -52,10 +50,9 @@ def _gravar(saida, so_um):
 
 def gerar(instrumento, diagnostico, aplicar):
     """Mede os instrumentos (só `instrumento`, se dado) e grava o JSON só com `aplicar` (sem ele, simula); com `diagnostico` só mostra as medidas."""
-    saida = {"fonte": "FluidR3_GM (licença MIT), medido por tools/analisar-timbres.py", "instrumentos": {}}
-    for nome, (arquivo, lo, hi) in INSTRUMENTOS.items():
-        if not instrumento or instrumento == nome:
-            saida["instrumentos"][nome] = {"arquivo": arquivo, "faixa": [lo, hi], "ancoras": medir_ancoras(nome, (arquivo, lo, hi), diagnostico)}
+    medidos = {nome: {"arquivo": arquivo, "faixa": [lo, hi], "ancoras": medir_ancoras(nome, (arquivo, lo, hi), diagnostico)}
+               for nome, (arquivo, lo, hi) in INSTRUMENTOS.items() if not instrumento or instrumento == nome}
+    saida = {"fonte": "FluidR3_GM (licença MIT), medido por tools/analisar-timbres.py", "instrumentos": medidos}
     if diagnostico:
         return
     alvo = f"{len(saida['instrumentos'])} instrumento(s) em {config.SAIDA}"

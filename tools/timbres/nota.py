@@ -26,11 +26,9 @@ def _trecho_sustentado(x, t_ini):
     return a, b
 
 
-def _tempo_de_ataque(env, janela, nivel_fim):
-    """Tempo até 90% do nível sustentado. `janela` = (inicio, passo)."""
-    inicio, passo = janela
-    cruz = np.argmax(env[inicio:] >= 0.9 * nivel_fim)
-    return float(cruz * passo)
+def _janelas_ate_o_ataque(env_do_inicio, nivel_fim):
+    """Quantas janelas da envoltória (a partir do início da nota) até 90% do nível sustentado."""
+    return np.argmax(env_do_inicio >= 0.9 * nivel_fim)
 
 
 def _corte_inicial(nota, fim):
@@ -70,7 +68,7 @@ def analisar_nota(x, midi):
     a, b = _trecho_sustentado(x, t_ini)
     n_harm = int(min(32, (SR / 2 * 0.9) // f0))
     fim, f_med, fora = espectro_harmonico(x[a:b], f0, n_harm)
-    ataque = _tempo_de_ataque(env, (inicio, passo), float(np.sqrt(np.mean(x[a:b] ** 2))))
+    ataque = float(_janelas_ate_o_ataque(env[inicio:], float(np.sqrt(np.mean(x[a:b] ** 2)))) * passo)
     nota = _Nota(x, f0, n_harm, t_ini)
     fc = _corte_inicial(nota, fim)
     cent_fim = _centroide(fim, 0.0)
