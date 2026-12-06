@@ -8,10 +8,11 @@
   import BotaoTroca from "#lib/BotaoTroca.svelte";
   import Miniplayer from "#lib/Miniplayer.svelte";
   import { reproducao } from "#lib/reproducao.svelte";
-  import { alternarPelaNotificacao } from "#lib/alternarMidia";
+  import { alternarPelaNotificacao, tocarVizinhoPelaNotificacao, vizinhosDoHinoAtual } from "#lib/alternarMidia";
+  import { textoDoMetronomo } from "#lib/midiaVizinhos";
   import { hinoPausadoDeveParar } from "#lib/alvoDoAlternar";
-  import { aoAlternarPelaNotificacao, aoIrParaPelaNotificacao, aoPararPelaNotificacao, foneConectado, informarProgressoDoHino, manterTelaLigada, sincronizarServico } from "#lib/servico";
   import { gravacaoTocando, tituloDaGravacao } from "#lib/gravacaoTocando.svelte";
+  import { aoAlternarPelaNotificacao, aoHinoAnteriorPelaNotificacao, aoHinoProximoPelaNotificacao, aoIrParaPelaNotificacao, aoPararPelaNotificacao, foneConectado, informarNavegacaoDoHino, informarProgressoDoHino, informarTextoDoMetronomo, manterTelaLigada, sincronizarServico } from "#lib/servico";
   import { emCurso } from "#lib/gravacaoEmCurso.svelte";
   import { limparEscolhaAntigaDoFormato } from "#lib/preferencias";
   import { telaLigada } from "#lib/telaLigada.svelte";
@@ -33,9 +34,13 @@
     }); // o botão "Parar" da notificação do Android (I-22)
     const soltarAlternar = aoAlternarPelaNotificacao(alternarPelaNotificacao); // o "Tocar ou Pausar" da notificação e do fone (I-47)
     const soltarIrPara = aoIrParaPelaNotificacao((s) => (gravacaoTocando.atual ? gravacaoTocando.irPara(s) : void reproducao.irPara(s))); // arrastar a bolinha da barra da notificação
+    const soltarAnterior = aoHinoAnteriorPelaNotificacao(() => tocarVizinhoPelaNotificacao("anterior")); // hino anterior da lista (I-47)
+    const soltarProximo = aoHinoProximoPelaNotificacao(() => tocarVizinhoPelaNotificacao("proximo")); // hino seguinte; o duplo toque do fone chega aqui
     return () => {
       soltarAlternar();
       soltarIrPara();
+      soltarAnterior();
+      soltarProximo();
     };
   });
 
@@ -68,6 +73,18 @@
     void g.revisao;
     if (g.atual === null || (g.estado !== "tocando" && g.estado !== "pausado")) return;
     informarProgressoDoHino(untrack(() => g.decorrido), g.duracao);
+  });
+
+  // Os botões "anterior" e "seguinte" da notificação: só aparecem se o hino que toca tem vizinho na lista. Vem DEPOIS do efeito do serviço (que o liga).
+  $effect(() => {
+    if (reproducao.estado === "parado") return informarNavegacaoDoHino(false, false); // sem hino (ou com uma gravação da lista tocando): nada de anterior nem seguinte
+    const v = vizinhosDoHinoAtual();
+    informarNavegacaoDoHino(v.anterior !== null, v.proximo !== null);
+  });
+
+  // A segunda linha da notificação com o metrônomo (andamento e compasso), atualizada ao mudar um deles.
+  $effect(() => {
+    if (metronomo.ligado || metronomo.pausado) informarTextoDoMetronomo(textoDoMetronomo(metronomo.bpm, metronomo.compasso));
   });
 
   // A barra de progresso da notificação: manda a posição e a duração ao começar, pausar, saltar (`revisaoDoPonto`) e mudar o andamento (a duração muda); entre uma chamada e outra o próprio Android

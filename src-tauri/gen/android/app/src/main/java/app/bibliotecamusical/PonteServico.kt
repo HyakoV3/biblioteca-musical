@@ -24,6 +24,8 @@ class PonteServico(atividade: MainActivity, webView: WebView) : PonteDoAparelho(
         AvisosDoServico.aoFalhar = { avisarJs(fraca, "__bmServicoDeGravacaoFalhou") }
         AvisosDoServico.aoParar = { avisarJs(fraca, "__bmParadoPelaNotificacao") }
         AvisosDoServico.aoAlternar = { avisarJs(fraca, "__bmAlternadoPelaNotificacao") }
+        AvisosDoServico.aoAnterior = { avisarJs(fraca, "__bmHinoAnteriorPelaNotificacao") }
+        AvisosDoServico.aoProximo = { avisarJs(fraca, "__bmHinoProximoPelaNotificacao") }
         AvisosDoServico.aoIrPara = { ms -> avisarJsComNumero(fraca, "__bmIrParaPelaNotificacao", ms / 1000.0) }
     }
 
@@ -49,6 +51,28 @@ class PonteServico(atividade: MainActivity, webView: WebView) : PonteDoAparelho(
             ServicoAudio.duracaoMs = duracaoMs
             ServicoAudio.posicaoEm = SystemClock.elapsedRealtime()
             ServicoAudio.aoMudarProgresso?.invoke()
+        }
+    }
+
+    /** Se o hino que toca tem anterior e seguinte na lista (I-47): a notificação mostra ou esconde esses botões. Sem mudança, não refaz a notificação. */
+    @JavascriptInterface
+    fun navegacao(anterior: Boolean, proximo: Boolean) {
+        atividade.runOnUiThread {
+            if (ServicoAudio.temAnterior == anterior && ServicoAudio.temProximo == proximo) return@runOnUiThread
+            ServicoAudio.temAnterior = anterior
+            ServicoAudio.temProximo = proximo
+            if (ServicoAudio.ativo) controle.ligar("")
+        }
+    }
+
+    /** A segunda linha da notificação com o metrônomo (andamento e compasso, já formatados pelo JavaScript); texto limitado a 40 caracteres. */
+    @JavascriptInterface
+    fun textoDoMetronomo(texto: String) {
+        atividade.runOnUiThread {
+            val novo = texto.take(40)
+            if (ServicoAudio.textoMetronomo == novo) return@runOnUiThread
+            ServicoAudio.textoMetronomo = novo
+            if (ServicoAudio.ativo && (ServicoAudio.metronomo || ServicoAudio.metronomoPausado)) controle.ligar("")
         }
     }
 

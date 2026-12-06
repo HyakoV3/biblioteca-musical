@@ -11,7 +11,7 @@ import android.os.SystemClock
  * nas Configurações rápidas) e recebe os botões do fone. Não guarda estado próprio: o JavaScript manda, e `atualizar` só reflete.
  * `alternar(querTocar)` recebe true para o play e false para o pause; `parar` é o stop.
  */
-internal class SessaoDeMidia(contexto: Context, private val alternar: (Boolean) -> Unit, private val parar: () -> Unit, private val irPara: (Long) -> Unit) {
+internal class SessaoDeMidia(contexto: Context, private val alternar: (Boolean) -> Unit, private val parar: () -> Unit, private val irPara: (Long) -> Unit, private val anterior: () -> Unit, private val proximo: () -> Unit) {
     private val sessao = MediaSession(contexto, "bm-servico")
 
     init {
@@ -22,6 +22,10 @@ internal class SessaoDeMidia(contexto: Context, private val alternar: (Boolean) 
             override fun onPause() = alternar(false)
 
             override fun onStop() = parar()
+
+            override fun onSkipToPrevious() = anterior()
+
+            override fun onSkipToNext() = proximo()
 
             /** Arrastar a bolinha da barra na notificação: o JavaScript salta para esse ponto do hino. */
             override fun onSeekTo(pos: Long) = irPara(pos)

@@ -33,6 +33,13 @@ internal object AvisosDoServico {
     @Volatile
     var aoAlternar: (() -> Unit)? = null
 
+    /** O hino anterior ou o seguinte da lista foi pedido na notificação ou no fone (I-47): o JavaScript toca o vizinho. */
+    @Volatile
+    var aoAnterior: (() -> Unit)? = null
+
+    @Volatile
+    var aoProximo: (() -> Unit)? = null
+
     /** Solta todos os avisos quando a Activity é destruída (ela e a WebView não podem ficar presas a um campo estático). */
     fun soltar() {
         aoIrPara = null
@@ -42,5 +49,7 @@ internal object AvisosDoServico {
         aoFalhar = null
         aoFalharMetronomo = null
         aoAlternar = null
+        aoAnterior = null
+        aoProximo = null
     }
 }

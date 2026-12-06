@@ -4,13 +4,13 @@ import android.media.MediaMetadata
 import android.media.session.PlaybackState
 
 /** O que o serviço está segurando agora (um retrato dos campos de `ServicoAudio`), para as funções puras abaixo decidirem sem tocar no serviço. */
-internal data class EstadoDoServico(val gravando: Boolean, val tocando: Boolean, val metronomo: Boolean, val pausado: Boolean)
+internal data class EstadoDoServico(val gravando: Boolean, val tocando: Boolean, val metronomo: Boolean, val pausado: Boolean, val hino: Boolean = false, val anterior: Boolean = false, val proximo: Boolean = false)
 
 /** Lê o estado atual do `ServicoAudio`. */
-internal fun estadoDoServico() = EstadoDoServico(ServicoAudio.gravando, ServicoAudio.tocando, ServicoAudio.metronomo, ServicoAudio.pausadoAlgum())
+internal fun estadoDoServico() = EstadoDoServico(ServicoAudio.gravando, ServicoAudio.tocando, ServicoAudio.metronomo, ServicoAudio.pausadoAlgum(), ServicoAudio.tocando || ServicoAudio.hinoPausado, ServicoAudio.temAnterior, ServicoAudio.temProximo)
 
 /** Os botões que a notificação pode ter: alternar (tocar ou pausar) e parar. */
-internal enum class BotaoMidia { ALTERNAR, PARAR }
+internal enum class BotaoMidia { ANTERIOR, ALTERNAR, PROXIMO, PARAR }
 
 /** O que a notificação diz que o serviço está fazendo (escolhe o texto da segunda linha). */
 internal enum class Situacao { GRAVANDO, TOCANDO, METRONOMO, PAUSADO }
@@ -19,8 +19,17 @@ internal enum class Situacao { GRAVANDO, TOCANDO, METRONOMO, PAUSADO }
  * Funções puras (sem Android) que decidem o que a notificação de mídia mostra em cada estado. A gravação não é mídia: tem só "Parar".
  * Hino e metrônomo, tocando ou pausados, têm "Tocar ou Pausar" e "Parar". Só o CI compila isto (Kotlin não compila no ambiente local).
  */
-internal fun botoesDaNotificacao(estado: EstadoDoServico): List<BotaoMidia> =
-    if (!estado.gravando && (estado.tocando || estado.metronomo || estado.pausado)) listOf(BotaoMidia.ALTERNAR, BotaoMidia.PARAR) else listOf(BotaoMidia.PARAR)
+internal fun botoesDaNotificacao(estado: EstadoDoServico): List<BotaoMidia> {
+    if (estado.gravando || !(estado.tocando || estado.metronomo || estado.pausado)) return listOf(BotaoMidia.PARAR)
+    // Anterior e seguinte só no hino (na ordem da lista) e só se há vizinho; o metrônomo tem só tocar ou pausar.
+    val navega = estado.hino && !estado.metronomo
+    return listOfNotNull(
+        BotaoMidia.ANTERIOR.takeIf { navega && estado.anterior },
+        BotaoMidia.ALTERNAR,
+        BotaoMidia.PROXIMO.takeIf { navega && estado.proximo },
+        BotaoMidia.PARAR,
+    )
+}
 
 /** Há som saindo agora (hino ou metrônomo)? */
 internal fun somSaindo(tocando: Boolean, metronomo: Boolean): Boolean = tocando || metronomo
@@ -42,7 +51,9 @@ private const val ACOES_DE_MIDIA = PlaybackState.ACTION_PLAY or PlaybackState.AC
 /** As ações da sessão: sem o botão de alternar (gravação) só o stop vale; arrastar a barra só vale com o progresso conhecido (o hino): no metrônomo não há para onde ir. */
 internal fun acoesDeMidia(botoes: List<BotaoMidia>, progresso: Boolean): Long {
     val base = if (BotaoMidia.ALTERNAR in botoes) ACOES_DE_MIDIA else PlaybackState.ACTION_STOP
-    return base or (if (progresso) PlaybackState.ACTION_SEEK_TO else 0L)
+    val anterior = if (BotaoMidia.ANTERIOR in botoes) PlaybackState.ACTION_SKIP_TO_PREVIOUS else 0L
+    val proximo = if (BotaoMidia.PROXIMO in botoes) PlaybackState.ACTION_SKIP_TO_NEXT else 0L // o duplo toque do fone chega como "próximo"
+    return base or anterior or proximo or (if (progresso) PlaybackState.ACTION_SEEK_TO else 0L)
 }
 
 /** Os metadados da sessão: o título e, só com o progresso conhecido (`duracao` não nulo), a duração. */
