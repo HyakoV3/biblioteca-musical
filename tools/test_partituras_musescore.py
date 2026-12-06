@@ -48,14 +48,17 @@ class AcharMusescore(unittest.TestCase):
 
     def test_flatpak_que_trava_ou_nao_executa_vale_como_nao_instalado(self):
         for erro in (subprocess.TimeoutExpired("flatpak", 30), OSError("sem permissão")):
-            def falha(*a, _erro=erro, **k):
-                raise _erro
+            self._flatpak_que_falha_vale_como_nao_instalado(erro)
 
-            with mock.patch.dict(os.environ), \
-                    mock.patch.object(shutil, "which", lambda c: "/usr/bin/flatpak" if c == "flatpak" else None), \
-                    mock.patch.object(subprocess, "run", falha):
-                os.environ.pop("BM_MUSESCORE", None)
-                self.assertIsNone(g.achar_musescore(self.entrada, self.trabalho, None))
+    def _flatpak_que_falha_vale_como_nao_instalado(self, erro):
+        def falha(*a, **k):
+            raise erro
+
+        with mock.patch.dict(os.environ), \
+                mock.patch.object(shutil, "which", lambda c: "/usr/bin/flatpak" if c == "flatpak" else None), \
+                mock.patch.object(subprocess, "run", falha):
+            os.environ.pop("BM_MUSESCORE", None)
+            self.assertIsNone(g.achar_musescore(self.entrada, self.trabalho, None))
 
     def test_sem_nada_instalado_devolve_none(self):
         with mock.patch.dict(os.environ), mock.patch.object(shutil, "which", lambda c: None):

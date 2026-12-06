@@ -46,7 +46,8 @@ CASOS_PACOTE = [
 ]
 
 
-def _manifesto_esperado(script, nome, dados):
+def _manifesto_esperado(caso):
+    script, nome, dados, _ = caso
     entrada = {"url": GITHUB + nome, "arquivo": nome, "bytes": len(dados), "sha256": hashlib.sha256(dados).hexdigest()}
     if "partituras" in script:
         return {"versao": 2, "pacotes": [{"tom": "sib", **entrada}]}
@@ -74,7 +75,7 @@ def test_manifesto_de_pacote_grava_igual_com_a_flag(tmp_path, caso, flag):
     r = _rodar(script, GITHUB + nome, nome, *extra, "--saida", "sub/manifesto.json", flag, cwd=tmp_path)
     assert r.returncode == 0, r.stderr
     assert AVISO not in r.stdout
-    esperado = _manifesto_esperado(script, nome, dados)
+    esperado = _manifesto_esperado(caso)
     assert (tmp_path / "sub" / "manifesto.json").read_bytes() == _esperado(esperado)
 
 

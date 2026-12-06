@@ -28,6 +28,13 @@ def carrega(nome, arquivo):
 m = carrega("montar_pacote", "montar-pacote.py")
 mm = carrega("montar_manifesto", "montar-manifesto-partituras.py")
 
+
+def principal_de(modulo, *argv):
+    """Roda `modulo.principal()` com esses argumentos, sem imprimir nada, e devolve o código de saída."""
+    with mock.patch.object(sys, "argv", ["x", *argv]), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        return modulo.principal()
+
+
 SVG = '<svg xmlns="http://www.w3.org/2000/svg"><g/></svg>'
 
 
@@ -131,8 +138,7 @@ class Zip(unittest.TestCase):
             (tmp / "vazia").mkdir()
             for pasta in (tmp / "vazia", tmp / "nao-existe"):
                 saida = tmp / "z.zip"
-                with mock.patch.object(sys, "argv", ["x", str(pasta), str(saida), "--aplicar"]), contextlib.redirect_stderr(io.StringIO()):
-                    self.assertEqual(m.principal(), 2, str(pasta))
+                self.assertEqual(principal_de(m, str(pasta), str(saida), "--aplicar"), 2, str(pasta))
                 self.assertFalse(saida.exists())
 
 
@@ -156,11 +162,9 @@ class Manifesto(unittest.TestCase):
             tmp = Path(t)
             z = self.zip_de_teste(tmp)
             for link in ("", "http://x/p.zip", "https://", "ftp://x", "x.zip", "https://x /p.zip", "https://x\n/p.zip"):
-                with self.assertRaises(ValueError, msg=repr(link)):
-                    mm.montar(link, z, "do")
+                self.assertRaises(ValueError, mm.montar, link, z, "do")
             for tom in ("", "DO", "../x", "mi", "sib ", "outro"):
-                with self.assertRaises(ValueError, msg=repr(tom)):
-                    mm.montar("https://x/p.zip", z, tom)
+                self.assertRaises(ValueError, mm.montar, "https://x/p.zip", z, tom)
             nao = tmp / "nao.zip"
             nao.write_bytes(b"isto nao e um zip")
             with self.assertRaises(ValueError):
@@ -186,8 +190,7 @@ class Manifesto(unittest.TestCase):
             z = self.zip_de_teste(tmp)
             saida = tmp / "sub" / "manifesto.json"
             for tom in ("sib", "do"):
-                with mock.patch.object(sys, "argv", ["x", "https://x/p.zip", str(z), "--tom", tom, "--saida", str(saida), "--aplicar"]), contextlib.redirect_stdout(io.StringIO()):
-                    self.assertEqual(mm.principal(), 0)
+                self.assertEqual(principal_de(mm, "https://x/p.zip", str(z), "--tom", tom, "--saida", str(saida), "--aplicar"), 0)
             lido = json.loads(saida.read_text(encoding="utf-8"))
             self.assertEqual([p["tom"] for p in lido["pacotes"]], ["do", "sib"])
             for p in lido["pacotes"]:
@@ -198,17 +201,14 @@ class Manifesto(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)
             saida = tmp / "manifesto.json"
-            with mock.patch.object(sys, "argv", ["x", "https://x/p.zip", str(self.zip_de_teste(tmp)), "--tom", "do", "--saida", str(saida)]), contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(mm.principal(), 0)
+            self.assertEqual(principal_de(mm, "https://x/p.zip", str(self.zip_de_teste(tmp)), "--tom", "do", "--saida", str(saida)), 0)
             self.assertFalse(saida.exists())
 
     def test_erro_nao_escreve_nada(self):
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)
             saida = tmp / "manifesto.json"
-            with mock.patch.object(sys, "argv", ["x", "http://x/p.zip", str(self.zip_de_teste(tmp)), "--tom", "do", "--saida", str(saida), "--aplicar"]), \
-                    contextlib.redirect_stderr(io.StringIO()):
-                self.assertEqual(mm.principal(), 2)
+            self.assertEqual(principal_de(mm, "http://x/p.zip", str(self.zip_de_teste(tmp)), "--tom", "do", "--saida", str(saida), "--aplicar"), 2)
             self.assertFalse(saida.exists())
 
     def test_o_manifesto_que_vai_no_app_e_o_valido(self):
