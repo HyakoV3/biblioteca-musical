@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { expectEscalaDoPasso, expectEscalas, expectLimitador, instalarArmazenamentoEmMemoria } from "./apoio-testes";
 import {
   ESCALAS_PARTITURA,
   CONSULTA_PAISAGEM,
@@ -42,29 +43,18 @@ describe("quando a aba Partitura aparece (decisão do responsável)", () => {
 describe("zoom da partitura", () => {
   it("9 passos de 50% a 400%, crescentes, com o padrão (100%, cabe na tela) no meio e dá para diminuir e aumentar", () => {
     expect(ESCALAS_PARTITURA).toHaveLength(9);
-    expect(ESCALAS_PARTITURA[0]).toBe(0.5);
-    expect(ESCALAS_PARTITURA[ESCALAS_PARTITURA.length - 1]).toBe(4);
-    expect(ESCALAS_PARTITURA[ZOOM_PADRAO]).toBe(1);
+    expectEscalas({ escalas: ESCALAS_PARTITURA, primeira: 0.5, ultima: 4, padrao: ZOOM_PADRAO });
     expect(ZOOM_PADRAO).toBeGreaterThan(0); // há passos menores que o padrão
     expect(ZOOM_PADRAO).toBeLessThan(ESCALAS_PARTITURA.length - 1); // e maiores
-    for (let i = 1; i < ESCALAS_PARTITURA.length; i++) expect(ESCALAS_PARTITURA[i]).toBeGreaterThan(ESCALAS_PARTITURA[i - 1]);
   });
 
   it("limitarZoom: dentro dos limites; fora vira o limite; inválido vira o padrão", () => {
-    expect(limitarZoom(0)).toBe(0);
-    expect(limitarZoom(8)).toBe(8);
-    expect(limitarZoom(-3)).toBe(0);
-    expect(limitarZoom(99)).toBe(8);
-    expect(limitarZoom(2.6)).toBe(3);
-    for (const ruim of [NaN, Infinity, "2", null, undefined, {}, []]) expect(limitarZoom(ruim)).toBe(ZOOM_PADRAO);
+    expectLimitador({ limitar: limitarZoom, padrao: ZOOM_PADRAO, ultimo: 8 });
   });
 
   it("escalaDoZoom devolve a escala do passo, também fora dos limites", () => {
-    expect(escalaDoZoom(0)).toBe(0.5);
-    expect(escalaDoZoom(ZOOM_PADRAO)).toBe(1);
+    expectEscalaDoPasso({ escalaDo: escalaDoZoom, primeira: 0.5, ultima: 4, padrao: ZOOM_PADRAO });
     expect(escalaDoZoom(6)).toBe(2);
-    expect(escalaDoZoom(100)).toBe(4);
-    expect(escalaDoZoom(-1)).toBe(0.5);
   });
 
   it("passoDaEscala: só os degraus exatos valem; o resto volta ao padrão", () => {
@@ -84,13 +74,7 @@ describe("zoom da partitura", () => {
 describe("zoom salvo no aparelho", () => {
   let mem: Record<string, string>;
   beforeEach(() => {
-    mem = {};
-    vi.stubGlobal("localStorage", {
-      getItem: (k: string) => (k in mem ? mem[k] : null),
-      setItem: (k: string, v: string) => {
-        mem[k] = String(v);
-      },
-    });
+    mem = instalarArmazenamentoEmMemoria();
   });
 
   it("nada salvo: padrão; salva a ESCALA e lê de volta o mesmo passo", () => {

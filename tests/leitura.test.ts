@@ -1,31 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ALINHAMENTOS, ESCALAS_LETRA, PASSO_PADRAO, escalaDoPasso, leituraPadrao, limitarPasso, normalizarLeitura } from "../src/lib/leitura";
 import { lerLeitura, salvarLeitura } from "../src/lib/preferencias";
+import { expectEscalaDoPasso, expectEscalas, expectLimitador, instalarArmazenamentoEmMemoria } from "./apoio-testes";
 
 describe("tamanho da letra", () => {
   it("6 passos, de 85% a 160%, crescentes, com o padrão (100%) no índice certo", () => {
     expect(ESCALAS_LETRA).toHaveLength(6);
-    expect(ESCALAS_LETRA[0]).toBe(0.85);
-    expect(ESCALAS_LETRA[ESCALAS_LETRA.length - 1]).toBe(1.6);
-    expect(ESCALAS_LETRA[PASSO_PADRAO]).toBe(1);
-    for (let i = 1; i < ESCALAS_LETRA.length; i++) expect(ESCALAS_LETRA[i]).toBeGreaterThan(ESCALAS_LETRA[i - 1]);
+    expectEscalas({ escalas: ESCALAS_LETRA, primeira: 0.85, ultima: 1.6, padrao: PASSO_PADRAO });
   });
 
   it("limitarPasso: dentro dos limites; fora vira o limite; inválido vira o padrão", () => {
-    expect(limitarPasso(0)).toBe(0);
-    expect(limitarPasso(5)).toBe(5);
-    expect(limitarPasso(-3)).toBe(0);
-    expect(limitarPasso(99)).toBe(5);
-    expect(limitarPasso(2.6)).toBe(3); // arredonda
-    for (const ruim of [NaN, Infinity, "2", null, undefined, {}, []]) expect(limitarPasso(ruim)).toBe(PASSO_PADRAO);
+    expectLimitador({ limitar: limitarPasso, padrao: PASSO_PADRAO, ultimo: 5 });
   });
 
   it("escalaDoPasso devolve a escala do passo, também para passo fora dos limites", () => {
-    expect(escalaDoPasso(0)).toBe(0.85);
-    expect(escalaDoPasso(PASSO_PADRAO)).toBe(1);
+    expectEscalaDoPasso({ escalaDo: escalaDoPasso, primeira: 0.85, ultima: 1.6, padrao: PASSO_PADRAO });
     expect(escalaDoPasso(5)).toBe(1.6);
-    expect(escalaDoPasso(100)).toBe(1.6);
-    expect(escalaDoPasso(-1)).toBe(0.85);
   });
 });
 
@@ -58,13 +48,7 @@ describe("normalizarLeitura (o que vem do armazenamento pode ser qualquer coisa)
 describe("preferência salva no aparelho", () => {
   let mem: Record<string, string>;
   beforeEach(() => {
-    mem = {};
-    vi.stubGlobal("localStorage", {
-      getItem: (k: string) => (k in mem ? mem[k] : null),
-      setItem: (k: string, v: string) => {
-        mem[k] = String(v);
-      },
-    });
+    mem = instalarArmazenamentoEmMemoria();
   });
 
   it("nada salvo: padrão", () => {

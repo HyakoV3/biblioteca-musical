@@ -1,16 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { lerVoz, ajustesPadrao, cartoesPadrao, lerAjustes, lerCartoes, lerKaraoke, lerCiente, lerManterTela, lerAvisoGuardada, salvarAvisoGuardada, salvarAjustes, salvarCartoes, salvarCiente, salvarKaraoke, salvarManterTela } from "../src/lib/preferencias";
+import { instalarArmazenamentoEmMemoria } from "./apoio-testes";
 
 // localStorage simples, em memória.
 let mem: Record<string, string>;
 beforeEach(() => {
-  mem = {};
-  vi.stubGlobal("localStorage", {
-    getItem: (k: string) => (k in mem ? mem[k] : null),
-    setItem: (k: string, v: string) => {
-      mem[k] = String(v);
-    },
-  });
+  mem = instalarArmazenamentoEmMemoria();
 });
 
 const com = (v: string) => {
