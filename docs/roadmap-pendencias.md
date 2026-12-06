@@ -174,6 +174,7 @@ Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
 - [ ] **Anel da lista (corrigido na `main`, #482):** o rc32 tem o anel dourado do último hino e o anel de foco do teclado cortados na lista; a correção só chega com o próximo bump.
 - [ ] **Outras ideias soltas:** botão **"Atualizar"** do hinário (ver a **I-25** em [`roadmap-ideas.md`](roadmap-ideas.md)); o estalo ao bloquear a tela e o hino 86 estão na seção 8.
 - [ ] **I-42 (bump e RC por linha de comando):** `tools/release.py` está pronto e testado só em simulação e com repositório de mentira; falta o **primeiro uso de verdade** (`preparar --aplicar`, `tag --aplicar` depois do CI da `main`, `conferir`) e ver se o diff sai igual ao de um bump manual. **(depende do responsável)**
+- [ ] **I-47 (controles de mídia na notificação), a conferir no aparelho:** com a tela bloqueada, a notificação do hino mostra título, anterior, play/pausa, seguinte, parar e a barra (arrasta e leva som e letra ao ponto); o primeiro hino da lista não tem "anterior" e o último não tem "seguinte"; o player nas Configurações rápidas (Android 11 em diante); o botão do fone (play/pausa) e o duplo toque (próximo); o metrônomo mostra "bpm · compasso" e play/pausa; a gravação mostra só "Parar"; pausar pela notificação e voltar pelo app (e o contrário) sem divergir; textos em pt, en e es. **Fora do escopo, a decidir:** mais e menos 1 bpm do metrônomo e o tempo gravado na notificação.
 
 ## 8. Operação: servidor dos pacotes, entrega do APK e testes no aparelho
 

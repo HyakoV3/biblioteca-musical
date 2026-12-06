@@ -19,6 +19,19 @@ class ServicoAudio : Service() {
         const val ID_NOTIFICACAO = 1
         const val ACAO_PARAR = "app.bibliotecamusical.PARAR"
         const val ACAO_ALTERNAR = "app.bibliotecamusical.ALTERNAR"
+        const val ACAO_ANTERIOR = "app.bibliotecamusical.ANTERIOR"
+        const val ACAO_PROXIMO = "app.bibliotecamusical.PROXIMO"
+
+        /** O hino que toca tem anterior e seguinte na lista (o JavaScript manda); só então a notificação mostra esses botões. */
+        @Volatile
+        var temAnterior = false
+
+        @Volatile
+        var temProximo = false
+
+        /** A segunda linha da notificação com o metrônomo, como "96 bpm · 4/4" (o JavaScript manda; vazio = o texto padrão). */
+        @Volatile
+        var textoMetronomo = ""
 
         /**
          * O progresso do HINO para a barra da notificação: posição e duração em milissegundos (`-1` e `0` = desconhecido: gravação, metrônomo, ou o hino ainda sem agendar) e o instante
@@ -98,7 +111,7 @@ class ServicoAudio : Service() {
     private val trava by lazy { TravaDeCpu(this) }
     private val notificacao by lazy { NotificacaoServico(this) }
     // O play ou o pause do fone só vale se muda o estado (play com o som saindo, ou pause sem som, não faz nada).
-    private val sessaoPreguicosa = lazy { SessaoDeMidia(this, { querTocar -> if (querTocar != somSaindo(tocando, metronomo)) alternarPelaNotificacao() }, this::pararPelaNotificacao, { ms -> AvisosDoServico.aoIrPara?.invoke(ms) }) }
+    private val sessaoPreguicosa = lazy { SessaoDeMidia(this, { querTocar -> if (querTocar != somSaindo(tocando, metronomo)) alternarPelaNotificacao() }, this::pararPelaNotificacao, { ms -> AvisosDoServico.aoIrPara?.invoke(ms) }, { AvisosDoServico.aoAnterior?.invoke() }, { AvisosDoServico.aoProximo?.invoke() }) }
     private val sessao by sessaoPreguicosa
 
     override fun onCreate() {
@@ -113,6 +126,8 @@ class ServicoAudio : Service() {
         when (intent?.action) {
             ACAO_PARAR -> pararPelaNotificacao()
             ACAO_ALTERNAR -> alternarPelaNotificacao()
+            ACAO_ANTERIOR -> if (!gravando) AvisosDoServico.aoAnterior?.invoke()
+            ACAO_PROXIMO -> if (!gravando) AvisosDoServico.aoProximo?.invoke()
             else -> subirEmPrimeiroPlano()
         }
         // Se o sistema matar o processo, o hino já se perdeu: não faz sentido ressuscitar o serviço sem som.
@@ -214,6 +229,9 @@ private fun zerarEstadoDaMidia() {
     ServicoAudio.metronomo = false
     ServicoAudio.hinoPausado = false
     ServicoAudio.metronomoPausado = false
+    ServicoAudio.temAnterior = false
+    ServicoAudio.temProximo = false
+    ServicoAudio.textoMetronomo = ""
 }
 
 /**

@@ -8,4 +8,6 @@
     <string name="notificacao_tocar">Play</string>
     <string name="notificacao_pausar">Pause</string>
     <string name="notificacao_pausado">Paused</string>
+    <string name="notificacao_anterior">Previous hymn</string>
+    <string name="notificacao_proximo">Next hymn</string>
 </resources>

@@ -42,17 +42,19 @@ internal class NotificacaoServico(private val contexto: Context) {
             .setSmallIcon(R.drawable.ic_notificacao)
             .setLargeIcon(Icon.createWithResource(contexto, R.drawable.ic_notificacao_grande)) // claro ou escuro pelo tema do aparelho (drawable-night)
             .setContentTitle(titulo)
-            .setContentText(contexto.getString(texto()))
+            .setContentText(textoDaLinha())
             .setContentIntent(intencaoDeAbrir())
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setStyle(Notification.MediaStyle().setMediaSession(token).setShowActionsInCompactView(*IntArray(botoes.size) { it }))
+            .setStyle(Notification.MediaStyle().setMediaSession(token).setShowActionsInCompactView(*IntArray(minOf(botoes.size, 3)) { it }))
             .build()
     }
 
     private fun acao(botao: BotaoMidia): Notification.Action = when (botao) {
+        BotaoMidia.ANTERIOR -> criarAcao(Visual(R.drawable.ic_midia_anterior, R.string.notificacao_anterior), intencaoDoServico(3, ServicoAudio.ACAO_ANTERIOR))
+        BotaoMidia.PROXIMO -> criarAcao(Visual(R.drawable.ic_midia_proximo, R.string.notificacao_proximo), intencaoDoServico(4, ServicoAudio.ACAO_PROXIMO))
         BotaoMidia.PARAR -> criarAcao(Visual(R.drawable.ic_midia_parar, R.string.notificacao_parar), intencaoDoServico(1, ServicoAudio.ACAO_PARAR))
         BotaoMidia.ALTERNAR ->
             if (somSaindo(ServicoAudio.tocando, ServicoAudio.metronomo)) criarAcao(Visual(R.drawable.ic_midia_pause, R.string.notificacao_pausar), intencaoDoServico(2, ServicoAudio.ACAO_ALTERNAR))
@@ -64,6 +66,13 @@ internal class NotificacaoServico(private val contexto: Context) {
 
     /** O ícone e o rótulo (recursos) de um botão da notificação. */
     private class Visual(val icone: Int, val rotulo: Int)
+
+    /** A segunda linha: com o metrônomo tocando, o andamento e o compasso que o JavaScript mandou; no resto, o texto do estado. */
+    private fun textoDaLinha(): String {
+        val metro = ServicoAudio.textoMetronomo
+        val estado = estadoDoServico()
+        return if (metro.isNotBlank() && !estado.gravando && !estado.tocando && !estado.hino && (estado.metronomo || estado.pausado)) metro else contexto.getString(texto())
+    }
 
     private fun texto(): Int =
         when (situacaoDoServico(estadoDoServico())) {

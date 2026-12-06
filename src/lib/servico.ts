@@ -158,3 +158,30 @@ export function informarProgressoDoHino(posicaoS: number, duracaoS: number): voi
 /** Arrastar a bolinha da barra na notificação chama isto (em segundos): `quando` salta o hino para esse ponto. Devolve a função que remove o aviso. */
 export const aoIrParaPelaNotificacao = (quando: (segundos: number) => void): (() => void) => registrarAviso<[number]>("__bmIrParaPelaNotificacao", quando);
 
+
+/**
+ * Diz ao Android se o hino que toca tem anterior e seguinte na lista (I-47): só então a notificação mostra esses botões (e o duplo toque do fone vale como "próximo").
+ * Sem a ponte, com um APK antigo (sem `navegacao`) ou com falha, não faz nada.
+ */
+export function informarNavegacaoDoHino(anterior: boolean, proximo: boolean): void {
+  try {
+    ponte()?.navegacao?.(anterior, proximo);
+  } catch (e) {
+    console.warn("servico: não deu para informar a navegação do hino", e);
+  }
+}
+
+/** Manda ao Android a segunda linha da notificação com o metrônomo (andamento e compasso, ver `textoDoMetronomo`). Mesmas regras de `informarNavegacaoDoHino`. */
+export function informarTextoDoMetronomo(texto: string): void {
+  try {
+    ponte()?.textoDoMetronomo?.(texto);
+  } catch (e) {
+    console.warn("servico: não deu para informar o texto do metrônomo", e);
+  }
+}
+
+/** O botão "Anterior" da notificação (ou do fone) chama isto: `quando` toca o hino anterior da lista. Devolve a função que remove o aviso. */
+export const aoHinoAnteriorPelaNotificacao = (quando: () => void): (() => void) => registrarAviso("__bmHinoAnteriorPelaNotificacao", quando);
+
+/** O botão "Próximo" da notificação (ou o duplo toque do fone) chama isto: `quando` toca o hino seguinte da lista. Devolve a função que remove o aviso. */
+export const aoHinoProximoPelaNotificacao = (quando: () => void): (() => void) => registrarAviso("__bmHinoProximoPelaNotificacao", quando);
