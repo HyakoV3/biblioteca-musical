@@ -189,7 +189,7 @@
   // Ao sair do hino (ao Gravador ou a qualquer lugar), lembra a aba e a rolagem. O SvelteKit rola ao topo ao terminar a navegação; por isso a retomada rola de novo depois dela.
   beforeNavigate(() => {
     retomada.cancelar(); // uma rolagem tardia cairia na página seguinte
-    if (hino) guardarLugar(hino.numero, aba, { ...rolagemDasAbas, [aba]: window.scrollY });
+    if (hino) guardarLugar({ numero: hino.numero, aba, rolagem: { ...rolagemDasAbas, [aba]: window.scrollY } });
   });
   afterNavigate(retomada.aoNavegar);
 

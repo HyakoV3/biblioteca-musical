@@ -3,6 +3,8 @@
 import { ESPERA_ROLAGEM_MANUAL_MS, ultimaEm } from "./rolagemManual";
 import { foraDaVistaVertical } from "./partituraDestaque";
 
+const NO_CENTRO: ScrollIntoViewOptions = { block: "center" };
+
 /**
  * Leva a tela à linha `linha-<chave>` se ela não está à vista (entre a barra de cima e as de baixo). Se a pessoa rolou há pouco, espera o resto da pausa e então leva a tela à linha de AGORA
  * (a de antes já ficou para trás); devolve a função que desfaz a espera (se o destaque andar antes, o efeito roda de novo).
@@ -12,7 +14,7 @@ export function rolarAteALinha(chave: string): (() => void) | undefined {
   const el = document.getElementById(`linha-${chave}`);
   if (!el) return;
   const rolar = () => {
-    if (foraDaVistaVertical(el.getBoundingClientRect())) el.scrollIntoView({ block: "center" });
+    if (foraDaVistaVertical(el.getBoundingClientRect())) el.scrollIntoView(NO_CENTRO);
   };
   const restante = ESPERA_ROLAGEM_MANUAL_MS - (performance.now() - ultimaEm());
   if (restante <= 0) {

@@ -19,24 +19,24 @@ const marcaDe = (id: string, d: DadosDosDestaques): Marca | undefined => (d.idsF
 
 /** Em destaque, no topo, fora dos grupos: a recém-gravada e a que toca, quando a janela não as mostra. Fora do filtro levam uma marca que explica por que estão ali. */
 export function calcularFixadas(d: DadosDosDestaques): Fixada[] {
-  const lista: Fixada[] = [];
-  for (const id of [d.novaId, d.tocandoId]) {
-    if (!id || d.idsNaJanela.has(id) || lista.some((f) => f.meta.id === id)) continue;
-    const meta = d.todas.find((m) => m.id === id);
-    if (meta) lista.push({ meta, marca: marcaDe(id, d) });
-  }
-  return lista;
+  const ids = [...new Set([d.novaId, d.tocandoId])].filter((id): id is string => !!id && !d.idsNaJanela.has(id));
+  return ids.flatMap((id) => fixadaDe(id, d));
 }
+
+/** O destaque do id (nenhum se a gravação já não está entre as lidas). */
+const fixadaDe = (id: string, d: DadosDosDestaques): Fixada[] => {
+  const meta = d.todas.find((m) => m.id === id);
+  return meta ? [{ meta, marca: marcaDe(id, d) }] : [];
+};
 
 /** As linhas da lista, na ordem da tela: os destaques, e depois cada grupo por dia com o seu cabeçalho. A chave do item é só o id: ele não é recriado ao mudar de lugar. */
 export function montarLinhas(fixadas: readonly Fixada[], grupos: readonly Grupo[]): Linha[] {
-  const linhas: Linha[] = fixadas.map((f) => ({ chave: `i:${f.meta.id}`, tipo: "item", meta: f.meta, marca: f.marca }));
-  for (const g of grupos) {
-    linhas.push({ chave: `g:${g.chave}`, tipo: "grupo", grupo: g });
-    for (const meta of g.itens) linhas.push({ chave: `i:${meta.id}`, tipo: "item", meta });
-  }
-  return linhas;
+  return [...fixadas.map(linhaDaFixada), ...grupos.flatMap(linhasDoGrupo)];
 }
+
+const linhaDaFixada = (f: Fixada): Linha => ({ chave: `i:${f.meta.id}`, tipo: "item", meta: f.meta, marca: f.marca });
+const linhaDoItem = (meta: MetaGravacao): Linha => ({ chave: `i:${meta.id}`, tipo: "item", meta });
+const linhasDoGrupo = (g: Grupo): Linha[] => [{ chave: `g:${g.chave}`, tipo: "grupo", grupo: g }, ...g.itens.map(linhaDoItem)];
 
 /** Os ids na ordem da tela: os destaques e depois a janela. */
 export const ordemDaTela = (fixadas: readonly Fixada[], naJanela: readonly MetaGravacao[]): string[] => [...fixadas.map((f) => f.meta.id), ...naJanela.map((m) => m.id)];
@@ -44,10 +44,11 @@ export const ordemDaTela = (fixadas: readonly Fixada[], naJanela: readonly MetaG
 /** "novembro de 2026" em pt e es sai em minúscula, entre "Hoje" e "Ontem" com maiúscula: o grupo do mês também começa por maiúscula. */
 const inicialMaiuscula = (s: string, idioma: string) => s.charAt(0).toLocaleUpperCase(idioma) + s.slice(1);
 
-type Rotulos = { hoje: string; ontem: string; semana: string };
+type Rotulos = { hoje: string; ontem: string; semana: string; idioma: string };
 
 /** O cabeçalho de um grupo por dia: os três recentes vêm traduzidos de fora; o mês é escrito no idioma da tela. */
-export function rotuloDoGrupo(g: Grupo, rotulos: Rotulos, idioma: string): string {
+export function rotuloDoGrupo(g: Grupo, rotulos: Rotulos): string {
+  const { idioma } = rotulos;
   if (g.tipo !== "mes") return rotulos[g.tipo];
   return inicialMaiuscula(new Intl.DateTimeFormat(idioma, { month: "long", year: "numeric" }).format(new Date(g.ano, g.mes, 1)), idioma);
 }

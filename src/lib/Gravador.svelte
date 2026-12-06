@@ -63,7 +63,7 @@
   const fixadas: Fixada[] = $derived(calcularFixadas({ novaId: lista.novaId, tocandoId: gravacaoTocando.atual?.id ?? null, todas: lista.todas, idsNaJanela: new Set(naJanela.map((m) => m.id)), idsFiltradas: new Set(filtradas.map((m) => m.id)) }));
   const linhas = $derived(montarLinhas(fixadas, grupos));
   const consultaAtiva = $derived(consulta.filtro !== "todas" || consulta.busca.trim() !== "");
-  const rotulo = (g: Grupo) => rotuloDoGrupo(g, { hoje: t("gravador.grupo_hoje"), ontem: t("gravador.grupo_ontem"), semana: t("gravador.grupo_semana") }, i18n.idioma);
+  const rotulo = (g: Grupo) => rotuloDoGrupo(g, { hoje: t("gravador.grupo_hoje"), ontem: t("gravador.grupo_ontem"), semana: t("gravador.grupo_semana"), idioma: i18n.idioma });
 
   function descartar() {
     if (gravacao) URL.revokeObjectURL(gravacao.url);

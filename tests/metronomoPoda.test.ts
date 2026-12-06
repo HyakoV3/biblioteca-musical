@@ -7,13 +7,13 @@ const agendado = (tempo: number) => ({ tempo }) as never;
 
 describe("podar", () => {
   it("descarta os agendados de mais de 2 s atrás e mantém o resto", () => {
-    const r = podar([agendado(1), agendado(3), agendado(5)], [], 4);
+    const r = podar({ agendados: [agendado(1), agendado(3), agendado(5)], fila: [] }, 4);
     expect(r.agendados.map((a) => (a as { tempo: number }).tempo)).toEqual([3, 5]);
   });
   it("a fila fica com as últimas 16 batidas", () => {
     const fila = Array.from({ length: 20 }, (_, i) => clique(i));
-    expect(podar([], fila, 0).fila.map((c) => c.tempo)).toEqual(fila.slice(-16).map((c) => c.tempo));
-    expect(podar([], fila.slice(0, 16), 0).fila).toHaveLength(16);
+    expect(podar({ agendados: [], fila }, 0).fila.map((c) => c.tempo)).toEqual(fila.slice(-16).map((c) => c.tempo));
+    expect(podar({ agendados: [], fila: fila.slice(0, 16) }, 0).fila).toHaveLength(16);
   });
 });
 

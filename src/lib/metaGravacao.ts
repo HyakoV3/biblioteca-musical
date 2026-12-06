@@ -36,5 +36,7 @@ export function limparTitulo(bruto: unknown): string | null {
 export function normalizarMeta(m: MetaGravacao): MetaGravacao {
   const { titulo, favorita, ...resto } = m;
   const t = limparTitulo(titulo);
-  return { ...resto, ...(t ? { titulo: t } : {}), ...(favorita === true ? { favorita: true } : {}) };
+  const comTitulo = t ? { titulo: t } : {};
+  const comFavorita = favorita === true ? { favorita: true } : {};
+  return { ...resto, ...comTitulo, ...comFavorita };
 }

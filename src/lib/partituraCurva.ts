@@ -71,23 +71,24 @@ function bordasDaCurva(original: SVGPathElement): Bordas {
   const volta: Ponto[] = [];
   for (let i = 0; i <= 40; i++) {
     const dist = (total * i) / 40;
-    const q = original.getPointAtLength(dist);
-    (dist <= corte ? ida : volta).push({ x: q.x, y: q.y });
+    (dist <= corte ? ida : volta).push(original.getPointAtLength(dist)); // só `x` e `y` são lidos depois
   }
   const crescente = (l: Ponto[]) => [...l].sort((a, b) => a.x - b.x);
   return [crescente(ida), crescente(volta)];
 }
 
+/** O ponto de abscissa `x` na altura média das duas bordas. */
+const mediaEm = ([a, b]: Bordas, x: number): Ponto => ({ x, y: (alturaEm(a, x) + alturaEm(b, x)) / 2 });
+
 /** A altura média das duas bordas em 25 pontos, de ponta a ponta da caixa. */
 function mediaDasBordas(bordas: Bordas, caixa: DOMRect): Ponto[] {
-  const [a, b] = bordas;
   const meio: Ponto[] = [];
-  for (let i = 0; i <= 24; i++) {
-    const x = caixa.x + (caixa.width * i) / 24;
-    meio.push({ x, y: (alturaEm(a, x) + alturaEm(b, x)) / 2 });
-  }
+  for (let i = 0; i <= 24; i++) meio.push(mediaEm(bordas, caixa.x + (caixa.width * i) / 24));
   return meio;
 }
+
+/** O "meio" de uma curva sem medida: a reta pelo centro da caixa, de ponta a ponta. */
+const centroDaCaixa = (c: DOMRect): Ponto[] => [{ x: c.x, y: c.y + c.height / 2 }, { x: c.x + c.width, y: c.y + c.height / 2 }];
 
 /** O meio da curva, de ponta a ponta: a média das duas bordas. Se o navegador não mede o traçado, o centro da caixa. */
 function meioDaCurva(original: SVGPathElement, caixa: DOMRect): Ponto[] {
@@ -95,7 +96,7 @@ function meioDaCurva(original: SVGPathElement, caixa: DOMRect): Ponto[] {
     return mediaDasBordas(bordasDaCurva(original), caixa);
   } catch (e) {
     console.warn("Partitura: não foi possível calcular o meio da ligadura; usando o centro da caixa", e);
-    return [{ x: caixa.x, y: caixa.y + caixa.height / 2 }, { x: caixa.x + caixa.width, y: caixa.y + caixa.height / 2 }];
+    return centroDaCaixa(caixa);
   }
 }
 

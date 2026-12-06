@@ -57,7 +57,8 @@ function pacoteDeSom(v: unknown): PacoteSom | null {
   if (v.bytesZip !== undefined && !ehBytes(v.bytesZip)) return null;
   const arquivos = v.arquivos.map(arquivoDeSom);
   if (arquivos.some((a) => a === null)) return null;
-  return { id: v.id, url: v.url, ...(v.bytesZip === undefined ? {} : { bytesZip: v.bytesZip }), arquivos: arquivos as ArquivoSom[] };
+  const zip = v.bytesZip === undefined ? {} : { bytesZip: v.bytesZip };
+  return { id: v.id, url: v.url, ...zip, arquivos: arquivos as ArquivoSom[] };
 }
 
 function pacoteDoTom(v: unknown): PacoteDoTom | null {
@@ -82,9 +83,8 @@ export function appAceita(appMinimo: unknown, appVersao: string): boolean {
 /** Valida o JSON já lido. `null` se o índice não serve (não é objeto, formato de outra versão ou exige um app mais novo); senão, só as partes íntegras. */
 export function validar(bruto: unknown, appVersao: string): Indice | null {
   if (!ehObjeto(bruto) || bruto.versao !== VERSAO_DO_INDICE || !appAceita(bruto.appMinimo, appVersao)) return null;
-  const indice: Indice = {};
   const hinario = ehObjeto(bruto.hinario) ? pacoteSimples(bruto.hinario.pacote) : null;
-  if (hinario) indice.hinario = hinario;
+  const indice: Indice = hinario ? { hinario } : {};
   const partituras = validos(ehObjeto(bruto.partituras) ? bruto.partituras.pacotes : undefined, pacoteDoTom);
   if (partituras.length > 0) indice.partituras = partituras;
   const sons = validos(ehObjeto(bruto.sons) ? bruto.sons.pacotes : undefined, pacoteDeSom);
@@ -92,11 +92,14 @@ export function validar(bruto: unknown, appVersao: string): Indice | null {
   return indice;
 }
 
+/** Decodifica UTF-8 e falha (em vez de trocar por "?") se o arquivo não for UTF-8. */
+const UTF8_ESTRITO = new TextDecoder("utf-8", { fatal: true });
+
 /** Os bytes baixados como JSON: UTF-8 e dentro do tamanho. `undefined` se não serve. */
 export function lerJson(bytes: Uint8Array): unknown {
   if (bytes.length === 0 || bytes.length > LIMITE_DO_INDICE_BYTES) return undefined;
   try {
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    return JSON.parse(UTF8_ESTRITO.decode(bytes));
   } catch {
     return undefined;
   }

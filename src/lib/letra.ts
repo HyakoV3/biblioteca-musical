@@ -10,23 +10,35 @@ export function totalDeEstrofes(letra: string[]): number {
   return estrofes(letra).filter((e) => !e.coro && !e.final).length;
 }
 
-export function estrofes(letra: string[]): Estrofe[] {
-  const saida: Estrofe[] = [];
-  let atual: Estrofe | null = null;
+/** Os parágrafos da letra: as linhas seguidas, separadas por uma ou mais linhas vazias. */
+function paragrafos(letra: string[]): string[][] {
+  const grupos: string[][] = [];
+  let atual: string[] | null = null;
   for (const linha of letra) {
-    if (linha.trim() === "") {
-      atual = null;
-      continue;
-    }
-    const c = /^Coro\.\s+(.*)$/.exec(linha);
-    const f = c ? null : /^Final\.\s+(.*)$/.exec(linha);
-    const m = c || f ? null : /^(\d+)\.\s+(.*)$/.exec(linha);
-    if (!atual) {
-      atual = c ? { numero: 0, linhas: [], coro: true } : f ? { numero: 0, linhas: [], final: true } : { numero: m ? Number(m[1]) : null, linhas: [] };
-      saida.push(atual);
-    }
-    const marcado = c ?? f ?? m;
-    atual.linhas.push(atual.linhas.length === 0 && marcado ? marcado[c || f ? 1 : 2] : linha);
+    if (linha.trim() === "") atual = null;
+    else if (atual) atual.push(linha);
+    else grupos.push((atual = [linha]));
   }
-  return saida;
+  return grupos;
+}
+
+/** A estrofe que a primeira linha do parágrafo abre (coro, final ou numerada) e o texto do verso, sem o rótulo. */
+function aberturaDaEstrofe(linha: string): { estrofe: Estrofe; texto: string } {
+  const c = /^Coro\.\s+(.*)$/.exec(linha);
+  if (c) return { estrofe: { numero: 0, linhas: [], coro: true }, texto: c[1] };
+  const f = /^Final\.\s+(.*)$/.exec(linha);
+  if (f) return { estrofe: { numero: 0, linhas: [], final: true }, texto: f[1] };
+  const m = /^(\d+)\.\s+(.*)$/.exec(linha);
+  return { estrofe: { numero: m ? Number(m[1]) : null, linhas: [] }, texto: m ? m[2] : linha };
+}
+
+/** A estrofe de um parágrafo: a primeira linha a abre (sem o rótulo) e as outras seguem como estão. */
+function estrofeDoParagrafo([primeira, ...resto]: string[]): Estrofe {
+  const { estrofe, texto } = aberturaDaEstrofe(primeira);
+  estrofe.linhas.push(texto, ...resto);
+  return estrofe;
+}
+
+export function estrofes(letra: string[]): Estrofe[] {
+  return paragrafos(letra).map(estrofeDoParagrafo);
 }

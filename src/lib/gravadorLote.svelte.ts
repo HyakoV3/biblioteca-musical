@@ -80,8 +80,9 @@ export class LoteDeGravacoes {
   async favoritar(ids: readonly string[], favorita: boolean): Promise<boolean> {
     if (ids.length === 0 || this.ocupado) return true;
     this.ocupado = true;
+    const mudancas = { favorita };
     try {
-      const feitas = await gravacoes.atualizarVarias(ids, { favorita });
+      const feitas = await gravacoes.atualizarVarias(ids, mudancas);
       const vivas = new Set(feitas.map((m) => m.id));
       this.#lista.aplicar(feitas);
       this.#lista.remover(ids.filter((id) => !vivas.has(id)));

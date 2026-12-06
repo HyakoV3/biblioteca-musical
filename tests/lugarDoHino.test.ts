@@ -15,13 +15,13 @@ describe("memória do lugar no hino (I-49)", () => {
   });
 
   it("guarda e restaura a aba e a rolagem de cada aba", () => {
-    guardarLugar(10, "letra", { ouvir: 0, letra: 420, partitura: 90 });
+    guardarLugar({ numero: 10, aba: "letra", rolagem: { ouvir: 0, letra: 420, partitura: 90 } });
     pedirRetomada();
     expect(retomarLugar(10, TODAS)).toEqual({ aba: "letra", rolagem: { ouvir: 0, letra: 420, partitura: 90 } });
   });
 
   it("só restaura quando o botão pediu, e uma vez só (abrir pela lista começa do zero)", () => {
-    guardarLugar(10, "letra", { letra: 420 });
+    guardarLugar({ numero: 10, aba: "letra", rolagem: { letra: 420 } });
     expect(retomarLugar(10, TODAS)).toBeNull();
     pedirRetomada();
     expect(retomarLugar(10, TODAS)).not.toBeNull();
@@ -29,14 +29,14 @@ describe("memória do lugar no hino (I-49)", () => {
   });
 
   it("não restaura o lugar de outro hino (e gasta o pedido)", () => {
-    guardarLugar(10, "letra", { letra: 420 });
+    guardarLugar({ numero: 10, aba: "letra", rolagem: { letra: 420 } });
     pedirRetomada();
     expect(retomarLugar(11, TODAS)).toBeNull();
     expect(lugarDoHino.retomar).toBe(false);
   });
 
   it("nunca restaura uma aba que o hino não tem (Partitura sem pacote importado)", () => {
-    guardarLugar(10, "partitura", { ouvir: 5, letra: 7, partitura: 900 });
+    guardarLugar({ numero: 10, aba: "partitura", rolagem: { ouvir: 5, letra: 7, partitura: 900 } });
     pedirRetomada();
     const r = retomarLugar(10, ["ouvir", "letra"]);
     expect(r?.aba).toBe("ouvir");
@@ -45,13 +45,13 @@ describe("memória do lugar no hino (I-49)", () => {
 
   it("guardar copia a rolagem (mudar o original depois não altera a memória)", () => {
     const rolagem = { letra: 1 };
-    guardarLugar(10, "letra", rolagem);
+    guardarLugar({ numero: 10, aba: "letra", rolagem });
     rolagem.letra = 999;
     expect(lugarDoHino.rolagem.letra).toBe(1);
   });
 
   it("limpar esquece tudo", () => {
-    guardarLugar(10, "letra", { letra: 1 });
+    guardarLugar({ numero: 10, aba: "letra", rolagem: { letra: 1 } });
     pedirRetomada();
     limparLugar();
     expect(lugarDoHino).toEqual({ numero: null, aba: "ouvir", rolagem: {}, retomar: false });

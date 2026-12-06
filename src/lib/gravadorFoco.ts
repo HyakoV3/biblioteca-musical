@@ -25,7 +25,7 @@ export function focarVizinhoOuTitulo(vizinho: string | undefined): void {
 }
 
 /** Depois de uma mudança que podia tirar o foco do item (o nó foi movido ou removido): devolve-o ao próprio item, ao vizinho ou ao título. Só age se o item TINHA o foco e ele se perdeu. */
-export async function recuperarFoco(id: string, vizinho: string | undefined, tinhaFoco: boolean): Promise<void> {
+export async function recuperarFoco(id: string, { vizinho, tinhaFoco }: { vizinho: string | undefined; tinhaFoco: boolean }): Promise<void> {
   await tick();
   if (!tinhaFoco) return;
   const ativo = document.activeElement;

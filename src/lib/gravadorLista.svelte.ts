@@ -75,10 +75,7 @@ export class ListaDeGravacoes {
       console.warn("gravador: não foi possível ler as gravações", e);
       if (minha === this.#carga) this.erroCarga = true;
     } finally {
-      if (minha === this.#carga) {
-        this.#registro = null;
-        this.listaPronta = true;
-      }
+      if (minha === this.#carga) [this.#registro, this.listaPronta] = [null, true];
     }
   }
 
@@ -88,11 +85,12 @@ export class ListaDeGravacoes {
     // de um nó movido): vai ao item seguinte, ao próprio item ou, sem nenhum, ao título.
     const vizinho = vizinhoNaOrdem(this.#ordem(), id);
     const tinhaFoco = itemTemOFoco(id);
+    const focoAntes = { vizinho, tinhaFoco };
     try {
       const novo = await gravacoes.atualizar(id, mudancas);
       if (novo) this.aplicar([novo]);
       else this.remover([id]); // apagada em outro lugar: sai da lista como em `apagarUma`
-      await recuperarFoco(id, vizinho, tinhaFoco);
+      await recuperarFoco(id, focoAntes);
       return true;
     } catch (e) {
       console.warn("gravador: não foi possível salvar a alteração", e);

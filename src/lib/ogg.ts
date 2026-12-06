@@ -85,14 +85,21 @@ function fimDaPagina(pacotes: Uint8Array[], ini: number): number {
   return fim;
 }
 
-/** Monta o Ogg/Opus com o cabeçalho `OpusHead` e os pacotes. `serie` é o número do fluxo (qualquer um serve). */
-export function escreverOgg(cabecalho: Uint8Array, pacotes: Uint8Array[], descarte = 0, serie = 0x42494d55): Uint8Array {
+/** A duração (em amostras) de cada pacote, depois de conferir o `OpusHead` e os pacotes. Lança se algo não vale. */
+function duracoesValidas(cabecalho: Uint8Array, pacotes: Uint8Array[]): number[] {
   if (!opusHeadValido(cabecalho)) throw new Error("OpusHead inválido");
   if (pacotes.length === 0) throw new Error("sem pacotes");
   const duracoes = pacotes.map(amostrasDoPacote);
   if (duracoes.includes(0)) throw new Error("pacote Opus inválido");
+  return duracoes;
+}
+
+/** Monta o Ogg/Opus com o cabeçalho `OpusHead` e os pacotes. `serie` é o número do fluxo (qualquer um serve). */
+export function escreverOgg(cabecalho: Uint8Array, pacotes: Uint8Array[], descarte = 0, serie = 0x42494d55): Uint8Array {
+  const duracoes = duracoesValidas(cabecalho, pacotes);
   const preSkip = new DataView(cabecalho.buffer, cabecalho.byteOffset, cabecalho.byteLength).getUint16(10, true);
-  const partes: Uint8Array[] = [pagina({ tipo: 0x02, granule: 0, serie, seq: 0 }, [cabecalho]), pagina({ tipo: 0, granule: 0, serie, seq: 1 }, [opusTags()])];
+  const cabDe = (tipo: number, granule: number, seq: number): CabecalhoDePagina => ({ tipo, granule, serie, seq });
+  const partes: Uint8Array[] = [pagina(cabDe(0x02, 0, 0), [cabecalho]), pagina(cabDe(0, 0, 1), [opusTags()])];
   let amostras = preSkip;
   for (let i = 0; i < pacotes.length; ) {
     const fim = fimDaPagina(pacotes, i);
@@ -100,8 +107,7 @@ export function escreverOgg(cabecalho: Uint8Array, pacotes: Uint8Array[], descar
     const ultima = fim >= pacotes.length;
     // O fim da última página desconta o DiscardPadding do WebM (o resto do último quadro, que não é áudio).
     const granule = ultima ? Math.max(preSkip, amostras - descarte) : amostras;
-    const cab = { tipo: ultima ? 0x04 : 0, granule, serie, seq: partes.length };
-    partes.push(pagina(cab, pacotes.slice(i, fim)));
+    partes.push(pagina(cabDe(ultima ? 0x04 : 0, granule, partes.length), pacotes.slice(i, fim)));
     i = fim;
   }
   return juntar(partes);

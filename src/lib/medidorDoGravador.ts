@@ -2,6 +2,11 @@
 
 import { nivelDeRms, rmsDeAmostras } from "./nivelDeSom";
 
+/** O que o `globalThis` pode ter de áudio: o nome padrão e o com prefixo (WebViews e Safari antigos). */
+type GlobalDeAudio = { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
+
+const IGNORAR = (): void => {}; // o `resume()` pode ser recusado: o medidor só não mede
+
 export class MedidorDoGravador {
   contexto: AudioContext | null = null;
   private analisador: AnalyserNode | null = null;
@@ -27,12 +32,13 @@ export class MedidorDoGravador {
   }
 
   abrir(taxa?: number): void {
+    const opcoes = { sampleRate: taxa };
     try {
-      const g = globalThis as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
+      const g = globalThis as GlobalDeAudio;
       const Contexto = g.AudioContext ?? g.webkitAudioContext; // WebViews e Safari antigos só têm o nome com prefixo
       if (!Contexto) return;
-      this.contexto = taxa ? new Contexto({ sampleRate: taxa }) : new Contexto(); // os filtros neurais pedem 48 kHz
-      void this.contexto.resume().catch(() => {});
+      this.contexto = taxa ? new Contexto(opcoes) : new Contexto(); // os filtros neurais pedem 48 kHz
+      void this.contexto.resume().catch(IGNORAR);
     } catch {
       this.contexto = null; // sem medidor, a gravação segue igual
     }
