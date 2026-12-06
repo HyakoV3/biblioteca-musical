@@ -8,26 +8,24 @@ from .tempos import ELEMENTO_COM_TEMPO, LIGADURA_NO_SVG, MINIMO, numero_curto
 DESENHO_DA_CURVA = re.compile(r'<g id="([^"]+)" class="(?:tie|slur)"[^>]*>\s*<path d="([^"]*)"')
 
 
-def _com_tempo(elemento: str, inicio: float, fim: float) -> str:
-    """O `<g ...>` do elemento com `data-t` e `data-f` no fim da tag."""
+def _com_tempo(elemento: str, intervalo: tuple) -> str:
+    """O `<g ...>` do elemento com `data-t` e `data-f` no fim da tag. `intervalo` = (início, fim)."""
+    inicio, fim = intervalo
     return f'{elemento[:-1]} data-t="{numero_curto(inicio)}" data-f="{numero_curto(fim)}">'
 
 
 def _marcar_elementos(svg: str, tempos: dict) -> tuple:
     """O SVG com o tempo em cada nota e pausa que tem tempo (e duração), e quantos foram marcados."""
-    marcados = 0
+    novos = iter([_elemento_marcado(m, tempos) for m in ELEMENTO_COM_TEMPO.finditer(svg)])  # um por achado, na ordem do SVG; None = sem tempo
+    marcados = [n for n in novos]
+    saida = iter(marcados)
+    return ELEMENTO_COM_TEMPO.sub(lambda m: next(saida) or m.group(0), svg), sum(n is not None for n in marcados)
 
-    def troca(m):
-        nonlocal marcados
-        if m.group(1) not in tempos:
-            return m.group(0)
-        inicio, fim = tempos[m.group(1)]
-        if fim - inicio <= MINIMO:
-            return m.group(0)
-        marcados += 1
-        return _com_tempo(m.group(0), inicio, fim)
 
-    return ELEMENTO_COM_TEMPO.sub(troca, svg), marcados
+def _elemento_marcado(m: re.Match, tempos: dict) -> str | None:
+    """O elemento que `m` achou com o tempo, ou None se ele não tem tempo (ou tem duração zero)."""
+    inicio, fim = tempos.get(m.group(1), (0, 0))
+    return _com_tempo(m.group(0), (inicio, fim)) if fim - inicio > MINIMO else None
 
 
 def _agrupar_pedacos(ligaduras: list) -> tuple:
@@ -40,9 +38,10 @@ def _agrupar_pedacos(ligaduras: list) -> tuple:
     return pedacos, duracoes
 
 
-def _dividir_entre_pedacos(ids: list, intervalo: tuple, desenho: dict) -> dict:
+def _dividir_entre_pedacos(curvas: tuple, intervalo: tuple) -> dict:
     """O tempo de cada curva (id -> (início, fim)): os pedaços são os desenhos DIFERENTES, na ordem do SVG; as duplicatas de um mesmo desenho (ou curvas sem
-    desenho conhecido, cada uma por si) ficam no mesmo pedaço. `intervalo` = (início, fim)."""
+    desenho conhecido, cada uma por si) ficam no mesmo pedaço. `curvas` = (ids, desenho de cada id); `intervalo` = (início, fim)."""
+    ids, desenho = curvas
     inicio, fim = intervalo
     lugares = list(dict.fromkeys(desenho.get(gid, gid) for gid in ids))
     passo = (fim - inicio) / len(lugares)
@@ -63,21 +62,28 @@ def _intervalo_da_curva(da_nota: tuple | None, duracao_da_expressao: float | Non
     return (inicio, fim) if fim - inicio > MINIMO else None
 
 
-def _tempo_das_curvas(ligaduras: list, tempos: dict, desenho: dict) -> dict:
-    """O tempo de cada curva: o da nota que abre (na de expressão, até o começo da nota que fecha), dividido entre os pedaços da mesma ligadura."""
+def _tempo_do_grupo(grupo: tuple, medidas: tuple) -> dict:
+    """O tempo das curvas de um grupo de pedaços; `grupo` = ((expressão?, de, até), ids), `medidas` = (tempos, duração por `(de, até)`, desenho)."""
+    (expressao, de, ate), ids = grupo
+    tempos, duracoes, desenho = medidas
+    intervalo = _intervalo_da_curva(tempos.get(de), duracoes[(de, ate)] if expressao else None)
+    return {} if intervalo is None else _dividir_entre_pedacos((ids, desenho), intervalo)
+
+
+def _tempo_das_curvas(ligaduras: list, medidas: tuple) -> dict:
+    """O tempo de cada curva: o da nota que abre (na de expressão, até o começo da nota que fecha), dividido entre os pedaços da mesma ligadura. `medidas` = (tempos, desenho)."""
+    tempos, desenho = medidas
     pedacos, duracoes = _agrupar_pedacos(ligaduras)
     saida = {}
-    for (expressao, de, ate), ids in pedacos.items():
-        intervalo = _intervalo_da_curva(tempos.get(de), duracoes[(de, ate)] if expressao else None)
-        if intervalo is not None:
-            saida.update(_dividir_entre_pedacos(ids, intervalo, desenho))
+    for grupo in pedacos.items():
+        saida.update(_tempo_do_grupo(grupo, (tempos, duracoes, desenho)))
     return saida
 
 
 def _marcar_curvas(svg: str, tempo_da_curva: dict) -> str:
     def curva(m):
         t = tempo_da_curva.get(m.group(1))
-        return m.group(0) if t is None else _com_tempo(m.group(0), t[0], t[1])
+        return m.group(0) if t is None else _com_tempo(m.group(0), t)
 
     return LIGADURA_NO_SVG.sub(curva, svg)
 
@@ -92,4 +98,4 @@ def marcar_notas(svg: str, tempos: dict, ligaduras: list) -> tuple:
     `(início da nota que abre, início + duração)` (a duração, e não o fim da primeira nota)."""
     svg, marcados = _marcar_elementos(svg, tempos)
     desenho = {m.group(1): m.group(2) for m in DESENHO_DA_CURVA.finditer(svg)}
-    return _marcar_curvas(svg, _tempo_das_curvas(ligaduras, tempos, desenho)), marcados
+    return _marcar_curvas(svg, _tempo_das_curvas(ligaduras, (tempos, desenho))), marcados

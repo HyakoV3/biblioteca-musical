@@ -1,4 +1,5 @@
 """Medida do timbre de uma nota gravada: espectro sustentado, ataque, abertura do brilho e ruído."""
+from itertools import takewhile
 from typing import NamedTuple
 
 import numpy as np
@@ -43,18 +44,18 @@ def _centroide(amps, piso):
     return float(np.sum(np.arange(1, len(amps) + 1) * amps) / max(piso, np.sum(amps)))
 
 
+def _espectro_em(nota, t):
+    """O espectro harmônico da janela de 60 ms que começa `t` s depois do início da nota; None se a janela passa do fim da gravação."""
+    j0, j1 = int((nota.t_ini + t) * SR), int((nota.t_ini + t + 0.06) * SR)
+    return None if j1 > len(nota.x) else espectro_harmonico(nota.x[j0:j1], (nota.f0, nota.n_harm))[0]
+
+
 def _tempo_de_abertura(nota, final):
     """Quando o espectro se aproxima do final (centroide a 95% do final); None se não chega a isso nos primeiros 0,4 s. `final` = (fim, cent_fim)."""
     fim, cent_fim = final
-    for t in np.arange(0.02, 0.4, 0.02):
-        j0, j1 = int((nota.t_ini + t) * SR), int((nota.t_ini + t + 0.06) * SR)
-        if j1 > len(nota.x):
-            return None
-        esp, _, _ = espectro_harmonico(nota.x[j0:j1], (nota.f0, nota.n_harm))
-        m = min(len(fim), len(esp))  # pode vir um harmônico a menos perto do limite de Nyquist
-        if _centroide(esp[:m], 1e-9) >= 0.95 * cent_fim:
-            return float(t)
-    return None
+    espectros = takewhile(lambda par: par[1] is not None, ((t, _espectro_em(nota, t)) for t in np.arange(0.02, 0.4, 0.02)))  # para na primeira janela que passa do fim da nota
+    # `min`: pode vir um harmônico a menos perto do limite de Nyquist
+    return next((float(t) for t, esp in espectros if _centroide(esp[: min(len(fim), len(esp))], 1e-9) >= 0.95 * cent_fim), None)
 
 
 def _arredondar(v, casas):
