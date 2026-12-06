@@ -14,6 +14,7 @@ export const classeDe = (n: number): number => ((Math.round(n) % 12) + 12) % 12;
 
 // Os nomes das notas (sílabas ou letras, conforme a escolha em Ajustes) ficam em `notacao.ts`; aqui só se reexportam para quem já os importava daqui.
 export { nomeDaNota, nomeDaNotaPorExtenso } from "./notacao";
+export { erroDeEscuta } from "./afinadorErro";
 
 /** Mantém a oitava na faixa oferecida; o que não for número volta à padrão. */
 export function limitarOitava(o: unknown): number {
@@ -123,12 +124,4 @@ export function mediana(valores: readonly number[]): number | null {
   if (o.length === 0) return null;
   const m = o.length >> 1;
   return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2;
-}
-
-/** Por que o microfone não abriu: permissão negada ou bloqueada (`negada`), nenhum microfone ou sem suporte (`sem_microfone`), ou qualquer outra falha (`falhou`). */
-export function erroDeEscuta(e: unknown): "negada" | "sem_microfone" | "falhou" {
-  if (!(e instanceof DOMException)) return "falhou";
-  if (e.name === "NotAllowedError" || e.name === "SecurityError") return "negada";
-  if (e.name === "NotFoundError" || e.name === "NotSupportedError") return "sem_microfone";
-  return "falhou";
 }
