@@ -72,8 +72,7 @@ Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
       uma pessoa com baixa visão** antes de dar como pronto (cor, espessuras, o grupo Estilo desativado); decidir a **segunda etapa**:
       o Automático seguir `prefers-contrast: more` (depende de a WebView repassar a preferência) e a versão invertida (amarelo sobre preto).
       **(depende do responsável)**
-- [ ] **I-07 (sons gravados):** hospedar também no **GitHub Releases** (hoje o pacote está no File Browser do responsável, com
-      limite de banda de ~500 KB/s); **flugelhorn e bombardino gravados** (nenhum banco livre tem os dois: hoje só sintetizados);
+- [ ] **I-07 (sons gravados):** **flugelhorn e bombardino gravados** (nenhum banco livre tem os dois: hoje só sintetizados);
       registrar o teste de baixar, instalar e remover o pacote (o uso nos zips 004 a 012 é a evidência, sem roteiro).
 - [ ] **I-09 e I-10 (partes e pausa):** ver no aparelho; trocar o **instrumento com a música tocando** (hoje os controles ficam
       travados): decisão do responsável.
@@ -89,9 +88,9 @@ Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
       retroceder (faixa de toque do miniplayer e do ponto); o botão de tamanho e alinhamento da letra.
 - [ ] **I-08 (partitura):** a autorização do Enéias para publicar os pacotes **já foi dada** (2026-11-26, ver `licencas-de-terceiros.md`); a marca de andamento do autor sai do SVG no pacote 006; coros 1 a 6 não convertidos. **(depende do responsável)**
 - [ ] **I-12 (fase B) e I-26 (karaokê por nota):** nenhum teste automático muda o **zoom** com a curva da ligadura acesa (o código refaz a folga; só o celular conferiu); o e2e do **Gravador** falha com frequência no CI (ver I-03).
-- [ ] **I-13 (afinador):** a **etapa 2 (ouvir e medir)** é a I-32 em [`roadmap-ideas.md`](roadmap-ideas.md); o Rust não declara `armadura` nem `modo`.
+- [ ] **I-13 (afinador):** a **etapa 2 (ouvir e medir)** é a I-32 em [`roadmap-ideas.md`](roadmap-ideas.md); o Rust do app (`src-tauri`) ainda não lê `armadura` nem `modo` (o conversor já os grava no JSON).
 - [ ] **I-19 (letra):** o **negrito** do coro e do final (I-33); os hinos **61, 162, 185 e 238** sem o bloco "Final"; o **283** (versos colados) precisa da foto; vetar os **45 hífens de pronome** dos hinos 1 a 30; letras pendentes do 61, 62, 185, 189, 198, 238 e 475. **(depende do responsável)**
-- [ ] **I-22 (tela bloqueada):** MediaSession (controles na tela de bloqueio); o teste longo e o "hino todo" com as pausas de 2 s não foram registrados.
+- [ ] **I-22 (tela bloqueada):** o teste longo e o "hino todo" com as pausas de 2 s não foram registrados.
 - [ ] **I-24 (Ajustes em cartões):** nada de função.
 - [ ] **I-28 (abas da tela inicial):** a rolagem de cada aba não tem teste de ponta a ponta; confirmar a ordem das abas (Hinos primeiro).
 

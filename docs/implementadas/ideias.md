@@ -95,7 +95,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
   [`../licencas-de-terceiros.md`](../licencas-de-terceiros.md), `src/lib/sons/`, `src/lib/realista.ts` (`ganho`),
   `tools/preparar-sons.py`, `tools/renderizar-banco.mjs`, `tools/montar-manifesto-sons.py`, `tools/analisar-timbres.py`
   (`--calibrar`), `tests/realista.test.ts`, `tests/sons-extrair.test.ts`. **PRs #9, #10, #11, #16.**
-- **Pendente:** hospedagem em GitHub Releases; flugelhorn e bombardino gravados (nenhum banco livre os tem); registrar o teste de
+- **Depois (2026-11-24, PR #156):** os sons gravados passaram a ser hospedados num GitHub Release (ver [`../pacote-de-sons.md`](../pacote-de-sons.md)). **Pendente:** flugelhorn e bombardino gravados (nenhum banco livre os tem); registrar o teste de
   baixar, instalar e remover.
 
 ## I-09 — Mostrar em que parte do hino se está
@@ -174,7 +174,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 - **O que virou:** um **serviço em primeiro plano** de mídia (`ServicoAudio.kt`, com notificação que mostra o hino e tem o botão "Parar") e `WAKE_LOCK` parcial, ligados e desligados pelo estado da reprodução. **Confirmado
   no celular do responsável (2026-11-19):** o hino segue tocando com a tela bloqueada.
 - **Onde:** `src-tauri/gen/android/` (`ServicoAudio.kt`, `PonteServico.kt`), `src/lib/servico.ts`, `src/routes/+layout.svelte`. **PR #68.**
-- **Pendente:** MediaSession (controles na tela de bloqueio além do "Parar"); o teste longo e o "hino todo" com as pausas de 2 s não foram registrados; o emulador não imita as economias de bateria dos fabricantes.
+- **Depois:** a `MediaSession` (controles na tela de bloqueio além do "Parar") entrou com a notificação de mídia (`SessaoDeMidia.kt`; ver I-47). **Pendente:** o teste longo e o "hino todo" com as pausas de 2 s não foram registrados; o emulador não imita as economias de bateria dos fabricantes.
 
 ## I-24 — Ajustes em cartões, com o cartão Conteúdo
 - **O que virou:** Ajustes em **cartões** recolhíveis (Aparência, Idioma, Conteúdo, Sobre, Créditos), com o estado numa linha de cima; o cartão **Conteúdo** reúne hinário, partituras e sons; os cartões abertos são
