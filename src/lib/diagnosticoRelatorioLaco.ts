@@ -33,6 +33,19 @@ function notas(bruto: unknown): NotaDoLaco[] | undefined {
 
 const formato = (v: unknown): string | null => (typeof v === "string" && FORMATO.test(v) ? v : null);
 
+/** As medidas numéricas do laço (arredondadas; o que não for número some). */
+function medidasDoLaco(o: Record<string, unknown>) {
+  return {
+    segundos: num(o.segundos, 1) ?? undefined,
+    bytes: num(o.bytes, 0) ?? undefined,
+    nivelDb: num(o.nivelDb, 1) ?? undefined,
+    snrDb: num(o.snrDb, 1) ?? undefined,
+    rmsDb: num(o.rmsDb, 1) ?? undefined,
+    leituras: num(o.leituras, 0) ?? undefined,
+    corretas: num(o.corretas, 0) ?? undefined,
+  };
+}
+
 /** Copia o laço campo a campo pela lista branca; sem resultado reconhecido, null. */
 export function laco(bruto: unknown): LacoDoDiagnostico | null {
   const o = obj(bruto);
@@ -44,13 +57,7 @@ export function laco(bruto: unknown): LacoDoDiagnostico | null {
     erro: doConjunto(o.erro, ERROS) ?? undefined,
     formato: formato(o.formato),
     sessaoAntes: doConjunto(o.sessaoAntes, SESSOES),
-    segundos: num(o.segundos, 1) ?? undefined,
-    bytes: num(o.bytes, 0) ?? undefined,
-    nivelDb: num(o.nivelDb, 1) ?? undefined,
-    snrDb: num(o.snrDb, 1) ?? undefined,
-    rmsDb: num(o.rmsDb, 1) ?? undefined,
-    leituras: num(o.leituras, 0) ?? undefined,
-    corretas: num(o.corretas, 0) ?? undefined,
+    ...medidasDoLaco(o),
     midiDetectado: num(o.midiDetectado, 0),
     centsMediana: num(o.centsMediana, 1),
     notas: notas(o.notas),
