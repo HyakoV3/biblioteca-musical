@@ -1,0 +1,50 @@
+<script lang="ts">
+  import Cartao from "./Cartao.svelte";
+  import Icone from "./Icone.svelte";
+  import Segmentado from "./Segmentado.svelte";
+  import { i18n } from "./i18n/index.svelte";
+  import { ALTURAS, LADOS } from "./posicaoTroca";
+  import { posicaoTroca } from "./posicaoTroca.svelte";
+
+  // O cartão "Troca rápida" de Ajustes (I-49): o lado e a altura do botão de troca rápida. Começa fechado e não é lembrado; `aoAlternar` avisa o acordeão de Ajustes.
+  let { aoAlternar }: { aoAlternar: (aberto: boolean) => void } = $props();
+
+  const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
+  let aberto = $state(false);
+</script>
+
+<!-- O botão de troca rápida (I-49) NÃO aparece nesta tela, então o cartão traz um mini-celular com o botão no lugar escolhido (decorativo: o lado e a altura em texto estão nos controles).
+     Mexe no mesmo estado do arrasto por toque longo, para quem não consegue o gesto. -->
+<Cartao name="ajustes" id="cartao-troca" titulo={t("ajustes.troca")} resumo={`${t(`troca.lado.${posicaoTroca.atual.lado}`)} · ${t(`troca.altura.${posicaoTroca.atual.altura}`)}`} bind:aberto {aoAlternar}>
+  <div class="troca-previa">
+    <div class="mini-celular" aria-hidden="true">
+      <span class="mini-botao" data-lado={posicaoTroca.atual.lado} data-altura={posicaoTroca.atual.altura}><Icone nome="trocar" tamanho={18} /></span>
+    </div>
+    <p class="meta">{t("ajustes.troca_explica")}</p>
+  </div>
+  <p class="rotulo-grupo" id="rotulo-troca-lado">{t("ajustes.troca_lado")}</p>
+  <fieldset class="grupo-segmentado" aria-labelledby="rotulo-troca-lado">
+    <Segmentado nome="troca-lado" valor={posicaoTroca.atual.lado} opcoes={LADOS.map((id) => ({ valor: id, rotulo: t(`troca.lado.${id}`) }))} aoEscolher={(id) => (posicaoTroca.atual = { ...posicaoTroca.atual, lado: id })} />
+  </fieldset>
+  <p class="rotulo-grupo" id="rotulo-troca-altura">{t("ajustes.troca_altura")}</p>
+  <fieldset class="grupo-segmentado" aria-labelledby="rotulo-troca-altura">
+    <Segmentado nome="troca-altura" valor={posicaoTroca.atual.altura} opcoes={ALTURAS.map((id) => ({ valor: id, rotulo: t(`troca.altura.${id}`) }))} aoEscolher={(id) => (posicaoTroca.atual = { ...posicaoTroca.atual, altura: id })} />
+  </fieldset>
+  <p class="meta">{t("ajustes.troca_dica")}</p>
+</Cartao>
+
+<style>
+  .rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
+  .rotulo-grupo:first-of-type { margin-top: 0.4rem; }
+  .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
+  /* O mini-celular do botão de troca: uma moldura 9:16 com o botão em uma das 6 posições (lado x altura), do tamanho real em proporção. */
+  .troca-previa { display: flex; align-items: center; gap: var(--espaco-g); margin-bottom: 0.25rem; }
+  .troca-previa .meta { margin: 0; }
+  .mini-celular { position: relative; flex: none; width: 4.5rem; aspect-ratio: 9 / 16; box-sizing: border-box; border: 0.125rem solid var(--suave); border-radius: 0.6rem; background: var(--superficie); }
+  .mini-botao { position: absolute; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ouro-linha); color: var(--texto); }
+  .mini-botao[data-lado="esquerda"] { left: 0.25rem; }
+  .mini-botao[data-lado="direita"] { right: 0.25rem; }
+  .mini-botao[data-altura="alta"] { top: 12%; }
+  .mini-botao[data-altura="media"] { top: calc(50% - 0.75rem); }
+  .mini-botao[data-altura="baixa"] { bottom: 14%; }
+</style>
