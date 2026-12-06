@@ -93,6 +93,11 @@ impl Trabalho<'_, '_> {
         Ok(())
     }
 
+    /// O zip traz o retrato do hino `numero`.
+    fn retrato_no_zip(&self, numero: u32) -> bool {
+        (self.p.svgs.iter()).any(|&(m, v, _)| m == numero && v == Variante::Retrato)
+    }
+
     /// Decide, sem ler o zip, se a partitura é pulada, recusada ou tratada.
     fn decidir(&self, numero: u32, variante: Variante) -> Destino {
         // A paisagem de um hino cujo retrato veio no zip e NÃO entrou (o hinário não tem o hino, ou o retrato foi recusado por outro motivo)
@@ -100,12 +105,7 @@ impl Trabalho<'_, '_> {
         // "hinos 77, 77".
         let sem_retrato_aceito =
             variante == Variante::Paisagem && !self.estado.aceitas.contains(&numero);
-        let retrato_no_zip = self
-            .p
-            .svgs
-            .iter()
-            .any(|&(m, v, _)| m == numero && v == Variante::Retrato);
-        if sem_retrato_aceito && retrato_no_zip {
+        if sem_retrato_aceito && self.retrato_no_zip(numero) {
             return Destino::Pular;
         }
         if !self.p.hinos.contains(&numero) {
@@ -125,11 +125,7 @@ impl Trabalho<'_, '_> {
             Destino::Recusar(motivo) => return Ok(Some(motivo)),
             Destino::Tratar => {}
         }
-        let texto = match self.ler_texto(i)? {
-            Ok(texto) => texto,
-            Err(motivo) => return Ok(Some(motivo)),
-        };
-        let limpo = match svg::limpar(&texto) {
+        let limpo = match self.ler_texto(i)?.and_then(|texto| svg::limpar(&texto)) {
             Ok(limpo) => limpo,
             Err(motivo) => return Ok(Some(motivo)),
         };

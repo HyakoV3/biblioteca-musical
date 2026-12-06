@@ -7,7 +7,7 @@ use super::preparo::{Preparo, preparar};
 use super::tipos::{Limites, Recusada, gravar};
 use std::collections::HashSet;
 use std::io::Cursor;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use zip::ZipArchive;
 
 /// O que `instalar_tom` precisa saber do pacote já lido: o destino, os SVG do zip, os hinos aceitos, a marca e os limites.
@@ -27,10 +27,7 @@ pub(super) fn instalar_tom(
 ) -> Result<(Vec<u32>, Vec<Recusada>), String> {
     let destino = material.destino;
     std::fs::create_dir_all(destino.dir.join("partituras")).map_err(gravar)?;
-    let novo = destino
-        .dir
-        .join("partituras")
-        .join(format!("{}.novo", destino.tom));
+    let novo = pasta_de_preparo(destino);
     let preparo = Preparo {
         svgs: material.svgs,
         hinos: material.hinos,
@@ -43,6 +40,11 @@ pub(super) fn instalar_tom(
     })?;
     trocar_pastas(destino, &novo, !aceitas.is_empty())?;
     Ok((aceitas, recusadas))
+}
+
+/// `partituras/<tom>.novo`: onde as partituras do tom são montadas antes da troca.
+fn pasta_de_preparo(destino: Destino) -> PathBuf {
+    (destino.dir.join("partituras")).join(format!("{}.novo", destino.tom))
 }
 
 /// Prepara as partituras; se falhar, a pasta de preparo não fica para trás.

@@ -45,19 +45,25 @@ pub fn numeros(dir: &Path, id: &str, tom: &str) -> Result<Vec<u32>, String> {
     if ler_marca(&pasta)?.as_deref() != Some(marca(id).as_str()) {
         return Ok(Vec::new());
     }
+    let mut v = numeros_da_pasta(&pasta)?;
+    v.sort_unstable();
+    v.dedup();
+    Ok(v)
+}
+
+/// Os números dos SVG de retrato que a pasta do tom tem (fora de ordem); falha de leitura é erro.
+fn numeros_da_pasta(pasta: &Path) -> Result<Vec<u32>, String> {
     let falha = |e: std::io::Error| {
         erro(
             "partituras_ler",
-            &[format!("{}: {e}", hinario::nome_de(&pasta))],
+            &[format!("{}: {e}", hinario::nome_de(pasta))],
         )
     };
     let mut v = Vec::new();
-    for entrada in std::fs::read_dir(&pasta).map_err(falha)? {
+    for entrada in std::fs::read_dir(pasta).map_err(falha)? {
         let nome = entrada.map_err(falha)?.file_name();
         v.extend(numero_do_retrato(&nome.to_string_lossy()));
     }
-    v.sort_unstable();
-    v.dedup();
     Ok(v)
 }
 
