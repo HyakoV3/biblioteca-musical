@@ -107,14 +107,16 @@ def cmd_preparar(args: argparse.Namespace) -> int:
     sugestao = proxima_versao(atual, commits)
     if sugestao is None and not args.versao:
         sys.exit(f"nenhum commit depois de {tag}: nada a lançar.")
-    versao, corpo = mostrar_plano(atual, tag, commits, args)
+    plano = mostrar_plano(atual, tag, commits, args)
     if not args.aplicar:
         print("Nada foi gravado (simulação). Para valer, acrescente --aplicar.")
         return 0
-    return aplicar_preparo(versao, corpo, args.sem_tezcat)
+    return aplicar_preparo(plano, args.sem_tezcat)
 
 
-def aplicar_preparo(versao: str, corpo: str, sem_tezcat: bool) -> int:
+def aplicar_preparo(plano: tuple, sem_tezcat: bool) -> int:
+    """Abre a branch e a PR do bump; `plano` é (versão, corpo da PR), como o mostrar_plano devolve."""
+    versao, corpo = plano
     conferir_arvore_limpa()
     conferir_na_main_atualizada()
     bump.exigir_tzt(sem_tezcat)
@@ -194,10 +196,8 @@ def baixar_e_conferir(tag: str, versao: str) -> list[str]:
     with tempfile.TemporaryDirectory() as pasta:
         rodar("gh", "release", "download", tag, "--dir", pasta)
         problemas = conferir_soma(Path(pasta))
-        if shutil.which("apksigner"):
-            print(rodar("apksigner", "verify", "--print-certs", str(Path(pasta) / f"bibliotecamusical-{versao}.apk")).strip())
-        else:
-            print("apksigner não encontrado: o certificado não foi conferido (o release.yml já roda o `apksigner verify`).")
+        apk = Path(pasta) / f"bibliotecamusical-{versao}.apk"
+        print(rodar("apksigner", "verify", "--print-certs", str(apk)).strip() if shutil.which("apksigner") else "apksigner não encontrado: o certificado não foi conferido (o release.yml já roda o `apksigner verify`).")
     return problemas
 
 

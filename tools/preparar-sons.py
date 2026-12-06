@@ -124,7 +124,8 @@ def preparar_instrumento(arq: Path, saida, faixa):
     }
 
 
-def _gravar_manifesto(args, lista, saida):
+def _gravar_manifesto(args, lista):
+    saida = args.saida.expanduser()
     manifesto = {"versao": 1, "pacote": args.pacote, "banco": args.banco, "faixa": list(args.faixa), "arquivos": lista}
     (saida / "manifesto.json").write_text(json.dumps(manifesto, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     total = sum(a["bytes"] for a in lista)
@@ -140,7 +141,7 @@ def main():
     nomes = ", ".join(a["instrumento"] for a in lista)
     if not aplicar_ou_simular(args.aplicar, f"prepararia {len(lista)} instrumento(s) ({nomes}) em {saida}, mais o manifesto.json"):
         return
-    _gravar_manifesto(args, lista, saida)
+    _gravar_manifesto(args, lista)
 
 
 if __name__ == "__main__":

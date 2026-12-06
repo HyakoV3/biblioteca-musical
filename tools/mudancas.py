@@ -76,13 +76,18 @@ def lista(assuntos: list[str], limite: int = LIMITE) -> str:
     return "### Mudanças\n\n" + "\n\n".join(blocos) + "\n\n" if blocos else ""
 
 
+def _titulo(texto: str, versao: str):
+    """O título `## [versão]` do CHANGELOG (com a linha em branco que o segue), ou None."""
+    return re.search(rf"^## \[{re.escape(versao)}\][^\r\n]*\r?\n(\r?\n)?", texto, flags=re.MULTILINE)
+
+
 def inserir(nova: str, bloco: str) -> None:
     """Põe a lista de mudanças logo abaixo do título da versão (antes do bloco do Tezcat), uma vez só."""
     caminho = RAIZ / "CHANGELOG.md"
     if not bloco or not caminho.exists():
         return
     texto = caminho.read_bytes().decode("utf-8")
-    m = re.search(rf"^## \[{re.escape(nova)}\][^\r\n]*\r?\n(\r?\n)?", texto, flags=re.MULTILINE)
+    m = _titulo(texto, nova)
     if not m:
         print(f"CHANGELOG.md sem o título da versão {nova}: a seção Mudanças não foi escrita.", file=sys.stderr)
         return
@@ -110,11 +115,11 @@ def versoes_do_changelog() -> list[str]:
 
 def sem_lista(versao: str) -> bool:
     texto = texto_do_changelog()
-    m = re.search(rf"^## \[{re.escape(versao)}\][^\r\n]*\r?\n(\r?\n)?", texto, flags=re.MULTILINE)
+    m = _titulo(texto, versao)
     return bool(m) and not texto[m.end():].startswith("### Mudanças")
 
 
-def avisar_sem_tag(pares: list[tuple[str, str | None, str | None]]) -> None:
+def avisar_sem_tag(pares: list[tuple]) -> None:
     """Para um checkout raso (sem `git fetch --tags`) não parecer "tudo preenchido": as versões sem tag (ou sem a da anterior) vão para stderr."""
     faltam = [v for v, de, ate in pares if not (de and ate)]
     if faltam:
@@ -141,14 +146,19 @@ def resumo(aplicar: bool, n: int) -> str:
     return "Gravado." if aplicar else "Nada foi gravado (simulação). Para valer, acrescente --aplicar."
 
 
+def _mostrar_e_inserir(feita: tuple, aplicar: bool) -> None:
+    versao, de, ate, bloco = feita
+    print(f"{versao} ({de}..{ate}): {bloco.count(chr(10) + '* ')} item(ns){' (com corte)' if '… e mais' in bloco else ''}")
+    if aplicar:
+        inserir(versao, bloco)
+
+
 def preencher_historico(aplicar: bool) -> int:
     """Põe a lista de mudanças nas versões antigas do CHANGELOG que não têm, pelas tags (da última tag da versão de baixo até a última tag da própria versão).
     Sem `aplicar` só mostra. Devolve quantas versões mudaram (ou mudariam)."""
     feitas = a_preencher()
-    for versao, de, ate, bloco in feitas:
-        print(f"{versao} ({de}..{ate}): {bloco.count(chr(10) + '* ')} item(ns){' (com corte)' if '… e mais' in bloco else ''}")
-        if aplicar:
-            inserir(versao, bloco)
+    for feita in feitas:
+        _mostrar_e_inserir(feita, aplicar)
     print(resumo(aplicar, len(feitas)))
     return len(feitas)
 

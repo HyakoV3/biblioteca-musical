@@ -40,11 +40,12 @@ def proxima_versao(atual: str, commits: list[Commit]) -> tuple[str, str] | None:
     for vale, nova, motivo in REGRAS_DE_VERSAO:
         if vale(maior, quebrou, tipos):
             return nova(maior, menor), motivo
-    return _sugestao_de_patch(maior, menor, patch, tipos)
+    return _sugestao_de_patch((maior, menor, patch), tipos)
 
 
-def _sugestao_de_patch(maior: int, menor: int, patch: int, tipos: set[str]) -> tuple[str, str]:
-    """Sem mudança incompatível (nem feat a partir do 1.0), sobe só o patch; o motivo diz o que há."""
+def _sugestao_de_patch(versao: tuple, tipos: set[str]) -> tuple[str, str]:
+    """Sem mudança incompatível (nem feat a partir do 1.0), sobe só o patch; o motivo diz o que há. `versao` é (maior, menor, patch)."""
+    maior, menor, patch = versao
     motivo = "há " + "/".join(sorted(tipos & TIPOS_DE_PATCH)) if tipos & TIPOS_DE_PATCH else "só mudanças menores (docs, chore, ci...)"
     return f"{maior}.{menor}.{patch + 1}", motivo + (" (no 0.x o feat sobe só o patch)" if maior == 0 and "feat" in tipos else "")
 
@@ -80,20 +81,24 @@ def nome_da_tag(versao: str, rc: int | None) -> str:
     return f"v{versao}" if rc is None else f"v{versao}-rc{rc}"
 
 
+def _problema_da_linha(pasta: Path, linha: str) -> str | None:
+    """O problema de uma linha do SHA256SUMS (arquivo que falta ou soma que não bate), ou None se está certa ou vazia."""
+    soma, _, nome = linha.partition("  ")
+    nome = nome.strip().lstrip("*")
+    if not nome:
+        return None
+    alvo = pasta / nome
+    if not alvo.is_file():
+        return f"{nome}: listado no SHA256SUMS, mas não baixado"
+    if hashlib.sha256(alvo.read_bytes()).hexdigest() != soma:
+        return f"{nome}: a soma não bate"
+    return None
+
+
 def conferir_soma(pasta: Path) -> list[str]:
     """Os problemas do SHA256SUMS: arquivo que falta ou cuja soma não bate. Vazio = tudo certo."""
-    problemas = []
-    for linha in (pasta / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
-        soma, _, nome = linha.partition("  ")
-        nome = nome.strip().lstrip("*")
-        if not nome:
-            continue
-        alvo = pasta / nome
-        if not alvo.is_file():
-            problemas.append(f"{nome}: listado no SHA256SUMS, mas não baixado")
-        elif hashlib.sha256(alvo.read_bytes()).hexdigest() != soma:
-            problemas.append(f"{nome}: a soma não bate")
-    return problemas
+    achados = [_problema_da_linha(pasta, linha) for linha in (pasta / "SHA256SUMS").read_text(encoding="utf-8").splitlines()]
+    return [p for p in achados if p]
 
 
 def faltam_artefatos(nomes: list[str], versao: str) -> list[str]:

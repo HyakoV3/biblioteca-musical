@@ -37,19 +37,23 @@ def nome_no_zip(n: int, paisagem: bool) -> str:
     return f"partituras/hino-{n}{'-paisagem' if paisagem else ''}.svg"
 
 
-def _acrescentar_svg(z: zipfile.ZipFile, chave, caminho):
-    """Põe um SVG no zip com data e permissões fixas (é o que torna o zip reproduzível)."""
-    n, paisagem = chave
+def _acrescentar_svg(z: zipfile.ZipFile, item):
+    """Põe um SVG no zip com data e permissões fixas (é o que torna o zip reproduzível). `item` é ((número, paisagem), caminho)."""
+    (n, paisagem), caminho = item
     info = zipfile.ZipInfo(nome_no_zip(n, paisagem), DATA_FIXA)
     info.compress_type = zipfile.ZIP_DEFLATED
     info.external_attr = 0o644 << 16
     z.writestr(info, Path(caminho).read_bytes(), compresslevel=9)
 
 
+def _acrescentar_todos(z: zipfile.ZipFile, svgs: dict):
+    for item in sorted(svgs.items()):
+        _acrescentar_svg(z, item)
+
+
 def _gravar_zip(arquivo: Path, svgs: dict):
     with zipfile.ZipFile(arquivo, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for chave in sorted(svgs):
-            _acrescentar_svg(z, chave, svgs[chave])
+        _acrescentar_todos(z, svgs)
 
 
 def escrever_zip(destino: Path, svgs: dict):
@@ -62,24 +66,29 @@ def escrever_zip(destino: Path, svgs: dict):
         tmp.unlink(missing_ok=True)
 
 
+def _coletar_um(p: Path, svgs: dict):
+    """Põe o arquivo em `svgs` se o nome é aceito; um .svg com outro nome é ignorado com um aviso."""
+    chave = numero_do_svg(p.name)
+    if chave is not None and p.is_file():
+        svgs[chave] = p
+    elif p.suffix == ".svg":
+        print(f"aviso: {p.name} ignorado (o nome precisa ser hino-<número>.svg ou hino-<número>-paisagem.svg, sem zero à esquerda)", file=sys.stderr)
+
+
 def coletar_svgs(pasta: Path) -> dict:
     """{(número, paisagem): caminho} dos SVG com nome aceito; os outros .svg são ignorados com um aviso."""
     svgs = {}
     for p in sorted(pasta.iterdir()):
-        chave = numero_do_svg(p.name)
-        if chave is not None and p.is_file():
-            svgs[chave] = p
-        elif p.suffix == ".svg":
-            print(f"aviso: {p.name} ignorado (o nome precisa ser hino-<número>.svg ou hino-<número>-paisagem.svg, sem zero à esquerda)", file=sys.stderr)
+        _coletar_um(p, svgs)
     return svgs
 
 
 def descartar_paisagens_orfas(svgs: dict):
     """Tira (com aviso) a paisagem de hino sem retrato: o app a recusaria."""
-    for (n, paisagem) in sorted(svgs):
-        if paisagem and (n, False) not in svgs:
-            print(f"aviso: hino-{n}-paisagem.svg ignorado (falta o hino-{n}.svg, o de retrato: o app recusaria a paisagem sozinha)", file=sys.stderr)
-            del svgs[(n, True)]
+    orfas = [n for (n, paisagem) in sorted(svgs) if paisagem and (n, False) not in svgs]
+    for n in orfas:
+        print(f"aviso: hino-{n}-paisagem.svg ignorado (falta o hino-{n}.svg, o de retrato: o app recusaria a paisagem sozinha)", file=sys.stderr)
+        del svgs[(n, True)]
 
 
 def resumo(saida: Path, svgs: dict) -> str:

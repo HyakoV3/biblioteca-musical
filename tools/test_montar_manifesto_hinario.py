@@ -11,14 +11,13 @@ _spec.loader.exec_module(mod)
 LINK = "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/hinario-abc.json"
 
 
-def _hinario(tmp_path, nome="hinario-001.json", corpo=None):
-    p = tmp_path / nome
+def _hinario(p, corpo=None):
     p.write_text(json.dumps(corpo or {"hinario": {"id": "x", "nome": "X"}, "hinos": []}), encoding="utf-8")
     return p
 
 
 def test_monta_o_manifesto_com_nome_tamanho_e_sha(tmp_path):
-    p = _hinario(tmp_path)
+    p = _hinario(tmp_path / "hinario-001.json")
     m = mod.montar(LINK, p)
     assert m["pacote"]["arquivo"] == "hinario-001.json"
     assert m["pacote"]["bytes"] == p.stat().st_size
@@ -28,18 +27,18 @@ def test_monta_o_manifesto_com_nome_tamanho_e_sha(tmp_path):
 @pytest.mark.parametrize("link", ["http://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/y.json", "https://exemplo.com/x", "https://github.com.mau.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/y.json", "https://fb.hm.hv2.xyz/public/api/resources/download?hash=abc", "https://", "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/a b", "https://github.com/outro/repo/releases/download/x/y.json", "https://github.com/HyakoV3/biblioteca-musical-pacotes/raw/main/y.json", "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/../../../outro/repo/raw/x.json", "https://usuario@github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/a/b.json", "https://github.com:444/HyakoV3/biblioteca-musical-pacotes/releases/download/a/b.json", "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/%2e%2e/b.json"])
 def test_recusa_link_fora_do_servidor_permitido_ou_malformado(tmp_path, link):
     with pytest.raises(ValueError):
-        mod.montar(link, _hinario(tmp_path))
+        mod.montar(link, _hinario(tmp_path / "hinario-001.json"))
 
 
 def test_recusa_arquivo_que_o_app_recusaria(tmp_path):
     with pytest.raises(ValueError):
-        mod.montar(LINK, _hinario(tmp_path, nome="hinario-001.txt"))
+        mod.montar(LINK, _hinario(tmp_path / "hinario-001.txt"))
     ruim = tmp_path / "hinario-002.json"
     ruim.write_bytes(b"\xff\xfe\x00")
     with pytest.raises(ValueError):
         mod.montar(LINK, ruim)
     with pytest.raises(ValueError):
-        mod.montar(LINK, _hinario(tmp_path, nome="hinario-003.json", corpo={"outra": 1}))
+        mod.montar(LINK, _hinario(tmp_path / "hinario-003.json", {"outra": 1}))
 
 
 def test_recusa_hinario_acima_do_limite_do_app(tmp_path):
@@ -51,7 +50,7 @@ def test_recusa_hinario_acima_do_limite_do_app(tmp_path):
 
 def test_aceita_o_release_do_repositorio_de_pacotes(tmp_path):
     link = "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/hinario-x/hinario-x.json"
-    assert mod.montar(link, _hinario(tmp_path))["pacote"]["url"] == link
+    assert mod.montar(link, _hinario(tmp_path / "hinario-001.json"))["pacote"]["url"] == link
 
 
 def test_saida_que_nao_da_para_gravar_sai_com_erro_e_codigo_2(tmp_path, capsys, monkeypatch):

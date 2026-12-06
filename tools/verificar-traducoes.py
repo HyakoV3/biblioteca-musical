@@ -32,8 +32,9 @@ def codigos_de_idioma():
     return sorted(p.stem for p in PASTA.glob("*.ts") if re.fullmatch(r"[a-z]{2,3}(-[A-Za-z0-9]+)?", p.stem))
 
 
-def problemas_de_chaves(c, d, ref):
+def problemas_de_chaves(c, dicts):
     """Chaves faltando ou sobrando de um idioma em relação à referência."""
+    d, ref = dicts[c], dicts[REFERENCIA]
     problemas = [f"{c}: falta a chave {k!r}" for k in sorted(set(ref) - set(d))]
     problemas += [f"{c}: chave {k!r} não existe em {REFERENCIA}" for k in sorted(set(d) - set(ref))]
     return problemas
@@ -46,8 +47,9 @@ def problema_de_parametros(onde, valor_ref, valor):
     return f"{onde} tem parâmetros {parametros(valor)}, esperado {parametros(valor_ref)}"
 
 
-def problemas_de_parametros(c, d, ref):
+def problemas_de_parametros(c, dicts):
     """Textos de um idioma cujos parâmetros diferem dos do português (só nas chaves comuns)."""
+    d, ref = dicts[c], dicts[REFERENCIA]
     achados = (problema_de_parametros(f"{c}: {k!r}", v, d[k]) for k, v in ref.items() if k in d)
     return [p for p in achados if p]
 
@@ -58,13 +60,13 @@ def problemas_de_plural(c, d):
     return [f"{c}: a chave de plural {b!r} não tem a forma '.outros'" for b in sorted(bases) if f"{b}.outros" not in d]
 
 
-def problemas_do_idioma(c, d, ref):
+def problemas_do_idioma(c, dicts):
     """Todos os problemas de um idioma, na ordem: chaves, parâmetros, plurais."""
     problemas = []
     if c != REFERENCIA:
-        problemas += problemas_de_chaves(c, d, ref)
-        problemas += problemas_de_parametros(c, d, ref)
-    return problemas + problemas_de_plural(c, d)
+        problemas += problemas_de_chaves(c, dicts)
+        problemas += problemas_de_parametros(c, dicts)
+    return problemas + problemas_de_plural(c, dicts[c])
 
 
 def listar_problemas(problemas):
@@ -82,8 +84,7 @@ def imprimir_resumo(codigos, dicts):
 def main():
     codigos = codigos_de_idioma()
     dicts = {c: ler(c) for c in codigos}
-    ref = dicts[REFERENCIA]
-    problemas = [p for c, d in dicts.items() for p in problemas_do_idioma(c, d, ref)]
+    problemas = [p for c in dicts for p in problemas_do_idioma(c, dicts)]
 
     imprimir_resumo(codigos, dicts)
     if problemas:

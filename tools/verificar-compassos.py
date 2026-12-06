@@ -37,15 +37,17 @@ def itens_do_zip(arquivo: Path):
         return [(n, z.read(n).decode("utf-8")) for n in z.namelist() if NOME.search(n)]
 
 
+def _chave_do_nome(nome: str):
+    """(número, paisagem) do nome de um SVG de partitura, ou None se o nome não é de partitura."""
+    m = NOME.search(nome)
+    return (int(m.group(1)), m.group(2) is not None) if m else None
+
+
 def ler_svgs(origem: Path) -> dict:
     """{(número, paisagem): texto do SVG} de uma pasta ou de um zip."""
-    svgs = {}
     itens = itens_da_pasta(origem) if origem.is_dir() else itens_do_zip(origem)
-    for nome, texto in itens:
-        m = NOME.search(nome)
-        if m:
-            svgs[(int(m.group(1)), m.group(2) is not None)] = texto
-    return svgs
+    chaves = ((_chave_do_nome(nome), texto) for nome, texto in itens)
+    return {chave: texto for chave, texto in chaves if chave}
 
 
 def maior_indice(compassos: dict):
@@ -56,11 +58,11 @@ def maior_indice(compassos: dict):
 
 def problemas_do_hino(n, maior: int, contagem: dict) -> list:
     """Problemas de um hino, dado o maior índice de `compassos` e {paisagem: compassos do SVG}."""
-    problemas = []
-    for paisagem, quantos in contagem.items():
-        nome = "paisagem" if paisagem else "retrato"
-        if maior + 1 > quantos:
-            problemas.append(f"hino {n} ({nome}): o `compassos` chega ao índice {maior}, mas o SVG desenha só {quantos} compassos")
+    problemas = [
+        f"hino {n} ({'paisagem' if paisagem else 'retrato'}): o `compassos` chega ao índice {maior}, mas o SVG desenha só {quantos} compassos"
+        for paisagem, quantos in contagem.items()
+        if maior + 1 > quantos
+    ]
     if len(set(contagem.values())) > 1:
         problemas.append(f"hino {n}: retrato e paisagem têm números diferentes de compassos ({contagem[False]} e {contagem[True]})")
     return problemas

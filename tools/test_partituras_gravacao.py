@@ -38,20 +38,19 @@ class Gravar(unittest.TestCase):
             self.assertEqual((saida / "hino-7.svg").read_bytes(), b"novo")
 
     def test_falha_na_escrita_no_meio_nao_deixa_arquivo_nem_temporario(self):
+        original = Path.write_bytes
+        chamadas = []
+
+        def falha_na_terceira(self, dados):
+            chamadas.append(self.name)
+            if len(chamadas) == 3:
+                raise OSError("disco cheio")
+            return original(self, dados)
+
         with tempfile.TemporaryDirectory() as t:
             saida = Path(t)
-            original = Path.write_bytes
-            chamadas = []
-
-            def falha_na_terceira(self, dados):
-                chamadas.append(self.name)
-                if len(chamadas) == 3:
-                    raise OSError("disco cheio")
-                return original(self, dados)
-
-            with mock.patch.object(Path, "write_bytes", falha_na_terceira):
-                with self.assertRaises(OSError):
-                    g.gravar(saida, {"a.svg": b"1", "b.svg": b"2", "c.svg": b"3", "d.svg": b"4"})
+            with mock.patch.object(Path, "write_bytes", falha_na_terceira), self.assertRaises(OSError):
+                g.gravar(saida, {"a.svg": b"1", "b.svg": b"2", "c.svg": b"3", "d.svg": b"4"})
             self.assertEqual(list(saida.iterdir()), [], "não pode sobrar nenhum dos quatro, nem o .tmp")
 
 if __name__ == "__main__":
