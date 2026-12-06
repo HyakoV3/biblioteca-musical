@@ -30,7 +30,10 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | Data | O que foi feito | Onde |
 |---|---|---|
 | 2026-11-26 | Store de reprodução testado no Vitest (runes compiladas pelo plugin do Svelte) | [operacao.md](implementadas/operacao.md), PR #202 |
+| 2026-12-02 | Página de download do APK no site (seção "Baixar" e `/baixar/github`; I-55) | [operacao.md](implementadas/operacao.md) |
 | 2026-12-03 | iOS: `.ipa` de aparelho sem assinatura no CI e no release (antes, 2026-12-02, build no simulador e, 2026-12-03, projeto Xcode versionado) | [operacao.md](implementadas/operacao.md) (PRs #385, #404, #457, #458) |
+| 2026-12-04 | README e descrição do repositório de pacotes corrigidos (sem o servidor próprio; I-31/I-34) | [operacao.md](implementadas/operacao.md) |
+| 2026-12-04 | Anel do último hino e anel de foco da lista deixam de ser cortados (#482, no app desde o rc33) | [operacao.md](implementadas/operacao.md) |
 | 2026-12-06 | Snap do Android Studio removido (o Toolbox ficou só com a instalação própria) | [operacao.md](implementadas/operacao.md) |
 | sem data registrada | App novo criado na Play Console com `app.bibliotecamusical` (rc23 em teste fechado; rc37 ao vivo) | [operacao.md](implementadas/operacao.md) |
 
