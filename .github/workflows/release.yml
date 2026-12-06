@@ -267,8 +267,9 @@ jobs:
             echo "::error::não consegui consultar o release ${GITHUB_REF_NAME}: $saida"
             exit 1
           fi
+          # Cada informação em seu parágrafo (linha em branco entre elas), para o texto do release ficar fácil de ler; o link do iOS sozinho na última linha, sem recuo (com recuo viraria bloco de código).
           notas="O APK e o AAB são assinados. Os hashes estão em SHA256SUMS."
-          if [ -n "${ipa:-}" ]; then notas="$notas O .ipa do iPhone NÃO está assinado e exige sideload (Sideloadly, AltStore ou Xcode): https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/ios-instalar-no-iphone.md"; fi
+          if [ -n "${ipa:-}" ]; then notas="$notas"$'\n\n'"O .ipa do iPhone NÃO está assinado e exige sideload (Sideloadly, AltStore ou Xcode):"$'\n\n'"https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/ios-instalar-no-iphone.md"; fi
           gh release create "${GITHUB_REF_NAME}" saida/* --verify-tag --title "Biblioteca Musical ${GITHUB_REF_NAME#v}" --generate-notes --notes "$notas" $pre
 
   play:
