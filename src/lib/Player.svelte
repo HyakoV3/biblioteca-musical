@@ -153,7 +153,7 @@
   // Duração prevista do "hino todo" (introdução, vezes e pausas) no andamento escolhido.
   const duracaoPrevista = $derived.by(() => {
     const pausa = (PAUSA_ENTRE_PARTES_S * cfg.andamento) / 60;
-    const fim = partesDoTudo(hino, totalVezes, pausa).at(-1)?.fim ?? 0;
+    const fim = partesDoTudo(hino, { total: totalVezes, pausa }).at(-1)?.fim ?? 0;
     return (fim * 60) / Math.max(cfg.andamento, 1);
   });
   // Com partes, o nome para o leitor de tela diz que é o hino inteiro (para não se confundir com "Tocar: 1ª"), CONTÉM o texto visível e leva a duração, que o botão mostra dentro dele.
