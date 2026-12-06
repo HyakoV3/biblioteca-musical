@@ -1,13 +1,13 @@
 // Onde está a bolinha do metrônomo (I-20): funções PURAS sobre a fila de cliques já agendados e o instante visível.
 import type { Clique } from "./metronomoAgenda";
 
+/** O instante, o andamento (batidas por minuto) e quantas batidas tem o compasso. */
+export type Medida = { agora: number; bpm: number; compasso: number };
+
 /**
  * Onde está a bolinha na trilha do compasso, de 0 a 1 (0 = o início do 1º tempo; chega a 1 no fim do último, que é o 1º tempo seguinte). `fila` são os cliques já agendados e
  * `agora`, o instante visível (o relógio de áudio menos a latência de saída). Antes do primeiro clique soar, devolve null.
  */
-/** O instante, o andamento (batidas por minuto) e quantas batidas tem o compasso. */
-export type Medida = { agora: number; bpm: number; compasso: number };
-
 export function progressoNoCompasso(fila: readonly Clique[], { agora, bpm, compasso }: Medida): number | null {
   const c = cliqueAtual(fila, agora);
   if (!c || !(bpm > 0) || !(compasso >= 1)) return null;

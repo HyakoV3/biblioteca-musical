@@ -9,10 +9,10 @@ export const percentual = (v: number): number => Math.round(v * 100);
 /** A transposição depois de somar `d` semitons, presa a ±`TRANSPOSICAO_MAX`. */
 export const transposicaoApos = (atual: number, d: number): number => Math.min(TRANSPOSICAO_MAX, Math.max(-TRANSPOSICAO_MAX, atual + d));
 
-/** O instrumento de uma voz ao trocar o modo: mantém o instrumento quando há equivalente (flauta sintetizada <-> gravada); `instalados` são os gravados que servem à voz. */
 /** Para onde o modo vai (gravado ou não) e quais instrumentos gravados estão instalados. */
 export type ModoNovo = { gravado: boolean; instalados: readonly InstrumentoId[] };
 
+/** O instrumento de uma voz ao trocar o modo: mantém o instrumento quando há equivalente (flauta sintetizada <-> gravada); `instalados` são os gravados que servem à voz. */
 export function instrumentoAoMudarModo(atual: InstrumentoId, { gravado, instalados }: ModoNovo): InstrumentoId {
   if (!gravado) return ehRealista(atual) ? (sinteticoEquivalente(atual) ?? PADRAO) : atual;
   const par = gravadoEquivalente(atual);
