@@ -9,10 +9,12 @@ const banco = vi.hoisted(() => ({
   apagarTodas: vi.fn(),
 }));
 const foco = vi.hoisted(() => ({ recuperarFoco: vi.fn(async () => {}), focarVizinhoOuTitulo: vi.fn(), itemTemOFoco: vi.fn(() => true) }));
+const tocando = vi.hoisted(() => ({ gravacaoTocando: { pararSeFor: vi.fn(), parar: vi.fn(), atualizarMeta: vi.fn() } }));
 const copias = vi.hoisted(() => ({ apagarCopiasEnviadas: vi.fn(() => true) }));
 
 vi.mock("../src/lib/gravacoes", async (original) => ({ ...(await original<typeof import("../src/lib/gravacoes")>()), gravacoes: banco }));
 vi.mock("../src/lib/compartilhar", () => copias);
+vi.mock("../src/lib/gravacaoTocando.svelte", () => tocando);
 vi.mock("../src/lib/gravadorFoco", async (original) => ({ ...(await original<typeof import("../src/lib/gravadorFoco")>()), ...foco }));
 
 import { ListaDeGravacoes } from "../src/lib/gravadorLista.svelte";
@@ -68,11 +70,10 @@ describe("ListaDeGravacoes", () => {
   it("apagar uma tira da lista, do que toca e do 'novo', e manda o foco para o vizinho", async () => {
     lista.inserir(meta("b"));
     lista.inserir(meta("a", 2));
-    lista.tocandoId = "b";
     banco.apagar.mockResolvedValue(undefined);
     await lista.apagarUma("b");
     expect(ids(lista)).toEqual(["a"]);
-    expect(lista.tocandoId).toBeNull();
+    expect(tocando.gravacaoTocando.pararSeFor).toHaveBeenCalledWith(["b"]); // a que tocava e foi apagada cala
     expect(lista.novaId).toBe("a");
     expect(foco.focarVizinhoOuTitulo).toHaveBeenCalledWith("c");
     expect(lista.erroAcao).toBe(false);
@@ -92,11 +93,10 @@ describe("ListaDeGravacoes", () => {
     expect(await lista.atualizarUma("a", { titulo: "Novo" })).toBe(true);
     expect(lista.todas[0].titulo).toBe("Novo");
     expect(foco.recuperarFoco).toHaveBeenCalledWith("a", "b", true);
-    lista.tocandoId = "a";
     banco.atualizar.mockResolvedValueOnce(null);
     expect(await lista.atualizarUma("a", { favorita: true })).toBe(true);
     expect(ids(lista)).toEqual([]);
-    expect(lista.tocandoId).toBeNull();
+    expect(tocando.gravacaoTocando.atualizarMeta).toHaveBeenCalled();
     banco.atualizar.mockRejectedValueOnce(new Error("x"));
     expect(await lista.atualizarUma("a", { favorita: true })).toBe(false);
   });

@@ -16,6 +16,7 @@
   import { notacao } from "./notacao.svelte";
   import { oitavas } from "./oitavas.svelte";
   import { reproducao } from "./reproducao.svelte";
+  import { gravacaoTocando } from "./gravacaoTocando.svelte";
 
   // "Qual nota é essa?" (I-35): o app ouve o microfone e diz a nota que está soando, com os cents e as duas vizinhas (a de baixo e a de cima). O microfone só abre no toque em "Ouvir" e fecha
   // ao parar, ao sair da aba, ao ir para segundo plano, quando um hino começa, quando o Gravador começa a gravar e depois de 2 minutos sem som. Nada é gravado e nada sai do aparelho. Um som de cada vez:
@@ -84,6 +85,7 @@
     const minha = ++tentativa;
     erro = null;
     reproducao.parar();
+    gravacaoTocando.parar();
     aoComecar();
     estabilizador.reiniciar();
     suavizador.reiniciar();

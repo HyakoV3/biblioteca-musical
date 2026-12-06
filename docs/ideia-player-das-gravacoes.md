@@ -1,6 +1,6 @@
 # Ideia: player próprio para as gravações, no miniplayer do app (rascunho revisado, I-40)
 
-**Status:** rascunho **revisado** (2026-11-25): revisado por um subagente Opus 5 e conferido de novo contra o código. Nada foi implementado. Separo o que foi **conferido no código** e **lido na pesquisa** do que é **proposta minha**; o que não verifiquei está dito.
+**Status:** **implementada na v1** (2026-12-05, PR #521; ver "Decisões tomadas" no fim). Rascunho **revisado** (2026-11-25): revisado por um subagente Opus 5 e conferido de novo contra o código. Nada foi implementado. Separo o que foi **conferido no código** e **lido na pesquisa** do que é **proposta minha**; o que não verifiquei está dito.
 
 ## O pedido (2026-11-25, do responsável)
 
@@ -132,3 +132,18 @@ Confirmações de uma linha: o item ativo **mantém uma barra de tempo** (propos
 - MediaSession: [web.dev](https://web.dev/articles/media-session); [Chrome](https://developer.chrome.com/blog/media-session/); [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Media_Session_API).
 - Áudio em segundo plano: [Android media3, reprodução em segundo plano](https://developer.android.com/media/media3/session/background-playback); [Android 17, endurecimento do áudio em segundo plano](https://developer.android.com/about/versions/17/changes/bg-audio).
 - **Não verificado:** o comportamento do `<audio>`, do `preservesPitch` e do autoplay **no WebView do aparelho do responsável**; se o WebView mostra a notificação da MediaSession; se o som da gravação segue com o serviço de reprodução no ar; o seek em WebM longo; as faixas de versão por navegador (as tabelas divergem).
+
+## Decisões tomadas na implementação (2026-12-05)
+
+As perguntas abertas foram resolvidas pelo mais simples e coerente com o app; o responsável pode mudar qualquer uma.
+
+1. **Segundo plano:** opção B (o serviço de reprodução, só JavaScript), com **um único efeito** em `+layout.svelte`; o "Parar" da notificação para o hino e a gravação. O teste no aparelho continua pendente (roadmap de pendências, seção 7).
+2. **Gravar com uma gravação tocando:** **não**. Tocar uma gravação para a gravação em curso (como o hino sem fone); gravar para a que toca.
+3. **Tom de referência, "Qual nota é essa?" e metrônomo:** ao começar, **param** a gravação (como param o hino); tocar uma gravação para o metrônomo.
+4. **No fim da gravação:** o miniplayer **some**, como o do hino.
+5. **"Manter a tela ligada":** **vale** também para a gravação.
+6. **Gravações com mais de 1 h:** o limite do wake lock **fica aceito** na v1 (sem mudar o nativo); anotado nas pendências.
+7. **Velocidade, pular, A-B e lembrar o ponto:** **ficam para depois** do teste no aparelho; nada disso entrou.
+8. **A lista:** a gravação que toca **continua fixada no topo** com a marca "Tocando, fora do filtro" quando um filtro a esconde (o `tocandoId` agora vem do player global, e não do estado da lista), o que também mantém a barra de tempo à mão para o leitor de tela. Trocar de aba **não** para mais a gravação.
+9. **O título do miniplayer** vem de `nomeDaGravacao` ao vivo (renomear muda o título); o toque nele leva à aba Gravador.
+10. **O cartão "Sua gravação"** (não guardada) mantém o `<audio controls>` nativo.

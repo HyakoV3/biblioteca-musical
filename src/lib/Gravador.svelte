@@ -11,7 +11,7 @@
   import { PAGINA, SEM_FILTRO, agrupar, filtrar, janela, resumir, type Consulta, type Grupo } from "./organizar";
   import { i18n } from "./i18n/index.svelte";
   import { emCurso, type Resultado } from "./gravacaoEmCurso.svelte";
-  import { reproducao } from "./reproducao.svelte";
+  import { gravacaoTocando } from "./gravacaoTocando.svelte";
   import { type FiltroDeRuido } from "./filtroDeRuido";
   import { lerFiltroDeRuido, salvarFiltroDeRuido } from "./preferencias";
   import { textoDoErroDeGravar } from "./textoDoErroDeGravar";
@@ -61,7 +61,7 @@
   const naJanela = $derived(janela(filtradas, lista.mostrando));
   const idsNaJanela = $derived(new Set(naJanela.map((m) => m.id)));
   const grupos = $derived(agrupar(naJanela, agora));
-  const fixadas: Fixada[] = $derived(calcularFixadas({ novaId: lista.novaId, tocandoId: lista.tocandoId, todas: lista.todas, idsNaJanela, idsFiltradas }));
+  const fixadas: Fixada[] = $derived(calcularFixadas({ novaId: lista.novaId, tocandoId: gravacaoTocando.atual?.id ?? null, todas: lista.todas, idsNaJanela, idsFiltradas }));
   const linhas = $derived(montarLinhas(fixadas, grupos));
   const consultaAtiva = $derived(consulta.filtro !== "todas" || consulta.busca.trim() !== "");
   const rotulo = (g: Grupo) => rotuloDoGrupo(g, { hoje: t("gravador.grupo_hoje"), ontem: t("gravador.grupo_ontem"), semana: t("gravador.grupo_semana") }, i18n.idioma);
@@ -86,7 +86,7 @@
       erro = null;
       filtroFalhou = null;
       descartarPorEscolha();
-      lista.tocandoId = null; // uma gravação da lista que tocava também: o alto-falante entraria na nova
+      gravacaoTocando.parar(); // uma gravação da lista que tocava também: o alto-falante entraria na nova
     }
     const r = await emCurso.alternar(filtro);
     if (r && !r.cancelada) {
@@ -162,23 +162,11 @@
     return () => clearTimeout(id);
   });
 
-  /** Uma gravação da lista pausou ou terminou: deixa de ser a "que toca" (só se ainda era ela). */
-  function aoPararItem(id: string) {
-    if (lista.tocandoId === id) lista.tocandoId = null;
-  }
-
-  /** Uma gravação da lista começou a tocar: só ela toca, o hino cala e uma gravação em andamento PARA (o alto-falante entraria nela). */
-  function aoTocarItem(id: string) {
-    lista.tocandoId = id;
-    reproducao.parar();
-    if (emCurso.gravando) void emCurso.parar();
-  }
-
   $effect(() => {
     if (ativa) return;
     // Com o serviço do Android assumindo a gravação, ela SEGUE ao trocar de aba (gravar com o metrônomo no fone); o aviso das outras abas tem o Parar.
     if (!untrack(() => emCurso.gravando && emCurso.protegida)) void emCurso.sair(); // cancela um pedido de microfone que esperava, ou para a gravação, e DEVOLVE o microfone: o que já foi gravado fica
-    lista.tocandoId = null; // a aba saiu de cena: nenhuma gravação da lista segue tocando
+    // A gravação da lista que toca SEGUE ao trocar de aba (o miniplayer a mostra): o som é do player global (I-40).
   });
   // Os grupos por dia usam o "agora": renova ao voltar à aba e a cada minuto.
   $effect(() => {
@@ -254,7 +242,7 @@
           {#if l.tipo === "grupo"}
             <li class="grupo" role="presentation"><h3 class="titulo-grupo">{rotulo(l.grupo)}</h3></li>
           {:else}
-            <ItemGravacao meta={l.meta} marca={l.marca} tocandoId={lista.tocandoId} aoTocar={aoTocarItem} aoApagar={(id) => lista.apagarUma(id)} aoParar={aoPararItem} aoAtualizar={(id, m) => lista.atualizarUma(id, m)} />
+            <ItemGravacao meta={l.meta} marca={l.marca} aoApagar={(id) => lista.apagarUma(id)} aoAtualizar={(id, m) => lista.atualizarUma(id, m)} />
           {/if}
         {/each}
       </ul>

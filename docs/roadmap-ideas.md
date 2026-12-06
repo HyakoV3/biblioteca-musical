@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-30, I-39, I-40, I-43, I-44, I-45, I-46, I-47, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-41, I-42, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-25, I-30, I-39, I-43, I-44, I-45, I-46, I-47, I-50, I-51, I-52, I-59 e I-60). As que estavam feitas (I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-40, I-41, I-42, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`roadmap-implementadas.md`](roadmap-implementadas.md); os textos originais completos estão em
@@ -392,14 +392,6 @@ da linha 4 e "A Rocha" no fim da estrofe 2.
 
 ---
 
-## I-40 — Player próprio para as gravações, no miniplayer do app
-
-- **Status:** anotada, **rascunho revisado** (2026-11-25). O texto completo, com o estado atual, a pesquisa, o módulo do `<audio>` global, o serviço em segundo plano, a tela, os riscos e as perguntas, está em [`ideia-player-das-gravacoes.md`](ideia-player-das-gravacoes.md).
-- **Origem:** o responsável, 2026-11-25: os hinos já têm player próprio; as gravações podiam ter controles do app e usar o miniplayer.
-- **Prioridade:** a definir.
-- **Em uma frase:** um `<audio>` global (módulo `gravacaoTocando`) que o miniplayer mostra como mostra o hino, com botão Ouvir/Pausar e barra no item ativo, o serviço de reprodução em segundo plano e, a decidir, velocidade e pular.
-
----
 
 ## I-43 — Explicações atrás do ⓘ no Gravador e no Afinador
 

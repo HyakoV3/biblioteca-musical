@@ -11,6 +11,7 @@
   import { alternarPelaNotificacao } from "#lib/alternarMidia";
   import { hinoPausadoDeveParar } from "#lib/alvoDoAlternar";
   import { aoAlternarPelaNotificacao, aoIrParaPelaNotificacao, aoPararPelaNotificacao, foneConectado, informarProgressoDoHino, manterTelaLigada, sincronizarServico } from "#lib/servico";
+  import { gravacaoTocando, tituloDaGravacao } from "#lib/gravacaoTocando.svelte";
   import { emCurso } from "#lib/gravacaoEmCurso.svelte";
   import { limparEscolhaAntigaDoFormato } from "#lib/preferencias";
   import { telaLigada } from "#lib/telaLigada.svelte";
@@ -26,9 +27,12 @@
     biblioteca.carregar();
     limparEscolhaAntigaDoFormato(); // o interruptor .webm | .weba saiu
     sons.atualizar(); // quais sons gravados já estão instalados
-    aoPararPelaNotificacao(() => reproducao.parar()); // o botão "Parar" da notificação do Android (I-22)
+    aoPararPelaNotificacao(() => {
+      reproducao.parar();
+      gravacaoTocando.parar();
+    }); // o botão "Parar" da notificação do Android (I-22)
     const soltarAlternar = aoAlternarPelaNotificacao(alternarPelaNotificacao); // o "Tocar ou Pausar" da notificação e do fone (I-47)
-    const soltarIrPara = aoIrParaPelaNotificacao((s) => void reproducao.irPara(s)); // arrastar a bolinha da barra da notificação
+    const soltarIrPara = aoIrParaPelaNotificacao((s) => (gravacaoTocando.atual ? gravacaoTocando.irPara(s) : void reproducao.irPara(s))); // arrastar a bolinha da barra da notificação
     return () => {
       soltarAlternar();
       soltarIrPara();
@@ -37,7 +41,33 @@
 
   // No Android, o serviço em primeiro plano segura o app vivo enquanto um hino toca (I-22); fora dele a ponte não existe e isto não faz nada.
   $effect(() => {
-    sincronizarServico(reproducao.estado === "tocando", reproducao.atual?.titulo ?? "", reproducao.estado === "pausado");
+    // Hino e gravação da lista nunca tocam juntos: um único efeito liga o serviço para o que estiver à mão (chamar de dois lugares faria um desligar o do outro).
+    const gravacao = gravacaoTocando.atual;
+    const daGravacao = gravacao !== null && gravacaoTocando.estado !== "parado" && gravacaoTocando.estado !== "carregando";
+    if (daGravacao) sincronizarServico(gravacaoTocando.estado === "tocando", tituloDaGravacao(gravacao), gravacaoTocando.estado === "pausado");
+    else sincronizarServico(reproducao.estado === "tocando", reproducao.atual?.titulo ?? "", reproducao.estado === "pausado");
+  });
+
+  // Um hino ou o metrônomo que começa a tocar cala a gravação da lista (um som de cada vez; o play da gravação já cala os dois).
+  $effect(() => {
+    if (reproducao.estado === "tocando" || metronomo.ligado) {
+      untrack(() => {
+        if (gravacaoTocando.atual) gravacaoTocando.parar();
+      });
+    }
+  });
+
+  // Uma gravação nova (inclusive "Gravar com o hino") não captura a da lista que tocava no alto-falante.
+  $effect(() => {
+    if (emCurso.gravando && gravacaoTocando.estado === "tocando") untrack(() => gravacaoTocando.parar());
+  });
+
+  // A barra da notificação para a gravação: posição e duração ao começar, pausar e saltar (o Android anda a bolinha entre uma chamada e outra).
+  $effect(() => {
+    const g = gravacaoTocando;
+    void g.revisao;
+    if (g.atual === null || (g.estado !== "tocando" && g.estado !== "pausado")) return;
+    informarProgressoDoHino(untrack(() => g.decorrido), g.duracao);
   });
 
   // A barra de progresso da notificação: manda a posição e a duração ao começar, pausar, saltar (`revisaoDoPonto`) e mudar o andamento (a duração muda); entre uma chamada e outra o próprio Android
@@ -53,7 +83,7 @@
 
   // Com "manter a tela ligada" escolhido, a tela não apaga enquanto o hino toca; ao parar (ou ao desligar a opção) volta ao tempo do sistema.
   $effect(() => {
-    manterTelaLigada(telaLigada.manter && reproducao.estado === "tocando");
+    manterTelaLigada(telaLigada.manter && (reproducao.estado === "tocando" || gravacaoTocando.estado === "tocando"));
   });
 
   // O metrônomo que liga com um hino pausado esquece o hino: o botão Tocar da notificação passa a valer para o metrônomo (I-47).

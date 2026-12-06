@@ -11,6 +11,7 @@
   import { metronomo } from "./metronomo.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { reproducao } from "./reproducao.svelte";
+  import { gravacaoTocando } from "./gravacaoTocando.svelte";
   import { foneConectado } from "./servico";
 
   // A aba Metrônomo (I-20): um clique regular, com o 1º tempo forte e os demais fracos. O clique NÃO para ao sair da aba nem ao abrir um hino: o estado vive em
@@ -74,7 +75,8 @@
       metronomo.parar();
       return;
     }
-    reproducao.parar(); // um som de cada vez: o hino que tocava não toca junto do clique
+    reproducao.parar();
+    gravacaoTocando.parar(); // um som de cada vez: o hino que tocava não toca junto do clique
     // Sem fone, o clique do alto-falante entraria na gravação em curso: ela para. Com fone, os dois seguem (estudar gravando com o clique no ouvido).
     if (emCurso.gravando && !foneConectado()) void emCurso.parar();
     void metronomo.iniciar();

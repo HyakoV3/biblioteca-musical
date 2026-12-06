@@ -313,6 +313,7 @@ export const es: Dicionario = {
   "gravador.recebendo": "Recibiendo sonido.",
   "gravador.sem_som": "No oigo ningún sonido. Compruebe que el micrófono no esté tapado y que el volumen de entrada del dispositivo esté activado.",
   "gravador.nome": "Grabación {data}",
+  "gravador.posicao": "Posición: {nome}",
   "gravador.ouvir": "Escuchar",
   "gravador.apagar": "Borrar",
   "gravador.enviar": "Compartir",
