@@ -19,24 +19,24 @@ const marcaDe = (id: string, d: DadosDosDestaques): Marca | undefined => (d.idsF
 
 /** Em destaque, no topo, fora dos grupos: a recém-gravada e a que toca, quando a janela não as mostra. Fora do filtro levam uma marca que explica por que estão ali. */
 export function calcularFixadas(d: DadosDosDestaques): Fixada[] {
-  const lista: Fixada[] = [];
-  for (const id of [d.novaId, d.tocandoId]) {
-    if (!id || d.idsNaJanela.has(id) || lista.some((f) => f.meta.id === id)) continue;
-    const meta = d.todas.find((m) => m.id === id);
-    if (meta) lista.push({ meta, marca: marcaDe(id, d) });
-  }
-  return lista;
+  const ids = [...new Set([d.novaId, d.tocandoId])].filter((id): id is string => !!id && !d.idsNaJanela.has(id));
+  return ids.flatMap((id) => fixadaDe(id, d));
 }
+
+/** O destaque do id (nenhum se a gravação já não está entre as lidas). */
+const fixadaDe = (id: string, d: DadosDosDestaques): Fixada[] => {
+  const meta = d.todas.find((m) => m.id === id);
+  return meta ? [{ meta, marca: marcaDe(id, d) }] : [];
+};
 
 /** As linhas da lista, na ordem da tela: os destaques, e depois cada grupo por dia com o seu cabeçalho. A chave do item é só o id: ele não é recriado ao mudar de lugar. */
 export function montarLinhas(fixadas: readonly Fixada[], grupos: readonly Grupo[]): Linha[] {
-  const linhas: Linha[] = fixadas.map((f) => ({ chave: `i:${f.meta.id}`, tipo: "item", meta: f.meta, marca: f.marca }));
-  for (const g of grupos) {
-    linhas.push({ chave: `g:${g.chave}`, tipo: "grupo", grupo: g });
-    for (const meta of g.itens) linhas.push({ chave: `i:${meta.id}`, tipo: "item", meta });
-  }
-  return linhas;
+  return [...fixadas.map(linhaDaFixada), ...grupos.flatMap(linhasDoGrupo)];
 }
+
+const linhaDaFixada = (f: Fixada): Linha => ({ chave: `i:${f.meta.id}`, tipo: "item", meta: f.meta, marca: f.marca });
+const linhaDoItem = (meta: MetaGravacao): Linha => ({ chave: `i:${meta.id}`, tipo: "item", meta });
+const linhasDoGrupo = (g: Grupo): Linha[] => [{ chave: `g:${g.chave}`, tipo: "grupo", grupo: g }, ...g.itens.map(linhaDoItem)];
 
 /** Os ids na ordem da tela: os destaques e depois a janela. */
 export const ordemDaTela = (fixadas: readonly Fixada[], naJanela: readonly MetaGravacao[]): string[] => [...fixadas.map((f) => f.meta.id), ...naJanela.map((m) => m.id)];

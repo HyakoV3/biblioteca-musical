@@ -40,21 +40,24 @@ export function soarClique(ctx: AudioContext, c: Clique, compasso: number): Agen
   return { osc, ganho, tempo: c.tempo };
 }
 
+/** Silencia um clique agendado. Desconecta primeiro (isso garante o silêncio) e isola o `stop`: ele já foi chamado em `soarClique()` e, em WebKit antigo, uma segunda chamada lança. */
+function silenciar(a: Agendado): void {
+  try {
+    a.ganho.disconnect();
+    a.osc.disconnect();
+  } catch {
+    // já desconectado
+  }
+  try {
+    a.osc.stop(0); // parar antes de começar: o clique agendado nunca soa
+  } catch {
+    // já tinha parado
+  }
+}
+
 /** Cancela os cliques agendados que ainda não soaram (`agora`: o relógio de áudio). */
 export function cancelarAgendados(agendados: readonly Agendado[], agora: number): void {
   for (const a of agendados) {
-    if (a.tempo <= agora) continue; // já soou (ou está soando): deixa terminar
-    // Desconecta primeiro (isso garante o silêncio) e isola o `stop`: ele já foi chamado em `soarClique()` e, em WebKit antigo, uma segunda chamada lança.
-    try {
-      a.ganho.disconnect();
-      a.osc.disconnect();
-    } catch {
-      // já desconectado
-    }
-    try {
-      a.osc.stop(0); // parar antes de começar: o clique agendado nunca soa
-    } catch {
-      // já tinha parado
-    }
+    if (a.tempo > agora) silenciar(a); // o que já soou (ou está soando) termina sozinho
   }
 }

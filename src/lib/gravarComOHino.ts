@@ -65,5 +65,9 @@ export async function gravarComOHino(c: ComOHino, a: Atores): Promise<Desfecho> 
   const r = await a.gravar({ exigirServico: a.servicoExiste });
   if (r && !r.cancelada && !r.erro && !r.servicoRecusou) return { tipo: "gravando" };
   await desfazerOQueFezComOHino(c, a.hino);
-  return r?.servicoRecusou ? { tipo: "servico-recusou" } : { tipo: "nao-comecou", resultado: r ?? { cancelada: true, erro: null, filtroFalhou: null } };
+  return desfechoSemGravar(r);
 }
+
+/** Como terminou o toque quando a gravação não começou (o serviço do Android recusou, ou o resultado traz o motivo). */
+const desfechoSemGravar = (r: ResultadoDeIniciar | null): Desfecho =>
+  r?.servicoRecusou ? { tipo: "servico-recusou" } : { tipo: "nao-comecou", resultado: r ?? { cancelada: true, erro: null, filtroFalhou: null } };

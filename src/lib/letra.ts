@@ -32,10 +32,13 @@ function aberturaDaEstrofe(linha: string): { estrofe: Estrofe; texto: string } {
   return { estrofe: { numero: m ? Number(m[1]) : null, linhas: [] }, texto: m ? m[2] : linha };
 }
 
+/** A estrofe de um parágrafo: a primeira linha a abre (sem o rótulo) e as outras seguem como estão. */
+function estrofeDoParagrafo([primeira, ...resto]: string[]): Estrofe {
+  const { estrofe, texto } = aberturaDaEstrofe(primeira);
+  estrofe.linhas.push(texto, ...resto);
+  return estrofe;
+}
+
 export function estrofes(letra: string[]): Estrofe[] {
-  return paragrafos(letra).map(([primeira, ...resto]) => {
-    const { estrofe, texto } = aberturaDaEstrofe(primeira);
-    estrofe.linhas.push(texto, ...resto);
-    return estrofe;
-  });
+  return paragrafos(letra).map(estrofeDoParagrafo);
 }

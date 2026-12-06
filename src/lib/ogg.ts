@@ -85,12 +85,18 @@ function fimDaPagina(pacotes: Uint8Array[], ini: number): number {
   return fim;
 }
 
-/** Monta o Ogg/Opus com o cabeçalho `OpusHead` e os pacotes. `serie` é o número do fluxo (qualquer um serve). */
-export function escreverOgg(cabecalho: Uint8Array, pacotes: Uint8Array[], descarte = 0, serie = 0x42494d55): Uint8Array {
+/** A duração (em amostras) de cada pacote, depois de conferir o `OpusHead` e os pacotes. Lança se algo não vale. */
+function duracoesValidas(cabecalho: Uint8Array, pacotes: Uint8Array[]): number[] {
   if (!opusHeadValido(cabecalho)) throw new Error("OpusHead inválido");
   if (pacotes.length === 0) throw new Error("sem pacotes");
   const duracoes = pacotes.map(amostrasDoPacote);
   if (duracoes.includes(0)) throw new Error("pacote Opus inválido");
+  return duracoes;
+}
+
+/** Monta o Ogg/Opus com o cabeçalho `OpusHead` e os pacotes. `serie` é o número do fluxo (qualquer um serve). */
+export function escreverOgg(cabecalho: Uint8Array, pacotes: Uint8Array[], descarte = 0, serie = 0x42494d55): Uint8Array {
+  const duracoes = duracoesValidas(cabecalho, pacotes);
   const preSkip = new DataView(cabecalho.buffer, cabecalho.byteOffset, cabecalho.byteLength).getUint16(10, true);
   const partes: Uint8Array[] = [pagina({ tipo: 0x02, granule: 0, serie, seq: 0 }, [cabecalho]), pagina({ tipo: 0, granule: 0, serie, seq: 1 }, [opusTags()])];
   let amostras = preSkip;
