@@ -4,6 +4,8 @@ import { criarImportacao } from "../importacao.svelte";
 import { instalando } from "../instalando.svelte";
 import type { Andamento } from "./baixar";
 import type { PacoteDoTom, Tom } from "./tipos";
+import { indice } from "../indice/indice.svelte";
+import { tomQueVale } from "../indice/indice";
 import { desatualizado, versoes } from "./versoes.svelte";
 
 type Importacao = ReturnType<typeof criarImportacao>;
@@ -39,24 +41,27 @@ async function removerPacote(pacote: PacoteDoTom, importacao: Importacao): Promi
 }
 
 /** A loja de um tom. `numeros` são os hinos com partitura instalada (vazio se não está instalado); `recusadas` guarda as partituras que o Rust recusou na última instalação (não passaram na verificação do SVG), para a tela avisar. */
-export function criarLoja(pacote: PacoteDoTom) {
-  const importacao = criarImportacao(pacote);
+export function criarLoja(embutido: PacoteDoTom) {
+  /** O pacote que vale agora: o do índice remoto (I-25), se trouxe este tom, senão o do manifesto do app. */
+  const vigente = (): PacoteDoTom => tomQueVale(embutido, indice.atual);
+  const importacao = criarImportacao(vigente);
   let recusadas = $state<Recusada[]>([]);
   return importacao.publico({
-    tom: pacote.tom,
+    tom: embutido.tom,
     get numeros(): number[] {
-      return biblioteca.pacote?.partituras[pacote.tom] ?? [];
+      return biblioteca.pacote?.partituras[embutido.tom] ?? [];
     },
     get instalado() {
-      return instaladoNoTom(pacote.tom);
+      return instaladoNoTom(embutido.tom);
     },
     get desatualizada() {
-      return temPacoteMaisNovo(pacote);
+      return temPacoteMaisNovo(vigente());
     },
     get recusadas() {
       return recusadas;
     },
     async baixar() {
+      const pacote = vigente(); // o mesmo que foi baixado, mesmo que o índice mude no meio
       const novas = await baixarPacote(pacote, importacao, () => (recusadas = []));
       if (!novas) return;
       recusadas = novas;
@@ -64,7 +69,7 @@ export function criarLoja(pacote: PacoteDoTom) {
     },
     async remover() {
       recusadas = [];
-      await removerPacote(pacote, importacao);
+      await removerPacote(embutido, importacao);
     },
   });
 }

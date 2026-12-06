@@ -46,13 +46,21 @@ async function baixar<T>(definir: Definir, pacote: PacotePartituras, instalar: D
 }
 
 type Pacote = PacotePartituras | null;
+/** O pacote vigente: fixo (o do manifesto) ou lido a cada uso (o do manifesto ou o do índice remoto, I-25). */
+type FontePacote = Pacote | (() => Pacote);
+const vigente = (f: FontePacote): Pacote => (typeof f === "function" ? f() : f);
 
-function publico<E extends object>(pacote: Pacote, ler: () => Andamento, extra: E) {
+function publico<E extends object>(pacote: FontePacote, ler: () => Andamento, extra: E) {
   const base = {
     /** Há um pacote publicado (manifesto com endereço)? Sem ele, o botão Baixar não aparece. */
-    disponivel: pacote !== null && pacote.url !== "",
+    get disponivel() {
+      const p = vigente(pacote);
+      return p !== null && p.url !== "";
+    },
     /** Tamanho do arquivo, em bytes (0 sem pacote). */
-    bytes: pacote?.bytes ?? 0,
+    get bytes() {
+      return vigente(pacote)?.bytes ?? 0;
+    },
     get andamento() {
       return ler();
     },
@@ -60,7 +68,7 @@ function publico<E extends object>(pacote: Pacote, ler: () => Andamento, extra: 
   return Object.defineProperties(base, Object.getOwnPropertyDescriptors(extra)) as typeof base & E;
 }
 
-export function criarImportacao(pacote: Pacote) {
+export function criarImportacao(pacote: FontePacote) {
   let andamento = $state<Andamento>(OCIOSO);
   const definir: Definir = (novo) => (andamento = novo);
 

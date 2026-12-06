@@ -18,6 +18,7 @@
   import { telaLigada } from "#lib/telaLigada.svelte";
   import { metronomo } from "#lib/metronomo.svelte";
   import { sons } from "#lib/sons/pacotes.svelte";
+  import { indice } from "#lib/indice/indice.svelte";
   import { acompanharBarras } from "#lib/barrasDoSistema";
   import { aplicarEstilo, aplicarTema, estilo, tema } from "#lib/tema.svelte";
 
@@ -28,6 +29,9 @@
     biblioteca.carregar();
     limparEscolhaAntigaDoFormato(); // o interruptor .webm | .weba saiu
     sons.atualizar(); // quais sons gravados já estão instalados
+    void indice.verificar().then((novo) => {
+      if (novo) void sons.atualizar();
+    }); // I-25: há pacote novo publicado? (uma vez por dia; falha em silêncio)
     aoPararPelaNotificacao(() => {
       reproducao.parar();
       gravacaoTocando.parar();

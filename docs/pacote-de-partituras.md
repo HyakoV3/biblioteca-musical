@@ -132,8 +132,8 @@ a abre, acha o zip **pelo nome**, e confere o **tamanho e o SHA-256 do zip de de
 arquivo, o app também aceita (usa o que veio, se bater).
 
 O passo 3 escreve `src/lib/partituras/manifesto.json`; **o app só instala um arquivo com exatamente aquele tamanho e SHA-256**. Mudou o zip no
-servidor, refaça o manifesto e gere um APK novo (a atualização automática, sem APK novo, é a ideia I-25 em
-[`roadmap-ideas.md`](roadmap-ideas.md)). O endereço precisa estar no servidor que o app pode acessar: `src-tauri/capabilities/default.json`
+servidor, refaça o manifesto e gere um APK novo, **ou** publique o índice remoto (I-25: ver "Índice remoto" em
+[`pacote-do-hinario.md`](pacote-do-hinario.md)), que dispensa o APK. O endereço precisa estar no servidor que o app pode acessar: `src-tauri/capabilities/default.json`
 (hoje só `https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/*`).
 
 ## Como o app instala
