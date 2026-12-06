@@ -116,7 +116,7 @@ describe("a ação única", () => {
     partituras.marcar("re", true);
     expect(partituras.aAtualizar.map((l) => l.tom)).toEqual(["do"]);
     await partituras.baixarPendentes();
-    expect(m.biblioteca.importarPartituras.mock.calls.map((c) => c[1])).toEqual(["do", "re", "sib"]);
+    expect(m.biblioteca.importarPartituras.mock.calls.map((c) => c[1].tom)).toEqual(["do", "re", "sib"]);
     expect(partituras.aBaixar).toEqual([]);
     expect(partituras.aAtualizar).toEqual([]);
     expect(partituras.marcado("re")).toBe(false);

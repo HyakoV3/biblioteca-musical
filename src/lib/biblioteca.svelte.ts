@@ -99,7 +99,7 @@ export const biblioteca = {
 
   /** Instala o pacote de partituras de um tom (zip só com os SVG, já baixado e conferido). Os bytes vão em **base64** (texto): corpo binário não chega
    *  ao Rust no Android. Lança erro (texto do Rust) se o pacote for recusado; o conteúdo atual não muda. */
-  async importarPartituras(bytes: Uint8Array, tom: Tom, aoProgredir?: (fracao: number) => void) {
+  async importarPartituras(bytes: Uint8Array, { tom, aoProgredir }: { tom: Tom; aoProgredir?: (fracao: number) => void }) {
     if (bytes.length > LIMITE_ZIP_BYTES) throw JSON.stringify(["zip_grande_demais"]); // o mesmo erro do Rust, sem montar o texto
     // O Rust avisa quantas partituras já foram tratadas (o canal é o jeito do Tauri de mandar eventos durante um comando).
     const canal = new Channel<{ feito: number; total: number }>();
@@ -119,7 +119,7 @@ export const biblioteca = {
 
   /** O SVG (já conferido no Rust) da partitura do hino no tom escolhido, na versão da tela (`paisagem` pede a larga; sem ela no pacote vale o retrato).
    *  Lança erro se o hino não tiver partitura. */
-  lerPartitura(numero: number, paisagem: boolean, tom: Tom) {
+  lerPartitura(numero: number, { paisagem, tom }: { paisagem: boolean; tom: Tom }) {
     return invoke<string>("ler_partitura", { numero, paisagem, tom });
   },
 

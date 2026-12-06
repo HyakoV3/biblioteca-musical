@@ -4,7 +4,10 @@ import { faixaUtil } from "./rolagemPartitura";
 
 const NS = "http://www.w3.org/2000/svg";
 
-export function elemento<K extends keyof SVGElementTagNameMap>(tag: K, atributos: Record<string, string>): SVGElementTagNameMap[K] {
+/** Os atributos de um elemento SVG, por nome. */
+type Atributos = Record<string, string>;
+
+export function elemento<K extends keyof SVGElementTagNameMap>(tag: K, atributos: Atributos): SVGElementTagNameMap[K] {
   const e = document.createElementNS(NS, tag);
   for (const [nome, valor] of Object.entries(atributos)) e.setAttribute(nome, valor);
   return e;

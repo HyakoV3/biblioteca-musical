@@ -115,8 +115,11 @@ function filtroDoPacote(esperados: Set<string>): UnzipFileFilter {
   };
 }
 
-async function conferir(porNome: Map<string, Uint8Array>, pacote: PacoteSom): Promise<Map<string, Uint8Array>> {
-  const saida = new Map<string, Uint8Array>();
+/** Os arquivos extraídos, por nome. */
+type Arquivos = Map<string, Uint8Array>;
+
+async function conferir(porNome: Arquivos, pacote: PacoteSom): Promise<Arquivos> {
+  const saida: Arquivos = new Map();
   for (const a of pacote.arquivos) {
     const dados = porNome.get(a.arquivo);
     if (!dados) throw new ErroPacote("faltando", a.arquivo);

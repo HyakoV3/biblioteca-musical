@@ -108,7 +108,7 @@ describe("partituras", () => {
       return { recusadas: [{ numero: 1 }] };
     });
     await sib.baixar();
-    expect(m.biblioteca.importarPartituras).toHaveBeenCalledWith(expect.anything(), "sib", undefined);
+    expect(m.biblioteca.importarPartituras).toHaveBeenCalledWith(expect.anything(), { tom: "sib", aoProgredir: undefined });
     expect(sib.recusadas).toEqual([{ numero: 1 }]);
     expect(la.recusadas).toEqual([]);
     await sib.remover();

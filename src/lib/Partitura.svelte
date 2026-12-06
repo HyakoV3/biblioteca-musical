@@ -57,7 +57,8 @@
   async function lerCarga(v: Variante): Promise<Carga> {
     if (tom === null) return { erro: traduzirErro(JSON.stringify(["sem_partitura", String(numero)]), t) };
     try {
-      return comSvg(await biblioteca.lerPartitura(numero, v === "paisagem", tom));
+      const leitura = { paisagem: v === "paisagem", tom };
+      return comSvg(await biblioteca.lerPartitura(numero, leitura));
     } catch (e) {
       return comErro(e);
     }
