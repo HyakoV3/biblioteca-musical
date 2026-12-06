@@ -4,7 +4,7 @@
   import { escutaDoMicrofone } from "./escutaDoMicrofone.svelte";
   import { chamadaDaTroca } from "./chamadaDaTroca.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
-  import { decidirGravarComOHino, desfazerDoHino, gravarComOHino, type Atores, type ComOHino, type Desfecho } from "./gravarComOHino";
+  import { decidirGravarComOHino, desfazerDoHino, gravarComOHino, type Atores, type ComOHino, type Decisao, type Desfecho } from "./gravarComOHino";
   import type { Estado } from "./reproducaoPlano";
   import { i18n } from "./i18n/index.svelte";
   import Icone from "./Icone.svelte";
@@ -90,6 +90,10 @@
     const d = decisao;
     desfecho = null;
     anuncio = "";
+    await executar(d);
+  }
+
+  async function executar(d: Decisao) {
     if (d.tipo === "parar") await pararGravacao();
     else if (d.tipo === "gravar") await gravarComAFonte(d.hino);
   }

@@ -40,14 +40,23 @@
 
   // Teclado (padrão WAI-ARIA): setas trocam de aba (nas duas direções, a barra pode estar deitada ou em pé);
   // Home e End vão para a primeira e a última.
+  // Para cada tecla, o índice da aba de destino (`i` é a atual, `n` o total).
+  const DESTINO_DA_TECLA: Record<string, (i: number, n: number) => number> = {
+    ArrowLeft: (i, n) => (i - 1 + n) % n,
+    ArrowUp: (i, n) => (i - 1 + n) % n,
+    ArrowRight: (i, n) => (i + 1) % n,
+    ArrowDown: (i, n) => (i + 1) % n,
+    Home: () => 0,
+    End: (_, n) => n - 1,
+  };
+
   function teclas(e: KeyboardEvent) {
-    const i = abas.findIndex((a) => a.id === selecionada);
-    let destino = -1;
-    if (e.key === "ArrowLeft" || e.key === "ArrowUp") destino = (i - 1 + abas.length) % abas.length;
-    else if (e.key === "ArrowRight" || e.key === "ArrowDown") destino = (i + 1) % abas.length;
-    else if (e.key === "Home") destino = 0;
-    else if (e.key === "End") destino = abas.length - 1;
-    if (destino < 0) return;
+    const destinoDe = DESTINO_DA_TECLA[e.key];
+    if (!destinoDe) return;
+    const destino = destinoDe(
+      abas.findIndex((a) => a.id === selecionada),
+      abas.length,
+    );
     e.preventDefault();
     aoSelecionar(abas[destino].id);
     document.getElementById(`aba-${abas[destino].id}`)?.focus();

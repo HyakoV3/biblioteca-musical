@@ -57,11 +57,9 @@ export function leituraComHisterese(freq: number, atual: number | null, la: numb
   const perto = notaMaisProxima(freq, la); // já recusa frequência e afinação inválidas
   if (!perto) return null;
   // `atual` que não é uma nota (NaN, fração) e `limite` inválido não escondem erro: a nota atual é ignorada e o limite volta ao padrão.
-  if (!Number.isFinite(limite) || limite <= 0) limite = HISTERESE_CENTS;
-  if (atual !== null && Number.isInteger(atual)) {
-    const cents = centsEntre(freq, frequenciaDe(atual, la));
-    if (Math.abs(cents) <= limite) return { midi: atual, cents };
-  }
+  const folga = Number.isFinite(limite) && limite > 0 ? limite : HISTERESE_CENTS;
+  const doAtual = atual !== null && Number.isInteger(atual) ? centsEntre(freq, frequenciaDe(atual, la)) : null;
+  if (atual !== null && doAtual !== null && Math.abs(doAtual) <= folga) return { midi: atual, cents: doAtual };
   return { midi: perto.midi, cents: perto.cents };
 }
 

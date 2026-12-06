@@ -47,13 +47,15 @@ function quando(cena: Cena, t: number, dur: number): { ini: number; duracao: num
   return { ini: cena.inicio + t * cena.seg, duracao: Math.max(dur * cena.seg, 0.05) };
 }
 
+const notaDoSmplr = (note: number, q: { ini: number; duracao: number }) => ({ note, velocity: 90, time: q.ini, duration: q.duracao });
+
 /** Agenda as notas de uma voz no instrumento gravado (o smplr agenda cada nota). Devolve o fim da última, em segundos desde o início. */
 export function agendarGravada(cena: Cena, voz: Voz, real: InstrumentoGravado): number {
   let fim = 0;
   for (const [t, dur, midi] of notasAPartirDe(voz.notas, cena.aPartirDe)) {
-    const { ini, duracao } = quando(cena, t, dur);
-    real.start({ note: midi + cena.opcoes.transposicao, velocity: 90, time: ini, duration: duracao });
-    fim = Math.max(fim, ini + duracao - cena.inicio);
+    const q = quando(cena, t, dur);
+    real.start(notaDoSmplr(midi + cena.opcoes.transposicao, q));
+    fim = Math.max(fim, q.ini + q.duracao - cena.inicio);
   }
   return fim;
 }
