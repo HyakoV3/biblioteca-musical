@@ -1,6 +1,6 @@
 # Ideia: tocar uma nota e o app dizer qual é (rascunho, I-35)
 
-**Status:** rascunho **revisado** (2026-11-24): pesquisado, revisado por um subagente Opus 5 e conferido de novo contra o código e as contas. Nada disto está implementado. Esta ideia **cresce a partir da I-32** (afinador que ouve e mede, `roadmap-ideas.md`; especificação técnica da escuta na seção "I-13, Etapa 2" de [`archive/ideias-implementadas.md`](archive/ideias-implementadas.md)). O que ela acrescenta é a **hierarquia da tela e a transposição já na primeira versão**, para o uso ser: abrir, tocar, ler.
+**Status:** rascunho **revisado** (2026-11-24): pesquisado, revisado por um subagente Opus 5 e conferido de novo contra o código e as contas. Nada disto está implementado. Esta ideia **cresce a partir da I-32** (afinador que ouve e mede, `roadmap-ideas.md`; especificação técnica da escuta na seção "I-13, Etapa 2" de [`archive/ideias-implementadas.md`](ideias-implementadas.md)). O que ela acrescenta é a **hierarquia da tela e a transposição já na primeira versão**, para o uso ser: abrir, tocar, ler.
 
 ## O pedido (2026-11-24, do responsável)
 

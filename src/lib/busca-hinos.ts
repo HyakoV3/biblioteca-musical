@@ -1,5 +1,5 @@
 // Motor da busca da lista de hinos (I-37). Puro: sem tela, sem armazenamento e sem Svelte, para se testar no Vitest. O rascunho, com a pesquisa e as
-// decisões, é `docs/ideia-busca-inteligente.md`.
+// decisões, é `docs/archive/ideia-busca-inteligente.md`.
 //
 // A consulta tem três intenções:
 //  - NÚMERO ("21", "021", "hino 21", "nº 21", "#21"): o hino exato vem PRIMEIRO e fixo; os que começam pelos mesmos dígitos vêm depois, limitados

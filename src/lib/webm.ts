@@ -1,4 +1,4 @@
-// Leitor mínimo de WebM/Matroska só para áudio Opus: acha o cabeçalho `OpusHead` (CodecPrivate) e a lista de pacotes. É o que o remux para Ogg precisa (docs/ideia-enviar-audio-por-app.md).
+// Leitor mínimo de WebM/Matroska só para áudio Opus: acha o cabeçalho `OpusHead` (CodecPrivate) e a lista de pacotes. É o que o remux para Ogg precisa (docs/archive/ideia-enviar-audio-por-app.md).
 // Os elementos "mestre" (Segment, Tracks, TrackEntry, Cluster, BlockGroup) são percorridos por dentro, sem usar o tamanho: assim o tamanho desconhecido
 // (que o MediaRecorder do Chrome escreve ao gravar ao vivo) não atrapalha. Os demais são pulados pelo tamanho. Arquivo cortado no fim: usa o que deu para ler.
 

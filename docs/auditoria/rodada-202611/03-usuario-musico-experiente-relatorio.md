@@ -7,7 +7,7 @@
 - **Versão/commit auditado:** `main` em `2260eac` (app 0.3.6), cópia em `/home/eduardo/Development/BibliotecaMusical-auditoria`
 - **Data:** 2026-11-26
 - **Plataformas:** nenhuma executada. Revisão estática do código; sem aparelho Android e sem Chrome.
-- **Artefatos analisados:** `src/lib/Player.svelte`, `reproducao.svelte.ts`, `vezes.ts`, `rotulo-vez.ts`, `instrumentos.ts`, `sintetizador.ts`, `preferencias.ts`, `Afinador.svelte`, `QualNota.svelte`, `afinador.ts`, `detector.ts`, `escuta.ts`, `suavizador.ts`, `tom.ts`, `afinadorPrefs.ts`, `notacao.ts`, `metronomo.ts`, `metronomo.svelte.ts`, `Metronomo.svelte`, `contexto.ts`, `gravador.ts`, `ruido.ts`, `filtroDeRuido.ts`, `Gravador.svelte`, `gravacaoEmCurso.svelte.ts`, `i18n/pt.ts` (e as listas em `en.ts`/`es.ts`); `docs/roadmap-ideas.md`, `docs/roadmap-pendencias.md`, `docs/apk-de-teste.md`, `docs/ideia-detectar-nota-tocada.md`, `docs/ideia-gravacao-com-contexto.md`; `evidencias/vitest.txt`.
+- **Artefatos analisados:** `src/lib/Player.svelte`, `reproducao.svelte.ts`, `vezes.ts`, `rotulo-vez.ts`, `instrumentos.ts`, `sintetizador.ts`, `preferencias.ts`, `Afinador.svelte`, `QualNota.svelte`, `afinador.ts`, `detector.ts`, `escuta.ts`, `suavizador.ts`, `tom.ts`, `afinadorPrefs.ts`, `notacao.ts`, `metronomo.ts`, `metronomo.svelte.ts`, `Metronomo.svelte`, `contexto.ts`, `gravador.ts`, `ruido.ts`, `filtroDeRuido.ts`, `Gravador.svelte`, `gravacaoEmCurso.svelte.ts`, `i18n/pt.ts` (e as listas em `en.ts`/`es.ts`); `docs/roadmap-ideas.md`, `docs/roadmap-pendencias.md`, `docs/apk-de-teste.md`, `docs/archive/ideia-detectar-nota-tocada.md`, `docs/archive/ideia-gravacao-com-contexto.md`; `evidencias/vitest.txt`.
 - **Ambiente e pré-requisitos:** só leitura. Nenhum teste foi executado por mim; cito `evidencias/vitest.txt` (40 arquivos, 550 testes, todos passando neste commit).
 
 ### Caminhos do perfil (escrito para a 0.3.0)
@@ -228,7 +228,7 @@
 
 ## Riscos a verificar
 
-- **Clareza mínima 0,9** (`detector.ts:264`) pode descartar voz com vibrato e metais graves: o afinador fica em "—". Verificar no aparelho com os instrumentos de `ideia-detectar-nota-tocada.md:132`. Persona 08.
+- **Clareza mínima 0,9** (`detector.ts:264`) pode descartar voz com vibrato e metais graves: o afinador fica em "—". Verificar no aparelho com os instrumentos de `archive/ideia-detectar-nota-tocada.md:132`. Persona 08.
 - **Faixa de 30 a 2100 Hz** (`detector.ts:261-262`) exclui as notas de violino acima de Dó7; pouco uso nos hinos. Verificar com o responsável.
 - **Fone Bluetooth e metrônomo:** o pêndulo desconta `outputLatency` (`metronomo.ts:145-148`); se o aparelho informar mal, o pêndulo e o clique se separam. Personas 18 e 17.
 - **Metrônomo com a tela bloqueada** (janela de 2 s, `metronomo.ts:24`, e serviço Kotlin): só o aparelho prova. Persona 18.

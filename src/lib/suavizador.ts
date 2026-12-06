@@ -5,7 +5,7 @@
 // gravador sobe rápido e cai devagar: serve a um nível de volume, e não a cents).
 import type { Estado } from "./detector";
 
-/** Constante de tempo da EMA (ms). Ponto de partida: só o aparelho do responsável diz o certo (ver docs/ideia-suavizar-afinador.md). */
+/** Constante de tempo da EMA (ms). Ponto de partida: só o aparelho do responsável diz o certo (ver docs/archive/ideia-suavizar-afinador.md). */
 export const TAU_MS = 150;
 /** O número mostrado só troca quando o valor suave se afasta dele por pelo menos isto (cents): mantém a resolução de 1 cent sem piscar. */
 export const ZONA_MORTA_CENTS = 1.5;
