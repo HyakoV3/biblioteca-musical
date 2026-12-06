@@ -5,8 +5,11 @@ import type { Agendado } from "./metronomoClique";
 const SEGUNDOS_GUARDADOS = 2;
 const FILA_MAX = 16;
 
+/** O que o metrônomo guarda do que já foi agendado: os osciladores e a fila de cliques. */
+export type Agenda = { agendados: Agendado[]; fila: Clique[] };
+
 /** Poda o que já soou e não serve mais: só a fila das últimas batidas importa para a bolinha. */
-export function podar(agendados: Agendado[], fila: Clique[], agora: number): { agendados: Agendado[]; fila: Clique[] } {
+export function podar({ agendados, fila }: Agenda, agora: number): Agenda {
   const limite = agora - SEGUNDOS_GUARDADOS;
   return {
     agendados: agendados.filter((a) => a.tempo > limite),

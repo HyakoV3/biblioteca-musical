@@ -82,7 +82,8 @@ export class Gravados {
     const saida = ctx.createGain();
     saida.gain.value = REALISTAS[id].ganho; // iguala o volume ao da síntese equivalente
     // `nearest`: uma nota que ficou de fora (fora do arquivo do instrumento, por exemplo) toca a mais próxima, em vez de calar.
-    const inst = Soundfont(ctx, { instrumentUrl: urlDoRealista(id), storage: armazenamentoDoSmplr, destination: saida, volume: 100, notesToLoad: { notes: [...notas], fallback: "nearest" } });
+    const notesToLoad = { notes: [...notas], fallback: "nearest" as const };
+    const inst = Soundfont(ctx, { instrumentUrl: urlDoRealista(id), storage: armazenamentoDoSmplr, destination: saida, volume: 100, notesToLoad });
     const r = { inst, saida, notas: new Set(notas) };
     this.porVoz.set(chave, r);
     return r;

@@ -154,7 +154,7 @@ export class Metronomo extends LeituraDoMetronomo {
       this.agendados.push(soarClique(ctx, c, this.cliquesPorCompasso));
       this.fila.push(c);
     }
-    const podado = podar(this.agendados, this.fila, ctx.currentTime);
+    const podado = podar({ agendados: this.agendados, fila: this.fila }, ctx.currentTime);
     this.agendados = podado.agendados;
     this.fila = podado.fila;
   }

@@ -44,10 +44,11 @@ export const ordemDaTela = (fixadas: readonly Fixada[], naJanela: readonly MetaG
 /** "novembro de 2026" em pt e es sai em minúscula, entre "Hoje" e "Ontem" com maiúscula: o grupo do mês também começa por maiúscula. */
 const inicialMaiuscula = (s: string, idioma: string) => s.charAt(0).toLocaleUpperCase(idioma) + s.slice(1);
 
-type Rotulos = { hoje: string; ontem: string; semana: string };
+type Rotulos = { hoje: string; ontem: string; semana: string; idioma: string };
 
 /** O cabeçalho de um grupo por dia: os três recentes vêm traduzidos de fora; o mês é escrito no idioma da tela. */
-export function rotuloDoGrupo(g: Grupo, rotulos: Rotulos, idioma: string): string {
+export function rotuloDoGrupo(g: Grupo, rotulos: Rotulos): string {
+  const { idioma } = rotulos;
   if (g.tipo !== "mes") return rotulos[g.tipo];
   return inicialMaiuscula(new Intl.DateTimeFormat(idioma, { month: "long", year: "numeric" }).format(new Date(g.ano, g.mes, 1)), idioma);
 }

@@ -16,7 +16,8 @@ export type Marca = { t: number; estrofe: number; linha: number; de: number; ate
 const EPS = 1e-6;
 
 /** O trecho tem tempo e posições que cabem numa linha de `tamanho` caracteres? */
-function trechoValido([t, de, ate]: Trecho, tamanho: number): boolean {
+function trechoValido(trecho: Trecho, tamanho: number): boolean {
+  const [t, de, ate] = trecho;
   if (!Number.isFinite(t) || t < 0 || !Number.isInteger(de) || !Number.isInteger(ate)) return false;
   return de >= 0 && de < ate && ate <= tamanho;
 }

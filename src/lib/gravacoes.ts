@@ -25,7 +25,7 @@ export function formatarData(criadaEm: number, idioma: string, comAno = false): 
 }
 
 /** Aplica as mudanças aos ids dentro da transação (os que já não existem ficam de fora). Só se espera pedidos do IndexedDB aqui. */
-async function atualizarIdsNa(t: IDBTransaction, ids: readonly string[], mudancas: Mudancas): Promise<MetaGravacao[]> {
+async function atualizarIdsNa(t: IDBTransaction, { ids, mudancas }: { ids: readonly string[]; mudancas: Mudancas }): Promise<MetaGravacao[]> {
   const loja = t.objectStore("meta");
   const feitas: MetaGravacao[] = [];
   for (const id of ids) {
@@ -113,7 +113,7 @@ export class Gravacoes extends SessoesDasGravacoes {
   async atualizarVarias(ids: readonly string[], mudancas: Mudancas): Promise<MetaGravacao[]> {
     const banco = await this.banco();
     // Mesma regra de `atualizar`: só se espera pedidos do IndexedDB aqui dentro.
-    return transacao(banco, ["meta"], "readwrite", (t) => atualizarIdsNa(t, ids, mudancas));
+    return transacao(banco, ["meta"], "readwrite", (t) => atualizarIdsNa(t, { ids, mudancas }));
   }
 
   /** Apaga várias (metadados e áudio) numa transação só: ou saem todas ou nenhuma. */

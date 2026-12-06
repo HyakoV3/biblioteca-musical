@@ -46,7 +46,10 @@ function inicial(): Idioma {
   return ehIdioma(sistema) ? sistema : "pt";
 }
 
-function preencher(texto: string, params?: Record<string, string | number>): string {
+/** Os valores que entram nos `{nome}` de um texto. */
+type Parametros = Record<string, string | number>;
+
+function preencher(texto: string, params?: Parametros): string {
   let s = texto;
   if (params) for (const [k, v] of Object.entries(params)) s = s.replaceAll(`{${k}}`, String(v));
   return s;
@@ -118,7 +121,7 @@ export const i18n = {
     void carregarIdioma(v).then((ok) => aplicarIdioma(v, ok));
   },
   /** Texto na língua atual; `{nome}` é substituído pelos parâmetros. Falta de chave cai no português. */
-  t(chave: Chave, params?: Record<string, string | number>): string {
+  t(chave: Chave, params?: Parametros): string {
     return preencher(carregados[atual]?.[chave] ?? pt[chave], params);
   },
   /**
@@ -126,7 +129,7 @@ export const i18n = {
    * `{n}` recebe o número, a menos que `params` traga outro `n` (ex.: "+2" com sinal).
    * Ordem de busca: forma exata do plural, depois ".outros", depois o português.
    */
-  tn(base: BasePlural, n: number, params?: Record<string, string | number>): string {
+  tn(base: BasePlural, n: number, params?: Parametros): string {
     const dic = (carregados[atual] ?? pt) as Record<string, string>;
     const categoria = n === 0 && `${base}.zero` in dic ? "zero" : SUFIXOS[new Intl.PluralRules(atual).select(n)];
     const texto =

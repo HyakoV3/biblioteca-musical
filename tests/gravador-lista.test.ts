@@ -92,7 +92,7 @@ describe("ListaDeGravacoes", () => {
     banco.atualizar.mockResolvedValueOnce({ ...meta("a"), titulo: "Novo" });
     expect(await lista.atualizarUma("a", { titulo: "Novo" })).toBe(true);
     expect(lista.todas[0].titulo).toBe("Novo");
-    expect(foco.recuperarFoco).toHaveBeenCalledWith("a", "b", true);
+    expect(foco.recuperarFoco).toHaveBeenCalledWith("a", { vizinho: "b", tinhaFoco: true });
     banco.atualizar.mockResolvedValueOnce(null);
     expect(await lista.atualizarUma("a", { favorita: true })).toBe(true);
     expect(ids(lista)).toEqual([]);

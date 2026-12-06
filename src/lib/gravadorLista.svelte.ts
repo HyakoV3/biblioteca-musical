@@ -89,7 +89,7 @@ export class ListaDeGravacoes {
       const novo = await gravacoes.atualizar(id, mudancas);
       if (novo) this.aplicar([novo]);
       else this.remover([id]); // apagada em outro lugar: sai da lista como em `apagarUma`
-      await recuperarFoco(id, vizinho, tinhaFoco);
+      await recuperarFoco(id, { vizinho, tinhaFoco });
       return true;
     } catch (e) {
       console.warn("gravador: não foi possível salvar a alteração", e);

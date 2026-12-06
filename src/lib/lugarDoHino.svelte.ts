@@ -13,7 +13,7 @@ export const lugarDoHino = $state<{ numero: number | null; aba: AbaDoHino; rolag
 });
 
 /** Guarda onde a pessoa estava ao deixar o hino. */
-export function guardarLugar(numero: number, aba: AbaDoHino, rolagem: RolagemDasAbas) {
+export function guardarLugar({ numero, aba, rolagem }: { numero: number; aba: AbaDoHino; rolagem: RolagemDasAbas }) {
   lugarDoHino.numero = numero;
   lugarDoHino.aba = aba;
   lugarDoHino.rolagem = { ...rolagem };

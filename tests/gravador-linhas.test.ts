@@ -38,10 +38,10 @@ describe("montarLinhas e ordemDaTela", () => {
 });
 
 describe("rotuloDoGrupo", () => {
-  const rot = { hoje: "Hoje", ontem: "Ontem", semana: "Semana" };
+  const rot = { hoje: "Hoje", ontem: "Ontem", semana: "Semana", idioma: "pt" };
   it("usa os rótulos recentes e escreve o mês com inicial maiúscula", () => {
-    expect(rotuloDoGrupo({ chave: "ontem", tipo: "ontem", ano: 2026, mes: 10, itens: [] }, rot, "pt")).toBe("Ontem");
-    expect(rotuloDoGrupo({ chave: "2026-11", tipo: "mes", ano: 2026, mes: 10, itens: [] }, rot, "pt")).toBe("Novembro de 2026");
+    expect(rotuloDoGrupo({ chave: "ontem", tipo: "ontem", ano: 2026, mes: 10, itens: [] }, rot)).toBe("Ontem");
+    expect(rotuloDoGrupo({ chave: "2026-11", tipo: "mes", ano: 2026, mes: 10, itens: [] }, rot)).toBe("Novembro de 2026");
   });
 });
 
