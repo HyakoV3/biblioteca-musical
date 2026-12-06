@@ -13,6 +13,8 @@ import { dependenciasReais, entregarResultado, servicoRecusado, type Dependencia
 // A API pública continua aqui: os componentes e os testes importam tudo de `gravacaoEmCurso.svelte`.
 export { guardarComPrazo, type Dependencias, type OpcoesDeIniciar, type Resultado, type ResultadoDeIniciar, type ResultadoDoGuardar } from "./gravacaoEmCursoDeps";
 
+const RESULTADO_VAZIO: Resultado = { tipo: "vazia" };
+
 export class GravacaoEmCurso {
   gravando = $state(false);
   /** Segundos gravados até agora (a tela só mostra; o tempo certo da gravação é o medido ao parar). */
@@ -143,19 +145,13 @@ export class GravacaoEmCurso {
     const sessao = this.sessoes.fechar();
     this.tentativa++;
     this.medicao.parar();
-    this.gravando = false;
-    this.protegida = false;
-    this.exigirServico = false;
+    this.gravando = this.protegida = this.exigirServico = false;
     this.d.servico.desligar();
     for (const desfazer of this.ouvintes.splice(0)) desfazer();
     const nova = await this.gravador.parar();
     this.gravador.aoPedaco = null;
-    if (!nova) {
-      this.sessoes.esquecer(sessao); // nada chegou: não há o que recuperar
-      entregarResultado(this, { tipo: "vazia" });
-      return;
-    }
-    entregarResultado(this, await guardarGravacao(this.d, this.sessoes, { nova, contexto, filtro, sessao }));
+    if (!nova) this.sessoes.esquecer(sessao); // nada chegou: não há o que recuperar
+    entregarResultado(this, nova ? await guardarGravacao(this.d, this.sessoes, { nova, contexto, filtro, sessao }) : RESULTADO_VAZIO);
   }
 
   /** A aba do Gravador saiu de cena: cancela um pedido de microfone que esperava, ou para a gravação, e DEVOLVE o microfone. O que já foi gravado fica. */

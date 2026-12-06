@@ -2,10 +2,12 @@
 // Separado de `gravacaoEmCurso.svelte.ts`.
 import type { ContextoGravacao } from "./contexto";
 import type { FiltroDeRuido } from "./filtroDeRuido";
-import type { Dependencias, Resultado } from "./gravacaoEmCursoDeps";
+import type { Dependencias, Resultado, ResultadoDoGuardar } from "./gravacaoEmCursoDeps";
 import { guardarComPrazo } from "./gravacaoEmCursoDeps";
 import { rastro, type Gravacao, type Gravador } from "./gravador";
+import type { MetaGravacao } from "./gravacoes";
 
+type NaoGuardada = Extract<ResultadoDoGuardar, { guardada: false }>;
 type Sessao = Promise<string | null> | null;
 
 export class SessoesDeRecuperacao {
@@ -76,22 +78,21 @@ export async function guardarGravacao(d: Dependencias, sessoes: SessoesDeRecuper
   // A sessão sai na MESMA transação que guarda a gravação (se o app cair no meio, nada fica duplicado na próxima abertura).
   const idDaSessao = sessao ? await sessao : null;
   const r = await guardarComPrazo(d.armazenamento.salvar({ blob: nova.blob, tipo: nova.tipo, segundos: nova.segundos, contexto, filtro, sessao: idDaSessao }));
-  if (r.guardada) {
-    rastro(`guardada em ${Math.round(d.agora() - comeco)} ms`);
-    URL.revokeObjectURL(nova.url); // o arquivo já está no armazenamento; a lista o lê de lá quando a pessoa tocar em Ouvir
-    sessoes.resolvida(sessao);
-    return { tipo: "guardada", meta: r.meta };
-  }
+  if (r.guardada) rastro(`guardada em ${Math.round(d.agora() - comeco)} ms`);
+  return r.guardada ? foiGuardada(sessoes, parada, r.meta) : naoFoiGuardada(sessoes, parada, r);
+}
+
+function foiGuardada(sessoes: SessoesDeRecuperacao, { nova, sessao }: Parada, meta: MetaGravacao): Resultado {
+  URL.revokeObjectURL(nova.url); // o arquivo já está no armazenamento; a lista o lê de lá quando a pessoa tocar em Ouvir
+  sessoes.resolvida(sessao);
+  return { tipo: "guardada", meta };
+}
+
+function naoFoiGuardada(sessoes: SessoesDeRecuperacao, { nova, sessao }: Parada, r: NaoGuardada): Resultado {
   console.warn("gravador: não foi possível guardar a gravação", r.demorou ? "(demorou demais)" : "");
   void r.depois.then(
     () => sessoes.resolvida(sessao), // a escrita terminou depois do prazo: guardada, e a sessão já saiu na mesma transação
     () => {},
   );
-  return {
-    tipo: "nao-guardada",
-    gravacao: nova,
-    demorou: r.demorou,
-    depois: r.depois,
-    sessao,
-  };
+  return { tipo: "nao-guardada", gravacao: nova, demorou: r.demorou, depois: r.depois, sessao };
 }

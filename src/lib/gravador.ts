@@ -134,9 +134,7 @@ export class Gravador {
     return new Promise((ok) => {
       pararEEntregar(
         g,
-        () => {
-          if (this.fim === 0) this.fim = performance.now();
-        },
+        () => (this.fim ||= performance.now()),
         () => ok(this.entregar()),
       );
     });

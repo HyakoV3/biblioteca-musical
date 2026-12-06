@@ -98,10 +98,15 @@ async function etapaDaMusica(x: Execucao, alvo: AlvoDaMusica) {
   try {
     x.entrada.musica = await musica(x, alvo);
   } catch (e) {
-    if (e instanceof Cancelado) throw e;
-    console.warn("diagnóstico de som: a etapa da música falhou", e);
-    x.entrada.musica = { resultado: "inconclusivo" };
+    x.entrada.musica = falhaDaMusica(e);
   }
+}
+
+/** A etapa da música que falhou vira "inconclusivo", menos o cancelamento, que segue subindo. */
+function falhaDaMusica(e: unknown) {
+  if (e instanceof Cancelado) throw e;
+  console.warn("diagnóstico de som: a etapa da música falhou", e);
+  return { resultado: "inconclusivo" as const };
 }
 
 /** 2) o microfone: silêncio e tons, a repetição com o contexto padrão (se o tom não voltou), a música e o laço de gravação (se os tons foram detectados). */
