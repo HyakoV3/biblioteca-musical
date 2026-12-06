@@ -58,6 +58,8 @@ npm run test:e2e             # karaoke en un Chrome de verdad (necesita Chrome o
 
 Las pruebas del conversor y del lector en Rust: `cargo test` en `tools/mscx2json` y `cargo test --lib` en `src-tauri`.
 
+Instalar: [Android](docs/android.es.md) · [iPhone](docs/ios.es.md).
+
 APK de prueba cerrada: [`docs/apk-de-teste.es.md`](docs/apk-de-teste.es.md) (cómo instalarlo; cómo se genera, firma y entrega está en el [`docs/apk-de-teste.md`](docs/apk-de-teste.md) en portugués).
 
 Para contribuir (qué necesita la PR y qué exige el CI): [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md).
