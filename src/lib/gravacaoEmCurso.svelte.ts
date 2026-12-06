@@ -116,7 +116,7 @@ export class GravacaoEmCurso {
       return { cancelada: true, erro: null, filtroFalhou: null };
     }
     const protegida = d.servico.ligar();
-    if (servicoRecusado(d, opcoes, protegida)) {
+    if (servicoRecusado(d, { ...opcoes, protegida })) {
       this.gravador.soltar(); // sem a proteção do Android a gravação pararia sozinha ao trocar de aba: devolve o microfone e não começa
       return { cancelada: false, erro: null, filtroFalhou: null, servicoRecusou: true };
     }

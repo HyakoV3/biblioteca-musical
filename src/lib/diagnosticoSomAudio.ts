@@ -1,13 +1,13 @@
 // O áudio do executor do diagnóstico: subir o contexto, conferir o relógio, montar a cadeia de saída do app e ler o microfone.
 
 import { razaoDoRelogio, type EstadoDoContexto } from "./diagnosticoSom";
-import { AMPLITUDE, BLOCO, OBSERVAR_RELOGIO_MS, PARTIDA_DO_RELOGIO_MS, PASSO_DA_PARTIDA_MS, PRAZO_RESUME_MS, RAMPA_MS, TOM_MS, checar, type Controle, type Deps } from "./diagnosticoSomTipos";
+import { AMPLITUDE, BLOCO, OBSERVAR_RELOGIO_MS, PARTIDA_DO_RELOGIO_MS, PASSO_DA_PARTIDA_MS, PRAZO_RESUME_MS, RAMPA_MS, TOM_MS, checar, type Execucao } from "./diagnosticoSomTipos";
 
 /** Retoma o contexto com prazo e devolve o estado em que ficou. */
 export async function subir(ctx: AudioContext): Promise<EstadoDoContexto> {
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   try {
-    await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => (temporizador = setTimeout(r, PRAZO_RESUME_MS)))]);
+    await Promise.race([ctx.resume().catch(() => undefined), new Promise((r) => (temporizador = setTimeout(r, PRAZO_RESUME_MS)))]);
   } finally {
     clearTimeout(temporizador);
   }
@@ -19,7 +19,8 @@ export async function subir(ctx: AudioContext): Promise<EstadoDoContexto> {
  * O relógio do contexto contra o real, durante `OBSERVAR_RELOGIO_MS`, MEDIDO DEPOIS de ele partir (ver `PARTIDA_DO_RELOGIO_MS`). Se nunca parte, a razão é 0 e vale "relógio parado".
  * Medir desde o `resume()` dava ~0,6 num celular com som normal (um atraso de partida de ~200 ms numa janela de 500 ms).
  */
-export async function relogio(ctx: AudioContext, d: Deps, c: Controle) {
+export async function relogio(ctx: AudioContext, x: Execucao) {
+  const { d, c } = x;
   // O prazo conta em tempo REAL (`d.agora()`), não em soma de passos (cada espera dura um pouco mais que o pedido), e o cancelamento é visto a cada passo.
   const inicio = d.agora();
   while (!(ctx.currentTime > 0) && d.agora() - inicio < PARTIDA_DO_RELOGIO_MS) {
@@ -73,11 +74,10 @@ export function montarSaida(ctx: AudioContext) {
   comp.connect(analisador);
   analisador.connect(ctx.destination);
   const buf = new Float32Array(analisador.fftSize);
-  return {
-    /** `ms`: a duração do tom (`TOM_MS` nos bipes; a nota do laço de gravação é mais longa). */
-    tom: (hz: number, inicio: number, ms: number = TOM_MS) => agendarTom({ ctx, destino: mestre }, { hz, inicio, ms }),
-    pico: () => picoDoAnalisador(analisador, buf),
-  };
+  const cadeia = { ctx, destino: mestre };
+  /** `ms`: a duração do tom (`TOM_MS` nos bipes; a nota do laço de gravação é mais longa). */
+  const tom = (hz: number, inicio: number, ms: number = TOM_MS) => agendarTom(cadeia, { hz, inicio, ms });
+  return { tom, pico: () => picoDoAnalisador(analisador, buf) };
 }
 
 /** Liga o microfone a um analisador que NÃO vai para o destino (o microfone nunca toca nos alto-falantes) e devolve a leitura do bloco mais recente. */

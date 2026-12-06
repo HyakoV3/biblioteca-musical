@@ -31,9 +31,12 @@ async function escutarSilencio(ler: () => Float32Array, d: Deps, c: Controle): P
 /** O que a fase ouve: a saída do app (para tocar tons e ler o pico) e a leitura do microfone. */
 type Ouvido = { saida: ReturnType<typeof montarSaida>; ler: () => Float32Array };
 
+/** O pedido da fase junto com o que ela ouve. */
+type Rodada = PedidoDaFase & { ouvido: Ouvido };
+
 /** Toca o tom `hz` e devolve os quadros do microfone (depois do começo, que ainda sobe) e o maior pico visto no fim do grafo do app. */
-async function escutarTom(p: PedidoDaFase, ouvido: Ouvido, hz: number): Promise<{ quadros: Float32Array[]; pico: number }> {
-  const { ctx, d, c } = p;
+async function escutarTom(r: Rodada, hz: number): Promise<{ quadros: Float32Array[]; pico: number }> {
+  const { ctx, d, c, ouvido } = r;
   const inicio = ctx.currentTime + 0.05;
   ouvido.saida.tom(hz, inicio);
   const latencia = Number.isFinite(ctx.outputLatency) ? ctx.outputLatency * 1000 : 0;
@@ -50,18 +53,18 @@ async function escutarTom(p: PedidoDaFase, ouvido: Ouvido, hz: number): Promise<
 }
 
 /** Toca cada tom e mede o que o microfone ouviu; os quadros de todos juntos servem à frequência de controle (que não se toca). */
-async function escutarTons(p: PedidoDaFase, ouvido: Ouvido, piso: Piso) {
-  const taxa = p.ctx.sampleRate;
+async function escutarTons(r: Rodada, piso: Piso) {
+  const taxa = r.ctx.sampleRate;
   const medidas: MedidaDoTom[] = [];
   const quadrosDeControle: Float32Array[] = [];
   let picoDoApp = -240;
   for (const hz of TONS_HZ) {
-    checar(p.c);
-    const { quadros, pico } = await escutarTom(p, ouvido, hz);
-    picoDoApp = Math.max(picoDoApp, pico);
-    medidas.push(medirTom(quadros, taxa, hz, piso));
-    quadrosDeControle.push(...quadros);
-    await p.d.esperar(80); // um respiro entre os tons
+    checar(r.c);
+    const tom = await escutarTom(r, hz);
+    picoDoApp = Math.max(picoDoApp, tom.pico);
+    medidas.push(medirTom(tom.quadros, taxa, hz, piso));
+    quadrosDeControle.push(...tom.quadros);
+    await r.d.esperar(80); // um respiro entre os tons
   }
   return { medidas, quadrosDeControle, picoDoApp };
 }
@@ -79,7 +82,7 @@ export async function fase(p: PedidoDaFase): Promise<Fase> {
   const todoOSilencio = juntarBlocos(silencio);
 
   aoPasso("tons");
-  const { medidas, quadrosDeControle, picoDoApp } = await escutarTons(p, ouvido, piso);
+  const { medidas, quadrosDeControle, picoDoApp } = await escutarTons({ ...p, ouvido }, piso);
   const controle = medirTom(quadrosDeControle, taxa, CONTROLE_HZ, piso);
   return { piso, tons: medidas, controle, acustico: juntarTons(medidas, piso, controle), picoDoApp, silencio: silencioDigital(todoOSilencio) };
 }

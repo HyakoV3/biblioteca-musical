@@ -20,6 +20,11 @@ export function desligarNos(fonte: AudioNode | undefined, filtro: NoComFim | und
   }
 }
 
+/** Se o contexto ainda não roda, espera um pouco (o `resume()` com prazo de 1,5 s). */
+async function esperarOContexto(ctx: AudioContext): Promise<void> {
+  if (ctx.state !== "running") await Promise.race([ctx.resume().catch(() => undefined), new Promise((r) => setTimeout(r, 1500))]);
+}
+
 /**
  * Carrega o filtro e espera o contexto rodar (senão a gravação sairia muda: espera um pouco e, se não der, o microfone vai direto). Nulo se `valido` deixou
  * de valer (um `soltar` aconteceu no meio): aí nada fica ligado.
@@ -31,7 +36,7 @@ async function carregarFiltro(ctx: AudioContext, qual: "rnnoise" | "gtcrn", vali
     filtro.destroy();
     return null;
   }
-  if (ctx.state !== "running") await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+  await esperarOContexto(ctx);
   if (!valido()) {
     filtro.destroy();
     return null;

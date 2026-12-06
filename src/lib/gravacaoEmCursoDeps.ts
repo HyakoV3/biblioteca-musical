@@ -1,7 +1,7 @@
 // O que a gravação em curso precisa do resto do app (dependências reais, contexto do fone, prazo para guardar) e os tipos que ela troca com as telas. Separado de `gravacaoEmCurso.svelte.ts`.
-import { biblioteca } from "./biblioteca.svelte";
-import { montarContexto, type ContextoGravacao, type Entrada, type ParteTocada } from "./contexto";
+import type { ContextoGravacao } from "./contexto";
 import type { FiltroDeRuido } from "./filtroDeRuido";
+import { lerContextoReal, partesDoHinoReais, type AmostraDeParte } from "./gravacaoContextoReal";
 import { Gravador, motivoDoErro, type Gravacao, type MotivoDoErro } from "./gravador";
 import { LIMITE_PARA_GUARDAR_MS, LimiteEstourado, comLimite, gravacoes, type MetaGravacao } from "./gravacoes";
 import { metronomo } from "./metronomo.svelte";
@@ -18,20 +18,16 @@ export type ResultadoDoGuardar = { guardada: true; meta: MetaGravacao } | { guar
  * continua depois do prazo segue em `depois`, para quem precisar saber que a gravação, afinal, foi guardada.
  */
 export async function guardarComPrazo(salvando: Promise<MetaGravacao>, ms = LIMITE_PARA_GUARDAR_MS): Promise<ResultadoDoGuardar> {
-  salvando.catch(() => {}); // quem olha o resultado tardio é `depois`; sem isto, uma escrita que falha depois do prazo seria uma rejeição sem dono
+  salvando.catch(() => undefined); // quem olha o resultado tardio é `depois`; sem isto, uma escrita que falha depois do prazo seria uma rejeição sem dono
   try {
-    return {
-      guardada: true,
-      meta: await comLimite(salvando, ms, MOTIVO_DEMORA),
-    };
+    return guardadaNoPrazo(await comLimite(salvando, ms, MOTIVO_DEMORA));
   } catch (e) {
-    return {
-      guardada: false,
-      demorou: e instanceof LimiteEstourado,
-      depois: salvando,
-    };
+    return passouDoPrazo(e instanceof LimiteEstourado, salvando);
   }
 }
+
+const guardadaNoPrazo = (meta: MetaGravacao): ResultadoDoGuardar => ({ guardada: true, meta });
+const passouDoPrazo = (demorou: boolean, depois: Promise<MetaGravacao>): ResultadoDoGuardar => ({ guardada: false, demorou, depois });
 
 /** Como terminou uma gravação, para quem mostra a lista (`aoTerminar`). */
 export type Resultado =
@@ -86,52 +82,6 @@ export type Dependencias = {
 /** Este aparelho tem o serviço de gravação do Android (a ponte `window.BmServico` com `iniciarGravacao`)? Sem ele (navegador, desktop, APK antigo) a gravação nunca é "protegida", e isso não é recusa. */
 export const servicoDeGravacaoExiste = (): boolean => typeof (globalThis as { BmServico?: { iniciarGravacao?: unknown } }).BmServico?.iniciarGravacao === "function";
 
-/** O hino que toca agora (com a configuração dele), para o contexto da gravação. Nulo se nada toca. */
-function hinoTocandoParaContexto(): Entrada["hino"] {
-  const atual = reproducao.atual;
-  if (!atual || reproducao.estado !== "tocando") return null;
-  const hino = biblioteca.pacote?.hinario.hinos.find((h) => h.numero === atual.numero);
-  const c = hino ? reproducao.config(hino) : null;
-  if (!hino || !c) return null;
-  return {
-    tocando: true,
-    numero: atual.numero,
-    titulo: atual.titulo,
-    tonalidade: hino.tonalidade,
-    transposicao: c.transposicao,
-    andamento: c.andamento,
-    andamentoOriginal: hino.andamento,
-    parte: atual.parte,
-    vozes: hino.vozes.map((v, i) => ({
-      nome: v.nome,
-      muda: c.mudas[i] ?? false,
-    })),
-  };
-}
-
-/** O que a pessoa ouve no fone agora (metrônomo ou hino), para guardar com a gravação (I-38). Nulo sem fone ou sem nada tocando. */
-export function lerContextoReal(): ContextoGravacao | null {
-  return montarContexto({
-    fone: foneConectado(),
-    metronomo: {
-      ligado: metronomo.ligado,
-      bpm: metronomo.bpm,
-      compasso: metronomo.compasso,
-    },
-    hino: hinoTocandoParaContexto(),
-  });
-}
-
-/** Uma leitura do que toca: a parte, de qual hino (para ignorar outro hino aberto durante a gravação) e qual vez é o final. */
-export type AmostraDeParte = { parte: ParteTocada | null; numero?: number; vezFinal?: number };
-
-/** A parte do hino que toca agora e qual vez é o final (a última, se o hino tem final), para registrar por que partes a gravação passou. */
-export function partesDoHinoReais(): AmostraDeParte {
-  const atual = reproducao.atual;
-  if (!atual || atual.parte !== "tudo") return { parte: null }; // nada toca, ou toca uma parte só: não é o hino inteiro
-  return { parte: reproducao.parteTocando, numero: atual.numero, ...(atual.comFinal ? { vezFinal: atual.total } : {}) };
-}
-
 const paginaEscondida = () => typeof document !== "undefined" && document.hidden;
 
 function aoMudarAPagina(quando: () => void): () => void {
@@ -162,8 +112,8 @@ export const dependenciasReais = (): Dependencias => ({
 });
 
 /** `exigirServico` (gravar a partir do hino): no Android o serviço TEM de ter assumido a gravação. Recusado = a exigência existe, o serviço existe neste aparelho e não assumiu (solta o que ligou). */
-export function servicoRecusado(d: Dependencias, opcoes: OpcoesDeIniciar, protegida: boolean): boolean {
-  if (!opcoes.exigirServico || protegida || !d.servico.existe?.()) return false;
+export function servicoRecusado(d: Dependencias, estado: OpcoesDeIniciar & { protegida: boolean }): boolean {
+  if (!estado.exigirServico || estado.protegida || !d.servico.existe?.()) return false;
   d.servico.desligar();
   return true;
 }
@@ -177,12 +127,13 @@ export type DestinoDoResultado = {
 
 /** Entrega o resultado à tela do Gravador. Sem ela (a pessoa está em outra tela, como a do hino), o que foi guardado vira `guardada` e o que não foi vira o aviso `perdida`. */
 export function entregarResultado(destino: DestinoDoResultado, resultado: Resultado): void {
-  if (destino.aoTerminar) {
-    destino.aoTerminar(resultado);
-    return;
-  }
+  if (destino.aoTerminar) return destino.aoTerminar(resultado);
   if (resultado.tipo === "guardada") destino.guardada = true;
-  if (resultado.tipo !== "nao-guardada") return;
+  if (resultado.tipo === "nao-guardada") marcarComoPerdida(destino, resultado);
+}
+
+/** Sem tela para ouvir a gravação que não foi guardada: vira o aviso `perdida` ("incerta" se só demorou: a escrita ainda pode terminar bem). */
+function marcarComoPerdida(destino: DestinoDoResultado, resultado: Extract<Resultado, { tipo: "nao-guardada" }>): void {
   URL.revokeObjectURL(resultado.gravacao.url); // ninguém vai ouvir esta gravação na tela
   destino.perdida = resultado.demorou ? "incerta" : "falhou";
   resultado.depois.then(

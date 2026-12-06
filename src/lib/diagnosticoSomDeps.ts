@@ -11,35 +11,43 @@ import { Sintetizador } from "./sintetizador";
 /** O microfone sem tratamento (sem eco, ruído nem ganho automático): o teste quer o som como chegou, em mono. */
 const MICROFONE_CRU = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } };
 
-/** A captação do laço de gravação (fase 2, I-58): o `Gravador` do app (o MESMO caminho do Gravador de verdade, sem filtro), `decodeAudioData` no contexto do teste e a sessão de áudio do iOS. */
-function captacaoDoApp(): Captacao {
-  const gravador = new Gravador();
+/** Para o gravador e solta o endereço que ele criou para tocar de volta: o laço usa só o `blob`. */
+async function pararSemEndereco(gravador: Gravador) {
+  const g = await gravador.parar();
+  if (g) URL.revokeObjectURL(g.url); // o endereço que o Gravador criou para tocar de volta não fica preso
+  return g;
+}
+
+/** O `Gravador` do app (o MESMO caminho do Gravador de verdade, sem filtro) no formato que o laço usa. */
+function gravadorDoLaco(gravador: Gravador): Captacao["gravador"] {
   return {
-    gravador: {
-      iniciar: () => gravador.iniciar({ filtro: "desligado" }),
-      parar: async () => {
-        const g = await gravador.parar();
-        if (g) URL.revokeObjectURL(g.url); // o laço usa só o `blob`: o endereço que o Gravador criou para tocar de volta não fica preso
-        return g;
-      },
-      soltar: () => gravador.soltar(),
-      get aoInterromper() {
-        return gravador.aoInterromper;
-      },
-      set aoInterromper(f) {
-        gravador.aoInterromper = f;
-      },
+    iniciar: () => gravador.iniciar({ filtro: "desligado" }),
+    parar: () => pararSemEndereco(gravador),
+    soltar: () => gravador.soltar(),
+    get aoInterromper() {
+      return gravador.aoInterromper;
     },
-    decodificar: async (blob, ctx) => {
-      const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-      return { amostras: audio.getChannelData(0), taxa: audio.sampleRate };
+    set aoInterromper(f) {
+      gravador.aoInterromper = f;
     },
-    sessao: { entrar: () => entrarEmGravacao() },
   };
+}
+
+/** Decodifica o arquivo no contexto do teste e devolve o primeiro canal. */
+async function decodificarNoContexto(blob: Blob, ctx: AudioContext) {
+  const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+  return { amostras: audio.getChannelData(0), taxa: audio.sampleRate };
+}
+
+/** A captação do laço de gravação (fase 2, I-58): o gravador do app, `decodeAudioData` no contexto do teste e a sessão de áudio do iOS. */
+function captacaoDoApp(): Captacao {
+  const sessao = { entrar: () => entrarEmGravacao() };
+  return { gravador: gravadorDoLaco(new Gravador()), decodificar: decodificarNoContexto, sessao };
 }
 
 /** As dependências reais do executor (só podem ser criadas depois de um gesto da pessoa, por causa do `AudioContext`). */
 export function depsDoApp(): Deps {
+  const app = { versao: __APP_VERSAO__, commit: __APP_COMMIT__ };
   return {
     criarContexto,
     contextoPadrao: () => new AudioContext(),
@@ -50,7 +58,7 @@ export function depsDoApp(): Deps {
     esperar: (ms) => new Promise((r) => setTimeout(r, ms)),
     nativo: estadoDoAudio,
     userAgent: navigator.userAgent,
-    app: { versao: __APP_VERSAO__, commit: __APP_COMMIT__ },
+    app,
     modo: () => lerModo(rotaAtual()),
     rota: () => rotaAtual(),
   };

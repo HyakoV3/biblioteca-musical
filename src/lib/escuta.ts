@@ -3,6 +3,8 @@
 import type { Bruta } from "./detector";
 import { criarContextoDeEscuta, exigirMicrofone, iniciarLeitura, pedirMicrofone, soltarMicrofone } from "./escutaAudio";
 
+const UMA_VEZ = { once: true };
+
 export class Escuta {
   private fluxo: MediaStream | null = null;
   private contexto: AudioContext | null = null;
@@ -38,17 +40,12 @@ export class Escuta {
 
   /** Avisa (`aoPerder`) quando o sistema encerra o microfone. `ended` não dispara no `stop()` do próprio `parar()`: sem laço. */
   private vigiarFaixas(fluxo: MediaStream, meu: number, aoPerder?: () => void): void {
-    for (const faixa of fluxo.getAudioTracks()) {
-      faixa.addEventListener(
-        "ended",
-        () => {
-          if (meu !== this.numero) return;
-          this.parar();
-          aoPerder?.();
-        },
-        { once: true },
-      );
-    }
+    const aoEncerrar = () => {
+      if (meu !== this.numero) return;
+      this.parar();
+      aoPerder?.();
+    };
+    for (const faixa of fluxo.getAudioTracks()) faixa.addEventListener("ended", aoEncerrar, UMA_VEZ);
   }
 
   /** Solta o microfone e devolve o áudio ao aparelho. */
