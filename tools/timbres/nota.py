@@ -34,7 +34,7 @@ def _janelas_ate_o_ataque(env_do_inicio, nivel_fim):
 def _corte_inicial(nota, fim):
     """Corte do passa-baixa no começo (15 ms a 75 ms depois do início, o espectro ainda "abrindo"); None se sem sinal."""
     c0, c1 = int((nota.t_ini + 0.015) * SR), int((nota.t_ini + 0.075) * SR)
-    cedo, _, _ = espectro_harmonico(nota.x[c0:c1], nota.f0, nota.n_harm)
+    cedo, _, _ = espectro_harmonico(nota.x[c0:c1], (nota.f0, nota.n_harm))
     return corte_de_abertura(cedo[: len(fim)], fim) if cedo.max() > 0 else None
 
 
@@ -43,13 +43,14 @@ def _centroide(amps, piso):
     return float(np.sum(np.arange(1, len(amps) + 1) * amps) / max(piso, np.sum(amps)))
 
 
-def _tempo_de_abertura(nota, fim, cent_fim):
-    """Quando o espectro se aproxima do final (centroide a 95% do final); None se não chega a isso nos primeiros 0,4 s."""
+def _tempo_de_abertura(nota, final):
+    """Quando o espectro se aproxima do final (centroide a 95% do final); None se não chega a isso nos primeiros 0,4 s. `final` = (fim, cent_fim)."""
+    fim, cent_fim = final
     for t in np.arange(0.02, 0.4, 0.02):
         j0, j1 = int((nota.t_ini + t) * SR), int((nota.t_ini + t + 0.06) * SR)
         if j1 > len(nota.x):
             return None
-        esp, _, _ = espectro_harmonico(nota.x[j0:j1], nota.f0, nota.n_harm)
+        esp, _, _ = espectro_harmonico(nota.x[j0:j1], (nota.f0, nota.n_harm))
         m = min(len(fim), len(esp))  # pode vir um harmônico a menos perto do limite de Nyquist
         if _centroide(esp[:m], 1e-9) >= 0.95 * cent_fim:
             return float(t)
@@ -67,12 +68,12 @@ def analisar_nota(x, midi):
     t_ini = inicio * passo
     a, b = _trecho_sustentado(x, t_ini)
     n_harm = int(min(32, (SR / 2 * 0.9) // f0))
-    fim, f_med, fora = espectro_harmonico(x[a:b], f0, n_harm)
+    fim, f_med, fora = espectro_harmonico(x[a:b], (f0, n_harm))
     ataque = float(_janelas_ate_o_ataque(env[inicio:], float(np.sqrt(np.mean(x[a:b] ** 2)))) * passo)
     nota = _Nota(x, f0, n_harm, t_ini)
     fc = _corte_inicial(nota, fim)
     cent_fim = _centroide(fim, 0.0)
-    abertura = _tempo_de_abertura(nota, fim, cent_fim)
+    abertura = _tempo_de_abertura(nota, (fim, cent_fim))
     rel = fim / fim.max()
     return {
         "midi": midi, "f_med": round(f_med, 2), "h": [round(float(v), 4) for v in rel], "ataque": round(ataque, 3),

@@ -43,7 +43,7 @@ def _medir_altura(amostras, midi):
     """(tempo de ataque em s, nível RMS, amplitude em cada múltiplo relativa à própria nota) de uma nota gravada."""
     x = decodificar(amostras[midi])
     s = localizar_sustentado(x)
-    amps, _ = amplitudes_em(x[s.a : s.b], frequencia_da_nota(midi), MULTIPLOS)
+    amps, _ = amplitudes_em(x[s.a : s.b], (frequencia_da_nota(midi), MULTIPLOS))
     rel = amps / max(amps[MULTIPLOS.index(1)], 1e-9)
     nivel = float(np.sqrt(np.mean(x[s.a : s.b] ** 2)))
     cruz = int(np.argmax(s.env[s.inicio :] >= 0.9 * nivel)) * s.passo
