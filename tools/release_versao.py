@@ -40,6 +40,11 @@ def proxima_versao(atual: str, commits: list[Commit]) -> tuple[str, str] | None:
     for vale, nova, motivo in REGRAS_DE_VERSAO:
         if vale(maior, quebrou, tipos):
             return nova(maior, menor), motivo
+    return _sugestao_de_patch(maior, menor, patch, tipos)
+
+
+def _sugestao_de_patch(maior: int, menor: int, patch: int, tipos: set[str]) -> tuple[str, str]:
+    """Sem mudança incompatível (nem feat a partir do 1.0), sobe só o patch; o motivo diz o que há."""
     motivo = "há " + "/".join(sorted(tipos & TIPOS_DE_PATCH)) if tipos & TIPOS_DE_PATCH else "só mudanças menores (docs, chore, ci...)"
     return f"{maior}.{menor}.{patch + 1}", motivo + (" (no 0.x o feat sobe só o patch)" if maior == 0 and "feat" in tipos else "")
 

@@ -83,8 +83,9 @@ def conferir_na_main_atualizada() -> None:
         sys.exit("o HEAD não é o origin/main: faça o bump a partir da main atualizada (nada foi gravado).")
 
 
-def mostrar_plano(atual: str, tag: str, commits: list[Commit], sugestao: tuple[str, str] | None, args: argparse.Namespace) -> tuple[str, str]:
+def mostrar_plano(atual: str, tag: str, commits: list[Commit], args: argparse.Namespace) -> tuple[str, str]:
     """Imprime a versão sugerida, o plano do bump e a PR; devolve a versão escolhida e o corpo da PR."""
+    sugestao = proxima_versao(atual, commits)
     versao = args.versao or sugestao[0]
     bump.conferir_ordem(atual, versao)
     print(f"Versão atual {atual}, última tag {tag}, {len(commits)} commit(s) desde então.")
@@ -106,7 +107,7 @@ def cmd_preparar(args: argparse.Namespace) -> int:
     sugestao = proxima_versao(atual, commits)
     if sugestao is None and not args.versao:
         sys.exit(f"nenhum commit depois de {tag}: nada a lançar.")
-    versao, corpo = mostrar_plano(atual, tag, commits, sugestao, args)
+    versao, corpo = mostrar_plano(atual, tag, commits, args)
     if not args.aplicar:
         print("Nada foi gravado (simulação). Para valer, acrescente --aplicar.")
         return 0
