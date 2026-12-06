@@ -23,25 +23,41 @@ impl Estrutura {
     /// Registra as marcas de repetição, de salto e de volta do compasso `ci`.
     pub(crate) fn registrar_marcas(&mut self, compasso: Node, ci: usize) {
         for n in compasso.descendants() {
-            match n.tag_name().name() {
-                "startRepeat" => {
-                    self.inicio_repeticao = Some(ci);
-                    self.barras_de_inicio += 1;
-                }
-                "endRepeat" => {
-                    self.fim_repeticao = Some(ci);
-                    self.barras_de_fim += 1;
-                }
-                "Jump" | "Marker" => self.saltos += 1,
-                "Volta" => {
-                    self.voltas.push((ci, None));
-                    self.ids_volta
-                        .push(n.attribute("id").unwrap_or("").to_string());
-                }
-                "endSpanner" => self.fechar_volta(n, ci),
-                _ => {}
-            }
+            self.registrar_marca(n, ci);
         }
+    }
+
+    /// Registra a marca `n` do compasso `ci`, se for uma das conhecidas.
+    fn registrar_marca(&mut self, n: Node, ci: usize) {
+        match n.tag_name().name() {
+            "startRepeat" => {
+                self.inicio_repeticao = Some(ci);
+                self.barras_de_inicio += 1;
+            }
+            "endRepeat" => {
+                self.fim_repeticao = Some(ci);
+                self.barras_de_fim += 1;
+            }
+            "Jump" | "Marker" => self.saltos += 1,
+            "Volta" => self.abrir_volta(n, ci),
+            "endSpanner" => self.fechar_volta(n, ci),
+            _ => {}
+        }
+    }
+
+    /// As contagens do padrão do final: duas voltas, no máximo uma barra de início, uma de fim e nenhum salto.
+    fn contagens_do_final(&self) -> bool {
+        self.voltas.len() == 2
+            && self.barras_de_inicio <= 1
+            && self.barras_de_fim == 1
+            && self.saltos == 0
+    }
+
+    /// O colchete de uma volta começa no compasso `ci`; o fim é achado depois, pelo `id`.
+    fn abrir_volta(&mut self, n: Node, ci: usize) {
+        self.voltas.push((ci, None));
+        self.ids_volta
+            .push(n.attribute("id").unwrap_or("").to_string());
     }
 
     /// O colchete da volta termina no começo do compasso onde aparece o seu endSpanner.
@@ -70,9 +86,7 @@ pub(crate) struct Plano {
 /// `Marker`) faria o plano ignorar um trecho que a partitura manda tocar.
 pub(crate) fn plano_passadas(e: &Estrutura) -> Option<Plano> {
     let n = e.inicios.len().checked_sub(1)?;
-    if e.voltas.len() != 2 || e.barras_de_inicio > 1 || e.barras_de_fim != 1 || e.saltos > 0 {
-        return None;
-    }
+    e.contagens_do_final().then_some(())?;
     let ((a1, f1), (a2, f2)) = (e.voltas[0], e.voltas[1]);
     let (f1, f2) = (f1?, f2?);
     let fim_rep = e.fim_repeticao?;

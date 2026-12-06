@@ -78,9 +78,13 @@ pub(crate) fn executar_conversao(args: Vec<String>) -> Result<(), String> {
         cabecalho(&id, &nome, opcoes.idioma.as_deref()),
         &resultado.hinos,
     )?;
-    // O relatório sai ANTES do JSON: se não der para gravá-lo, o erro vem sem que o stdout já tenha recebido uma saída "boa".
+    emitir(&opcoes, &resultado, &json)
+}
+
+/// O relatório sai ANTES do JSON: se não der para gravá-lo, o erro vem sem que o stdout já tenha recebido uma saída "boa".
+fn emitir(opcoes: &Opcoes, resultado: &Resultado, json: &str) -> Result<(), String> {
     if let Some(c) = &opcoes.arquivo_avisos {
-        gravar_relatorio(c, &resultado)?;
+        gravar_relatorio(c, resultado)?;
     }
     println!("{json}");
     Ok(())
@@ -97,13 +101,16 @@ fn gravar_relatorio(arquivo: &Path, resultado: &Resultado) -> Result<(), String>
 pub(crate) fn relatorio_de_avisos(por_arquivo: &[(PathBuf, Vec<String>)]) -> String {
     let mut saida = String::new();
     for (arq, avisos) in por_arquivo.iter().filter(|(_, a)| !a.is_empty()) {
-        saida.push_str(&format!("{}\n", arq.display()));
-        for a in avisos {
-            saida.push_str(&format!("  - {a}\n"));
-        }
+        saida.push_str(&bloco_de_avisos(arq, avisos));
     }
     if saida.is_empty() {
         saida.push_str("sem avisos\n");
     }
     saida
+}
+
+/// O bloco de um hino no relatório: o arquivo e um item por aviso.
+fn bloco_de_avisos(arq: &Path, avisos: &[String]) -> String {
+    let itens: String = avisos.iter().map(|a| format!("  - {a}\n")).collect();
+    format!("{}\n{itens}", arq.display())
 }

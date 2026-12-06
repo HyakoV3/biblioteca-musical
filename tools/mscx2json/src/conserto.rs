@@ -87,11 +87,17 @@ pub(crate) fn corrigir_silabas(silabas: &mut [Silaba]) {
     for sil in silabas.iter_mut() {
         let e = estado.entry(sil.verso).or_insert_with(Vista::nova);
         e.avancar(sil.t);
-        if let Some((true, anterior)) = &e.anterior
-            && let Some(novo) = texto_com_hifen(sil, anterior)
-        {
-            sil.texto = novo;
-        }
+        hifenizar(sil, &e.anterior);
         e.lembrar(sil);
+    }
+}
+
+/// Põe o hífen na sílaba se ela é um pronome colado a um verbo anterior que continua a palavra.
+fn hifenizar(sil: &mut Silaba, anterior: &Option<(bool, String)>) {
+    let Some((true, anterior)) = anterior else {
+        return;
+    };
+    if let Some(novo) = texto_com_hifen(sil, anterior) {
+        sil.texto = novo;
     }
 }

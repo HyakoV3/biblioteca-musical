@@ -13,6 +13,16 @@ fn fim_da_estrofe(silabas: &[Silaba], verso: u32) -> f64 {
         .fold(f64::NEG_INFINITY, f64::max)
 }
 
+/// O texto escolhido por `escolhida` está todo sob UMA estrofe?
+fn de_uma_estrofe_so(silabas: &[Silaba], escolhida: impl Fn(&Silaba) -> bool) -> bool {
+    let origem: BTreeSet<u32> = silabas
+        .iter()
+        .filter(|s| escolhida(s))
+        .map(|s| s.verso)
+        .collect();
+    origem.len() == 1
+}
+
 /// Num hino com final, o texto do trecho final (cantado só na última vez, depois da última estrofe) costuma vir escrito pelo
 /// autor sob a estrofe 1, que é a camada que ele já tinha aberta. No hinário impresso ele vem DEPOIS da última estrofe, em bloco à parte.
 /// `t_final` é o início da 2ª casa, e a 2ª casa também traz o FIM da última estrofe (a última palavra, por exemplo), que o autor também pode ter escrito
@@ -24,12 +34,7 @@ pub(crate) fn separar_o_final(silabas: &mut [Silaba], t_final: f64) -> usize {
         return 0;
     };
     let da_segunda_casa = |s: &Silaba| s.t >= t_final - EPS && s.verso != ultima;
-    let origem: BTreeSet<u32> = silabas
-        .iter()
-        .filter(|s| da_segunda_casa(s))
-        .map(|s| s.verso)
-        .collect();
-    if origem.len() != 1 {
+    if !de_uma_estrofe_so(silabas, da_segunda_casa) {
         return 0;
     }
     // a última sílaba da própria última estrofe: até ela o texto da 2ª casa é o fecho dessa estrofe

@@ -12,13 +12,17 @@ use std::path::{Path, PathBuf};
 pub(super) fn listar_arquivos(entradas: Vec<PathBuf>) -> Result<Vec<PathBuf>, String> {
     let mut arquivos = vec![];
     for e in entradas {
-        if e.is_dir() {
-            arquivos.extend(mscx_da_pasta(&e)?);
-        } else {
-            arquivos.push(e);
-        }
+        arquivos.extend(arquivos_da_entrada(e)?);
     }
     Ok(arquivos)
+}
+
+/// Uma entrada vira ela mesma, ou os `.mscx` de dentro quando é uma pasta.
+fn arquivos_da_entrada(entrada: PathBuf) -> Result<Vec<PathBuf>, String> {
+    if entrada.is_dir() {
+        return mscx_da_pasta(&entrada);
+    }
+    Ok(vec![entrada])
 }
 
 /// Os `.mscx` de uma pasta, em ordem. Uma entrada que não pode ser lida é um erro (o hino sumiria do hinário sem aviso).
@@ -77,21 +81,31 @@ pub(super) fn converter_arquivos(
 ) -> Result<Resultado, String> {
     let mut resultado = Resultado::default();
     for arq in arquivos {
-        let Some(n) = numero_do_arquivo(&arq) else {
-            eprintln!(
-                "aviso: {} ignorado (nome fora do padrão hino-<número>.mscx)",
-                arq.display()
-            );
-            let aviso = "ignorado (nome fora do padrão hino-<número>.mscx)".to_string();
-            resultado.avisar(arq, vec![aviso]);
-            continue;
-        };
-        let h = converter_arquivo(&arq, n, conversao)?;
-        resultado.avisar(arq, h.avisos.clone());
-        resultado.hinos.push(h);
+        converter_ou_ignorar(&mut resultado, arq, conversao)?;
     }
     resultado.hinos.sort_by_key(|h| h.numero);
     Ok(resultado)
+}
+
+/// Converte o arquivo; um nome fora do padrão `hino-<número>.mscx` é só ignorado, com um aviso.
+fn converter_ou_ignorar(
+    resultado: &mut Resultado,
+    arq: PathBuf,
+    conversao: Conversao,
+) -> Result<(), String> {
+    let Some(n) = numero_do_arquivo(&arq) else {
+        eprintln!(
+            "aviso: {} ignorado (nome fora do padrão hino-<número>.mscx)",
+            arq.display()
+        );
+        let aviso = "ignorado (nome fora do padrão hino-<número>.mscx)".to_string();
+        resultado.avisar(arq, vec![aviso]);
+        return Ok(());
+    };
+    let h = converter_arquivo(&arq, n, conversao)?;
+    resultado.avisar(arq, h.avisos.clone());
+    resultado.hinos.push(h);
+    Ok(())
 }
 
 /// Avisa das correções que são de um hino que não está nesta conversão.

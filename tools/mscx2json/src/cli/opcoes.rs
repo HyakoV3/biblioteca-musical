@@ -38,6 +38,14 @@ fn caminho_dos_avisos(it: &mut impl Iterator<Item = String>) -> Result<PathBuf, 
     Ok(c)
 }
 
+/// O caminho que vem depois de `--correcoes`.
+fn caminho_das_correcoes(it: &mut impl Iterator<Item = String>) -> Result<PathBuf, String> {
+    let c = it
+        .next()
+        .ok_or("--correcoes precisa do caminho do arquivo")?;
+    Ok(PathBuf::from(c))
+}
+
 impl Opcoes {
     /// Os valores padrão: nenhuma opção dada e os nomes das vozes renomeados.
     fn padrao() -> Self {
@@ -61,12 +69,7 @@ impl Opcoes {
                 "--id" | "--nome" | "--idioma" => o.guardar(&a, it.next()),
                 "--nomes-originais" => o.renomear = false,
                 "--avisos" => o.arquivo_avisos = Some(caminho_dos_avisos(&mut it)?),
-                "--correcoes" => {
-                    let c = it
-                        .next()
-                        .ok_or("--correcoes precisa do caminho do arquivo")?;
-                    o.arquivo_correcoes = Some(PathBuf::from(c));
-                }
+                "--correcoes" => o.arquivo_correcoes = Some(caminho_das_correcoes(&mut it)?),
                 "-h" | "--ajuda" => {
                     println!("{AJUDA}");
                     return Ok(None);
