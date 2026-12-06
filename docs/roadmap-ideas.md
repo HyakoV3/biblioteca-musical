@@ -9,10 +9,10 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com os PRs em 2026-12-02** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte** (I-16, I-18, I-23, I-30, I-44, I-45, I-51, I-52, I-59 e I-60). As que estavam feitas (I-25, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-48, I-49, I-53, I-54, I-55, I-56, I-57 e I-58) foram para [`roadmap-implementadas.md`](roadmap-implementadas.md). A I-36 nunca foi criada (aparece só como "futura" em `docs/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62; **só anotadas, sem código** I-16, I-18, I-23, I-44, I-45, I-51, I-59, I-60, I-61 e I-63. As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
-[`roadmap-implementadas.md`](roadmap-implementadas.md); os textos originais completos estão em
+[`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
 [`archive/ideias-implementadas.md`](archive/ideias-implementadas.md); e o que ficou pendente dentro delas está na seção 7 de
 [`roadmap-pendencias.md`](roadmap-pendencias.md). Quando uma ideia daqui for implementada, mova-a do mesmo jeito.
 
@@ -464,7 +464,7 @@ Misturar o som **filtrado** com o **original** (seco e molhado) antes do gravado
 
 ## I-52 — Revisar todo o Python (`tools/`) com o Tezcat
 
-- **Status:** anotada
+- **Status:** **em parte** (2026-12-06). O Python de `tools/` está com **0 FAIL** no perfil strict (eram 61 em 2026-11-27) e a catraca `tools/tezcat.sh` passa; restam **WARN** (cerca de 137 em `tools/`, contando testes) e a duplicação medida com `--dup`. O que falta é decidir quais WARN valem o redesenho; os 9 FAIL de `content/hinario-480/pipeline/` seguem só na máquina do responsável (o Git ignora a pasta).
 - **Origem:** o responsável, 2026-11-27, ao fechar a refatoração do app: "revisar tudo do Python com o Tezcat, para a gente fazer depois".
 - **Prioridade:** baixa (os scripts não rodam no app; mexer neles não muda nada para quem usa).
 
@@ -645,7 +645,7 @@ Escolher o instrumento por tonalidade (as 12) no cartão "Fixar o meu instrument
 
 ## I-62 — App leve em celulares modestos (alvo: Redmi 12C)
 
-- **Status:** em andamento: LEVE-03, LEVE-02, LEVE-01a e LEVE-07a estão na `main` e no rc32 (PRs #475 a #478); LEVE-05a está na `main` (#486), ainda sem APK; LEVE-05b está na `main` (smplr e fflate sob demanda; ver abaixo), então nada mais falta sem depender de medição; roteiro de medição em [`medicoes-redmi-12c.md`](medicoes-redmi-12c.md) (#479); **nada medido em aparelho ainda**.
+- **Status:** em andamento (conferido em 2026-12-06: faltam LEVE-04, 01b, 06, 08, 09, 10, 11 e 12, todos dependentes de medição no Redmi 12C ou de decisão): LEVE-03, LEVE-02, LEVE-01a e LEVE-07a estão na `main` e no rc32 (PRs #475 a #478); LEVE-05a (#486) e LEVE-05b (smplr e fflate sob demanda; ver abaixo) estão na `main` e no app, então nada mais falta sem depender de medição; roteiro de medição em [`medicoes-redmi-12c.md`](medicoes-redmi-12c.md) (#479); **nada medido em aparelho ainda**.
 - **Origem:** revisão do código, do build do frontend, de um teste de bancada no Node e do relatório de desempenho da auditoria (`docs/auditoria/rodada-202611/17-desempenho-memoria-energia-relatorio.md`, da 0.3.6), em 2026-12-04. Decisão do responsável: LEVE-01, LEVE-03 e LEVE-04 críticos; **esta avaliação rebaixou o LEVE-04 até a medição** (ver abaixo).
 - **Prioridade:** alta
 

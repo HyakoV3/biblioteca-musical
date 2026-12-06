@@ -54,12 +54,13 @@ mudança entra por PR, sem *push* direto.
 - **Scripts que gravam são simulação por padrão:** em `tools/`, o comando só mostra o que mudaria e grava apenas com `--aplicar` (ou `--apply`),
   como o `tools/bump.py`.
 - **Documentação em dia:** se a mudança altera o que o app faz, ajuste o `README.md` e a doc do assunto em `docs/`. Ideia implementada sai de
-  [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) para [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md), e o
+  [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) para [`docs/implementadas/ideias.md`](docs/implementadas/ideias.md) (índice em [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md)), e o
   que ficou pendente vai para [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md).
   Ideia nova fica **inteira** numa seção `I-NN` de `roadmap-ideas.md`, com o feedback recebido; ela só vira arquivo separado ao ir para as implementadas
   (que é um sumário), e a ideia que cresce muito na implementação é subdividida em arquivos para o sumário não ficar gigante.
+  O que é feito em `roadmap-pendencias.md` (itens `[x]`) sai de lá e vai para o arquivo certo de `docs/implementadas/` (`operacao.md`, `releases.md` ou `hinario.md`): em `roadmap-pendencias.md` ficam só os itens abertos.
   **Limpeza periódica de `docs/`:** documento de ideia, fase ou roadmap já concluído (ex.: `ideia-*.md` totalmente implementado) é movido para
-  `docs/archive/`, sem alterar o texto, e entra no sumário `docs/roadmap-implementadas.md` com o link novo (e os links que apontavam para ele são corrigidos).
+  `docs/archive/`, sem alterar o texto, e entra no sumário `docs/implementadas/ideias.md` com o link novo (e os links que apontavam para ele são corrigidos).
 - **Pacotes baixáveis:** se mexer no formato do hinário, nas partituras ou nos sons, siga [`docs/pacote-do-hinario.md`](docs/pacote-do-hinario.md),
   [`docs/pacote-de-partituras.md`](docs/pacote-de-partituras.md) e [`docs/pacote-de-sons.md`](docs/pacote-de-sons.md). No hinário e nas partituras, um pacote **publicado
   nunca muda de conteúdo**: sobe-se um arquivo com nome novo (o nome leva o início do SHA-256) e refaz-se o manifesto. Os sons gravados seguem a
