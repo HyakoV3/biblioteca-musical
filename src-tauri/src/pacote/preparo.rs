@@ -68,7 +68,7 @@ pub(super) fn preparar(
 }
 
 /// A recusa da paisagem diz que é a paisagem (o mesmo número de hino pode aparecer duas vezes na lista).
-fn recusa(numero: u32, variante: Variante, motivo: String) -> Recusada {
+fn recusa((numero, variante, _): Svg, motivo: String) -> Recusada {
     Recusada {
         numero,
         motivo: match variante {
@@ -87,7 +87,7 @@ impl Trabalho<'_, '_> {
         for (pos, svg) in ordem.into_iter().enumerate() {
             // Avisa a cada 10 partituras (são ~960: perto de cem avisos, sem encher o canal).
             (pos % 10 == 0).then(|| progresso(pos as u32, total));
-            let recusada = self.tratar(svg)?.map(|motivo| recusa(svg.0, svg.1, motivo));
+            let recusada = self.tratar(svg)?.map(|motivo| recusa(svg, motivo));
             self.estado.recusadas.extend(recusada);
         }
         Ok(())
