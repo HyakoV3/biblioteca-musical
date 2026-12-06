@@ -22,11 +22,7 @@ export class Escuta {
     const meu = ++this.numero;
     const contexto = criarContextoDeEscuta();
     const fluxo = await pedirMicrofone(contexto);
-    if (meu !== this.numero) {
-      // `parar()` veio enquanto a permissão era pedida
-      soltarMicrofone(fluxo, contexto);
-      return;
-    }
+    if (meu !== this.numero) return soltarMicrofone(fluxo, contexto); // `parar()` veio enquanto a permissão era pedida
     this.fluxo = fluxo;
     this.contexto = contexto;
     this.vigiarFaixas(fluxo, meu, aoPerder);
