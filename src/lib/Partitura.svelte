@@ -55,13 +55,15 @@
   const lendo: Record<Variante, boolean> = { retrato: false, paisagem: false }; // uma leitura de cada vez por versão
   const carga = $derived(cargas[variante]);
   async function lerCarga(v: Variante): Promise<Carga> {
+    if (tom === null) return { erro: traduzirErro(JSON.stringify(["sem_partitura", String(numero)]), t) };
     try {
-      if (tom === null) return { erro: traduzirErro(JSON.stringify(["sem_partitura", String(numero)]), t) };
-      return { svg: await biblioteca.lerPartitura(numero, v === "paisagem", tom) };
+      return comSvg(await biblioteca.lerPartitura(numero, v === "paisagem", tom));
     } catch (e) {
-      return { erro: traduzirErro(String(e), t) };
+      return comErro(e);
     }
   }
+  const comSvg = (svg: string): Carga => ({ svg });
+  const comErro = (e: unknown): Carga => ({ erro: traduzirErro(String(e), t) });
   async function carregar(v: Variante) {
     if (lendo[v]) return;
     lendo[v] = true;

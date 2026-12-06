@@ -139,7 +139,9 @@ export function agrupar(lista: readonly MetaGravacao[], agora: number): Grupo[] 
     const g = grupoDe(m.criadaEm, agora);
     const ultimo = grupos[grupos.length - 1];
     if (ultimo && ultimo.chave === g.chave) ultimo.itens.push(m);
-    else grupos.push({ ...g, itens: [m] });
+    else grupos.push(novoGrupo(g, m));
   }
   return grupos;
 }
+
+const novoGrupo = (g: Omit<Grupo, "itens">, m: MetaGravacao): Grupo => ({ ...g, itens: [m] });

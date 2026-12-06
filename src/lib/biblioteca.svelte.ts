@@ -106,15 +106,8 @@ export const biblioteca = {
     // As mensagens do canal e o retorno do `invoke` seguem caminhos diferentes: uma mensagem pode chegar DEPOIS de a chamada terminar. Passado o fim,
     // elas são ignoradas, para não religar a fase "instalando" depois de o chamador já ter voltado ao ocioso ou ao erro.
     let ativo = true;
-    canal.onmessage = (m) => {
-      if (ativo) aoProgredir?.(m.total > 0 ? m.feito / m.total : 0);
-    };
-    let r: Importacao;
-    try {
-      r = await invoke<Importacao>("importar_partituras", { zip: bytesParaBase64(bytes), tom, aoProgresso: canal });
-    } finally {
-      ativo = false;
-    }
+    canal.onmessage = (m) => ativo && aoProgredir?.(m.total > 0 ? m.feito / m.total : 0);
+    const r = await invoke<Importacao>("importar_partituras", { zip: bytesParaBase64(bytes), tom, aoProgresso: canal }).finally(() => (ativo = false));
     definir(r.pacote);
     return r;
   },
