@@ -2,18 +2,17 @@
 // embutidos no app (hinário, partituras por tom e sons gravados). Lido ao abrir o app, ele deixa o app aceitar um pacote novo SEM APK novo; o manifesto embutido
 // continua sendo o plano B (sem internet, sem índice ou com índice inválido o app age como antes). Esta parte é pura (sem rede nem estado): quem busca e guarda é
 // `indice.svelte.ts`. O que o app aceita é o que passa por `validar`: o resto é descartado, nunca consertado.
-import { ehTom, type ManifestoDeUmPacote, type PacoteDoTom, type PacotePartituras } from "../partituras/tipos";
-import type { ArquivoSom, PacoteSom } from "../sons/tipos";
+import type { ManifestoDeUmPacote, PacoteDoTom, PacotePartituras } from "../partituras/tipos";
+import type { PacoteSom } from "../sons/tipos";
+import { PREFIXO_DOS_PACOTES, ehObjeto, pacoteDeSom, pacoteDoTom, pacoteSimples, validos } from "./indice-pacotes";
 
-/** O único endereço que o app pode acessar (src-tauri/capabilities/default.json): o release `indice` do repositório de pacotes. */
-export const PREFIXO_DOS_PACOTES = "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/";
+export { PREFIXO_DOS_PACOTES, urlPermitida } from "./indice-pacotes";
+
 export const URL_DO_INDICE = `${PREFIXO_DOS_PACOTES}indice/indice.json`;
 /** Formato do índice que este app entende. Uma mudança incompatível sobe este número; o app ignora um índice de outro formato. */
 export const VERSAO_DO_INDICE = 1;
 /** O índice é pequeno (poucos KB); acima disto é erro, não índice. */
 export const LIMITE_DO_INDICE_BYTES = 256 * 1024;
-/** Teto de um pacote (o mesmo de `LIMITE_ZIP` em sons/extrair.ts, repetido aqui para esta parte não depender do Tauri). */
-const LIMITE_DO_PACOTE_BYTES = 100 * 1024 * 1024;
 
 /** O que o índice trouxe de válido: cada parte vem só se estiver íntegra; uma parte ruim não derruba as outras. */
 export type Indice = {
@@ -22,52 +21,6 @@ export type Indice = {
   partituras?: PacoteDoTom[];
   sons?: PacoteSom[];
 };
-
-const SHA256 = /^[0-9a-f]{64}$/;
-const NOME_DE_ARQUIVO = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-
-const ehObjeto = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const ehBytes = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v > 0 && v <= LIMITE_DO_PACOTE_BYTES;
-const ehSha256 = (v: unknown): v is string => typeof v === "string" && SHA256.test(v.toLowerCase());
-
-/** O endereço é de um arquivo do release permitido, sem credencial, "..", "%", "?" nem "#" (o escopo do app compara o texto, e um caminho disfarçado sairia dele). */
-export function urlPermitida(url: unknown): url is string {
-  if (typeof url !== "string" || !url.startsWith(PREFIXO_DOS_PACOTES)) return false;
-  const resto = url.slice(PREFIXO_DOS_PACOTES.length);
-  if (/[\u0000-\u0020\u007f%?#\\@:]/.test(resto)) return false; // inclui TAB/CR/LF, que o parser de URL apaga e disfarçaria um ".."
-  return resto.split("/").every((p) => p !== "" && p !== "." && p !== "..");
-}
-
-function pacoteSimples(v: unknown): PacotePartituras | null {
-  if (!ehObjeto(v)) return null;
-  const { url, arquivo, bytes, sha256 } = v;
-  if (!urlPermitida(url) || typeof arquivo !== "string" || !NOME_DE_ARQUIVO.test(arquivo) || !ehBytes(bytes) || !ehSha256(sha256)) return null;
-  return { url, arquivo, bytes, sha256: sha256.toLowerCase() };
-}
-
-function arquivoDeSom(v: unknown): ArquivoSom | null {
-  if (!ehObjeto(v)) return null;
-  const { instrumento, arquivo, bytes, sha256 } = v;
-  if (typeof instrumento !== "string" || typeof arquivo !== "string" || !NOME_DE_ARQUIVO.test(arquivo) || !ehBytes(bytes) || !ehSha256(sha256)) return null;
-  return { instrumento, arquivo, bytes, sha256: sha256.toLowerCase() };
-}
-
-function pacoteDeSom(v: unknown): PacoteSom | null {
-  if (!ehObjeto(v) || typeof v.id !== "string" || !urlPermitida(v.url) || !Array.isArray(v.arquivos) || v.arquivos.length === 0) return null;
-  if (v.bytesZip !== undefined && !ehBytes(v.bytesZip)) return null;
-  const arquivos = v.arquivos.map(arquivoDeSom);
-  if (arquivos.some((a) => a === null)) return null;
-  const zip = v.bytesZip === undefined ? {} : { bytesZip: v.bytesZip };
-  return { id: v.id, url: v.url, ...zip, arquivos: arquivos as ArquivoSom[] };
-}
-
-function pacoteDoTom(v: unknown): PacoteDoTom | null {
-  const p = pacoteSimples(v);
-  return p && ehObjeto(v) && ehTom(v.tom) ? { ...p, tom: v.tom } : null;
-}
-
-/** Os itens válidos de uma lista; um item ruim é descartado sozinho (o app volta ao embutido para aquele pacote). */
-const validos = <T>(lista: unknown, ler: (v: unknown) => T | null): T[] => (Array.isArray(lista) ? lista.map(ler).filter((x): x is T => x !== null) : []);
 
 /** Compara "0.3.36" com "0.3.37-rc1": só os três primeiros números contam (o sufixo de candidata é ignorado). Texto que não é versão conta como "não aceita". */
 export function appAceita(appMinimo: unknown, appVersao: string): boolean {
