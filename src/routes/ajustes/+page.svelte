@@ -15,8 +15,6 @@
   import { IDIOMAS, i18n, type Idioma } from "#lib/i18n/index.svelte";
   import { usarVoltar } from "#lib/navegacao";
   import { ESTILOS, TEMAS, estilo, tema } from "#lib/tema.svelte";
-  import { ALTURAS, LADOS } from "#lib/posicaoTroca";
-  import { posicaoTroca } from "#lib/posicaoTroca.svelte";
   import { traduzirErro, traduzirErroDoDownload } from "#lib/erros";
   import { listaCurta } from "#lib/pacote";
   import { andamentoDe as andamentoDaLinha, erroDoSom, removerHinario, type ResultadoDaAcao } from "#lib/ajustesAcoes";
@@ -26,6 +24,7 @@
   import DiagnosticoSom from "#lib/DiagnosticoSom.svelte";
   import CartaoSaida from "#lib/CartaoSaida.svelte";
   import CartaoGravacao from "#lib/CartaoGravacao.svelte";
+  import CartaoTroca from "#lib/CartaoTroca.svelte";
   import CartoesSobre from "#lib/CartoesSobre.svelte";
   import EstadoDoApp from "#lib/EstadoDoApp.svelte";
   import Segmentado from "#lib/Segmentado.svelte";
@@ -55,7 +54,6 @@
   let idiomaAberto = $state(lembrado.idioma);
   let infoOitavas = $state(false);
   let conteudoAberto = $state(lembrado.conteudo);
-  let trocaAberta = $state(false);
   let diagnosticoAberto = $state(false);
   let diagnosticoN = $state(0);
 
@@ -203,7 +201,9 @@
 </Barra>
 
 <main class="coluna conteudo">
-  <!-- Aviso: o app não tem ligação com a CCB. Vem antes do "Sobre", em destaque. -->
+  <!-- A ordem dos cartões vai do que muda a experiência ao que é de suporte: a interface (Idioma, Aparência), o Conteúdo que se baixa logo depois de instalar,
+       o som (Saída de áudio e, junto dela, o Diagnóstico), a Gravação, o ajuste fino da Troca rápida, Versão e estado (o que se manda ao pedir ajuda) e, no fim, Sobre e Créditos. -->
+  <!-- Aviso: o app não tem ligação com a CCB. Vem antes de tudo, em destaque. -->
   <!-- Some depois do "Concordo" (a escolha fica guardada no aparelho). -->
   {#if !ciente}
     <section id="aviso-independente">
@@ -213,50 +213,6 @@
       </Aviso>
     </section>
   {/if}
-
-  <section>
-    <Cartao name="ajustes" id="cartao-aparencia" titulo={t("ajustes.aparencia")} resumo={resumoAparencia} bind:aberto={aparenciaAberta} aoAlternar={lembrar("aparencia")}>
-      <!-- Duas escolhas que se combinam: o modo (claro ou escuro) e o estilo de cor. O próprio rótulo visível dá o nome
-           ao grupo (aria-labelledby), então texto visível e nome acessível são sempre o mesmo. -->
-      <p class="rotulo-grupo" id="rotulo-modo">{t("ajustes.modo")}</p>
-      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-modo">
-        <Segmentado
-          nome="tema"
-          valor={tema.atual}
-          opcoes={TEMAS.map((id) => ({ valor: id, rotulo: t(`tema.${id}`), icone: id === "sistema" ? ("automatico" as const) : undefined }))}
-          aoEscolher={(id) => (tema.atual = id)}
-        />
-      </fieldset>
-      <p class="rotulo-grupo" id="rotulo-estilo">{t("ajustes.estilo")}</p>
-      <!-- O Alto contraste tem paleta própria: com ele o estilo não vale, então o grupo fica desativado e uma nota diz por quê. -->
-      <fieldset class="segmentos" aria-labelledby="rotulo-estilo" disabled={tema.atual === "alto-contraste"}>
-        {@render opcoes("estilo", ESTILOS, estilo.atual, (id) => (estilo.atual = id as typeof estilo.atual), (id) => t(`estilo.${id as (typeof ESTILOS)[number]}`))}
-      </fieldset>
-      {#if tema.atual === "alto-contraste"}<p class="meta">{t("ajustes.estilo_alto_contraste")}</p>{/if}
-    </Cartao>
-  </section>
-
-  <section>
-    <!-- O botão de troca rápida (I-49) NÃO aparece nesta tela, então o cartão traz um mini-celular com o botão no lugar escolhido (decorativo: o lado e a altura em texto estão nos controles).
-         Mexe no mesmo estado do arrasto por toque longo, para quem não consegue o gesto. -->
-    <Cartao name="ajustes" id="cartao-troca" titulo={t("ajustes.troca")} resumo={`${t(`troca.lado.${posicaoTroca.atual.lado}`)} · ${t(`troca.altura.${posicaoTroca.atual.altura}`)}`} bind:aberto={trocaAberta} aoAlternar={esquecerOsLembrados}>
-      <div class="troca-previa">
-        <div class="mini-celular" aria-hidden="true">
-          <span class="mini-botao" data-lado={posicaoTroca.atual.lado} data-altura={posicaoTroca.atual.altura}><Icone nome="trocar" tamanho={18} /></span>
-        </div>
-        <p class="meta">{t("ajustes.troca_explica")}</p>
-      </div>
-      <p class="rotulo-grupo" id="rotulo-troca-lado">{t("ajustes.troca_lado")}</p>
-      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-troca-lado">
-        <Segmentado nome="troca-lado" valor={posicaoTroca.atual.lado} opcoes={LADOS.map((id) => ({ valor: id, rotulo: t(`troca.lado.${id}`) }))} aoEscolher={(id) => (posicaoTroca.atual = { ...posicaoTroca.atual, lado: id })} />
-      </fieldset>
-      <p class="rotulo-grupo" id="rotulo-troca-altura">{t("ajustes.troca_altura")}</p>
-      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-troca-altura">
-        <Segmentado nome="troca-altura" valor={posicaoTroca.atual.altura} opcoes={ALTURAS.map((id) => ({ valor: id, rotulo: t(`troca.altura.${id}`) }))} aoEscolher={(id) => (posicaoTroca.atual = { ...posicaoTroca.atual, altura: id })} />
-      </fieldset>
-      <p class="meta">{t("ajustes.troca_dica")}</p>
-    </Cartao>
-  </section>
 
   <section>
     <Cartao name="ajustes" id="cartao-idioma" titulo={t("ajustes.idioma")} resumo={IDIOMAS[i18n.idioma].nome} bind:aberto={idiomaAberto} aoAlternar={lembrar("idioma")}>
@@ -291,18 +247,25 @@
   </section>
 
   <section>
-    <CartaoSaida aoAlternar={esquecerOsLembrados} />
-  </section>
-
-  <section>
-    <!-- O diagnóstico de som: roda só quando a pessoa toca, e o resultado é um arquivo que ela escolhe se compartilha. Fica logo depois da Saída de áudio, que é onde se olha quando o som não sai. -->
-    <Cartao name="ajustes" id="cartao-diagnostico" titulo={t("diag.titulo")} resumo={diagnosticoN ? t("diag.resumo_n", { n: diagnosticoN }) : t("diag.resumo_vazio")} bind:aberto={diagnosticoAberto} aoAlternar={esquecerOsLembrados}>
-      <DiagnosticoSom aoMudar={(n) => (diagnosticoN = n)} />
+    <Cartao name="ajustes" id="cartao-aparencia" titulo={t("ajustes.aparencia")} resumo={resumoAparencia} bind:aberto={aparenciaAberta} aoAlternar={lembrar("aparencia")}>
+      <!-- Duas escolhas que se combinam: o modo (claro ou escuro) e o estilo de cor. O próprio rótulo visível dá o nome
+           ao grupo (aria-labelledby), então texto visível e nome acessível são sempre o mesmo. -->
+      <p class="rotulo-grupo" id="rotulo-modo">{t("ajustes.modo")}</p>
+      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-modo">
+        <Segmentado
+          nome="tema"
+          valor={tema.atual}
+          opcoes={TEMAS.map((id) => ({ valor: id, rotulo: t(`tema.${id}`), icone: id === "sistema" ? ("automatico" as const) : undefined }))}
+          aoEscolher={(id) => (tema.atual = id)}
+        />
+      </fieldset>
+      <p class="rotulo-grupo" id="rotulo-estilo">{t("ajustes.estilo")}</p>
+      <!-- O Alto contraste tem paleta própria: com ele o estilo não vale, então o grupo fica desativado e uma nota diz por quê. -->
+      <fieldset class="segmentos" aria-labelledby="rotulo-estilo" disabled={tema.atual === "alto-contraste"}>
+        {@render opcoes("estilo", ESTILOS, estilo.atual, (id) => (estilo.atual = id as typeof estilo.atual), (id) => t(`estilo.${id as (typeof ESTILOS)[number]}`))}
+      </fieldset>
+      {#if tema.atual === "alto-contraste"}<p class="meta">{t("ajustes.estilo_alto_contraste")}</p>{/if}
     </Cartao>
-  </section>
-
-  <section>
-    <CartaoGravacao aoAlternar={esquecerOsLembrados} />
   </section>
 
   <!-- Conteúdo: o hinário, as partituras e os sons gravados no mesmo desenho de linha (LinhaPacote). -->
@@ -435,10 +398,30 @@
     </Cartao>
   </section>
 
-  <CartoesSobre aoAlternar={esquecerOsLembrados} />
 
-  <!-- Versão e estado (I-27): o último cartão; a `Versão (commit)` fica no resumo, à vista com ele fechado. -->
+  <section>
+    <CartaoSaida aoAlternar={esquecerOsLembrados} />
+  </section>
+
+  <section>
+    <!-- O diagnóstico de som: roda só quando a pessoa toca, e o resultado é um arquivo que ela escolhe se compartilha. Fica logo depois da Saída de áudio, que é onde se olha quando o som não sai. -->
+    <Cartao name="ajustes" id="cartao-diagnostico" titulo={t("diag.titulo")} resumo={diagnosticoN ? t("diag.resumo_n", { n: diagnosticoN }) : t("diag.resumo_vazio")} bind:aberto={diagnosticoAberto} aoAlternar={esquecerOsLembrados}>
+      <DiagnosticoSom aoMudar={(n) => (diagnosticoN = n)} />
+    </Cartao>
+  </section>
+
+  <section>
+    <CartaoGravacao aoAlternar={esquecerOsLembrados} />
+  </section>
+
+  <section>
+    <CartaoTroca aoAlternar={esquecerOsLembrados} />
+  </section>
+
+  <!-- Versão e estado (I-27): o último antes de Sobre e Créditos; a `Versão (commit)` fica no resumo, à vista com ele fechado. -->
   <EstadoDoApp aoAlternar={esquecerOsLembrados} />
+
+  <CartoesSobre aoAlternar={esquecerOsLembrados} />
 </main>
 
 <style>
@@ -446,16 +429,6 @@
   #aviso-concordo { min-height: var(--toque); }
   .nome-senhor { display: block; white-space: nowrap; font-size: clamp(0.7rem, 3.4vw, 1rem); font-weight: 600; color: var(--suave); text-align: end; }
   section { margin-bottom: 0.9rem; }
-  /* O mini-celular do botão de troca: uma moldura 9:16 com o botão em uma das 6 posições (lado x altura), do tamanho real em proporção. */
-  .troca-previa { display: flex; align-items: center; gap: var(--espaco-g); margin-bottom: 0.25rem; }
-  .troca-previa .meta { margin: 0; }
-  .mini-celular { position: relative; flex: none; width: 4.5rem; aspect-ratio: 9 / 16; box-sizing: border-box; border: 0.125rem solid var(--suave); border-radius: 0.6rem; background: var(--superficie); }
-  .mini-botao { position: absolute; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ouro-linha); color: var(--texto); }
-  .mini-botao[data-lado="esquerda"] { left: 0.25rem; }
-  .mini-botao[data-lado="direita"] { right: 0.25rem; }
-  .mini-botao[data-altura="alta"] { top: 12%; }
-  .mini-botao[data-altura="media"] { top: calc(50% - 0.75rem); }
-  .mini-botao[data-altura="baixa"] { bottom: 14%; }
 
   /* O grupo do controle segmentado (o <fieldset> com a legenda é o rótulo-grupo de cima): sem a moldura padrão do fieldset. */
   .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }

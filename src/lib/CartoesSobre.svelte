@@ -15,7 +15,7 @@
 </script>
 
 <section>
-  <Cartao name="ajustes" titulo={t("ajustes.sobre")} bind:aberto={sobreAberto} {aoAlternar}>
+  <Cartao name="ajustes" id="cartao-sobre" titulo={t("ajustes.sobre")} bind:aberto={sobreAberto} {aoAlternar}>
     <div class="sobre">
       <!-- O aviso de app não oficial também mora aqui, fixo: o destaque do topo some depois do "Concordo", mas quem abre o Sobre sempre o encontra. -->
       <p id="aviso-sobre"><strong>{t("sobre.aviso_titulo")}.</strong> {t("sobre.aviso")}</p>
@@ -45,7 +45,7 @@
 </section>
 
 <section>
-  <Cartao name="ajustes" titulo={t("ajustes.creditos")} bind:aberto={creditosAberto} {aoAlternar}>
+  <Cartao name="ajustes" id="cartao-creditos" titulo={t("ajustes.creditos")} bind:aberto={creditosAberto} {aoAlternar}>
     <div class="sobre">
       <p>{t("creditos.intro")}</p>
       <ul class="creditos">
