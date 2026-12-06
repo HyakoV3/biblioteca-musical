@@ -20,7 +20,7 @@ const objetoOuVazio = (obj: unknown): Record<string, unknown> => (ehObjetoSimple
 function lerTudo(): Record<string, unknown> {
   try {
     const bruto = localStorage.getItem(CHAVE);
-    return objetoOuVazio(JSON.parse(bruto || "{}"));
+    return objetoOuVazio(JSON.parse(bruto ?? "{}"));
   } catch {
     return {};
   }

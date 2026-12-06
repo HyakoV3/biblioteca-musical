@@ -17,19 +17,6 @@ declare global {
   }
 }
 
-/** O oscilador (ainda sem `start`) com o envelope de entrada: sobe ao ganho fixo no tempo do ataque do perfil. */
-function criarNota(ctx: AudioContext, onda: PeriodicWave, frequencia: number): { osc: OscillatorNode; env: GainNode } {
-  const agora = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  osc.setPeriodicWave(onda);
-  osc.frequency.value = frequencia;
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(0, agora);
-  env.gain.linearRampToValueAtTime(GANHO, agora + PERFIL.ataque);
-  osc.connect(env).connect(ctx.destination);
-  return { osc, env };
-}
-
 export class TomSustentado {
   private ctx: AudioContext | null = null;
   private onda: PeriodicWave | null = null;
@@ -61,9 +48,16 @@ export class TomSustentado {
     if (minha !== this.geracao || this.ctx !== ctx) return;
     this.soltar();
     this.onda ??= ctx.createPeriodicWave(new Float32Array(PERFIL.harmonicos.length), Float32Array.from(PERFIL.harmonicos));
-    const { osc, env } = criarNota(ctx, this.onda, frequencia);
+    const agora = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.setPeriodicWave(this.onda);
+    osc.frequency.value = frequencia;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, agora);
+    env.gain.linearRampToValueAtTime(GANHO, agora + PERFIL.ataque);
+    osc.connect(env).connect(ctx.destination);
     if (import.meta.env.DEV) this.sonda(ctx, env);
-    osc.start(ctx.currentTime);
+    osc.start(agora);
     this.osc = osc;
     this.env = env;
     this.hz = frequencia;

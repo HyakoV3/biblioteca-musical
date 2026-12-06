@@ -58,21 +58,27 @@ function falhouAoReagendar(e: unknown, g: number): false {
 export async function continuar() {
   if (est.estado !== "pausado" || motor.trocando) return;
   const g = motor.geracao;
-  const c = est.atual ? configs.get(est.atual.numero) : undefined;
-  if (est.atual && c && motor.agendado && mudou(c, motor.agendado)) {
-    // Instrumento, andamento ou tom mudaram na pausa: reagenda de onde parou, com os ajustes novos.
-    if (!(await reagendar((est.decorrido * motor.agendado.andamento) / 60, true))) return;
-  }
+  if (!(await reagendarSeMudou())) return;
   await sint.continuar();
   if (g !== motor.geracao) return;
   est.estado = "tocando";
   iniciarRelogio();
-  // Uma busca pedida durante o reagendamento daqui não é descartada: entra pelo mesmo caminho do `irPara`.
-  if (motor.buscaPendente !== null) {
-    const s = motor.buscaPendente;
-    motor.buscaPendente = null;
-    await irPara(s);
-  }
+  await aplicarBuscaPendente();
+}
+
+/** Instrumento, andamento ou tom mudaram na pausa: reagenda de onde parou, com os ajustes novos. Devolve false se o áudio falhou. */
+async function reagendarSeMudou(): Promise<boolean> {
+  const c = est.atual ? configs.get(est.atual.numero) : undefined;
+  if (est.atual && c && motor.agendado && mudou(c, motor.agendado)) return reagendar((est.decorrido * motor.agendado.andamento) / 60, true);
+  return true;
+}
+
+/** Uma busca pedida durante o reagendamento de `continuar` não é descartada: entra pelo mesmo caminho do `irPara`. */
+async function aplicarBuscaPendente(): Promise<void> {
+  if (motor.buscaPendente === null) return;
+  const s = motor.buscaPendente;
+  motor.buscaPendente = null;
+  await irPara(s);
 }
 
 /** O ponto pedido na barra, preso ao hino (de 0 até um instante antes do fim). */
@@ -95,6 +101,11 @@ export async function irPara(segundos: number) {
     return;
   }
   motor.buscaPendente = null;
+  await seguirBuscas(segundos);
+}
+
+/** Reagenda em cada ponto pedido, até não haver mais busca pendente (ou o som parar). */
+async function seguirBuscas(segundos: number): Promise<void> {
   let proximo: number | null = segundos;
   while (proximo !== null && est.atual && motor.agendado && tocandoOuPausado()) {
     const alvo = alvoDaBusca(proximo);

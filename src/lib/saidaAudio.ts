@@ -33,7 +33,7 @@ function modosValidos(o: unknown): Partial<Record<Rota, Modo>> {
 export function lerModos(): Partial<Record<Rota, Modo>> {
   try {
     const bruto = localStorage.getItem(CHAVE_SAIDA_AUDIO);
-    return modosValidos(JSON.parse(bruto || "null") as unknown);
+    return modosValidos(JSON.parse(bruto ?? "null") as unknown);
   } catch {
     return {};
   }
@@ -103,11 +103,13 @@ export function criarContexto(): AudioContext {
 
 /** Quem escuta é só a tela de Ajustes: o erro dele fica de fora, para o contexto criado ser devolvido e o som tocar. */
 function avisarOuvintes(): void {
-  for (const fn of ouvintes) {
-    try {
-      fn();
-    } catch (e) {
-      console.warn("saidaAudio: um ouvinte das medidas falhou", e);
-    }
+  for (const fn of ouvintes) avisar(fn);
+}
+
+function avisar(fn: () => void): void {
+  try {
+    fn();
+  } catch (e) {
+    console.warn("saidaAudio: um ouvinte das medidas falhou", e);
   }
 }

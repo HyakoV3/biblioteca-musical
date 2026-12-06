@@ -72,7 +72,13 @@ async function descompactar(zip: Uint8Array, esperados: Set<string>): Promise<Un
   let relogio: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      unzipEmWorker((cb) => unzip(zip, opcoes(), cb)),
+      new Promise<Unzipped>((resolve, rejeitar) => {
+        try {
+          unzip(zip, opcoes(), (erro, dados) => (erro ? rejeitar(erro) : dados ? resolve(dados) : rejeitar(erroMarcado(SEM_WORKER, "worker sem resposta"))));
+        } catch (e) {
+          rejeitar(e); // o filtro roda aqui, na chamada
+        }
+      }),
       new Promise<never>((_, rejeitar) => {
         relogio = setTimeout(() => rejeitar(erroMarcado(SEM_WORKER, `worker sem resposta em ${TEMPO_DO_WORKER_MS / 1000} s`)), TEMPO_DO_WORKER_MS);
       }),
@@ -83,19 +89,6 @@ async function descompactar(zip: Uint8Array, esperados: Set<string>): Promise<Un
   } finally {
     clearTimeout(relogio);
   }
-}
-
-type RetornoDoUnzip = (erro: Error | null, dados: Unzipped | undefined) => void;
-
-/** Roda o `unzip` assíncrono (`iniciar` o dispara com o retorno dado) como promessa; um retorno sem dados é worker sem resposta. */
-function unzipEmWorker(iniciar: (retorno: RetornoDoUnzip) => void): Promise<Unzipped> {
-  return new Promise<Unzipped>((resolve, rejeitar) => {
-    try {
-      iniciar((erro, dados) => (erro ? rejeitar(erro) : dados ? resolve(dados) : rejeitar(erroMarcado(SEM_WORKER, "worker sem resposta"))));
-    } catch (e) {
-      rejeitar(e); // o filtro roda aqui, na chamada
-    }
-  });
 }
 
 /** O erro de quem não conseguiu criar o worker (ambiente sem Worker ou com a CSP recusando o blob), e não de um zip ruim. */

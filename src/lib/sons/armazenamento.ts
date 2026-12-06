@@ -45,22 +45,18 @@ export async function listar(): Promise<Guardado[]> {
 }
 
 async function guardadoDe(cache: Cache, r: Request): Promise<Guardado> {
-  const arquivo = arquivoDaChave(r.url);
-  try {
-    return { arquivo, sha256: await shaDoGuardado(cache, r, arquivo) };
-  } catch {
-    return { arquivo, sha256: "" };
-  }
+  const sha256 = await shaDoGuardado(cache, r).catch(() => "");
+  return { arquivo: arquivoDaChave(r.url), sha256 };
 }
 
 /** O SHA-256 do cabeçalho; sem ele (versão antiga do app), calcula do conteúdo e regrava com o cabeçalho. */
-async function shaDoGuardado(cache: Cache, r: Request, arquivo: string): Promise<string> {
+async function shaDoGuardado(cache: Cache, r: Request): Promise<string> {
   const resposta = await cache.match(r);
   const sha256 = resposta?.headers.get(CABECALHO_SHA) ?? "";
   if (!resposta || sha256) return sha256;
   const dados = new Uint8Array(await resposta.arrayBuffer());
   const calculado = await sha256Hex(dados);
-  await guardar(arquivo, dados, calculado); // da próxima vez o cabeçalho já está lá
+  await guardar(arquivoDaChave(r.url), dados, calculado); // da próxima vez o cabeçalho já está lá
   return calculado;
 }
 

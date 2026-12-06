@@ -49,16 +49,12 @@ export class SuavizadorDeCents {
     if (e.repetida && this.suave !== null) return this.segurar(agora, e.tipo === "congelada");
 
     // Salta (sem deslizar): o primeiro valor, a troca da nota que SOA (a trilha se recentra e a leitura passa de, por exemplo, +55 para −45) e a volta depois do silêncio.
-    if (this.deveSaltar(e.leitura.midi)) this.saltar(atual);
+    if (this.suave === null || e.leitura.midi !== this.midi || this.congelou) this.saltar(atual);
     else this.deslizar(agora, atual);
     this.midi = e.leitura.midi;
     this.t = agora;
     this.congelou = false;
     return this.valor();
-  }
-
-  private deveSaltar(midi: number): boolean {
-    return this.suave === null || midi !== this.midi || this.congelou;
   }
 
   private valor(): Suave | null {
