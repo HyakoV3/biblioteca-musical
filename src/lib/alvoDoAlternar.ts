@@ -10,7 +10,10 @@ export const hinoPausadoDeveParar = (hino: Estado, metronomoLigado: boolean): bo
  * O metrônomo tocando vence (é o que se ouve; um hino tocando já o teria calado); depois o hino (tocando ou pausado); por fim o metrônomo
  * pausado, que volta a tocar. Sem nenhum dos três, não há o que alternar.
  */
-export function alvoDoAlternar(hino: Estado, metronomoLigado: boolean, metronomoPausado: boolean): AlvoDoAlternar {
+/** O que importa do metrônomo para decidir o alvo. */
+export type MetronomoDoAlternar = { ligado: boolean; pausado: boolean };
+
+export function alvoDoAlternar(hino: Estado, { ligado: metronomoLigado, pausado: metronomoPausado }: MetronomoDoAlternar): AlvoDoAlternar {
   if (metronomoLigado) return "metronomo";
   if (hino === "tocando" || hino === "pausado") return "hino";
   return metronomoPausado ? "metronomo-pausado" : null;

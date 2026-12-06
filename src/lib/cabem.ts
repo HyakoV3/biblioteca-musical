@@ -7,7 +7,10 @@
  * @param vao     espaço entre dois itens (px)
  * @param total   quantos itens existem
  */
-export function quantosCabem(espaco: number, item: number, vao: number, total: number): number {
+/** O tamanho de cada item, o vão entre eles e quantos há ao todo. */
+export type Itens = { item: number; vao: number; total: number };
+
+export function quantosCabem(espaco: number, { item, vao, total }: Itens): number {
   if (!(total > 0)) return 0;
   if (!(item > 0) || !Number.isFinite(espaco) || !Number.isFinite(item) || !Number.isFinite(vao)) return total; // sem medida: mostra tudo
   const cabem = Math.floor((espaco + vao) / (item + vao));

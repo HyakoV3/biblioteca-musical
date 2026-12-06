@@ -5,7 +5,10 @@ import type { Clique } from "./metronomoAgenda";
  * Onde está a bolinha na trilha do compasso, de 0 a 1 (0 = o início do 1º tempo; chega a 1 no fim do último, que é o 1º tempo seguinte). `fila` são os cliques já agendados e
  * `agora`, o instante visível (o relógio de áudio menos a latência de saída). Antes do primeiro clique soar, devolve null.
  */
-export function progressoNoCompasso(fila: readonly Clique[], agora: number, bpm: number, compasso: number): number | null {
+/** O instante, o andamento (batidas por minuto) e quantas batidas tem o compasso. */
+export type Medida = { agora: number; bpm: number; compasso: number };
+
+export function progressoNoCompasso(fila: readonly Clique[], { agora, bpm, compasso }: Medida): number | null {
   const c = cliqueAtual(fila, agora);
   if (!c || !(bpm > 0) || !(compasso >= 1)) return null;
   // O espaçamento é o até o PRÓXIMO clique da fila, quando há: logo depois de uma troca de andamento o clique em curso ainda tem o espaçamento antigo.
@@ -19,7 +22,7 @@ export function progressoNoCompasso(fila: readonly Clique[], agora: number, bpm:
  * Onde está a bolinha do PÊNDULO, de 0 (esquerda) a 1 (direita): cada clique é uma ponta (par à esquerda, ímpar à direita) e entre dois cliques ela vai de uma ponta à outra, como num
  * metrônomo de verdade. O compasso não aparece no trajeto (só nas marcas e no acento). Antes do primeiro clique soar, devolve null.
  */
-export function posicaoDoPendulo(fila: readonly Clique[], agora: number, bpm: number): number | null {
+export function posicaoDoPendulo(fila: readonly Clique[], { agora, bpm }: Omit<Medida, "compasso">): number | null {
   const c = cliqueAtual(fila, agora);
   if (!c || !(bpm > 0)) return null;
   // Se o agendador atrasou e pulou batidas, o intervalo até o próximo clique da fila cobre VÁRIAS batidas (`passos`): a bolinha faz esse número de idas e vindas, no ritmo certo, em vez de

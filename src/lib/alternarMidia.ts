@@ -17,7 +17,7 @@ const AO_ALTERNAR: Record<NonNullable<AlvoDoAlternar>, () => void> = {
 /** Alterna o que estiver à mão: pausa o metrônomo, alterna o hino ou volta a tocar o metrônomo pausado. */
 export function alternarPelaNotificacao(): void {
   if (gravacaoTocando.atual && gravacaoTocando.estado !== "parado") return gravacaoTocando.alternar(); // a gravação da lista vence: hino e metrônomo estão calados
-  const alvo = alvoDoAlternar(reproducao.estado, metronomo.ligado, metronomo.pausado);
+  const alvo = alvoDoAlternar(reproducao.estado, metronomo);
   if (alvo) AO_ALTERNAR[alvo]();
 }
 

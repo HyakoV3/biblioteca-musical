@@ -24,7 +24,7 @@
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const hino = $derived(lugarDoHino.numero === null ? undefined : biblioteca.hino(lugarDoHino.numero));
   const rota = $derived(rotaDaTroca(page.url.pathname));
-  const destino = $derived(destinoDaTroca(rota, inicio.aba, hino !== undefined));
+  const destino = $derived(destinoDaTroca(rota, { aba: inicio.aba, hinoLembradoExiste: hino !== undefined }));
 
   let rolando = $state(true);
   let avisando = $state(false);
@@ -59,7 +59,7 @@
   $effect(() => {
     let anterior = window.scrollY;
     const aoRolar = () => {
-      if (!rolagemDoApp(performance.now())) rolando = visivelAoRolar(rolando, window.scrollY, anterior);
+      if (!rolagemDoApp(performance.now())) rolando = visivelAoRolar(rolando, { atual: window.scrollY, anterior });
       anterior = window.scrollY;
     };
     window.addEventListener("scroll", aoRolar, { passive: true });

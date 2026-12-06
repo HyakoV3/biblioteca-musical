@@ -36,13 +36,13 @@ export class LeituraDoMetronomo {
   /** Posição da bolinha (0 a 1) no instante visível, ou null se não está tocando. */
   progresso(): number | null {
     const agora = this.instanteVisivel();
-    return agora === null ? null : progressoNoCompasso(this.fila, agora, this._bpm / this.grupo, this.cliquesPorCompasso);
+    return agora === null ? null : progressoNoCompasso(this.fila, { agora, bpm: this._bpm / this.grupo, compasso: this.cliquesPorCompasso });
   }
 
   /** Posição do pêndulo (0 esquerda, 1 direita) no instante visível, ou null se não está tocando. */
   posicaoPendulo(): number | null {
     const agora = this.instanteVisivel();
-    return agora === null ? null : posicaoDoPendulo(this.fila, agora, this._bpm / this.grupo);
+    return agora === null ? null : posicaoDoPendulo(this.fila, { agora, bpm: this._bpm / this.grupo });
   }
 
   /** O lado do clique mais recente (0 esquerda, 1 direita), ou null se não está tocando. */

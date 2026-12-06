@@ -104,8 +104,8 @@
   // Sons gravados (pacote opcional): só aparecem os que já foram baixados e servem à voz. O alternador troca o modo da
   // voz mantendo o instrumento quando há equivalente (flauta sintetizada <-> flauta gravada).
   const gravadosDaVoz = (tipo: TipoVoz | null) => realistasDaVoz(tipo).filter((id) => sons.instalado(id));
-  const mudarModo = (i: number, tipo: TipoVoz | null, gravado: boolean) => {
-    cfg.instrumentos[i] = instrumentoAoMudarModo(cfg.instrumentos[i], gravado, gravadosDaVoz(tipo));
+  const mudarModo = (i: number, { tipo, gravado }: { tipo: TipoVoz | null; gravado: boolean }) => {
+    cfg.instrumentos[i] = instrumentoAoMudarModo(cfg.instrumentos[i], { gravado, instalados: gravadosDaVoz(tipo) });
   };
   // Um instrumento gravado que não está (mais) instalado, por exemplo depois de remover o pacote, volta ao sintetizado.
   $effect(() => {
@@ -339,7 +339,7 @@
                   class="alt"
                   aria-pressed={!modoGravado}
                   disabled={!editavel}
-                  onclick={() => mudarModo(i, tipo, false)}
+                  onclick={() => mudarModo(i, { tipo, gravado: false })}
                 >
                   {#if !modoGravado}<Icone nome="ok" tamanho={16} />{/if}{t("som.sintetizado")}
                 </button>
@@ -348,7 +348,7 @@
                   class="alt"
                   aria-pressed={modoGravado}
                   disabled={!editavel}
-                  onclick={() => mudarModo(i, tipo, true)}
+                  onclick={() => mudarModo(i, { tipo, gravado: true })}
                 >
                   {#if modoGravado}<Icone nome="ok" tamanho={16} />{/if}{t("som.gravado")}
                 </button>

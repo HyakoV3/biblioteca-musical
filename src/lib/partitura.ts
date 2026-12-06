@@ -32,7 +32,7 @@ export function tomAtivo(instaladas: PartiturasInstaladas, escolhido: Tom | null
  * A partitura de um hino: o tom a ler e o estado da aba. Vale o tom ativo se ele tem o hino; senão o primeiro tom instalado que tem (um pacote
  * pode ter menos hinos que outro); sem nenhum que tenha, `nao_tem` (há partituras, mas não deste hino) ou `sem_pacote` (nenhum tom instalado).
  */
-export function partituraDoHino(instaladas: PartiturasInstaladas, escolhido: Tom | null, numero: number): { estado: EstadoPartitura; tom: Tom | null } {
+export function partituraDoHino(instaladas: PartiturasInstaladas, { escolhido, numero }: { escolhido: Tom | null; numero: number }): { estado: EstadoPartitura; tom: Tom | null } {
   const ativo = tomAtivo(instaladas, escolhido);
   if (ativo === null) return { estado: "sem_pacote", tom: null };
   if (instaladas[ativo]?.includes(numero)) return { estado: "tem", tom: ativo };

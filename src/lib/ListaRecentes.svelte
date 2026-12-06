@@ -37,7 +37,7 @@
     // A barra de abas e o miniplayer são fixos e cobrem o rodapé: o que fica atrás deles não conta como espaço.
     const css = getComputedStyle(document.documentElement);
     const reservado = (parseFloat(css.getPropertyValue("--altura-miniplayer")) || 0) + (parseFloat(css.getPropertyValue("--altura-navegacao")) || 0);
-    const novo = quantosCabem(window.innerHeight - reservado - topo - MARGEM_BAIXO, li.getBoundingClientRect().height, vao, itens.length);
+    const novo = quantosCabem(window.innerHeight - reservado - topo - MARGEM_BAIXO, { item: li.getBoundingClientRect().height, vao, total: itens.length });
     if (novo !== quantos) quantos = novo;
   }
 
