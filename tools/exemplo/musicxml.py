@@ -93,26 +93,24 @@ def _marcas_de_liga(tag: str, extremos: tuple) -> str:
     return (f'<{tag} type="stop"/>' if fim else "") + (f'<{tag} type="start"/>' if ini else "")
 
 
-def _pausa(p: Peca, voz: int, duracao: str) -> str:
-    """Uma pausa; `duracao` = os elementos <duration>, <voice> e <type> já prontos."""
-    invisivel = ' print-object="no"' if p.evento.tipo == "s" else ""
-    return f"<note{invisivel}><rest/>{duracao}<staff>{PAUTA_DA_VOZ[voz]}</staff></note>"
+def _figura_xml(p: Peca, ctx: tuple) -> str:
+    """Uma figura do pedaço de evento; `ctx` = (voz, vigas, k, (tipo, pontos, valor), total de figuras)."""
+    voz, vigas, k, (tipo, pontos, valor), total = ctx
+    base = f"<duration>{int(valor * DIVISOES)}</duration>"
+    escrita = f"<voice>{voz + 1}</voice><type>{tipo}</type>" + "<dot/>" * pontos
+    if p.evento.tipo != "n":  # pausa (a invisível, `s`, não se imprime)
+        invisivel = ' print-object="no"' if p.evento.tipo == "s" else ""
+        return f"<note{invisivel}><rest/>{base}{escrita}<staff>{PAUTA_DA_VOZ[voz]}</staff></note>"
+    tie, tied = _liga(p, (k, total))
+    haste = f"<stem>{HASTE_DA_VOZ[voz]}</stem><staff>{PAUTA_DA_VOZ[voz]}</staff>"
+    return f"<note>{_altura(p.evento)}{base}{tie}{escrita}{haste}{vigas if total == 1 else ''}{tied}</note>"
 
 
-def _nota(p: Peca, voz: int, vigas: str) -> str:
-    """Um pedaço de evento (uma ou mais figuras, se a duração pedir mais de uma)."""
+def _nota(p: Peca, lugar: tuple) -> str:
+    """Um pedaço de evento (uma ou mais figuras, se a duração pedir mais de uma). `lugar` = (voz, vigas)."""
+    voz, vigas = lugar
     figs = figuras(p.dur)
-    saida = []
-    for k, (tipo, pontos, valor) in enumerate(figs):
-        base = f"<duration>{int(valor * DIVISOES)}</duration>"
-        escrita = f"<voice>{voz + 1}</voice><type>{tipo}</type>" + "<dot/>" * pontos
-        if p.evento.tipo != "n":
-            saida.append(_pausa(p, voz, base + escrita))
-            continue
-        tie, tied = _liga(p, (k, len(figs)))
-        haste = f"<stem>{HASTE_DA_VOZ[voz]}</stem><staff>{PAUTA_DA_VOZ[voz]}</staff>"
-        saida.append(f"<note>{_altura(p.evento)}{base}{tie}{escrita}{haste}{vigas if len(figs) == 1 else ''}{tied}</note>")
-    return "".join(saida)
+    return "".join(_figura_xml(p, (voz, vigas, k, fig, len(figs))) for k, fig in enumerate(figs))
 
 
 def _atributos(ctx: dict) -> str:
@@ -125,19 +123,21 @@ def _vozes_do_compasso(vozes: list[Medida], ctx: dict) -> str:
     corpo = ""
     for v, medida in enumerate(vozes):
         vigas = _vigas(medida.pecas, ctx["grupo"])
-        corpo += "".join(_nota(p, v, vigas[k]) for k, p in enumerate(medida.pecas))
+        corpo += "".join(_nota(p, (v, vigas[k])) for k, p in enumerate(medida.pecas))
         corpo += f"<backup><duration>{int(medida.usado * DIVISOES)}</duration></backup>" if v < len(vozes) - 1 else ""
     return corpo
 
 
-def _compasso(numero: int, vozes: list[Medida], ctx: dict) -> str:
+def _compasso(posicao: tuple, ctx: dict) -> str:
+    """O compasso `numero` com a medida de cada voz (`posicao` = (numero, vozes))."""
+    numero, vozes = posicao
     implicito = ' implicit="yes"' if numero == 0 and vozes[0].usado != ctx["medida"] else ""
     return f'<measure number="{numero + 1}"{implicito}>{_atributos(ctx) if numero == 0 else ""}{_vozes_do_compasso(vozes, ctx)}</measure>'
 
 
 def montar(pautas: list[list[Medida]], ctx: dict) -> str:
     """O MusicXML do hino (`ctx["hino"]`; `pautas`: as medidas de cada voz, na ordem soprano, contralto, tenor, baixo)."""
-    compassos = "\n".join(_compasso(i, [p[i] for p in pautas], ctx) for i in range(len(pautas[0])))
+    compassos = "\n".join(_compasso((i, [p[i] for p in pautas]), ctx) for i in range(len(pautas[0])))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="3.1">\n'
             f"<work><work-title>{escape(ctx['hino']['titulo'])}</work-title></work>\n"
             '<part-list><score-part id="P1"><part-name print-object="no">Coro</part-name></score-part></part-list>\n'

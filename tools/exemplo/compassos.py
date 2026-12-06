@@ -79,9 +79,9 @@ class _Divisor:
         self.atual, self.usado, self.alvo = [], Fraction(0), self.comp
 
 
-def dividir(voz: Voz, comp: Fraction, anacruse: Fraction | None) -> list[Medida]:
-    """Os eventos da voz em compassos de `comp` semínimas (o 1º com `anacruse`, se houver). O último pode ficar incompleto."""
-    d = _Divisor(comp, anacruse)
+def dividir(voz: Voz, medida: tuple) -> list[Medida]:
+    """Os eventos da voz em compassos de `comp` semínimas (o 1º com `anacruse`, se houver). O último pode ficar incompleto. `medida` = (comp, anacruse)."""
+    d = _Divisor(*medida)
     for e in voz.eventos:
         d.evento(e)
     if d.atual:

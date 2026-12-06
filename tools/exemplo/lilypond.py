@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from fractions import Fraction
+from itertools import accumulate
 
 from .ligaduras import resolver_ligaduras
 
@@ -63,12 +64,11 @@ def _limpar(texto: str) -> str:
 
 def _bloco(texto: str, abre: int) -> tuple[str, int]:
     """Conteúdo do bloco `{ ... }` que abre em `abre` e o índice logo depois do fecha."""
-    nivel = 0
-    for i in range(abre, len(texto)):
-        nivel += (texto[i] == "{") - (texto[i] == "}")
-        if texto[i] == "}" and nivel == 0:
-            return texto[abre + 1 : i], i + 1
-    raise ErroFonte("chave sem fechar")
+    niveis = list(accumulate((c == "{") - (c == "}") for c in texto[abre:]))
+    if 0 not in niveis:
+        raise ErroFonte("chave sem fechar")
+    fecha = abre + niveis.index(0)  # o nível só chega a 0 num `}`: o bloco abre num `{` (nível 1)
+    return texto[abre + 1 : fecha], fecha + 1
 
 
 def _tirar_markup(corpo: str) -> str:
@@ -126,18 +126,18 @@ COMANDOS = [
 ]
 
 
-def _comando(corpo: str, pos: int, voz: Voz) -> int | None:
-    """Trata \\time, \\key e \\partial na posição; devolve a posição seguinte, ou None se não é um deles."""
-    for padrao, campo, converter in COMANDOS:
-        m = padrao.match(corpo, pos)
-        if m:
-            setattr(voz, campo, converter(m.groups()))
-            return m.end()
-    return None
+def _comando(alvo: tuple, voz: Voz) -> int | None:
+    """Trata \\time, \\key e \\partial na posição; devolve a posição seguinte, ou None se não é um deles. `alvo` = (corpo, pos)."""
+    corpo, pos = alvo
+    achado = next(((m, campo, converter) for padrao, campo, converter in COMANDOS if (m := padrao.match(corpo, pos))), (None, None, None))
+    m, campo, converter = achado
+    m and setattr(voz, campo, converter(m.groups()))  # sem comando na posição (m é None): nada a fazer
+    return m and m.end()
 
 
-def _marca_solta(corpo: str, pos: int, eventos: list[Evento]) -> int:
-    """`(`, `)`, `~`, `[` e `]` soltos valem para a nota que veio antes."""
+def _marca_solta(alvo: tuple, eventos: list[Evento]) -> int:
+    """`(`, `)`, `~`, `[` e `]` soltos valem para a nota que veio antes. `alvo` = (corpo, pos)."""
+    corpo, pos = alvo
     if not eventos or eventos[-1].tipo != "n":
         raise ErroFonte(f"marca {corpo[pos]!r} sem nota antes")
     campo = {"(": "sl_i", ")": "sl_f", "~": "tie"}.get(corpo[pos])
@@ -169,11 +169,11 @@ class _Leitor:
 
     def _item(self) -> None:
         """Um comando, uma marca solta ou uma nota/pausa, nesta ordem."""
-        novo = _comando(self.corpo, self.pos, self.voz)
+        novo = _comando((self.corpo, self.pos), self.voz)
         if novo is not None:
             self.pos = novo
         elif self.corpo[self.pos] in "()~[]":
-            self.pos = _marca_solta(self.corpo, self.pos, self.voz.eventos)
+            self.pos = _marca_solta((self.corpo, self.pos), self.voz.eventos)
         else:
             self._nota()
 
@@ -220,7 +220,7 @@ def ler_global(definicao: str) -> Voz:
     """`global = { \\time .. \\key .. \\tempo .. \\skip .. }`: só o compasso e a armadura interessam."""
     voz = Voz([])
     for m in re.finditer(r"\\(time|key)\b", definicao):
-        _comando(definicao, m.start(), voz)
+        _comando((definicao, m.start()), voz)
     return voz
 
 
