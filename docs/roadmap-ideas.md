@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-16, I-18, I-23, I-44, I-45, I-51, I-59, I-60 e I-61; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-16, I-18, I-23, I-44, I-45, I-51, I-59, I-60, I-61 e I-65; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
@@ -785,6 +785,17 @@ Motivos:
 **Relação com outras ideias:** **I-30** (os Hinários 1 a 4 seguem sem fonte editável), **I-44** (traz a data de morte de von Hafe e a autoria de "Noite Feliz") e **I-63** (entrega o "primeiro passo" da revisão: a lista de hinos da Harpa com tradutor identificado).
 
 **Este levantamento não é parecer jurídico.** As regras de direitos e as linhas "a confirmar" ou "não verificado" estão no card completo.
+
+---
+
+## I-65 — Ajustes: separar ou juntar cartões (um assunto por cartão)
+
+- **Status:** anotada (o responsável decide se implementa).
+- **Origem:** o responsável, 2026-12-06, junto com a nova ordem dos cartões de Ajustes.
+- **Prioridade:** a definir.
+- **Card completo:** [`ideia-ajustes-estrutura.md`](ideia-ajustes-estrutura.md) (com o diagrama da estrutura atual x proposta).
+
+**Em uma linha:** separar "Notas e oitavas" do Idioma, levar a Troca rápida para dentro de Aparência e manter os demais (Saída de áudio e Diagnóstico seguem lado a lado, com um atalho); continuam 10 cartões, cada um com um assunto só.
 
 ---
 
