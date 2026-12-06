@@ -10,7 +10,7 @@
 import { TONS_HZ, type Acustico } from "./diagnosticoSom";
 import { frequenciasDoTrecho } from "./diagnosticoSomNotas";
 import type { EntradaDoRelatorio } from "./diagnosticoRelatorio";
-import { fecharTudo, novaExecucao, vereditoDe } from "./diagnosticoSomExecucao";
+import { concluir, fecharTudo, novaExecucao, pularPorFone } from "./diagnosticoSomExecucao";
 import { montarSaida, relogio, subir } from "./diagnosticoSomAudio";
 import { fase, type Fase } from "./diagnosticoSomFase";
 import { abrirMicrofone, estadoDoMic, registrarAjustes } from "./diagnosticoSomMicrofone";
@@ -21,11 +21,14 @@ import { Cancelado, LEITURA_MS, TOM_MS, checar, type Controle, type Deps, type E
 export * from "./diagnosticoSomTipos";
 export { permissaoDoErro } from "./diagnosticoSomMicrofone";
 
+/** O contexto que roda e o microfone aberto. */
+type Captura = { ctx: AudioContext; stream: MediaStream };
+
 /** Cria o contexto, sobe com prazo, anota o que ele declara e, se roda, confere o relógio. */
 async function prepararContexto(x: Execucao): Promise<AudioContext> {
-  const { d, c } = x;
+  const d = x.d;
   const ctx = d.criarContexto();
-  x.abertos.push({ fechar: () => void ctx.close().catch(() => {}) });
+  x.abertos.push({ fechar: () => void ctx.close().catch(() => undefined) });
   const estado = await subir(ctx);
   const k = x.entrada.contexto;
   k.estado = estado;
@@ -33,7 +36,7 @@ async function prepararContexto(x: Execucao): Promise<AudioContext> {
   k.baseLatencyMs = Number.isFinite(ctx.baseLatency) ? ctx.baseLatency * 1000 : null;
   k.outputLatencyMs = Number.isFinite(ctx.outputLatency) ? ctx.outputLatency * 1000 : null;
   if (estado === "running") {
-    const r = await relogio(ctx, d, c);
+    const r = await relogio(ctx, x);
     k.razaoRelogio = r.razao;
     x.relogioOk = r.ok;
   }
@@ -63,19 +66,26 @@ function saidaEhCaixinha(x: Execucao): boolean {
   return (x.d.rota() ?? "alto-falante") === "alto-falante" && !saidas.some((s) => s !== "alto-falante");
 }
 
+/** O tom não voltou no modo escolhido E o modo escolhido não é o automático: vale repetir com o contexto padrão. */
+const valeRepetir = (x: Execucao, f: Fase): boolean => f.acustico === "nao" && (x.d.modo() ?? "automatico") !== "automatico";
+
+/** A repetição em si: um contexto padrão, subido com prazo; devolve o resultado acústico, ou `null` se ele não roda. */
+async function repetirNoPadrao(x: Execucao, stream: MediaStream): Promise<Acustico | null> {
+  const { d, c } = x;
+  c.aoPasso("repetindo");
+  const padrao = d.contextoPadrao();
+  x.abertos.push({ fechar: () => void padrao.close().catch(() => undefined) });
+  if ((await subir(padrao)) !== "running") return null;
+  return (await fase({ ctx: padrao, stream, d, c, aoPasso: () => undefined })).acustico;
+}
+
 /**
  * Se o tom não voltou no modo escolhido, repete uma vez com o contexto padrão: se com ele funciona, achamos a causa (o modo de buffer da rota). A repetição é só um extra: um erro nela
  * (ex.: `new AudioContext()` recusado) não derruba o resultado; só o cancelamento sobe.
  */
-async function repetirComPadrao(x: Execucao, stream: MediaStream, f: Fase): Promise<Acustico | null> {
-  const { d, c } = x;
-  if (f.acustico !== "nao" || (d.modo() ?? "automatico") === "automatico") return null;
+async function repetirComPadrao(x: Execucao, stream: MediaStream): Promise<Acustico | null> {
   try {
-    c.aoPasso("repetindo");
-    const padrao = d.contextoPadrao();
-    x.abertos.push({ fechar: () => void padrao.close().catch(() => {}) });
-    if ((await subir(padrao)) !== "running") return null;
-    return (await fase({ ctx: padrao, stream, d, c, aoPasso: () => {} })).acustico;
+    return await repetirNoPadrao(x, stream);
   } catch (e) {
     if (e instanceof Cancelado) throw e;
     console.warn("diagnóstico de som: a repetição com o contexto padrão falhou", e);
@@ -95,8 +105,9 @@ async function etapaDaMusica(x: Execucao, alvo: AlvoDaMusica) {
 }
 
 /** 2) o microfone: silêncio e tons, a repetição com o contexto padrão (se o tom não voltou), a música e o laço de gravação (se os tons foram detectados). */
-async function medirComMicrofone(x: Execucao, ctx: AudioContext, stream: MediaStream) {
+async function medirComMicrofone(x: Execucao, captura: Captura) {
   const { d, c } = x;
+  const { ctx, stream } = captura;
   const faixa = registrarAjustes(x, stream);
   const f = await fase({ ctx, stream, d, c, aoPasso: c.aoPasso, freqsExtras: frequenciasDoTrecho() });
   // O resultado principal fica registrado ANTES da repetição: se ela falhar, a medição que já deu certo não se perde.
@@ -104,16 +115,16 @@ async function medirComMicrofone(x: Execucao, ctx: AudioContext, stream: MediaSt
   x.entrada.acustico = f.acustico;
   x.entrada.mic.pisoRmsDb = f.piso.rmsDb;
   x.mic = estadoDoMic(faixa?.muted === true, f.silencio);
-  x.entrada.contexto.repeticaoPadrao = await repetirComPadrao(x, stream, f);
+  x.entrada.contexto.repeticaoPadrao = valeRepetir(x, f) ? await repetirComPadrao(x, stream) : null;
   if (f.acustico !== "detectado") return;
-  await etapaDaMusica(x, { ctx, stream, piso: f.piso });
-  await etapaDoGravador(x, ctx, stream);
+  await etapaDaMusica(x, { ...captura, piso: f.piso });
+  await etapaDoGravador(x, captura);
 }
 
 /** A terceira etapa (fase 2, I-58): o microfone do teste já cumpriu o papel e é solto ANTES, para o gravador abrir o dele (o iOS não entrega dois microfones ao mesmo tempo). */
-async function etapaDoGravador(x: Execucao, ctx: AudioContext, stream: MediaStream) {
-  stream.getTracks().forEach((t) => t.stop());
-  await etapaDoLaco(x, ctx);
+async function etapaDoGravador(x: Execucao, captura: Captura) {
+  captura.stream.getTracks().forEach((t) => t.stop());
+  await etapaDoLaco(x, captura.ctx);
 }
 
 /** Depois que o app provou que gera som: o bipe, a pergunta "ouviu?" e, na caixinha, o microfone. */
@@ -124,13 +135,21 @@ async function escutar(x: Execucao, ctx: AudioContext) {
   x.entrada.ouviu = await c.perguntarOuviu();
   checar(c);
   if (!saidaEhCaixinha(x)) {
-    x.entrada.acustico = "pulado";
-    x.entrada.musica = { resultado: "pulado", motivo: "fone" };
-    x.entrada.laco = { resultado: "pulado", motivo: "fone" };
+    pularPorFone(x);
     return;
   }
   const stream = await abrirMicrofone(x);
-  if (stream) await medirComMicrofone(x, ctx, stream);
+  if (stream) await medirComMicrofone(x, { ctx, stream });
+}
+
+/** Prepara o contexto e, se o app consegue gerar som, escuta. */
+async function medirTudo(x: Execucao) {
+  x.c.aoPasso("preparando");
+  checar(x.c);
+  const ctx = await prepararContexto(x);
+  checar(x.c);
+  // Só segue se o app consegue gerar som: sem contexto rodando ou com o relógio parado, o veredito já está dado.
+  if (x.entrada.contexto.estado === "running" && x.relogioOk) await escutar(x, ctx);
 }
 
 /**
@@ -140,23 +159,15 @@ async function escutar(x: Execucao, ctx: AudioContext) {
 export async function rodarDiagnostico(d: Deps, c: Controle): Promise<EntradaDoRelatorio | null> {
   const x = novaExecucao(d, c);
   try {
-    c.aoPasso("preparando");
-    checar(c);
-    const ctx = await prepararContexto(x);
-    checar(c);
-    // Só segue se o app consegue gerar som: sem contexto rodando ou com o relógio parado, o veredito já está dado.
-    if (x.entrada.contexto.estado === "running" && x.relogioOk) await escutar(x, ctx);
-    x.entrada.mic.estado = x.mic;
-    x.entrada.veredito = vereditoDe(x);
+    await medirTudo(x);
+    const entrada = concluir(x);
     c.aoPasso("pronto");
-    return x.entrada;
+    return entrada;
   } catch (e) {
     if (e instanceof Cancelado) return null;
     // O áudio falhou de um jeito que não previmos: o relatório sai com o que há (estado desconhecido), em vez de a tela travar sem resposta.
     console.warn("diagnóstico de som: o teste falhou", e);
-    x.entrada.mic.estado = x.mic;
-    x.entrada.veredito = vereditoDe(x);
-    return x.entrada;
+    return concluir(x);
   } finally {
     fecharTudo(x);
   }

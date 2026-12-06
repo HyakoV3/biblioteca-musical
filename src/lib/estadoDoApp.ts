@@ -52,18 +52,20 @@ function textoDoHinario({ t, plural }: Textos, h: DadosDoEstado["hinario"]): str
   return h ? `${h.nome} (${h.id}) · ${plural("plural.hinos", h.hinos)}` : t("ajustes.hinario_exemplo");
 }
 
-const linhaDoErro = ({ t }: Textos, erro: string | null): LinhaDoEstado[] => (erro ? [{ rotulo: t("estado.erro"), valor: erro }] : []);
+const linha = (rotulo: string, valor: string): LinhaDoEstado => ({ rotulo, valor });
+
+const linhaDoErro = ({ t }: Textos, erro: string | null): LinhaDoEstado[] => (erro ? [linha(t("estado.erro"), erro)] : []);
 
 /** As linhas do estado, na ordem em que aparecem na tela e no texto copiado. */
 export function linhasDoEstado(i: Textos, d: DadosDoEstado): LinhaDoEstado[] {
   const { t } = i;
   return [
-    { rotulo: t("estado.versao"), valor: `${d.versao} (${d.commit})` },
-    { rotulo: t("estado.hinario"), valor: textoDoHinario(i, d.hinario) },
-    { rotulo: t("estado.hinario_apk"), valor: oito(d.hinarioDoApk) ?? t("estado.nenhum") },
-    { rotulo: t("estado.partituras"), valor: textoDosTons(i, d) },
-    { rotulo: t("estado.sons"), valor: t("estado.sons_de", { n: d.sons.instalados, total: d.sons.total }) },
-    { rotulo: t("estado.idioma"), valor: d.idioma },
+    linha(t("estado.versao"), `${d.versao} (${d.commit})`),
+    linha(t("estado.hinario"), textoDoHinario(i, d.hinario)),
+    linha(t("estado.hinario_apk"), oito(d.hinarioDoApk) ?? t("estado.nenhum")),
+    linha(t("estado.partituras"), textoDosTons(i, d)),
+    linha(t("estado.sons"), t("estado.sons_de", { n: d.sons.instalados, total: d.sons.total })),
+    linha(t("estado.idioma"), d.idioma),
     ...linhaDoErro(i, d.erro),
   ];
 }

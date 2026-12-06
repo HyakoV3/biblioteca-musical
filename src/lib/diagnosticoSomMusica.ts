@@ -13,6 +13,13 @@ const origemDe = (p: PlayerDoDiagnostico): "sintetizado" | "gravado" => (p.orige
 
 type Base = Pick<typeof TRECHO_DO_DIAGNOSTICO, "instrumento" | "transposicao" | "andamento">;
 
+/** O que o resultado repete do trecho tocado. */
+const BASE_DO_TRECHO: Base = {
+  instrumento: TRECHO_DO_DIAGNOSTICO.instrumento,
+  transposicao: TRECHO_DO_DIAGNOSTICO.transposicao,
+  andamento: TRECHO_DO_DIAGNOSTICO.andamento,
+};
+
 /** O resultado "inconclusivo: interrompido" (a música parou, ou o microfone morreu: não se culpa a síntese). */
 function interrompida(player: PlayerDoDiagnostico, base: Base): MusicaDoDiagnostico {
   return { resultado: "inconclusivo", erro: "interrompido", origem: origemDe(player), ...base };
@@ -22,13 +29,15 @@ function interrompida(player: PlayerDoDiagnostico, base: Base): MusicaDoDiagnost
 type Escuta = { blocos: BlocoDeMusica[]; taxa: number; fim: number; t0: number; desde: number; anterior: number };
 type Leitura = { b: Float32Array; aud: number; agora: number };
 
+/** A janela do bloco é a REAL: as BLOCO amostras mais recentes, que terminam agora (`aud`). Só entra se o relógio andou: senão o bloco levaria o rótulo de tempo do anterior. */
+const blocoDaLeitura = (e: Escuta, l: Leitura): BlocoDeMusica => ({ amostras: l.b, ini: l.aud - BLOCO / e.taxa, fim: l.aud });
+
 /** Registra uma leitura em que o player já soa. Devolve verdadeiro se a música parou de andar por mais que `MUSICA_PARADA_MS`. */
 function registrarAudivel(e: Escuta, l: Leitura): boolean {
   if (l.aud > e.anterior + 1e-3) {
     e.anterior = l.aud;
     e.desde = l.agora;
-    // a janela do bloco é a REAL: as BLOCO amostras mais recentes, que terminam agora (`aud`). Só entra se o relógio andou: senão o bloco levaria o rótulo de tempo do anterior.
-    e.blocos.push({ amostras: l.b, ini: l.aud - BLOCO / e.taxa, fim: l.aud });
+    e.blocos.push(blocoDaLeitura(e, l));
     return false;
   }
   if (e.anterior === 0) e.desde = l.agora; // a primeira leitura audível pode ser ~0: a contagem da parada começa aqui, não em t0
@@ -37,12 +46,9 @@ function registrarAudivel(e: Escuta, l: Leitura): boolean {
 
 /** Decide o que fazer depois de uma leitura: seguir, terminar (a música chegou ao fim) ou desistir (parou, não partiu ou estourou o prazo). */
 function avaliar(e: Escuta, l: Leitura): "seguir" | "fim" | "desistir" {
-  if (l.aud > 0) {
-    if (registrarAudivel(e, l)) return "desistir";
-    if (l.aud >= e.fim) return "fim";
-  } else if (l.agora - e.t0 > MUSICA_PARTIDA_MS) {
-    return "desistir";
-  }
+  const soa = l.aud > 0;
+  if (soa ? registrarAudivel(e, l) : l.agora - e.t0 > MUSICA_PARTIDA_MS) return "desistir";
+  if (soa && l.aud >= e.fim) return "fim";
   return l.agora - e.t0 > e.fim * 1000 + MUSICA_FOLGA_MS ? "desistir" : "seguir";
 }
 
@@ -94,35 +100,42 @@ function resultadoDoTrecho(blocos: BlocoDeMusica[], player: PlayerDoDiagnostico,
   };
 }
 
-/**
- * A segunda etapa: toca um trecho do soprano (síntese, instância própria do sintetizador) e mede o microfone em blocos alinhados pelo `audivel()` do player. `player.fechar` é registrado em
- * `abertos` ANTES do `await tocar`, para o cancelamento (e o `finally`) o fecharem mesmo no meio. Só o cancelamento lança; o resto vira um resultado.
- */
-export async function musica(x: Execucao, alvo: AlvoDaMusica): Promise<MusicaDoDiagnostico> {
-  const { ctx, stream, piso } = alvo;
-  const trecho = TRECHO_DO_DIAGNOSTICO;
-  const base = { instrumento: trecho.instrumento, transposicao: trecho.transposicao, andamento: trecho.andamento };
-  x.c.aoPasso("musica");
-  const player = x.d.criarPlayer();
-  x.abertos.push({ fechar: () => player.fechar() });
-  const ler = lerDoMicrofone(ctx, stream);
-  const taxa = ctx.sampleRate;
-  const seg = 60 / trecho.andamento;
-  const fim = Math.max(...trecho.notas.map(([ini, dur]) => (ini + dur) * seg));
+const erroDoPlayer = (): MusicaDoDiagnostico => ({ resultado: "erro", erro: "contexto", ...BASE_DO_TRECHO });
+
+/** Toca o trecho no player. Devolve o resultado de erro se ele não tocou (só o cancelamento lança) ou `null` se tocou. */
+async function tocarOTrecho(x: Execucao, player: PlayerDoDiagnostico): Promise<MusicaDoDiagnostico | null> {
   const { vozes, opcoes } = trechoDoPlayer();
   try {
     await player.tocar(vozes, opcoes);
   } catch (e) {
     checar(x.c); // um cancelamento no meio (app em segundo plano) não vira "erro" da síntese
     console.warn("diagnóstico de som: o player da música não tocou", e);
-    return { resultado: "erro", erro: "contexto", ...base };
+    return erroDoPlayer();
   }
   checar(x.c);
+  return null;
+}
+
+/**
+ * A segunda etapa: toca um trecho do soprano (síntese, instância própria do sintetizador) e mede o microfone em blocos alinhados pelo `audivel()` do player. `player.fechar` é registrado em
+ * `abertos` ANTES do `await tocar`, para o cancelamento (e o `finally`) o fecharem mesmo no meio. Só o cancelamento lança; o resto vira um resultado.
+ */
+export async function musica(x: Execucao, alvo: AlvoDaMusica): Promise<MusicaDoDiagnostico> {
+  const { ctx, stream, piso } = alvo;
+  x.c.aoPasso("musica");
+  const player = x.d.criarPlayer();
+  x.abertos.push({ fechar: () => player.fechar() });
+  const ler = lerDoMicrofone(ctx, stream);
+  const taxa = ctx.sampleRate;
+  const seg = 60 / TRECHO_DO_DIAGNOSTICO.andamento;
+  const fim = Math.max(...TRECHO_DO_DIAGNOSTICO.notas.map(([ini, dur]) => (ini + dur) * seg));
+  const falha = await tocarOTrecho(x, player);
+  if (falha) return falha;
 
   const blocos = await colherBlocos(x, { player, ler }, { taxa, fim });
   player.parar();
-  if (blocos === null) return interrompida(player, base);
+  if (blocos === null) return interrompida(player, BASE_DO_TRECHO);
   checar(x.c); // cancelar durante a última leitura não deixa salvar um veredito da síntese
-  if (microfoneMorreu(stream, juntarBlocos(blocos.map((b) => b.amostras)))) return interrompida(player, base);
-  return resultadoDoTrecho(blocos, player, { taxa, seg }, piso, base);
+  if (microfoneMorreu(stream, juntarBlocos(blocos.map((b) => b.amostras)))) return interrompida(player, BASE_DO_TRECHO);
+  return resultadoDoTrecho(blocos, player, { taxa, seg }, piso, BASE_DO_TRECHO);
 }

@@ -12,14 +12,17 @@ export function permissaoDoErro(e: unknown): string {
   return "falhou";
 }
 
+/** Registra as faixas NA HORA, antes de qualquer `checar`: o diálogo de permissão pode ficar aberto por muito tempo e, se a pessoa cancelar nesse intervalo, o `finally` precisa parar o microfone. */
+function registrarFaixas(x: Execucao, stream: MediaStream): void {
+  x.abertos.push({ fechar: () => stream.getTracks().forEach((t) => t.stop()) });
+}
+
 /** Pede o microfone. Devolve a corrente, ou `null` se a pessoa negou ou não há microfone (registrado em `x`). */
 export async function abrirMicrofone(x: Execucao): Promise<MediaStream | null> {
   let stream: MediaStream | null = null;
   try {
     stream = await x.d.pedirMicrofone();
-    // Registra as faixas NA HORA, antes de qualquer `checar`: o diálogo de permissão pode ficar aberto por muito tempo e, se a pessoa cancelar nesse intervalo, o `finally` precisa parar o microfone.
-    const obtido = stream;
-    x.abertos.push({ fechar: () => obtido.getTracks().forEach((t) => t.stop()) });
+    registrarFaixas(x, stream);
     x.entrada.mic.permissao = "concedida";
   } catch (e) {
     x.entrada.mic.permissao = permissaoDoErro(e);
