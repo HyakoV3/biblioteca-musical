@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62; **só anotadas, sem código** I-16, I-18, I-23, I-44, I-45, I-51, I-59, I-60, I-61 e I-63. As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-16, I-18, I-23, I-44, I-45, I-51, I-59, I-60, I-61 e I-63 (esta, "em análise"). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
@@ -464,13 +464,13 @@ Misturar o som **filtrado** com o **original** (seco e molhado) antes do gravado
 
 ## I-52 — Revisar todo o Python (`tools/`) com o Tezcat
 
-- **Status:** **em parte** (2026-12-06). O Python de `tools/` está com **0 FAIL** no perfil strict (eram 61 em 2026-11-27) e a catraca `tools/tezcat.sh` passa; restam **WARN** (cerca de 137 em `tools/`, contando testes) e a duplicação medida com `--dup`. O que falta é decidir quais WARN valem o redesenho; os 9 FAIL de `content/hinario-480/pipeline/` seguem só na máquina do responsável (o Git ignora a pasta).
+- **Status:** **em parte** (2026-12-06). O Python de `tools/` está com **0 FAIL** no perfil strict (eram 61 em 2026-11-27) e a catraca `tools/tezcat.sh` passa; restam **WARN** (212 em `tools/`, contando o conversor em Rust e os testes, conferido em 2026-12-06) e a duplicação medida com `--dup`. O que falta é decidir quais WARN valem o redesenho. A pasta `content/hinario-480/pipeline/` (que o Git ignora) saiu da varredura: `content/*` entrou em `skip_files` no `tezcat.toml` em 2026-12-03 (PR #447), então os 9 FAIL dela não aparecem mais.
 - **Origem:** o responsável, 2026-11-27, ao fechar a refatoração do app: "revisar tudo do Python com o Tezcat, para a gente fazer depois".
 - **Prioridade:** baixa (os scripts não rodam no app; mexer neles não muda nada para quem usa).
 
 ### O problema
 - O Python ficou **fora da meta** da refatoração do Tezcat (que cobriu Kotlin, Svelte/TypeScript e Rust). Medido em 2026-11-27 no perfil `strict`: **74 unidades, nota média 91,5, 61 FAIL**. Os piores: `tools/analisar-timbres.py` e `tools/gerar-partituras.py` (13 cada), `tools/contraste.py` (5, com um `main` de 86 linhas e 32 ramos), `tools/test_gerar_partituras.py` (630 linhas, `falso` com 9 parâmetros), `tools/montar-manifesto-sons.py`, `tools/preparar-sons.py`, `tools/verificar-*.py`.
-- Nove desses FAIL estão em `content/hinario-480/pipeline/`, que o Git **ignora** e o Tezcat varre mesmo assim: eles aparecem como "regressões" fixas no `tools/tezcat.sh` da máquina do responsável e nunca nos worktrees nem no CI.
+- Nove desses FAIL estavam em `content/hinario-480/pipeline/`, que o Git **ignora** e o Tezcat varria mesmo assim (apareciam como "regressões" fixas só na máquina do responsável). **Resolvido em 2026-12-03:** `content/*` entrou em `skip_files` no `tezcat.toml`.
 - O bloco "🔬 Code Quality" que o `tools/bump.py` injeta no `CHANGELOG.md` conta o Python: um release com o app em 0 FAIL ainda mostra "❌ OCP 31" por causa dos scripts.
 
 ### O que se deseja
@@ -478,7 +478,7 @@ Misturar o som **filtrado** com o **original** (seco e molhado) antes do gravado
 - Em vez de hash da saída em memória, a caracterização dos geradores (`gerar-partituras.py`, `montar-pacote.py`, `montar-manifesto-*.py`) deve comparar a **saída gerada** (arquivos, com hash) antes e depois, para provar que o conteúdo não mudou.
 
 ### Perguntas em aberto
-- O `content/hinario-480/pipeline/` entra? Hoje é ignorado pelo Git (vive só na máquina do responsável): ou se versiona, ou sai da varredura (`skip_dirs` no `tezcat.toml`, com o motivo escrito). Sem isso, os 9 FAIL ficam para sempre.
+- ~~O `content/hinario-480/pipeline/` entra?~~ **Decidido:** saiu da varredura (`skip_files = ["content/*"]` no `tezcat.toml`, com o motivo escrito).
 - Os scripts de `tools/` devem aparecer na nota do release? Alternativa: tirá-los da varredura de release (o bloco do `CHANGELOG.md` passa a refletir só o app) e medi-los à parte.
 - Vale unificar o que os scripts têm em comum (leitura do manifesto, `main` com `argparse`, escrita de arquivos) num módulo pequeno de `tools/`?
 
