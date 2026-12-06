@@ -78,8 +78,9 @@ def guardar_tokens(destinos, pilha, tokens):
         estilo["claro"].update(tokens)
 
 
-def _passo_do_css(texto, m, pilha, destinos):
-    """Trata um `{` (abre seletor e guarda os tokens do bloco) ou um `}` (fecha) do CSS."""
+def _passo_do_css(m, leitura):
+    """Trata um `{` (abre seletor e guarda os tokens do bloco) ou um `}` (fecha) do CSS. `leitura` = (texto, pilha, destinos)."""
+    texto, pilha, destinos = leitura
     if m.group(0) == "}":
         pilha.pop()
         return
@@ -99,7 +100,7 @@ def ler_tokens(texto):
     alto = {}
     pilha = []  # seletores abertos
     for m in re.finditer(r"([^{};]*)\{|\}", texto):
-        _passo_do_css(texto, m, pilha, (estilos, alto))
+        _passo_do_css(m, (texto, pilha, (estilos, alto)))
     return estilos, alto
 
 

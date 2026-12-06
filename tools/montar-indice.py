@@ -135,15 +135,11 @@ def main() -> int:
     resumo = f"{a.saida}: {len(texto.encode('utf-8')):,} bytes, {len(indice['partituras']['pacotes'])} tons, {len(indice['sons']['pacotes'])} pacote(s) de sons"
     if not aplicar_ou_simular(a.aplicar, f"gravaria o índice em {resumo}"):
         return 0
-    _gravar(a.saida, texto)
+    a.saida.parent.mkdir(parents=True, exist_ok=True)
+    a.saida.write_text(texto, encoding="utf-8")
     print(resumo)
     print("Publicar é ação à parte (release `indice` do repositório de pacotes): este script só grava o arquivo local.")
     return 0
-
-
-def _gravar(saida: Path, texto: str) -> None:
-    saida.parent.mkdir(parents=True, exist_ok=True)
-    saida.write_text(texto, encoding="utf-8")
 
 
 if __name__ == "__main__":

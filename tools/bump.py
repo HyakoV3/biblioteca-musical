@@ -99,7 +99,7 @@ def planejar(antiga: str, nova: str) -> Plano:
     return {r.arquivo: trocar((RAIZ / r.arquivo).read_bytes().decode("utf-8"), r, nova) for r in regras(antiga)}
 
 
-def _escrever_temporarios(plano: Plano, temporarios: dict[str, Path]) -> None:
+def _escrever_temporarios(plano: Plano, temporarios: dict) -> None:
     """Escreve cada arquivo do plano em `.bump.tmp` e anota em `temporarios` (preenchido aos poucos, para a limpeza achar o que sobrou)."""
     for caminho, conteudo in plano.items():
         tmp = (RAIZ / caminho).with_name(Path(caminho).name + ".bump.tmp")

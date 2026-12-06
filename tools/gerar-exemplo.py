@@ -75,10 +75,11 @@ def rodar_conversor(dados: dict) -> tuple[str | None, str]:
         cmd = ["cargo", "run", "--release", "--quiet", "--manifest-path", str(RAIZ / "tools" / "mscx2json" / "Cargo.toml"), "--",
                "--id", dados["hinario"]["id"], "--nome", dados["hinario"]["nome"], "--avisos", str(avisos), str(FONTES / "mscx")]
         r = subprocess.run(cmd, capture_output=True, text=True)
-        if r.returncode != 0:
-            print(r.stderr, file=sys.stderr)
-            return None, ""
-        return r.stdout, avisos.read_text(encoding="utf-8").strip() if avisos.is_file() else ""
+        texto = avisos.read_text(encoding="utf-8").strip() if avisos.is_file() else ""
+    if r.returncode != 0:
+        print(r.stderr, file=sys.stderr)
+        return None, ""
+    return r.stdout, texto
 
 
 def converter(dados: dict) -> str | None:
