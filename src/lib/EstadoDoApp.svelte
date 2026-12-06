@@ -44,13 +44,15 @@
   });
   const linhas = $derived(linhasDoEstado({ t, plural: (base, n) => i18n.tn(base, n) }, dados));
 
+  // O `writeText` é chamado direto no clique (sem microtask no meio): o WebKit só deixa escrever na área de transferência dentro do gesto da pessoa.
   async function copiar() {
     aviso = null;
-    const copia = Promise.resolve().then(() => navigator.clipboard.writeText(textoDoEstado(t, linhas)));
-    aviso = await copia.then(
-      () => ({ tipo: "sucesso" as const, texto: t("estado.copiado") }),
-      () => ({ tipo: "erro" as const, texto: t("estado.erro_copiar") }),
-    );
+    try {
+      await navigator.clipboard.writeText(textoDoEstado(t, linhas));
+      aviso = { tipo: "sucesso", texto: t("estado.copiado") };
+    } catch {
+      aviso = { tipo: "erro", texto: t("estado.erro_copiar") };
+    }
   }
 </script>
 

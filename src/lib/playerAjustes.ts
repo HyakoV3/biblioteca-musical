@@ -1,5 +1,5 @@
 // A parte PURA dos ajustes do Player: contas e escolhas que não dependem do componente (nem do estado do app), separadas para ele ficar só com o que liga estado e tela.
-import { TRANSPOSICAO_MAX } from "./reproducao.svelte";
+import { TRANSPOSICAO_MAX } from "./reproducaoPlano";
 import { ehRealista, gravadoEquivalente, sinteticoEquivalente } from "./realista";
 import { PADRAO, type InstrumentoId } from "./instrumentos";
 
