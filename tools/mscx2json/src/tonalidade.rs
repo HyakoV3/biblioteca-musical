@@ -74,8 +74,7 @@ fn modo_da_tonica(armadura: i8, pc: u8) -> Option<&'static str> {
 /// pela primeira nota do baixo. `None` quando nada bate (o chamador assume maior e avisa).
 pub(crate) fn modo_pelo_baixo(
     armadura: i8,
-    vozes: &[Voz],
-    final_: Option<&[Voz]>,
+    (vozes, final_): (&[Voz], Option<&[Voz]>),
 ) -> Option<&'static str> {
     let qual = |pc: u8| modo_da_tonica(armadura, pc);
     let fim = final_

@@ -18,6 +18,8 @@ struct Pauta {
     sig: (f64, f64),
     /// Instante, em batidas, em que o compasso atual começa.
     inicio: f64,
+    /// Tamanho, em batidas, do compasso atual.
+    tamanho: f64,
     /// Acordes por voz.
     camadas: BTreeMap<usize, Vec<Acorde>>,
     silabas: Vec<Silaba>,
@@ -29,6 +31,7 @@ impl Pauta {
         Pauta {
             sig: (4.0, 4.0),
             inicio: 0.0,
+            tamanho: 0.0,
             camadas: BTreeMap::new(),
             silabas: vec![],
             respiracoes: vec![],
@@ -104,19 +107,21 @@ pub(crate) struct Leitura<'a> {
 }
 
 impl<'a> Leitura<'a> {
-    pub(crate) fn nova(
-        info: PartesDasPautas<'a>,
-        ajustes: &'a [Correcao],
-        numero_hino: u32,
-        divisao: f64,
-    ) -> Self {
+    pub(crate) fn nova(info: PartesDasPautas<'a>, ajustes: &'a [Correcao]) -> Self {
         Leitura {
             info,
             ajustes,
-            numero_hino,
-            divisao,
             final_ok: true,
             ..Leitura::default()
+        }
+    }
+
+    /// Diz de que hino é a leitura e quantos ticks tem a semínima dele.
+    pub(crate) fn do_hino(self, numero_hino: u32, divisao: f64) -> Self {
+        Leitura {
+            numero_hino,
+            divisao,
+            ..self
         }
     }
 
@@ -135,36 +140,43 @@ impl<'a> Leitura<'a> {
 
     fn ler_compassos(&mut self, xml: Node, idx_pauta: usize) -> Result<Pauta, String> {
         let mut pauta = Pauta::nova();
-        for (ci, compasso) in xml
-            .children()
-            .filter(|c| c.has_tag_name("Measure"))
-            .enumerate()
-        {
-            // A estrutura de repetição é lida só da primeira pauta (as outras repetem as mesmas marcas).
-            if idx_pauta == 0 {
-                self.estrutura.inicios.push(pauta.inicio);
-                self.estrutura.registrar_marcas(compasso, ci);
-            }
-            let tamanho = pauta.tamanho_do_compasso(compasso);
-            for fonte in fontes_do_compasso(compasso) {
-                self.percorrer_fonte(&mut pauta, tamanho, fonte)?;
-            }
-            pauta.inicio += tamanho;
+        let compassos = xml.children().filter(|c| c.has_tag_name("Measure"));
+        for (ci, compasso) in compassos.enumerate() {
+            self.ler_compasso(&mut pauta, (idx_pauta, ci, compasso))?;
         }
         Ok(pauta)
+    }
+
+    /// Lê o compasso `ci` da pauta `idx_pauta`: a estrutura (só da primeira pauta) e o texto de cada voz.
+    fn ler_compasso(
+        &mut self,
+        pauta: &mut Pauta,
+        (idx_pauta, ci, compasso): (usize, usize, Node),
+    ) -> Result<(), String> {
+        // A estrutura de repetição é lida só da primeira pauta (as outras repetem as mesmas marcas).
+        if idx_pauta == 0 {
+            self.estrutura.inicios.push(pauta.inicio);
+            self.estrutura.registrar_marcas(compasso, ci);
+        }
+        pauta.tamanho = pauta.tamanho_do_compasso(compasso);
+        for fonte in fontes_do_compasso(compasso) {
+            self.percorrer_fonte(pauta, fonte)?;
+        }
+        pauta.inicio += pauta.tamanho;
+        Ok(())
     }
 
     fn percorrer_fonte(
         &mut self,
         pauta: &mut Pauta,
-        tamanho: f64,
         (voz, plano, no): Fonte,
     ) -> Result<(), String> {
         let mut asteriscos_pendentes: Vec<usize> = vec![]; // por compasso e voz: um "*" sem nota depois dele vale o fim da nota anterior
         let mut est = Estado {
+            t: pauta.inicio,
             andamento: self.andamento,
             tuplos: vec![],
-            compasso: tamanho,
+            compasso: pauta.tamanho,
             plano,
             voz_base: voz,
             divisao: self.divisao,
@@ -174,10 +186,7 @@ impl<'a> Leitura<'a> {
             asteriscos: &mut self.asteriscos,
             asteriscos_pendentes: &mut asteriscos_pendentes,
         };
-        let mut t = pauta.inicio;
-        percorrer(no, &mut t, &mut est)?;
-        self.andamento = est.andamento;
-        Ok(())
+        percorrer(no, &mut est).map(|()| self.andamento = est.andamento)
     }
 }
 

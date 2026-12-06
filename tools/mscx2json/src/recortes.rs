@@ -8,8 +8,7 @@ const EPS: f64 = 1e-6;
 /// Percorre os `segmentos` em sequência e deixa `f` acrescentar à saída o que cada um contribui. `f` recebe a saída, os índices
 /// `(de, ate)` do segmento, o início `t0` do segmento e o `acumulado` (a duração dos segmentos anteriores), que avança a cada volta.
 fn montar_passada<T>(
-    inicios: &[f64],
-    segmentos: &[(usize, usize)],
+    (inicios, segmentos): (&[f64], &[(usize, usize)]),
     mut f: impl FnMut(&mut Vec<T>, (usize, usize), f64, f64),
 ) -> Vec<T> {
     let mut saida = vec![];
@@ -25,10 +24,9 @@ fn montar_passada<T>(
 /// Recorta os acordes que começam em cada intervalo de compassos e os recoloca em sequência, sem buracos.
 pub(crate) fn selecionar(
     acordes: &[Acorde],
-    inicios: &[f64],
-    segmentos: &[(usize, usize)],
+    (inicios, segmentos): (&[f64], &[(usize, usize)]),
 ) -> Vec<Acorde> {
-    montar_passada(inicios, segmentos, |saida, (_, ate), t0, acumulado| {
+    montar_passada((inicios, segmentos), |saida, (_, ate), t0, acumulado| {
         let t1 = inicios[ate];
         let primeiro = saida.len();
         let do_segmento = acordes
@@ -72,7 +70,7 @@ pub(crate) fn compassos_da_passada(
     inicios: &[f64],
     segmentos: &[(usize, usize)],
 ) -> Vec<InicioDeCompasso> {
-    montar_passada(inicios, segmentos, |saida, (de, ate), t0, acumulado| {
+    montar_passada((inicios, segmentos), |saida, (de, ate), t0, acumulado| {
         let do_segmento = inicios.iter().enumerate().take(ate).skip(de);
         saida.extend(do_segmento.map(|(i, &inicio)| (arredondar(inicio - t0 + acumulado), i)));
     })

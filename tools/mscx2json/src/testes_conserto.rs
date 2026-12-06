@@ -19,7 +19,7 @@ fn correcoes_do_arquivo_valem_na_conversao_e_viram_avisos() {
         { "estrofe": 1, "trocar": "bta.", "por": "beta." },
         { "estrofe": 1, "quebrar_antes": "Gama delta" } ] } }"#;
     let c = correcoes::ler(texto).unwrap();
-    let h = converter_com(&xml, 1, &c[&1]).unwrap();
+    let h = converter_com(&xml, Entrada::new(1, &c[&1])).unwrap();
     assert_eq!(h.letra, vec!["1. alfa beta.", "Gama delta"]);
     let aplicadas = h
         .avisos
@@ -37,7 +37,7 @@ fn correcoes_de_um_hino_sem_letra_avisam_em_vez_de_sumir() {
     // Partitura sem <Lyrics>: nenhuma correção pode ser tentada, e o responsável tem de saber.
     let c =
         correcoes::ler(r#"{ "hinos": { "1": [ { "estrofe": 1, "juntar": "al fa" } ] } }"#).unwrap();
-    let h = converter_com(&hino_com_final(), 1, &c[&1]).unwrap();
+    let h = converter_com(&hino_com_final(), Entrada::new(1, &c[&1])).unwrap();
     assert!(h.letra.is_empty());
     assert!(
         h.avisos
@@ -47,7 +47,7 @@ fn correcoes_de_um_hino_sem_letra_avisam_em_vez_de_sumir() {
         h.avisos
     );
     // Sem correções listadas, nada a avisar.
-    let sem = converter_com(&hino_com_final(), 1, &[]).unwrap();
+    let sem = converter_com(&hino_com_final(), Entrada::new(1, &[])).unwrap();
     assert!(
         !sem.avisos.iter().any(|a| a.contains("correç")),
         "{:?}",
@@ -156,9 +156,9 @@ fn til_literal_vira_espaco_e_o_que_e_ambiguo_fica_como_esta() {
 #[test]
 fn as_marcas_seguem_o_texto_corrigido() {
     let silabas = vec![
-        silaba_de(0.0, "can", true),
-        silaba_de(1.0, "tá", true),
-        silaba_de(2.0, "lo", false),
+        silaba_de((0.0, "can"), true),
+        silaba_de((1.0, "tá"), true),
+        silaba_de((2.0, "lo"), false),
     ];
     let (letra, marcas) = montar_letra(silabas, vec![]);
     assert_eq!(letra, vec!["1. cantá-lo"]);

@@ -64,7 +64,7 @@ pub(crate) fn compasso_ms2(corpo: &str, extra_voz: &str) -> String {
 
 // --- Quebra de linha por VERSO (a partitura respira também no meio do verso). Tudo com texto fictício. ---
 
-pub(crate) fn silaba_de(t: f64, texto: &str, continua: bool) -> Silaba {
+pub(crate) fn silaba_de((t, texto): (f64, &str), continua: bool) -> Silaba {
     Silaba {
         t,
         voz: 0,
@@ -83,7 +83,7 @@ pub(crate) fn estrofe_com_respiracoes(
     let silabas = palavras
         .iter()
         .enumerate()
-        .map(|(i, w)| silaba_de(i as f64, w, false))
+        .map(|(i, w)| silaba_de((i as f64, w), false))
         .collect();
     (silabas, antes.iter().map(|&i| i as f64 - 0.5).collect())
 }
@@ -178,7 +178,7 @@ pub(crate) fn letra_de_silabas(pares: &[(&str, bool)], respiracoes: Vec<f64>) ->
     let silabas = pares
         .iter()
         .enumerate()
-        .map(|(i, (t, c))| silaba_de(i as f64, t, *c))
+        .map(|(i, (t, c))| silaba_de((i as f64, t), *c))
         .collect();
     montar_letra(silabas, respiracoes).0
 }

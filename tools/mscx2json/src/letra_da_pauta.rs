@@ -1,5 +1,6 @@
 //! A letra de uma pauta: correções do arquivo, separação do final ou do coro e montagem das linhas.
 
+use crate::conversao::Entrada;
 use crate::coro::{separar_o_final, separar_sem_plano};
 use crate::correcoes;
 use crate::leitura::Leitura;
@@ -15,8 +16,10 @@ impl Leitura<'_> {
         self.correcoes_tentadas = true;
         self.avisos.extend(correcoes::aplicar(
             &mut silabas,
-            self.numero_hino,
-            self.ajustes,
+            Entrada {
+                numero_hino: self.numero_hino,
+                ajustes: self.ajustes,
+            },
         ));
         // Guarda a letra já corrigida, antes de separar o final: se o final for descartado, a letra é refeita sem o plano.
         self.letra_base = Some((silabas.clone(), respiracoes.clone()));

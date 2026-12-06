@@ -9,21 +9,23 @@ fn medidas_do_final_descartado() -> String {
         "<Measure><voice>{C44}<Chord><durationType>whole</durationType><Note><pitch>69</pitch></Note><Note><pitch>72</pitch></Note></Chord></voice></Measure>"
     );
     [
-        comp_com_letra("<startRepeat/>", 60, "um", "UM"),
-        comp_com_letra("", 62, "dois", "DOIS"),
+        comp_com_letra(("<startRepeat/>", 60), ("um", "UM")),
+        comp_com_letra(("", 62), ("dois", "DOIS")),
         comp_com_letra(
-            r#"<endRepeat>2</endRepeat><Volta id="1"><endings>2</endings></Volta>"#,
-            64,
-            "três",
-            "",
+            (
+                r#"<endRepeat>2</endRepeat><Volta id="1"><endings>2</endings></Volta>"#,
+                64,
+            ),
+            ("três", ""),
         ),
         comp_com_letra(
-            r#"<endSpanner id="1"/><Volta id="2"><endings>3</endings></Volta>"#,
-            65,
-            "fecho",
-            "BIS",
+            (
+                r#"<endSpanner id="1"/><Volta id="2"><endings>3</endings></Volta>"#,
+                65,
+            ),
+            ("fecho", "BIS"),
         ),
-        comp_com_letra(r#"<endSpanner id="2"/>"#, 67, "amém", ""),
+        comp_com_letra((r#"<endSpanner id="2"/>"#, 67), ("amém", "")),
         ultimo,
     ]
     .concat()
@@ -45,7 +47,7 @@ fn letra_de_duas_estrofes(v1: &str, v2: &str) -> String {
 }
 
 /// Compasso de uma semibreve com `extra` antes da voz e as sílabas `v1` e `v2`.
-fn comp_com_letra(extra: &str, pitch: u8, v1: &str, v2: &str) -> String {
+fn comp_com_letra((extra, pitch): (&str, u8), (v1, v2): (&str, &str)) -> String {
     format!(
         "<Measure>{extra}<voice>{C44}<Chord>{}<durationType>whole</durationType><Note><pitch>{pitch}</pitch></Note></Chord></voice></Measure>",
         letra_de_duas_estrofes(v1, v2)
@@ -103,7 +105,7 @@ fn final_descartado_refaz_a_letra_e_nao_deixa_aviso_do_plano() {
 }
 
 /// Compasso de uma semibreve com `extra` antes da voz e `liga` dentro da nota (`<Tie/>` abre, `<endTie/>` fecha).
-fn comp_ligado(extra: &str, pitch: u8, liga: &str) -> String {
+fn comp_ligado((extra, pitch): (&str, u8), liga: &str) -> String {
     format!(
         "<Measure>{extra}<voice>{C44}<Chord><durationType>whole</durationType><Note>{liga}<pitch>{pitch}</pitch></Note></Chord></voice></Measure>"
     )
@@ -113,16 +115,13 @@ fn comp_ligado(extra: &str, pitch: u8, liga: &str) -> String {
 fn estrutura_com_ligadura_na_1a_casa() -> String {
     [
         comp_marcado("<startRepeat/>", 60),
-        comp_ligado("", 64, "<Tie/>"),
+        comp_ligado(("", 64), "<Tie/>"),
         format!(
             r#"<Measure><endRepeat>2</endRepeat><Volta id="1"><endings>2</endings></Volta><voice>{C44}<Chord><durationType>whole</durationType><Note><endTie/><pitch>64</pitch></Note></Chord></voice></Measure>"#
         ),
-        comp_ligado(
-            r#"<endSpanner id="1"/><Volta id="2"><endings>3</endings></Volta>"#,
-            64,
-            "<Tie/>",
-        ),
-        comp_ligado(r#"<endSpanner id="2"/>"#, 64, "<endTie/>"),
+        comp_ligado((r#"<endSpanner id="1"/><Volta id="2"><endings>3</endings></Volta>"#, 64),
+            "<Tie/>"),
+        comp_ligado((r#"<endSpanner id="2"/>"#, 64), "<endTie/>"),
         comp_marcado("", 69),
     ]
     .concat()

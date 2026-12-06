@@ -8,13 +8,13 @@ fn hinario_das_fixtures() -> serde_json::Value {
     let mut hinos: Vec<Hino> = vec![];
     for n in [1, 2, 3] {
         let xml = std::fs::read_to_string(dir.join(format!("hino-{n}.mscx"))).unwrap();
-        let mut h = converter_com(&xml, n, &[]).unwrap();
+        let mut h = converter_com(&xml, Entrada::new(n, &[])).unwrap();
         nomes_satb(&mut h);
         hinos.push(h);
     }
     json!({
         "versao": 1,
-        "hinario": cabecalho("exemplo-conversor", "Fictício (conversor)", None),
+        "hinario": cabecalho(("exemplo-conversor", "Fictício (conversor)"), None),
         "hinos": hinos.iter().map(para_json).collect::<Vec<_>>(),
     })
 }

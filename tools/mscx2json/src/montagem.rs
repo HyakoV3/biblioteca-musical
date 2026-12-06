@@ -26,8 +26,7 @@ fn palavras_abertas(silabas: &[Silaba]) -> Vec<String> {
 /// ou mais a maiúscula vale como pista de começo de verso.
 fn contar_maiusculas(
     silabas: &[Silaba],
-    palavras: &[String],
-    respiracoes: &[f64],
+    (palavras, respiracoes): (&[String], &[f64]),
 ) -> BTreeMap<u32, usize> {
     let mut vistas: BTreeMap<u32, usize> = BTreeMap::new();
     let mut maiusculas: BTreeMap<u32, usize> = BTreeMap::new();
@@ -94,7 +93,7 @@ impl Estrofe {
 
     /// Chegou uma sílaba com `quebras` respirações antes dela: se há respiração nova, a linha quebra quando ela termina um verso
     /// (ou sempre, se a estrofe não tem a pista da maiúscula: `regra_do_verso` falso).
-    fn respirar(&mut self, quebras: usize, palavra: &str, regra_do_verso: bool) {
+    fn respirar(&mut self, (quebras, regra_do_verso): (usize, bool), palavra: &str) {
         if quebras <= self.quebra_vista {
             return;
         }
@@ -160,7 +159,7 @@ impl Letra<'_> {
         if sil.quebra_antes {
             e.quebrar_linha();
         }
-        e.respirar(quebras, &self.palavras[i], regra_do_verso);
+        e.respirar((quebras, regra_do_verso), &self.palavras[i]);
         self.marcas.push(e.escrever(texto, sil));
     }
 }
@@ -217,7 +216,7 @@ pub(crate) fn montar_letra(
     respiracoes.sort_by(|a, b| a.total_cmp(b));
     corrigir_silabas(&mut silabas);
     let palavras = palavras_abertas(&silabas);
-    let maiusculas = contar_maiusculas(&silabas, &palavras, &respiracoes);
+    let maiusculas = contar_maiusculas(&silabas, (&palavras, &respiracoes));
     let mut letra = Letra {
         respiracoes: &respiracoes,
         palavras: &palavras,

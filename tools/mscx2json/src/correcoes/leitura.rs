@@ -132,8 +132,8 @@ impl Item<'_> {
     }
 }
 
-fn ler_item(numero: u32, i: usize, item: &Value) -> Result<Correcao, String> {
-    let onde = format!("hino {numero}, correção {}", i + 1);
+/// `onde` localiza o item nas mensagens de erro.
+fn ler_item(onde: String, item: &Value) -> Result<Correcao, String> {
     let objeto = item
         .as_object()
         .ok_or_else(|| format!("{onde}: deve ser um objeto"))?;
@@ -155,7 +155,7 @@ fn ler_hino(chave: &str, lista: &Value) -> Result<(u32, Vec<Correcao>), String> 
     let correcoes = itens
         .iter()
         .enumerate()
-        .map(|(i, item)| ler_item(numero, i, item))
+        .map(|(i, item)| ler_item(format!("hino {numero}, correção {}", i + 1), item))
         .collect::<Result<Vec<_>, _>>()?;
     Ok((numero, correcoes))
 }

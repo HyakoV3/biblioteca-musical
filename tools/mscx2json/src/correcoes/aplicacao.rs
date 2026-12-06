@@ -1,6 +1,7 @@
 //! Aplicação das correções às sílabas de um hino.
 
 use super::{Acao, Correcao};
+use crate::conversao::Entrada;
 use crate::{Silaba, sem_numero_inicial};
 
 const EPS: f64 = 1e-6;
@@ -45,32 +46,92 @@ fn procurado_e_descricao(acao: &Acao) -> (&[String], String) {
     }
 }
 
-/// As posições (em `seq`) onde as sílabas procuradas aparecem em sequência.
-fn achar(silabas: &[Silaba], seq: &[usize], procurado: &[String]) -> Vec<usize> {
-    let n = procurado.len();
-    (0..(seq.len() + 1).saturating_sub(n))
-        .filter(|&p| {
-            (0..n).all(|j| sem_numero_inicial(&silabas[seq[p + j]].texto).trim() == procurado[j])
-        })
-        .collect()
+/// As sílabas de um hino, onde as correções dele se aplicam.
+struct Aplicacao<'a> {
+    silabas: &'a mut [Silaba],
+    numero: u32,
 }
 
-fn ligar(silabas: &mut [Silaba], indices: &[usize], continua: bool) {
-    for &i in indices {
-        silabas[i].continua = continua;
+/// O que uma correção procurou: as sílabas, a ocorrência pedida e quantas achou.
+struct Busca<'a> {
+    procurado: &'a [String],
+    pedida: usize,
+    achadas: usize,
+}
+
+impl Busca<'_> {
+    /// O aviso de uma correção que não achou onde se aplicar: nenhuma ocorrência, ou menos do que a pedida.
+    fn aviso_de_falha(&self, quem: &str) -> String {
+        let Busca {
+            procurado,
+            pedida,
+            achadas,
+        } = self;
+        let texto = procurado.join(" ");
+        if *achadas == 0 {
+            format!(
+                "correção NÃO aplicada ({quem}): não achei as sílabas \"{texto}\"; confira o texto no arquivo de partitura (é o texto da sílaba, antes de qualquer conserto)"
+            )
+        } else {
+            format!(
+                "correção NÃO aplicada ({quem}): pedi a ocorrência {pedida} de \"{texto}\", mas há só {achadas}"
+            )
+        }
     }
 }
 
-/// Faz a mudança da correção a partir da posição `inicio` de `seq`.
-fn efetivar(silabas: &mut [Silaba], seq: &[usize], inicio: usize, acao: &Acao) {
-    match acao {
-        Acao::Trocar { por, .. } => {
-            let alvos = seq[inicio..].iter().zip(por);
-            alvos.for_each(|(&i, texto)| silabas[i].texto = texto.clone());
+impl Aplicacao<'_> {
+    /// As posições (em `seq`) onde as sílabas procuradas aparecem em sequência.
+    fn achar(&self, seq: &[usize], procurado: &[String]) -> Vec<usize> {
+        let n = procurado.len();
+        (0..(seq.len() + 1).saturating_sub(n))
+            .filter(|&p| self.casa_com(&seq[p..p + n], procurado))
+            .collect()
+    }
+
+    /// As sílabas dos índices `trecho` têm, uma a uma, os textos de `procurado`?
+    fn casa_com(&self, trecho: &[usize], procurado: &[String]) -> bool {
+        let texto = |i: usize| sem_numero_inicial(&self.silabas[i].texto).trim();
+        trecho.iter().zip(procurado).all(|(&i, p)| texto(i) == p)
+    }
+
+    fn ligar(&mut self, indices: &[usize], continua: bool) {
+        for &i in indices {
+            self.silabas[i].continua = continua;
         }
-        Acao::Juntar(p) => ligar(silabas, &seq[inicio..inicio + p.len() - 1], true),
-        Acao::Separar(p) => ligar(silabas, &seq[inicio..inicio + p.len() - 1], false),
-        Acao::QuebrarAntes(_) => silabas[seq[inicio]].quebra_antes = true,
+    }
+
+    /// Faz a mudança da correção a partir da posição `inicio` de `seq`.
+    fn efetivar(&mut self, seq: &[usize], (inicio, acao): (usize, &Acao)) {
+        match acao {
+            Acao::Trocar { por, .. } => {
+                let alvos = seq[inicio..].iter().zip(por);
+                alvos.for_each(|(&i, texto)| self.silabas[i].texto = texto.clone());
+            }
+            Acao::Juntar(p) => self.ligar(&seq[inicio..inicio + p.len() - 1], true),
+            Acao::Separar(p) => self.ligar(&seq[inicio..inicio + p.len() - 1], false),
+            Acao::QuebrarAntes(_) => self.silabas[seq[inicio]].quebra_antes = true,
+        }
+    }
+
+    /// Aplica UMA correção e devolve o aviso dela (aplicada ou não).
+    fn aplicar_uma(&mut self, c: &Correcao) -> String {
+        let seq = sequencia(self.silabas, c.estrofe - 1);
+        let (procurado, descricao) = procurado_e_descricao(&c.acao);
+        let achados = self.achar(&seq, procurado);
+        let quem = format!("hino {}, estrofe {}", self.numero, c.estrofe);
+        let escolhida = c.ocorrencia.unwrap_or(1);
+        let Some(&inicio) = escolhida.checked_sub(1).and_then(|i| achados.get(i)) else {
+            let busca = Busca {
+                procurado,
+                pedida: escolhida,
+                achadas: achados.len(),
+            };
+            return busca.aviso_de_falha(&quem);
+        };
+        self.efetivar(&seq, (inicio, &c.acao));
+        let extra = aviso_do_primeiro(c, achados.len());
+        format!("correção aplicada ({quem}): {descricao}{extra}")
     }
 }
 
@@ -83,41 +144,17 @@ fn aviso_do_primeiro(c: &Correcao, achados: usize) -> String {
     }
 }
 
-/// O aviso de uma correção que não achou onde se aplicar: nenhuma ocorrência, ou menos do que a pedida (`pedida`, `achadas`).
-fn nao_aplicada(quem: &str, procurado: &[String], (pedida, achadas): (usize, usize)) -> String {
-    let texto = procurado.join(" ");
-    if achadas == 0 {
-        format!(
-            "correção NÃO aplicada ({quem}): não achei as sílabas \"{texto}\"; confira o texto no arquivo de partitura (é o texto da sílaba, antes de qualquer conserto)"
-        )
-    } else {
-        format!(
-            "correção NÃO aplicada ({quem}): pedi a ocorrência {pedida} de \"{texto}\", mas há só {achadas}"
-        )
-    }
-}
-
-/// Aplica UMA correção e devolve o aviso dela (aplicada ou não).
-fn aplicar_uma(silabas: &mut [Silaba], numero: u32, c: &Correcao) -> String {
-    let seq = sequencia(silabas, c.estrofe - 1);
-    let (procurado, descricao) = procurado_e_descricao(&c.acao);
-    let achados = achar(silabas, &seq, procurado);
-    let quem = format!("hino {numero}, estrofe {}", c.estrofe);
-    let escolhida = c.ocorrencia.unwrap_or(1);
-    let Some(&inicio) = escolhida.checked_sub(1).and_then(|i| achados.get(i)) else {
-        return nao_aplicada(&quem, procurado, (escolhida, achados.len()));
-    };
-    efetivar(silabas, &seq, inicio, &c.acao);
-    let extra = aviso_do_primeiro(c, achados.len());
-    format!("correção aplicada ({quem}): {descricao}{extra}")
-}
-
-/// Aplica as correções de UM hino às sílabas dele e devolve os avisos (um por correção, aplicada ou não). As estrofes são as do
+/// Aplica as correções de UM hino (`entrada`) às sílabas dele e devolve os avisos (um por correção, aplicada ou não). As estrofes são as do
 /// arquivo de partitura, antes de qualquer reordenação do conversor; o texto procurado é o da sílaba como está no `.mscx`
 /// (sem o "N." do começo da estrofe).
-pub fn aplicar(silabas: &mut [Silaba], numero: u32, correcoes: &[Correcao]) -> Vec<String> {
-    correcoes
+pub fn aplicar(silabas: &mut [Silaba], entrada: Entrada) -> Vec<String> {
+    let mut aplicacao = Aplicacao {
+        silabas,
+        numero: entrada.numero_hino,
+    };
+    entrada
+        .ajustes
         .iter()
-        .map(|c| aplicar_uma(silabas, numero, c))
+        .map(|c| aplicacao.aplicar_uma(c))
         .collect()
 }

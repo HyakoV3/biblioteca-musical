@@ -1,7 +1,7 @@
 //! Os arquivos de uma conversão (ver `cli.rs`): lista os `.mscx`, converte cada um e junta os avisos.
 
 use super::numero_do_arquivo;
-use crate::conversao::converter_com;
+use crate::conversao::{Entrada, converter_com};
 use crate::correcoes::Correcoes;
 use crate::modelo::Hino;
 use crate::partes::nomes_satb;
@@ -60,7 +60,7 @@ impl Resultado {
             self.avisar(arq, vec![aviso]);
             return Ok(());
         };
-        let h = converter_arquivo(&arq, n, conversao)?;
+        let h = conversao.converter_arquivo(&arq, n)?;
         self.avisar(arq, h.avisos.clone());
         self.hinos.push(h);
         Ok(())
@@ -74,22 +74,24 @@ pub(super) struct Conversao<'a> {
     pub renomear: bool,
 }
 
-pub(super) fn converter_arquivo(arq: &Path, n: u32, conversao: Conversao) -> Result<Hino, String> {
-    let Conversao {
-        correcoes,
-        renomear,
-    } = conversao;
-    let xml = std::fs::read_to_string(arq).map_err(|e| format!("{}: {e}", arq.display()))?;
-    let ajustes = correcoes.get(&n).map(Vec::as_slice).unwrap_or(&[]);
-    let mut h = converter_com(&xml, n, ajustes).map_err(|e| format!("{}: {e}", arq.display()))?;
-    validar(&h).map_err(|e| format!("{}: {e}", arq.display()))?;
-    if renomear {
-        nomes_satb(&mut h);
+impl Conversao<'_> {
+    pub(super) fn converter_arquivo(self, arq: &Path, n: u32) -> Result<Hino, String> {
+        let xml = std::fs::read_to_string(arq).map_err(|e| format!("{}: {e}", arq.display()))?;
+        let ajustes = self.correcoes.get(&n).map(Vec::as_slice).unwrap_or(&[]);
+        let entrada = Entrada {
+            numero_hino: n,
+            ajustes,
+        };
+        let mut h = converter_com(&xml, entrada).map_err(|e| format!("{}: {e}", arq.display()))?;
+        validar(&h).map_err(|e| format!("{}: {e}", arq.display()))?;
+        if self.renomear {
+            nomes_satb(&mut h);
+        }
+        for a in &h.avisos {
+            eprintln!("aviso: {}: {a}", arq.display());
+        }
+        Ok(h)
     }
-    for a in &h.avisos {
-        eprintln!("aviso: {}: {a}", arq.display());
-    }
-    Ok(h)
 }
 
 pub(super) fn converter_arquivos(
