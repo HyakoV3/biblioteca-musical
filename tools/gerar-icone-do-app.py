@@ -125,11 +125,9 @@ def sem_alfa(pasta: Path, cor: str) -> int:
     arquivos = sorted(pasta.glob("*.png")) if pasta.is_dir() else []
     if not arquivos:
         raise ErroIcone(f"não achei PNG em {pasta}: o tauri icon não gerou os ícones do iOS?")
-    n = 0
     for p in arquivos:
         _regravar_sem_alfa(p, cor)
-        n += 1
-    return n
+    return len(arquivos)
 
 
 def desenhar_camadas(pasta: Path, partes: tuple) -> dict:

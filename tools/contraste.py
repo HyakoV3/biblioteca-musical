@@ -168,17 +168,12 @@ def imprimir_par_texto(par, linha):
     print(f"{fg + ' / ' + bg:<32} (meta {minimo}:1)  {partes}")
 
 
-def avaliar_nas_paletas(par, paletas):
-    """[(tema, razão, passou)] de um par nas paletas (claro, escuro)."""
-    return [(nome, *avaliar_par(par, paleta)) for nome, paleta in zip(("claro", "escuro"), paletas)]
-
-
 def conferir_estilo(paletas, markdown):
     """Confere e imprime todos os pares de um estilo; `paletas` = (claro, escuro). Devolve quantos falharam."""
     imprimir = imprimir_par_markdown if markdown else imprimir_par_texto
     falhas = 0
     for par in PARES:
-        linha = avaliar_nas_paletas(par, paletas)
+        linha = [(nome, *avaliar_par(par, paleta)) for nome, paleta in zip(("claro", "escuro"), paletas)]
         falhas += sum(1 for _, _, ok in linha if not ok)
         imprimir(par, linha)
     return falhas

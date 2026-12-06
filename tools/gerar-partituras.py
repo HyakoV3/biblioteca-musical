@@ -123,18 +123,6 @@ def desenhar_versao(lote: Lote, texto: str, largura: int, sufixo: str) -> tuple:
     return svg_texto.encode("utf-8"), json.dumps(mapa, separators=(",", ":")).encode("utf-8")
 
 
-def desenhar_versoes(lote: Lote, n: int, texto: str) -> tuple:
-    """Desenha todas as versões do hino `n`; devolve ({nome do arquivo: bytes}, [(SVG, gzip do SVG, timemap) por versão])."""
-    arquivos = {}
-    medidas = []
-    for sufixo, largura in lote.versoes:
-        svg, tempo_json = desenhar_versao(lote, texto, largura, sufixo)
-        arquivos[f"hino-{n}{sufixo}.svg"] = svg
-        arquivos[f"hino-{n}{sufixo}.timemap.json"] = tempo_json
-        medidas.append((len(svg), len(gzip.compress(svg, 9)), len(tempo_json)))
-    return arquivos, medidas
-
-
 def gerar_hino(lote: Lote, n: int, mscx: Path):
     """Gera os arquivos de um hino (todas as versões). Devolve, por versão, (bytes do SVG, bytes comprimidos, bytes do timemap), ou levanta
     ErroHino. Nada é gravado se alguma versão falhar em ser DESENHADA (o MuseScore ou o Verovio falhando): o hino sai inteiro ou não sai. As
@@ -144,9 +132,15 @@ def gerar_hino(lote: Lote, n: int, mscx: Path):
     motivo = mscx_para_musicxml(lote.musescore, (mscx, xml), lote.tempo)
     if motivo:
         raise ErroHino(motivo)
+    arquivos = {}
+    medidas = []
     try:
         texto = numerar_anacruse(remover_andamento(remover_letra(xml.read_text(encoding="utf-8"))))
-        arquivos, medidas = desenhar_versoes(lote, n, texto)
+        for sufixo, largura in lote.versoes:
+            svg, tempo_json = desenhar_versao(lote, texto, largura, sufixo)
+            arquivos[f"hino-{n}{sufixo}.svg"] = svg
+            arquivos[f"hino-{n}{sufixo}.timemap.json"] = tempo_json
+            medidas.append((len(svg), len(gzip.compress(svg, 9)), len(tempo_json)))
         gravar(lote.saida, arquivos)
         apagar_versoes_nao_pedidas(lote.saida, n, lote.versoes)
     except (OSError, UnicodeError) as e:
@@ -163,22 +157,21 @@ def _linha(n: int, medidas: list) -> str:
     return f"{n:>5} " + " ".join(f"{svg:>14,}" for svg, _, _ in medidas) + f" {sum(gz for _, gz, _ in medidas):>13,}"
 
 
-def _processar_um(lote: Lote, n: int, mscx: Path):
-    """Gera um hino e imprime a linha da tabela. Devolve os bytes de SVG, ou None (com a mensagem em stderr) se o hino falhou."""
-    try:
-        medidas = gerar_hino(lote, n, mscx)
-    except ErroHino as e:
-        print(f"{n:>5}  FALHOU: {e}", file=sys.stderr)
-        return None
-    print(_linha(n, medidas))
-    return sum(svg for svg, _, _ in medidas)
-
-
 def processar(lote: Lote, hinos: list):
     """Gera todos os hinos, imprime a tabela e devolve (falhas, total de bytes de SVG). Um hino ruim não para os outros."""
+    falhas = 0
+    total = 0
     print(_cabecalho(lote.versoes))
-    resultados = [_processar_um(lote, n, mscx) for n, mscx in hinos]
-    return sum(1 for bytes_ in resultados if bytes_ is None), sum(bytes_ or 0 for bytes_ in resultados)
+    for n, mscx in hinos:
+        try:
+            medidas = gerar_hino(lote, n, mscx)
+        except ErroHino as e:
+            print(f"{n:>5}  FALHOU: {e}", file=sys.stderr)
+            falhas += 1
+            continue
+        total += sum(svg for svg, _, _ in medidas)
+        print(_linha(n, medidas))
+    return falhas, total
 
 
 def montar_parser() -> argparse.ArgumentParser:
