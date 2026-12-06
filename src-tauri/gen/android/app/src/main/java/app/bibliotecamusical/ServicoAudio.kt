@@ -126,8 +126,8 @@ class ServicoAudio : Service() {
         when (intent?.action) {
             ACAO_PARAR -> pararPelaNotificacao()
             ACAO_ALTERNAR -> alternarPelaNotificacao()
-            ACAO_ANTERIOR -> if (!gravando) AvisosDoServico.aoAnterior?.invoke()
-            ACAO_PROXIMO -> if (!gravando) AvisosDoServico.aoProximo?.invoke()
+            ACAO_ANTERIOR -> if (!ativo) stopSelf() else if (!gravando) AvisosDoServico.aoAnterior?.invoke()
+            ACAO_PROXIMO -> if (!ativo) stopSelf() else if (!gravando) AvisosDoServico.aoProximo?.invoke()
             else -> subirEmPrimeiroPlano()
         }
         // Se o sistema matar o processo, o hino já se perdeu: não faz sentido ressuscitar o serviço sem som.

@@ -48,8 +48,14 @@ internal class NotificacaoServico(private val contexto: Context) {
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setStyle(Notification.MediaStyle().setMediaSession(token).setShowActionsInCompactView(*IntArray(minOf(botoes.size, 3)) { it }))
+            .setStyle(Notification.MediaStyle().setMediaSession(token).setShowActionsInCompactView(*indicesCompactos(botoes)))
             .build()
+    }
+
+    /** Na visão recolhida cabem 3 botões: "Parar" e "Tocar ou Pausar" sempre ficam, e o terceiro é o próximo hino (ou o anterior, se não há próximo). */
+    private fun indicesCompactos(botoes: List<BotaoMidia>): IntArray {
+        val terceiro = if (BotaoMidia.PROXIMO in botoes) BotaoMidia.PROXIMO else BotaoMidia.ANTERIOR
+        return botoes.withIndex().filter { it.value == BotaoMidia.ALTERNAR || it.value == BotaoMidia.PARAR || it.value == terceiro }.map { it.index }.toIntArray()
     }
 
     private fun acao(botao: BotaoMidia): Notification.Action = when (botao) {
