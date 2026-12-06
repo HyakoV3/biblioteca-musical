@@ -238,7 +238,7 @@
     {/if}
     {#if lista.todas.length > 0}
       <FiltrosGravacoes {consulta} aoMudar={mudarConsulta} bind:filtrosAbertos />
-      {#if lista.listaPronta && !lista.erroCarga}<BarraDeLote {lista} {filtradas} {agora} />{/if}
+      {#if lista.listaPronta && !lista.erroCarga}<BarraDeLote {lista} {filtradas} />{/if}
       <!-- UMA lista só, com chave por item: a gravação que toca muda de lugar (da janela para o destaque, de "Hoje" para "Ontem") sem ser desmontada, e o áudio segue. Os cabeçalhos de dia são
            linhas da lista (`<li>` com `<h3>`), para a navegação por títulos continuar. -->
       <ul class="lista" id="lista-gravacoes">

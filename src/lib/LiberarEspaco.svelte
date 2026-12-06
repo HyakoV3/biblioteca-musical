@@ -2,15 +2,14 @@
   import { onMount, tick } from "svelte";
   import DialogoApagarLote from "./DialogoApagarLote.svelte";
   import { formatarTamanho } from "./gravador";
-  import { focarVizinhoOuTitulo } from "./gravadorFoco";
-  import type { MetaGravacao } from "./gravacoes";
+    import type { MetaGravacao } from "./gravacoes";
   import { i18n } from "./i18n/index.svelte";
   import { PRAZOS_DE_LIMPEZA, maisAntigasQue } from "./organizar";
   import { estimarEspaco, type Espaco } from "./persistencia";
 
-  // "Liberar espaço" (I-39): apagar as gravações mais antigas que 30, 90 ou 180 dias. As favoritas ficam de fora, a não ser que a pessoa marque o contrário. O diálogo mostra a quantidade e o espaço
+  // "Liberar espaço" (I-39; mora no cartão Gravação de Ajustes): apagar as gravações mais antigas que 30, 90 ou 180 dias. As favoritas ficam de fora, a não ser que a pessoa marque o contrário. O diálogo mostra a quantidade e o espaço
   // ANTES de apagar (e o espaço que o app usa no aparelho, quando o sistema informa).
-  let { todas, agora, aoApagar, aoFechar }: { todas: readonly MetaGravacao[]; agora: number; aoApagar: (ids: string[]) => Promise<boolean>; aoFechar: () => void } = $props();
+  let { todas, agora, aoApagar, aoFechar, aoConcluir, erro = false }: { todas: readonly MetaGravacao[]; agora: number; aoApagar: (ids: string[]) => Promise<boolean>; aoFechar: () => void; aoConcluir?: () => void; erro?: boolean } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   let dias = $state<number>(PRAZOS_DE_LIMPEZA[1]);
@@ -30,8 +29,8 @@
     ocupado = false;
     if (!ok) return;
     aoFechar();
-    await tick(); // o diálogo saiu do DOM: o foco vai ao título da lista
-    focarVizinhoOuTitulo(undefined);
+    await tick(); // o diálogo saiu do DOM: quem abriu devolve o foco (o botão que o abriu)
+    aoConcluir?.();
   }
 </script>
 
@@ -48,6 +47,7 @@
       <span>{t("gravador.liberar_favoritas")}</span>
     </label>
     {#if favoritasPoupadas > 0}<p class="meta">{i18n.tn("plural.liberar_poupadas", favoritasPoupadas)}</p>{/if}
+    {#if erro}<p class="meta" id="liberar-erro-apagar" role="alert">{t("ajustes.liberar_erro")}</p>{/if}
     {#if espaco}<p class="meta" id="espaco-do-app">{t("gravador.liberar_espaco_app", { usado: formatarTamanho(espaco.usado, i18n.idioma), cota: formatarTamanho(espaco.cota, i18n.idioma) })}</p>{/if}
   </div>
 </DialogoApagarLote>

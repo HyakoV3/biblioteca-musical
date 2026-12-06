@@ -1,12 +1,11 @@
 <script lang="ts">
   import DialogoApagarLote from "./DialogoApagarLote.svelte";
-  import LiberarEspaco from "./LiberarEspaco.svelte";
-  import type { MetaGravacao } from "./gravacoes";
+    import type { MetaGravacao } from "./gravacoes";
   import type { ListaDeGravacoes } from "./gravadorLista.svelte";
   import { i18n } from "./i18n/index.svelte";
 
-  // Os botões das ações em lote (I-39): fora da seleção, "Selecionar" e "Liberar espaço"; na seleção, a contagem e as ações sobre as marcadas (só valem as que o filtro de agora mostra).
-  let { lista, filtradas, agora }: { lista: ListaDeGravacoes; filtradas: readonly MetaGravacao[]; agora: number } = $props();
+  // Os botões das ações em lote (I-39): fora da seleção, "Selecionar" (o "Liberar espaço" mora em Ajustes); na seleção, a contagem e as ações sobre as marcadas (só valem as que o filtro de agora mostra).
+  let { lista, filtradas }: { lista: ListaDeGravacoes; filtradas: readonly MetaGravacao[] } = $props();
   const lote = $derived(lista.lote);
   const marcadas = $derived(filtradas.filter((m) => lote.selecionadas.has(m.id)));
 
@@ -23,26 +22,23 @@
       <button class="botao" id="favoritar-lote" disabled={marcadas.length === 0 || lote.ocupado} onclick={() => lote.favoritar(ids, true)}>{t("gravador.lote_favoritar")}</button>
       <button class="botao" id="desfavoritar-lote" disabled={marcadas.length === 0 || lote.ocupado} onclick={() => lote.favoritar(ids, false)}>{t("gravador.lote_desfavoritar")}</button>
       <button class="botao perigo" id="apagar-lote" disabled={marcadas.length === 0 || lote.ocupado} onclick={() => (lote.confirmando = true)}>{t("gravador.lote_apagar", { n: marcadas.length })}</button>
-      <button class="botao" id="sair-selecao" onclick={() => lote.sair()}>{t("gravador.selecao_sair")}</button>
     </div>
+    <button class="botao sair" id="sair-selecao" onclick={() => lote.sair()}>{t("gravador.selecao_sair")}</button>
   </div>
 {:else}
-  <div class="botoes-lote">
-    <button class="botao" id="selecionar" onclick={() => lote.entrar()}>{t("gravador.selecionar")}</button>
-    <button class="botao" id="liberar-espaco" onclick={() => (lote.liberando = true)}>{t("gravador.liberar")}</button>
-  </div>
+  <button class="botao selecionar" id="selecionar" onclick={() => lote.entrar()}>{t("gravador.selecionar")}</button>
 {/if}
 
 {#if lote.confirmando}
   <DialogoApagarLote titulo={t("gravador.apagar_lote_titulo")} itens={marcadas} ocupado={lote.ocupado} aoConfirmar={() => lote.apagarMarcadas(ids)} aoFechar={() => (lote.confirmando = false)} />
 {/if}
-{#if lote.liberando}
-  <LiberarEspaco todas={lista.todas} {agora} aoApagar={(alvo) => lote.apagar(alvo)} aoFechar={() => (lote.liberando = false)} />
-{/if}
 
 <style>
-  .botoes-lote { display: flex; flex-wrap: wrap; gap: var(--espaco); }
-  .botoes-lote .botao { min-height: var(--toque-minimo); }
+  /* Os botões ocupam a largura toda da linha: um embaixo do outro no mínimo de 10 rem (160 px), lado a lado quando cabem. */
+  .botoes-lote { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--espaco); }
+  .botao { min-height: var(--toque-minimo); }
+  .selecionar { width: 100%; }
+  .sair { justify-self: end; }
   .barra-lote { display: grid; gap: var(--espaco); padding: 0.6rem; border: var(--borda-padrao); border-radius: var(--raio); }
   .barra-lote p { margin: 0; }
   .perigo { border-width: 0.125rem; border-color: var(--perigo); font-weight: 700; }

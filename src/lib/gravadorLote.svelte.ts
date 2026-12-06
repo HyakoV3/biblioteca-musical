@@ -1,4 +1,4 @@
-// As ações em lote da lista de gravações (I-39): o modo "Selecionar", apagar e favoritar várias, e o diálogo "Liberar espaço". O estado da lista (`ListaDeGravacoes`) segue sendo dela; aqui só se
+// As ações em lote da lista de gravações (I-39): o modo "Selecionar", apagar e favoritar várias. O estado da lista (`ListaDeGravacoes`) segue sendo dela; aqui só se
 // escolhe o que mexer e se pede a ela. A confirmação de apagar vem de um diálogo com a quantidade e o espaço (sem o prazo de 4 s das gravações avulsas).
 import { tick } from "svelte";
 import { gravacoes } from "./gravacoes";
@@ -11,8 +11,6 @@ export class LoteDeGravacoes {
   selecionadas = $state.raw<ReadonlySet<string>>(new Set());
   /** O diálogo de "apagar as marcadas" está aberto. */
   confirmando = $state(false);
-  /** O diálogo de "Liberar espaço" está aberto. */
-  liberando = $state(false);
   /** Uma ação em lote está gravando (os botões do diálogo ficam parados). */
   ocupado = $state(false);
 
@@ -46,7 +44,7 @@ export class LoteDeGravacoes {
   aoTeclar = (e: KeyboardEvent): void => {
     if (e.defaultPrevented || e.isComposing) return;
     if ((e.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable], dialog")) return; // o Esc de um campo (limpar a busca) ou de um diálogo é dele
-    if (e.key === "Escape" && this.selecionando && !this.confirmando && !this.liberando) this.sair();
+    if (e.key === "Escape" && this.selecionando && !this.confirmando) this.sair();
   };
 
   /** Apaga várias numa transação só. Devolve se deu certo; o foco vai ao título da lista. */
