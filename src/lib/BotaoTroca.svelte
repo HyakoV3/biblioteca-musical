@@ -57,10 +57,11 @@
     marcarRolagemDoApp(performance.now()); // a página nova restaura a rolagem por conta própria
   });
   $effect(() => {
-    let anterior = window.scrollY;
+    const rolagem = { atual: window.scrollY, anterior: window.scrollY };
     const aoRolar = () => {
-      if (!rolagemDoApp(performance.now())) rolando = visivelAoRolar(rolando, { atual: window.scrollY, anterior });
-      anterior = window.scrollY;
+      rolagem.atual = window.scrollY;
+      if (!rolagemDoApp(performance.now())) rolando = visivelAoRolar(rolando, rolagem);
+      rolagem.anterior = rolagem.atual;
     };
     window.addEventListener("scroll", aoRolar, { passive: true });
     return () => window.removeEventListener("scroll", aoRolar);
