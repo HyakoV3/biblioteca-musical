@@ -2303,11 +2303,12 @@ async function principal() {
     const i = c.querySelector('button.info');
     const rodar = document.getElementById('diag-rodar');
     const antes = { aberto: i.getAttribute('aria-expanded'), texto: !!document.getElementById('diag-info'), controla: i.getAttribute('aria-controls') };
-    const larguraCheia = Math.abs(rodar.getBoundingClientRect().width - rodar.parentElement.getBoundingClientRect().width) < 2;
+    const pai = rodar.parentElement, est = getComputedStyle(pai); const util = pai.clientWidth - parseFloat(est.paddingLeft) - parseFloat(est.paddingRight);
+    const larguraCheia = Math.abs(rodar.getBoundingClientRect().width - util) < 2;
     i.click(); await espera(100);
     const aberto = { aberto: i.getAttribute('aria-expanded'), texto: !!document.getElementById('diag-info'), controla: i.getAttribute('aria-controls') };
     i.click(); await espera(100);
-    return { antes, aberto, fechado: !document.getElementById('diag-info'), larguraCheia };
+    return { antes, aberto, fechado: !document.getElementById('diag-info'), larguraCheia, util, largura: rodar.getBoundingClientRect().width };
   })()`);
   confere(diagInfo.antes.aberto === 'false' && !diagInfo.antes.texto && !diagInfo.antes.controla && diagInfo.aberto.aberto === 'true' && diagInfo.aberto.texto && diagInfo.aberto.controla === 'diag-info' && diagInfo.fechado && diagInfo.larguraCheia,
     `Ajustes: o ⓘ do Diagnóstico de som abre e fecha o aviso longo e "Rodar teste" tem a largura toda: ${JSON.stringify(diagInfo)}`);
