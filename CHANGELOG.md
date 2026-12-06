@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.3.39] (2026-12-06)
+
+### Mudanças
+
+#### Novidades
+
+* Liberar espaço vai para Ajustes e os botões do lote ocupam a largura toda (#566)
+* letras S C T B no resumo das vozes (#564)
+* botões de largura total e explicações atrás do ⓘ (#565)
+
+#### Correções
+
+* sem puxar para atualizar nem elástico de fim de rolagem (overscroll-behavior e OVER_SCROLL_NEVER) (#568)
+
+#### Desempenho
+
+* escapar escreve direto no buffer, sem alocar por caractere (#567)
+
+#### Documentação
+
+* cada assunto em um só arquivo, com link nas cópias (#563)
+* resumo com datas das implementadas e contagens de testes em operacao.md (#562)
+* pendências da seção 7 (segunda metade) conferidas com o código e as PRs (#561)
+* confere as seções 9 a 11 das pendências (Google Play, aparelho e responsável) (#559)
+* confere a seção 12 do roadmap de pendências (480 hinos, iOS e direitos) (#556)
+
+… e mais 7 mudança(s).
+
+<!-- tezcat: bibliotecamusical v0.3.39 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ⚠️ **SRP** (Single Responsibility Principle) — 44 aviso(s).
+* ⚠️ **OCP** (Open/Closed Principle) — 49 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ⚠️ **DIP** (Dependency Inversion Principle) — 7 aviso(s).
+* ⚠️ **Clean Code** (tamanho, nesting, parâmetros) — 343 aviso(s).
+
+* 🟢 Score médio **98.4/100** — 686/686 classe(s) aprovada(s).
+
 ## [0.3.38] (2026-12-06)
 
 ### Mudanças
