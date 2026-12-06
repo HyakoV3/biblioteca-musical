@@ -142,4 +142,40 @@ describe("ReproducaoDeGravacao", () => {
     expect(p.atual).toBeNull();
     expect(p.estado).toBe("parado");
   });
+
+  it("alternar enquanto carrega cancela o carregamento", async () => {
+    let soltar!: (b: Blob) => void;
+    blob.mockImplementationOnce(() => new Promise<Blob>((ok) => (soltar = ok)));
+    const a = p.tocar(meta("a"));
+    p.alternar();
+    soltar(new Blob(["a"]));
+    await a;
+    expect(p.atual).toBeNull();
+    expect(audio.play).not.toHaveBeenCalled();
+  });
+
+  it("pausar durante a correção da duração vale, e um salto pedido nela é aplicado depois", async () => {
+    await p.tocar(meta("a", 7));
+    audio.duration = Infinity;
+    audio.dispatchEvent(new Event("loadedmetadata"));
+    p.alternar();
+    expect(p.estado).toBe("pausado");
+    p.irPara(3);
+    audio.dispatchEvent(new Event("timeupdate")); // volta ao começo
+    audio.duration = 7.5;
+    audio.dispatchEvent(new Event("seeked"));
+    expect(p.estado).toBe("pausado");
+    expect(audio.paused).toBe(true);
+    expect(audio.currentTime).toBe(3);
+  });
+
+  it("soltar a gravação cancela a correção dela: o timeupdate da próxima não é afetado", async () => {
+    await p.tocar(meta("a", 7));
+    audio.duration = Infinity;
+    audio.dispatchEvent(new Event("loadedmetadata"));
+    p.parar();
+    audio.currentTime = 5;
+    audio.dispatchEvent(new Event("timeupdate"));
+    expect(audio.currentTime).toBe(5);
+  });
 });

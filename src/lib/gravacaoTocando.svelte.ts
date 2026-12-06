@@ -16,7 +16,7 @@ export const gravacaoTocando = new ReproducaoDeGravacao({
   pararOutros: () => {
     reproducao.parar();
     metronomo.parar();
-    if (emCurso.gravando) void emCurso.parar();
+    void emCurso.pararPorFora(); // respeita o lock da parada e cancela um pedido de microfone que esperava
   },
 });
 

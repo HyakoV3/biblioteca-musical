@@ -32,7 +32,7 @@
       gravacaoTocando.parar();
     }); // o botão "Parar" da notificação do Android (I-22)
     const soltarAlternar = aoAlternarPelaNotificacao(alternarPelaNotificacao); // o "Tocar ou Pausar" da notificação e do fone (I-47)
-    const soltarIrPara = aoIrParaPelaNotificacao((s) => void reproducao.irPara(s)); // arrastar a bolinha da barra da notificação
+    const soltarIrPara = aoIrParaPelaNotificacao((s) => (gravacaoTocando.atual ? gravacaoTocando.irPara(s) : void reproducao.irPara(s))); // arrastar a bolinha da barra da notificação
     return () => {
       soltarAlternar();
       soltarIrPara();
@@ -50,7 +50,24 @@
 
   // Um hino ou o metrônomo que começa a tocar cala a gravação da lista (um som de cada vez; o play da gravação já cala os dois).
   $effect(() => {
-    if (reproducao.estado === "tocando" || metronomo.ligado) untrack(() => gravacaoTocando.parar());
+    if (reproducao.estado === "tocando" || metronomo.ligado) {
+      untrack(() => {
+        if (gravacaoTocando.atual) gravacaoTocando.parar();
+      });
+    }
+  });
+
+  // Uma gravação nova (inclusive "Gravar com o hino") não captura a da lista que tocava no alto-falante.
+  $effect(() => {
+    if (emCurso.gravando && gravacaoTocando.estado === "tocando") untrack(() => gravacaoTocando.parar());
+  });
+
+  // A barra da notificação para a gravação: posição e duração ao começar, pausar e saltar (o Android anda a bolinha entre uma chamada e outra).
+  $effect(() => {
+    const g = gravacaoTocando;
+    void g.revisao;
+    if (g.atual === null || (g.estado !== "tocando" && g.estado !== "pausado")) return;
+    informarProgressoDoHino(untrack(() => g.decorrido), g.duracao);
   });
 
   // A barra de progresso da notificação: manda a posição e a duração ao começar, pausar, saltar (`revisaoDoPonto`) e mudar o andamento (a duração muda); entre uma chamada e outra o próprio Android

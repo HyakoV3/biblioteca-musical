@@ -24,6 +24,8 @@ export class ReproducaoDeGravacao {
   duracao = $state(0);
   /** O id da gravação que não pôde ser aberta: o item mostra o aviso e devolve o botão "Ouvir". */
   erroId = $state<string | null>(null);
+  /** Sobe a cada salto (`irPara`): o serviço do Android reenvia a posição à notificação. */
+  revisao = $state(0);
 
   #audio: HTMLAudioElement | null = null;
   #url: string | null = null;
@@ -31,6 +33,10 @@ export class ReproducaoDeGravacao {
   #geracao = 0;
   /** Durante o truque da duração o motor dispara `timeupdate`, `seeking`, `pause` e `ended` falsos: todos são ignorados. */
   #corrigindo = false;
+  /** Cancela os ouvintes da correção em andamento (o `<audio>` é reaproveitado: os de uma gravação não podem agir na seguinte). */
+  #cancelarCorrecao: AbortController | null = null;
+  /** Um salto pedido durante a correção da duração: o `currentTime = 0` dela o sobrescreveria, então vale só depois. */
+  #saltoPendente: number | null = null;
   readonly #dep: Dependencias;
 
   constructor(dep: Dependencias) {
@@ -71,19 +77,29 @@ export class ReproducaoDeGravacao {
     }
   }
 
-  /** Pausa se toca, continua se está pausada. */
+  /** Pausa se toca, continua se está pausada; enquanto carrega, cancela o carregamento (o toque não se perde). */
   alternar(): void {
     const audio = this.#audio;
+    if (this.estado === "carregando") return this.parar();
     if (!audio || !this.atual) return;
-    if (this.estado === "tocando") audio.pause();
-    else if (this.estado === "pausado") void audio.play().catch(() => {});
+    // Durante a correção da duração o motor dispara pause e play falsos, que são ignorados: a intenção vai direto ao estado e `#aoVoltar` alinha o elemento.
+    if (this.estado === "tocando") {
+      this.estado = "pausado";
+      audio.pause();
+    } else if (this.estado === "pausado") {
+      this.#dep.pararOutros(); // retomar durante uma gravação a capturaria
+      this.estado = "tocando";
+      void audio.play().catch(() => {});
+    }
   }
 
   irPara(segundos: number): void {
     if (!this.#audio || !this.atual) return;
     const alvo = Math.max(0, Math.min(segundos, this.duracao));
-    this.#audio.currentTime = alvo;
+    if (this.#corrigindo) this.#saltoPendente = alvo;
+    else this.#audio.currentTime = alvo;
     this.decorrido = alvo;
+    this.revisao++;
   }
 
   /** Para de vez e esquece a gravação (o miniplayer some). */
@@ -138,20 +154,23 @@ export class ReproducaoDeGravacao {
     this.#medirDuracao(audio);
     if (audio.duration !== Infinity || this.#corrigindo) return;
     this.#corrigindo = true;
-    const g = this.#geracao;
+    const ac = (this.#cancelarCorrecao = new AbortController());
+    const { signal } = ac;
     const voltou = () => {
-      audio.removeEventListener("seeked", voltou);
+      if (audio.seeking) return; // o `seeked` do salto ao ponto absurdo, ainda na fila: espera o da volta ao começo
+      ac.abort();
       this.#corrigindo = false;
-      if (g !== this.#geracao) return;
       this.#medirDuracao(audio);
+      if (this.#saltoPendente !== null) audio.currentTime = this.#saltoPendente;
+      this.#saltoPendente = null;
       if (this.estado === "tocando" && audio.paused) void audio.play().catch(() => {});
+      else if (this.estado === "pausado" && !audio.paused) audio.pause();
     };
     const volta = () => {
-      audio.removeEventListener("timeupdate", volta);
-      audio.addEventListener("seeked", voltou);
+      audio.addEventListener("seeked", voltou, { signal });
       audio.currentTime = 0;
     };
-    audio.addEventListener("timeupdate", volta);
+    audio.addEventListener("timeupdate", volta, { once: true, signal });
     audio.currentTime = PONTO_ABSURDO;
   }
 
@@ -168,6 +187,9 @@ export class ReproducaoDeGravacao {
 
   /** Solta o decodificador e a URL do arquivo (só uma URL de áudio existe por vez). */
   #soltar(): void {
+    this.#cancelarCorrecao?.abort();
+    this.#cancelarCorrecao = null;
+    this.#saltoPendente = null;
     this.#corrigindo = false;
     const audio = this.#audio;
     if (audio) {
