@@ -208,28 +208,11 @@ fn limita_vozes_ao_nome_da_pauta_e_avisa() {
 
 #[test]
 fn letra_por_estrofe_com_silabas_e_quebra_na_respiracao() {
-    let ac = |sil: &[(&str, Option<u32>, &str)], pitch: u8| {
-        let ls: String = sil
-            .iter()
-            .map(|(sy, no, t)| {
-                let no = no.map(|n| format!("<no>{n}</no>")).unwrap_or_default();
-                let sy = if sy.is_empty() {
-                    String::new()
-                } else {
-                    format!("<syllabic>{sy}</syllabic>")
-                };
-                format!("<Lyrics>{no}{sy}<text>{t}</text></Lyrics>")
-            })
-            .collect();
-        format!(
-            "<Chord><durationType>quarter</durationType>{ls}<Note><pitch>{pitch}</pitch></Note></Chord>"
-        )
-    };
     let c = format!(
         "{C44}{}{}<Breath/>{}",
-        ac(&[("begin", None, "ba"), ("", Some(1), "la")], 60),
-        ac(&[("end", None, "la"), ("", Some(1), "lá")], 62),
-        ac(&[("", None, "um"), ("", Some(1), "dois")], 64),
+        acorde_de_quarta(&[("begin", None, "ba"), ("", Some(1), "la")], 60),
+        acorde_de_quarta(&[("end", None, "la"), ("", Some(1), "lá")], 62),
+        acorde_de_quarta(&[("", None, "um"), ("", Some(1), "dois")], 64),
     );
     let h = hino_de_ms2(&c);
     assert_eq!(h.letra, vec!["1. bala", "um", "", "2. la lá", "dois"]);

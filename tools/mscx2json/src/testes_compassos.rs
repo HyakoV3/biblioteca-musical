@@ -153,8 +153,8 @@ fn o_json_traz_os_compassos_de_cada_fluxo_e_omite_o_que_nao_existe() {
     assert!(j2["compassos"].get("final").is_none());
 }
 
-#[test]
-fn final_descartado_nao_deixa_compassos_do_final() {
+/// O hino (sem letra) cujo último compasso, só da passada do final, tem um acorde de 2 notas: o final é descartado.
+fn hino_com_final_descartado() -> Hino {
     // O último compasso (só existe na passada do final) tem um acorde de 2 notas: o final teria 2 vozes e a normal 1, então o final é
     // descartado (ver o aviso). Os compassos do final têm de sumir junto: sem notas do final, o app não tem o que destacar.
     let ultimo = format!(
@@ -175,7 +175,12 @@ fn final_descartado_nao_deixa_compassos_do_final() {
         ultimo,
     ]
     .concat();
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &medidas)), 1).unwrap();
+    converter(&doc(&parte(1, "S"), &pauta(1, &medidas)), 1).unwrap()
+}
+
+#[test]
+fn final_descartado_nao_deixa_compassos_do_final() {
+    let h = hino_com_final_descartado();
     assert!(
         h.passada_final.is_none(),
         "o final deveria ter sido descartado: {:?}",
@@ -208,6 +213,11 @@ fn final_descartado_nao_deixa_compassos_do_final() {
         .map(|n| n.inicio + n.dur)
         .fold(0.0, f64::max);
     assert_eq!(fim_das_notas, 24.0, "{:?}", h.vozes);
+}
+
+#[test]
+fn final_descartado_avisa_e_omite_os_compassos_do_final_no_json() {
+    let h = hino_com_final_descartado();
     assert!(
         h.avisos
             .iter()
@@ -220,9 +230,5 @@ fn final_descartado_nao_deixa_compassos_do_final() {
         "{:?}",
         h.avisos
     );
-    assert!(
-        para_json(&converter(&doc(&parte(1, "S"), &pauta(1, &medidas)), 1).unwrap())["compassos"]
-            .get("final")
-            .is_none()
-    );
+    assert!(para_json(&h)["compassos"].get("final").is_none());
 }
