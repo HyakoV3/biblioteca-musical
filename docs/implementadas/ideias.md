@@ -315,7 +315,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 - **O que virou:** o domínio `bibliotecamusical.app` com certificado, `www` redirecionando para o raiz, a landing e a política de privacidade
   em pt, en e es (repositório `HyakoV3/biblioteca-musical-landingpage`); o app mostra o site e o contato no Sobre.
 - **Onde:** repositório da landing; `src/routes/ajustes/+page.svelte` (seção Privacidade). **PR #366** (v0.3.24-rc24). A infraestrutura fica fora deste repositório.
-- **Pendente:** o teste de envio e recebimento da caixa `contato@`; [I] a página de download do APK no site já existe (seção "Baixar" e `/baixar/github`, 2026-12-02).
+- **Pendente:** o teste de envio e recebimento da caixa `contato@`.
 
 ## I-34 — Distribuição pelo GitHub: APK e pacotes
 - **O que virou:** o app sai por **tag** `v*` (`release.yml`: APK e AAB assinados com a chave própria, `SHA256SUMS`, conferência de certificado, permissões, 16 KB, arm64 e armv7, pré-lançamento automático para `-rcN`; 29 pré-lançamentos, de `v0.3.0-rc1` a `v0.3.29-rc29`). Sons, hinário e as partituras dos 7 tons saem de Releases do repositório público `HyakoV3/biblioteca-musical-pacotes`, com URL por arquivo e nome pelo SHA-256; o app só libera esse caminho e deixou de usar o File Browser. O envio à Play Store está escrito no workflow (só em tag final). O iOS compila para o simulador no CI (fase A, #385).
