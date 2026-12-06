@@ -24,7 +24,7 @@ export async function baixarZip(
 ): Promise<Uint8Array> {
   const controle = criarControle({ semDadosMs, limite: opcoes.limite ?? LIMITE_ZIP, totalMs: opcoes.totalMs });
   try {
-    return await baixarComControle(url, estimativa, aoProgredir, controle);
+    return await baixarComControle({ url, estimativa, aoProgredir, controle });
   } finally {
     controle.encerrar();
   }
@@ -78,7 +78,13 @@ interface Controle {
   encerrar: () => void;
 }
 
-async function baixarComControle(url: string, estimativa: number, aoProgredir: ((fracao: number) => void) | undefined, controle: Controle): Promise<Uint8Array> {
+/** O que `baixarZip` pede ao download. */
+type Pedido = { url: string; estimativa: number; aoProgredir: ((fracao: number) => void) | undefined; controle: Controle };
+
+/** O controle mais o aviso de quantos bytes já chegaram. */
+type ControleComAviso = Controle & { aoAvancar: (feito: number) => void };
+
+async function baixarComControle({ url, estimativa, aoProgredir, controle }: Pedido): Promise<Uint8Array> {
   const resposta = await abrirResposta(url, controle);
   controle.aoResponder();
   if (!resposta.ok) throw new ErroPacote("rede", `HTTP ${resposta.status}`);
@@ -89,15 +95,14 @@ async function baixarComControle(url: string, estimativa: number, aoProgredir: (
 
   const leitor = resposta.body?.getReader();
   if (!leitor) return lerDeUmaVez(resposta, controle, aoProgredir);
-  return lerEmPedacos(leitor, controle, (feito) => aoProgredir?.(Math.min(1, feito / Math.max(total, 1))));
+  return lerEmPedacos(leitor, { ...controle, aoAvancar: (feito) => aoProgredir?.(Math.min(1, feito / Math.max(total, 1))) });
 }
 
 async function abrirResposta(url: string, { signal, estouro }: Controle): Promise<Response> {
   try {
     return await Promise.race([fetchNativo(url, { method: "GET", signal, connectTimeout: TEMPO_DE_CONEXAO_MS }), estouro]);
   } catch (e) {
-    if (e instanceof ErroPacote) throw e;
-    throw new ErroPacote("rede", String(e));
+    throw comoErroDeRede(e);
   }
 }
 
@@ -109,20 +114,18 @@ async function lerDeUmaVez(resposta: Response, { armar, estouro, limite }: Contr
   return tudo;
 }
 
-async function lerEmPedacos(leitor: ReadableStreamDefaultReader<Uint8Array>, controle: Controle, aoAvancar: (feito: number) => void): Promise<Uint8Array> {
-  let partes: Uint8Array[];
-  try {
-    partes = await acumular(leitor, controle, aoAvancar);
-  } catch (e) {
+async function lerEmPedacos(leitor: ReadableStreamDefaultReader<Uint8Array>, controle: ControleComAviso): Promise<Uint8Array> {
+  const partes = await acumular(leitor, controle).catch((e) => {
     leitor.cancel().catch(() => {}); // solta a conexão (no caso do tempo estourado, ela ainda está aberta)
-    if (e instanceof ErroPacote) throw e;
-    throw new ErroPacote("rede", String(e));
-  }
+    throw comoErroDeRede(e);
+  });
   return juntar(partes);
 }
 
+const comoErroDeRede = (e: unknown): ErroPacote => (e instanceof ErroPacote ? e : new ErroPacote("rede", String(e)));
+
 /** Lê pedaço a pedaço até o fim, devolvendo os pedaços; passa do limite, cancela a leitura e recusa. */
-async function acumular(leitor: ReadableStreamDefaultReader<Uint8Array>, controle: Controle, aoAvancar: (feito: number) => void): Promise<Uint8Array[]> {
+async function acumular(leitor: ReadableStreamDefaultReader<Uint8Array>, controle: ControleComAviso): Promise<Uint8Array[]> {
   const partes: Uint8Array[] = [];
   let feito = 0;
   for (;;) {
@@ -135,6 +138,6 @@ async function acumular(leitor: ReadableStreamDefaultReader<Uint8Array>, control
       await leitor.cancel();
       throw new ErroPacote("tamanho", `zip passou de ${controle.limite} bytes`);
     }
-    aoAvancar(feito);
+    controle.aoAvancar(feito);
   }
 }

@@ -34,9 +34,11 @@ function gravar(chave: string, valor: string) {
   }
 }
 
+const PADRAO_DO_ATRIBUTO = { tema: "sistema", estilo: "normal" };
+
 /** Define o atributo `data-<nome>` do <html>, ou o remove quando o valor é o padrão do CSS. */
-function aplicarAtributo(nome: "tema" | "estilo", valor: string, padrao: string) {
-  if (valor === padrao) delete document.documentElement.dataset[nome];
+function aplicarAtributo(nome: "tema" | "estilo", valor: string) {
+  if (valor === PADRAO_DO_ATRIBUTO[nome]) delete document.documentElement.dataset[nome];
   else document.documentElement.dataset[nome] = valor;
 }
 
@@ -44,7 +46,7 @@ const inicial = (): Tema => lerSalvo(CHAVE, ehTema, "sistema");
 
 /** Aplica o tema ao documento (chamado pelo layout sempre que a escolha muda). */
 export function aplicarTema(t: Tema) {
-  aplicarAtributo("tema", t, "sistema");
+  aplicarAtributo("tema", t);
 }
 
 // --- Estilo de cor (normal, pergaminho, marinho), independente do modo acima ---
@@ -52,7 +54,7 @@ const estiloInicial = (): Estilo => lerSalvo(CHAVE_ESTILO, ehEstilo, "normal");
 
 /** Aplica o estilo ao documento. O normal é o padrão do CSS, então não leva atributo. */
 export function aplicarEstilo(e: Estilo) {
-  aplicarAtributo("estilo", e, "normal");
+  aplicarAtributo("estilo", e);
 }
 
 let estiloAtual = $state<Estilo>(estiloInicial());

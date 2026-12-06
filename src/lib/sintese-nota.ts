@@ -12,10 +12,13 @@ type Janela = { ini: number; fim: number };
 export const frequencia = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 /** A nota a agendar. `midi` é a altura que SOA (já transposta); `ini` e `dur` estão em segundos do relógio do contexto. */
-export type NotaSintetica = { id: SinteticoId; midi: number; ini: number; dur: number };
+export type NotaSintetica = { id: SinteticoId; midi: number; ini: number; dur: number; destino: AudioNode };
+
+/** O contexto de áudio e as ondas já criadas. */
+type Cena = { ctx: BaseAudioContext; ondas: Ondas };
 
 /** Onda da nota: cada (instrumento, altura) tem a sua tabela de harmônicos, e criá-la a cada nota seria desperdício. */
-function ondaDaNota(ctx: BaseAudioContext, ondas: Ondas, chave: string, harmonicos: number[]): PeriodicWave {
+function ondaDaNota({ ctx, ondas }: Cena, { chave, harmonicos }: { chave: string; harmonicos: number[] }): PeriodicWave {
   let onda = ondas.get(chave);
   if (!onda) {
     onda = ctx.createPeriodicWave(new Float32Array(harmonicos.length), Float32Array.from(harmonicos));
@@ -62,10 +65,11 @@ function agendarVibrato(ctx: BaseAudioContext, vibrato: NonNullable<Perfil["vibr
 /**
  * Agenda UMA nota sintetizada e devolve as fontes, para quem chamou poder pará-las. `ondas` guarda as ondas já criadas.
  */
-export function agendarNota(ctx: BaseAudioContext, ondas: Ondas, destino: AudioNode, nota: NotaSintetica): AudioScheduledSourceNode[] {
-  const { id, midi, ini, dur } = nota;
+export function agendarNota(cena: Cena, nota: NotaSintetica): AudioScheduledSourceNode[] {
+  const { ctx } = cena;
+  const { id, midi, ini, dur, destino } = nota;
   const perfil = perfilDaNota(id, midi);
-  const onda = ondaDaNota(ctx, ondas, `${id}:${Math.round(midi)}`, perfil.harmonicos);
+  const onda = ondaDaNota(cena, { chave: `${id}:${Math.round(midi)}`, harmonicos: perfil.harmonicos });
   const f0 = frequencia(midi);
   const osc = ctx.createOscillator();
   const env = ctx.createGain();

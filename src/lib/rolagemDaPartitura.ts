@@ -6,6 +6,11 @@ import { sistemasDosCompassos } from "./partituraDestaque";
 import { pausaAcabou, zerar as esquecerRolagemManual } from "./rolagemManual";
 import { revisaoDaRolagemDoApp } from "./trocaRapida";
 
+const unidadesDeLinha = (folha: HTMLElement) => {
+  const sistemas = folha.querySelectorAll("svg g.system");
+  return sistemas.length ? sistemas : folha.querySelectorAll("svg g.measure");
+};
+
 export class RolagemDaPartitura {
   private linhas: number[] | null = null; // a linha de música de cada compasso, montada uma vez por SVG
   private linhaAlinhada: number | null = null; // a linha a que a tela já foi levada (separada do compasso destacado: a virada de `porNota` limpa o destaque, não a rolagem)
@@ -96,19 +101,17 @@ export class RolagemDaPartitura {
     const folha = this.folha();
     if (!folha) return;
     // Sem `g.system` no desenho, cada compasso é a própria linha.
-    const unidades = folha.querySelectorAll("svg g.system");
-    const el = unidades.length ? unidades : folha.querySelectorAll("svg g.measure");
+    const el = unidadesDeLinha(folha);
     const atual = el[linha]?.getBoundingClientRect();
     if (!atual || atual.height === 0) return; // sem layout (painel escondido)
-    const doc = document.documentElement;
     const alvo = alvoDaRolagem({
       linha,
       atual,
       seguinte: el[linha + 1]?.getBoundingClientRect() ?? null,
       faixa: faixaUtil(),
       scrollY: window.scrollY,
-      scrollMax: doc.scrollHeight - window.innerHeight,
-      folga: FOLGA_REM * (parseFloat(getComputedStyle(doc).fontSize) || 16),
+      scrollMax: document.documentElement.scrollHeight - window.innerHeight,
+      folga: FOLGA_REM * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16),
     });
     // Sem `behavior`: a suavidade (ou o corte seco, com "reduzir movimento") vem do CSS (movimento.css).
     if (alvo !== null) window.scrollTo({ top: alvo });

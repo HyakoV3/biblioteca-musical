@@ -63,12 +63,10 @@ export class Sintetizador {
     // O contexto desta chamada fica numa constante: durante a espera (até o prazo) outra chamada pode trocar ou descartar `this.ctx`, e aqui só mexemos no que é nosso.
     const meu = this.ctx;
     const falha = await retomarOuSuspender(meu, partida);
-    if (falha) {
-      if (this.ctx === meu) this.descartarContexto(); // o contexto morto não serve a uma nova tentativa: o próximo "Tocar" cria outro
-      else void meu.close().catch(() => {}); // outra chamada já trocou o contexto: só fecha o nosso, sem tocar no dela
-      throw new Error("o contexto de áudio não está rodando", { cause: falha.motivo });
-    }
-    return meu;
+    if (!falha) return meu;
+    if (this.ctx === meu) this.descartarContexto(); // o contexto morto não serve a uma nova tentativa: o próximo "Tocar" cria outro
+    else void meu.close().catch(() => {}); // outra chamada já trocou o contexto: só fecha o nosso, sem tocar no dela
+    throw new Error("o contexto de áudio não está rodando", { cause: falha.motivo });
   }
 
   /**
@@ -78,7 +76,7 @@ export class Sintetizador {
   async tocar(vozes: Voz[], opcoes: Opcoes, partida: Partida = {}): Promise<number> {
     this.silenciar(); // sem suspender: um salto na barra ou uma troca de andamento refaz o agendamento com o hino tocando, e `resume()` custa ~200 ms no Android
     const ctx = await this.contextoPronto(partida);
-    const { mestre, ganhos } = montarCadeia(ctx, vozes, opcoes.volumes);
+    const { mestre, ganhos } = montarCadeia(ctx, { vozes, volumes: opcoes.volumes });
     this.mestre = mestre;
     this.ganhos = ganhos;
 

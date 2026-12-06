@@ -17,6 +17,35 @@ declare global {
   }
 }
 
+/** O oscilador (ainda sem `start`) com o envelope de entrada: sobe ao ganho fixo no tempo do ataque do perfil. */
+function criarNota(ctx: AudioContext, { onda, frequencia }: { onda: PeriodicWave; frequencia: number }): { osc: OscillatorNode; env: GainNode; agora: number } {
+  const agora = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  osc.setPeriodicWave(onda);
+  osc.frequency.value = frequencia;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0, agora);
+  env.gain.linearRampToValueAtTime(GANHO, agora + PERFIL.ataque);
+  osc.connect(env).connect(ctx.destination);
+  return { osc, env, agora };
+}
+
+/** Só em desenvolvimento: expõe o analisador e o estado do tom para o teste de ponta a ponta medir o som. */
+function exporSonda(ctx: AudioContext, origem: AudioNode, estado: { tocando: () => boolean; frequencia: () => number }): void {
+  const analisador = ctx.createAnalyser();
+  analisador.fftSize = 8192;
+  origem.connect(analisador);
+  window.__bmTom = {
+    analisador,
+    get tocando() {
+      return estado.tocando();
+    },
+    get frequencia() {
+      return estado.frequencia();
+    },
+  };
+}
+
 export class TomSustentado {
   private ctx: AudioContext | null = null;
   private onda: PeriodicWave | null = null;
@@ -43,20 +72,12 @@ export class TomSustentado {
     }
     const ctx = this.ctx;
     await ctx.resume();
-    // Enquanto o áudio iniciava, a pessoa pode ter parado o tom, saído da aba (fechar) ou pedido outra nota: esta já não vale, e o
-    // oscilador não pode nascer depois (nem num contexto que vai ser fechado).
+    // Enquanto o áudio iniciava, a pessoa pode ter parado, saído da aba (fechar) ou pedido outra nota: esta já não vale (nem num contexto que vai fechar).
     if (minha !== this.geracao || this.ctx !== ctx) return;
     this.soltar();
     this.onda ??= ctx.createPeriodicWave(new Float32Array(PERFIL.harmonicos.length), Float32Array.from(PERFIL.harmonicos));
-    const agora = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    osc.setPeriodicWave(this.onda);
-    osc.frequency.value = frequencia;
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0, agora);
-    env.gain.linearRampToValueAtTime(GANHO, agora + PERFIL.ataque);
-    osc.connect(env).connect(ctx.destination);
-    if (import.meta.env.DEV) this.sonda(ctx, env);
+    const { osc, env, agora } = criarNota(ctx, { onda: this.onda, frequencia });
+    if (import.meta.env.DEV) exporSonda(ctx, env, { tocando: () => this.tocando, frequencia: () => this.hz });
     osc.start(agora);
     this.osc = osc;
     this.env = env;
@@ -89,21 +110,5 @@ export class TomSustentado {
     osc.stop(t + PERFIL.solta + 0.02);
     this.osc = null;
     this.env = null;
-  }
-
-  private sonda(ctx: AudioContext, origem: AudioNode): void {
-    const analisador = ctx.createAnalyser();
-    analisador.fftSize = 8192;
-    origem.connect(analisador);
-    const tom = this;
-    window.__bmTom = {
-      analisador,
-      get tocando() {
-        return tom.tocando;
-      },
-      get frequencia() {
-        return tom.hz;
-      },
-    };
   }
 }

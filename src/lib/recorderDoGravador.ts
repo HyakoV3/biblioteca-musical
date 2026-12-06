@@ -20,6 +20,19 @@ export function criarRecorder(entrada: MediaStream): { recorder: MediaRecorder; 
   return { recorder, preferido };
 }
 
+function registrarMotivo(motivo: "avisou" | "limite" | "erro", erro?: unknown): void {
+  if (motivo === "limite") console.warn("gravador: o MediaRecorder não avisou que parou; entregando o que já estava gravado");
+  else if (motivo === "erro") console.warn("gravador: MediaRecorder.stop() falhou; entregando o que já estava gravado", erro);
+  else rastro("o gravador avisou que parou");
+}
+
+/** Solta os ouvintes do gravador antigo: um pedaço ou um erro que chegasse tarde, já com outra gravação na mesma instância, não pode entrar nela. */
+function soltarOuvintes(g: MediaRecorder): void {
+  g.ondataavailable = null;
+  g.onerror = null;
+  g.onstop = null;
+}
+
 /**
  * Para o gravador `g` e chama `entregarArquivo` uma vez só: quando ele avisa que parou, quando o `stop()` falha, ou passado o limite. Se o "stop" nunca
  * chega (visto no CI: a gravação para, o microfone volta e nada entra na lista, sem erro na tela), a espera não pode ser eterna: passado o limite,
@@ -31,13 +44,8 @@ export function pararEEntregar(g: MediaRecorder, antesDeParar: () => void, entre
     if (entregue) return;
     entregue = true;
     clearTimeout(limite);
-    if (motivo === "limite") console.warn("gravador: o MediaRecorder não avisou que parou; entregando o que já estava gravado");
-    else if (motivo === "erro") console.warn("gravador: MediaRecorder.stop() falhou; entregando o que já estava gravado", erro);
-    else rastro("o gravador avisou que parou");
-    // Solta os ouvintes do gravador antigo: um pedaço ou um erro que chegasse tarde, já com outra gravação na mesma instância, não pode entrar nela.
-    g.ondataavailable = null;
-    g.onerror = null;
-    g.onstop = null;
+    registrarMotivo(motivo, erro);
+    soltarOuvintes(g);
     entregarArquivo();
   };
   const limite = setTimeout(() => entregar("limite"), LIMITE_PARA_PARAR_MS);

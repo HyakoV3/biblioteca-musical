@@ -15,14 +15,17 @@ const chaveDaVoz = (nome: string) => tipoDaVoz(nome) ?? `nome:${nome.trim().toLo
 
 const ehObjetoSimples = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
+const objetoOuVazio = (obj: unknown): Record<string, unknown> => (ehObjetoSimples(obj) ? obj : {});
+
 function lerTudo(): Record<string, unknown> {
+  let tudo: Record<string, unknown> = {};
   try {
     const bruto = localStorage.getItem(CHAVE);
-    const obj = bruto ? JSON.parse(bruto) : {};
-    return ehObjetoSimples(obj) ? obj : {};
+    tudo = objetoOuVazio(JSON.parse(bruto ?? "{}") as unknown);
   } catch {
-    return {};
+    /* sem armazenamento ou JSON inválido: vale o vazio */
   }
+  return tudo;
 }
 
 /** O gravado só vale na voz para a qual ele existe (um baixo não aceita a flauta gravada guardada de outra voz). */
@@ -33,6 +36,8 @@ function instrumentoValidoParaVoz(instrumento: unknown, nome: string): instrumen
   return permitidos.includes(instrumento);
 }
 
+const volumeValido = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : undefined);
+
 /** Preferência salva para a voz, já validada; instrumento fora da faixa da voz volta ao padrão. */
 export function lerVoz(nome: string): PrefVoz {
   const p = padrao();
@@ -40,7 +45,7 @@ export function lerVoz(nome: string): PrefVoz {
   if (!salvo || typeof salvo !== "object") return p;
   const s = salvo as Record<string, unknown>;
   if (instrumentoValidoParaVoz(s.instrumento, nome)) p.instrumento = s.instrumento;
-  if (typeof s.volume === "number" && Number.isFinite(s.volume)) p.volume = Math.min(1, Math.max(0, s.volume));
+  p.volume = volumeValido(s.volume) ?? p.volume;
   if (typeof s.muda === "boolean") p.muda = s.muda;
   return p;
 }

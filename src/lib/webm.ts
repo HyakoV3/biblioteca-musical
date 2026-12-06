@@ -46,6 +46,8 @@ function acumular(dados: Uint8Array, n: number): number {
 
 /** Tudo o que a leitura vai juntando: a faixa que está sendo lida, a faixa Opus escolhida e o que se achou nela. */
 type Estado = {
+  /** O arquivo inteiro que se lê. */
+  bytes: Uint8Array;
   faixaOpus: number;
   faixaAtual: number;
   codecAtual: string;
@@ -55,7 +57,7 @@ type Estado = {
   descarte: number;
 };
 
-const novoEstado = (): Estado => ({ faixaOpus: -1, faixaAtual: -1, codecAtual: "", privado: null, cabecalho: null, pacotes: [], descarte: 0 });
+const novoEstado = (bytes: Uint8Array): Estado => ({ bytes, faixaOpus: -1, faixaAtual: -1, codecAtual: "", privado: null, cabecalho: null, pacotes: [], descarte: 0 });
 
 /** Fecha a faixa que estava sendo lida: se for a primeira de Opus, ela vira a faixa escolhida e o CodecPrivate dela, o cabeçalho. */
 function fechaFaixa(e: Estado): void {
@@ -104,7 +106,8 @@ const FIM = -1;
 const INVALIDO = -2;
 
 /** Lê o elemento que começa em `i`: devolve onde começa o próximo, `FIM` se não dá para ler mais ou `INVALIDO`. */
-function lerElemento(b: Uint8Array, i: number, e: Estado): number {
+function lerElemento(e: Estado, i: number): number {
+  const b = e.bytes;
   const id = lerId(b, i);
   const tam = id && lerTamanho(b, i + id.n);
   if (!id || !tam) return FIM;
@@ -120,9 +123,9 @@ function lerElemento(b: Uint8Array, i: number, e: Estado): number {
 
 /** Devolve o Opus do WebM, ou `null` se não for WebM com áudio Opus (ou se usar "lacing", que o Chrome não usa). */
 export function lerOpusDoWebm(b: Uint8Array): OpusEmWebm | null {
-  const e = novoEstado();
+  const e = novoEstado(b);
   for (let i = 0; i < b.length; ) {
-    i = lerElemento(b, i, e);
+    i = lerElemento(e, i);
     if (i === INVALIDO) return null;
     if (i === FIM) break;
   }

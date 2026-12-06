@@ -29,10 +29,9 @@ const hinarioPermiteBaixar = (): boolean => !!biblioteca.pacote && !biblioteca.p
  * Baixa e instala o pacote de um tom, se der: com só o exemplo instalado, com outro download em curso ou já baixando este, não faz nada.
  * Entrega as recusadas a `guardarRecusadas` (vazias ao começar) e, se instalou, grava a versão.
  */
-async function baixarPacote(pacote: PacoteDoTom, importacao: Importacao, guardarRecusadas: (r: Recusada[]) => void): Promise<void> {
-  if (!pacote.url || importacaoOcupada(importacao)) return;
-  if (!hinarioPermiteBaixar()) return;
-  if (instalando.ocupado) return; // outro download (o hinário ou outro tom) está em andamento: um de cada vez
+async function baixarPacote({ pacote, importacao, guardarRecusadas }: { pacote: PacoteDoTom; importacao: Importacao; guardarRecusadas: (r: Recusada[]) => void }): Promise<void> {
+  // Sem link, com outro download de partituras em curso ou sem hinário instalado: nada a fazer. `instalando.ocupado`: outro download (hinário ou outro tom) em andamento, um de cada vez.
+  if (!pacote.url || importacaoOcupada(importacao) || !hinarioPermiteBaixar() || instalando.ocupado) return;
   const r = await importacao.baixar(pacote, (zip, aoProgredir) => biblioteca.importarPartituras(zip, pacote.tom, aoProgredir), () => guardarRecusadas([]));
   if (!r) return;
   guardarRecusadas(r.recusadas);
@@ -66,7 +65,7 @@ export function criarLoja(embutido: PacoteDoTom) {
       return recusadas;
     },
     // `vigente()` vale uma vez só: o mesmo pacote que foi baixado é o que se grava, mesmo que o índice mude no meio
-    baixar: () => baixarPacote(vigente(), importacao, (r) => (recusadas = r)),
+    baixar: () => baixarPacote({ pacote: vigente(), importacao, guardarRecusadas: (r) => (recusadas = r) }),
     async remover() {
       recusadas = [];
       await removerPacote(embutido, importacao);

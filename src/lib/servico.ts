@@ -18,8 +18,9 @@ let hinoPausadoNoServico = false;
  * está `pausado` (I-47) e a desliga ao parar ou terminar. Chamar de novo com o mesmo estado não faz nada. Uma falha da ponte nunca derruba o som: vai para o console.
  */
 export function sincronizarServico(tocando: boolean, titulo: string, pausado = false): void {
+  const situacao = { tocando, pausado, titulo, ligadoCom, jaPausado: hinoPausadoNoServico };
   try {
-    aplicarPasso(passoDoServico({ tocando, pausado, titulo, ligadoCom, jaPausado: hinoPausadoNoServico }), titulo);
+    aplicarPasso(passoDoServico(situacao), titulo);
   } catch (e) {
     console.warn("servico: a ponte do serviço de reprodução falhou", e);
   }

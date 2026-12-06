@@ -33,7 +33,7 @@ export async function retomarOuSuspender(ctx: AudioContext, partida: Partida): P
 }
 
 /** Compressor no fim da cadeia (várias vozes somadas não estouram o volume), o volume mestre e um ganho por voz. */
-export function montarCadeia(ctx: AudioContext, vozes: Voz[], volumes: number[]): { mestre: GainNode; ganhos: GainNode[] } {
+export function montarCadeia(ctx: AudioContext, { vozes, volumes }: { vozes: Voz[]; volumes: number[] }): { mestre: GainNode; ganhos: GainNode[] } {
   const compressor = ctx.createDynamicsCompressor();
   compressor.connect(ctx.destination);
   const mestre = ctx.createGain();

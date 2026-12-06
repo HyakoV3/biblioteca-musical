@@ -36,8 +36,9 @@ export function lerZoomPartitura(): number {
   }
 }
 export function salvarZoomPartitura(passo: number) {
+  const json = JSON.stringify({ escala: escalaDoZoom(passo) });
   try {
-    localStorage.setItem(CHAVE_PARTITURA, JSON.stringify({ escala: escalaDoZoom(passo) }));
+    localStorage.setItem(CHAVE_PARTITURA, json);
   } catch {
     /* sem armazenamento: vale só nesta sessão */
   }

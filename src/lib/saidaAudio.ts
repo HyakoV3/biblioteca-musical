@@ -21,19 +21,25 @@ export const modoValido = (v: unknown): v is Modo => typeof v === "string" && (M
 
 /** As escolhas de cada rota (só as que a pessoa mudou do padrão), SEMPRE validadas ao ler. */
 export function lerModos(): Partial<Record<Rota, Modo>> {
+  let modos: Partial<Record<Rota, Modo>> = {};
   try {
     const bruto = localStorage.getItem(CHAVE_SAIDA_AUDIO);
-    const o = bruto ? (JSON.parse(bruto) as unknown) : null;
-    if (!o || typeof o !== "object") return {};
-    const saida: Partial<Record<Rota, Modo>> = {};
-    for (const r of ROTAS) {
-      const v = (o as Record<string, unknown>)[r];
-      if (modoValido(v)) saida[r] = v;
-    }
-    return saida;
+    modos = modosValidos(JSON.parse(bruto ?? "null") as unknown);
   } catch {
-    return {};
+    /* sem armazenamento ou JSON inválido: todas as rotas no padrão */
   }
+  return modos;
+}
+
+/** Só os modos válidos de cada rota do objeto lido (qualquer outra coisa vira vazio). */
+function modosValidos(o: unknown): Partial<Record<Rota, Modo>> {
+  const saida: Partial<Record<Rota, Modo>> = {};
+  if (!o || typeof o !== "object") return saida;
+  for (const r of ROTAS) {
+    const v = (o as Record<string, unknown>)[r];
+    if (modoValido(v)) saida[r] = v;
+  }
+  return saida;
 }
 
 export const lerModo = (rota: Rota): Modo => lerModos()[rota] ?? MODO_PADRAO;
