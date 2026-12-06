@@ -86,14 +86,14 @@ Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
 - [ ] **I-12 (fase B) e I-26 (karaokê por nota):** nenhum teste automático muda o **zoom** com a curva da ligadura acesa (o código refaz a folga; só o celular conferiu); o e2e do **Gravador** falha com frequência no CI (ver I-03).
 - [ ] **I-13 (afinador):** a **etapa 2 (ouvir e medir)** é a I-32 em [`roadmap-ideas.md`](roadmap-ideas.md); o Rust do app (`src-tauri`) ainda não lê `armadura` nem `modo` (o conversor já os grava no JSON).
 - [ ] **I-19 (letra):** o **negrito** do coro e do final (I-33); os hinos **61, 162, 185 e 238** sem o bloco "Final"; o **283** (versos colados) precisa da foto; vetar os **45 hífens de pronome** dos hinos 1 a 30; letras pendentes do 61, 62, 185, 189, 198, 238 e 475. **(depende do responsável)**
-- [ ] **I-22 (tela bloqueada):** o teste longo e o "hino todo" com as pausas de 2 s não foram registrados.
+- [ ] **I-22 (tela bloqueada):** o teste longo e o "hino todo" com as pausas de 2 s não foram registrados. O emulador não imita as economias de bateria dos fabricantes.
 - [ ] **I-24 (Ajustes em cartões):** nada de função.
 - [ ] **I-28 (abas da tela inicial):** a rolagem de cada aba não tem teste de ponta a ponta; confirmar a ordem das abas (Hinos primeiro).
 
 - [ ] **Envio da gravação em Ogg (PR #133; funcionou nos dois destinos testados pelo responsável, o WhatsApp e mais um, em 2026-11-22/23; ver [`archive/ideia-enviar-audio-por-app.md`](archive/ideia-enviar-audio-por-app.md)):** testar o `.ogg` em Telegram (deve virar
       nota de voz), Signal, Messages e WhatsApp Business, e com gravações longas (10, 30 e 60 min; acima de ~34 min o arquivo passa de 16 MB).
       Opcional: **`.m4a`/AAC com `MediaCodec`** ("enviar como MP4"), só se algum destino recusar Ogg. **(depende do responsável)**
-- [ ] **I-17 (último hino):** a posição (retomar de onde estava tocando) não foi feita; guardar andamento, tom e instrumentos; ver no celular o anel da lista e o atalho **Continuar de onde parou**.
+- [ ] **I-17 (último hino):** a posição (retomar de onde estava tocando) não foi feita (exigiria guardar a parte e o ponto e começar o hino pausado ali); guardar andamento, tom e instrumentos; ver no celular o anel da lista e o atalho **Continuar de onde parou**.
 - [ ] **I-33 (negrito):** ver no celular o contraste do negrito no coro e no final (Alto contraste) e se atrapalha o destaque da sílaba.
 - [ ] **I-51 (intensidade dos filtros de ruído):** suavizar o Médio e o Alto com uma escala interna de 1 a 12, ajuste de compilação, sem mudar a tela; ver a **I-51** em [`roadmap-ideas.md`](roadmap-ideas.md) (rascunho revisado; falta decidir se a escala vale em dB).
 - [ ] **I-03 (Gravador):** renomear a gravação e ligá-la a um hino; o fone Bluetooth (atraso); confirmar no aparelho a gravação em segundo plano e com o hino no fone.
