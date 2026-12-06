@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { GravacaoEmCurso, type Dependencias, type Resultado } from "../src/lib/gravacaoEmCurso.svelte";
 import type { FiltroDeRuido } from "../src/lib/filtroDeRuido";
 import type { Gravacao, Gravador } from "../src/lib/gravador";
-import { LimiteEstourado, type MetaGravacao } from "../src/lib/gravacoes";
+import type { MetaGravacao } from "../src/lib/gravacoes";
 
 // A gravação em curso (ARQ-003, GRV-001, AND-002) com tudo de fora trocado por falsos: o gravador, o armazenamento, o serviço do Android, a página e o relógio.
 vi.stubGlobal("URL", { createObjectURL: () => "blob:falso", revokeObjectURL: vi.fn() });
