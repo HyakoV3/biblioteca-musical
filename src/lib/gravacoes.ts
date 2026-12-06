@@ -17,7 +17,7 @@ export { TAMANHO_DA_PAGINA } from "./gravacoes-consultas";
 export { BANCO, ESPERA_AO_ABRIR_MS, LIMITE_PARA_GUARDAR_MS, LimiteEstourado, TENTATIVAS_DE_ABRIR, comLimite } from "./gravacoes-banco";
 
 /** "17/11 10:46" (dia e mês na ordem do idioma, mais hora e minuto); com `comAno`, "17/11/2025 10:46". */
-export function formatarData(criadaEm: number, idioma: string, comAno = false): string {
+export function formatarData(criadaEm: number, { idioma, comAno = false }: { idioma: string; comAno?: boolean }): string {
   if (!Number.isFinite(criadaEm)) return "";
   const opcoes: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false };
   if (comAno) opcoes.year = "numeric";

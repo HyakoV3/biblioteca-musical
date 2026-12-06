@@ -4,11 +4,11 @@ import { LimiteEstourado, comLimite, formatarData } from "../src/lib/gravacoes";
 describe("data da gravação", () => {
   it("dia e mês, hora e minuto, no formato do idioma", () => {
     const quando = new Date(2026, 10, 17, 10, 46).getTime();
-    expect(formatarData(quando, "pt")).toMatch(/17\/11.*10:46/);
-    expect(formatarData(quando, "en")).toMatch(/11\/17.*10:46/);
+    expect(formatarData(quando, { idioma: "pt" })).toMatch(/17\/11.*10:46/);
+    expect(formatarData(quando, { idioma: "en" })).toMatch(/11\/17.*10:46/);
   });
   it("valor inválido vira texto vazio", () => {
-    expect(formatarData(NaN, "pt")).toBe("");
+    expect(formatarData(NaN, { idioma: "pt" })).toBe("");
   });
 });
 

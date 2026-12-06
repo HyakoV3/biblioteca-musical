@@ -25,7 +25,7 @@ export class PartesDaGravacao {
 
   /** O contexto final, com a lista de partes (quando houver). */
   aplicar(contexto: ContextoGravacao | null): ContextoGravacao | null {
-    return comPartesTocadas(contexto, this.partes, this.vezFinal);
+    return comPartesTocadas(contexto, { partes: this.partes, vezFinal: this.vezFinal });
   }
 }
 

@@ -27,20 +27,20 @@ describe("saída em bytes do Ogg", async () => {
 
   it("pacotes de tamanhos variados (limites do lacing: 254, 255, 256, 510, 1275)", async () => {
     const tamanhos = [10, 254, 255, 256, 510, 1275, 100, 255, 255, 3];
-    expect(await resumo(escreverOgg(cab(), tamanhos.map((n, i) => pacote(n, i))))).toEqual([3330, "ef332b49a3a466a55fb65685db1ccd0bba96c7eb311085184af010bd28d4b845"]);
+    expect(await resumo(escreverOgg({ cabecalho: cab(), pacotes: tamanhos.map((n, i) => pacote(n, i)) }))).toEqual([3330, "ef332b49a3a466a55fb65685db1ccd0bba96c7eb311085184af010bd28d4b845"]);
   });
 
   it("muitos pacotes pequenos (mais de uma página de 50) com DiscardPadding e série própria", async () => {
     const pacotes = Array.from({ length: 130 }, (_, i) => pacote(20 + (i % 9), i));
-    expect(await resumo(escreverOgg(cab(), pacotes, 321, 0x12345678))).toEqual([3430, "217db35abdb7ccf4ac983372faa2c941528107418b77281b15948b9090e30148"]);
+    expect(await resumo(escreverOgg({ cabecalho: cab(), pacotes, descarte: 321 }, 0x12345678))).toEqual([3430, "217db35abdb7ccf4ac983372faa2c941528107418b77281b15948b9090e30148"]);
   });
 
   it("pacotes grandes: a página fecha pelo limite de 255 valores de lacing", async () => {
     const pacotes = Array.from({ length: 120 }, (_, i) => pacote(1275, i));
-    expect(await resumo(escreverOgg(cab(), pacotes))).toEqual([153910, "25344ba67c359ebac99139b82122cf0754c785895987818af09e05c93c1d77c0"]);
+    expect(await resumo(escreverOgg({ cabecalho: cab(), pacotes }))).toEqual([153910, "25344ba67c359ebac99139b82122cf0754c785895987818af09e05c93c1d77c0"]);
   });
 
   it("DiscardPadding maior que o áudio não passa do pre-skip", async () => {
-    expect(await resumo(escreverOgg(cab(), [pacote(30, 1)], 999999))).toEqual([167, "cc16a6fb60560b2e8aed3618e49035d9838a68ac98ca3f87a514b29d9b2b44bb"]);
+    expect(await resumo(escreverOgg({ cabecalho: cab(), pacotes: [pacote(30, 1)], descarte: 999999 }))).toEqual([167, "cc16a6fb60560b2e8aed3618e49035d9838a68ac98ca3f87a514b29d9b2b44bb"]);
   });
 });

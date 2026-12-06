@@ -94,8 +94,11 @@ function duracoesValidas(cabecalho: Uint8Array, pacotes: Uint8Array[]): number[]
   return duracoes;
 }
 
+/** O cabeçalho `OpusHead`, os pacotes e quantas amostras descartar no começo. */
+export type OpusParaEscrever = { cabecalho: Uint8Array; pacotes: Uint8Array[]; descarte?: number };
+
 /** Monta o Ogg/Opus com o cabeçalho `OpusHead` e os pacotes. `serie` é o número do fluxo (qualquer um serve). */
-export function escreverOgg(cabecalho: Uint8Array, pacotes: Uint8Array[], descarte = 0, serie = 0x42494d55): Uint8Array {
+export function escreverOgg({ cabecalho, pacotes, descarte = 0 }: OpusParaEscrever, serie = 0x42494d55): Uint8Array {
   const duracoes = duracoesValidas(cabecalho, pacotes);
   const preSkip = new DataView(cabecalho.buffer, cabecalho.byteOffset, cabecalho.byteLength).getUint16(10, true);
   const cabDe = (tipo: number, granule: number, seq: number): CabecalhoDePagina => ({ tipo, granule, serie, seq });
@@ -117,7 +120,7 @@ export function escreverOgg(cabecalho: Uint8Array, pacotes: Uint8Array[], descar
 export function webmParaOgg(webm: Uint8Array): Uint8Array | null {
   try {
     const o = lerOpusDoWebm(webm);
-    return o ? escreverOgg(o.cabecalho, o.pacotes, o.descarte) : null;
+    return o ? escreverOgg(o) : null;
   } catch (e) {
     console.warn("ogg: o remux falhou", e);
     return null;

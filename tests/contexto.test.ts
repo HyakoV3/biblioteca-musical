@@ -82,11 +82,11 @@ describe("contextoValido", () => {
 describe("textoDoContexto", () => {
   it("metrônomo simples (pt)", () => {
     const c = montarContexto({ ...base, metronomo: { ligado: true, bpm: 65, compasso: 4 } })!;
-    expect(textoDoContexto(c, tr(pt), "pt")).toBe("*Gravação com contexto*\n- Com: metrônomo, 65 bpm\n- Compasso: quaternário simples (4 tempos)");
+    expect(textoDoContexto(c, { t: tr(pt), idioma: "pt" })).toBe("*Gravação com contexto*\n- Com: metrônomo, 65 bpm\n- Compasso: quaternário simples (4 tempos)");
   });
   it("metrônomo composto diz o bpm por clique e por tempo", () => {
     const c = montarContexto({ ...base, metronomo: { ligado: true, bpm: 120, compasso: 6 } })!;
-    const t = textoDoContexto(c, tr(pt), "pt");
+    const t = textoDoContexto(c, { t: tr(pt), idioma: "pt" });
     expect(t).toContain("120 bpm por clique (40 bpm por tempo)");
     expect(t).toContain("binário composto (6 cliques, 2 tempos de 3)");
   });
@@ -95,7 +95,7 @@ describe("textoDoContexto", () => {
       ...base,
       hino: hino({ andamento: 60, transposicao: 1, vozes: [{ nome: "Soprano", muda: false }, { nome: "Contralto", muda: true }, { nome: "Tenor", muda: false }, { nome: "Baixo", muda: false }] }),
     })!;
-    expect(textoDoContexto(c, tr(pt), "pt")).toBe(
+    expect(textoDoContexto(c, { t: tr(pt), idioma: "pt" })).toBe(
       [
         "*Gravação com contexto*",
         '- Com: hino 10, "Hino fictício"',
@@ -108,7 +108,7 @@ describe("textoDoContexto", () => {
   });
   it("linhas que não se aplicam somem; parte e mudança aparecem", () => {
     const c = marcarMudanca(montarContexto({ ...base, hino: hino({ tonalidade: null, parte: 2, transposicao: -2 }) }), null)!;
-    const t = textoDoContexto(c, tr(pt), "pt");
+    const t = textoDoContexto(c, { t: tr(pt), idioma: "pt" });
     expect(t).not.toContain("Tom do hino");
     expect(t).not.toContain("original");
     expect(t).not.toContain("sem ");
@@ -126,26 +126,26 @@ describe("textoDoContexto", () => {
   it("en: texto do hino", () => {
     const c = montarContexto({ ...base, hino: hino() })!;
     // o nome da voz vem do hino em português; o texto enviado o diz no idioma da tela (I18N-001)
-    expect(textoDoContexto(c, tr(en), "en")).toContain("Voices in the headphones: soprano, alto, tenor, and bass");
+    expect(textoDoContexto(c, { t: tr(en), idioma: "en" })).toContain("Voices in the headphones: soprano, alto, tenor, and bass");
   });
   it("en e es: a tonalidade segue o idioma e a notação (Si♭ maior → B♭ major, Si♭ mayor)", () => {
     const c = montarContexto({ ...base, hino: hino() })!;
-    expect(textoDoContexto(c, tr(en), "en")).toContain("Hymn key: B♭ major");
-    expect(textoDoContexto(c, tr(es), "es")).toContain("Si♭ mayor");
+    expect(textoDoContexto(c, { t: tr(en), idioma: "en" })).toContain("Hymn key: B♭ major");
+    expect(textoDoContexto(c, { t: tr(es), idioma: "es" })).toContain("Si♭ mayor");
     // com a notação "letras" também em português
-    expect(textoDoContexto(c, tr(pt), "pt", "letras")).toContain("Tom do hino: B♭ maior");
+    expect(textoDoContexto(c, { t: tr(pt), idioma: "pt", notacao: "letras" })).toContain("Tom do hino: B♭ maior");
   });
   it("es: as vozes saem em espanhol (bajo)", () => {
     const c = montarContexto({ ...base, hino: hino() })!;
-    expect(textoDoContexto(c, tr(es), "es")).toContain("bajo");
+    expect(textoDoContexto(c, { t: tr(es), idioma: "es" })).toContain("bajo");
   });
   it("voz com nome fora do padrão fica como está", () => {
     const c = montarContexto({ ...base, hino: hino({ vozes: [{ nome: "Parte I", muda: false }] }) })!;
-    expect(textoDoContexto(c, tr(en), "en")).toContain("parte i");
+    expect(textoDoContexto(c, { t: tr(en), idioma: "en" })).toContain("parte i");
   });
   it("en: a parte tocada é 'time', não 'verse' (a vez de cantar, não a estrofe)", () => {
     const c = montarContexto({ ...base, hino: hino({ parte: 2 }) })!;
-    expect(textoDoContexto(c, tr(en), "en")).toContain("Part: time 2");
+    expect(textoDoContexto(c, { t: tr(en), idioma: "en" })).toContain("Part: time 2");
   });
 });
 
@@ -159,14 +159,14 @@ describe("linhas e resumo do contexto (o card da gravação)", () => {
     expect(l[2]).toEqual({ texto: "Andamento: 60 bpm", nota: "original 69" });
     expect(l.map((x) => x.texto).join()).not.toMatch(/[*_]/);
     // o Markdown enviado continua igual: as mesmas linhas, com a nota em itálico
-    expect(textoDoContexto(c, pt_, "pt")).toContain("- Vozes no fone: soprano _(sem contralto)_");
+    expect(textoDoContexto(c, { t: pt_, idioma: "pt" })).toContain("- Vozes no fone: soprano _(sem contralto)_");
   });
   it("na tela o título e o tom ficam como são; só o texto enviado tira * _ ~ e crase", () => {
     const c = montarContexto({ ...base, hino: hino({ titulo: "Louvor *ao* Senhor_", tonalidade: "Si♭ ~maior~" }) })!;
     const tela = linhasDoContexto(c, pt_, "pt").map((x) => x.texto).join("\n");
     expect(tela).toContain('Louvor *ao* Senhor_');
     expect(tela).toContain("Si♭ ~maior~");
-    const enviado = textoDoContexto(c, pt_, "pt");
+    const enviado = textoDoContexto(c, { t: pt_, idioma: "pt" });
     expect(enviado).toContain("Louvor ao Senhor");
     expect(enviado).not.toContain("*ao*");
     expect(enviado).toContain("Si♭ maior");
@@ -194,20 +194,20 @@ describe("partes tocadas durante a gravação", () => {
 
   it("comPartesTocadas só vale para o hino tocado inteiro, com partes, e não altera o original", () => {
     const c = doHino();
-    const com = comPartesTocadas(c, ["intro", 1, 2], 2)!;
+    const com = comPartesTocadas(c, { partes: ["intro", 1, 2], vezFinal: 2 })!;
     expect(com.hino?.partesTocadas).toEqual(["intro", 1, 2]);
     expect(com.hino?.vezFinal).toBe(2);
     expect(c.hino?.partesTocadas).toBeUndefined();
-    expect(comPartesTocadas(c, [])).toBe(c);
-    expect(comPartesTocadas(null, [1])).toBeNull();
+    expect(comPartesTocadas(c, { partes: [] })).toBe(c);
+    expect(comPartesTocadas(null, { partes: [1] })).toBeNull();
     const metro = montarContexto({ ...base, metronomo: { ligado: true, bpm: 65, compasso: 4 } })!;
-    expect(comPartesTocadas(metro, [1])).toBe(metro);
+    expect(comPartesTocadas(metro, { partes: [1] })).toBe(metro);
     const sozinha = montarContexto({ ...base, hino: hino({ parte: 2 }) })!;
-    expect(comPartesTocadas(sozinha, [2])).toBe(sozinha);
+    expect(comPartesTocadas(sozinha, { partes: [2] })).toBe(sozinha);
   });
 
   it("a linha fica abaixo do andamento e acima do tom do hino, com o final no fim", () => {
-    const c = comPartesTocadas(doHino(), ["intro", 1, 2, 3], 3)!;
+    const c = comPartesTocadas(doHino(), { partes: ["intro", 1, 2, 3], vezFinal: 3 })!;
     const linhas = linhasDoContexto(c, tr(pt), "pt");
     const textos = linhas.map((l) => JSON.stringify(l));
     const i = textos.findIndex((x) => x.includes("Andamento"));
@@ -216,28 +216,28 @@ describe("partes tocadas durante a gravação", () => {
   });
 
   it("sem final marcado a última vez é uma vez comum; sem partes não há linha", () => {
-    const c = comPartesTocadas(doHino(), [1, 2])!;
-    expect(textoDoContexto(c, tr(pt), "pt")).toContain("Partes tocadas: 1ª vez e 2ª vez");
-    expect(textoDoContexto(doHino(), tr(pt), "pt")).not.toContain("Partes tocadas");
+    const c = comPartesTocadas(doHino(), { partes: [1, 2] })!;
+    expect(textoDoContexto(c, { t: tr(pt), idioma: "pt" })).toContain("Partes tocadas: 1ª vez e 2ª vez");
+    expect(textoDoContexto(doHino(), { t: tr(pt), idioma: "pt" })).not.toContain("Partes tocadas");
   });
 
   it("sai nos três idiomas", () => {
-    const c = comPartesTocadas(doHino(), ["intro", 1, 2], 2)!;
-    expect(textoDoContexto(c, tr(pt), "pt")).toContain("Partes tocadas: introdução, 1ª vez e final");
-    expect(textoDoContexto(c, tr(en), "en")).toContain("Parts played: introduction, time 1, and final");
-    expect(textoDoContexto(c, tr(es), "es")).toContain("Partes tocadas: introducción, 1.ª vez y final");
+    const c = comPartesTocadas(doHino(), { partes: ["intro", 1, 2], vezFinal: 2 })!;
+    expect(textoDoContexto(c, { t: tr(pt), idioma: "pt" })).toContain("Partes tocadas: introdução, 1ª vez e final");
+    expect(textoDoContexto(c, { t: tr(en), idioma: "en" })).toContain("Parts played: introduction, time 1, and final");
+    expect(textoDoContexto(c, { t: tr(es), idioma: "es" })).toContain("Partes tocadas: introducción, 1.ª vez y final");
   });
 
   it("o aviso de mudança diz só que os valores são do início", () => {
     const c = { ...doHino(), mudouDurante: true };
-    expect(textoDoContexto(c, tr(pt), "pt")).toContain("Os valores são do início.");
-    expect(textoDoContexto(c, tr(en), "en")).toContain("The values are from the start.");
-    expect(textoDoContexto(c, tr(es), "es")).toContain("Los valores son los del inicio.");
+    expect(textoDoContexto(c, { t: tr(pt), idioma: "pt" })).toContain("Os valores são do início.");
+    expect(textoDoContexto(c, { t: tr(en), idioma: "en" })).toContain("The values are from the start.");
+    expect(textoDoContexto(c, { t: tr(es), idioma: "es" })).toContain("Los valores son los del inicio.");
   });
 
   it("a lista não gera falso 'mudou durante' e a validação a aceita ou recusa", () => {
     const inicio = doHino();
-    const c = comPartesTocadas(marcarMudanca(inicio, doHino()), ["intro", 1], 1)!;
+    const c = comPartesTocadas(marcarMudanca(inicio, doHino()), { partes: ["intro", 1], vezFinal: 1 })!;
     expect(c.mudouDurante).toBeUndefined();
     expect(contextoValido(JSON.parse(JSON.stringify(c)))?.hino?.partesTocadas).toEqual(["intro", 1]);
     expect(contextoValido({ ...c, hino: { ...c.hino!, partesTocadas: ["intro", "x"] } })).toBeNull();
@@ -269,7 +269,7 @@ describe("filtro de ruído na gravação (I-48)", () => {
     const c = { ...doHino(), mudouDurante: true };
     const com = textoDoEnvio(c, tr(pt), "pt", { filtro: "rnnoise" }).split("\n");
     expect(com.slice(-2)).toEqual(["- Filtro de ruído: Médio", "_Os valores são do início._"]);
-    expect(textoDoContexto(c, tr(pt), "pt")).toBe(textoDoEnvio(c, tr(pt), "pt"));
-    expect(textoDoContexto(c, tr(pt), "pt")).not.toContain("filtro");
+    expect(textoDoContexto(c, { t: tr(pt), idioma: "pt" })).toBe(textoDoEnvio(c, tr(pt), "pt"));
+    expect(textoDoContexto(c, { t: tr(pt), idioma: "pt" })).not.toContain("filtro");
   });
 });

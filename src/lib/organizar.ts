@@ -17,16 +17,14 @@ export const maisNovaPrimeiro = (a: MetaGravacao, b: MetaGravacao): number => b.
 /** As versões locais (por id) de gravações cujo nome ou estrela mudou durante uma leitura. */
 type Alteradas = ReadonlyMap<string, MetaGravacao>;
 
+/** O que mudou desde o início da leitura: o salvo, o apagado e o alterado (nome ou estrela). */
+export type MudancasDuranteALeitura = { salvas: readonly MetaGravacao[]; apagadas: ReadonlySet<string>; alteradas?: Alteradas };
+
 /**
  * O que a lista mostra depois de uma leitura completa que começou antes de mudanças: o que foi LIDO e não foi apagado desde o início, mais o que foi SALVO desde o início e a leitura
  * não trouxe. Quem foi salvo e também foi lido entra uma vez só. A ordem é da mais nova para a mais antiga.
  */
-export function mesclar(
-  lidas: readonly MetaGravacao[],
-  salvas: readonly MetaGravacao[],
-  apagadas: ReadonlySet<string>,
-  alteradas: Alteradas = new Map(),
-): MetaGravacao[] {
+export function mesclar(lidas: readonly MetaGravacao[], { salvas, apagadas, alteradas = new Map() }: MudancasDuranteALeitura): MetaGravacao[] {
   const porId = new Map<string, MetaGravacao>();
   for (const m of lidas) if (!apagadas.has(m.id)) porId.set(m.id, m);
   for (const m of salvas) if (!apagadas.has(m.id)) porId.set(m.id, m); // a versão salva vale (é a mais nova)
@@ -64,7 +62,7 @@ export function passaNoFiltro(m: MetaGravacao, filtro: Filtro): boolean {
  * As gravações que passam no filtro e na busca. Busca só de número ("10", "hino 10") vale como NÚMERO DE HINO (e não casa com a data "10/11" nem com "0:10"); senão, cada palavra da
  * busca tem de aparecer na chave (nome, hino, data). `chaveDe` devolve a chave já normalizada de cada registro.
  */
-export function filtrar(lista: readonly MetaGravacao[], c: Consulta, chaveDe: (m: MetaGravacao) => string): MetaGravacao[] {
+export function filtrar(lista: readonly MetaGravacao[], { consulta: c, chaveDe }: { consulta: Consulta; chaveDe: (m: MetaGravacao) => string }): MetaGravacao[] {
   const busca = normalizar(c.busca);
   const numero = busca ? numeroDaConsulta(c.busca) : null;
   const palavras = busca && numero === null ? busca.split(" ").filter(Boolean) : [];
@@ -88,9 +86,9 @@ type Tradutor = (chave: string, p?: Record<string, string | number>) => string;
  * O nome que a tela mostra: o que a pessoa deu, ou um padrão com a data (com o ANO quando não é o corrente: sem ele, depois de um ano os nomes se repetem). Com contexto, o padrão diz o que
  * tocava: "Hino 10 · 25/11 14:30" ou "Metrônomo 65 bpm · 25/11 14:30". Nada disso é gravado: é derivado na exibição, então muda com o idioma.
  */
-export function nomeDaGravacao(m: MetaGravacao, t: Tradutor, idioma: string, agora: number = Date.now()): string {
+export function nomeDaGravacao(m: MetaGravacao, { t, idioma, agora = Date.now() }: { t: Tradutor; idioma: string; agora?: number }): string {
   if (m.titulo) return m.titulo;
-  const data = formatarData(m.criadaEm, idioma, new Date(m.criadaEm).getFullYear() !== new Date(agora).getFullYear());
+  const data = formatarData(m.criadaEm, { idioma, comAno: new Date(m.criadaEm).getFullYear() !== new Date(agora).getFullYear() });
   const c = contextoValido(m.contexto);
   if (c?.origem === "hino" && c.hino) return t("gravador.nome_hino", { numero: c.hino.numero, data });
   if (c?.origem === "metronomo" && c.metronomo) return t("gravador.nome_metronomo", { bpm: c.metronomo.bpm, data });
@@ -127,7 +125,7 @@ export const PRAZOS_DE_LIMPEZA = [30, 90, 180] as const;
  * As gravações com mais de `dias` dias (dias civis locais, como os grupos: `Δms / 86400000` erraria na mudança de horário de verão). As favoritas ficam de fora, a não ser que
  * `comFavoritas` diga o contrário.
  */
-export function maisAntigasQue(lista: readonly MetaGravacao[], dias: number, agora: number, comFavoritas = false): MetaGravacao[] {
+export function maisAntigasQue(lista: readonly MetaGravacao[], { dias, agora, comFavoritas = false }: { dias: number; agora: number; comFavoritas?: boolean }): MetaGravacao[] {
   const hoje = diaCivil(agora);
   return lista.filter((m) => (comFavoritas || m.favorita !== true) && hoje - diaCivil(m.criadaEm) > dias);
 }

@@ -22,5 +22,5 @@ export const gravacaoTocando = new ReproducaoDeGravacao({
 
 /** O título da gravação que toca (o nome da pessoa ou o padrão), derivado na hora: renomear muda o do miniplayer e o da notificação. */
 export function tituloDaGravacao(meta: MetaGravacao): string {
-  return nomeDaGravacao(meta, (c, p) => i18n.t(c as Parameters<typeof i18n.t>[0], p), i18n.idioma);
+  return nomeDaGravacao(meta, { t: (c, p) => i18n.t(c as Parameters<typeof i18n.t>[0], p), idioma: i18n.idioma });
 }

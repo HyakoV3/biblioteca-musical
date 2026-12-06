@@ -40,11 +40,11 @@ describe("ponte do Android", () => {
   it("WebM/Opus vai como Ogg/Opus (.ogg, tipo com codec); WebM que não se entende segue como está", async () => {
     const { p, partes } = ponteFalsa();
     const webm = bytesDe(OPUS_WEBM_AO_VIVO);
-    expect(await compartilharGravacao(new Blob([webm], { type: "audio/webm;codecs=opus" }), "g.webm", "Enviar")).toBe("ok");
+    expect(await compartilharGravacao(new Blob([webm], { type: "audio/webm;codecs=opus" }), { nome: "g.webm", titulo: "Enviar" })).toBe("ok");
     expect(p.comecar).toHaveBeenLastCalledWith("g.ogg", "audio/ogg");
     expect(atob(partes.join("")).startsWith("OggS")).toBe(true);
     partes.length = 0;
-    expect(await compartilharGravacao(new Blob([new Uint8Array([1, 2, 3])], { type: "audio/webm" }), "h.weba", "Enviar")).toBe("ok");
+    expect(await compartilharGravacao(new Blob([new Uint8Array([1, 2, 3])], { type: "audio/webm" }), { nome: "h.weba", titulo: "Enviar" })).toBe("ok");
     expect(p.comecar).toHaveBeenLastCalledWith("h.weba", "audio/webm");
   });
 
@@ -52,13 +52,13 @@ describe("ponte do Android", () => {
     const enviarComTexto = vi.fn((_titulo: string, _texto: string) => true);
     const { p } = ponteFalsa({ enviarComTexto });
     const audio = () => new Blob([new Uint8Array([1, 2, 3])], { type: "audio/webm" });
-    expect(await compartilharGravacao(audio(), "a.webm", "Enviar", "*Contexto*")).toBe("ok");
+    expect(await compartilharGravacao(audio(), { nome: "a.webm", titulo: "Enviar", texto: "*Contexto*" })).toBe("ok");
     expect(enviarComTexto).toHaveBeenCalledWith("Enviar", "*Contexto*");
     expect(p.enviar).not.toHaveBeenCalled();
-    expect(await compartilharGravacao(audio(), "a.webm", "Enviar")).toBe("ok");
+    expect(await compartilharGravacao(audio(), { nome: "a.webm", titulo: "Enviar" })).toBe("ok");
     expect(p.enviar).toHaveBeenCalledWith("Enviar");
     const antiga = ponteFalsa();
-    expect(await compartilharGravacao(audio(), "a.webm", "Enviar", "*Contexto*")).toBe("ok");
+    expect(await compartilharGravacao(audio(), { nome: "a.webm", titulo: "Enviar", texto: "*Contexto*" })).toBe("ok");
     expect(antiga.p.enviar).toHaveBeenCalledWith("Enviar");
   });
 
@@ -83,7 +83,7 @@ describe("ponte do Android", () => {
   it("entrega o áudio em pedaços íntegros e abre a folha", async () => {
     const { p, partes } = ponteFalsa();
     const bytes = new Uint8Array(BYTES_POR_PEDACO * 2 + 10).map((_, i) => i % 251);
-    const r = await compartilharGravacao(new Blob([bytes], { type: "audio/webm;codecs=opus" }), "a.webm", "Enviar");
+    const r = await compartilharGravacao(new Blob([bytes], { type: "audio/webm;codecs=opus" }), { nome: "a.webm", titulo: "Enviar" });
     expect(r).toBe("ok");
     expect(p.comecar).toHaveBeenCalledWith("a.webm", "audio/webm");
     expect(partes).toHaveLength(3);
@@ -95,22 +95,22 @@ describe("ponte do Android", () => {
 
   it("erro se a ponte não cria o arquivo, falha num pedaço ou não abre a folha", async () => {
     ponteFalsa({ comecar: () => false });
-    expect(await compartilharGravacao(new Blob(["x"]), "a", "t")).toBe("erro");
+    expect(await compartilharGravacao(new Blob(["x"]), { nome: "a", titulo: "t" })).toBe("erro");
     const { p } = ponteFalsa({ parte: () => false });
-    expect(await compartilharGravacao(new Blob(["x"]), "a", "t")).toBe("erro");
+    expect(await compartilharGravacao(new Blob(["x"]), { nome: "a", titulo: "t" })).toBe("erro");
     expect(p.enviar).not.toHaveBeenCalled();
     ponteFalsa({ enviar: () => false });
-    expect(await compartilharGravacao(new Blob(["x"]), "a", "t")).toBe("erro");
+    expect(await compartilharGravacao(new Blob(["x"]), { nome: "a", titulo: "t" })).toBe("erro");
   });
 
   it("cancela na ponte quando falha depois de começar", async () => {
     const { p } = ponteFalsa({ parte: () => false });
-    expect(await compartilharGravacao(new Blob(["x"]), "a", "t")).toBe("erro");
+    expect(await compartilharGravacao(new Blob(["x"]), { nome: "a", titulo: "t" })).toBe("erro");
     expect(p.cancelar).toHaveBeenCalledTimes(1);
     const b = ponteFalsa();
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const quebrado = { size: 5, type: "audio/webm", slice: () => ({ arrayBuffer: () => Promise.reject(new Error("leitura")) }) } as unknown as Blob;
-    expect(await compartilharGravacao(quebrado, "a", "t")).toBe("erro");
+    expect(await compartilharGravacao(quebrado, { nome: "a", titulo: "t" })).toBe("erro");
     expect(b.p.cancelar).toHaveBeenCalledTimes(1);
     expect(b.p.enviar).not.toHaveBeenCalled();
   });
@@ -123,14 +123,14 @@ describe("ponte do Android", () => {
       enviar: () => (eventos.push("envia"), true),
     });
     const a = new Blob([new Uint8Array(BYTES_POR_PEDACO * 2)]);
-    await Promise.all([compartilharGravacao(a, "um", "t"), compartilharGravacao(new Blob(["x"]), "dois", "t")]);
+    await Promise.all([compartilharGravacao(a, { nome: "um", titulo: "t" }), compartilharGravacao(new Blob(["x"]), { nome: "dois", titulo: "t" })]);
     expect(eventos).toEqual(["começa um", "parte", "parte", "envia", "começa dois", "parte", "envia"]);
   });
 
   it("uma exceção da ponte vira erro, não derruba", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     ponteFalsa({ comecar: () => { throw new Error("x"); } });
-    expect(await compartilharGravacao(new Blob(["x"]), "a", "t")).toBe("erro");
+    expect(await compartilharGravacao(new Blob(["x"]), { nome: "a", titulo: "t" })).toBe("erro");
   });
 });
 
@@ -145,14 +145,14 @@ describe("Web Share (iOS, sem a ponte do Android)", () => {
     const share = webShare();
     const bytes = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]); // "ftyp"
     const nome = nomeDoArquivo(Date.UTC(2026, 10, 7, 12, 0), "audio/mp4;codecs=mp4a.40.2");
-    expect(await compartilharGravacao(new Blob([bytes], { type: "audio/mp4" }), nome, "Enviar")).toBe("ok");
+    expect(await compartilharGravacao(new Blob([bytes], { type: "audio/mp4" }), { nome, titulo: "Enviar" })).toBe("ok");
     const arq = share.mock.calls[0]![0].files![0]!;
     expect([arq.name.endsWith(".m4a"), arq.type, arq.size]).toEqual([true, "audio/mp4", bytes.length]);
   });
 
   it("WebM/Opus legível vira .ogg também sem a ponte", async () => {
     const share = webShare();
-    expect(await compartilharGravacao(new Blob([bytesDe(OPUS_WEBM_AO_VIVO)], { type: "audio/webm;codecs=opus" }), "g.webm", "Enviar")).toBe("ok");
+    expect(await compartilharGravacao(new Blob([bytesDe(OPUS_WEBM_AO_VIVO)], { type: "audio/webm;codecs=opus" }), { nome: "g.webm", titulo: "Enviar" })).toBe("ok");
     const arq = share.mock.calls[0]![0].files![0]!;
     expect([arq.name, arq.type]).toEqual(["g.ogg", "audio/ogg"]);
   });
@@ -160,17 +160,17 @@ describe("Web Share (iOS, sem a ponte do Android)", () => {
   it("WebM que não se entende (ex.: o do WebKit) segue como .webm; se o navegador o recusa, é erro (e não um envio quebrado)", async () => {
     const share = webShare();
     const estranho = () => new Blob([new Uint8Array([1, 2, 3])], { type: "audio/webm;codecs=opus" });
-    expect(await compartilharGravacao(estranho(), "g.webm", "Enviar")).toBe("ok");
+    expect(await compartilharGravacao(estranho(), { nome: "g.webm", titulo: "Enviar" })).toBe("ok");
     expect([share.mock.calls[0]![0].files![0]!.name, share.mock.calls[0]![0].files![0]!.type]).toEqual(["g.webm", "audio/webm"]);
     const recusa = webShare((f) => f.type !== "audio/webm");
-    expect(await compartilharGravacao(estranho(), "g.webm", "Enviar")).toBe("erro");
+    expect(await compartilharGravacao(estranho(), { nome: "g.webm", titulo: "Enviar" })).toBe("erro");
     expect(recusa).not.toHaveBeenCalled();
   });
 
   it("a pessoa fechar a folha é cancelamento, não erro", async () => {
     const share = webShare();
     share.mockRejectedValueOnce(new DOMException("fechou", "AbortError"));
-    expect(await compartilharGravacao(new Blob(["x"], { type: "audio/mp4" }), "g.m4a", "Enviar")).toBe("cancelado");
+    expect(await compartilharGravacao(new Blob(["x"], { type: "audio/mp4" }), { nome: "g.m4a", titulo: "Enviar" })).toBe("cancelado");
   });
 });
 

@@ -110,7 +110,7 @@ export function acrescentarParte(partes: ParteTocada[], parte: ParteTocada | nul
 }
 
 /** Põe no contexto do hino as partes por que a gravação passou (só quando ele tocava "tudo"; tocada sozinha, a parte já está em `parte`). Sem partes, o contexto fica como está. */
-export function comPartesTocadas(c: ContextoGravacao | null, partes: ParteTocada[], vezFinal?: number): ContextoGravacao | null {
+export function comPartesTocadas(c: ContextoGravacao | null, { partes, vezFinal }: { partes: ParteTocada[]; vezFinal?: number }): ContextoGravacao | null {
   if (!c || c.origem !== "hino" || !c.hino || c.hino.parte !== "tudo" || partes.length === 0) return c;
   const final = vezFinal !== undefined ? { vezFinal } : {};
   const hino = { ...c.hino, partesTocadas: [...partes], ...final };

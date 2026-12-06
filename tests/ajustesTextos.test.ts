@@ -84,16 +84,16 @@ const loja = (tom: string, extra: object = {}) => ({ tom, bytes: 10, numeros: [1
 
 describe("estadoDoTom", () => {
   it("instalado: instrumento, quantas partituras, tamanho e Instalada", () => {
-    expect(estadoDoTom(tr, loja("sib"), false)).toBe("partituras.instr.sib · plural.partituras#2 · 10 MB · partituras.instalada");
+    expect(estadoDoTom(tr, { loja: loja("sib"), embutidas: false })).toBe("partituras.instr.sib · plural.partituras#2 · 10 MB · partituras.instalada");
   });
   it("desatualizado acrescenta o aviso de atualização", () => {
-    expect(estadoDoTom(tr, loja("sib", { desatualizada: true }), false).endsWith("partituras.instalada · partituras.atualizacao")).toBe(true);
+    expect(estadoDoTom(tr, { loja: loja("sib", { desatualizada: true }), embutidas: false }).endsWith("partituras.instalada · partituras.atualizacao")).toBe(true);
   });
   it("não instalado: sem a contagem e com Não instalada", () => {
-    expect(estadoDoTom(tr, loja("sib", { instalado: false }), false)).toBe("partituras.instr.sib · 10 MB · partituras.nao_instalada");
+    expect(estadoDoTom(tr, { loja: loja("sib", { instalado: false }), embutidas: false })).toBe("partituras.instr.sib · 10 MB · partituras.nao_instalada");
   });
   it("embutidas (só o exemplo): o estado diz quantas são do app e a contagem não se repete", () => {
-    expect(estadoDoTom(tr, loja("do"), true)).toBe('partituras.instr.do · 10 MB · partituras.embutidas{"total":"plural.partituras#2"}');
+    expect(estadoDoTom(tr, { loja: loja("do"), embutidas: true })).toBe('partituras.instr.do · 10 MB · partituras.embutidas{"total":"plural.partituras#2"}');
   });
 });
 

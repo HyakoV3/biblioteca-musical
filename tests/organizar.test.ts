@@ -20,19 +20,19 @@ const DIA = 86_400_000;
 describe("mesclar (leitura completa x mudanças durante ela)", () => {
   const a = meta("a", 3000), b = meta("b", 2000), c = meta("c", 1000);
   it("ordena da mais nova para a mais antiga", () => {
-    expect(ids(mesclar([c, a, b], [], new Set()))).toEqual(["a", "b", "c"]);
+    expect(ids(mesclar([c, a, b], { salvas: [], apagadas: new Set() }))).toEqual(["a", "b", "c"]);
     expect(ids([meta("x", 5), meta("y", 5)].sort(maisNovaPrimeiro))).toEqual(["y", "x"]); // empata pelo id, como o índice
   });
   it("a gravação salva durante a leitura não some", () => {
     const nova = meta("n", 4000);
-    expect(ids(mesclar([a, b, c], [nova], new Set()))).toEqual(["n", "a", "b", "c"]);
+    expect(ids(mesclar([a, b, c], { salvas: [nova], apagadas: new Set() }))).toEqual(["n", "a", "b", "c"]);
   });
   it("a salva que a leitura também trouxe entra uma vez só", () => {
-    expect(ids(mesclar([a, b], [a], new Set()))).toEqual(["a", "b"]);
+    expect(ids(mesclar([a, b], { salvas: [a], apagadas: new Set() }))).toEqual(["a", "b"]);
   });
   it("a apagada durante a leitura não volta, venha de onde vier", () => {
-    expect(ids(mesclar([a, b, c], [], new Set(["b"])))).toEqual(["a", "c"]);
-    expect(ids(mesclar([a], [meta("n", 4000)], new Set(["n"])))).toEqual(["a"]);
+    expect(ids(mesclar([a, b, c], { salvas: [], apagadas: new Set(["b"]) }))).toEqual(["a", "c"]);
+    expect(ids(mesclar([a], { salvas: [meta("n", 4000)], apagadas: new Set(["n"]) }))).toEqual(["a"]);
   });
 });
 
@@ -51,8 +51,8 @@ describe("filtrar", () => {
     meta("m", Date.UTC(2026, 9, 5, 15), METRO),
     meta("s", Date.UTC(2026, 9, 6, 15)),
   ];
-  const f = (filtro: "todas" | "hino" | "metronomo", busca = "") => ids(filtrar(lista, { filtro, busca }, chave));
-  it("sem busca nem filtro devolve tudo", () => expect(filtrar(lista, SEM_FILTRO, chave)).toHaveLength(4));
+  const f = (filtro: "todas" | "hino" | "metronomo", busca = "") => ids(filtrar(lista, { consulta: { filtro, busca }, chaveDe: chave }));
+  it("sem busca nem filtro devolve tudo", () => expect(filtrar(lista, { consulta: SEM_FILTRO, chaveDe: chave })).toHaveLength(4));
   it("filtra pela origem", () => {
     expect(f("hino")).toEqual(["h10", "h100"]);
     expect(f("metronomo")).toEqual(["m"]);
@@ -78,8 +78,8 @@ describe("filtrar", () => {
     expect(f("hino", "vitoriosos")).toEqual(["h10"]);
     expect(f("metronomo", "vitoriosos")).toEqual([]);
     const ruim = meta("r", 1, { v: 1, fone: true, origem: "hino" } as ContextoGravacao);
-    expect(ids(filtrar([ruim], { filtro: "hino", busca: "" }, chave))).toEqual([]);
-    expect(ids(filtrar([ruim], SEM_FILTRO, chave))).toEqual(["r"]);
+    expect(ids(filtrar([ruim], { consulta: { filtro: "hino", busca: "" }, chaveDe: chave }))).toEqual([]);
+    expect(ids(filtrar([ruim], { consulta: SEM_FILTRO, chaveDe: chave }))).toEqual(["r"]);
   });
 });
 
@@ -131,10 +131,10 @@ describe("escala: milhares de registros", () => {
   const lista = Array.from({ length: N }, (_, i) => meta(`g${String(i).padStart(5, "0")}`, base - i * 3_600_000, i % 3 === 0 ? HINO(1 + (i % 600), `Hino ${i}`) : i % 3 === 1 ? METRO : undefined));
   it("filtra, busca e agrupa 10000 sem perder nem repetir (a complexidade, e não o tempo)", () => {
     const chaves = new Map(lista.map((m) => [m.id, chave(m)]));
-    const hinos = filtrar(lista, { filtro: "hino", busca: "" }, (m) => chaves.get(m.id)!);
+    const hinos = filtrar(lista, { consulta: { filtro: "hino", busca: "" }, chaveDe: (m) => chaves.get(m.id)! });
     expect(hinos.length).toBe(Math.ceil(N / 3));
     expect(new Set(ids(hinos)).size).toBe(hinos.length);
-    const por = filtrar(lista, { filtro: "todas", busca: "7" }, (m) => chaves.get(m.id)!);
+    const por = filtrar(lista, { consulta: { filtro: "todas", busca: "7" }, chaveDe: (m) => chaves.get(m.id)! });
     expect(por.every((m) => (m.contexto as { hino?: { numero: number } }).hino?.numero === 7)).toBe(true);
     const grupos = agrupar(lista, base + 12 * 3_600_000);
     expect(grupos.reduce((s, g) => s + g.itens.length, 0)).toBe(N);
@@ -150,39 +150,39 @@ describe("favoritas, alteradas e o nome mostrado (I-39, PR 2)", () => {
 
   it("o filtro Favoritas só mostra as marcadas", () => {
     const l = [{ ...meta("a", 3), favorita: true }, meta("b", 2), { ...meta("c", 1, HINO(1, "X")), favorita: true }];
-    expect(ids(filtrar(l, { filtro: "favoritas", busca: "" }, chave))).toEqual(["a", "c"]);
-    expect(ids(filtrar(l, { filtro: "hino", busca: "" }, chave))).toEqual(["c"]);
+    expect(ids(filtrar(l, { consulta: { filtro: "favoritas", busca: "" }, chaveDe: chave }))).toEqual(["a", "c"]);
+    expect(ids(filtrar(l, { consulta: { filtro: "hino", busca: "" }, chaveDe: chave }))).toEqual(["c"]);
   });
 
   it("mesclar: a versão alterada localmente vale sobre a lida; alterada que foi apagada não volta", () => {
     const lida = meta("a", 3000);
     const local = { ...lida, titulo: "Novo nome", favorita: true };
-    expect(mesclar([lida], [], new Set(), new Map([["a", local]]))[0]).toBe(local);
-    expect(ids(mesclar([lida], [], new Set(["a"]), new Map([["a", local]])))).toEqual([]);
-    expect(ids(mesclar([], [], new Set(), new Map([["fantasma", local]])))).toEqual([]); // alterada que a leitura nem trouxe não aparece do nada
+    expect(mesclar([lida], { salvas: [], apagadas: new Set(), alteradas: new Map([["a", local]]) })[0]).toBe(local);
+    expect(ids(mesclar([lida], { salvas: [], apagadas: new Set(["a"]), alteradas: new Map([["a", local]]) }))).toEqual([]);
+    expect(ids(mesclar([], { salvas: [], apagadas: new Set(), alteradas: new Map([["fantasma", local]]) }))).toEqual([]); // alterada que a leitura nem trouxe não aparece do nada
     // gravada durante a leitura e favoritada logo depois: vale a versão alterada, uma vez só
     const nova = meta("n", 4000);
     const favorita = { ...nova, favorita: true };
-    const r = mesclar([lida], [nova], new Set(), new Map([["n", favorita]]));
+    const r = mesclar([lida], { salvas: [nova], apagadas: new Set(), alteradas: new Map([["n", favorita]]) });
     expect(ids(r)).toEqual(["n", "a"]);
     expect(r[0]).toBe(favorita);
   });
 
   it("nome: o da pessoa; senão o padrão com a data, com o hino ou o metrônomo; o ano só quando não é o corrente", () => {
-    expect(nomeDaGravacao({ ...meta("a", quando), titulo: "Ensaio do coro" }, t, "pt-BR", agora)).toBe("Ensaio do coro");
-    expect(nomeDaGravacao(meta("a", quando), t, "pt-BR", agora)).toMatch(/^Gravação 20\/11.*14:30$/);
-    expect(nomeDaGravacao(meta("a", quando, HINO(10, "X")), t, "pt-BR", agora)).toMatch(/^Hino 10 · 20\/11.*14:30$/);
-    expect(nomeDaGravacao(meta("a", quando, METRO), t, "pt-BR", agora)).toMatch(/^Metrônomo 65 bpm · 20\/11/);
+    expect(nomeDaGravacao({ ...meta("a", quando), titulo: "Ensaio do coro" }, { t, idioma: "pt-BR", agora })).toBe("Ensaio do coro");
+    expect(nomeDaGravacao(meta("a", quando), { t, idioma: "pt-BR", agora })).toMatch(/^Gravação 20\/11.*14:30$/);
+    expect(nomeDaGravacao(meta("a", quando, HINO(10, "X")), { t, idioma: "pt-BR", agora })).toMatch(/^Hino 10 · 20\/11.*14:30$/);
+    expect(nomeDaGravacao(meta("a", quando, METRO), { t, idioma: "pt-BR", agora })).toMatch(/^Metrônomo 65 bpm · 20\/11/);
     const antiga = new Date(2025, 10, 20, 14, 30).getTime();
-    expect(nomeDaGravacao(meta("a", antiga), t, "pt-BR", agora)).toMatch(/20\/11\/2025/);
-    expect(nomeDaGravacao(meta("a", quando), t, "pt-BR", agora)).not.toMatch(/2026/);
+    expect(nomeDaGravacao(meta("a", antiga), { t, idioma: "pt-BR", agora })).toMatch(/20\/11\/2025/);
+    expect(nomeDaGravacao(meta("a", quando), { t, idioma: "pt-BR", agora })).not.toMatch(/2026/);
   });
 
   it("a busca acha pelo nome que a pessoa deu e pelo padrão", () => {
     const l = [{ ...meta("a", quando), titulo: "Ensaio do coro" }, meta("b", quando - DIA)];
-    const k = (m: MetaGravacao) => chaveDeBusca(m, (x) => nomeDaGravacao(x, t, "pt-BR", agora), dataDe);
-    expect(ids(filtrar(l, { filtro: "todas", busca: "ensaio" }, k))).toEqual(["a"]);
-    expect(ids(filtrar(l, { filtro: "todas", busca: "gravacao" }, k))).toEqual(["b"]);
+    const k = (m: MetaGravacao) => chaveDeBusca(m, (x) => nomeDaGravacao(x, { t, idioma: "pt-BR", agora }), dataDe);
+    expect(ids(filtrar(l, { consulta: { filtro: "todas", busca: "ensaio" }, chaveDe: k }))).toEqual(["a"]);
+    expect(ids(filtrar(l, { consulta: { filtro: "todas", busca: "gravacao" }, chaveDe: k }))).toEqual(["b"]);
   });
 });
 
@@ -193,13 +193,13 @@ describe("maisAntigasQue (liberar espaço)", () => {
 
   it("pega só as com MAIS que o prazo (em dias civis) e poupa as favoritas", () => {
     const l = [m("hoje", 0), m("trinta", 30), m("trinta1", 31), m("fav", 100, true), m("velha", 200)];
-    expect(maisAntigasQue(l, 30, agora).map((x) => x.id)).toEqual(["trinta1", "velha"]);
-    expect(maisAntigasQue(l, 30, agora, true).map((x) => x.id)).toEqual(["trinta1", "fav", "velha"]);
+    expect(maisAntigasQue(l, { dias: 30, agora }).map((x) => x.id)).toEqual(["trinta1", "velha"]);
+    expect(maisAntigasQue(l, { dias: 30, agora, comFavoritas: true }).map((x) => x.id)).toEqual(["trinta1", "fav", "velha"]);
   });
 
   it("a hora do dia não importa e a lista vazia dá vazio", () => {
-    expect(maisAntigasQue([], 30, agora)).toEqual([]);
+    expect(maisAntigasQue([], { dias: 30, agora })).toEqual([]);
     const tarde = new Date(2026, 11, 5, 23, 59).getTime();
-    expect(maisAntigasQue([m("a", 30)], 30, tarde)).toEqual([]);
+    expect(maisAntigasQue([m("a", 30)], { dias: 30, agora: tarde })).toEqual([]);
   });
 });

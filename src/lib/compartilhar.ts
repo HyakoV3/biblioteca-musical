@@ -43,7 +43,7 @@ export function podeCompartilhar(): boolean {
  * Abre a folha de compartilhamento com o áudio. Devolve "ok" quando a folha abriu (ou o navegador compartilhou), "cancelado" se a pessoa fechou a folha do
  * navegador sem enviar e "erro" se não foi possível preparar o envio.
  */
-export function compartilharGravacao(blob: Blob, nome: string, titulo: string, texto?: string): Promise<Resultado> {
+export function compartilharGravacao(blob: Blob, { nome, titulo, texto }: { nome: string; titulo: string; texto?: string }): Promise<Resultado> {
   // Um envio de cada vez: a ponte tem um arquivo em andamento só, e dois envios juntos se misturariam.
   const vez = fila.then(() => enviarAgora({ blob, nome, titulo, texto }));
   fila = vez.then(() => undefined, () => undefined);

@@ -42,8 +42,8 @@
 
   const tr = (c: string, p?: Record<string, string | number>) => t(c as Parameters<typeof i18n.t>[0], p);
   /** O nome mostrado: o da pessoa, ou o padrão (com o hino ou o metrônomo e a data), derivado na hora. */
-  const nome = $derived(nomeDaGravacao(meta, tr, i18n.idioma));
-  const nomePadrao = $derived(nomeDaGravacao({ ...meta, titulo: undefined }, tr, i18n.idioma));
+  const nome = $derived(nomeDaGravacao(meta, { t: tr, idioma: i18n.idioma }));
+  const nomePadrao = $derived(nomeDaGravacao({ ...meta, titulo: undefined }, { t: tr, idioma: i18n.idioma }));
 
   // Renomear e favoritar (I-39).
   let editando = $state(false);
@@ -141,10 +141,11 @@
     if (enviando) return;
     enviando = true;
     falhouEnvio = contextoCopiado = false;
+    const envio = { nome: nomeDoArquivo(meta.criadaEm, meta.tipo), titulo: t("gravador.enviar_titulo"), texto: comContexto ? textoDoEnvio : undefined };
     try {
       const blob = await gravacoes.blob(meta.id);
       if (!blob) throw new Error("sem arquivo");
-      const r = await compartilharGravacao(blob, nomeDoArquivo(meta.criadaEm, meta.tipo), t("gravador.enviar_titulo"), comContexto ? textoDoEnvio : undefined);
+      const r = await compartilharGravacao(blob, envio);
       if (!destruido) [falhouEnvio, contextoCopiado] = [r === "erro", r === "ok" && comContexto && contextoFoiCopiado()];
     } catch (e) {
       console.warn("gravador: não foi possível enviar a gravação", e);
