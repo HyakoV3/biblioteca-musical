@@ -11,10 +11,6 @@
     "severity": "WARN",
     "value": 8
   },
-  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/NotificacaoServico.kt::NotificacaoServico::SRP::": {
-    "severity": "WARN",
-    "value": 8
-  },
   "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteCompartilhar.kt::PonteCompartilhar::OCP::enviarComTexto": {
     "severity": "WARN",
     "value": 4
@@ -31,10 +27,6 @@
     "severity": "WARN",
     "value": 3
   },
-  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/PonteServico.kt::PonteServico::SRP::": {
-    "severity": "WARN",
-    "value": 8
-  },
   "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/ServicoAudio.kt::ServicoAudio::Clean/Params::onStartCommand": {
     "severity": "WARN",
     "value": 3
@@ -50,10 +42,6 @@
   "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/SessaoDeMidia.kt::SessaoDeMidia::Clean/Params::estadoDaReproducao": {
     "severity": "WARN",
     "value": 3
-  },
-  "src-tauri/gen/android/app/src/main/java/app/bibliotecamusical/SessaoDeMidia.kt::SessaoDeMidia::SRP::": {
-    "severity": "WARN",
-    "value": 8
   },
   "src-tauri/gen/android/buildSrc/src/main/java/app/bibliotecamusical/kotlin/BuildTask.kt::BuildTask::Clean/Método::assemble": {
     "severity": "WARN",
@@ -327,10 +315,6 @@
     "severity": "WARN",
     "value": 2
   },
-  "src/lib/Afinador.svelte::Afinador::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 172
-  },
   "src/lib/Afinador.svelte::Afinador::SRP::": {
     "severity": "WARN",
     "value": 16
@@ -355,10 +339,6 @@
     "severity": "WARN",
     "value": 3
   },
-  "src/lib/DiagnosticoSom.svelte::DiagnosticoSom::SRP::": {
-    "severity": "WARN",
-    "value": 15
-  },
   "src/lib/Gravador.svelte::Gravador::Clean/Nesting::aoGuardarDepois": {
     "severity": "WARN",
     "value": 2
@@ -375,23 +355,7 @@
     "severity": "WARN",
     "value": 5
   },
-  "src/lib/ItemGravacao.svelte::ItemGravacao::Clean/Método::ouvir": {
-    "severity": "WARN",
-    "value": 20
-  },
-  "src/lib/ItemGravacao.svelte::ItemGravacao::Clean/Método::player": {
-    "severity": "WARN",
-    "value": 22
-  },
   "src/lib/ItemGravacao.svelte::ItemGravacao::Clean/Nesting::alternarFavorita": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/ItemGravacao.svelte::ItemGravacao::Clean/Nesting::ouvir": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/ItemGravacao.svelte::ItemGravacao::Clean/Nesting::player": {
     "severity": "WARN",
     "value": 2
   },
@@ -400,10 +364,6 @@
     "value": 227
   },
   "src/lib/ItemGravacao.svelte::ItemGravacao::OCP::enviar": {
-    "severity": "WARN",
-    "value": 4
-  },
-  "src/lib/ItemGravacao.svelte::ItemGravacao::OCP::ouvir": {
     "severity": "WARN",
     "value": 4
   },
@@ -435,10 +395,6 @@
     "severity": "WARN",
     "value": 15
   },
-  "src/lib/Player.svelte::Player::Clean/Nesting::$effect@L44": {
-    "severity": "WARN",
-    "value": 2
-  },
   "src/lib/Player.svelte::Player::Clean/Params::mudarModo": {
     "severity": "WARN",
     "value": 3
@@ -451,17 +407,9 @@
     "severity": "WARN",
     "value": 21
   },
-  "src/lib/QualNota.svelte::QualNota::Clean/Método::iniciar": {
-    "severity": "WARN",
-    "value": 28
-  },
   "src/lib/QualNota.svelte::QualNota::Clean/Nesting::iniciar": {
     "severity": "WARN",
     "value": 2
-  },
-  "src/lib/QualNota.svelte::QualNota::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 178
   },
   "src/lib/QualNota.svelte::QualNota::OCP::iniciar": {
     "severity": "WARN",
@@ -607,10 +555,6 @@
     "severity": "WARN",
     "value": 4
   },
-  "src/lib/contexto-texto.ts::contexto-texto::SRP::": {
-    "severity": "WARN",
-    "value": 15
-  },
   "src/lib/contexto.ts::contexto::Clean/Nesting::contextoDeHino": {
     "severity": "WARN",
     "value": 3
@@ -618,10 +562,6 @@
   "src/lib/contexto.ts::contexto::Clean/Nesting::contextoDeMetronomo": {
     "severity": "WARN",
     "value": 2
-  },
-  "src/lib/contexto.ts::contexto::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 150
   },
   "src/lib/controleTamanho.ts::controleTamanho::Clean/Params::propsControleTamanho": {
     "severity": "WARN",
@@ -658,10 +598,6 @@
   "src/lib/diagnosticoRelatorio.ts::diagnosticoRelatorio::Clean/Tamanho::": {
     "severity": "WARN",
     "value": 157
-  },
-  "src/lib/diagnosticoRelatorioLaco.ts::diagnosticoRelatorioLaco::Clean/Método::laco": {
-    "severity": "WARN",
-    "value": 21
   },
   "src/lib/diagnosticoSom.ts::diagnosticoSom::Clean/Método::medirTom": {
     "severity": "WARN",
@@ -863,10 +799,6 @@
     "severity": "WARN",
     "value": 4
   },
-  "src/lib/gravacaoEmCurso.svelte.ts::GravacaoEmCurso::Clean/Método::parar": {
-    "severity": "WARN",
-    "value": 21
-  },
   "src/lib/gravacaoEmCurso.svelte.ts::GravacaoEmCurso::Clean/Nesting::parar": {
     "severity": "WARN",
     "value": 2
@@ -898,10 +830,6 @@
   "src/lib/gravacaoEmCursoDeps.ts::gravacaoEmCursoDeps::Clean/Params::servicoRecusado": {
     "severity": "WARN",
     "value": 3
-  },
-  "src/lib/gravacaoEmCursoDeps.ts::gravacaoEmCursoDeps::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 184
   },
   "src/lib/gravacaoEmCursoDeps.ts::gravacaoEmCursoDeps::OCP::entregarResultado": {
     "severity": "WARN",
@@ -975,10 +903,6 @@
     "severity": "WARN",
     "value": 3
   },
-  "src/lib/gravacoes-registros.ts::gravacoes-registros::Clean/Nesting::novaMeta": {
-    "severity": "WARN",
-    "value": 2
-  },
   "src/lib/gravacoes-registros.ts::gravacoes-registros::Clean/Nesting::varrer": {
     "severity": "WARN",
     "value": 2
@@ -990,10 +914,6 @@
   "src/lib/gravacoes-registros.ts::gravacoes-registros::Clean/Params::metaRecuperada": {
     "severity": "WARN",
     "value": 3
-  },
-  "src/lib/gravacoes-registros.ts::gravacoes-registros::Clean/Params::novaMeta": {
-    "severity": "WARN",
-    "value": 4
   },
   "src/lib/gravacoes-sessoes.ts::SessoesDasGravacoes::Clean/Nesting::abrirSessao": {
     "severity": "WARN",
@@ -1063,10 +983,6 @@
     "severity": "WARN",
     "value": 2
   },
-  "src/lib/gravadorLista.svelte.ts::ListaDeGravacoes::Clean/Params::receber": {
-    "severity": "WARN",
-    "value": 3
-  },
   "src/lib/gravadorLista.svelte.ts::ListaDeGravacoes::SRP::": {
     "severity": "WARN",
     "value": 11
@@ -1078,14 +994,6 @@
   "src/lib/gravados.ts::Gravados::Clean/Nesting::criar": {
     "severity": "WARN",
     "value": 2
-  },
-  "src/lib/gravados.ts::Gravados::Clean/Params::carregar": {
-    "severity": "WARN",
-    "value": 4
-  },
-  "src/lib/gravados.ts::Gravados::Clean/Params::criar": {
-    "severity": "WARN",
-    "value": 3
   },
   "src/lib/gravarComOHino.ts::gravarComOHino::Clean/Nesting::gravarComOHino": {
     "severity": "WARN",
@@ -1162,10 +1070,6 @@
   "src/lib/letra.ts::letra::Clean/Nesting::estrofes": {
     "severity": "WARN",
     "value": 3
-  },
-  "src/lib/licencas.ts::licencas::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 169
   },
   "src/lib/lugarDoHino.svelte.ts::lugarDoHino.svelte::Clean/Params::guardarLugar": {
     "severity": "WARN",
@@ -1339,10 +1243,6 @@
     "severity": "WARN",
     "value": 3
   },
-  "src/lib/partituras/loja.svelte.ts::loja.svelte::SRP::": {
-    "severity": "WARN",
-    "value": 15
-  },
   "src/lib/partituras/tonalidade.ts::tonalidade::Clean/Params::tonalidadeNoTom": {
     "severity": "WARN",
     "value": 3
@@ -1479,10 +1379,6 @@
     "severity": "WARN",
     "value": 161
   },
-  "src/lib/servico.ts::servico::SRP::": {
-    "severity": "WARN",
-    "value": 18
-  },
   "src/lib/sintese-nota.ts::sintese-nota::Clean/Método::agendarNota": {
     "severity": "WARN",
     "value": 20
@@ -1502,14 +1398,6 @@
   "src/lib/sintetizador.ts::Sintetizador::OCP::contextoPronto": {
     "severity": "WARN",
     "value": 4
-  },
-  "src/lib/sintetizador.ts::Sintetizador::SRP::": {
-    "severity": "WARN",
-    "value": 10
-  },
-  "src/lib/sintetizador.ts::sintetizador::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 188
   },
   "src/lib/sintetizadorApoio.ts::sintetizadorApoio::Clean/Params::montarCadeia": {
     "severity": "WARN",
@@ -1531,15 +1419,7 @@
     "severity": "WARN",
     "value": 3
   },
-  "src/lib/sons/baixar.ts::baixar::Clean/Método::criarControle": {
-    "severity": "WARN",
-    "value": 29
-  },
   "src/lib/sons/baixar.ts::baixar::Clean/Nesting::acumular": {
-    "severity": "WARN",
-    "value": 2
-  },
-  "src/lib/sons/baixar.ts::baixar::Clean/Nesting::criarControle": {
     "severity": "WARN",
     "value": 2
   },
@@ -1566,14 +1446,6 @@
   "src/lib/sons/extrair.ts::ErroPacote::DIP::": {
     "severity": "WARN",
     "value": 3
-  },
-  "src/lib/sons/extrair.ts::SemWorker::DIP::": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "src/lib/sons/extrair.ts::extrair::Clean/Método::descompactar": {
-    "severity": "WARN",
-    "value": 23
   },
   "src/lib/sons/extrair.ts::extrair::Clean/Nesting::descompactar": {
     "severity": "WARN",
@@ -1663,10 +1535,6 @@
     "severity": "WARN",
     "value": 4
   },
-  "src/routes/ajustes/+page.svelte::ajustes/+page::Clean/Template::": {
-    "severity": "WARN",
-    "value": 294
-  },
   "src/routes/hino/[numero]/+page.svelte::hino/[numero]/+page::Clean/Tamanho::": {
     "severity": "WARN",
     "value": 204
@@ -1715,10 +1583,6 @@
     "severity": "WARN",
     "value": 3
   },
-  "tests/gravacaoEmCurso.test.ts::gravacaoEmCurso.test::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 395
-  },
   "tests/gravador.test.ts::gravador.test::Clean/Nesting::preparar": {
     "severity": "WARN",
     "value": 3
@@ -1734,14 +1598,6 @@
   "tests/gravarComOHino.test.ts::gravarComOHino.test::Clean/Params::atores": {
     "severity": "WARN",
     "value": 3
-  },
-  "tests/metronomo.test.ts::metronomo.test::Clean/Nesting::ganhoFalso": {
-    "severity": "WARN",
-    "value": 3
-  },
-  "tests/metronomo.test.ts::metronomo.test::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 469
   },
   "tests/partituras-atualizacao.test.ts::partituras-atualizacao.test::Clean/Nesting::m": {
     "severity": "WARN",
@@ -1770,10 +1626,6 @@
   "tests/sintetizador.test.ts::FakeCtx::Clean/Nesting::createBiquadFilter": {
     "severity": "WARN",
     "value": 3
-  },
-  "tests/sintetizador.test.ts::sintetizador.test::Clean/Tamanho::": {
-    "severity": "WARN",
-    "value": 365
   },
   "tests/sons-baixar.test.ts::sons-baixar.test::Clean/Nesting::corpo": {
     "severity": "WARN",
@@ -3158,10 +3010,6 @@
   "tools/verificar-versoes.py::verificar-versoes::Clean/Nesting::_gravar_saida": {
     "severity": "WARN",
     "value": 2
-  },
-  "tools/verificar-versoes.py::verificar-versoes::Clean/Params::_mostrar": {
-    "severity": "WARN",
-    "value": 3
   },
   "tools/verificar-versoes.py::verificar-versoes::Clean/Params::conferir": {
     "severity": "WARN",
