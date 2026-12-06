@@ -23,7 +23,7 @@ export const novoId = (): string => `${Date.now().toString(36)}-${Math.random().
 export const faixaDaSessao = (sessao: string): IDBKeyRange => globalThis.IDBKeyRange.bound([sessao, 0], [sessao, Infinity]);
 
 /** Uma gravação inteira entra: os metadados em `meta` e os bytes (com o tipo) em `blobs`. */
-export function guardarArquivo(t: IDBTransaction, meta: MetaGravacao, dados: ArrayBuffer): void {
+export function guardarArquivo(t: IDBTransaction, { meta, dados }: { meta: MetaGravacao; dados: ArrayBuffer }): void {
   t.objectStore("meta").put(meta);
   t.objectStore("blobs").put({ dados, tipo: meta.tipo }, meta.id);
 }
@@ -54,7 +54,7 @@ export function novaMeta(blob: Blob, tipo: string, segundos: number, { contexto,
 const comMudanca = (c: ContextoGravacao): ContextoGravacao => ({ ...c, mudouDurante: true });
 
 /** A gravação montada com os pedaços de uma sessão que o app deixou aberta: a duração é estimada (um pedaço por segundo) e o contexto ganha a marca de que mudou durante. */
-export function metaRecuperada(s: SessaoAberta, pedacos: number, bytes: number): MetaGravacao {
+export function metaRecuperada(s: SessaoAberta, { pedacos, bytes }: { pedacos: number; bytes: number }): MetaGravacao {
   return {
     id: novoId(),
     criadaEm: s.criadaEm,

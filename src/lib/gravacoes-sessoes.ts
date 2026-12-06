@@ -9,7 +9,7 @@ import type { MetaGravacao, SessaoAberta } from "./gravacoes-registros";
 
 export class SessoesDasGravacoes extends ConsultasDasGravacoes {
   /** Abre uma sessão de gravação (AND-002): daqui em diante os pedaços entram por `guardarPedaco`. Devolve o id da sessão. */
-  async abrirSessao(tipo: string, contexto?: ContextoGravacao | null, filtro?: FiltroDeRuido): Promise<string> {
+  async abrirSessao(tipo: string, { contexto, filtro }: { contexto?: ContextoGravacao | null; filtro?: FiltroDeRuido } = {}): Promise<string> {
     const banco = await this.banco();
     const sessao: SessaoAberta = { id: novoId(), criadaEm: Date.now(), tipo, ...camposOpcionais(contexto, filtro) };
     await transacao(banco, ["sessoes"], "readwrite", (t) => {
@@ -19,7 +19,7 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
   }
 
   /** Guarda o pedaço `indice` de uma sessão aberta (como bytes, pelo mesmo motivo de `salvar`). Pedaço para uma sessão já encerrada é ignorado. */
-  async guardarPedaco(sessao: string, indice: number, pedaco: Blob): Promise<void> {
+  async guardarPedaco(sessao: string, { indice, pedaco }: { indice: number; pedaco: Blob }): Promise<void> {
     const dados = await pedaco.arrayBuffer();
     if (this.encerradas.has(sessao)) return;
     const banco = await this.banco();
@@ -70,11 +70,12 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
       pedacos.map((p) => p.dados),
       { type: s.tipo },
     );
-    const meta = blob.size > 0 ? metaRecuperada(s, pedacos.length, blob.size) : null;
+    const meta = blob.size > 0 ? metaRecuperada(s, { pedacos: pedacos.length, bytes: blob.size }) : null;
     const dados = meta ? await blob.arrayBuffer() : null;
+    const arquivo = meta && dados ? { meta, dados } : null;
     // Numa transação só: a gravação entra e a sessão sai (ou nada muda, e a próxima abertura tenta de novo).
     await transacao(banco, ["meta", "blobs", "sessoes", "pedacos"], "readwrite", (t) => {
-      if (meta && dados) guardarArquivo(t, meta, dados);
+      if (arquivo) guardarArquivo(t, arquivo);
       removerSessao(t, s.id);
     });
     this.encerradas.add(s.id);

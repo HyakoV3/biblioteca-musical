@@ -75,7 +75,7 @@ export class Gravacoes extends SessoesDasGravacoes {
     // Com `sessao` (a gravação que veio dos pedaços), a sessão sai NA MESMA transação: se o app cair entre uma coisa e outra, a próxima abertura não recupera uma segunda cópia do que já está guardado.
     if (sessao) this.encerradas.add(sessao);
     await transacao(banco, sessao ? ["meta", "blobs", "sessoes", "pedacos"] : ["meta", "blobs"], "readwrite", (t) => {
-      guardarArquivo(t, meta, dados);
+      guardarArquivo(t, { meta, dados });
       if (sessao) removerSessao(t, sessao);
     });
     rastro(`transação confirmada em ${Math.round(performance.now() - comeco)} ms`);

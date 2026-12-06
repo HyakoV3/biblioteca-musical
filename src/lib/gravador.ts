@@ -96,7 +96,7 @@ export class Gravador {
   private async ligarFiltro(qual: "rnnoise" | "gtcrn", mic: MediaStream): Promise<MediaStream | null> {
     const ctx = this.medidor.contexto;
     // `soltar` durante a carga troca o fluxo ou o contexto: o filtro então não fica ligado.
-    const nos = await ligarFiltroNeural(ctx, this.fluxo, qual, () => this.fluxo === mic && this.medidor.contexto === ctx);
+    const nos = await ligarFiltroNeural(ctx, { mic: this.fluxo, qual, valido: () => this.fluxo === mic && this.medidor.contexto === ctx });
     if (!nos) return null;
     this.nos = nos;
     this.medidor.ligarEm(nos.filtro);

@@ -19,9 +19,9 @@ export class SessoesDeRecuperacao {
   constructor(private readonly armazenamento: () => Dependencias["armazenamento"]) {}
 
   /** Abre a sessão de recuperação e liga o gravador a ela: cada pedaço que chega (um por segundo) é guardado na hora. Falhar aqui não atrapalha a gravação. */
-  abrir(gravador: Gravador, contexto: ContextoGravacao | null, filtro: FiltroDeRuido): void {
+  abrir(gravador: Gravador, { contexto, filtro }: { contexto: ContextoGravacao | null; filtro: FiltroDeRuido }): void {
     const armazenamento = this.armazenamento();
-    const aberta = armazenamento.abrirSessao(gravador.tipo || "audio/webm", contexto, filtro).then(
+    const aberta = armazenamento.abrirSessao(gravador.tipo || "audio/webm", { contexto, filtro }).then(
       (id): string | null => id,
       (e) => {
         console.warn("gravador: não foi possível abrir a sessão de recuperação", e);
@@ -30,7 +30,7 @@ export class SessoesDeRecuperacao {
     );
     this.atual = aberta;
     gravador.aoPedaco = (indice, pedaco) => {
-      void aberta.then((id) => (id ? armazenamento.guardarPedaco(id, indice, pedaco) : undefined)).catch((e) => console.warn("gravador: não foi possível guardar um pedaço", e));
+      void aberta.then((id) => (id ? armazenamento.guardarPedaco(id, { indice, pedaco }) : undefined)).catch((e) => console.warn("gravador: não foi possível guardar um pedaço", e));
     };
   }
 
@@ -64,6 +64,7 @@ export class SessoesDeRecuperacao {
 
 /** O que `guardarGravacao` recebe de uma gravação que acabou de parar. */
 export type Parada = {
+  sessoes: SessoesDeRecuperacao;
   nova: Gravacao;
   contexto: ContextoGravacao | null;
   filtro: FiltroDeRuido;
@@ -71,8 +72,8 @@ export type Parada = {
 };
 
 /** Guarda a gravação (com prazo). Se não der, ela fica à mão (na tela do Gravador, se há uma) e a sessão de recuperação NÃO é apagada: a próxima abertura do app ainda a recupera. */
-export async function guardarGravacao(d: Dependencias, sessoes: SessoesDeRecuperacao, parada: Parada): Promise<Resultado> {
-  const { nova, contexto, filtro, sessao } = parada;
+export async function guardarGravacao(d: Dependencias, parada: Parada): Promise<Resultado> {
+  const { sessoes, nova, contexto, filtro, sessao } = parada;
   rastro(`guardando ${nova.bytes} bytes`);
   const comeco = d.agora();
   // A sessão sai na MESMA transação que guarda a gravação (se o app cair no meio, nada fica duplicado na próxima abertura).

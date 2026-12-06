@@ -19,8 +19,9 @@ export type ResultadoDoGuardar = { guardada: true; meta: MetaGravacao } | { guar
  */
 export async function guardarComPrazo(salvando: Promise<MetaGravacao>, ms = LIMITE_PARA_GUARDAR_MS): Promise<ResultadoDoGuardar> {
   salvando.catch(() => undefined); // quem olha o resultado tardio é `depois`; sem isto, uma escrita que falha depois do prazo seria uma rejeição sem dono
+  const limite = { ms, motivo: MOTIVO_DEMORA };
   try {
-    return guardadaNoPrazo(await comLimite(salvando, ms, MOTIVO_DEMORA));
+    return guardadaNoPrazo(await comLimite(salvando, limite));
   } catch (e) {
     return passouDoPrazo(e instanceof LimiteEstourado, salvando);
   }

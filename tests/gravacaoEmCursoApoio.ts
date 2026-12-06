@@ -44,7 +44,7 @@ export function montar(sobrescrever: Partial<Dependencias> = {}) {
   const armazenamento = {
     salvar: vi.fn(async () => meta()),
     abrirSessao: vi.fn(async () => "sessao-1"),
-    guardarPedaco: vi.fn(async (id: string, i: number) => void pedacos.push([id, i])),
+    guardarPedaco: vi.fn(async (id: string, { indice }: { indice: number }) => void pedacos.push([id, indice])),
     descartarSessao: vi.fn(async () => {}),
     recuperarSessoes: vi.fn(async () => [] as MetaGravacao[]),
   };

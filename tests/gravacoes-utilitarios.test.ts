@@ -16,7 +16,7 @@ describe("comLimite (a escrita que nunca confirma não prende a tela)", () => {
   it("devolve o resultado se a promessa termina antes do limite, sem deixar o temporizador", async () => {
     vi.useFakeTimers();
     try {
-      const p = comLimite(Promise.resolve(42), 1000, "demorou");
+      const p = comLimite(Promise.resolve(42), { ms: 1000, motivo: "demorou" });
       await expect(p).resolves.toBe(42);
       expect(vi.getTimerCount()).toBe(0);
     } finally {
@@ -27,7 +27,7 @@ describe("comLimite (a escrita que nunca confirma não prende a tela)", () => {
   it("rejeita com o motivo se a promessa nunca termina", async () => {
     vi.useFakeTimers();
     try {
-      const p = comLimite(new Promise<number>(() => {}), 1000, "o armazenamento demorou");
+      const p = comLimite(new Promise<number>(() => {}), { ms: 1000, motivo: "o armazenamento demorou" });
       const resultado = expect(p).rejects.toThrow("o armazenamento demorou");
       await vi.advanceTimersByTimeAsync(1001);
       await resultado;
@@ -39,7 +39,7 @@ describe("comLimite (a escrita que nunca confirma não prende a tela)", () => {
   it("mantém o erro da própria promessa, antes do limite", async () => {
     vi.useFakeTimers();
     try {
-      await expect(comLimite(Promise.reject(new Error("cota cheia")), 1000, "demorou")).rejects.toThrow("cota cheia");
+      await expect(comLimite(Promise.reject(new Error("cota cheia")), { ms: 1000, motivo: "demorou" })).rejects.toThrow("cota cheia");
       expect(vi.getTimerCount()).toBe(0);
     } finally {
       vi.useRealTimers();
@@ -51,11 +51,11 @@ describe("LimiteEstourado", () => {
   it("comLimite estoura com o erro próprio, com a mensagem pedida", async () => {
     vi.useFakeTimers();
     try {
-      const p = comLimite(new Promise<number>(() => {}), 1000, "demorou");
+      const p = comLimite(new Promise<number>(() => {}), { ms: 1000, motivo: "demorou" });
       const visto = expect(p).rejects.toBeInstanceOf(LimiteEstourado);
       await vi.advanceTimersByTimeAsync(1000);
       await visto;
-      await expect(comLimite(Promise.reject(new Error("cota cheia")), 1000, "demorou")).rejects.not.toBeInstanceOf(LimiteEstourado);
+      await expect(comLimite(Promise.reject(new Error("cota cheia")), { ms: 1000, motivo: "demorou" })).rejects.not.toBeInstanceOf(LimiteEstourado);
     } finally {
       vi.useRealTimers();
     }

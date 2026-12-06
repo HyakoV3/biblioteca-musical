@@ -42,7 +42,7 @@ export function ligarOuvintes(d: Dependencias, dono: DonoDosOuvintes): (() => vo
 }
 
 /** Pede o microfone ao gravador. Devolve o filtro que falhou (se falhou) ou, se o pedido deu erro, o resultado de `iniciar` pronto. `aindaVale` diz se a pessoa não mandou parar nem saiu no meio. */
-export async function pedirMicrofone(gravador: Gravador, filtro: FiltroDeRuido, aindaVale: () => boolean): Promise<{ filtroFalhou: FiltroDeRuido | null } | { erro: ResultadoDeIniciar }> {
+export async function pedirMicrofone(gravador: Gravador, { filtro, aindaVale }: { filtro: FiltroDeRuido; aindaVale: () => boolean }): Promise<{ filtroFalhou: FiltroDeRuido | null } | { erro: ResultadoDeIniciar }> {
   try {
     const aplicado = await gravador.iniciar({ filtro }); // `filtro` já é o valor fixado no toque: a pessoa pode mexer na escolha enquanto o microfone e o filtro carregam
     return { filtroFalhou: aplicado !== filtro && aindaVale() ? filtro : null }; // o filtro neural não carregou: a gravação segue sem filtro

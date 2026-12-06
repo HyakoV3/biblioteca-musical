@@ -42,7 +42,7 @@ describe("gravação em curso", () => {
     expect(c.gravando).toBe(true);
     expect(c.protegida).toBe(true);
     expect(chamadas).toEqual(["ligar"]);
-    expect(armazenamento.abrirSessao).toHaveBeenCalledWith("audio/webm", null, "desligado");
+    expect(armazenamento.abrirSessao).toHaveBeenCalledWith("audio/webm", { contexto: null, filtro: "desligado" });
     await vi.advanceTimersByTimeAsync(0);
     g.aoPedaco?.(0, new Blob([new Uint8Array(1)]));
     g.aoPedaco?.(1, new Blob([new Uint8Array(1)]));
@@ -119,7 +119,7 @@ describe("gravação em curso", () => {
     it("grava o filtro escolhido junto da gravação e na sessão de recuperação", async () => {
       const { c, armazenamento } = montar();
       await c.iniciar("rnnoise");
-      expect((armazenamento.abrirSessao.mock.calls[0] as unknown as [string, unknown, FiltroDeRuido])[2]).toBe("rnnoise");
+      expect((armazenamento.abrirSessao.mock.calls[0] as unknown as [string, { filtro: FiltroDeRuido }])[1].filtro).toBe("rnnoise");
       await c.parar();
       expect(guardadoCom(armazenamento)).toBe("rnnoise");
     });
