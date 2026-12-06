@@ -130,12 +130,12 @@ COMANDOS = [
 
 def _comando(corpo: str, pos: int, voz: Voz) -> int | None:
     """Trata \\time, \\key e \\partial na posição; devolve a posição seguinte, ou None se não é um deles."""
-    achado = next(((m, campo, converter) for padrao, campo, converter in COMANDOS if (m := padrao.match(corpo, pos))), None)
-    if achado is None:
-        return None
-    m, campo, converter = achado
-    setattr(voz, campo, converter(m.groups()))
-    return m.end()
+    for padrao, campo, converter in COMANDOS:
+        m = padrao.match(corpo, pos)
+        if m:
+            setattr(voz, campo, converter(m.groups()))
+            return m.end()
+    return None
 
 
 def _marca_solta(corpo: str, pos: int, eventos: list[Evento]) -> int:

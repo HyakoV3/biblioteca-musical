@@ -26,8 +26,10 @@ def achar_musescore(entrada: Path, trabalho: Path, escolhido: str | None):
     escolhido = escolhido or os.environ.get("BM_MUSESCORE")
     if escolhido:
         return shlex.split(escolhido)
-    comando = next((c for c in ("mscore", "musescore4", "musescore") if shutil.which(c)), None)
-    return [comando] if comando else _flatpak(entrada, trabalho)
+    for comando in ("mscore", "musescore4", "musescore"):
+        if shutil.which(comando):
+            return [comando]
+    return _flatpak(entrada, trabalho)
 
 
 def ultimas_linhas(texto: str, quantas: int = 3) -> str:
