@@ -21,10 +21,13 @@ class TesteTroca(unittest.TestCase):
     def regra(self, arquivo: str) -> bump.Regra:
         return next(r for r in bump.regras("0.3.9") if r.arquivo == arquivo)
 
+    def troca(self, arquivo: str, antes: str) -> str:
+        """Troca 0.3.9 por 0.3.10 em `antes` pela regra do `arquivo`."""
+        return bump.trocar(antes, self.regra(arquivo), "0.3.10")
+
     def test_cargo_lock_so_troca_a_estrofe_do_app(self):
         lock = 'name = "serde"\nversion = "0.3.9"\n\nname = "bibliotecamusical"\nversion = "0.3.9"\n'
-        novo = bump.trocar(lock, self.regra("src-tauri/Cargo.lock"), "0.3.10")
-        self.assertEqual(novo, 'name = "serde"\nversion = "0.3.9"\n\nname = "bibliotecamusical"\nversion = "0.3.10"\n')
+        self.assertEqual(self.troca("src-tauri/Cargo.lock", lock), 'name = "serde"\nversion = "0.3.9"\n\nname = "bibliotecamusical"\nversion = "0.3.10"\n')
 
     def test_package_lock_real_troca_so_a_raiz_e_o_pacote_vazio(self):
         """Uma dependência com a mesma versão do app, numa linha própria (como no lockfile de verdade), não conta nem derruba o bump."""
@@ -34,12 +37,11 @@ class TesteTroca(unittest.TestCase):
 
     def test_cargo_toml_so_troca_a_tabela_package(self):
         toml = '[package]\nname = "bibliotecamusical"\nversion = "0.3.9"\n\n[dependencies.foo]\nversion = "0.3.9"\n'
-        novo = bump.trocar(toml, self.regra("src-tauri/Cargo.toml"), "0.3.10")
-        self.assertEqual(novo, '[package]\nname = "bibliotecamusical"\nversion = "0.3.10"\n\n[dependencies.foo]\nversion = "0.3.9"\n')
+        self.assertEqual(self.troca("src-tauri/Cargo.toml", toml), '[package]\nname = "bibliotecamusical"\nversion = "0.3.10"\n\n[dependencies.foo]\nversion = "0.3.9"\n')
 
     def test_mantem_as_quebras_de_linha_crlf(self):
         lock = 'name = "bibliotecamusical"\r\nversion = "0.3.9"\r\n'
-        self.assertEqual(bump.trocar(lock, self.regra("src-tauri/Cargo.lock"), "0.3.10"), 'name = "bibliotecamusical"\r\nversion = "0.3.10"\r\n')
+        self.assertEqual(self.troca("src-tauri/Cargo.lock", lock), 'name = "bibliotecamusical"\r\nversion = "0.3.10"\r\n')
 
     def test_recusa_quando_o_arquivo_mudou_de_forma(self):
         with self.assertRaises(SystemExit):
@@ -47,8 +49,7 @@ class TesteTroca(unittest.TestCase):
 
     def test_projeto_xcode_troca_as_duas_chaves_de_versao(self):
         yml = "        CFBundleShortVersionString: 0.3.9\n        CFBundleVersion: \"0.3.9\"\n        outra: 0.3.9\n"
-        novo = bump.trocar(yml, self.regra("src-tauri/gen/apple/project.yml"), "0.3.10")
-        self.assertEqual(novo, "        CFBundleShortVersionString: 0.3.10\n        CFBundleVersion: \"0.3.10\"\n        outra: 0.3.9\n")
+        self.assertEqual(self.troca("src-tauri/gen/apple/project.yml", yml), "        CFBundleShortVersionString: 0.3.10\n        CFBundleVersion: \"0.3.10\"\n        outra: 0.3.9\n")
         plist = "\t<key>CFBundleShortVersionString</key>\r\n\t<string>0.3.9</string>\r\n\t<key>CFBundleVersion</key>\r\n\t<string>0.3.9</string>\r\n"
         novo = bump.trocar(plist, self.regra("src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist"), "0.3.10")
         self.assertEqual(novo.count("0.3.10"), 2)
