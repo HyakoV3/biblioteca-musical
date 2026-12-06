@@ -68,6 +68,10 @@ def gravar(textos: dict[str, str]) -> None:
         (FONTES / n).write_text(t, encoding="utf-8")
 
 
+def _ler_avisos(avisos: Path) -> str:
+    return avisos.read_text(encoding="utf-8").strip() if avisos.is_file() else ""
+
+
 def rodar_conversor(dados: dict) -> tuple[str | None, str]:
     """Roda o `mscx2json`: devolve (stdout, texto dos avisos), ou (None, "") se o conversor falhou (imprime o erro)."""
     with tempfile.TemporaryDirectory() as t:
@@ -75,7 +79,7 @@ def rodar_conversor(dados: dict) -> tuple[str | None, str]:
         cmd = ["cargo", "run", "--release", "--quiet", "--manifest-path", str(RAIZ / "tools" / "mscx2json" / "Cargo.toml"), "--",
                "--id", dados["hinario"]["id"], "--nome", dados["hinario"]["nome"], "--avisos", str(avisos), str(FONTES / "mscx")]
         r = subprocess.run(cmd, capture_output=True, text=True)
-        texto = avisos.read_text(encoding="utf-8").strip() if avisos.is_file() else ""
+        texto = _ler_avisos(avisos) if r.returncode == 0 else ""  # com o conversor falhado, o avisos.txt nem é aberto
     if r.returncode != 0:
         print(r.stderr, file=sys.stderr)
         return None, ""
@@ -95,9 +99,10 @@ def converter(dados: dict) -> str | None:
 
 def com_titulos(h: dict, dados: dict) -> dict:
     """Junta o `titulos` (nome em pt, en e es) de cada hino, que o .mscx não carrega (ele só tem o título original)."""
-    por_numero = {x["numero"]: {"titulos": x["titulos"]} for x in dados["hinos"] if x.get("titulos")}
+    por_numero = {x["numero"]: x.get("titulos") for x in dados["hinos"]}
     for hino in h["hinos"]:
-        hino.update(por_numero.get(hino["numero"], {}))
+        if por_numero.get(hino["numero"]):
+            hino["titulos"] = por_numero[hino["numero"]]
     return h
 
 

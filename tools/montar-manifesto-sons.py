@@ -64,7 +64,7 @@ def montar_pacotes(por_grupo, links, tamanhos_zip=None):
 
 
 def _conferir_tamanho(pasta, a):
-    """Sai do programa se o arquivo `a` não existe em `pasta` ou o tamanho dele não bate com o do manifesto do grupo."""
+    """Sai do programa se o tamanho do arquivo `a` em `pasta` não bate com o do manifesto do grupo (levanta FileNotFoundError se ele não existe)."""
     if len((pasta / a["arquivo"]).read_bytes()) != a["bytes"]:
         sys.exit(f"{pasta.name}/{a['arquivo']}: o tamanho no disco não bate com o do manifesto do grupo")
 
