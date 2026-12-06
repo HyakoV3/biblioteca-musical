@@ -14,21 +14,25 @@ function fecharTodos(lembrado: AjustesAbertos): void {
   for (const outro of Object.keys(lembrado) as Cartao[]) lembrado[outro] = false;
 }
 
+function lembrarCartao(lembrado: AjustesAbertos, cartao: Cartao, aberto: boolean): void {
+  if (aberto) fecharTodos(lembrado);
+  lembrado[cartao] = aberto;
+  salvarAjustes(lembrado);
+}
+
+function esquecerTodos(lembrado: AjustesAbertos, aberto: boolean): void {
+  if (!aberto) return;
+  fecharTodos(lembrado);
+  salvarAjustes(lembrado);
+}
+
 /**
  * Os dois ouvintes do `Cartao`. `lembrar(cartao)` grava só o que a PESSOA escolheu (e abrir um fecha os outros, porque o navegador os fecha sem passar por aqui).
  * `esquecerOsLembrados` serve aos cartões que NÃO são lembrados: abrir um deles apaga a lembrança de quem estava aberto; fechar não mexe em nada.
  */
 export function ouvintesDoAcordeao(lembrado: AjustesAbertos) {
   return {
-    lembrar: (cartao: Cartao) => (aberto: boolean) => {
-      if (aberto) fecharTodos(lembrado);
-      lembrado[cartao] = aberto;
-      salvarAjustes(lembrado);
-    },
-    esquecerOsLembrados: (aberto: boolean) => {
-      if (!aberto) return;
-      fecharTodos(lembrado);
-      salvarAjustes(lembrado);
-    },
+    lembrar: (cartao: Cartao) => (aberto: boolean) => lembrarCartao(lembrado, cartao, aberto),
+    esquecerOsLembrados: (aberto: boolean) => esquecerTodos(lembrado, aberto),
   };
 }
