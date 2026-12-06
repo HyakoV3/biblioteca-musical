@@ -66,10 +66,12 @@ fn sem_proibidos(valor: &str) -> Result<String, String> {
 
 /// O texto pronto para a saída, com `&`, `<` e `>` (e `"` num atributo) trocados pelas entidades.
 pub(super) fn escapar(texto: &str, atributo: bool) -> String {
-    texto
-        .chars()
-        .map(|c| entidade(c, atributo).map_or_else(|| c.to_string(), str::to_string))
-        .collect()
+    let mut saida = String::with_capacity(texto.len());
+    texto.chars().for_each(|c| match entidade(c, atributo) {
+        Some(e) => saida.push_str(e),
+        None => saida.push(c),
+    });
+    saida
 }
 
 fn entidade(c: char, atributo: bool) -> Option<&'static str> {
