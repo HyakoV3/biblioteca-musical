@@ -57,8 +57,9 @@ def maior_indice(compassos: dict):
     return max(indices) if indices else None
 
 
-def problemas_do_hino(n, maior: int, contagem: dict) -> list:
-    """Problemas de um hino, dado o maior índice de `compassos` e {paisagem: compassos do SVG}."""
+def problemas_do_hino(n, medidas: tuple) -> list:
+    """Problemas de um hino, dado o maior índice de `compassos` e {paisagem: compassos do SVG}. `medidas` = (maior, contagem)."""
+    maior, contagem = medidas
     problemas = [
         f"hino {n} ({ROTULO[paisagem]}): o `compassos` chega ao índice {maior}, mas o SVG desenha só {quantos} compassos"
         for paisagem, quantos in contagem.items()
@@ -88,7 +89,7 @@ def conferir_hino(hino: dict, svgs: dict) -> tuple:
     contagem = contagem_de_compassos(versoes_do_hino(n, svgs))
     if not contagem:
         return [], "sem_svg"
-    return problemas_do_hino(n, maior, contagem), "conferido"
+    return problemas_do_hino(n, (maior, contagem)), "conferido"
 
 
 def verificar(hinario: dict, svgs: dict) -> tuple:

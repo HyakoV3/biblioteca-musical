@@ -59,8 +59,9 @@ def _validar_nome_do_arquivo(rotulo: str, p: dict) -> None:
         raise ValueError(f"{rotulo}: nome de arquivo inválido")
 
 
-def _validar_pacote(rotulo: str, p: dict, com_arquivo: bool = True) -> None:
-    """Levanta ValueError se o pacote não passaria na validação do app (src/lib/indice/indice.ts): o app descarta em silêncio o que não passa."""
+def _validar_pacote(alvo: tuple, com_arquivo: bool = True) -> None:
+    """Levanta ValueError se o pacote não passaria na validação do app (src/lib/indice/indice.ts): o app descarta em silêncio o que não passa. `alvo` = (rótulo, pacote)."""
+    rotulo, p = alvo
     if not isinstance(p, dict):
         raise ValueError(f"{rotulo}: entrada que não é um objeto")
     verificacoes = [_validar_url, _validar_bytes, _validar_sha256] + ([_validar_nome_do_arquivo] if com_arquivo else [])
@@ -71,7 +72,7 @@ def _validar_pacote(rotulo: str, p: dict, com_arquivo: bool = True) -> None:
 def _validar_pacote_de_tom(p: dict) -> None:
     if p.get("tom") not in TONS:
         raise ValueError(f"partituras: tom desconhecido {p.get('tom')!r}")
-    _validar_pacote(f"partituras {p['tom']}", p)
+    _validar_pacote((f"partituras {p['tom']}", p))
 
 
 def _validar_partituras(partituras: dict) -> None:
@@ -83,11 +84,11 @@ def _validar_arquivos_de_sons(p: dict) -> None:
     if not p["arquivos"]:
         raise ValueError(f"sons {p['id']}: sem arquivos")
     for a in p["arquivos"]:
-        _validar_pacote(f"sons {p['id']}/{a.get('arquivo')}", {**a, "url": p["url"]})
+        _validar_pacote((f"sons {p['id']}/{a.get('arquivo')}", {**a, "url": p["url"]}))
 
 
 def _validar_pacote_de_sons(p: dict) -> None:
-    _validar_pacote(f"sons {p['id']}", {k: v for k, v in p.items() if k != "bytesZip"} | ({"bytes": p["bytesZip"]} if "bytesZip" in p else {}), com_arquivo=False)
+    _validar_pacote((f"sons {p['id']}", {k: v for k, v in p.items() if k != "bytesZip"} | ({"bytes": p["bytesZip"]} if "bytesZip" in p else {})), com_arquivo=False)
     _validar_arquivos_de_sons(p)
 
 
@@ -106,7 +107,7 @@ def montar(app_minimo: str | None, lib: Path = LIB) -> dict:
     ler = lambda sub: json.loads((lib / sub / "manifesto.json").read_text(encoding="utf-8"))  # noqa: E731
     hinario, partituras, sons = ler("hinario"), ler("partituras"), ler("sons")
     if hinario.get("pacote"):
-        _validar_pacote("hinário", hinario["pacote"])
+        _validar_pacote(("hinário", hinario["pacote"]))
     _validar_partituras(partituras)
     _validar_sons(sons)
     indice: dict = {"versao": VERSAO_DO_INDICE}

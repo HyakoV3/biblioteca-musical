@@ -1,4 +1,5 @@
 import argparse
+import contextlib
 import io
 
 import aplicar
@@ -21,12 +22,14 @@ def test_aplicar_e_apply_valem_igual():
 
 def test_simulacao_avisa_e_nao_manda_gravar():
     saida = io.StringIO()
-    assert aplicar.aplicar_ou_simular(False, "gravaria 3 arquivos", saida) is False
+    with contextlib.redirect_stdout(saida):
+        assert aplicar.aplicar_ou_simular(False, "gravaria 3 arquivos") is False
     texto = saida.getvalue()
     assert "gravaria 3 arquivos" in texto and aplicar.MENSAGEM_FINAL in texto
 
 
 def test_aplicar_manda_gravar_sem_imprimir_nada():
     saida = io.StringIO()
-    assert aplicar.aplicar_ou_simular(True, "gravaria", saida) is True
+    with contextlib.redirect_stdout(saida):
+        assert aplicar.aplicar_ou_simular(True, "gravaria") is True
     assert saida.getvalue() == ""

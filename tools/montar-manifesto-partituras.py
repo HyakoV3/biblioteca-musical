@@ -35,8 +35,9 @@ def _validar_corpo(nome: str, dados: bytes) -> None:
         raise ValueError(f"{nome} não parece um zip")
 
 
-def montar(link: str, zip_: Path, tom: str) -> dict:
-    """A entrada do manifesto para um pacote (`tom`, `url`, `arquivo`, `bytes`, `sha256`). Levanta ValueError se o tom, o link ou o arquivo não servem."""
+def montar(origem: tuple, tom: str) -> dict:
+    """A entrada do manifesto para um pacote (`tom`, `url`, `arquivo`, `bytes`, `sha256`). Levanta ValueError se o tom, o link ou o arquivo não servem. `origem` = (link, zip)."""
+    link, zip_ = origem
     if tom not in TONS:
         raise ValueError(f"tom desconhecido: {tom!r} (use um destes: {', '.join(TONS)})")
     pacote = montar_pacote(link, zip_, Regras(validar_https, _validar_corpo))["pacote"]
@@ -76,7 +77,7 @@ def _argumentos():
 
 def _gravar(a: argparse.Namespace) -> str | None:
     """Monta e grava o manifesto. Devolve o resumo, ou None se só simulou. Levanta OSError ou ValueError."""
-    entrada = montar(a.link, a.pacote, a.tom)
+    entrada = montar((a.link, a.pacote), a.tom)
     manifesto = juntar(_ler(a.saida), entrada)
     resumo = f"{a.saida}: tom {a.tom}, {entrada['bytes']:,} bytes, sha256 {entrada['sha256'][:12]}… ({len(manifesto['pacotes'])} pacote(s) no manifesto)"
     if not aplicar_ou_simular(a.aplicar, f"gravaria o manifesto em {resumo}"):

@@ -38,8 +38,9 @@ def _arquivos_do_id(id_, por_grupo):
     sys.exit(f"id desconhecido: {id_} (use {', '.join(GRUPOS)} ou todos)")
 
 
-def _montar_pacote(item, por_grupo, tamanhos_zip):
-    """O pacote de um `ID=URL`. Sai do programa se o endereço não é https, o id é desconhecido ou há nome de arquivo repetido."""
+def _montar_pacote(item, grupos):
+    """O pacote de um `ID=URL`. Sai do programa se o endereço não é https, o id é desconhecido ou há nome de arquivo repetido. `grupos` = (por_grupo, tamanhos_zip)."""
+    por_grupo, tamanhos_zip = grupos
     id_, _, url = item.partition("=")
     if not url.startswith("https://"):
         sys.exit(f"--link {id_}: o endereço precisa ser https://")
@@ -54,10 +55,11 @@ def _montar_pacote(item, por_grupo, tamanhos_zip):
     return pacote
 
 
-def montar_pacotes(por_grupo, links, tamanhos_zip=None):
-    """Os pacotes do manifesto: um por `ID=URL`, com os arquivos do grupo e, se `tamanhos_zip` o traz, o `bytesZip`."""
+def montar_pacotes(entrada, tamanhos_zip=None):
+    """Os pacotes do manifesto: um por `ID=URL`, com os arquivos do grupo e, se `tamanhos_zip` o traz, o `bytesZip`. `entrada` = (por_grupo, links)."""
+    por_grupo, links = entrada
     tamanhos_zip = tamanhos_zip or {}
-    pacotes = [_montar_pacote(item, por_grupo, tamanhos_zip) for item in links]
+    pacotes = [_montar_pacote(item, (por_grupo, tamanhos_zip)) for item in links]
     ids = {p["id"] for p in pacotes}
     sem_link = next(filter(lambda id_: id_ not in ids, tamanhos_zip), None)  # o primeiro --zip sem --link
     if sem_link is not None:
@@ -129,7 +131,7 @@ def main():
     args = ap.parse_args()
 
     por_grupo = {g: _ler_grupo(args.dist, g) for g in GRUPOS}
-    pacotes = montar_pacotes(por_grupo, args.link, _ler_tamanhos_zip(args.zip))
+    pacotes = montar_pacotes((por_grupo, args.link), _ler_tamanhos_zip(args.zip))
 
     _resumir(pacotes)
     if not aplicar_ou_simular(args.aplicar, f"gravaria o manifesto de {len(pacotes)} pacote(s) em {args.saida}"):

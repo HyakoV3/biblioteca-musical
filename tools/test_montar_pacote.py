@@ -157,7 +157,7 @@ class Manifesto(unittest.TestCase):
     def test_tamanho_e_sha256_do_arquivo(self):
         with tempfile.TemporaryDirectory() as t:
             z = self.zip_de_teste(Path(t))
-            r = mm.montar("https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/p.zip", z, "sib")
+            r = mm.montar(("https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/p.zip", z), "sib")
             dados = z.read_bytes()
             self.assertEqual(r, {"tom": "sib", "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/p.zip",
                                  "arquivo": "p.zip", "bytes": len(dados), "sha256": hashlib.sha256(dados).hexdigest()})
@@ -167,13 +167,13 @@ class Manifesto(unittest.TestCase):
             tmp = Path(t)
             z = self.zip_de_teste(tmp)
             for link in ("", "http://x/p.zip", "https://", "ftp://x", "x.zip", "https://x /p.zip", "https://x\n/p.zip"):
-                self.recusa((link, z, "do"))
+                self.recusa(((link, z), "do"))
             for tom in ("", "DO", "../x", "mi", "sib ", "outro"):
-                self.recusa(("https://x/p.zip", z, tom))
+                self.recusa((("https://x/p.zip", z), tom))
             nao = tmp / "nao.zip"
             nao.write_bytes(b"isto nao e um zip")
             with self.assertRaises(ValueError):
-                mm.montar("https://x/p.zip", nao, "do")
+                mm.montar(("https://x/p.zip", nao), "do")
 
     def test_juntar_poe_o_tom_no_lugar_do_mesmo_tom_e_na_ordem_dos_tons(self):
         e = lambda tom, n: {"tom": tom, "url": "https://x/p.zip", "arquivo": f"{tom}.zip", "bytes": n, "sha256": "0" * 64}
