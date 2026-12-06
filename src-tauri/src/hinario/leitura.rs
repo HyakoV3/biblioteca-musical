@@ -10,12 +10,7 @@ const ANDAMENTO_MAX: u32 = 300;
 pub fn ler(json: &str) -> Result<Hinario, String> {
     let mut h: Hinario =
         serde_json::from_str(json).map_err(|e| erro("json_invalido", &[e.to_string()]))?;
-    if h.versao != VERSAO_SUPORTADA {
-        return Err(erro(
-            "versao",
-            &[h.versao.to_string(), VERSAO_SUPORTADA.to_string()],
-        ));
-    }
+    conferir_versao(&h)?;
     // PERS-003: faixa inválida recusa o hinário (diferente da sincronia e dos compassos, que são extras): uma nota com tempo negativo ou infinito,
     // duração zero ou negativa, ou MIDI fora de 0 a 127 deixaria o sintetizador agendando lixo, e um andamento fora de 20 a 300 quebraria a conta de tempo.
     for hino in &h.hinos {
@@ -31,6 +26,16 @@ pub fn ler(json: &str) -> Result<Hinario, String> {
         conferir_vozes(hino)?;
     }
     Ok(h)
+}
+
+fn conferir_versao(h: &Hinario) -> Result<(), String> {
+    if h.versao == VERSAO_SUPORTADA {
+        return Ok(());
+    }
+    Err(erro(
+        "versao",
+        &[h.versao.to_string(), VERSAO_SUPORTADA.to_string()],
+    ))
 }
 
 /// O andamento do hino, quando tem, fica entre `ANDAMENTO_MIN` e `ANDAMENTO_MAX`.
@@ -49,15 +54,16 @@ fn conferir_notas(hino: &Hino) -> Result<(), String> {
     let faixas = std::iter::once(&hino.vozes)
         .chain(hino.passada_final.iter().map(|f| &f.vozes))
         .chain(hino.introducao.iter().map(|i| &i.vozes));
-    for voz in faixas.flatten() {
-        if voz.notas.iter().any(|n| !n.valida()) {
-            return Err(erro(
-                "nota_invalida",
-                &[hino.numero.to_string(), voz.nome.clone()],
-            ));
-        }
+    match faixas
+        .flatten()
+        .find(|v| v.notas.iter().any(|n| !n.valida()))
+    {
+        Some(voz) => Err(erro(
+            "nota_invalida",
+            &[hino.numero.to_string(), voz.nome.clone()],
+        )),
+        None => Ok(()),
     }
-    Ok(())
 }
 
 /// Os extras do hino (sincronia, títulos por idioma, compassos): o que vem malformado é descartado.

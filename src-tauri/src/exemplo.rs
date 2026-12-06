@@ -67,13 +67,17 @@ pub fn ler_partitura_do_app(
     if dir.join("hinario.json").is_file() {
         pacote::ler_partitura(dir, numero, paisagem, tom)
     } else {
-        // O exemplo só tem o tom Dó; os outros tons dão o mesmo erro do caminho instalado.
-        pacote::conferir_tom(tom)?;
-        if tom != pacote::TOM_PADRAO {
-            return Err(erro("sem_partitura", &[numero.to_string()]));
-        }
-        ler(numero, paisagem)
+        ler_do_exemplo(numero, paisagem, tom)
     }
+}
+
+/// O exemplo só tem o tom Dó; os outros tons dão o mesmo erro do caminho instalado.
+fn ler_do_exemplo(numero: u32, paisagem: bool, tom: &str) -> Result<String, String> {
+    pacote::conferir_tom(tom)?;
+    if tom != pacote::TOM_PADRAO {
+        return Err(erro("sem_partitura", &[numero.to_string()]));
+    }
+    ler(numero, paisagem)
 }
 
 #[cfg(test)]

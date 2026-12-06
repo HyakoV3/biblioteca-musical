@@ -86,12 +86,9 @@ impl Trabalho<'_, '_> {
         let total = ordem.len() as u32;
         for (pos, svg) in ordem.into_iter().enumerate() {
             // Avisa a cada 10 partituras (são ~960: perto de cem avisos, sem encher o canal).
-            if pos % 10 == 0 {
-                progresso(pos as u32, total);
-            }
-            if let Some(motivo) = self.tratar(svg)? {
-                self.estado.recusadas.push(recusa(svg.0, svg.1, motivo));
-            }
+            (pos % 10 == 0).then(|| progresso(pos as u32, total));
+            let recusada = self.tratar(svg)?.map(|motivo| recusa(svg.0, svg.1, motivo));
+            self.estado.recusadas.extend(recusada);
         }
         Ok(())
     }

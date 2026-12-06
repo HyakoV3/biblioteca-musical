@@ -39,9 +39,10 @@ pub(super) fn listar_svgs(
         let nome = nome_utf8(&f)?;
         let tipo = classificar(&nome).ok_or_else(|| erro("zip_inesperado", &[curto(&nome)]))?;
         declarado = declarado.saturating_add(f.size());
-        if let Entrada::Svg(n, v) = tipo {
-            svgs.push((n, v, i));
-        }
+        svgs.extend(match tipo {
+            Entrada::Svg(n, v) => Some((n, v, i)),
+            _ => None,
+        });
     }
     if declarado > lim.descompactado {
         return Err(erro("zip_descompactado_grande", &[]));

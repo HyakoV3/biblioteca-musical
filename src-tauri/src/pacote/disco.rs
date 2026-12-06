@@ -87,9 +87,7 @@ pub fn instaladas_sem(
         .filter(|t| *t != sem && pasta_do_tom(dir, t).is_dir());
     for tom in instalados {
         let v = numeros(dir, id, tom)?;
-        if !v.is_empty() {
-            mapa.insert(tom.to_string(), v);
-        }
+        mapa.extend((!v.is_empty()).then(|| (tom.to_string(), v)));
     }
     Ok(mapa)
 }
@@ -129,10 +127,9 @@ pub fn alinhar(dir: &Path, id: &str) -> Result<(), String> {
     let esperada = marca(id);
     let mut a_remover = Vec::new();
     for tom in TONS {
-        if !de_outro_hinario(&pasta_do_tom(dir, tom), &esperada)? {
-            continue;
+        if de_outro_hinario(&pasta_do_tom(dir, tom), &esperada)? {
+            a_remover.push(tom);
         }
-        a_remover.push(tom);
     }
     for tom in a_remover {
         remover_partituras(dir, tom)?;
