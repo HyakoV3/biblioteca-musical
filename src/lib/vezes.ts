@@ -83,14 +83,15 @@ export function partesDoTudo(h: HinoComFinal, total: number, pausa = 0): ParteDo
  */
 export function montarTudo(h: HinoComFinal, total: number, pausa = 0): Voz[] {
   const partes = partesDoTudo(h, total, pausa);
-  return h.vozes.map((voz, i) => {
-    const notas: Nota[] = [];
-    for (const { inicio, vozes } of partes) {
-      for (const [ini, dur, midi] of vozes[i].notas) notas.push([ini + inicio, dur, midi]);
-    }
-    return { nome: voz.nome, notas };
-  });
+  return h.vozes.map((voz, i) => comNotas(voz.nome, notasDaVoz(partes, i)));
 }
+
+const comNotas = (nome: string, notas: Nota[]): Voz => ({ nome, notas });
+const deslocar =
+  (inicio: number) =>
+  ([ini, dur, midi]: Nota): Nota => [ini + inicio, dur, midi];
+/** As notas da voz `i` de todas as partes, uma depois da outra (cada parte já deslocada para o seu início). */
+const notasDaVoz = (partes: ParteDoTudo[], i: number): Nota[] => partes.flatMap(({ inicio, vozes }) => vozes[i].notas.map(deslocar(inicio)));
 
 /**
  * Qual parte está tocando no instante `batida` do hino todo. Na pausa entre duas partes vale a que acabou de
