@@ -50,7 +50,7 @@ fn base64_confere_o_tamanho_do_texto_antes_de_decodificar() {
         ..Limites::default()
     };
     // 200 caracteres que NÃO são base64: se decodificasse primeiro, o erro seria zip_invalido
-    let e = importar_base64_com(&d, &"@".repeat(200), &lim).unwrap_err();
+    let e = importar_base64_com(&d, (&"@".repeat(200), &lim)).unwrap_err();
     assert_eq!(codigo(&e), "zip_grande_demais");
     assert_eq!(arquivos(&d), ["hinario.json"], "nada é tocado");
 }
@@ -64,7 +64,7 @@ fn o_gate_do_texto_base64_fica_exatamente_em_4_para_cada_3_bytes_mais_o_preenchi
         ..Limites::default()
     };
     let d = dir_com_hinario("gate_borda");
-    let ate = |n: usize| importar_base64_com(&d, &"@".repeat(n), &lim).unwrap_err();
+    let ate = |n: usize| importar_base64_com(&d, (&"@".repeat(n), &lim)).unwrap_err();
     assert_eq!(
         codigo(&ate(44)),
         "zip_invalido",
@@ -87,12 +87,11 @@ fn base64_no_limite_do_zip_passa_e_um_byte_a_mais_nao() {
         zip: z.len(),
         ..Limites::default()
     };
-    assert!(importar_base64_com(&d, &STANDARD.encode(&z), &lim).is_ok());
+    assert!(importar_base64_com(&d, (&STANDARD.encode(&z), &lim)).is_ok());
     let mais = [z.clone(), vec![0]].concat();
     let e = importar_base64_com(
         &dir_com_hinario("base64_limite2"),
-        &STANDARD.encode(&mais),
-        &lim,
+        (&STANDARD.encode(&mais), &lim),
     )
     .unwrap_err();
     assert_eq!(codigo(&e), "zip_grande_demais");

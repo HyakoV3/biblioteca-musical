@@ -47,7 +47,7 @@ async fn importar_partituras(
         dir: &dir,
         tom: &tom,
     };
-    pacote::importar_base64_progresso(destino, &zip, &mut |feito, total| {
+    pacote::importar_base64_progresso((destino, &zip), &mut |feito, total| {
         // Se a interface já não escuta, o aviso se perde sem problema: a importação segue.
         let _ = ao_progresso.send(ProgressoInstalacao { feito, total });
     })
@@ -67,7 +67,12 @@ async fn ler_partitura(
     paisagem: bool,
     tom: String,
 ) -> Result<String, String> {
-    exemplo::ler_partitura_do_app(&pasta_conteudo(&app)?, numero, paisagem, &tom)
+    let dir = pasta_conteudo(&app)?;
+    let destino = pacote::Destino {
+        dir: &dir,
+        tom: &tom,
+    };
+    exemplo::ler_partitura_do_app(destino, (numero, paisagem))
 }
 
 /// Apaga o conteúdo importado e volta ao pacote de exemplo.

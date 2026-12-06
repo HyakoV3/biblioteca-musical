@@ -6,7 +6,7 @@ use super::{LIMITE_PROFUNDIDADE, NS_SVG, NS_XML};
 use crate::hinario::erro;
 use roxmltree::{Attribute, Node, NodeType};
 
-pub(super) fn escrever(no: Node, nivel: usize, saida: &mut String) -> Result<(), String> {
+pub(super) fn escrever(no: Node, (nivel, saida): (usize, &mut String)) -> Result<(), String> {
     let nome = conferir_elemento(no, nivel)?;
     saida.push('<');
     saida.push_str(nome);
@@ -18,7 +18,7 @@ pub(super) fn escrever(no: Node, nivel: usize, saida: &mut String) -> Result<(),
         saida.push_str(" overflow=\"hidden\"");
     }
     saida.push('>');
-    escrever_filhos(no, Posicao { nome, nivel }, saida)?;
+    escrever_filhos(no, (Posicao { nome, nivel }, saida))?;
     saida.push_str("</");
     saida.push_str(nome);
     saida.push('>');
@@ -91,18 +91,24 @@ fn atributo_do_raiz(completo: &str) -> Result<bool, String> {
     }
 }
 
-fn escrever_filhos(no: Node, pos: Posicao, saida: &mut String) -> Result<(), String> {
-    let Posicao { nome, nivel } = pos;
+fn escrever_filhos(no: Node, (pos, saida): (Posicao, &mut String)) -> Result<(), String> {
     for filho in no.children() {
-        match filho.node_type() {
-            // O CSS do pacote é descartado (ver o cabeçalho): quem o escreveu não decide nada na página.
-            NodeType::Element if is_style(filho) => {}
-            NodeType::Element => escrever(filho, nivel + 1, saida)?,
-            NodeType::Text => saida.push_str(&escrever_texto(filho.text().unwrap_or(""), nome)?),
-            NodeType::Comment => return Err(erro("svg_comentario", &[])),
-            NodeType::PI => return Err(erro("svg_instrucao", &[])),
-            NodeType::Root => {}
-        }
+        escrever_filho(filho, (pos, saida))?;
+    }
+    Ok(())
+}
+
+/// Escreve um filho do elemento: elemento (um nível abaixo), texto, ou recusa o que não pode (comentário, instrução).
+fn escrever_filho(filho: Node, (pos, saida): (Posicao, &mut String)) -> Result<(), String> {
+    let Posicao { nome, nivel } = pos;
+    match filho.node_type() {
+        // O CSS do pacote é descartado (ver o cabeçalho): quem o escreveu não decide nada na página.
+        NodeType::Element if is_style(filho) => {}
+        NodeType::Element => escrever(filho, (nivel + 1, saida))?,
+        NodeType::Text => saida.push_str(&escrever_texto(filho.text().unwrap_or(""), nome)?),
+        NodeType::Comment => return Err(erro("svg_comentario", &[])),
+        NodeType::PI => return Err(erro("svg_instrucao", &[])),
+        NodeType::Root => {}
     }
     Ok(())
 }

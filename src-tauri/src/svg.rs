@@ -56,7 +56,7 @@ fn limpar_com(texto: &str, limite_nos: u32) -> Result<String, String> {
     }
     sem_use_encadeado(&doc)?;
     let mut saida = String::with_capacity(texto.len());
-    escrever(raiz, 0, &mut saida)?;
+    escrever(raiz, (0, &mut saida))?;
     Ok(saida)
 }
 

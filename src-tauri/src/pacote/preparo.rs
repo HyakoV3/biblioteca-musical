@@ -46,8 +46,7 @@ struct Trabalho<'a, 'z> {
 
 /// Limpa cada SVG e grava os aceitos na pasta de preparo. Devolve os hinos aceitos e as recusadas.
 pub(super) fn preparar(
-    zip: &mut ZipArchive<Cursor<&[u8]>>,
-    p: &Preparo,
+    (zip, p): (&mut ZipArchive<Cursor<&[u8]>>, &Preparo),
     progresso: &mut dyn FnMut(u32, u32),
 ) -> Result<(Vec<u32>, Vec<Recusada>), String> {
     sem_erro_se_nao_existe(std::fs::remove_dir_all(p.novo)).map_err(gravar)?; // sobra de uma importação interrompida
@@ -139,7 +138,7 @@ impl Trabalho<'_, '_> {
     /// Lê a entrada `i` do zip como texto, dentro do limite do SVG e do total descompactado. `Ok(Err(motivo))` é uma recusa só desta partitura.
     fn ler_texto(&mut self, i: usize) -> Result<Result<String, String>, String> {
         let lim = self.p.lim;
-        let bytes = match ler_entrada(self.zip, i, lim.svg) {
+        let bytes = match ler_entrada(self.zip, (i, lim.svg)) {
             Ok(b) => b,
             Err(Falha::GrandeDemais) => {
                 return Ok(Err(erro(
