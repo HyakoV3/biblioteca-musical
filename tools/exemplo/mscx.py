@@ -9,7 +9,8 @@ LIGA_INICIO = '<Spanner type="Tie"><Tie/><next><location><fractions>1/4</fractio
 LIGA_FIM = '<Spanner type="Tie"><prev><location><fractions>-1/4</fractions></location></prev></Spanner>'
 
 
-def _ligacao(p: Peca, k: int, total: int) -> str:
+def _ligacao(p: Peca, posicao: tuple) -> str:
+    k, total = posicao
     inicio = LIGA_INICIO if (k < total - 1 or p.liga_adiante) else ""
     return inicio + (LIGA_FIM if (p.liga_de_antes or k > 0) else "")
 
@@ -23,7 +24,7 @@ def _figura(p: Peca, letra: str) -> str:
     if p.evento.tipo != "n":
         return "".join(f"<Rest><durationType>{tipo}</durationType>{_pontos(pontos)}</Rest>" for tipo, pontos, _ in partes)
     notas = (f"<Chord>{letra if k == 0 else ''}<durationType>{tipo}</durationType>{_pontos(pontos)}"
-             f"<Note>{_ligacao(p, k, len(partes))}<pitch>{p.evento.midi}</pitch></Note></Chord>" for k, (tipo, pontos, _) in enumerate(partes))
+             f"<Note>{_ligacao(p, (k, len(partes)))}<pitch>{p.evento.midi}</pitch></Note></Chord>" for k, (tipo, pontos, _) in enumerate(partes))
     return "".join(notas)
 
 
