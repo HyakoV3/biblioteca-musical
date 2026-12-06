@@ -36,16 +36,16 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-28** | Abas na tela inicial (Hinos, Afinador, Gravador) | feita | `src/lib/Abas.svelte`, `src/routes/+page.svelte` |
 | **I-29** | Filtro de ruído no Gravador | feita e testada no aparelho; a intensidade segue na I-51 | `src/lib/RuidoGravador.svelte`, `src/lib/filtroDeRuido.ts`, `src/lib/filtroNeuralNoGravador.ts`, PRs #189 e #193 |
 | **I-31** | Servir hinário e partituras pelo GitHub | feita dentro da I-34; o nginx de reserva não foi feito | [`../pacote-do-hinario.md`](pacote-do-hinario.md), `src-tauri/capabilities/default.json`, PRs #156, #158 e #163 |
-| **I-32 e I-35** | Afinador que ouve e diz a nota | feita; calibrar no aparelho | [`../ideia-detectar-nota-tocada.md`](ideia-detectar-nota-tocada.md), `src/lib/QualNota.svelte`, `src/lib/detector.ts`, PRs #172, #180 e #188 |
-| **I-37** | Busca inteligente | feita, a testar no aparelho | [`../ideia-busca-inteligente.md`](ideia-busca-inteligente.md), `src/lib/busca-*.ts`, PR #177 |
-| **I-38** | Gravar com contexto | feita | [`../ideia-gravacao-com-contexto.md`](ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, PRs #180 e #233 |
+| **I-32 e I-35** | Afinador que ouve e diz a nota | feita; calibrar no aparelho | [`archive/ideia-detectar-nota-tocada.md`](archive/ideia-detectar-nota-tocada.md), `src/lib/QualNota.svelte`, `src/lib/detector.ts`, PRs #172, #180 e #188 |
+| **I-37** | Busca inteligente | feita, a testar no aparelho | [`archive/ideia-busca-inteligente.md`](archive/ideia-busca-inteligente.md), `src/lib/busca-*.ts`, PR #177 |
+| **I-38** | Gravar com contexto | feita | [`archive/ideia-gravacao-com-contexto.md`](archive/ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, PRs #180 e #233 |
 | **I-39** | Organizar muitas gravações | feita (PR 1, 2 e 3); medir no aparelho | [`../ideia-organizar-gravacoes.md`](ideia-organizar-gravacoes.md), `src/lib/organizar.ts`, `src/lib/gravadorLista.svelte.ts`, `src/lib/gravadorLote.svelte.ts`, `src/lib/FiltrosGravacoes.svelte`, `src/lib/BarraDeLote.svelte`, `src/lib/LiberarEspaco.svelte`, `src/lib/persistencia.ts`, PRs #184, #186 e a do lote |
-| **I-41** | Suavizar o "Qual nota é essa?" | feita; ajustar os números no aparelho | [`../ideia-suavizar-afinador.md`](ideia-suavizar-afinador.md), `src/lib/suavizador.ts`, PR #186 |
+| **I-41** | Suavizar o "Qual nota é essa?" | feita; ajustar os números no aparelho | [`archive/ideia-suavizar-afinador.md`](archive/ideia-suavizar-afinador.md), `src/lib/suavizador.ts`, PR #186 |
 | **I-42** | Comando de linha de comando para o bump e o RC | feita (`tools/release.py`: `preparar`, `tag`, `conferir`; simulação por padrão; falta o primeiro uso de verdade) | `tools/release.py`, `tools/bump.py`, `tools/test_release.py`, [`release-e-apk-no-github.md`](release-e-apk-no-github.md) |
 | **I-47** | Controles de mídia na notificação (miniplayer fora do app) | feita (anterior/seguinte, metrônomo e fone na PR desta etapa); a ver no aparelho | [`archive/ideias-implementadas.md`](archive/ideias-implementadas.md), `src/lib/midiaVizinhos.ts`, `src/lib/alternarMidia.ts`, `src-tauri/gen/android/.../NotificacaoServico.kt`, `SessaoDeMidia.kt`, `EstadoDaMidia.kt` |
 | **I-48** | Registrar o filtro de ruído que valeu na gravação | feita (PR #465) | `src/lib/gravacoes-registros.ts` (`MetaGravacao.filtro`, `SessaoAberta.filtro`), `src/lib/gravacaoEmCurso.svelte.ts`, `src/lib/contexto-texto.ts` (`linhaDoFiltro`, `textoDoEnvio`), `src/lib/ItemGravacao.svelte`, `tests/contexto.test.ts`, `tests/gravacaoEmCurso.test.ts` |
 | **I-49** | Troca rápida entre o hino e o Gravador | feita (fases B e D, botão flutuante arrastável) | `src/lib/BotaoTroca.svelte`, `src/lib/lugarDoHino.svelte.ts`, `src/lib/GravarComHino.svelte`, PRs #304, #305, #307 e #308 |
-| **I-53 e I-54** | Partituras por instrumento, escolha múltipla e aviso de atualização | feita (rc19 a rc23) | [`../ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](pacote-de-partituras.md), `src/lib/partituras/`, PRs #341 e #344 |
+| **I-53 e I-54** | Partituras por instrumento, escolha múltipla e aviso de atualização | feita (rc19 a rc23) | [`archive/ideia-partituras-por-instrumento.md`](archive/ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](pacote-de-partituras.md), `src/lib/partituras/`, PRs #341 e #344 |
 | **I-55** | Site em bibliotecamusical.app | feita e no ar | repositório `HyakoV3/biblioteca-musical-landingpage`, PR #366 (Sobre) |
 | **I-34** | Distribuição pelo GitHub: release do app por tag e pacotes em Releases | feita (o responsável deu por implementada em 2026-12-02); o que sobrou está em Pendente | [`release-e-apk-no-github.md`](release-e-apk-no-github.md), [`pacote-do-hinario.md`](pacote-do-hinario.md), [`pacote-de-partituras.md`](pacote-de-partituras.md), [`pacote-de-sons.md`](pacote-de-sons.md), `.github/workflows/release.yml`, `src-tauri/capabilities/default.json`, PRs #135, #156, #158, #163 |
 | **I-56** | Rolagem proativa da partitura no karaokê (linha tocada no topo) | feita (PR #426); a ver no aparelho | `src/lib/rolagemPartitura.ts`, `src/lib/rolagemManual.ts`, `src/lib/Partitura.svelte`, `src/lib/partituraDestaque.ts`, `tests/rolagemPartitura.test.ts`, PRs #401 e #426 |
@@ -184,7 +184,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 
 ## Envio da gravação em Ogg/Opus
 - **O que virou:** ao enviar, a gravação em WebM/Opus é convertida (sem recodificar) para **Ogg/Opus** (`.ogg`, tipo `audio/ogg`), que o WhatsApp e o Telegram aceitam como áudio; o interruptor `.webm | .weba` saiu. **Funcionou no aparelho do responsável (2026-11-22).**
-- **Onde:** [`../ideia-enviar-audio-por-app.md`](ideia-enviar-audio-por-app.md), `src/lib/webm.ts`, `src/lib/ogg.ts`, `src/lib/compartilhar.ts`, `tests/ogg.test.ts`. **PR #133.**
+- **Onde:** [`archive/ideia-enviar-audio-por-app.md`](archive/ideia-enviar-audio-por-app.md), `src/lib/webm.ts`, `src/lib/ogg.ts`, `src/lib/compartilhar.ts`, `tests/ogg.test.ts`. **PR #133.**
 - **Pendente:** Signal, Messages e WhatsApp Business; gravações longas (10, 30 e 60 min). Ver [`../roadmap-pendencias.md`](roadmap-pendencias.md).
 
 ## Saída de áudio e buffer
@@ -241,21 +241,21 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 - **O que virou:** o card **"Qual nota é essa?"** no Afinador ouve o microfone e mostra a nota no centro de um pêndulo de vizinhas
   (a nota de baixo e a de cima), com os cents na bola. Detector `pitchy` com mediana, regra de oitava e histerese; instrumentos que
   transpõem (Si♭, Mi♭, Fá) já na primeira versão. Dar o tom continua funcionando sem a permissão. Fecha a etapa 2 da I-13.
-- **Onde:** [`../ideia-detectar-nota-tocada.md`](ideia-detectar-nota-tocada.md), `src/lib/QualNota.svelte`, `src/lib/detector.ts`,
+- **Onde:** [`archive/ideia-detectar-nota-tocada.md`](archive/ideia-detectar-nota-tocada.md), `src/lib/QualNota.svelte`, `src/lib/detector.ts`,
   `src/lib/escuta.ts`, `src/lib/afinador.ts`, `tests/detector.test.ts`, `tests/escuta.test.ts`. **PRs #172, #180 (v0.3.3-rc4) e #188.**
 - **Pendente:** calibrar com gravações reais do responsável; fone Bluetooth; comparar com a nota da partitura (a futura I-36). Achados da revisão de 2026-12-02: o **metrônomo continua tocando quando "Ouvir" liga** (`QualNota.svelte` para o hino e o tom, não o metrônomo; sem fone vira nota falsa no medidor [I]) e não há e2e que toque em "Ouvir"; a histerese da palavra "afinado" fica para a I-50; o app já sabe se há fone (`foneConectado()`), o que reabre "ouvir com o tom soando, de fone" (decisão do responsável).
 
 ## I-37 — Busca inteligente
 - **O que virou:** a busca acha por número (o exato fica no topo, o prefixo vem limitado), título, autoria, palavras da letra e tom (por
   botões), com o índice guardado; o número deixa de ser a chave única antes de entrar um segundo acervo.
-- **Onde:** [`../ideia-busca-inteligente.md`](ideia-busca-inteligente.md), `src/lib/busca-hinos.ts`, `src/lib/busca-texto.ts`,
+- **Onde:** [`archive/ideia-busca-inteligente.md`](archive/ideia-busca-inteligente.md), `src/lib/busca-hinos.ts`, `src/lib/busca-texto.ts`,
   `src/lib/busca-tom.ts`, `src/lib/busca-normalizar.ts`, `tests/busca-hinos.test.ts`. **PR #177** (índice guardado na #211).
 - **Pendente:** testar no aparelho com o hinário completo.
 
 ## I-38 — Gravar com contexto
 - **O que virou:** cada gravação guarda um `contexto` versionado do que tocava no fone ao começar (metrônomo ou hino, com vozes,
   andamento e tom); o card mostra e o envio leva um texto curto em pt, en ou es (texto do envio, nome do arquivo e área de transferência).
-- **Onde:** [`../ideia-gravacao-com-contexto.md`](ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, `src/lib/contexto-texto.ts`,
+- **Onde:** [`archive/ideia-gravacao-com-contexto.md`](archive/ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, `src/lib/contexto-texto.ts`,
   `tests/contexto.test.ts`. **PRs #180 e #233.**
 - **Pendente:** qual canal o professor de fato vê em cada app de mensagem.
 
@@ -281,7 +281,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 ## I-41 — Suavizar o movimento do "Qual nota é essa?"
 - **O que virou:** um suavizador puro (média exponencial dos cents, `τ` = 150 ms, salta na troca de nota e na volta do silêncio), uma
   transição de ~60 ms só na bola, o número com zona morta de 1,5 cent e o leitor de tela com o mesmo valor calmo.
-- **Onde:** [`../ideia-suavizar-afinador.md`](ideia-suavizar-afinador.md), `src/lib/suavizador.ts`, `src/lib/QualNota.svelte`,
+- **Onde:** [`archive/ideia-suavizar-afinador.md`](archive/ideia-suavizar-afinador.md), `src/lib/suavizador.ts`, `src/lib/QualNota.svelte`,
   `tests/suavizador.test.ts`. **PR #186.**
 - **Pendente:** ajustar os números no aparelho (trompete); a mediana maior e a histerese da palavra, só se o responsável pedir.
 
@@ -301,7 +301,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
   `biblioteca-musical-pacotes`. Em Ajustes, um resumo com chevron abre a lista com interruptores e um botão único que baixa e atualiza.
   Na aba Partitura, botões trocam o instrumento sem sair do hino. O app guarda o SHA-256 instalado de cada tom e avisa "Atualização
   disponível" quando o manifesto embutido traz outro.
-- **Onde:** [`../ideia-partituras-por-instrumento.md`](ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](pacote-de-partituras.md),
+- **Onde:** [`archive/ideia-partituras-por-instrumento.md`](archive/ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](pacote-de-partituras.md),
   `src/lib/partituras/` (`manifesto.json`, `versoes.svelte.ts`, `escolha.svelte.ts`, `armaduras.json`), `tests/partituras-atualizacao.test.ts`,
   `tests/escolha-do-tom.test.ts`. **PRs #341, #344, #347, #355, #358 e #362.**
 - **Pendente:** o aviso só aparece com uma versão nova do app (sem manifesto remoto: I-25); confirmar com o Enéias a autorização dos 6 tons além do Dó (I-30).

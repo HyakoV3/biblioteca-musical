@@ -1089,7 +1089,7 @@ Escolher o instrumento por tonalidade (as 12) no cartão "Fixar o meu instrument
 
 ### Leitura
 - Parece pequeno: `notaEscrita` já só soma um número de semitons, então o tipo passa de 4 nomes para um valor de 0 a 11, mais a lista de opções e o que o cartão guarda.
-- O trabalho está no rótulo ("Si♭" sozinho engana: trombone em clave de fá, sax tenor etc.) e na gaita, que é "em Sol" porque a escala dela começa em Sol, o que **não** é transposição de partitura. A tabela de transposições e o rótulo por instrumento já estão em [`ideia-detectar-nota-tocada.md`](ideia-detectar-nota-tocada.md) (seção "Transposição").
+- O trabalho está no rótulo ("Si♭" sozinho engana: trombone em clave de fá, sax tenor etc.) e na gaita, que é "em Sol" porque a escala dela começa em Sol, o que **não** é transposição de partitura. A tabela de transposições e o rótulo por instrumento já estão em [`archive/ideia-detectar-nota-tocada.md`](archive/ideia-detectar-nota-tocada.md) (seção "Transposição").
 
 ### Perguntas em aberto
 1. O que se espera da gaita: dizer em qual gaita tocar cada hino, ou só ler a nota?
