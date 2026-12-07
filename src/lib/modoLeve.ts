@@ -26,6 +26,7 @@ function normalizar(o: unknown): PrefLeve {
 
 /** A preferência guardada; sem nada (ou com lixo), tudo desligado. */
 export function lerModoLeve(): PrefLeve {
+  if (emMemoria) return emMemoria;
   try {
     return normalizar(JSON.parse(localStorage.getItem(CHAVE_MODO_LEVE) ?? "null"));
   } catch {
@@ -33,11 +34,15 @@ export function lerModoLeve(): PrefLeve {
   }
 }
 
+/** A escolha da sessão quando o armazenamento recusa (cheio ou indisponível): vale até fechar o app, como as outras preferências, e a tela e o som seguem de acordo. */
+let emMemoria: PrefLeve | null = null;
+
 function salvar(p: PrefLeve): void {
   try {
     localStorage.setItem(CHAVE_MODO_LEVE, JSON.stringify(p));
+    emMemoria = null;
   } catch {
-    // sem armazenamento: o modo volta ao padrão (desligado) na próxima abertura
+    emMemoria = p; // fora da sessão, o modo volta ao padrão (desligado) na próxima abertura
   }
 }
 

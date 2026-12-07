@@ -23,6 +23,8 @@ beforeEach(() => {
       guardado.set(k, v);
     },
   });
+  definirModoLeve(false); // uma gravação bem-sucedida solta a escolha da sessão que um teste anterior deixou em memória (armazenamento falho)
+  guardado.clear();
   // O falso do sintetizador, agora guardando as opções que o app passa ao construtor.
   vi.stubGlobal(
     "AudioContext",
@@ -57,10 +59,16 @@ describe("a preferência do modo leve", () => {
     dispensarSugestao();
     expect(lerModoLeve()).toEqual({ ligado: false, dispensado: true });
   });
-  it("sem armazenamento (ler e gravar falham), nada lança e o modo fica desligado", () => {
+  it("sem armazenamento (ler e gravar falham), nada lança e a escolha vale na sessão", () => {
     falharArmazenamento = true;
     expect(() => definirModoLeve(true)).not.toThrow();
+    expect(lerModoLeve()).toEqual({ ligado: true, dispensado: true });
+    expect(modoLeveLigado()).toBe(true);
     expect(() => dispensarSugestao()).not.toThrow();
+    expect(lerModoLeve()).toEqual({ ligado: true, dispensado: true });
+  });
+  it("sem armazenamento e sem escolha, o modo fica desligado", () => {
+    falharArmazenamento = true;
     expect(lerModoLeve()).toEqual({ ligado: false, dispensado: false });
   });
 });
@@ -162,6 +170,9 @@ describe("o limite de vozes com instrumento gravado", () => {
   it("vozes sintetizadas não gastam o limite", () => {
     const mistos = ["orgao", "real_orgao_tirantes", "orgao", "real_orgao_tirantes"];
     expect([...vozesComGravado({ instrumentos: mistos, quantas: 4, limite: 1 })]).toEqual([1]);
+  });
+  it("a voz vazia não gasta o limite: vale a próxima que tem notas", () => {
+    expect([...vozesComGravado({ instrumentos: pedidos, quantas: 4, limite: 2, comNotas: (i) => i !== 0 })]).toEqual([1, 2]);
   });
   it("limite 0 e instrumentos ausentes não quebram", () => {
     expect(vozesComGravado({ instrumentos: [], quantas: 3, limite: 0 }).size).toBe(0);

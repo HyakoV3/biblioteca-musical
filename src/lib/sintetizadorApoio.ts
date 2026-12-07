@@ -49,11 +49,14 @@ export function montarCadeia(ctx: AudioContext, { vozes, volumes }: { vozes: Voz
   return { mestre, ganhos };
 }
 
-/** As vozes que podem carregar instrumento gravado: todas sem `limite`; com ele (modo leve), só as `limite` primeiras que pedem um (as outras tocam sintetizadas). */
-export function vozesComGravado({ instrumentos, quantas, limite }: { instrumentos: readonly (string | undefined)[]; quantas: number; limite?: number }): Set<number> {
+/**
+ * As vozes que podem carregar instrumento gravado: todas sem `limite`; com ele (modo leve), só as `limite` primeiras que pedem um (as outras tocam sintetizadas). `comNotas` tira do páreo a voz
+ * vazia, que não ocuparia vaga nenhuma de verdade.
+ */
+export function vozesComGravado({ instrumentos, quantas, limite, comNotas = () => true }: { instrumentos: readonly (string | undefined)[]; quantas: number; limite?: number; comNotas?: (voz: number) => boolean }): Set<number> {
   const pedem = Array.from({ length: quantas }, (_, i) => i).filter((i) => {
     const id = instrumentos[i];
-    return !!id && ehRealista(id);
+    return !!id && ehRealista(id) && comNotas(i);
   });
   return new Set(limite === undefined ? pedem : pedem.slice(0, limite));
 }
@@ -61,7 +64,7 @@ export function vozesComGravado({ instrumentos, quantas, limite }: { instrumento
 /** Instrumentos gravados: carrega antes de marcar o início (a primeira vez demora; depois ficam guardados). `null` na voz que toca sintetizada. */
 export function carregarGravados(reais: Gravados, ctx: AudioContext, pedido: { vozes: Voz[]; opcoes: Opcoes; ganhos: GainNode[]; limite?: number }): Promise<(InstrumentoGravado | null)[]> {
   const { vozes, opcoes, ganhos } = pedido;
-  const permitidas = vozesComGravado({ instrumentos: opcoes.instrumentos, quantas: vozes.length, limite: pedido.limite });
+  const permitidas = vozesComGravado({ instrumentos: opcoes.instrumentos, quantas: vozes.length, limite: pedido.limite, comNotas: (i) => vozes[i]!.notas.length > 0 });
   return Promise.all(
     vozes.map((_, i) => {
       const instrumento = opcoes.instrumentos[i];

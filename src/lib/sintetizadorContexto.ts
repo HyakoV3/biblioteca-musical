@@ -52,17 +52,16 @@ export class ContextoDoSintetizador {
     return this.ctx;
   }
 
-  /** Quantas vozes podem carregar instrumento gravado: no modo leve, `LIMITE_GRAVADOS_LEVE`; fora dele, sem limite. */
-  protected limiteDeGravados(): number | undefined {
-    return this.leveDoCtx ? LIMITE_GRAVADOS_LEVE : undefined;
-  }
-
-  /** O contexto de áudio pronto para agendar: refeito se a saída mudou, retomado (ou, com a partida pausada, suspenso). */
-  protected async contextoPronto(partida: Partida): Promise<AudioContext> {
+  /**
+   * O contexto de áudio pronto para agendar: refeito se a saída mudou, retomado (ou, com a partida pausada, suspenso). Devolve junto quantas vozes podem carregar instrumento gravado (no modo
+   * leve, `LIMITE_GRAVADOS_LEVE`; fora dele, sem limite), lido do modo com que ESTE contexto nasceu: outra chamada pode refazer o contexto durante a espera.
+   */
+  protected async contextoPronto(partida: Partida): Promise<{ ctx: AudioContext; limite: number | undefined }> {
     // O contexto desta chamada fica numa constante: durante a espera (até o prazo) outra chamada pode trocar ou descartar `this.ctx`, e aqui só mexemos no que é nosso.
     const meu = this.contextoVigente();
+    const limite = this.leveDoCtx ? LIMITE_GRAVADOS_LEVE : undefined;
     const falha = await retomarOuSuspender(meu, partida);
-    if (!falha) return meu;
+    if (!falha) return { ctx: meu, limite };
     if (this.ctx === meu) this.descartarContexto(); // o contexto morto não serve a uma nova tentativa: o próximo "Tocar" cria outro
     else void meu.close().catch(() => {}); // outra chamada já trocou o contexto: só fecha o nosso, sem tocar no dela
     throw new Error("o contexto de áudio não está rodando", { cause: falha.motivo });
