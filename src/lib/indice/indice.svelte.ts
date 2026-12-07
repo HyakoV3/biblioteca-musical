@@ -59,7 +59,7 @@ export const indice = {
    * Consulta o índice, se ainda não consultou hoje. Devolve `true` se trouxe um índice novo. Nunca lança: qualquer falha (rede, tamanho, JSON,
    * formato) é silenciosa e deixa tudo como estava. `baixar` e `agora` existem para o teste.
    */
-  async verificar(baixar: (url: string) => Promise<Uint8Array> = (u) => baixarZip(u, 4096, undefined, TEMPO_DO_INDICE_MS, { limite: LIMITE_DO_INDICE_BYTES, totalMs: TEMPO_DO_INDICE_MS }), agora: number = Date.now()): Promise<boolean> {
+  async verificar(baixar: (url: string) => Promise<Uint8Array> = (u) => baixarZip({ url: u, estimativa: 4096 }, { semDadosMs: TEMPO_DO_INDICE_MS, limite: LIMITE_DO_INDICE_BYTES, totalMs: TEMPO_DO_INDICE_MS }), agora: number = Date.now()): Promise<boolean> {
     if (emCurso || !devePerguntar(agora, ultimaTentativa())) return false;
     emCurso = true;
     try {

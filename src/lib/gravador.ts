@@ -62,7 +62,7 @@ export class Gravador extends CapturaDoMicrofone {
     this.tipo = recorder.mimeType || preferido || "";
     this.pedacos = [];
     this.fim = 0;
-    ligarOuvintes(recorder, mic, this.nos ? this.medidor.contexto : null, (d) => guardarPedaco(this.pedacos, d, this.aoPedaco), () => this.interrompida());
+    ligarOuvintes({ recorder, mic, ctxComFiltro: this.nos ? this.medidor.contexto : null }, { receber: (dado) => guardarPedaco({ pedacos: this.pedacos, aoPedaco: this.aoPedaco }, dado), interrompida: () => this.interrompida() });
     recorder.start(1000); // um pedaço por segundo: uma queda no meio ainda deixa o que já foi gravado
     this.inicio = performance.now();
     rastro(`gravando (${this.tipo || "formato do navegador"}, filtro ${aplicado})`);

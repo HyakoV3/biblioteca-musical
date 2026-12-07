@@ -3,7 +3,7 @@
 // pausa dele é `ctx.suspend()`: um tom no mesmo contexto calaria justamente ao pausar o hino. Aqui só se reaproveita o PERFIL do timbre
 // (harmônicos e tempos de entrada e saída), nunca o contexto.
 import { INSTRUMENTOS } from "./instrumentos";
-import { criarContexto } from "./saidaAudio";
+import { criarContexto, criarOnda } from "./saidaAudio";
 
 const PERFIL = INSTRUMENTOS.orgao_suave;
 /** Ganho fixo do tom (30% do fundo de escala: forte o bastante e sem estourar). Não há controle de volume na tela: quem ajusta é o volume de
@@ -75,7 +75,7 @@ export class TomSustentado {
     // Enquanto o áudio iniciava, a pessoa pode ter parado, saído da aba (fechar) ou pedido outra nota: esta já não vale (nem num contexto que vai fechar).
     if (minha !== this.geracao || this.ctx !== ctx) return;
     this.soltar();
-    this.onda ??= ctx.createPeriodicWave(new Float32Array(PERFIL.harmonicos.length), Float32Array.from(PERFIL.harmonicos));
+    this.onda ??= criarOnda(ctx, PERFIL.harmonicos);
     const { osc, env, agora } = criarNota(ctx, { onda: this.onda, frequencia });
     if (import.meta.env.DEV) exporSonda(ctx, env, { tocando: () => this.tocando, frequencia: () => this.hz });
     osc.start(agora);

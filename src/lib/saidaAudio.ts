@@ -72,3 +72,6 @@ export function criarContexto(): AudioContext {
   ouvintes.forEach(avisarOuvinte); // quem escuta é só a tela de Ajustes
   return ctx;
 }
+
+/** Uma onda periódica só de harmônicos (sem parte imaginária), no contexto dado. */
+export const criarOnda = (ctx: BaseAudioContext, harmonicos: number[]): PeriodicWave => ctx.createPeriodicWave(new Float32Array(harmonicos.length), Float32Array.from(harmonicos));

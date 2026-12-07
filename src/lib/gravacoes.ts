@@ -67,7 +67,7 @@ export class Gravacoes extends SessoesDasGravacoes {
     const meta = novaMeta(blob, tipo, segundos, { contexto, filtro });
     // Com `sessao` (a gravação que veio dos pedaços), a sessão sai NA MESMA transação: se o app cair entre uma coisa e outra, a próxima abertura não recupera uma segunda cópia do que já está guardado.
     if (sessao) this.encerradas.add(sessao);
-    await transacao(banco, sessao ? ["meta", "blobs", "sessoes", "pedacos"] : ["meta", "blobs"], "readwrite", (t) => {
+    await transacao({ banco, lojas: sessao ? ["meta", "blobs", "sessoes", "pedacos"] : ["meta", "blobs"], modo: "readwrite" }, (t) => {
       guardarArquivo(t, { meta, dados });
       if (sessao) removerSessao(t, sessao);
     });
@@ -84,7 +84,7 @@ export class Gravacoes extends SessoesDasGravacoes {
     const banco = await this.banco();
     // CUIDADO: dentro desta função só se pode esperar pedidos do IndexedDB. Qualquer outro `await` (um `tick`, um `fetch`, um `setTimeout`) deixa a transação terminar sozinha,
     // e o `put` abaixo daria `TransactionInactiveError`.
-    return transacao(banco, ["meta"], "readwrite", async (t) => {
+    return transacao({ banco, lojas: ["meta"], modo: "readwrite" }, async (t) => {
       const loja = t.objectStore("meta");
       const atual = (await pedido(loja.get(id))) as MetaGravacao | undefined;
       if (!atual) return null;
@@ -96,7 +96,7 @@ export class Gravacoes extends SessoesDasGravacoes {
 
   async apagar(id: string): Promise<void> {
     const banco = await this.banco();
-    await transacao(banco, ["meta", "blobs"], "readwrite", (t) => {
+    await transacao({ banco, lojas: ["meta", "blobs"], modo: "readwrite" }, (t) => {
       t.objectStore("meta").delete(id);
       t.objectStore("blobs").delete(id);
     });
@@ -106,18 +106,18 @@ export class Gravacoes extends SessoesDasGravacoes {
   async atualizarVarias(ids: readonly string[], mudancas: Mudancas): Promise<MetaGravacao[]> {
     const banco = await this.banco();
     // Mesma regra de `atualizar`: só se espera pedidos do IndexedDB aqui dentro.
-    return transacao(banco, ["meta"], "readwrite", (t) => atualizarIdsNa(t, { ids, mudancas }));
+    return transacao({ banco, lojas: ["meta"], modo: "readwrite" }, (t) => atualizarIdsNa(t, { ids, mudancas }));
   }
 
   /** Apaga várias (metadados e áudio) numa transação só: ou saem todas ou nenhuma. */
   async apagarVarias(ids: readonly string[]): Promise<void> {
     const banco = await this.banco();
-    await transacao(banco, ["meta", "blobs"], "readwrite", (t) => apagarIdsNa(t, ids));
+    await transacao({ banco, lojas: ["meta", "blobs"], modo: "readwrite" }, (t) => apagarIdsNa(t, ids));
   }
 
   async apagarTodas(): Promise<void> {
     const banco = await this.banco();
-    await transacao(banco, ["meta", "blobs"], "readwrite", (t) => {
+    await transacao({ banco, lojas: ["meta", "blobs"], modo: "readwrite" }, (t) => {
       t.objectStore("meta").clear();
       t.objectStore("blobs").clear();
     });

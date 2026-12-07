@@ -42,13 +42,13 @@ export class ConsultasDasGravacoes extends BaseDasGravacoes {
   /** Uma página da lista, da mais nova para a mais antiga, começando depois de `antes` (ou do começo). `temMais` diz se há outra página. */
   async listar(limite: number = TAMANHO_DA_PAGINA, antes?: Posicao): Promise<Pagina> {
     const banco = await this.banco();
-    return transacao(banco, ["meta"], "readonly", (t) => varrerPagina(t, { limite, antes }));
+    return transacao({ banco, lojas: ["meta"], modo: "readonly" }, (t) => varrerPagina(t, { limite, antes }));
   }
 
   /** Todos os metadados, da mais nova para a mais antiga (o áudio fica de fora: `meta` é leve). Uma leitura só, pelo índice `porData`, no lugar de um cursor por página. */
   async listarTodas(): Promise<MetaGravacao[]> {
     const banco = await this.banco();
-    return transacao(banco, ["meta"], "readonly", async (t) => {
+    return transacao({ banco, lojas: ["meta"], modo: "readonly" }, async (t) => {
       const lidas = (await pedido(t.objectStore("meta").index("porData").getAll())) as MetaGravacao[];
       return lidas.reverse().map(normalizarMeta); // o índice vai da mais antiga para a mais nova; nome e estrela lidos do banco são validados
     });
@@ -57,7 +57,7 @@ export class ConsultasDasGravacoes extends BaseDasGravacoes {
   /** O arquivo de áudio de uma gravação, ou nulo se não existe mais. */
   async blob(id: string): Promise<Blob | null> {
     const banco = await this.banco();
-    return transacao(banco, ["blobs"], "readonly", async (t) => {
+    return transacao({ banco, lojas: ["blobs"], modo: "readonly" }, async (t) => {
       const v = (await pedido(t.objectStore("blobs").get(id))) as Guardado | undefined;
       return v ? paraBlob(v) : null;
     });
@@ -66,6 +66,6 @@ export class ConsultasDasGravacoes extends BaseDasGravacoes {
   /** Quantas gravações há e quanto espaço ocupam (soma dos tamanhos dos arquivos). */
   async resumo(): Promise<Resumo> {
     const banco = await this.banco();
-    return transacao(banco, ["meta"], "readonly", contarArquivos);
+    return transacao({ banco, lojas: ["meta"], modo: "readonly" }, contarArquivos);
   }
 }

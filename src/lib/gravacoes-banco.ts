@@ -45,7 +45,7 @@ function rodar<T>(t: IDBTransaction, fn: (t: IDBTransaction) => Promise<T> | T, 
 }
 
 /** Roda `fn` numa transação e devolve o que ela devolver DEPOIS de a transação terminar de verdade (confirmada); qualquer erro ou cota estourada rejeita. */
-export function transacao<T>(banco: IDBDatabase, lojas: string[], modo: IDBTransactionMode, fn: (t: IDBTransaction) => Promise<T> | T): Promise<T> {
+export function transacao<T>({ banco, lojas, modo }: { banco: IDBDatabase; lojas: string[]; modo: IDBTransactionMode }, fn: (t: IDBTransaction) => Promise<T> | T): Promise<T> {
   return new Promise((ok, falha) => {
     let resultado: T;
     const t = banco.transaction(lojas, modo);

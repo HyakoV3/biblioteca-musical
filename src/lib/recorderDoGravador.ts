@@ -73,7 +73,7 @@ export function pararSemAvisar(g: MediaRecorder): void {
  * Liga os avisos do gravador e do microfone: `receber` a cada pedaço, `interrompida` quando o gravador dá erro, o SISTEMA tira o microfone, ou (com filtro,
  * passando o contexto em `ctxComFiltro`) o contexto de áudio para: a gravação sairia muda sem o microfone cair.
  */
-export function ligarOuvintes(recorder: MediaRecorder, mic: MediaStream, ctxComFiltro: AudioContext | null, receber: (dado: Blob) => void, interrompida: () => void): void {
+export function ligarOuvintes({ recorder, mic, ctxComFiltro }: { recorder: MediaRecorder; mic: MediaStream; ctxComFiltro: AudioContext | null }, { receber, interrompida }: { receber: (dado: Blob) => void; interrompida: () => void }): void {
   recorder.ondataavailable = (e) => receber(e.data);
   recorder.onerror = interrompida;
   // `stop()` da trilha (o nosso) não dispara "ended"; este evento só chega quando o SISTEMA tira o microfone.
@@ -83,7 +83,7 @@ export function ligarOuvintes(recorder: MediaRecorder, mic: MediaStream, ctxComF
 }
 
 /** Guarda o pedaço que chegou (se não vazio) e avisa `aoPedaco` com o número dele; uma falha de quem avisa não atrapalha a gravação. */
-export function guardarPedaco(pedacos: Blob[], dado: Blob, aoPedaco: ((indice: number, pedaco: Blob) => void) | null): void {
+export function guardarPedaco({ pedacos, aoPedaco }: { pedacos: Blob[]; aoPedaco: ((indice: number, pedaco: Blob) => void) | null }, dado: Blob): void {
   if (dado.size === 0) return;
   const indice = pedacos.length;
   pedacos.push(dado);

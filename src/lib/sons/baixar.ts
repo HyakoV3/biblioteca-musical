@@ -3,6 +3,7 @@
 // endereço do servidor dos sons.
 import { fetch as fetchNativo } from "@tauri-apps/plugin-http";
 import { juntar } from "../bytes";
+import { criarControle, type Controle } from "./baixarControle";
 import { ErroPacote, LIMITE_ZIP } from "./extrair";
 
 /** Quanto tempo a conexão pode demorar a abrir, e quanto a rede pode ficar sem entregar nenhum pedaço antes de o download ser abortado. */
@@ -15,67 +16,16 @@ export const TEMPO_SEM_DADOS_MS = 30_000;
  * que trava deixaria a tela em "baixando" para sempre).
  */
 export async function baixarZip(
-  url: string,
-  estimativa: number,
-  aoProgredir?: (fracao: number) => void,
-  semDadosMs: number = TEMPO_SEM_DADOS_MS,
-  /** Teto do que se aceita baixar, em bytes (passado dele, recusa e solta a conexão) e prazo TOTAL em ms (sem prazo total, só o relógio de "nenhum dado" vale). */
-  opcoes: { limite?: number; totalMs?: number } = {},
+  { url, estimativa }: { url: string; estimativa: number },
+  /** `limite`: teto do que se aceita baixar, em bytes (passado dele, recusa e solta a conexão); `totalMs`: prazo TOTAL em ms (sem ele, só o relógio de "nenhum dado" vale). */
+  { aoProgredir, semDadosMs = TEMPO_SEM_DADOS_MS, limite = LIMITE_ZIP, totalMs }: { aoProgredir?: (fracao: number) => void; semDadosMs?: number; limite?: number; totalMs?: number } = {},
 ): Promise<Uint8Array> {
-  const controle = criarControle({ semDadosMs, limite: opcoes.limite ?? LIMITE_ZIP, totalMs: opcoes.totalMs });
+  const controle = criarControle({ semDadosMs, limite, totalMs });
   try {
     return await baixarComControle({ url, estimativa, aoProgredir, controle });
   } finally {
     controle.encerrar();
   }
-}
-
-/** Monta o aborto, a corrida contra o tempo estourado e o relógio de "nenhum dado" (já armado, esperando a primeira resposta). */
-function criarControle({ semDadosMs, limite, totalMs }: { semDadosMs: number; limite: number; totalMs?: number }): Controle {
-  const aborto = new AbortController();
-  let relogio: ReturnType<typeof setTimeout> | undefined;
-  let comResposta = false; // a mensagem diz se o servidor nunca respondeu ou se respondeu e parou de mandar dados
-  const estouro = criarEstouro(aborto.signal, () => (comResposta ? `sem dados por ${semDadosMs / 1000} s` : `sem resposta do servidor em ${semDadosMs / 1000} s`));
-  const armar = () => {
-    clearTimeout(relogio);
-    relogio = setTimeout(() => aborto.abort(), semDadosMs);
-  };
-  armar();
-  const total = totalMs === undefined ? undefined : setTimeout(() => aborto.abort(), totalMs);
-  return {
-    limite,
-    signal: aborto.signal,
-    estouro,
-    armar,
-    aoResponder: () => {
-      comResposta = true;
-    },
-    encerrar: () => {
-      clearTimeout(relogio);
-      clearTimeout(total);
-      aborto.abort(); // solta a conexão em qualquer saída (erro de HTTP, tamanho recusado...); depois de um download completo não tem efeito
-    },
-  };
-}
-
-/** Rejeita quando o tempo estoura: serve de corrida contra `fetch` e `read`, que podem nunca responder. */
-function criarEstouro(signal: AbortSignal, motivo: () => string): Promise<never> {
-  const estouro = new Promise<never>((_, rejeitar) => {
-    signal.addEventListener("abort", () => rejeitar(new ErroPacote("rede", motivo())));
-  });
-  estouro.catch(() => {}); // sem ninguém esperando, a rejeição não pode virar erro solto
-  return estouro;
-}
-
-/** O que `baixarZip` entrega ao download: o sinal de aborto, a corrida contra o tempo estourado e os ganchos do relógio. */
-interface Controle {
-  /** Teto do download, em bytes. */
-  limite: number;
-  signal: AbortSignal;
-  estouro: Promise<never>;
-  armar: () => void;
-  aoResponder: () => void;
-  encerrar: () => void;
 }
 
 /** O que `baixarZip` pede ao download. */

@@ -12,7 +12,7 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
   async abrirSessao(tipo: string, { contexto, filtro }: { contexto?: ContextoGravacao | null; filtro?: FiltroDeRuido } = {}): Promise<string> {
     const banco = await this.banco();
     const sessao: SessaoAberta = { id: novoId(), criadaEm: Date.now(), tipo, ...camposOpcionais(contexto, filtro) };
-    await transacao(banco, ["sessoes"], "readwrite", (t) => {
+    await transacao({ banco, lojas: ["sessoes"], modo: "readwrite" }, (t) => {
       t.objectStore("sessoes").put(sessao);
     });
     return sessao.id;
@@ -25,7 +25,7 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
     const banco = await this.banco();
     if (this.encerradas.has(sessao)) return; // conferido de novo: a espera pelo banco pode ter passado do fechamento
     const registro = { dados };
-    await transacao(banco, ["pedacos"], "readwrite", (t) => {
+    await transacao({ banco, lojas: ["pedacos"], modo: "readwrite" }, (t) => {
       t.objectStore("pedacos").put(registro, [sessao, indice]);
     });
   }
@@ -34,7 +34,7 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
   async descartarSessao(sessao: string): Promise<void> {
     this.encerradas.add(sessao);
     const banco = await this.banco();
-    await transacao(banco, ["sessoes", "pedacos"], "readwrite", (t) => removerSessao(t, sessao));
+    await transacao({ banco, lojas: ["sessoes", "pedacos"], modo: "readwrite" }, (t) => removerSessao(t, sessao));
   }
 
   /**
@@ -69,7 +69,7 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
     const dados = meta ? await blob.arrayBuffer() : null;
     const arquivo = meta && dados ? { meta, dados } : null;
     // Numa transação só: a gravação entra e a sessão sai (ou nada muda, e a próxima abertura tenta de novo).
-    await transacao(banco, ["meta", "blobs", "sessoes", "pedacos"], "readwrite", (t) => {
+    await transacao({ banco, lojas: ["meta", "blobs", "sessoes", "pedacos"], modo: "readwrite" }, (t) => {
       if (arquivo) guardarArquivo(t, arquivo);
       removerSessao(t, s.id);
     });
@@ -80,13 +80,13 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
 
 /** Os registros das sessões que estão abertas no banco. */
 async function sessoesAbertas(banco: IDBDatabase): Promise<SessaoAberta[]> {
-  return (await transacao(banco, ["sessoes"], "readonly", (t) => pedido(t.objectStore("sessoes").getAll()))) as SessaoAberta[];
+  return (await transacao({ banco, lojas: ["sessoes"], modo: "readonly" }, (t) => pedido(t.objectStore("sessoes").getAll()))) as SessaoAberta[];
 }
 
 /** Os pedaços de uma sessão, na ordem, juntados num arquivo (do tipo da sessão); devolve também quantos eram. */
 async function juntarPedacos(banco: IDBDatabase, s: SessaoAberta): Promise<{ blob: Blob; pedacos: number }> {
   const faixa = faixaDaSessao(s.id);
-  const guardados = (await transacao(banco, ["pedacos"], "readonly", (t) => pedido(t.objectStore("pedacos").getAll(faixa)))) as { dados: ArrayBuffer }[];
+  const guardados = (await transacao({ banco, lojas: ["pedacos"], modo: "readonly" }, (t) => pedido(t.objectStore("pedacos").getAll(faixa)))) as { dados: ArrayBuffer }[];
   const blob = new Blob(
     guardados.map((p) => p.dados),
     { type: s.tipo },

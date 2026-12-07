@@ -7,7 +7,7 @@ import { OCIOSO, andamentoEm, codigoDoErro, emCurso, type Andamento } from "./an
 import { ErroPacote, extrairEConferir } from "./extrair";
 import { somQueVale } from "../indice/indice";
 import { indice } from "../indice/indice.svelte";
-import { sha256Hex } from "./sha256";
+import { gravarArquivos } from "./gravarPacote";
 import { MANIFESTO } from "./manifesto";
 import { bytesParaBaixar, type PacoteSom } from "./tipos";
 
@@ -58,20 +58,14 @@ const achar = (id: string): PacoteSom => {
   return p;
 };
 
-/** Grava um arquivo no Cache com o SHA-256 calculado dos bytes; devolve o nome (para a lista do que já foi gravado). */
-async function gravarUm(nome: string, dados: Uint8Array): Promise<string> {
-  await armazenamento.guardar(nome, { dados, sha256: await sha256Hex(dados) });
-  return nome;
-}
-
-async function gravarArquivos(arquivos: Map<string, Uint8Array>) {
-  const gravados: string[] = [];
-  try {
-    for (const [nome, dados] of arquivos) gravados.push(await gravarUm(nome, dados));
-  } catch (e) {
-    await armazenamento.apagar(gravados).catch(() => undefined); // não deixa um pacote pela metade
-    throw new ErroPacote("armazenamento", String(e));
-  }
+/** Baixa o zip do pacote (com o progresso), confere e grava no Cache API. */
+async function trazer(id: string, pacote: PacoteSom) {
+  const alvo = { url: pacote.url, estimativa: bytesParaBaixar(pacote) };
+  const zip = await baixarZip(alvo, { aoProgredir: (f) => void (andamentos[id] = andamentoEm("baixando", f)) });
+  andamentos[id] = andamentoEm("conferindo", 1);
+  const arquivos = await extrairEConferir(zip, pacote);
+  andamentos[id] = andamentoEm("instalando"); // gravar no Cache API pode demorar em pacote grande
+  await gravarArquivos(arquivos);
 }
 
 async function baixar(id: string) {
@@ -81,11 +75,7 @@ async function baixar(id: string) {
   try {
     if (!armazenamento.disponivel()) throw new ErroPacote("armazenamento", "o aparelho não oferece o Cache API");
     await armazenamento.pedirPersistencia();
-    const zip = await baixarZip(pacote.url, bytesParaBaixar(pacote), (f) => (andamentos[id] = andamentoEm("baixando", f)));
-    andamentos[id] = andamentoEm("conferindo", 1);
-    const arquivos = await extrairEConferir(zip, pacote);
-    andamentos[id] = andamentoEm("instalando"); // gravar no Cache API pode demorar em pacote grande
-    await gravarArquivos(arquivos);
+    await trazer(id, pacote);
     await atualizar();
     andamentos[id] = OCIOSO;
   } catch (e) {
