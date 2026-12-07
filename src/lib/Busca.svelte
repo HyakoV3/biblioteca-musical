@@ -15,6 +15,7 @@
     fino = false,
     previa = $bindable(null),
     rotulo,
+    laco,
   }: {
     decorrido: number;
     duracao: number;
@@ -27,13 +28,16 @@
     previa?: number | null;
     /** O nome acessível da barra; o padrão é o genérico "Progresso da reprodução". */
     rotulo?: string;
+    /** I-16: o trecho que repete, em segundos (a mesma régua de `decorrido`): desenha a faixa dele na barra e entra no texto lido. */
+    laco?: { inicio: number; fim: number };
   } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
   const mostrado = $derived(previa ?? decorrido);
   const maximo = $derived(Math.max(1, Math.ceil(Number.isFinite(duracao) ? duracao : 0)));
-  const valorTexto = $derived(t("player.progresso", { atual: formatarTempo(mostrado), total: formatarTempo(duracao) }));
+  const progresso = $derived(t("player.progresso", { atual: formatarTempo(mostrado), total: formatarTempo(duracao) }));
+  const valorTexto = $derived(laco ? `${progresso}, ${t("audio.laco_repetindo", { inicio: formatarTempo(laco.inicio), fim: formatarTempo(laco.fim) })}` : progresso);
 
   function soltou(e: Event) {
     const v = Number((e.currentTarget as HTMLInputElement).value);
@@ -44,6 +48,7 @@
 
 <div class="busca" class:fino class:desabilitado={!habilitado} style:--f={fracao(mostrado, duracao)}>
   <div class="trilho"><div class="preenchido"></div></div>
+  {#if laco}<span class="faixa-laco" aria-hidden="true" style:--li={fracao(laco.inicio, duracao)} style:--lf={fracao(laco.fim, duracao)}></span>{/if}
   {#if !fino}<span class="ponto" aria-hidden="true"></span>{/if}
   <input
     class="busca-entrada"
@@ -82,6 +87,16 @@
     width: var(--ponto); height: var(--ponto); box-sizing: border-box; border-radius: 50%;
     background: var(--ouro-linha); border: 0.1875rem solid var(--superficie); box-shadow: 0 0 0 0.0625rem var(--ouro-linha);
   }
+
+  /* I-16: a faixa do trecho que repete, por cima da trilha. Não é só cor: uma moldura (contorno no `--texto`, que contrasta em todos os temas,
+     inclusive o Alto contraste) com as pontas mais grossas marca o início e o fim; no miniplayer, mais baixa, cabe no fio. Começa e termina onde o
+     preenchimento estaria nesses pontos. */
+  .faixa-laco {
+    position: absolute; top: 50%; height: 1rem; margin-top: -0.5rem; pointer-events: none; box-sizing: border-box;
+    left: calc(var(--ponto) / 2 + (100% - var(--ponto)) * var(--li)); width: calc((100% - var(--ponto)) * (var(--lf) - var(--li)));
+    border: 0.125rem solid var(--texto); border-inline-width: 0.25rem; border-radius: 0.25rem;
+  }
+  .fino .faixa-laco { height: 0.75rem; margin-top: -0.375rem; border-width: 0.0625rem; border-inline-width: 0.1875rem; border-radius: 0.125rem; }
 
   .busca-entrada { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
   /* O toque e o arraste são mapeados pela geometria do polegar NATIVO (transparente). Com o mesmo tamanho do ponto desenhado, o

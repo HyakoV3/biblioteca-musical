@@ -17,6 +17,8 @@
   import { TRANSPOSICAO_MAX, reproducao, vezesDoHino } from "./reproducao.svelte";
   import Passo from "./Passo.svelte";
   import PularParte from "./PularParte.svelte";
+  import LacoDoTrecho from "./LacoDoTrecho.svelte";
+  import { trechoEmSegundos } from "./lacoMarcar";
   import Icone from "./Icone.svelte";
   import type { IconeNome } from "./icones";
   import { rotuloCurtoDaVez, rotuloDaParte } from "./rotulo-vez";
@@ -52,6 +54,8 @@
   const duracao = $derived(meu ? reproducao.duracao : 0);
   // O ponto que a pessoa está arrastando na barra de progresso (nulo quando não arrasta).
   let previaBusca = $state<number | null>(null);
+  // I-16: o trecho que repete, na régua da barra (segundos), para a faixa desenhada nela.
+  const lacoNaBarra = $derived(meu && reproducao.laco.trecho && reproducao.atual ? trechoEmSegundos(reproducao.laco.trecho, reproducao.atual.andamento) : undefined);
 
   // Instrumento, volume e silenciar de cada voz são lembrados no aparelho.
   $effect(() => {
@@ -215,7 +219,7 @@
       {/if}
 
       <div class="progresso-bloco">
-        <Busca {decorrido} {duracao} habilitado={!parado && duracao > 0} aoBuscar={(s) => reproducao.irPara(s)} bind:previa={previaBusca} />
+        <Busca {decorrido} {duracao} habilitado={!parado && duracao > 0} aoBuscar={(s) => reproducao.irPara(s)} laco={lacoNaBarra} bind:previa={previaBusca} />
         <!-- [⏮] 0:12 … 1:40 [⏭]: os botões de pular parte (I-18) só existem no hino todo com várias partes. -->
         <div class="linha-tempos">
           <PularParte direcao="anterior" numero={hino.numero} />
@@ -225,6 +229,8 @@
           </div>
           <PularParte direcao="proxima" numero={hino.numero} />
         </div>
+        <!-- I-16: repetir um trecho (Marcar início → Marcar fim → Desligar repetição). -->
+        <LacoDoTrecho {hino} />
       <!-- Só para o leitor de tela: andamento, tom e instrumentos só mudam com o hino pausado ou parado (o texto não fica à vista). -->
       {#if !parado}
         <p class="so-leitor" role="status">

@@ -633,6 +633,124 @@ async function principal() {
   confere(naUltima === "anterior:false proxima:true", `I-18: na última parte a próxima fica desabilitada: ${naUltima}`);
   await av("document.querySelector('.mini .acao')?.click(); 1"); // continua, como estava
   await dormir(300);
+  // I-16: repetir um trecho em laço. O 999 tem compassos de 4 batidas (2 s) na vez normal: 0-2 s, 2-4 s e 4-5 s. Com a música pausada (o instante
+  // marcado é exato), o início marcado em 0:02 fica no começo do compasso 2 e o fim marcado em 0:03,5 vai ao fim dele (0:04): o laço repete "mi" e "fa".
+  await av("document.querySelector('.mini .acao')?.click(); 1"); // pausa
+  await av("document.getElementById('aba-ouvir').click(); 1");
+  await dormir(400);
+  const laco = () => av(`(() => {
+    const b = document.querySelector('#painel-ouvir .laco');
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const r = b?.getBoundingClientRect();
+    return { existe: !!b, estado: b?.dataset.estado ?? null, nome: b?.getAttribute('aria-label') ?? null, texto: b?.textContent.trim() ?? null,
+      alvo: r ? Math.min(r.width, r.height) / rem : 0, aviso: document.querySelector('#painel-ouvir .aviso-laco')?.textContent ?? null,
+      barra: document.querySelector('#painel-ouvir .busca-entrada')?.getAttribute('aria-valuetext') ?? null, faixa: !!document.querySelector('#painel-ouvir .faixa-laco') };
+  })()`);
+  const tocarLaco = () => av("document.querySelector('#painel-ouvir .laco')?.click(); 1");
+  let l = await laco();
+  confere(l.existe && l.estado === "inicio" && l.texto === "Mark start" && l.alvo >= 2.75 - 0.01 && !l.faixa, `I-16: o botão do laço aparece no player como "Mark start", com alvo >= 2.75rem: ${JSON.stringify(l)}`);
+  confere(await buscar("#painel-ouvir .busca-entrada", 2), "I-16: barra levada a 0:02 (pausado)");
+  await dormir(500);
+  await tocarLaco();
+  await dormir(300);
+  l = await laco();
+  confere(l.estado === "fim" && l.texto === "Mark end" && /0:02/.test(l.nome ?? "") && /0:02/.test(l.aviso ?? ""), `I-16: marcado o início, o botão passa a "Mark end" e avisa o início: ${JSON.stringify(l)}`);
+  // Fim antes do início: não liga, avisa e fica em "Mark end".
+  confere(await buscar("#painel-ouvir .busca-entrada", 1), "I-16: barra levada a 0:01 (antes do início)");
+  await dormir(500);
+  await tocarLaco();
+  await dormir(300);
+  l = await laco();
+  confere(l.estado === "fim" && /before the start/.test(l.aviso ?? "") && !l.faixa, `I-16: fim antes do início não liga, avisa e fica em "Mark end": ${JSON.stringify(l)}`);
+  await av(`(() => { const i = document.querySelector('#painel-ouvir .busca-entrada'); i.step = 'any'; return 1; })()`);
+  confere(await buscar("#painel-ouvir .busca-entrada", 3.5), "I-16: barra levada a 0:03,5");
+  await dormir(500);
+  await tocarLaco();
+  await dormir(500);
+  l = await laco();
+  confere(l.estado === "desligar" && l.texto === "Turn off repeat" && /0:02 to 0:04/.test(l.nome ?? "") && /0:02 to 0:04/.test(l.aviso ?? ""), `I-16: marcado o fim, liga de 0:02 a 0:04 (ajustado ao compasso) e o botão passa a "Turn off repeat": ${JSON.stringify(l)}`);
+  confere(l.faixa && /repeating from 0:02 to 0:04/.test(l.barra ?? ""), `I-16: a barra do player desenha a faixa e diz "repeating from 0:02 to 0:04": ${JSON.stringify(l)}`);
+  // Tocando, na aba Letra: a sílaba acesa vai "mi" → "fa" → "mi" → "fa" (estrofe 1) e a barra nunca passa de 0:04.
+  await av("document.getElementById('aba-letra').click(); 1");
+  await dormir(400); // o miniplayer só aparece fora da aba Ouvir
+  await av("document.querySelector('.mini .acao')?.click(); 1");
+  const amostrasLaco = [];
+  for (let fim = Date.now() + 5500; Date.now() < fim; ) {
+    amostrasLaco.push(await av(`[document.querySelector('.trecho')?.textContent ?? null, document.querySelector('.estrofe.da-vez h2')?.textContent ?? '', document.querySelector('.mini .busca-entrada')?.getAttribute('aria-valuetext') ?? '']`));
+    await dormir(100);
+  }
+  const silabasLaco = amostrasLaco.map((x) => x[0]).filter((s, i, todas) => s !== null && s !== todas[i - 1]);
+  const segundosLaco = amostrasLaco.map((x) => { const m = /^(\d+):(\d\d)/.exec(x[2]); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; });
+  confere(silabasLaco.join(" ").includes("mi fa mi fa") && silabasLaco.every((s) => s === "mi" || s === "fa") && amostrasLaco.every((x) => x[1].includes("1")), `I-16: em laço a sílaba vai mi → fa → mi → fa: ${JSON.stringify(silabasLaco)}`);
+  confere(segundosLaco.every((s) => s >= 2 && s <= 4), `I-16: em laço a barra fica entre 0:02 e 0:04: ${JSON.stringify([...new Set(segundosLaco)])}`);
+  // O miniplayer só mostra: a faixa no fio da barra (com moldura, não só cor) e o ícone de repetir no tempo; nada de botão novo.
+  const mini = await av(`(() => {
+    const f = document.querySelector('.mini .faixa-laco');
+    return { faixa: !!f, moldura: f ? parseFloat(getComputedStyle(f).borderTopWidth) > 0 : false, icone: !!document.querySelector('.mini .tempo .repetindo svg'),
+      lido: document.querySelector('.mini .tempo')?.textContent ?? '', botoes: document.querySelectorAll('.mini button').length, laco: !!document.querySelector('.mini .laco') };
+  })()`);
+  confere(mini.faixa && mini.moldura && mini.icone && /repeating from 0:02 to 0:04/.test(mini.lido) && !mini.laco && mini.botoes === 4, `I-16: o miniplayer mostra a faixa e o ícone, sem controle novo: ${JSON.stringify(mini)}`);
+  // A 360 px, com o ícone no tempo, o tempo do miniplayer não passa de duas linhas.
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
+  await dormir(300);
+  const linhasLaco = await av(`(() => {
+    // As linhas do que se VÊ: os textos fora do .so-leitor e o ícone.
+    const tempo = document.querySelector('.mini .tempo');
+    const caixas = [...tempo.querySelectorAll('svg')].map((e) => e.getBoundingClientRect());
+    const w = document.createTreeWalker(tempo, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.parentElement.closest('.so-leitor') || !n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n); caixas.push(...r.getClientRects());
+    }
+    const centros = caixas.map((x) => (x.top + x.bottom) / 2).sort((a, b) => a - b);
+    return centros.filter((c, i) => i === 0 || c - centros[i - 1] > 6).length;
+  })()`);
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+  await dormir(300);
+  confere(linhasLaco <= 2, `I-16: a 360 px, o tempo do miniplayer com o ícone de repetir fica em até 2 linhas: ${linhasLaco}`);
+  // Pausar congela o laço (a sílaba e a barra param) e ele segue ligado.
+  await av("document.querySelector('.mini .acao')?.click(); 1");
+  await dormir(300);
+  const congelado = [];
+  for (let i = 0; i < 10; i++) {
+    congelado.push(await av(`(document.querySelector('.trecho')?.textContent ?? '') + '|' + (document.querySelector('.mini .busca-entrada')?.getAttribute('aria-valuetext') ?? '')`));
+    await dormir(150);
+  }
+  confere(new Set(congelado).size === 1 && !!(await av("!!document.querySelector('.mini .faixa-laco')")), `I-16: pausar congela o laço e ele segue ligado: ${JSON.stringify([...new Set(congelado)])}`);
+  // Desligar (no player): sem aviso, e a música segue além do fim do trecho.
+  await av("document.getElementById('aba-ouvir').click(); 1");
+  await dormir(300);
+  await tocarLaco();
+  await dormir(400);
+  l = await laco();
+  confere(l.estado === "inicio" && l.aviso === "" && !l.faixa && !/repeating/.test(l.barra ?? ""), `I-16: desligar volta a "Mark start", sem aviso e sem faixa: ${JSON.stringify(l)}`);
+  await av("document.getElementById('aba-letra').click(); 1");
+  await dormir(400);
+  await av("document.querySelector('.mini .acao')?.click(); 1");
+  await dormir(2600);
+  const passou = await av("document.querySelector('.mini .busca-entrada')?.getAttribute('aria-valuetext') ?? ''");
+  confere(/^0:0[4-9]/.test(passou), `I-16: desligado, a música segue além de 0:04: ${JSON.stringify(passou)}`);
+  // Ligado de novo, uma busca pelo miniplayer para FORA do trecho desliga o laço e avisa (role=status no miniplayer).
+  await av("document.querySelector('.mini .acao')?.click(); document.getElementById('aba-ouvir').click(); 1"); // pausa
+  await dormir(400);
+  await buscar("#painel-ouvir .busca-entrada", 2);
+  await dormir(500);
+  await tocarLaco();
+  await dormir(300);
+  await buscar("#painel-ouvir .busca-entrada", 3.5);
+  await dormir(500);
+  await tocarLaco();
+  await dormir(500);
+  confere((await laco()).estado === "desligar", "I-16: laço ligado de novo (0:02 a 0:04)");
+  await av("document.getElementById('aba-letra').click(); 1");
+  await dormir(300);
+  confere(await buscar(".mini .busca-entrada", 8), "I-16: barra do miniplayer levada a 0:08, fora do trecho");
+  await dormir(700);
+  const fora = await av(`({ aviso: document.querySelector('.mini [role="status"]')?.textContent ?? null, faixa: !!document.querySelector('.mini .faixa-laco'), valor: document.querySelector('.mini .busca-entrada')?.getAttribute('aria-valuetext') ?? '' })`);
+  confere(fora.aviso === "Repeat turned off: the music left the section." && !fora.faixa && fora.valor.startsWith("0:08"), `I-16: buscar fora do trecho desliga o laço e avisa: ${JSON.stringify(fora)}`);
+  await buscar(".mini .busca-entrada", 1);
+  await dormir(500);
+  await av("document.querySelector('.mini .acao')?.click(); 1"); // continua, como os testes seguintes esperam
   await av("document.querySelector('.chave-karaoke')?.click(); 1"); // desliga
   await dormir(400);
   confere((await av("document.querySelectorAll('.trecho').length")) === 0, "com o botão desligado nada fica aceso");
@@ -1757,6 +1875,9 @@ async function principal() {
   await av(`document.getElementById('aba-ouvir').click(); document.querySelector('#painel-ouvir button.tocar').click(); 1`);
   for (let fim = Date.now() + 10000; Date.now() < fim && !(await av(`!!document.querySelector('#painel-ouvir button.parar')`)); ) await dormir(100);
   await dormir(500);
+  // I-16: o laço não é oferecido durante a gravação: com o hino tocando e a gravação em curso, o botão de marcar não existe.
+  const lacoGravando = await av(`({ botao: !!document.querySelector('#painel-ouvir .laco'), tocando: !!document.querySelector('#painel-ouvir button.parar') })`);
+  confere(lacoGravando.tocando && !lacoGravando.botao, `I-16: gravando com o hino, o botão do laço não existe: ${JSON.stringify(lacoGravando)}`);
   await av(`document.querySelector('#painel-ouvir button.parar').click(); 1`);
   await dormir(1500);
   const hinoParado = await av(`({ parar: !!document.querySelector('#painel-ouvir button.parar'), aviso: !!document.getElementById('gravando-aviso'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, ponte: window.__ponte.join(',') })`);
