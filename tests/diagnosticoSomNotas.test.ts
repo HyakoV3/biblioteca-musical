@@ -113,7 +113,8 @@ describe("medirNota e juntarNotas (taxa 48 kHz)", () => {
   it("o controle em 2 ou mais notas, o piso alto ou sem piso: inconclusivo; 1 controle só não atrapalha", () => {
     expect(juntarNotas(notasCom([D, D, D, D, D, D, D, D], 2), piso).resultado).toBe("inconclusivo");
     expect(juntarNotas(notasCom([D, D, D, D, D, D, D, D], 1), piso).resultado).toBe("detectada");
-    expect(juntarNotas(notasCom([D, D, D, D, D, D, D, D]), { ...piso, rmsDb: -30 }).resultado).toBe("inconclusivo");
+    expect(juntarNotas(notasCom([D, D, D, D, D, D, D, D]), { ...piso, rmsDb: -30 }).resultado).toBe("detectada"); // piso alto: a detecção vale
+    expect(juntarNotas(notasCom([N, N, N, N, N, N, N, N]), { ...piso, rmsDb: -30 }).resultado).toBe("inconclusivo"); // piso alto: o negativo não
     expect(juntarNotas(notasCom([D, D, D, D, D, D, D, D]), medirPiso([], { taxa, freqs: [] })).resultado).toBe("inconclusivo");
   });
 });
