@@ -115,12 +115,14 @@ async function lerDeUmaVez(resposta: Response, { armar, estouro, limite }: Contr
 }
 
 async function lerEmPedacos(leitor: ReadableStreamDefaultReader<Uint8Array>, controle: ControleComAviso): Promise<Uint8Array> {
+  let partes: Uint8Array[];
   try {
-    return juntar(await acumular(leitor, controle));
+    partes = await acumular(leitor, controle);
   } catch (e) {
     void leitor.cancel().catch(() => undefined); // solta a conexão (no caso do tempo estourado, ela ainda está aberta)
     throw comoErroDeRede(e);
   }
+  return juntar(partes); // fora do try: uma falha ao juntar (memória) sobe como é, sem virar "rede"
 }
 
 const comoErroDeRede = (e: unknown): ErroPacote => (e instanceof ErroPacote ? e : new ErroPacote("rede", String(e)));
