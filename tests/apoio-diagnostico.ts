@@ -25,7 +25,7 @@ function prng(semente: number) {
   };
 }
 
-export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rota?: string; nativo?: EstadoNativo | null; ouviu?: Ouviu; negarMicrofone?: boolean; cancelarEm?: Passo; musica?: CenarioMusica; laco?: CenarioLaco } = {}) {
+export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rota?: string; nativo?: EstadoNativo | null; ouviu?: Ouviu; negarMicrofone?: boolean; cancelarEm?: Passo; musica?: CenarioMusica; laco?: CenarioLaco; memoria?: Deps["memoria"]; iniciarTrims?: Deps["iniciarTrims"] } = {}) {
   let agoraMs = 0;
   const ruido = prng(7);
   const log = { playersCriados: 0, playersFechados: 0, gravadorIniciado: 0, gravadorSolto: 0, sessaoEntrou: 0, sessaoRestaurada: 0, liberacao: [] as string[], playersParados: 0, microfonePedido: 0, faixasParadas: 0, ctxFechados: 0, perguntas: 0, passos: [] as Passo[] };
@@ -170,6 +170,8 @@ export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: stri
     agora: () => agoraMs,
     esperar: async (ms) => void (agoraMs += ms),
     nativo: () => (opcoes.nativo === undefined ? { volumeMidia: 7, volumeMaximo: 15, mudo: false, modo: 0, tocandoMidia: false, saidas: ["alto-falante"] } : opcoes.nativo),
+    memoria: opcoes.memoria ?? (() => null),
+    iniciarTrims: opcoes.iniciarTrims ?? (() => ({ parar: () => null })),
     userAgent: "Mozilla/5.0 (Linux; Android 13; 23028RN4DG Build/TP1A; wv) Chrome/120.0.6099.230 Mobile Safari/537.36",
     app: { versao: "0.3.26", commit: "abc1234" },
     modo: () => opcoes.modo ?? "automatico",

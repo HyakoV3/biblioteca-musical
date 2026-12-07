@@ -26,4 +26,26 @@ export function textoDasNotas(t: Tr, l: Laco): string | null {
   return lista ? t("diag.det_laco_notas", { lista }) : null;
 }
 
-export const descDoVeredito = (t: Tr, r: Relatorio): string => (r.veredito === "tudo_ok" && r.musica?.resultado === "detectada" ? t("diag.veredito_desc.tudo_ok_musica") : t(`diag.veredito_desc.${r.veredito}`));
+type Memoria = NonNullable<Relatorio["memoria"]>;
+const mem = (t: Tr, chave: "diag.det_ram_livre" | "diag.det_ram_app", mb: number | null): string[] => (mb === null ? [] : [t(chave, { mb })]);
+
+/**
+ * As frases da memória medida durante a música (LEVE-13), sem afirmar causa: a última lembra que memória apertada não prova o estalo e manda cruzar com a razão do relógio e a latência base. Relatório
+ * antigo (sem `memoria`) ou sem nenhum número, nada.
+ */
+export function textosDaMemoria(t: Tr, r: Relatorio): string[] {
+  const m: Memoria | null = r.memoria;
+  const faixa = m?.ramTotalGb ? t(`diag.ram_faixa.${m.ramTotalGb as 3 | 4 | 6 | 8}`) : null;
+  const linhas = [
+    ...(faixa ? [faixa] : []),
+    ...(m?.baixaRam ? [t("diag.det_ram_baixa")] : []),
+    ...mem(t, "diag.det_ram_livre", m?.livreMinMb ?? null),
+    ...(m?.pocaMemoria ? [t("diag.det_ram_pouca")] : []),
+    ...mem(t, "diag.det_ram_app", m?.appMb ?? null),
+    ...(m?.trims !== null && m?.trims !== undefined ? [t("diag.det_ram_trims", { n: m.trims })] : []),
+  ];
+  const razao = r.contexto.razaoRelogio ?? "?";
+  return linhas.length ? [...linhas, t("diag.det_ram_nota", { razao, lat: r.contexto.baseLatencyMs ?? "?" })] : [];
+}
+
+export const descDoVeredito =(t: Tr, r: Relatorio): string => (r.veredito === "tudo_ok" && r.musica?.resultado === "detectada" ? t("diag.veredito_desc.tudo_ok_musica") : t(`diag.veredito_desc.${r.veredito}`));

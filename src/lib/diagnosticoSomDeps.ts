@@ -7,6 +7,7 @@ import { gravadorDoLaco } from "./diagnosticoSomGravadorDoLaco";
 import { entrarEmGravacao } from "./sessaoDeAudio";
 import { criarContexto, lerModo, rotaAtual } from "./saidaAudio";
 import { estadoDoAudio } from "./servico";
+import { iniciarMonitorDeTrims, lerMemoria } from "./servicoMemoria";
 import { Sintetizador } from "./sintetizador";
 
 /** O microfone sem tratamento (sem eco, ruído nem ganho automático): o teste quer o som como chegou, em mono. */
@@ -36,6 +37,8 @@ export function depsDoApp(): Deps {
     agora: () => performance.now(),
     esperar: (ms) => new Promise((r) => setTimeout(r, ms)),
     nativo: estadoDoAudio,
+    memoria: lerMemoria,
+    iniciarTrims: iniciarMonitorDeTrims,
     userAgent: navigator.userAgent,
     app,
     modo: () => lerModo(rotaAtual()),

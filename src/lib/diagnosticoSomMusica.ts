@@ -3,6 +3,7 @@
 import type { Nota, Opcoes, Voz } from "./agendamento";
 import { silencioDigital, type Piso } from "./diagnosticoSom";
 import { TRECHO_DO_DIAGNOSTICO, blocosDaNota, juntarNotas, medirNota, type BlocoDeMusica, type MusicaDoDiagnostico } from "./diagnosticoSomNotas";
+import { amostrarNoMeio } from "./diagnosticoSomMemoria";
 import { juntarBlocos, lerDoMicrofone } from "./diagnosticoSomAudio";
 import { BLOCO, LEITURA_MS, MUSICA_FOLGA_MS, MUSICA_PARADA_MS, MUSICA_PARTIDA_MS, checar, type Execucao, type PlayerDoDiagnostico } from "./diagnosticoSomTipos";
 
@@ -26,7 +27,7 @@ function interrompida(player: PlayerDoDiagnostico, base: Base): MusicaDoDiagnost
 }
 
 /** O andamento da escuta: os blocos colhidos, a taxa e a duração do trecho (s), quando começou, quando o `audivel()` andou pela última vez e o último valor dele. */
-type Escuta = { blocos: BlocoDeMusica[]; taxa: number; fim: number; t0: number; desde: number; anterior: number };
+type Escuta = { blocos: BlocoDeMusica[]; taxa: number; fim: number; t0: number; desde: number; anterior: number; meio: boolean };
 type Leitura = { b: Float32Array; aud: number; agora: number };
 
 /** A janela do bloco é a REAL: as BLOCO amostras mais recentes, que terminam agora (`aud`). Só entra se o relógio andou: senão o bloco levaria o rótulo de tempo do anterior. */
@@ -58,13 +59,14 @@ type Fonte = { player: PlayerDoDiagnostico; ler: () => Float32Array };
 /** Colhe os blocos do microfone até a música acabar (`janela`: taxa real e duração do trecho em s). Devolve `null` se foi preciso desistir. */
 async function colherBlocos(x: Execucao, fonte: Fonte, janela: { taxa: number; fim: number }): Promise<BlocoDeMusica[] | null> {
   const t0 = x.d.agora();
-  const e: Escuta = { blocos: [], ...janela, t0, desde: t0, anterior: 0 };
+  const e: Escuta = { blocos: [], ...janela, t0, desde: t0, anterior: 0, meio: false };
   for (;;) {
     checar(x.c);
     await x.d.esperar(LEITURA_MS);
     const b = fonte.ler();
     const aud = fonte.player.audivel();
     const rumo = avaliar(e, { b, aud, agora: x.d.agora() });
+    amostrarNoMeio(x, e);
     if (rumo === "desistir") return null;
     if (rumo === "fim") return e.blocos;
   }

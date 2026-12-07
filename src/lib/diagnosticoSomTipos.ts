@@ -5,6 +5,8 @@ import type { Opcoes, Voz } from "./agendamento";
 import type { EntradaDoRelatorio, EstadoNativo } from "./diagnosticoRelatorio";
 import type { Captacao } from "./diagnosticoLacoTipos";
 import type { EstadoDoMic, Ouviu } from "./diagnosticoSom";
+import type { LeituraDeMemoria } from "./diagnosticoMemoria";
+import type { MonitorDeTrims } from "./servicoMemoria";
 
 /** Quanto o `resume()` pode demorar (ms) e quanto se observa o relógio do contexto (ms). */
 export const PRAZO_RESUME_MS = 1500;
@@ -56,6 +58,10 @@ export type Deps = {
   agora: () => number;
   esperar: (ms: number) => Promise<void>;
   nativo: () => EstadoNativo | null;
+  /** Uma leitura da memória (LEVE-13): a etapa da música lê no começo, no meio e no fim. */
+  memoria: () => LeituraDeMemoria | null;
+  /** Liga a contagem dos avisos de pressão de memória; quem liga chama `parar` no fim. */
+  iniciarTrims: () => MonitorDeTrims;
   userAgent: string;
   app: { versao: string; commit: string };
   /** O modo e a rota que o app usa agora (para o relatório e para decidir a repetição). */
@@ -90,4 +96,6 @@ export type Execucao = {
   picoDoApp: number | null;
   mic: EstadoDoMic;
   eco: boolean | null;
+  /** Lê a memória e guarda a amostra (a etapa da música a chama no meio do trecho); não faz nada fora dela. */
+  amostrarMemoria: () => void;
 };
