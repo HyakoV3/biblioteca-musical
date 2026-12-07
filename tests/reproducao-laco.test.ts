@@ -132,4 +132,14 @@ describe("laço (I-16)", () => {
     expect(await reproducao.laco.definir(3, 3.2)).toBe(false);
     expect(reproducao.laco.trecho).toBeNull();
   });
+
+  it("durante um tocar em curso, recusa (o laço não pode ficar preso ao hino anterior)", async () => {
+    await reproducao.tocar(hino, 1);
+    falso.automatico = false;
+    const p = reproducao.tocar(hino, 2);
+    expect(await reproducao.laco.definir(2, 6)).toBe(false);
+    falso.tocar[1].resolver(10);
+    await p;
+    expect(reproducao.laco.trecho).toBeNull();
+  });
 });

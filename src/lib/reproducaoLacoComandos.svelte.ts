@@ -7,11 +7,12 @@ import { dentroDoLaco, lacoValido } from "./reproducaoLaco";
 /**
  * Liga (ou troca) o laço no trecho de `a` a `b`, em BATIDAS do hino (a régua das notas; a tela ajusta ao compasso antes, se quiser). O trecho é preso
  * ao hino; menor que `LACO_MIN_BATIDAS`, é recusado (false). Se a música está dentro do trecho, segue dali; senão, volta ao começo dele. Tocando,
- * continua tocando; pausado, fica pausado. Sem hino tocando ou pausado, não faz nada (false).
+ * continua tocando; pausado, fica pausado. Sem hino tocando ou pausado, ou com o som sendo reagendado, não faz nada (false).
  */
 export async function definirLaco(a: number, b: number): Promise<boolean> {
   const agendado = motor.agendado;
-  if (!est.atual || !agendado || (est.estado !== "tocando" && est.estado !== "pausado")) return false;
+  // Com um `tocar` em curso o `agendado` ainda é o do hino anterior e ninguém consumiria a busca pendente: recusa (a tela tenta de novo).
+  if (!est.atual || !agendado || motor.trocando || (est.estado !== "tocando" && est.estado !== "pausado")) return false;
   const seg = 60 / agendado.andamento;
   const laco = lacoValido({ a, b }, est.duracao / seg);
   if (!laco) return false;
