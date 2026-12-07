@@ -132,7 +132,7 @@
   // Com partes, o nome para o leitor de tela diz que é o hino inteiro (para não se confundir com "Tocar: 1ª"), CONTÉM o texto visível e leva a duração, que o botão mostra dentro dele.
   const nomeTudo = $derived(comPartes ? `${t(`${chaveTudo}_nome` as Parameters<typeof i18n.t>[0])} ${formatarTempo(duracaoPrevista)}` : undefined);
   const resumoAjustes = $derived(
-    `${t("player.bpm", { n: cfg.andamento })} · ${i18n.tn("plural.semitons", Math.abs(cfg.transposicao), { n: sinal(cfg.transposicao) })}`,
+    `${t("player.bpm", { n: cfg.andamento })} · ${i18n.tn("plural.semitons", { n: Math.abs(cfg.transposicao), params: { n: sinal(cfg.transposicao) } })}`,
   );
 </script>
 
@@ -244,7 +244,7 @@
           rotulo={t("player.transposicao")}
           esquerda={[{ icone: "menos", aria: t("player.diminuir", { item: t("player.transposicao").toLowerCase() }), desabilitado: !editavel || cfg.transposicao <= -TRANSPOSICAO_MAX, aoClicar: () => mudarTom(-1) }]}
           direita={[{ icone: "mais", aria: t("player.aumentar", { item: t("player.transposicao").toLowerCase() }), desabilitado: !editavel || cfg.transposicao >= TRANSPOSICAO_MAX, aoClicar: () => mudarTom(1) }]}
-          valor={i18n.tn("plural.semitons", Math.abs(cfg.transposicao), { n: sinal(cfg.transposicao) })}
+          valor={i18n.tn("plural.semitons", { n: Math.abs(cfg.transposicao), params: { n: sinal(cfg.transposicao) } })}
           dica={t("player.duplo_clique_restaurar")}
           aoRestaurar={editavel ? () => (cfg.transposicao = 0) : undefined}
         />

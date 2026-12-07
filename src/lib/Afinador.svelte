@@ -171,7 +171,7 @@
             name="nota"
             value={n}
             checked={classe === n}
-            aria-label={nomeDaNotaPorExtenso(n, i18n.idioma, notacao.atual)}
+            aria-label={nomeDaNotaPorExtenso(n, { idioma: i18n.idioma, notacao: notacao.atual })}
             onchange={() => escolherNota(n)}
           />
           <span>{#if classe === n}<Icone nome="ok" tamanho={16} />{/if}{nomeDaNota(n, i18n.idioma, notacao.atual)}</span>

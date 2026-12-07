@@ -54,10 +54,10 @@
   // Idioma do conteúdo (título e letra), quando o hinário o declara; a interface pode estar em outra língua.
   const idiomaConteudo = $derived(biblioteca.pacote?.hinario.hinario.idioma ?? undefined);
   // "Tom de Dó maior" etc., uma vez só: serve ao subtítulo e à alternativa textual da partitura (A11Y-009, que o desenho mostra e o leitor de tela não alcança).
-  const textoDoTom = $derived(hino?.tonalidade ? t("hino.tonalidade", { tom: nomeDaTonalidade(hino.tonalidade, i18n.idioma, notacao.atual) }) : null);
+  const textoDoTom = $derived(hino?.tonalidade ? t("hino.tonalidade", { tom: nomeDaTonalidade(hino.tonalidade, { idioma: i18n.idioma, notacao: notacao.atual }) }) : null);
   // Na aba Partitura, a tonalidade é a escrita para o instrumento escolhido (o Si♭ lê "Fá maior" onde o hinário diz "Mi♭ maior").
   const tomEscrito = $derived(hino?.tonalidade ? tonalidadeNoTom(hino.tonalidade, { tom: daPartitura.tom, numero: hino.numero }) : null);
-  const descricaoDaPartitura = $derived(descreverPartitura(tomEscrito ? t("hino.tonalidade", { tom: nomeDaTonalidade(tomEscrito, i18n.idioma, notacao.atual) }) : null, hino?.andamento));
+  const descricaoDaPartitura = $derived(descreverPartitura(tomEscrito ? t("hino.tonalidade", { tom: nomeDaTonalidade(tomEscrito, { idioma: i18n.idioma, notacao: notacao.atual }) }) : null, hino?.andamento));
   // Linhas de apoio sob o título: tonalidade e autoria, cada uma na sua linha, quando existirem.
   const subtitulo = $derived.by(() => {
     if (!hino) return undefined;

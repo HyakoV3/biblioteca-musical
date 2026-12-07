@@ -10,7 +10,7 @@ import { oitavas } from "./oitavas.svelte";
 export const nomeDaMidi = (m: number): string => `${nomeDaNota(classeDe(m), i18n.idioma, notacao.atual)}${oitavaDe(m, oitavas.atual)}`;
 
 /** O nome por extenso da nota, com a oitava, para o leitor de tela. */
-export const porExtensoDaMidi = (m: number): string => `${nomeDaNotaPorExtenso(classeDe(m), i18n.idioma, notacao.atual)} ${oitavaDe(m, oitavas.atual)}`;
+export const porExtensoDaMidi = (m: number): string => `${nomeDaNotaPorExtenso(classeDe(m), { idioma: i18n.idioma, notacao: notacao.atual })} ${oitavaDe(m, oitavas.atual)}`;
 
 /** A frequência no formato do idioma (sem casas a partir de 100 Hz, uma casa abaixo disso). */
 export const formatarHz = (f: number): string => new Intl.NumberFormat(i18n.idioma, { maximumFractionDigits: f >= 100 ? 0 : 1 }).format(f);

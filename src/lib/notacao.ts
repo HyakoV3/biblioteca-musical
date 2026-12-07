@@ -60,8 +60,11 @@ export const oitavaDe = (m: number, numeracao: Numeracao = "c4"): number => nume
 /** O nome da nota de classe 0 (Dó) a 11 (Si), no sistema escolhido. */
 export const nomeDaNota = (classe: number, idioma: Idioma, notacao: Notacao = "auto"): string => NOMES[sistemaDe(notacao, idioma)][classeDe(classe)];
 
+/** Em que língua e em que sistema de nomes escrever (`notacao` ausente vale "auto"). */
+export type Escrita = { idioma: Idioma; notacao?: Notacao };
+
 /** O mesmo, por extenso: o leitor de tela pode ler "♭" e "♯" como símbolos, então os rótulos de acessibilidade dizem "bemol"/"flat" e "sustenido"/"sharp" (na língua da interface). */
-export function nomeDaNotaPorExtenso(classe: number, idioma: Idioma, notacao: Notacao = "auto"): string {
+export function nomeDaNotaPorExtenso(classe: number, { idioma, notacao = "auto" }: Escrita): string {
   const p = PALAVRAS[idioma];
   return nomeDaNota(classe, idioma, notacao).replace("♭", ` ${p.bemol}`).replace("♯", ` ${p.sustenido}`);
 }
@@ -73,7 +76,7 @@ const INDICE: Record<string, number> = { Dó: 0, Do: 0, C: 0, Ré: 1, Re: 1, D: 
  * Escreve a tonalidade de um hino ("Mi♭ maior") no sistema escolhido ("E♭ major", "Mib maior"...). Mantém a grafia do hinário (Ré♭ continua Ré♭, e não vira Dó♯) e escreve
  * "maior/menor" na língua da interface. Um texto que não se reconhece volta como veio.
  */
-export function nomeDaTonalidade(tom: string, idioma: Idioma, notacao: Notacao = "auto"): string {
+export function nomeDaTonalidade(tom: string, { idioma, notacao = "auto" }: Escrita): string {
   const m = BASE.exec(tom.trim().normalize("NFC"));
   if (!m) return tom;
   const nota = NATURAIS[sistemaDe(notacao, idioma)][INDICE[m[1]!]!];

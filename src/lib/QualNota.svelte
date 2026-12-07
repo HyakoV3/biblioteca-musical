@@ -82,7 +82,7 @@
 
   // Com um tom que transpõe a pessoa lê o NOME da nota: o número da oitava mudaria de instrumento para instrumento (o sax tenor lê uma oitava abaixo do trompete), então some. Em Dó (concerto) fica.
   const nomeEscrito = (m: number) => (instrumento === "concerto" ? nomeDaMidi(m) : nomeDaNota(classeDe(m), i18n.idioma, notacao.atual));
-  const extensoEscrito = (m: number) => (instrumento === "concerto" ? porExtensoDaMidi(m) : nomeDaNotaPorExtenso(classeDe(m), i18n.idioma, notacao.atual));
+  const extensoEscrito = (m: number) => (instrumento === "concerto" ? porExtensoDaMidi(m) : nomeDaNotaPorExtenso(classeDe(m), { idioma: i18n.idioma, notacao: notacao.atual }));
 
   const lida = $derived(escuta.estado.tipo === "silencio" ? null : escuta.estado);
   const desl = $derived(DESLOCAMENTO_ESCRITO[instrumento]);
@@ -157,7 +157,7 @@
     <Segmentado
       nome="instrumento"
       valor={instrumento}
-      opcoes={TONS.map((tom) => ({ valor: tom.id, rotulo: nomeDaNota(tom.classe, i18n.idioma, notacao.atual), aria: nomeDaNotaPorExtenso(tom.classe, i18n.idioma, notacao.atual) }))}
+      opcoes={TONS.map((tom) => ({ valor: tom.id, rotulo: nomeDaNota(tom.classe, i18n.idioma, notacao.atual), aria: nomeDaNotaPorExtenso(tom.classe, { idioma: i18n.idioma, notacao: notacao.atual }) }))}
       aoEscolher={(id) => {
         instrumento = id;
         salvarInstrumento(id);

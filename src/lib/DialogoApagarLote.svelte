@@ -44,7 +44,7 @@
   {@render children?.()}
   <p class="resumo" id="apagar-lote-resumo" role="status">
     {#if resumo.quantidade > 0}
-      {i18n.tn("plural.apagar_lote_resumo", resumo.quantidade, { tamanho: formatarTamanho(resumo.bytes, i18n.idioma) })}
+      {i18n.tn("plural.apagar_lote_resumo", { n: resumo.quantidade, params: { tamanho: formatarTamanho(resumo.bytes, i18n.idioma) } })}
     {:else}
       {t("gravador.apagar_lote_nenhuma")}
     {/if}
