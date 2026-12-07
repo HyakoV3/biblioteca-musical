@@ -41,8 +41,9 @@ def problemas_de_chaves(c, dicts):
     return problemas
 
 
-def problema_de_parametros(onde, valor_ref, valor):
-    """Mensagem se os parâmetros {x} do texto diferem dos da referência; None se iguais. `onde` = "idioma: 'chave'"."""
+def problema_de_parametros(onde, valores):
+    """Mensagem se os parâmetros {x} do texto diferem dos da referência; None se iguais. `onde` = "idioma: 'chave'"; `valores` = (texto da referência, texto do idioma)."""
+    valor_ref, valor = valores
     if parametros(valor_ref) == parametros(valor):
         return None
     return f"{onde} tem parâmetros {parametros(valor)}, esperado {parametros(valor_ref)}"
@@ -51,7 +52,7 @@ def problema_de_parametros(onde, valor_ref, valor):
 def problemas_de_parametros(c, dicts):
     """Textos de um idioma cujos parâmetros diferem dos do português (só nas chaves comuns)."""
     d, ref = dicts[c], dicts[REFERENCIA]
-    achados = (problema_de_parametros(f"{c}: {k!r}", v, d[k]) for k, v in ref.items() if k in d)
+    achados = (problema_de_parametros(f"{c}: {k!r}", (v, d[k])) for k, v in ref.items() if k in d)
     return list(filter(None, achados))
 
 

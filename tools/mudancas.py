@@ -76,14 +76,14 @@ def lista(assuntos: list[str], limite: int = LIMITE) -> str:
     return "### Mudanças\n\n" + "\n\n".join(blocos) + "\n\n" if blocos else ""
 
 
-def _titulo(texto: str, versao: str):
+def titulo_da_versao(texto: str, versao: str):
     """O título `## [versão]` do CHANGELOG (com a linha em branco que o segue), ou None."""
     return re.search(rf"^## \[{re.escape(versao)}\][^\r\n]*\r?\n(\r?\n)?", texto, flags=re.MULTILINE)
 
 
 def _ponto_de_insercao(texto: str, nova: str) -> int | None:
     """Onde a lista entra (logo depois do título da versão); None se não há título (avisa) ou se a lista já está lá."""
-    m = _titulo(texto, nova)
+    m = titulo_da_versao(texto, nova)
     if not m:
         print(f"CHANGELOG.md sem o título da versão {nova}: a seção Mudanças não foi escrita.", file=sys.stderr)
         return None
@@ -108,72 +108,13 @@ def inserir(nova: str, bloco: str) -> None:
         tmp.unlink(missing_ok=True)
 
 
-def texto_do_changelog() -> str:
-    """O CHANGELOG.md, ou "" se ele não existe."""
-    caminho = RAIZ / "CHANGELOG.md"
-    return caminho.read_bytes().decode("utf-8") if caminho.exists() else ""
-
-
-def versoes_do_changelog() -> list[str]:
-    """As versões do CHANGELOG.md, da mais nova para a mais antiga."""
-    return re.findall(r"^## \[(\d+\.\d+\.\d+)\]", texto_do_changelog(), flags=re.MULTILINE)
-
-
-def sem_lista(versao: str) -> bool:
-    texto = texto_do_changelog()
-    m = _titulo(texto, versao)
-    return bool(m) and not texto[m.end():].startswith("### Mudanças")
-
-
-def avisar_sem_tag(pares: list[tuple]) -> None:
-    """Para um checkout raso (sem `git fetch --tags`) não parecer "tudo preenchido": as versões sem tag (ou sem a da anterior) vão para stderr."""
-    faltam = [v for v, de, ate in pares if not (de and ate)]
-    if faltam:
-        print(f"Sem tag para preencher {', '.join(faltam)} (baixe as tags: git fetch --tags).", file=sys.stderr)
-
-
-def pendentes() -> list[tuple[str, str, str]]:
-    """As versões antigas sem lista que dá para preencher: (versão, tag de baixo, tag da própria versão). Só consulta o git das que ainda não têm lista."""
-    versoes = versoes_do_changelog()
-    pares = [(v, ultima_tag(a), ultima_tag(v)) for v, a in zip(versoes, versoes[1:]) if sem_lista(v)]
-    avisar_sem_tag(pares)
-    return list(filter(lambda par: par[1] and par[2], pares))
-
-
-def a_preencher() -> list[tuple[str, str, str, str]]:
-    """(versão, tag de baixo, tag da versão, bloco) das versões que ganham lista; as que não têm commit a listar ficam de fora."""
-    blocos = [(v, de, ate, lista(assuntos_entre(de, ate))) for v, de, ate in pendentes()]
-    return [b for b in blocos if b[3]]
-
-
-def resumo(aplicar: bool, n: int) -> str:
-    if not n:
-        return "Nada a preencher."
-    return "Gravado." if aplicar else "Nada foi gravado (simulação). Para valer, acrescente --aplicar."
-
-
-def _mostrar_e_inserir(feita: tuple, aplicar: bool) -> None:
-    versao, de, ate, bloco = feita
-    print(f"{versao} ({de}..{ate}): {bloco.count(chr(10) + '* ')} item(ns){' (com corte)' if '… e mais' in bloco else ''}")
-    if aplicar:
-        inserir(versao, bloco)
-
-
-def preencher_historico(aplicar: bool) -> int:
-    """Põe a lista de mudanças nas versões antigas do CHANGELOG que não têm, pelas tags (da última tag da versão de baixo até a última tag da própria versão).
-    Sem `aplicar` só mostra. Devolve quantas versões mudaram (ou mudariam)."""
-    feitas = a_preencher()
-    for feita in feitas:
-        _mostrar_e_inserir(feita, aplicar)
-    print(resumo(aplicar, len(feitas)))
-    return len(feitas)
-
-
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args[:1] != ["--historico"] or set(args[1:]) - {"--aplicar", "--apply"}:
         sys.exit("uso: tools/mudancas.py --historico [--aplicar]   (preenche a lista de mudanças das versões antigas do CHANGELOG; sem --aplicar só mostra)")
+    import mudancas_historico
+
     try:
-        preencher_historico("--aplicar" in args or "--apply" in args)
+        mudancas_historico.preencher_historico("--aplicar" in args or "--apply" in args)
     except (RuntimeError, subprocess.TimeoutExpired) as erro:
         sys.exit(str(erro))

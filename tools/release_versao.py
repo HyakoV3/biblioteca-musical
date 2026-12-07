@@ -42,10 +42,8 @@ def proxima_versao(atual: str, commits: list[Commit]) -> tuple[str, str] | None:
     maior, menor, patch = bump.como_tupla(atual, "package.json")
     quebrou = any(map(quebra_de_compatibilidade, commits))
     tipos = _tipos_dos_commits(commits)
-    for vale, nova, motivo in REGRAS_DE_VERSAO:
-        if vale(maior, quebrou, tipos):
-            return nova(maior, menor), motivo
-    return _sugestao_de_patch((maior, menor, patch), tipos)
+    achada = next(((nova(maior, menor), motivo) for vale, nova, motivo in REGRAS_DE_VERSAO if vale(maior, quebrou, tipos)), None)
+    return achada or _sugestao_de_patch((maior, menor, patch), tipos)
 
 
 def _sugestao_de_patch(versao: tuple, tipos: set[str]) -> tuple[str, str]:

@@ -8,6 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mudancas  # noqa: E402
+import mudancas_historico  # noqa: E402
 
 
 class TesteMudancas(unittest.TestCase):
@@ -67,9 +68,9 @@ class TesteMudancas(unittest.TestCase):
             arq.write_text("# Changelog\n\n## [0.2.0] (d)\n\n### Mudanças\n\n* já tem\n\n## [0.1.1] (d)\n\ntexto\n\n## [0.1.0] (d)\n\ntexto\n", encoding="utf-8")
             tags = {"0.1.0": "v0.1.0", "0.1.1": "v0.1.1-rc2", "0.2.0": "v0.2.0"}
             with mock.patch.object(mudancas, "ultima_tag", side_effect=tags.get), mock.patch.object(mudancas, "assuntos_entre", return_value=["feat: a (#1)"]):
-                self.assertEqual(mudancas.preencher_historico(False), 1)
+                self.assertEqual(mudancas_historico.preencher_historico(False), 1)
                 self.assertNotIn("* a (#1)", arq.read_text(encoding="utf-8"))
-                self.assertEqual(mudancas.preencher_historico(True), 1)
+                self.assertEqual(mudancas_historico.preencher_historico(True), 1)
             texto = arq.read_text(encoding="utf-8")
             self.assertEqual(texto.count("### Mudanças"), 2)
             self.assertIn("* já tem", texto)

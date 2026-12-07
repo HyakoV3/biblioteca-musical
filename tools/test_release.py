@@ -9,6 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release  # noqa: E402
+import release_tag  # noqa: E402
 import release_versao  # noqa: E402
 
 
@@ -77,8 +78,8 @@ class TesteComandos(unittest.TestCase):
             chamadas.append(cmd)
             return subprocess.CompletedProcess(cmd, 0, "", "")
 
-        with mock.patch.object(release.subprocess, "run", side_effect=falso), mock.patch.object(release, "rodar", side_effect=lambda *a, **k: chamadas.append(a) or ("v0.3.1-rc1\n" if a[:3] == ("git", "tag", "--list") and a[3] == "v*" else "")), \
-             mock.patch.object(release.bump, "versao_atual", return_value="0.3.1"), mock.patch.object(release, "conferir_na_main_atualizada"):
+        with mock.patch.object(subprocess, "run", side_effect=falso), mock.patch.object(release_tag, "rodar", side_effect=lambda *a, **k: chamadas.append(a) or ("v0.3.1-rc1\n" if a[:3] == ("git", "tag", "--list") and a[3] == "v*" else "")), \
+             mock.patch.object(release_tag.bump, "versao_atual", return_value="0.3.1"), mock.patch.object(release_tag, "conferir_na_main_atualizada"):
             args = release.argumentos(["tag"])
             self.assertFalse(args.aplicar)
             self.assertEqual(release.cmd_tag(args), 0)

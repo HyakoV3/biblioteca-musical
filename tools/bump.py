@@ -17,32 +17,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import shutil
-import subprocess
 import sys
-from dataclasses import dataclass
-from datetime import date
 from pathlib import Path
 
-import mudancas
+from bump_regras import Regra, como_tupla, regras, trocar  # noqa: F401  (a API pública do bump)
+from bump_tezcat import INSTALAR_TZT, comando_do_tezcat, exigir_tzt, resumo_do_tezcat  # noqa: F401
 
 RAIZ = Path(__file__).resolve().parent.parent
 Plano = dict[str, str]  # arquivo -> conteúdo novo
 Versoes = tuple[str, str]  # (antiga, nova)
-# X.Y.Z estrito: sem zeros à esquerda (Cargo e semver os recusam), só dígitos ASCII, sem sufixo.
-SEMVER = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", re.ASCII)
-TEMPO_DO_TZT = 600  # segundos
-INSTALAR_TZT = "pipx install git+https://github.com/HyakoV3/tezcat.git"
-# `\r?\n`: o checkout pode vir com CRLF (Windows); os arquivos são lidos e gravados byte a byte, sem converter a quebra de linha.
-QL = r"\r?\n"
-
-
-def como_tupla(versao: str, origem: str) -> tuple[int, int, int]:
-    m = SEMVER.fullmatch(versao)
-    if not m:
-        sys.exit(f"{origem}: versão inválida {versao!r} (use X.Y.Z, sem zeros à esquerda e sem o sufixo -rcN: o sufixo vai só na tag)")
-    return int(m[1]), int(m[2]), int(m[3])
 
 
 def versao_atual() -> str:
@@ -53,44 +37,6 @@ def versao_atual() -> str:
     if not isinstance(versao, str):
         sys.exit('package.json sem campo "version" válido')
     return versao
-
-
-@dataclass(frozen=True)
-class Regra:
-    """Onde a versão aparece num arquivo: o padrão (com dois grupos, antes e depois da versão) e quantas vezes tem de achar."""
-
-    arquivo: str
-    padrao: str
-    esperado: int = 1
-
-
-def trocar(texto: str, troca: tuple) -> str:
-    """Troca a versão, exigindo exatamente `esperado` ocorrências: se o arquivo mudou de forma, melhor parar que errar calado. `troca` = (regra, nova)."""
-    regra, nova = troca
-    resultado, n = re.subn(regra.padrao, rf"\g<1>{nova}\g<2>", texto, flags=re.MULTILINE)
-    if n != regra.esperado:
-        sys.exit(f"{regra.arquivo}: esperava {regra.esperado} ocorrência(s) de {regra.padrao!r}, achei {n}. Ajuste o script ou o arquivo.")
-    return resultado
-
-
-# project.yml e Info.plist: projeto Xcode versionado (CI do iOS); a versão fica no project.yml (que o XcodeGen lê) e no Info.plist gerado.
-def regras(antiga: str) -> list[Regra]:
-    """Cada padrão se ancora no nome do pacote: outras dependências podem ter a mesma versão do app, e `version` solto casaria com elas."""
-    a = re.escape(antiga)
-    return [
-        Regra("package.json", rf'^(  "version": "){a}(")'),
-        Regra("package-lock.json", rf'("name": "bibliotecamusical",{QL}[ ]+"version": "){a}(")', 2),
-        Regra("src-tauri/Cargo.toml", rf'(\[package\]{QL}name = "bibliotecamusical"{QL}version = "){a}(")'),
-        Regra("src-tauri/tauri.conf.json", rf'^(  "version": "){a}(")'),
-        Regra("src-tauri/Cargo.lock", rf'(name = "bibliotecamusical"{QL}version = "){a}(")'),
-        Regra("src-tauri/gen/apple/project.yml", rf'^(        CFBundle(?:ShortVersionString|Version): "?){a}("?)(?=\r?$)', 2),
-        Regra("src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist", rf"(<key>CFBundle(?:ShortVersionString|Version)</key>{QL}\t<string>){a}(</string>)", 2),
-        Regra("README.md", rf"(versão ){a}(\))"),
-        Regra("README.en.md", rf"(version ){a}(\))"),
-        Regra("README.es.md", rf"(versión ){a}(\))"),
-        *[Regra(f"docs/apk-de-teste{idioma}.md", rf"(`bibliotecamusical-){a}(\.apk`)") for idioma in ("", ".en", ".es")],
-        Regra(".github/ISSUE_TEMPLATE/bug.yml", rf'(placeholder: "){a}(")'),
-    ]
 
 
 def planejar(antiga: str, nova: str) -> Plano:
@@ -125,46 +71,6 @@ def gravar(plano: Plano) -> None:
         _trocar_pelos_temporarios(temporarios)
     finally:
         _apagar(temporarios.values())
-
-
-def comando_do_tezcat(antiga: str, nova: str) -> list[str]:
-    return ["tzt", ".", "--profile", "strict", "--no-baseline", "--changelog-inject", "--version", nova, "--prev-version", antiga, "--changelog-file", "CHANGELOG.md"]
-
-
-def garantir_titulo_no_changelog(nova: str, hoje: str | None = None) -> None:
-    """O `tzt --changelog-inject` só escreve o título `## [X.Y.Z] (data)` quando CHANGELOG.md não existe; num arquivo que já existe ele cola o
-    bloco sem título. Por isso o título entra aqui, logo abaixo de `# Changelog`, se ainda não houver o desta versão."""
-    caminho = RAIZ / "CHANGELOG.md"
-    if not caminho.exists():
-        return
-    texto = caminho.read_bytes().decode("utf-8")
-    if re.search(rf"^## \[{re.escape(nova)}\]", texto, flags=re.MULTILINE):
-        return
-    titulo = f"## [{nova}] ({hoje or date.today().isoformat()})"
-    # Usa a mesma quebra de linha do arquivo (LF ou CRLF) e aceita uma ou duas quebras depois do cabeçalho.
-    novo, n = re.subn(rf"^# Changelog(\r?\n)(?:\r?\n)?", lambda m: f"# Changelog{m[1]}{m[1]}{titulo}{m[1]}{m[1]}", texto, count=1, flags=re.MULTILINE)
-    if n == 0:
-        raise ValueError("CHANGELOG.md sem a linha '# Changelog' seguida de quebra de linha: o título da versão não foi inserido")
-    caminho.write_bytes(novo.encode("utf-8"))
-
-
-def resumo_do_tezcat(antiga: str, nova: str) -> int:
-    """Injeta o bloco "Code Quality" do tzt em CHANGELOG.md (cria o arquivo se não existir). Devolve 0 se deu certo."""
-    try:
-        garantir_titulo_no_changelog(nova)
-        mudancas.inserir(nova, mudancas.lista(mudancas.assuntos_desde(antiga)))
-        return subprocess.run(comando_do_tezcat(antiga, nova), cwd=RAIZ, check=False, timeout=TEMPO_DO_TZT).returncode
-    except subprocess.TimeoutExpired:
-        print(f"O tzt passou de {TEMPO_DO_TZT} s e foi interrompido.", file=sys.stderr)
-        return 124
-    except (OSError, UnicodeDecodeError, ValueError, RuntimeError, subprocess.SubprocessError) as erro:
-        print(f"Não deu para preparar o CHANGELOG ou rodar o tzt: {erro}", file=sys.stderr)
-        return 2
-
-
-def exigir_tzt(sem_tezcat: bool) -> None:
-    if not sem_tezcat and shutil.which("tzt") is None:
-        sys.exit(f"tzt não encontrado ({INSTALAR_TZT}). Nada foi gravado; instale, ou use --sem-tezcat.")
 
 
 def argumentos() -> argparse.Namespace:
