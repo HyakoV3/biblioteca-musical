@@ -6,6 +6,7 @@
 //
 // Modos: "automatico" (o padrão do navegador, igual ao que o app sempre fez), "estavel" (`latencyHint: "playback"`, buffer alto), "medio"
 // (`latencyHint: "balanced"`, buffer médio) e "atraso" (`latencyHint: "interactive"`, buffer baixo). Os nomes guardados (`estavel`, `atraso`) são os de antes, para não perder a escolha de quem já tinha uma. O navegador pode tratar o `latencyHint` como um simples pedido; as medidas mostram o que valeu.
+import { TAXA_LEVE } from "./modoLeve";
 import { lerModo, type Modo, type Rota, rotaValida } from "./saidaAudioModos";
 import { rotaDeSaida as rotaDoAndroid } from "./servico";
 
@@ -14,6 +15,12 @@ export * from "./saidaAudioModos";
 /** O que o modo pede ao `AudioContext`. O automático não pede nada: é o comportamento de sempre. */
 export function opcoesDoModo(modo: Modo): AudioContextOptions {
   return modo === "estavel" ? { latencyHint: "playback" } : modo === "medio" ? { latencyHint: "balanced" } : modo === "atraso" ? { latencyHint: "interactive" } : {};
+}
+
+/** As opções do contexto do modo leve (LEVE-08): 24 kHz, e buffer alto no automático (uma escolha explícita da pessoa para a rota continua valendo). Fora do modo leve, só as do modo. */
+export function opcoesDoContexto({ modo, leve }: { modo: Modo; leve: boolean }): AudioContextOptions {
+  if (!leve) return opcoesDoModo(modo);
+  return { ...(modo === "automatico" ? { latencyHint: "playback" as const } : opcoesDoModo(modo)), sampleRate: TAXA_LEVE };
 }
 
 /** A rota de saída agora. Fora do Android (ou sem a ponte), o alto-falante. */
@@ -42,9 +49,9 @@ export const chaveAtual = (): string => {
 };
 
 /** O `AudioContext` do modo; se o navegador recusar a opção (um valor que não conhece), cai no contexto padrão. */
-function contextoDoModo(modo: Modo): AudioContext {
+function contextoDoModo({ modo, leve }: { modo: Modo; leve: boolean }): AudioContext {
   try {
-    return new AudioContext(opcoesDoModo(modo));
+    return new AudioContext(opcoesDoContexto({ modo, leve }));
   } catch (e) {
     console.warn("saidaAudio: o navegador recusou as opções do áudio, usando o padrão", e);
     return new AudioContext();
@@ -62,12 +69,12 @@ function avisarOuvinte(fn: () => void): void {
 
 /**
  * Cria o AudioContext para a rota e o modo de agora e guarda as medidas dele. Um navegador que recuse a opção (um valor que não conhece) cai no
- * contexto padrão: o som nunca deixa de tocar por causa disto.
+ * contexto padrão: o som nunca deixa de tocar por causa disto. `leve` (o modo leve, só o hino pede) usa 24 kHz.
  */
-export function criarContexto(): AudioContext {
+export function criarContexto({ leve = false }: { leve?: boolean } = {}): AudioContext {
   const rota = rotaAtual();
   const modo = lerModo(rota);
-  const ctx = contextoDoModo(modo);
+  const ctx = contextoDoModo({ modo, leve });
   ultima = { rota, modo, taxa: ctx.sampleRate, base: ms(ctx.baseLatency), saida: ms(ctx.outputLatency) };
   ouvintes.forEach(avisarOuvinte); // quem escuta é só a tela de Ajustes
   return ctx;

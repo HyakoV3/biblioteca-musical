@@ -35,7 +35,7 @@ export class Sintetizador extends RelogioDoSintetizador {
     const seg = 60 / Math.max(opcoes.andamento, 1); // segundos por batida
     const aPartirDe = Math.max(0, partida.aPartirDe ?? 0);
     this.base = aPartirDe * seg;
-    const reais = await carregarGravados(this.reais, ctx, { vozes, opcoes, ganhos });
+    const reais = await carregarGravados(this.reais, ctx, { vozes, opcoes, ganhos, limite: this.limiteDeGravados() });
     this.origensAtuais = reais.map((r) => (r ? "gravado" : "sintetizado"));
     this.inicio = ctx.currentTime + ATRASO_INICIAL;
     const cena: Cena = { ctx, opcoes, aPartirDe, seg, inicio: this.inicio, ondas: this.ondas };

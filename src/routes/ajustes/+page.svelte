@@ -23,6 +23,7 @@
   import { hinario } from "#lib/hinario/hinario.svelte";
   import DiagnosticoSom from "#lib/DiagnosticoSom.svelte";
   import CartaoSaida from "#lib/CartaoSaida.svelte";
+  import CartaoModoLeve from "#lib/CartaoModoLeve.svelte";
   import CartaoGravacao from "#lib/CartaoGravacao.svelte";
   import CartaoTroca from "#lib/CartaoTroca.svelte";
   import CartoesSobre from "#lib/CartoesSobre.svelte";
@@ -329,6 +330,10 @@
 
   <section>
     <CartaoSaida aoAlternar={esquecerOsLembrados} />
+  </section>
+
+  <section>
+    <CartaoModoLeve aoAlternar={esquecerOsLembrados} />
   </section>
 
   <section>
