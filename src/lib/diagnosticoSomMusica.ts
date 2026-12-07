@@ -88,7 +88,7 @@ function trechoDoPlayer(): { vozes: Voz[]; opcoes: Opcoes } {
 function resultadoDoTrecho(blocos: BlocoDeMusica[], player: PlayerDoDiagnostico, janela: { taxa: number; seg: number }, piso: Piso, base: Base): MusicaDoDiagnostico {
   const trecho = TRECHO_DO_DIAGNOSTICO;
   const { taxa, seg } = janela;
-  const medidas = trecho.notas.map(([ini, dur, midi]) => medirNota({ blocos: blocosDaNota(blocos, ini * seg, (ini + dur) * seg), taxa, midi, transposicao: trecho.transposicao, piso }));
+  const medidas = trecho.notas.map(([ini, dur, midi]) => medirNota({ blocos: blocosDaNota(blocos, { ini: ini * seg, fim: (ini + dur) * seg }), taxa, midi, transposicao: trecho.transposicao, piso }));
   const j = juntarNotas(medidas, piso);
   return {
     resultado: j.resultado,

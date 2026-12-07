@@ -63,7 +63,7 @@ function saidasDoIdioma(c: ContextoGravacao, id: string): Record<string, unknown
   const t = tr(DICIONARIOS[id]!);
   const item: Record<string, unknown> = {};
   for (const nota of ["auto", "silabas", "letras"] as const) {
-    item[`${id}.${nota}.md`] = textoDoContexto({ ...c, mudouDurante: true }, t, id, nota);
+    item[`${id}.${nota}.md`] = textoDoContexto({ ...c, mudouDurante: true }, { t, idioma: id, notacao: nota });
     item[`${id}.${nota}.l`] = linhasDoContexto(c, t, id, { notacao: nota });
   }
   item[`${id}.r`] = resumoDoContexto(c, t);

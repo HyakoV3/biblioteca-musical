@@ -17,7 +17,7 @@ export { TAMANHO_DA_PAGINA } from "./gravacoes-consultas";
 export { BANCO, ESPERA_AO_ABRIR_MS, LIMITE_PARA_GUARDAR_MS, LimiteEstourado, TENTATIVAS_DE_ABRIR, comLimite } from "./gravacoes-banco";
 
 /** "17/11 10:46" (dia e mês na ordem do idioma, mais hora e minuto); com `comAno`, "17/11/2025 10:46". */
-export function formatarData(criadaEm: number, idioma: string, comAno = false): string {
+export function formatarData(criadaEm: number, { idioma, comAno = false }: { idioma: string; comAno?: boolean }): string {
   if (!Number.isFinite(criadaEm)) return "";
   const opcoes: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false };
   if (comAno) opcoes.year = "numeric";
@@ -75,7 +75,7 @@ export class Gravacoes extends SessoesDasGravacoes {
     // Com `sessao` (a gravação que veio dos pedaços), a sessão sai NA MESMA transação: se o app cair entre uma coisa e outra, a próxima abertura não recupera uma segunda cópia do que já está guardado.
     if (sessao) this.encerradas.add(sessao);
     await transacao(banco, sessao ? ["meta", "blobs", "sessoes", "pedacos"] : ["meta", "blobs"], "readwrite", (t) => {
-      guardarArquivo(t, meta, dados);
+      guardarArquivo(t, { meta, dados });
       if (sessao) removerSessao(t, sessao);
     });
     rastro(`transação confirmada em ${Math.round(performance.now() - comeco)} ms`);

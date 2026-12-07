@@ -57,7 +57,7 @@
   /** Quantidade e espaço, derivados da lista na memória (e não de um cursor no banco a cada mudança). */
   const resumo = $derived(resumir(lista.todas));
   const chaveDe = criarChaveDe((k, p) => t(k as Parameters<typeof t>[0], p), () => i18n.idioma);
-  const filtradas = $derived(filtrar(lista.todas, consulta, chaveDe));
+  const filtradas = $derived(filtrar(lista.todas, { consulta, chaveDe }));
   const naJanela = $derived(janela(filtradas, lista.mostrando));
   const grupos = $derived(agrupar(naJanela, agora));
   const fixadas: Fixada[] = $derived(calcularFixadas({ novaId: lista.novaId, tocandoId: gravacaoTocando.atual?.id ?? null, todas: lista.todas, idsNaJanela: new Set(naJanela.map((m) => m.id)), idsFiltradas: new Set(filtradas.map((m) => m.id)) }));

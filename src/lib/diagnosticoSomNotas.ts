@@ -57,7 +57,7 @@ function medirHarmonicos(entrada: { blocos: readonly BlocoDeMusica[]; taxa: numb
 }
 
 /** Os blocos que cabem inteiros na janela útil da nota `[ini + INICIO_DA_NOTA_S, fim − FIM_DA_NOTA_S]` (instantes audíveis, em segundos desde o início do trecho). */
-export function blocosDaNota(blocos: readonly BlocoDeMusica[], ini: number, fim: number): BlocoDeMusica[] {
+export function blocosDaNota(blocos: readonly BlocoDeMusica[], { ini, fim }: { ini: number; fim: number }): BlocoDeMusica[] {
   const de = ini + INICIO_DA_NOTA_S;
   const ate = fim - FIM_DA_NOTA_S;
   return blocos.filter((b) => b.ini >= de - 1e-9 && b.fim <= ate + 1e-9);

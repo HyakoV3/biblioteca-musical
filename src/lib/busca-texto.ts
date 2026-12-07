@@ -19,7 +19,7 @@ const comecaPalavra = (palavras: readonly string[], termo: string): boolean => p
 const casaNaLetra = (palavras: readonly string[], termo: string): boolean => (termo.length > CURTO ? comecaPalavra(palavras, termo) : palavras.includes(termo));
 
 /** Onde o termo aparece no texto original: o trecho que casou (a partir do início de uma palavra) e o contexto de cada lado. */
-function destacar(textoOriginal: string, termos: readonly string[], inteira: (t: string) => boolean): { antes: string; achado: string; depois: string } | null {
+function destacar(textoOriginal: string, { termos, inteira }: { termos: readonly string[]; inteira: (t: string) => boolean }): { antes: string; achado: string; depois: string } | null {
   const { n, mapa } = normalizarComMapa(textoOriginal);
   for (const m of n.matchAll(/[a-z0-9]+/g)) {
     const palavra = m[0];
@@ -53,7 +53,7 @@ function recortar(textoOriginal: string, faixa: Faixa): { antes: string; achado:
   };
 }
 
-function pontuar<T extends ItemBusca>(e: Entrada<T>, termos: readonly string[], consultaN: string): { r: Resultado<T>; pontos: number } | null {
+function pontuar<T extends ItemBusca>(e: Entrada<T>, { termos, consultaN }: { termos: readonly string[]; consultaN: string }): { r: Resultado<T>; pontos: number } | null {
   let melhor: { r: Resultado<T>; pontos: number } | null = null;
   for (const titulo of e.titulos) {
     const atual = pontuarComTitulo(e, titulo, termos, consultaN);
@@ -103,10 +103,10 @@ function pontuarComTitulo<T extends ItemBusca>(e: Entrada<T>, titulo: { inteiro:
         melhorLinha = i;
       }
     });
-    const d = melhorLinha >= 0 ? destacar(e.item.letra[melhorLinha]!, naLetra, (t) => t.length <= CURTO) : null;
+    const d = melhorLinha >= 0 ? destacar(e.item.letra[melhorLinha]!, { termos: naLetra, inteira: (t) => t.length <= CURTO }) : null;
     if (d) destaque = { onde: "letra", ...d };
   } else if (usouAutoria && e.item.autoria) {
-    const d = destacar(e.item.autoria, naAutoria, () => false);
+    const d = destacar(e.item.autoria, { termos: naAutoria, inteira: () => false });
     if (d) destaque = { onde: "autoria", ...d };
   }
   return { r: { item: e.item, destaque }, pontos };
@@ -117,8 +117,9 @@ export function rodarTexto<T extends ItemBusca>(candidatas: readonly Entrada<T>[
   if (termos.length === 0) return candidatas.map((e) => ({ item: e.item, destaque: null }));
   const consultaN = termos.join(" ");
   const achados: { r: Resultado<T>; pontos: number }[] = [];
+  const consulta = { termos, consultaN };
   for (const e of candidatas) {
-    const a = pontuar(e, termos, consultaN);
+    const a = pontuar(e, consulta);
     if (a) achados.push(a);
   }
   achados.sort((a, b) => b.pontos - a.pontos || a.r.item.numero - b.r.item.numero);

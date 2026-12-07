@@ -41,7 +41,7 @@ export function resumoDoConteudo(t: Tr, d: DadosDoResumo): ResumoDoConteudo {
 }
 
 /** "clarinete, trompete… · 480 partituras · 19,4 MB · Instalada" ou "… · 19,4 MB · Não instalada" (o de cada tom). `embutidas`: só o exemplo, com as partituras do próprio app. */
-export function estadoDoTom(t: Tr, l: LojaDoTom, embutidas: boolean): string {
+export function estadoDoTom(t: Tr, { loja: l, embutidas }: { loja: LojaDoTom; embutidas: boolean }): string {
   const quantas = i18n.tn("plural.partituras", l.numeros.length);
   const instalada = l.desatualizada ? `${t("partituras.instalada")} · ${t("partituras.atualizacao")}` : t("partituras.instalada");
   const estado = !l.instalado ? t("partituras.nao_instalada") : embutidas ? t("partituras.embutidas", { total: quantas }) : instalada;

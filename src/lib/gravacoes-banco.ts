@@ -64,7 +64,7 @@ export class LimiteEstourado extends Error {
  * Espera `promessa`, mas rejeita com `motivo` se ela não terminar em `ms`. Uma escrita no IndexedDB que nunca confirma (visto só no CI) deixaria a tela esperando para
  * sempre, sem erro e sem a gravação; assim a tela mostra o erro e deixa a gravação ao alcance (ouvir e enviar). O temporizador é desfeito quando a promessa termina.
  */
-export function comLimite<T>(promessa: Promise<T>, ms: number, motivo: string): Promise<T> {
+export function comLimite<T>(promessa: Promise<T>, { ms, motivo }: { ms: number; motivo: string }): Promise<T> {
   let relogio: ReturnType<typeof setTimeout> | undefined;
   const estouro = new Promise<never>((_, falha) => {
     relogio = setTimeout(() => falha(new LimiteEstourado(motivo)), ms);
@@ -120,13 +120,13 @@ function ligarAbertura(r: IDBOpenDBRequest, saida: { ok: (b: IDBDatabase) => voi
   };
 }
 
+const LIMITE_DA_ABERTURA = { ms: ESPERA_AO_ABRIR_MS, motivo: MOTIVO_SEM_RESPOSTA };
 const rastroSemResposta = (numero: number): void => rastro(`armazenamento: sem resposta ao abrir (tentativa ${numero} de ${TENTATIVAS_DE_ABRIR})`);
-
 /** Uma tentativa com limite: o banco, ou nulo se não respondeu a tempo (aí a solicitação é abandonada: se abrir tarde, a conexão é fechada). Qualquer outro erro sobe. */
 async function tentarAbrir(idb: IDBFactory, esquecer: () => void, numero: number): Promise<IDBDatabase | null> {
   const tentativa = abrirUma(idb, esquecer);
   try {
-    return await comLimite(tentativa, ESPERA_AO_ABRIR_MS, MOTIVO_SEM_RESPOSTA);
+    return await comLimite(tentativa, LIMITE_DA_ABERTURA);
   } catch (e) {
     if (!(e instanceof Error && e.message === MOTIVO_SEM_RESPOSTA)) throw e;
     tentativa.then((b) => b.close(), () => undefined); // abandonada: se abrir tarde, não deixa a conexão pendurada

@@ -327,7 +327,7 @@
         {#each partituras.tons as l (l.tom)}
           <LinhaPacote
             titulo={t(`partituras.tom.${l.tom}`)}
-            detalhe={estadoDoTom(t, l, embutidas)}
+            detalhe={estadoDoTom(t, { loja: l, embutidas })}
             {...andamentoDe("partituras", l.andamento)}
             instalado={l.instalado && !embutidas}
             rotuloRemover={t("partituras.remover")}

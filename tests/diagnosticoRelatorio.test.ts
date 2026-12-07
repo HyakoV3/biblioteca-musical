@@ -103,7 +103,7 @@ describe("a lista guardada", () => {
       tons: [{ hz: 1000, nivelDb: -30, snrDb: 31, resultado: "detectado", label: "x" }],
     };
     const [lido] = relatoriosDoTexto(JSON.stringify([adulterado]));
-    const texto = JSON.stringify(arquivoDeDiagnostico([lido!], "0.3.26", "2026-12-02T15:00:00.000Z"));
+    const texto = JSON.stringify(arquivoDeDiagnostico([lido!], { app: "0.3.26", exportadoEm: "2026-12-02T15:00:00.000Z" }));
     for (const proibido of ["Mozilla", "ABCDEF123456", "Fone do João", "mic-123", "Build/", "label", "deviceId", "userAgent"]) expect(texto, proibido).not.toContain(proibido);
     expect(lido!.aparelho.modelo).toBeNull(); // "Pixel; Build/TP1A" não passa pelo formato de modelo
     expect(lido!.aparelho.android).toBe("13");
@@ -119,7 +119,7 @@ describe("a lista guardada", () => {
     expect(montarRelatorio(entrada({ quando: "2026-12-02T14:00:00.000Z".repeat(3) })).quando).toBe("");
   });
   it("o arquivo tem o formato /3, o app e a data", () => {
-    expect(arquivoDeDiagnostico([rel(1)], "0.3.26", "2026-12-02T15:00:00.000Z")).toMatchObject({ formato: FORMATO_DO_DIAGNOSTICO, app: "0.3.26", exportadoEm: "2026-12-02T15:00:00.000Z" });
+    expect(arquivoDeDiagnostico([rel(1)], { app: "0.3.26", exportadoEm: "2026-12-02T15:00:00.000Z" })).toMatchObject({ formato: FORMATO_DO_DIAGNOSTICO, app: "0.3.26", exportadoEm: "2026-12-02T15:00:00.000Z" });
     expect(FORMATO_DO_DIAGNOSTICO).toMatch(/\/3$/);
   });
 });

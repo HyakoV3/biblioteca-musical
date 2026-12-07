@@ -25,9 +25,10 @@ export class Escuta {
     if (meu !== this.numero) return soltarMicrofone(fluxo, contexto); // `parar()` veio enquanto a permissão era pedida
     this.fluxo = fluxo;
     this.contexto = contexto;
-    this.vigiarFaixas(fluxo, meu, aoPerder);
+    this.vigiarFaixas(fluxo, { meu, aoPerder });
+    const leitura = { fluxo, aoLer };
     try {
-      this.relogio = iniciarLeitura(contexto, fluxo, aoLer);
+      this.relogio = iniciarLeitura(contexto, leitura);
     } catch (e) {
       this.parar(); // não deixa o microfone e o áudio abertos (nem vazar para a próxima `iniciar()`)
       throw e;
@@ -35,7 +36,7 @@ export class Escuta {
   }
 
   /** Avisa (`aoPerder`) quando o sistema encerra o microfone. `ended` não dispara no `stop()` do próprio `parar()`: sem laço. */
-  private vigiarFaixas(fluxo: MediaStream, meu: number, aoPerder?: () => void): void {
+  private vigiarFaixas(fluxo: MediaStream, { meu, aoPerder }: { meu: number; aoPerder?: () => void }): void {
     const aoEncerrar = () => {
       if (meu !== this.numero) return;
       this.parar();

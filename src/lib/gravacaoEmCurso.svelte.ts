@@ -111,7 +111,7 @@ export class GravacaoEmCurso {
     this.guardada = false;
     this.servicoRecusou = false;
     if (!d.foneConectado()) d.calarSons();
-    const pedido = await pedirMicrofone(this.gravador, filtro, () => minha === this.tentativa);
+    const pedido = await pedirMicrofone(this.gravador, { filtro, aindaVale: () => minha === this.tentativa });
     if ("erro" in pedido) return pedido.erro;
     if (minha !== this.tentativa) {
       this.gravador.soltar(); // a pessoa já saiu ou mandou parar enquanto o aparelho liberava o microfone
@@ -131,7 +131,7 @@ export class GravacaoEmCurso {
     this.protegida = protegida;
     this.exigirServico = opcoes.exigirServico === true;
     this.medicao.iniciar();
-    this.sessoes.abrir(this.gravador, this.contextoDoInicio, this.filtroAplicado);
+    this.sessoes.abrir(this.gravador, { contexto: this.contextoDoInicio, filtro: this.filtroAplicado });
     this.ouvintes.push(...ligarOuvintes(d, this));
     return { cancelada: false, erro: null, filtroFalhou: pedido.filtroFalhou };
   }
@@ -151,7 +151,7 @@ export class GravacaoEmCurso {
     const nova = await this.gravador.parar();
     this.gravador.aoPedaco = null;
     if (!nova) this.sessoes.esquecer(sessao); // nada chegou: não há o que recuperar
-    entregarResultado(this, nova ? await guardarGravacao(this.d, this.sessoes, { nova, contexto, filtro, sessao }) : RESULTADO_VAZIO);
+    entregarResultado(this, nova ? await guardarGravacao(this.d, { sessoes: this.sessoes, nova, contexto, filtro, sessao }) : RESULTADO_VAZIO);
   }
 
   /** A aba do Gravador saiu de cena: cancela um pedido de microfone que esperava, ou para a gravação, e DEVOLVE o microfone. O que já foi gravado fica. */

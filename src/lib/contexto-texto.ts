@@ -33,7 +33,7 @@ export function linhaDoFiltro(filtro: FiltroDeRuido | undefined, t: Tradutor): L
 }
 
 /** O texto em Markdown (só `*negrito*`, `_itálico_` e `- ` de lista: o que os apps de mensagem entendem), no idioma de `t`. Linhas que não se aplicam não aparecem. */
-export function textoDoContexto(c: ContextoGravacao, t: Tradutor, idioma: string, notacao: Notacao = "auto"): string {
+export function textoDoContexto(c: ContextoGravacao, { t, idioma, notacao = "auto" }: { t: Tradutor; idioma: string; notacao?: Notacao }): string {
   return textoDoEnvio(c, t, idioma, { notacao });
 }
 

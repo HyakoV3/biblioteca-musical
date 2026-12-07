@@ -43,7 +43,7 @@ describe("silêncio digital", () => {
     expect(silencioDigital([])).toBe("vazio");
   });
   it("ruído de sala quieta (-90 dBFS) NÃO é digital", () => {
-    expect(silencioDigital(ruido(4800, -90))).toBe("nao");
+    expect(silencioDigital(ruido(4800, { db: -90 }))).toBe("nao");
   });
   it("±1 LSB de 16 bits em poucos valores é 'quase' digital", () => {
     const lsb = 1 / 32768;
@@ -53,8 +53,8 @@ describe("silêncio digital", () => {
 
 describe("medirTom e juntarTons (taxa 48 kHz)", () => {
   const taxa = 48000;
-  const piso = (db = -80) => medirPiso(quadros(taxa, 10, (i) => ruido(N(taxa), db, 10 + i)), taxa, [...TONS_HZ, CONTROLE_HZ]);
-  const comTom = (hz: number, dbTom: number, dbRuido = -80) => quadros(taxa, 8, (i) => somar(seno(N(taxa), taxa, hz, dbTom, i), ruido(N(taxa), dbRuido, 50 + i)));
+  const piso = (db = -80) => medirPiso(quadros(taxa, 10, (i) => ruido(N(taxa), { db, sem: 10 + i })), { taxa, freqs: [...TONS_HZ, CONTROLE_HZ] });
+  const comTom = (hz: number, dbTom: number, dbRuido = -80) => quadros(taxa, 8, (i) => somar(seno(N(taxa), taxa, hz, dbTom, i), ruido(N(taxa), { db: dbRuido, sem: 50 + i })));
 
   it("o piso de ruído sai perto do nível do ruído gerado", () => {
     expect(Math.abs(piso(-60).rmsDb + 60)).toBeLessThan(1);
@@ -69,50 +69,50 @@ describe("medirTom e juntarTons (taxa 48 kHz)", () => {
     const p = piso(-45);
     // o piso por frequência é o p90 do ruído: medimos o tom em relação a ele
     const alvo = p.porFreqDb[2000]! + sobre;
-    const m = medirTom(comTom(2000, alvo, -45), taxa, 2000, p);
+    const m = medirTom(comTom(2000, alvo, -45), { taxa, hz: 2000, piso: p });
     expect(m.resultado).toBe(esperado);
   });
   it("um tom exatamente no nível do piso soma com o próprio ruído: no máximo 'fraco', nunca 'detectado'", () => {
     const p = piso(-45);
-    const m = medirTom(comTom(2000, p.porFreqDb[2000]!, -45), taxa, 2000, p);
+    const m = medirTom(comTom(2000, p.porFreqDb[2000]!, -45), { taxa, hz: 2000, piso: p });
     expect(m.resultado).not.toBe("detectado");
   });
   it("um tom abaixo do nível absoluto mínimo não conta, mesmo bem acima de um piso minúsculo", () => {
     const p = piso(-120);
-    expect(medirTom(comTom(1000, -90, -120), taxa, 1000, p).resultado).toBe("nao");
+    expect(medirTom(comTom(1000, -90, -120), { taxa, hz: 1000, piso: p }).resultado).toBe("nao");
   });
   it("2 de 3 tons ouvidos → detectado; só 1 → nao; 1 forte e 1 fraco → fraco", () => {
     const p = piso(-70);
     const t = (hz: number, r: MedidaDoTom["resultado"]): MedidaDoTom => ({ hz, nivelDb: -30, snrDb: 30, resultado: r });
-    expect(juntarTons([t(1000, "detectado"), t(2000, "detectado"), t(3150, "nao")], p, null)).toBe("detectado");
-    expect(juntarTons([t(1000, "detectado"), t(2000, "nao"), t(3150, "nao")], p, null)).toBe("nao");
-    expect(juntarTons([t(1000, "detectado"), t(2000, "fraco"), t(3150, "nao")], p, null)).toBe("fraco");
+    expect(juntarTons([t(1000, "detectado"), t(2000, "detectado"), t(3150, "nao")], { piso: p, controle: null })).toBe("detectado");
+    expect(juntarTons([t(1000, "detectado"), t(2000, "nao"), t(3150, "nao")], { piso: p, controle: null })).toBe("nao");
+    expect(juntarTons([t(1000, "detectado"), t(2000, "fraco"), t(3150, "nao")], { piso: p, controle: null })).toBe("fraco");
   });
   it("palma/fala: o impulso faz a frequência de CONTROLE subir junto → inconclusivo", () => {
     const p = piso(-70);
     const bons: MedidaDoTom[] = TONS_HZ.map((hz) => ({ hz, nivelDb: -30, snrDb: 30, resultado: "detectado" as const }));
     const controle: MedidaDoTom = { hz: CONTROLE_HZ, nivelDb: -30, snrDb: 30, resultado: "detectado" };
-    expect(juntarTons(bons, p, controle)).toBe("inconclusivo");
+    expect(juntarTons(bons, { piso: p, controle })).toBe("inconclusivo");
   });
   it("ambiente barulhento (piso de RMS acima de -35 dBFS) → inconclusivo", () => {
-    const barulho = medirPiso(quadros(taxa, 6, (i) => ruido(N(taxa), -25, 90 + i)), taxa, [1000]);
-    expect(juntarTons([], barulho, null)).toBe("inconclusivo");
+    const barulho = medirPiso(quadros(taxa, 6, (i) => ruido(N(taxa), { db: -25, sem: 90 + i })), { taxa, freqs: [1000] });
+    expect(juntarTons([], { piso: barulho, controle: null })).toBe("inconclusivo");
   });
   it("sem nenhum quadro de silêncio o piso não vale: nenhum tom é dado como ouvido, e o conjunto é inconclusivo (nada de piso fabricado de -240 dB)", () => {
-    const semPiso = medirPiso([], taxa, [...TONS_HZ]);
+    const semPiso = medirPiso([], { taxa, freqs: [...TONS_HZ] });
     expect(semPiso.quadros).toBe(0);
-    const m = medirTom(comTom(1000, -30, -80), taxa, 1000, semPiso);
+    const m = medirTom(comTom(1000, -30, -80), { taxa, hz: 1000, piso: semPiso });
     expect(m.resultado).toBe("nao");
     expect(m.snrDb).toBeNull();
-    expect(juntarTons([{ hz: 1000, nivelDb: -30, snrDb: 30, resultado: "detectado" }, { hz: 2000, nivelDb: -30, snrDb: 30, resultado: "detectado" }], semPiso, null)).toBe("inconclusivo");
+    expect(juntarTons([{ hz: 1000, nivelDb: -30, snrDb: 30, resultado: "detectado" }, { hz: 2000, nivelDb: -30, snrDb: 30, resultado: "detectado" }], { piso: semPiso, controle: null })).toBe("inconclusivo");
   });
   it("tom de uma frequência cujo piso não foi medido: conservador ('nao'), não 'detectado'", () => {
-    const so1000 = medirPiso(quadros(taxa, 10, (i) => ruido(N(taxa), -80, 10 + i)), taxa, [1000]);
-    expect(medirTom(comTom(2000, -30, -80), taxa, 2000, so1000).resultado).toBe("nao");
+    const so1000 = medirPiso(quadros(taxa, 10, (i) => ruido(N(taxa), { db: -80, sem: 10 + i })), { taxa, freqs: [1000] });
+    expect(medirTom(comTom(2000, -30, -80), { taxa, hz: 2000, piso: so1000 }).resultado).toBe("nao");
   });
   it("ruído de banda larga forte NÃO passa por tom (a margem sobre a vizinhança barra)", () => {
     const p = piso(-80);
-    const m = medirTom(quadros(taxa, 8, (i) => ruido(N(taxa), -30, 70 + i)), taxa, 1000, p);
+    const m = medirTom(quadros(taxa, 8, (i) => ruido(N(taxa), { db: -30, sem: 70 + i })), { taxa, hz: 1000, piso: p });
     expect(m.resultado).not.toBe("detectado");
   });
 });

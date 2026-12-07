@@ -135,7 +135,7 @@ describe("perfilDaNota", () => {
 });
 
 describe("instrumentos derivados (sem gravado no banco): flugelhorn e bombardino", () => {
-  const mix = (a: SinteticoId, b: SinteticoId, midi: number) => {
+  const mix = ({ a, b }: { a: SinteticoId; b: SinteticoId }, midi: number) => {
     const x = harmonicosEm(a, midi);
     const y = harmonicosEm(b, midi);
     return Array.from({ length: Math.max(x.length, y.length) }, (_, k) => ((x[k] ?? 0) + (y[k] ?? 0)) / 2);
@@ -153,12 +153,12 @@ describe("instrumentos derivados (sem gravado no banco): flugelhorn e bombardino
   it("a tabela é a média, nota a nota, dos dois instrumentos medidos", () => {
     for (const midi of [57, 62, 70]) {
       const f = harmonicosEm("flugelhorn", midi);
-      const esperado = mix("trompete", "trompa", midi);
+      const esperado = mix({ a: "trompete", b: "trompa" }, midi);
       for (let k = 1; k < 8; k++) expect(f[k]).toBeCloseTo(esperado[k], 9);
     }
     for (const midi of [38, 48, 58]) {
       const b = harmonicosEm("bombardino", midi);
-      const esperado = mix("trombone", "tuba", midi);
+      const esperado = mix({ a: "trombone", b: "tuba" }, midi);
       for (let k = 1; k < 8; k++) expect(b[k]).toBeCloseTo(esperado[k], 9);
     }
   });

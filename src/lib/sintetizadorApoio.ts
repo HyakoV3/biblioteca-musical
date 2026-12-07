@@ -85,10 +85,10 @@ export function agendarVozes(pedido: { cena: Cena; vozes: Voz[]; reais: (Instrum
   vozes.forEach((voz, i) => {
     const real = reais[i];
     if (real) {
-      fim = Math.max(fim, agendarGravada(cena, voz, real));
+      fim = Math.max(fim, agendarGravada(cena, { voz, real }));
       registro.reaisAtivos.push(real);
     } else {
-      const sintetizada = agendarSintetizada(cena, voz, sinteticoParaTocar(cena.opcoes.instrumentos[i]), ganhos[i]!);
+      const sintetizada = agendarSintetizada(cena, { voz, id: sinteticoParaTocar(cena.opcoes.instrumentos[i]), destino: ganhos[i]! });
       registro.fontes.push(...sintetizada.fontes);
       fim = Math.max(fim, sintetizada.fim);
     }

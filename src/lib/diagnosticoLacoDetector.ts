@@ -17,7 +17,7 @@ function maisAcusada(midis: readonly number[]): number | null {
 }
 
 /** Passa `amostras` (taxa `taxa`) pelo detector e conta as leituras vivas, quantas acusam a nota `alvoMidi` (o Lá5 por padrão) dentro da tolerância e o veredito do detector. */
-export function lerNoDetector(amostras: Float32Array, taxa: number, alvoMidi: number = LACO_MIDI): LeituraDoDetector {
+export function lerNoDetector(amostras: Float32Array, { taxa, alvoMidi = LACO_MIDI }: { taxa: number; alvoMidi?: number }): LeituraDoDetector {
   const medidor = new Medidor();
   const estabilizador = new Estabilizador();
   const alvoHz = frequenciaDe(alvoMidi);

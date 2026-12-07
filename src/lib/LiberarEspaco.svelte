@@ -16,8 +16,8 @@
   let comFavoritas = $state(false);
   let ocupado = $state(false);
   let espaco = $state<Espaco | null>(null);
-  const alvo = $derived(maisAntigasQue(todas, dias, agora, comFavoritas));
-  const favoritasPoupadas = $derived(comFavoritas ? 0 : maisAntigasQue(todas, dias, agora, true).length - alvo.length);
+  const alvo = $derived(maisAntigasQue(todas, { dias, agora, comFavoritas }));
+  const favoritasPoupadas = $derived(comFavoritas ? 0 : maisAntigasQue(todas, { dias, agora, comFavoritas: true }).length - alvo.length);
 
   onMount(() => {
     void estimarEspaco().then((e) => (espaco = e));

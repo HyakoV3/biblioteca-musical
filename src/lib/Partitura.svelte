@@ -57,7 +57,8 @@
   async function lerCarga(v: Variante): Promise<Carga> {
     if (tom === null) return { erro: traduzirErro(JSON.stringify(["sem_partitura", String(numero)]), t) };
     try {
-      return comSvg(await biblioteca.lerPartitura(numero, v === "paisagem", tom));
+      const leitura = { paisagem: v === "paisagem", tom };
+      return comSvg(await biblioteca.lerPartitura(numero, leitura));
     } catch (e) {
       return comErro(e);
     }
@@ -167,8 +168,8 @@
 {:else}
   <div class="barra-zoom">
     <ControleDeTamanho
-      rotulos={rotulosControleTamanho(t, { grupo: "partitura.zoom", diminuir: "partitura.diminuir", restaurar: "partitura.restaurar", aumentar: "partitura.aumentar" }, ESCALAS_PARTITURA[ZOOM_PADRAO])}
-      {...propsControleTamanho(passo, ESCALAS_PARTITURA.length, ZOOM_PADRAO, mudarZoom)}
+      rotulos={rotulosControleTamanho(t, { chaves: { grupo: "partitura.zoom", diminuir: "partitura.diminuir", restaurar: "partitura.restaurar", aumentar: "partitura.aumentar" }, escalaNormal: ESCALAS_PARTITURA[ZOOM_PADRAO] })}
+      {...propsControleTamanho({ passo, passos: ESCALAS_PARTITURA.length, padrao: ZOOM_PADRAO, aoMudar: mudarZoom })}
     />
     <!-- Os botões da página (a troca de instrumento) ficam na MESMA linha do zoom, à direita. -->
     {#if acoes}{@render acoes()}{/if}

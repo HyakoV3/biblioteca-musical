@@ -49,7 +49,7 @@ export class ListaDeGravacoes {
   /** Põe uma gravação recém-guardada no topo da lista (e a marca como "nova", para ela não sumir de um filtro que não a inclui). */
   inserir(meta: MetaGravacao): void {
     this.#registro?.salvas.push(meta);
-    this.todas = mesclar(this.todas, [meta], new Set());
+    this.todas = mesclar(this.todas, { salvas: [meta], apagadas: new Set() });
     this.novaId = meta.id;
   }
 
@@ -69,7 +69,7 @@ export class ListaDeGravacoes {
     try {
       const lidas = await gravacoes.listarTodas();
       if (this.destruida || minha !== this.#carga) return; // "Apagar todas" ou uma leitura mais nova aconteceu no meio: esta é do passado
-      this.todas = mesclar(lidas, meu.salvas, meu.apagadas, meu.alteradas);
+      this.todas = mesclar(lidas, meu);
       this.erroCarga = false;
     } catch (e) {
       console.warn("gravador: não foi possível ler as gravações", e);

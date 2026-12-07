@@ -33,7 +33,11 @@ class CurvasAcesas {
   destacar(curvas: Acesa<Element>[]): void {
     const mesmas = curvas.length === this.pedidas.length && curvas.every((c, i) => c.n === this.pedidas[i]);
     if (!mesmas) this.recriar(curvas);
-    for (const c of this.acesas) andarCurva(c, curvas.find((x) => x.n === c.n)?.local ?? c.n.f, this.reduzirMovimento);
+    const passo = { local: 0, reduzirMovimento: this.reduzirMovimento };
+    for (const c of this.acesas) {
+      passo.local = curvas.find((x) => x.n === c.n)?.local ?? c.n.f;
+      andarCurva(c, passo);
+    }
   }
 
   private recriar(curvas: Acesa<Element>[]): void {

@@ -61,7 +61,7 @@ export function numeroDaConsulta(consulta: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-function buscarNumero<T extends ItemBusca>(ind: Indice<T>, n: number, op: OpcoesBusca): Busca<T> {
+function buscarNumero<T extends ItemBusca>(ind: Indice<T>, { n, op }: { n: number; op: OpcoesBusca }): Busca<T> {
   const exato = ind.entradas.find((e) => e.item.numero === n)?.item ?? null;
   // O prefixo só ajuda enquanto faltam dígitos: com tantos dígitos quanto o maior número do acervo, o exato é o único que cabe.
   const digitos = n === 0 ? 0 : String(n).length;
@@ -88,7 +88,7 @@ export function buscar<T extends ItemBusca>(ind: Indice<T>, consulta: string, op
     return { intencao: "vazia", resultados: ind.entradas.map((e) => ({ item: e.item, destaque: null })), exato: null, maisNumeros: 0 };
   }
   const n = numeroDaConsulta(consulta);
-  if (n !== null) return buscarNumero(ind, n, opcoes);
+  if (n !== null) return buscarNumero(ind, { n, op: opcoes });
 
   const { tom, resto, todos, ambiguo } = extrairTom(consulta);
   // Sem tom, os termos são os do texto como digitado: `todos` já traz "#" e "♭" trocados por "sustenido" e "bemol" (para a leitura do tom), e exigi-los quebraria "#louvor".

@@ -50,7 +50,7 @@ function quando(cena: Cena, nota: Nota): { ini: number; duracao: number } {
 const notaDoSmplr = (note: number, q: { ini: number; duracao: number }) => ({ note, velocity: 90, time: q.ini, duration: q.duracao });
 
 /** Agenda as notas de uma voz no instrumento gravado (o smplr agenda cada nota). Devolve o fim da última, em segundos desde o início. */
-export function agendarGravada(cena: Cena, voz: Voz, real: InstrumentoGravado): number {
+export function agendarGravada(cena: Cena, { voz, real }: { voz: Voz; real: InstrumentoGravado }): number {
   let fim = 0;
   for (const nota of notasAPartirDe(voz.notas, cena.aPartirDe)) {
     const q = quando(cena, nota);
@@ -62,7 +62,7 @@ export function agendarGravada(cena: Cena, voz: Voz, real: InstrumentoGravado): 
 }
 
 /** Agenda as notas de uma voz sintetizada. Devolve o fim da última (segundos desde o início) e as fontes, para quem chamou poder pará-las. */
-export function agendarSintetizada(cena: Cena, voz: Voz, id: SinteticoId, destino: GainNode): { fim: number; fontes: AudioScheduledSourceNode[] } {
+export function agendarSintetizada(cena: Cena, { voz, id, destino }: { voz: Voz; id: SinteticoId; destino: GainNode }): { fim: number; fontes: AudioScheduledSourceNode[] } {
   let fim = 0;
   const fontes: AudioScheduledSourceNode[] = [];
   for (const nota of notasAPartirDe(voz.notas, cena.aPartirDe)) {

@@ -1,7 +1,7 @@
 // A análise PURA do laço do diagnóstico (fase 2, I-58): do que o teste colheu (o pico da saída do app e o arquivo gravado, já decodificado) até o veredito do laço e as medidas. Sem microfone,
 // sem DOM: testada com sinais sintéticos. Duas medidas em sequência, para separar "não gravou direito" (Goertzel sobre o arquivo, como na fase 1) de "gravou, mas o detector do Afinador não reconhece".
 
-import { PICO_DO_APP_MIN_DBFS, PISO_ALTO_DBFS, medirPiso, medirTom, percentil, rmsDbfs } from "./diagnosticoSom";
+import { PICO_DO_APP_MIN_DBFS, PISO_ALTO_DBFS, medirPiso, medirTom, percentil, rmsDbfs, type Piso } from "./diagnosticoSom";
 import { VOLUME_MIN } from "./detector";
 import { gravacaoMuda, juntarNotas } from "./diagnosticoLacoVeredito";
 import { lerNoDetector } from "./diagnosticoLacoDetector";
@@ -40,13 +40,13 @@ function trechoDaNota(c: Colhido, i: number): Float32Array {
 }
 
 /** O que se viu de uma nota: o Goertzel dela contra o piso (está no arquivo?) e, estando, o detector do Afinador sobre o trecho dela (reconhece?). */
-function analisarNota(c: Colhido, piso: ReturnType<typeof medirPiso>, i: number): NotaDoLaco {
+function analisarNota({ c, piso }: { c: Colhido; piso: Piso }, i: number): NotaDoLaco {
   const alvo = LACO_NOTAS[i]!;
   const trecho = trechoDaNota(c, i);
-  const tom = medirTom(quadrosDe(trecho), c.taxa, alvo.hz, piso);
+  const tom = medirTom(quadrosDe(trecho), { taxa: c.taxa, hz: alvo.hz, piso });
   const medidas = { midi: alvo.midi, nivelDb: tom.nivelDb, snrDb: tom.snrDb ?? undefined };
   if (tom.resultado !== "detectado") return { ...medidas, resultado: "sem_nota" };
-  const { ok, ...leitura } = lerNoDetector(trecho, c.taxa, alvo.midi);
+  const { ok, ...leitura } = lerNoDetector(trecho, { taxa: c.taxa, alvoMidi: alvo.midi });
   if (ok) return { ...medidas, ...leitura, resultado: "ok" };
   return { ...medidas, ...leitura, resultado: !alvo.essencial && notaFraca(trecho) ? "nota_fraca" : "detector_nao_reconheceu" };
 }
@@ -65,9 +65,10 @@ export function analisarLaco(c: Colhido): AnaliseDoLaco {
   const antes = quebrouAntes(c);
   if (antes) return { resultado: antes };
   const { quietos } = separar(quadrosDe(c.amostras));
-  const piso = medirPiso(quietos, c.taxa, LACO_NOTAS.map((n) => n.hz));
+  const piso = medirPiso(quietos, { taxa: c.taxa, freqs: LACO_NOTAS.map((n) => n.hz) });
   if (piso.rmsDb > PISO_ALTO_DBFS) return { resultado: "inconclusivo" };
-  const notas = LACO_NOTAS.map((_, i) => analisarNota(c, piso, i));
+  const colheita = { c, piso };
+  const notas = LACO_NOTAS.map((_, i) => analisarNota(colheita, i));
   const referencia = notas.find((n) => n.midi === LACO_MIDI);
   const { midi: _midi, resultado: _resultado, ...doLa5 } = referencia ?? { midi: LACO_MIDI, resultado: "sem_nota" as const };
   return { resultado: juntarNotas(notas), ...doLa5, rmsDb: rmsDoLa5(c), notas };

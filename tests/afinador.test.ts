@@ -153,24 +153,24 @@ describe("Qual nota é essa? (I-35): contas do medidor de vizinhas", () => {
   });
 
   it("sem nota atual vale a mais próxima, com cents com sinal", () => {
-    const l = leituraComHisterese(f(69, 14), null)!;
+    const l = leituraComHisterese(f(69, 14), { atual: null })!;
     expect(l.midi).toBe(69);
     expect(l.cents).toBeCloseTo(14, 6);
-    expect(leituraComHisterese(f(69, -30), null)!.cents).toBeCloseTo(-30, 6);
+    expect(leituraComHisterese(f(69, -30), { atual: null })!.cents).toBeCloseTo(-30, 6);
   });
 
   it("histerese: a nota só muda depois de passar de 60 cents; a 55 continua a mesma, com a bola presa na ponta", () => {
-    const aos55 = leituraComHisterese(f(69, 55), 69)!;
+    const aos55 = leituraComHisterese(f(69, 55), { atual: 69 })!;
     expect(aos55.midi).toBe(69);
     expect(aos55.cents).toBeCloseTo(55, 6);
     expect(posicaoNaTrilha(aos55.cents)).toBe(1); // passa de 50 cents: presa na ponta
-    const aos65 = leituraComHisterese(f(69, 65), 69)!;
+    const aos65 = leituraComHisterese(f(69, 65), { atual: 69 })!;
     expect(aos65.midi).toBe(70); // virou a vizinha de cima, com −35 cents dela
     expect(aos65.cents).toBeCloseTo(-35, 6);
   });
 
   it("o nome não pisca na fronteira: a 49 e a 51 cents da nota atual vale sempre a atual", () => {
-    for (const c of [49, 51, -49, -51]) expect(leituraComHisterese(f(60, c), 60)!.midi).toBe(60);
+    for (const c of [49, 51, -49, -51]) expect(leituraComHisterese(f(60, c), { atual: 60 })!.midi).toBe(60);
   });
 
   it("posição na trilha vai de −1 a 1, prende nas pontas e é linear por partes (a faixa afinada ocupa 20%)", () => {
@@ -235,14 +235,14 @@ describe("Qual nota é essa? (I-35): contas do medidor de vizinhas", () => {
     expect(palavraDeAfinacao(Infinity)).toBeNull();
     expect(mediana([NaN, 3, 1, Infinity, 2])).toBe(2); // descarta o que não é número
     expect(mediana([NaN, NaN])).toBeNull();
-    expect(leituraComHisterese(440, 69, 0)).toBeNull(); // afinação inválida
-    expect(leituraComHisterese(440, NaN)!.midi).toBe(69); // nota atual inválida é ignorada
-    expect(leituraComHisterese(440, 69.5)!.midi).toBe(69);
-    expect(leituraComHisterese(f(69, 55), 69, 440, NaN)!.midi).toBe(69); // limite inválido volta ao padrão de 60
+    expect(leituraComHisterese(440, { atual: 69, la: 0 })).toBeNull(); // afinação inválida
+    expect(leituraComHisterese(440, { atual: NaN })!.midi).toBe(69); // nota atual inválida é ignorada
+    expect(leituraComHisterese(440, { atual: 69.5 })!.midi).toBe(69);
+    expect(leituraComHisterese(f(69, 55), { atual: 69, la: 440, limite: NaN })!.midi).toBe(69); // limite inválido volta ao padrão de 60
   });
 
   it("frequência inválida não dá leitura", () => {
-    expect(leituraComHisterese(0, null)).toBeNull();
-    expect(leituraComHisterese(NaN, 69)).toBeNull();
+    expect(leituraComHisterese(0, { atual: null })).toBeNull();
+    expect(leituraComHisterese(NaN, { atual: 69 })).toBeNull();
   });
 });

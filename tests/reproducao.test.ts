@@ -58,7 +58,7 @@ const hino: Hino = {
   titulo: "Hino de teste",
   letra: ["1. primeira", "2. segunda", "3. terceira"],
   andamento: 60,
-  vozes: [escada("Soprano", 8, 2), escada("Baixo", 8, 2, 48)],
+  vozes: [escada("Soprano", { fim: 8, passo: 2 }), escada("Baixo", { fim: 8, passo: 2, base: 48 })],
 };
 
 const contar = (nome: string) => falso.chamadas.filter((c) => c === nome).length;

@@ -32,7 +32,7 @@ beforeEach(() => {
   for (const l of partituras.tons) versoes.limpar(l.tom);
   for (const l of partituras.tons) partituras.marcar(l.tom, false);
   instalados([]);
-  m.baixarEInstalar.mockImplementation(async (p, dep) => {
+  m.baixarEInstalar.mockImplementation(async (p, { dep }) => {
     await dep.instalar(new Uint8Array([1]));
     m.biblioteca.pacote!.partituras[p.tom] = [1, 2]; // o Rust passa a listar o tom
     return { recusadas: [] };
@@ -116,7 +116,7 @@ describe("a ação única", () => {
     partituras.marcar("re", true);
     expect(partituras.aAtualizar.map((l) => l.tom)).toEqual(["do"]);
     await partituras.baixarPendentes();
-    expect(m.biblioteca.importarPartituras.mock.calls.map((c) => c[1])).toEqual(["do", "re", "sib"]);
+    expect(m.biblioteca.importarPartituras.mock.calls.map((c) => c[1].tom)).toEqual(["do", "re", "sib"]);
     expect(partituras.aBaixar).toEqual([]);
     expect(partituras.aAtualizar).toEqual([]);
     expect(partituras.marcado("re")).toBe(false);

@@ -75,21 +75,21 @@ describe("páginas e validações", () => {
   };
   it("pacotes grandes: a página fecha antes de passar de 255 valores de lacing", () => {
     const grandes = Array.from({ length: 120 }, () => pacote(1275)); // 5 valores cada: 50 por página passariam de 255
-    const p = paginas(escreverOgg(cab(), grandes));
+    const p = paginas(escreverOgg({ cabecalho: cab(), pacotes: grandes }));
     expect(p.every((x) => x.crcOk)).toBe(true);
     expect(p.slice(2).reduce((s, x) => s + x.pacotes, 0)).toBe(120);
   });
   it("o DiscardPadding tira do fim o que não é áudio", () => {
     const o = lerOpusDoWebm(fixture("opus-0.webm"))!;
-    const a = paginas(escreverOgg(o.cabecalho, o.pacotes, 0));
-    const b = paginas(escreverOgg(o.cabecalho, o.pacotes, 500));
+    const a = paginas(escreverOgg({ cabecalho: o.cabecalho, pacotes: o.pacotes, descarte: 0 }));
+    const b = paginas(escreverOgg({ cabecalho: o.cabecalho, pacotes: o.pacotes, descarte: 500 }));
     expect(a[a.length - 1]!.granule - b[b.length - 1]!.granule).toBe(500);
   });
   it("recusa OpusHead inválido, sem pacotes e pacote code-3 com 0 ou quadros demais", () => {
-    expect(() => escreverOgg(new Uint8Array(5), [pacote(10)])).toThrow();
-    expect(() => escreverOgg(cab(), [])).toThrow();
-    expect(() => escreverOgg(cab(), [new Uint8Array([0b01111011, 0])])).toThrow(); // 0 quadros
-    expect(() => escreverOgg(cab(), [new Uint8Array([0b01111011, 7])])).toThrow(); // 7 x 20 ms > 120 ms
+    expect(() => escreverOgg({ cabecalho: new Uint8Array(5), pacotes: [pacote(10)] })).toThrow();
+    expect(() => escreverOgg({ cabecalho: cab(), pacotes: [] })).toThrow();
+    expect(() => escreverOgg({ cabecalho: cab(), pacotes: [new Uint8Array([0b01111011, 0])] })).toThrow(); // 0 quadros
+    expect(() => escreverOgg({ cabecalho: cab(), pacotes: [new Uint8Array([0b01111011, 7])] })).toThrow(); // 7 x 20 ms > 120 ms
     expect(amostrasDoPacote(new Uint8Array([0b01111011, 6]))).toBe(5760);
   });
 });
@@ -108,6 +108,6 @@ describe("casos de erro", () => {
   });
   it("pacote enorme demais para uma página: erro (quem chama usa o original)", () => {
     const cab = lerOpusDoWebm(fixture("opus-0.webm"))!.cabecalho;
-    expect(() => escreverOgg(cab, [new Uint8Array(70000)])).toThrow();
+    expect(() => escreverOgg({ cabecalho: cab, pacotes: [new Uint8Array(70000)] })).toThrow();
   });
 });

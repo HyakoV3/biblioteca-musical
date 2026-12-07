@@ -32,7 +32,7 @@ const hinarioPermiteBaixar = (): boolean => !!biblioteca.pacote && !biblioteca.p
 async function baixarPacote({ pacote, importacao, guardarRecusadas }: { pacote: PacoteDoTom; importacao: Importacao; guardarRecusadas: (r: Recusada[]) => void }): Promise<void> {
   // Sem link, com outro download de partituras em curso ou sem hinário instalado: nada a fazer. `instalando.ocupado`: outro download (hinário ou outro tom) em andamento, um de cada vez.
   if (!pacote.url || importacaoOcupada(importacao) || !hinarioPermiteBaixar() || instalando.ocupado) return;
-  const r = await importacao.baixar(pacote, (zip, aoProgredir) => biblioteca.importarPartituras(zip, pacote.tom, aoProgredir), () => guardarRecusadas([]));
+  const r = await importacao.baixar(pacote, (zip, aoProgredir) => biblioteca.importarPartituras(zip, { tom: pacote.tom, aoProgredir }), () => guardarRecusadas([]));
   if (!r) return;
   guardarRecusadas(r.recusadas);
   versoes.gravar(pacote.tom, pacote.sha256);

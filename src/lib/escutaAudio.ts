@@ -29,7 +29,7 @@ export async function pedirMicrofone(contexto: AudioContext): Promise<MediaStrea
 }
 
 /** Liga o fluxo a um analisador e lê uma janela a cada `PASSO_MS`, entregando a leitura bruta a `aoLer`. Devolve o temporizador. */
-export function iniciarLeitura(contexto: AudioContext, fluxo: MediaStream, aoLer: (b: Bruta | null) => void): ReturnType<typeof setInterval> {
+export function iniciarLeitura(contexto: AudioContext, { fluxo, aoLer }: { fluxo: MediaStream; aoLer: (b: Bruta | null) => void }): ReturnType<typeof setInterval> {
   void contexto.resume().catch(() => {});
   const analisador = contexto.createAnalyser();
   analisador.fftSize = JANELA;

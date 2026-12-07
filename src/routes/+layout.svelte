@@ -53,8 +53,8 @@
     // Hino e gravação da lista nunca tocam juntos: um único efeito liga o serviço para o que estiver à mão (chamar de dois lugares faria um desligar o do outro).
     const gravacao = gravacaoTocando.atual;
     const daGravacao = gravacao !== null && gravacaoTocando.estado !== "parado" && gravacaoTocando.estado !== "carregando";
-    if (daGravacao) sincronizarServico(gravacaoTocando.estado === "tocando", tituloDaGravacao(gravacao), gravacaoTocando.estado === "pausado");
-    else sincronizarServico(reproducao.estado === "tocando", reproducao.atual?.titulo ?? "", reproducao.estado === "pausado");
+    if (daGravacao) sincronizarServico({ tocando: gravacaoTocando.estado === "tocando", titulo: tituloDaGravacao(gravacao), pausado: gravacaoTocando.estado === "pausado" });
+    else sincronizarServico({ tocando: reproducao.estado === "tocando", titulo: reproducao.atual?.titulo ?? "", pausado: reproducao.estado === "pausado" });
   });
 
   // Um hino ou o metrônomo que começa a tocar cala a gravação da lista (um som de cada vez; o play da gravação já cala os dois).

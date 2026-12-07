@@ -54,7 +54,7 @@ export type Leitura = { midi: number; cents: number };
  * se afasta mais de `limite` cents dela; antes disso continua a mesma, com cents entre ±limite (a bola fica presa na ponta da trilha).
  * Sem nota atual, vale a mais próxima. Frequência inválida: nulo.
  */
-export function leituraComHisterese(freq: number, atual: number | null, la: number = LA_PADRAO, limite: number = HISTERESE_CENTS): Leitura | null {
+export function leituraComHisterese(freq: number, { atual, la = LA_PADRAO, limite = HISTERESE_CENTS }: { atual: number | null; la?: number; limite?: number }): Leitura | null {
   const perto = notaMaisProxima(freq, la); // já recusa frequência e afinação inválidas
   if (!perto) return null;
   // `atual` que não é uma nota (NaN, fração) e `limite` inválido não escondem erro: a nota atual é ignorada e o limite volta ao padrão.

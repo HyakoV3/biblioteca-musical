@@ -143,7 +143,7 @@ describe("lerNoDetector: a tolerância em cents", () => {
   const ler = (hz: number, alvo?: number) => {
     const g = gravacaoSinteticaNotas({ notas: [null, null, { hz }, null] });
     const ini = Math.round((inicioDaNotaMs(2) / 1000) * g.taxa);
-    return lerNoDetector(g.amostras.subarray(ini, ini + Math.round(1.5 * g.taxa)), g.taxa, alvo);
+    return lerNoDetector(g.amostras.subarray(ini, ini + Math.round(1.5 * g.taxa)), { taxa: g.taxa, alvoMidi: alvo });
   };
 
   it("acusa o Lá5 exato e com desvios dentro da tolerância", () => {
@@ -171,6 +171,6 @@ describe("lerNoDetector: a tolerância em cents", () => {
   });
 
   it("silêncio: nenhuma leitura", () => {
-    expect(lerNoDetector(new Float32Array(48000), 48000)).toMatchObject({ leituras: 0, corretas: 0, midiDetectado: null, ok: false });
+    expect(lerNoDetector(new Float32Array(48000), { taxa: 48000 })).toMatchObject({ leituras: 0, corretas: 0, midiDetectado: null, ok: false });
   });
 });

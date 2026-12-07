@@ -98,16 +98,17 @@
     document.removeEventListener("visibilitychange", aoEsconder);
   });
 
-  const texto = () => JSON.stringify(arquivoDeDiagnostico(lerDiagnosticos(), `${__APP_VERSAO__}`, new Date().toISOString()), null, 2);
+  const texto = () => JSON.stringify(arquivoDeDiagnostico(lerDiagnosticos(), { app: `${__APP_VERSAO__}`, exportadoEm: new Date().toISOString() }), null, 2);
   const hoje = () => new Date().toISOString().slice(0, 10);
 
   async function compartilhar() {
     aviso = null;
     const nome = `bibliotecamusical-diagnostico-${hoje()}.json`;
     const blob = new Blob([texto()], { type: "application/json" });
+    const envio = { nome, titulo: t("diag.titulo") };
     try {
       if (!podeCompartilhar()) return baixarArquivo(blob, nome);
-      if ((await compartilharGravacao(blob, nome, t("diag.titulo"))) === "erro") throw new Error("compartilhar");
+      if ((await compartilharGravacao(blob, envio)) === "erro") throw new Error("compartilhar");
     } catch (e) {
       console.warn("diagnóstico: não deu para compartilhar", e);
       avisar("erro", t("diag.erro_compartilhar"));

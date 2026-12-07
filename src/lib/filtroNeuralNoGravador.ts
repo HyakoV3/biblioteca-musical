@@ -25,11 +25,14 @@ async function esperarOContexto(ctx: AudioContext): Promise<void> {
   if (ctx.state !== "running") await Promise.race([ctx.resume().catch(() => undefined), new Promise((r) => setTimeout(r, 1500))]);
 }
 
+/** Os dois filtros neurais. */
+type Neural = "rnnoise" | "gtcrn";
+
 /**
  * Carrega o filtro e espera o contexto rodar (senão a gravação sairia muda: espera um pouco e, se não der, o microfone vai direto). Nulo se `valido` deixou
  * de valer (um `soltar` aconteceu no meio): aí nada fica ligado.
  */
-async function carregarFiltro(ctx: AudioContext, qual: "rnnoise" | "gtcrn", valido: () => boolean, parcial: Parcial): Promise<NoDeFiltro | null> {
+async function carregarFiltro(ctx: AudioContext, { qual, valido, parcial }: { qual: Neural; valido: () => boolean; parcial: Parcial }): Promise<NoDeFiltro | null> {
   const { criarFiltro } = await import("./ruido");
   const filtro = (parcial.filtro = await criarFiltro(ctx, qual));
   if (!valido()) {
@@ -49,14 +52,14 @@ async function carregarFiltro(ctx: AudioContext, qual: "rnnoise" | "gtcrn", vali
  * Devolve os nós ligados, ou nulo se não deu (sem contexto de 48 kHz, sem AudioWorklet, arquivo que não carrega, ou `valido()` falso): nada fica ligado
  * pela metade e a gravação segue sem filtro.
  */
-export async function ligarFiltroNeural(ctx: AudioContext | null, mic: MediaStream | null, qual: "rnnoise" | "gtcrn", valido: () => boolean): Promise<NosDoFiltro | null> {
+export async function ligarFiltroNeural(ctx: AudioContext | null, { mic, qual, valido }: { mic: MediaStream | null; qual: Neural; valido: () => boolean }): Promise<NosDoFiltro | null> {
   if (!ctx || !mic || ctx.sampleRate !== TAXA_NEURAL) {
     console.warn("gravador: sem contexto de 48 kHz para o filtro de ruído; gravando sem filtro");
     return null;
   }
   const parcial: Parcial = {};
   try {
-    const filtro = await carregarFiltro(ctx, qual, valido, parcial);
+    const filtro = await carregarFiltro(ctx, { qual, valido, parcial });
     if (!filtro) return null;
     const fonte = (parcial.fonte = ctx.createMediaStreamSource(mic));
     const destino = ctx.createMediaStreamDestination();

@@ -88,7 +88,7 @@ export class Estabilizador {
   private aceitar(agora: number, f: number): Estado | null {
     this.recentes.push({ t: agora, f });
     const freq = mediana(this.recentes.map((r) => r.f));
-    const leitura = freq === null ? null : leituraComHisterese(freq, this.nota, this.la);
+    const leitura = freq === null ? null : leituraComHisterese(freq, { atual: this.nota, la: this.la });
     if (freq === null || !leitura) return null;
     this.nota = leitura.midi;
     this.ultima = { leitura, freq, t: agora };

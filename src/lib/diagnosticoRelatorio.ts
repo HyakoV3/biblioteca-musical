@@ -90,6 +90,6 @@ export function reconstruir(bruto: unknown): Relatorio | null {
 }
 
 /** O arquivo que a pessoa compartilha: TODOS os relatórios guardados, com a versão do app e a data da exportação. */
-export function arquivoDeDiagnostico(relatorios: readonly Relatorio[], app: string, exportadoEm: string) {
+export function arquivoDeDiagnostico(relatorios: readonly Relatorio[], { app, exportadoEm }: { app: string; exportadoEm: string }) {
   return { formato: FORMATO_DO_DIAGNOSTICO, app, exportadoEm, relatorios };
 }
