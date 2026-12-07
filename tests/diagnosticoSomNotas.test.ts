@@ -39,11 +39,11 @@ describe("medirNota e juntarNotas (taxa 48 kHz)", () => {
   const taxa = 48000;
   const TAMANHO = 4096;
   const TRANSP = 12;
-  const piso = medirPiso(quadros(taxa, 17, (i) => ruido(TAMANHO, -80, 100 + i)), taxa, frequenciasDoTrecho());
+  const piso = medirPiso(quadros(taxa, 17, (i) => ruido(TAMANHO, { db: -80, sem: 100 + i })), { taxa, freqs: frequenciasDoTrecho() });
   /** Um bloco com a nota (até 3 harmônicos), mais ruído de -80 dBFS; `semitons` desloca a nota e `harmonicos` escolhe quais soam. */
   const bloco = (midi: number, i: number, opcoes: { semitons?: number; harmonicos?: number[]; db?: number; extra?: number[] } = {}): BlocoDeMusica => {
     const f0 = frequenciaDaNota(midi, TRANSP) * 2 ** ((opcoes.semitons ?? 0) / 12);
-    let x = ruido(TAMANHO, -80, 300 + i);
+    let x = ruido(TAMANHO, { db: -80, sem: 300 + i });
     for (const k of opcoes.harmonicos ?? [1, 2, 3]) x = somar(x, seno(TAMANHO, taxa, k * f0, (opcoes.db ?? -40) - 6 * (k - 1), i));
     for (const f of opcoes.extra ?? []) x = somar(x, seno(TAMANHO, taxa, f, -40, i));
     return { amostras: x, ini: i * 0.06, fim: i * 0.06 + TAMANHO / taxa };
@@ -74,7 +74,7 @@ describe("medirNota e juntarNotas (taxa 48 kHz)", () => {
     expect(m.controle).toBe(true);
   });
   it("sem piso medido nenhuma nota é dada como ouvida", () => {
-    const semPiso = medirPiso([], taxa, frequenciasDoTrecho());
+    const semPiso = medirPiso([], { taxa, freqs: frequenciasDoTrecho() });
     expect(medirNota({ blocos: blocosDe(71), taxa: taxa, midi: 71, transposicao: TRANSP, piso: semPiso }).resultado).toBe("nao");
   });
   it("com menos de 2 blocos a nota fica sem_janela", () => {
@@ -85,13 +85,13 @@ describe("medirNota e juntarNotas (taxa 48 kHz)", () => {
   it("blocosDaNota descarta os blocos que atravessam a borda (ataque, eco da anterior e solta)", () => {
     const b = (ini: number, fim: number): BlocoDeMusica => ({ amostras: [], ini, fim });
     // a nota vai de 0,75 a 1,5 s: a janela útil é [0,90; 1,42]
-    expect(blocosDaNota([b(0.8, 0.885)], 0.75, 1.5)).toEqual([]); // começa antes de ini + 0,15 (atravessa o ataque e o eco da anterior)
-    expect(blocosDaNota([b(0.89, 0.975)], 0.75, 1.5)).toEqual([]);
-    expect(blocosDaNota([b(0.9, 0.985)], 0.75, 1.5)).toHaveLength(1);
-    expect(blocosDaNota([b(1.3, 1.42)], 0.75, 1.5)).toHaveLength(1);
-    expect(blocosDaNota([b(1.35, 1.44)], 0.75, 1.5)).toEqual([]); // termina depois de fim − 0,08 (a solta do órgão)
-    expect(blocosDaNota([b(1.4, 1.485)], 0.75, 1.5)).toEqual([]); // já na nota seguinte
-    expect(blocosDaNota([b(0.2, 0.285), b(0.9, 0.985), b(1.0, 1.085), b(1.5, 1.585)], 0.75, 1.5)).toHaveLength(2);
+    expect(blocosDaNota([b(0.8, 0.885)], { ini: 0.75, fim: 1.5 })).toEqual([]); // começa antes de ini + 0,15 (atravessa o ataque e o eco da anterior)
+    expect(blocosDaNota([b(0.89, 0.975)], { ini: 0.75, fim: 1.5 })).toEqual([]);
+    expect(blocosDaNota([b(0.9, 0.985)], { ini: 0.75, fim: 1.5 })).toHaveLength(1);
+    expect(blocosDaNota([b(1.3, 1.42)], { ini: 0.75, fim: 1.5 })).toHaveLength(1);
+    expect(blocosDaNota([b(1.35, 1.44)], { ini: 0.75, fim: 1.5 })).toEqual([]); // termina depois de fim − 0,08 (a solta do órgão)
+    expect(blocosDaNota([b(1.4, 1.485)], { ini: 0.75, fim: 1.5 })).toEqual([]); // já na nota seguinte
+    expect(blocosDaNota([b(0.2, 0.285), b(0.9, 0.985), b(1.0, 1.085), b(1.5, 1.585)], { ini: 0.75, fim: 1.5 })).toHaveLength(2);
   });
 
   const notasCom = (resultados: MedidaDaNota["resultado"][], controles = 0): MedidaDaNota[] =>
@@ -114,6 +114,6 @@ describe("medirNota e juntarNotas (taxa 48 kHz)", () => {
     expect(juntarNotas(notasCom([D, D, D, D, D, D, D, D], 2), piso).resultado).toBe("inconclusivo");
     expect(juntarNotas(notasCom([D, D, D, D, D, D, D, D], 1), piso).resultado).toBe("detectada");
     expect(juntarNotas(notasCom([D, D, D, D, D, D, D, D]), { ...piso, rmsDb: -30 }).resultado).toBe("inconclusivo");
-    expect(juntarNotas(notasCom([D, D, D, D, D, D, D, D]), medirPiso([], taxa, [])).resultado).toBe("inconclusivo");
+    expect(juntarNotas(notasCom([D, D, D, D, D, D, D, D]), medirPiso([], { taxa, freqs: [] })).resultado).toBe("inconclusivo");
   });
 });

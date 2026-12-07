@@ -10,7 +10,7 @@ export function prng(semente: number) {
   };
 }
 const dbParaAmp = (db: number) => 10 ** (db / 20);
-export const ruido = (n: number, db: number, sem = 1) => {
+export const ruido = (n: number, { db, sem = 1 }: { db: number; sem?: number }) => {
   const r = prng(sem);
   const a = dbParaAmp(db) * Math.sqrt(3); // branco uniforme: RMS = a/√3
   return Float32Array.from({ length: n }, () => (r() * 2 - 1) * a);

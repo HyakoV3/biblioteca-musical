@@ -1,7 +1,7 @@
 // A análise PURA do laço do diagnóstico (fase 2, I-58): do que o teste colheu (o pico da saída do app e o arquivo gravado, já decodificado) até o veredito do laço e as medidas. Sem microfone,
 // sem DOM: testada com sinais sintéticos. Duas medidas em sequência, para separar "não gravou direito" (Goertzel sobre o arquivo, como na fase 1) de "gravou, mas o detector do Afinador não reconhece".
 
-import { PICO_DO_APP_MIN_DBFS, PISO_ALTO_DBFS, medirPiso, medirTom, percentil, rmsDbfs } from "./diagnosticoSom";
+import { PICO_DO_APP_MIN_DBFS, PISO_ALTO_DBFS, medirPiso, medirTom, percentil, rmsDbfs, type Piso } from "./diagnosticoSom";
 import { VOLUME_MIN } from "./detector";
 import { gravacaoMuda, juntarNotas } from "./diagnosticoLacoVeredito";
 import { lerNoDetector } from "./diagnosticoLacoDetector";
