@@ -87,14 +87,15 @@ def _marcar_curvas(svg: str, tempo_da_curva: dict) -> str:
     return LIGADURA_NO_SVG.sub(curva, svg)
 
 
-def marcar_notas(svg: str, tempos: dict, ligaduras: list) -> tuple:
+def marcar_notas(svg: str, medidos: tuple) -> tuple:
     """O SVG com `data-t` e `data-f` em cada nota e pausa que tem tempo, e nas ligaduras. Devolve (svg, quantas notas e pausas foram marcadas).
     Cada nota acende no SEU tempo, inclusive a segunda de uma ligadura (o som é uma nota só, mas na partitura o halo acompanha a curva e depois
     preenche a segunda nota). `ligaduras` é uma lista de `(id do <g class="tie">, id da nota que abre, id da que fecha)`: a curva leva o tempo da
     nota que abre (de onde a luz parte até onde a segunda começa). Se a ligadura foi partida em duas pelo fim da linha, o tempo se divide em partes
-    iguais, na ordem. Sem tempo (nota sem evento) ou com duração zero (nota de enfeite): sem atributos, não acende.
+    iguais, na ordem. Sem tempo (nota sem evento) ou com duração zero (nota de enfeite): sem atributos, não acende. `medidos` = `(tempos, ligaduras)`, como devolve `tempos_do_desenho`.
     Uma ligadura de EXPRESSÃO vem com um 4º item, a duração (em semínimas) do começo da nota que abre ao começo da que fecha: a curva dela leva
     `(início da nota que abre, início + duração)` (a duração, e não o fim da primeira nota)."""
+    tempos, ligaduras = medidos
     svg, marcados = _marcar_elementos(svg, tempos)
     desenho = {m.group(1): m.group(2) for m in DESENHO_DA_CURVA.finditer(svg)}
     return _marcar_curvas(svg, _tempo_das_curvas(ligaduras, (tempos, desenho))), marcados

@@ -5,8 +5,15 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 TEMPO_LIMITE = 180  # segundos por hino no MuseScore (nos hinos de amostra ele leva menos de 1 s)
+
+
+class Comando(NamedTuple):
+    """O MuseScore a rodar: o início do comando (lista de argumentos) e o limite de segundos por hino."""
+    argumentos: list
+    tempo: int = TEMPO_LIMITE
 
 
 def _flatpak(entrada: Path, trabalho: Path):
@@ -42,15 +49,15 @@ def _comando_escolhido(escolhido: str | list[str] | None) -> list[str] | None:
     return _dividir(texto, os.name == "nt") if texto else None
 
 
-def achar_musescore(entrada: Path, trabalho: Path, escolhido: str | list[str] | None):
-    """Devolve o início do comando do MuseScore (lista) ou None se não achar nenhum."""
-    pedido = _comando_escolhido(escolhido)
-    if pedido:
-        return pedido
-    for comando in ("mscore", "musescore4", "musescore"):
-        if shutil.which(comando):
-            return [comando]
-    return _flatpak(entrada, trabalho)
+def _comando_no_path():
+    """O primeiro dos comandos do MuseScore que está no PATH, como lista, ou None."""
+    achados = [c for c in ("mscore", "musescore4", "musescore") if shutil.which(c)]
+    return achados[:1] or None
+
+
+def achar_musescore(pastas: tuple, escolhido: str | list[str] | None):
+    """Devolve o início do comando do MuseScore (lista) ou None se não achar nenhum. `pastas` = (entrada, trabalho): as duas que o Flatpak precisa enxergar."""
+    return _comando_escolhido(escolhido) or _comando_no_path() or _flatpak(*pastas)
 
 
 def ultimas_linhas(texto: str, quantas: int = 3) -> str:
@@ -58,8 +65,9 @@ def ultimas_linhas(texto: str, quantas: int = 3) -> str:
     return " | ".join(linhas[-quantas:])
 
 
-def mscx_para_musicxml(musescore: list, arquivos: tuple, tempo: int = TEMPO_LIMITE):
-    """Roda o MuseScore em `arquivos` = (mscx, destino). Devolve None se o MusicXML saiu, ou o motivo da falha (texto)."""
+def mscx_para_musicxml(comando: Comando, arquivos: tuple):
+    """Roda o MuseScore (`comando`) em `arquivos` = (mscx, destino). Devolve None se o MusicXML saiu, ou o motivo da falha (texto)."""
+    musescore, tempo = comando
     mscx, destino = arquivos
     ambiente = dict(os.environ, QT_QPA_PLATFORM="offscreen")
     try:

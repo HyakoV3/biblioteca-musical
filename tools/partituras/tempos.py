@@ -88,9 +88,10 @@ def _ligadura(tk, achado: tuple):
     return None if duracao is None else (m.group(1), de, ate, duracao)
 
 
-def tempos_do_desenho(tk, svg: str, timemap: list) -> tuple:
-    """Pergunta ao Verovio o que o `timemap` e o SVG não dizem sozinhos: as cópias que cada elemento tem nas repetições
+def tempos_do_desenho(tk, desenho: tuple) -> tuple:
+    """Pergunta ao Verovio o que o `timemap` e o SVG não dizem sozinhos (`desenho` = (svg, timemap)): as cópias que cada elemento tem nas repetições
     (`getExpansionIdsForElement`) e as ligaduras (`startid` e `endid` de cada `<g class="tie">`, como lista de `(id da curva, nota que abre, nota que fecha)`)."""
+    svg, timemap = desenho
     real = _traducao_das_copias(tk, svg)
     absolutos = inicios_absolutos(timemap, real)
     achadas = (_ligadura(tk, (m, real, absolutos)) for m in LIGADURA_NO_SVG.finditer(svg))
