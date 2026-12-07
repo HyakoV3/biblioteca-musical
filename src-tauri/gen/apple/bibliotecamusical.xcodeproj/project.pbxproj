@@ -25,6 +25,7 @@
 /* Begin PBXFileReference section */
 		0476151AD92E16081945E996 /* svg.rs */ = {isa = PBXFileReference; path = svg.rs; sourceTree = "<group>"; };
 		07EA091573AD420DB015A39B /* tranca.rs */ = {isa = PBXFileReference; path = tranca.rs; sourceTree = "<group>"; };
+		0D5DEB96655F68CC5090F34D /* conteudo.rs */ = {isa = PBXFileReference; path = conteudo.rs; sourceTree = "<group>"; };
 		15EA914C1D3D4891FACDE55F /* leitura.rs */ = {isa = PBXFileReference; path = leitura.rs; sourceTree = "<group>"; };
 		1823D8FC6BB4F4F56B0330FC /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		19A88A09EE22BE0F5E5A5382 /* preparo.rs */ = {isa = PBXFileReference; path = preparo.rs; sourceTree = "<group>"; };
@@ -39,15 +40,21 @@
 		3C4B36115EE818EB1FC18ED4 /* testes_extras.rs */ = {isa = PBXFileReference; path = testes_extras.rs; sourceTree = "<group>"; };
 		428132AF8AAEC5D318E95D02 /* importacao.rs */ = {isa = PBXFileReference; path = importacao.rs; sourceTree = "<group>"; };
 		47A0F6DF2BBBB1BC0D005B65 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		482D2A2587242A7F9EAE6ED3 /* gerados.rs */ = {isa = PBXFileReference; path = gerados.rs; sourceTree = "<group>"; };
 		484A7E30DB8401170548A5F9 /* valores.rs */ = {isa = PBXFileReference; path = valores.rs; sourceTree = "<group>"; };
 		496EE6BE1EC7183A631C3EC8 /* base64.rs */ = {isa = PBXFileReference; path = base64.rs; sourceTree = "<group>"; };
+		5124245263A24AE9161F7E9B /* estilo_e_ids.rs */ = {isa = PBXFileReference; path = estilo_e_ids.rs; sourceTree = "<group>"; };
 		515A9AA0BC30A66E5ECB4D85 /* testes.rs */ = {isa = PBXFileReference; path = testes.rs; sourceTree = "<group>"; };
 		52B0D56639AF6D6CFFBFA997 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		5931885E4330FD71ADB2F496 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		5D0ADE798E2C530B9FABA56D /* bibliotecamusical_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = bibliotecamusical_iOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		613377EE5467CEA33F39E07E /* testes.rs */ = {isa = PBXFileReference; path = testes.rs; sourceTree = "<group>"; };
+		66FE1CEDA2E1A5BC89DAA47D /* incluso.rs */ = {isa = PBXFileReference; path = incluso.rs; sourceTree = "<group>"; };
+		6954721934678EA7DF80083E /* resposta.rs */ = {isa = PBXFileReference; path = resposta.rs; sourceTree = "<group>"; };
 		6BC893C8653A8BC4F35A33A2 /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
 		6F1E49F078EC400B39C9C84D /* testes_disco.rs */ = {isa = PBXFileReference; path = testes_disco.rs; sourceTree = "<group>"; };
 		72C6FFCB24198260CF643C22 /* tranca.rs */ = {isa = PBXFileReference; path = tranca.rs; sourceTree = "<group>"; };
+		76479A8DD3AEA16DBD0B0BC9 /* elementos.rs */ = {isa = PBXFileReference; path = elementos.rs; sourceTree = "<group>"; };
 		774D827C599BCED60A5C6961 /* atalhos.rs */ = {isa = PBXFileReference; path = atalhos.rs; sourceTree = "<group>"; };
 		77BFB47931C3C2378BB109FE /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		7A21A6FB9226B0033D275356 /* disco.rs */ = {isa = PBXFileReference; path = disco.rs; sourceTree = "<group>"; };
@@ -55,9 +62,11 @@
 		7F9EE8CEC6E2061E3C219495 /* escrita.rs */ = {isa = PBXFileReference; path = escrita.rs; sourceTree = "<group>"; };
 		7FA44D86D03D81F7476BF37C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		805ED9658A64FD7C07F64FBA /* limites.rs */ = {isa = PBXFileReference; path = limites.rs; sourceTree = "<group>"; };
+		81754D0671202364F8D6BFA6 /* apoio.rs */ = {isa = PBXFileReference; path = apoio.rs; sourceTree = "<group>"; };
 		8926ED14182BA95A1E975D0F /* nomes.rs */ = {isa = PBXFileReference; path = nomes.rs; sourceTree = "<group>"; };
 		975C60718CE320F3CE2A6EC8 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 		9C6FDD5A0C79391D91879447 /* real.rs */ = {isa = PBXFileReference; path = real.rs; sourceTree = "<group>"; };
+		A67EE7F490FF9A7220F8A860 /* estrutura.rs */ = {isa = PBXFileReference; path = estrutura.rs; sourceTree = "<group>"; };
 		AB3E1645826798913D9FC26E /* apoio.rs */ = {isa = PBXFileReference; path = apoio.rs; sourceTree = "<group>"; };
 		AD20E164CBB208BA7F2DC731 /* hinario.rs */ = {isa = PBXFileReference; path = hinario.rs; sourceTree = "<group>"; };
 		ADCA02145BDB161668E34902 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -68,6 +77,7 @@
 		C7DFBB94F0671893D5DE00D4 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		CA27468724628E495904F1EA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CBCE28EC726C77AB00890B99 /* bibliotecamusical_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = bibliotecamusical_iOS.entitlements; sourceTree = "<group>"; };
+		DA079379537A899C95BB5F09 /* migracao.rs */ = {isa = PBXFileReference; path = migracao.rs; sourceTree = "<group>"; };
 		DD09CB9E9B4E9D4FE7CE38B7 /* disco.rs */ = {isa = PBXFileReference; path = disco.rs; sourceTree = "<group>"; };
 		DE25926F90D3C8FB0B25A39A /* testes_leitura.rs */ = {isa = PBXFileReference; path = testes_leitura.rs; sourceTree = "<group>"; };
 		E0B7B4FFC4D4A9F11971B84C /* listas.rs */ = {isa = PBXFileReference; path = listas.rs; sourceTree = "<group>"; };
@@ -102,6 +112,7 @@
 		005527425849093C492E3BE4 /* hinario */ = {
 			isa = PBXGroup;
 			children = (
+				66FE1CEDA2E1A5BC89DAA47D /* incluso.rs */,
 				F5D9C5CDE3281FFDC4C5211E /* leitura.rs */,
 				3763BB025373C41B341AA944 /* testes_apoio.rs */,
 				6F1E49F078EC400B39C9C84D /* testes_disco.rs */,
@@ -144,6 +155,19 @@
 			);
 			sourceTree = "<group>";
 		};
+		2D4F468D5C6F972B34BC5143 /* testes */ = {
+			isa = PBXGroup;
+			children = (
+				81754D0671202364F8D6BFA6 /* apoio.rs */,
+				0D5DEB96655F68CC5090F34D /* conteudo.rs */,
+				76479A8DD3AEA16DBD0B0BC9 /* elementos.rs */,
+				5124245263A24AE9161F7E9B /* estilo_e_ids.rs */,
+				A67EE7F490FF9A7220F8A860 /* estrutura.rs */,
+				482D2A2587242A7F9EAE6ED3 /* gerados.rs */,
+			);
+			path = testes;
+			sourceTree = "<group>";
+		};
 		435DC49FD9201B14A679CA95 /* testes */ = {
 			isa = PBXGroup;
 			children = (
@@ -167,7 +191,9 @@
 			children = (
 				7F9EE8CEC6E2061E3C219495 /* escrita.rs */,
 				E0B7B4FFC4D4A9F11971B84C /* listas.rs */,
+				613377EE5467CEA33F39E07E /* testes.rs */,
 				484A7E30DB8401170548A5F9 /* valores.rs */,
+				2D4F468D5C6F972B34BC5143 /* testes */,
 			);
 			path = svg;
 			sourceTree = "<group>";
@@ -204,7 +230,9 @@
 				BC743F24CB5D08DF54645349 /* entradas.rs */,
 				24D245DEE4AB01A9EFB99D37 /* instalacao.rs */,
 				15EA914C1D3D4891FACDE55F /* leitura.rs */,
+				DA079379537A899C95BB5F09 /* migracao.rs */,
 				19A88A09EE22BE0F5E5A5382 /* preparo.rs */,
+				6954721934678EA7DF80083E /* resposta.rs */,
 				515A9AA0BC30A66E5ECB4D85 /* testes.rs */,
 				F7A7E1208246BEA31E74BEC1 /* tipos.rs */,
 				435DC49FD9201B14A679CA95 /* testes */,
