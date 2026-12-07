@@ -5,10 +5,12 @@ Prova duas coisas: (1) sem a flag nada é criado, alterado ou baixado e a saída
 """
 import hashlib
 import importlib.util
+import itertools
 import json
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -24,8 +26,9 @@ def _carregar(nome, arquivo):
     return mod
 
 
-def _rodar(script, *args, cwd):
-    """Roda o script de verdade (linha de comando); devolve o processo concluído."""
+def _rodar(onde, *args):
+    """Roda o script de verdade (linha de comando); devolve o processo concluído. `onde` = (script, pasta de trabalho)."""
+    script, cwd = onde
     return subprocess.run([sys.executable, str(TOOLS / script), *args], cwd=cwd, capture_output=True, text=True, check=False)
 
 
@@ -59,7 +62,7 @@ def test_manifesto_de_pacote_simula_sem_a_flag(tmp_path, caso):
     script, nome, dados, extra = caso
     (tmp_path / nome).write_bytes(dados)
     antes = _foto(tmp_path)
-    r = _rodar(script, GITHUB + nome, nome, *extra, "--saida", "sub/manifesto.json", cwd=tmp_path)
+    r = _rodar((script, tmp_path), GITHUB + nome, nome, *extra, "--saida", "sub/manifesto.json")
     assert r.returncode == 0, r.stderr
     assert AVISO in r.stdout
     assert f"{len(dados):,} bytes" in r.stdout and hashlib.sha256(dados).hexdigest()[:12] in r.stdout
@@ -67,12 +70,12 @@ def test_manifesto_de_pacote_simula_sem_a_flag(tmp_path, caso):
     assert not (tmp_path / "sub").exists()
 
 
-@pytest.mark.parametrize("flag", ["--aplicar", "--apply"])
-@pytest.mark.parametrize("caso", CASOS_PACOTE)
-def test_manifesto_de_pacote_grava_igual_com_a_flag(tmp_path, caso, flag):
+@pytest.mark.parametrize("caso_e_flag", list(itertools.product(CASOS_PACOTE, ["--aplicar", "--apply"])))
+def test_manifesto_de_pacote_grava_igual_com_a_flag(tmp_path, caso_e_flag):
+    caso, flag = caso_e_flag
     script, nome, dados, extra = caso
     (tmp_path / nome).write_bytes(dados)
-    r = _rodar(script, GITHUB + nome, nome, *extra, "--saida", "sub/manifesto.json", flag, cwd=tmp_path)
+    r = _rodar((script, tmp_path), GITHUB + nome, nome, *extra, "--saida", "sub/manifesto.json", flag)
     assert r.returncode == 0, r.stderr
     assert AVISO not in r.stdout
     esperado = _manifesto_esperado(caso)
@@ -97,7 +100,7 @@ def test_manifesto_de_sons_simula_sem_a_flag(tmp_path):
     mod = _carregar("montar_manifesto_sons", "montar-manifesto-sons.py")
     _dist_falso(tmp_path / "dist", mod.GRUPOS)
     antes = _foto(tmp_path)
-    r = _rodar("montar-manifesto-sons.py", "--dist", "dist", "--saida", "novo/m.json", "--link", f"todos={URL_SONS}", cwd=tmp_path)
+    r = _rodar(("montar-manifesto-sons.py", tmp_path), "--dist", "dist", "--saida", "novo/m.json", "--link", f"todos={URL_SONS}")
     assert r.returncode == 0, r.stderr
     assert AVISO in r.stdout
     assert "todos" in r.stdout and "4 arquivo(s)" in r.stdout
@@ -109,7 +112,7 @@ def test_manifesto_de_sons_simula_sem_a_flag(tmp_path):
 def test_manifesto_de_sons_grava_igual_com_a_flag(tmp_path, flag):
     mod = _carregar("montar_manifesto_sons", "montar-manifesto-sons.py")
     _dist_falso(tmp_path / "dist", mod.GRUPOS)
-    r = _rodar("montar-manifesto-sons.py", "--dist", "dist", "--saida", "novo/m.json", "--link", f"todos={URL_SONS}", flag, cwd=tmp_path)
+    r = _rodar(("montar-manifesto-sons.py", tmp_path), "--dist", "dist", "--saida", "novo/m.json", "--link", f"todos={URL_SONS}", flag)
     assert r.returncode == 0, r.stderr
     assert AVISO not in r.stdout
     arquivos = [{"instrumento": g, "arquivo": f"{g}-mp3.js", "bytes": 10, "sha256": "ab" * 32} for g in mod.GRUPOS]
@@ -132,7 +135,7 @@ def test_preparar_sons_simula_sem_a_flag(tmp_path):
     p = _carregar("preparar_sons", "preparar-sons.py")
     _banco_falso(tmp_path / "in", p)
     antes = _foto(tmp_path)
-    r = _rodar("preparar-sons.py", "--entrada", "in", "--saida", "out/sons", "--faixa", "40", "70", cwd=tmp_path)
+    r = _rodar(("preparar-sons.py", tmp_path), "--entrada", "in", "--saida", "out/sons", "--faixa", "40", "70")
     assert r.returncode == 0, r.stderr
     assert AVISO in r.stdout
     assert "flute" in r.stdout and "organ" in r.stdout and "out/sons" in r.stdout
@@ -144,7 +147,7 @@ def test_preparar_sons_simula_sem_a_flag(tmp_path):
 def test_preparar_sons_grava_igual_com_a_flag(tmp_path, flag):
     p = _carregar("preparar_sons", "preparar-sons.py")
     _banco_falso(tmp_path / "in", p)
-    r = _rodar("preparar-sons.py", "--entrada", "in", "--saida", "out/sons", "--faixa", "40", "70", "--pacote", "p1", "--banco", "B1", flag, cwd=tmp_path)
+    r = _rodar(("preparar-sons.py", tmp_path), "--entrada", "in", "--saida", "out/sons", "--faixa", "40", "70", "--pacote", "p1", "--banco", "B1", flag)
     assert r.returncode == 0, r.stderr
     assert AVISO not in r.stdout
     saida = tmp_path / "out" / "sons"
@@ -182,8 +185,9 @@ def _dados_do_instrumento(nome):
     return f"MIDI.Soundfont.{nome} = {{\n\"C4\": \"data:audio/mp3;base64,AAA\",\n}}\n".encode()
 
 
-def _baixar(monkeypatch, tmp_path, *args):
-    """Roda o main() do baixar-sons-gm com destino em tmp_path e rede falsa; devolve (módulo, pedidos feitos)."""
+def _baixar(ambiente, *args):
+    """Roda o main() do baixar-sons-gm com destino em tmp_path e rede falsa; devolve (módulo, pedidos feitos). `ambiente` = (monkeypatch, tmp_path)."""
+    monkeypatch, tmp_path = ambiente
     mod = _carregar("baixar_sons_gm", "baixar-sons-gm.py")
     pedidos = []
 
@@ -198,45 +202,52 @@ def _baixar(monkeypatch, tmp_path, *args):
     return mod, pedidos
 
 
-def test_baixar_sons_gm_simula_sem_a_flag(monkeypatch, tmp_path, capsys):
-    antes = _foto(tmp_path)
-    mod, pedidos = _baixar(monkeypatch, tmp_path)
-    saida = capsys.readouterr().out
+@pytest.fixture()
+def gm(tmp_path, capsys):
+    """O ambiente do baixar-sons-gm: `pasta` (tmp_path), `baixar(*args)` e `saida()` (o que foi impresso desde a última leitura)."""
+    with pytest.MonkeyPatch.context() as mp:
+        yield SimpleNamespace(pasta=tmp_path, baixar=lambda *args: _baixar((mp, tmp_path), *args), saida=lambda: capsys.readouterr().out)
+
+
+def test_baixar_sons_gm_simula_sem_a_flag(gm):
+    antes = _foto(gm.pasta)
+    mod, pedidos = gm.baixar()
+    saida = gm.saida()
     assert pedidos == []
     assert AVISO in saida
     assert all(n in saida for n in mod.INSTRUMENTOS)
-    assert _foto(tmp_path) == antes
+    assert _foto(gm.pasta) == antes
 
 
-def test_baixar_sons_gm_simulacao_respeita_o_que_ja_existe(monkeypatch, tmp_path, capsys):
-    destino = tmp_path / "fonte" / "FluidR3_GM"
+def test_baixar_sons_gm_simulacao_respeita_o_que_ja_existe(gm):
+    destino = gm.pasta / "fonte" / "FluidR3_GM"
     destino.mkdir(parents=True)
     (destino / "violin-mp3.js").write_bytes(b"antigo")
-    antes = _foto(tmp_path)
-    _baixar(monkeypatch, tmp_path)
-    assert "violin" not in capsys.readouterr().out.split("baixaria", 1)[1].split(": ", 1)[1]
-    assert _foto(tmp_path) == antes
-    _baixar(monkeypatch, tmp_path, "--refazer")
-    assert "violin" in capsys.readouterr().out
-    assert _foto(tmp_path) == antes
+    antes = _foto(gm.pasta)
+    gm.baixar()
+    assert "violin" not in gm.saida().split("baixaria", 1)[1].split(": ", 1)[1]
+    assert _foto(gm.pasta) == antes
+    gm.baixar("--refazer")
+    assert "violin" in gm.saida()
+    assert _foto(gm.pasta) == antes
 
 
 @pytest.mark.parametrize("flag", ["--aplicar", "--apply"])
-def test_baixar_sons_gm_baixa_igual_com_a_flag(monkeypatch, tmp_path, capsys, flag):
-    mod, pedidos = _baixar(monkeypatch, tmp_path, flag)
-    assert AVISO not in capsys.readouterr().out
+def test_baixar_sons_gm_baixa_igual_com_a_flag(gm, flag):
+    mod, pedidos = gm.baixar(flag)
+    assert AVISO not in gm.saida()
     assert len(pedidos) == len(mod.INSTRUMENTOS)
     for nome in mod.INSTRUMENTOS:
-        assert (tmp_path / "fonte" / "FluidR3_GM" / f"{nome}-mp3.js").read_bytes() == _dados_do_instrumento(nome)
+        assert (gm.pasta / "fonte" / "FluidR3_GM" / f"{nome}-mp3.js").read_bytes() == _dados_do_instrumento(nome)
 
 
-def test_baixar_sons_gm_aplicar_pula_o_existente_e_refazer_baixa_de_novo(monkeypatch, tmp_path):
-    destino = tmp_path / "fonte" / "FluidR3_GM"
+def test_baixar_sons_gm_aplicar_pula_o_existente_e_refazer_baixa_de_novo(gm):
+    destino = gm.pasta / "fonte" / "FluidR3_GM"
     destino.mkdir(parents=True)
     (destino / "violin-mp3.js").write_bytes(b"antigo")
-    mod, pedidos = _baixar(monkeypatch, tmp_path, "--aplicar")
+    mod, pedidos = gm.baixar("--aplicar")
     assert len(pedidos) == len(mod.INSTRUMENTOS) - 1
     assert (destino / "violin-mp3.js").read_bytes() == b"antigo"
-    _, pedidos = _baixar(monkeypatch, tmp_path, "--aplicar", "--refazer")
+    _, pedidos = gm.baixar("--aplicar", "--refazer")
     assert len(pedidos) == len(mod.INSTRUMENTOS)
     assert (destino / "violin-mp3.js").read_bytes() == _dados_do_instrumento("violin")

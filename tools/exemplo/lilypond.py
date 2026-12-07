@@ -5,118 +5,15 @@ Lê uma voz como uma lista de eventos (notas e pausas, em semínimas) e RECUSA, 
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
 from fractions import Fraction
-from itertools import accumulate
 
 from .ligaduras import resolver_ligaduras
+from .lilypond_texto import _bloco, _limpar, _oitavas_da_transposicao, _par_de_alturas, _tirar_markup, variaveis  # noqa: F401
+from .lilypond_tipos import PASSO, ErroFonte, Evento, Voz, altura, armadura_em_numero, duracao  # noqa: F401
 
 
-class ErroFonte(Exception):
-    """A fonte tem algo que este leitor não entende (ou as vozes não fecham)."""
-
-
-PASSO = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
 NOTA = re.compile(r"([a-grs](?:is|es|s|as)?)([',]*)(\d+)?(\.*)((?:\\[a-z]+|[\[\]()~!?^_-])*)")
 COMANDOS_IGNORADOS = re.compile(r"\\(voiceOne|voiceTwo|voiceThree|voiceFour|oneVoice)\b|\\bar\s*\"[^\"]*\"")
-
-
-@dataclass
-class Evento:
-    inicio: Fraction  # em fração de semibreve, como o LilyPond escreve as durações
-    dur: Fraction
-    tipo: str  # "n" nota, "r" pausa, "s" espaço (pausa invisível)
-    passo: str = ""
-    alter: int = 0
-    oitava: int = 0  # científica: o dó central é 4
-    tie: bool = False
-    sl_i: bool = False
-    sl_f: bool = False
-    melisma: bool = False
-    ligada_a_seguinte: bool = False
-
-    @property
-    def midi(self) -> int | None:
-        if self.tipo != "n":
-            return None
-        return 12 * (self.oitava + 1) + PASSO[self.passo] + self.alter
-
-
-@dataclass
-class Voz:
-    eventos: list[Evento]
-    compasso: tuple[int, int] | None = None
-    armadura: tuple[str, str] | None = None
-    anacruse: Fraction | None = None
-    total: Fraction = Fraction(0)
-    extra: dict = field(default_factory=dict)
-
-
-def duracao(num: str, pontos: str) -> Fraction:
-    base = Fraction(1, int(num))
-    return base + sum((base / 2**k for k in range(1, len(pontos) + 1)), Fraction(0))
-
-
-def _limpar(texto: str) -> str:
-    texto = re.sub(r"%\{.*?%\}", " ", texto, flags=re.S)
-    return re.sub(r"%[^\n]*", " ", texto)
-
-
-def _bloco(texto: str, abre: int) -> tuple[str, int]:
-    """Conteúdo do bloco `{ ... }` que abre em `abre` e o índice logo depois do fecha."""
-    niveis = list(accumulate((c == "{") - (c == "}") for c in texto[abre:]))
-    if 0 not in niveis:
-        raise ErroFonte("chave sem fechar")
-    fecha = abre + niveis.index(0)  # o nível só chega a 0 num `}`: o bloco abre num `{` (nível 1)
-    return texto[abre + 1 : fecha], fecha + 1
-
-
-def _tirar_markup(corpo: str) -> str:
-    """Remove `_\\markup { ... }` (texto solto sobre a nota, sem som)."""
-    achou = re.search(r"[_^-]?\\markup\s*\{", corpo)
-    while achou:
-        _, fim = _bloco(corpo, achou.end() - 1)
-        corpo = corpo[: achou.start()] + " " + corpo[fim:]
-        achou = re.search(r"[_^-]?\\markup\s*\{", corpo)
-    return corpo
-
-
-def variaveis(texto: str) -> dict[str, str]:
-    """`nome = [\\transpose x y] { ... }` de nível mais externo."""
-    texto = _limpar(texto)
-    achados = {}
-    for m in re.finditer(r"(?m)^\s*([A-Za-z]+)\s*=\s*(\\transpose\s+\S+\s+\S+\s*)?\{", texto):
-        corpo, _ = _bloco(texto, m.end() - 1)
-        achados[m.group(1)] = (m.group(2) or "") + "{" + corpo + "}"
-    return achados
-
-
-_ALTERACOES = {"": 0, "is": 1, "isis": 2, "es": -1, "s": -1, "as": -1, "eses": -2}  # sufixo do nome -> alteração em semitons
-
-
-def altura(nome: str, marcas: str) -> tuple[str, int, int]:
-    """(passo, alteração, oitava científica) de um nome do LilyPond; `c` sem marca é o dó 3."""
-    if nome[1:] not in _ALTERACOES:
-        raise ErroFonte(f"alteração desconhecida: {nome[1:]}")
-    return nome[0], _ALTERACOES[nome[1:]], 3 + marcas.count("'") - marcas.count(",")
-
-
-def _par_de_alturas(m: re.Match) -> tuple[tuple, tuple]:
-    pares = [re.fullmatch(r"([a-g])([',]*)", g) for g in m.groups()]
-    if not all(pares):
-        raise ErroFonte(f"\\transpose não suportado: {m.group(1)} {m.group(2)}")
-    return altura(*pares[0].groups()), altura(*pares[1].groups())
-
-
-def _oitavas_da_transposicao(definicao: str) -> tuple[int, str]:
-    """Quantas oitavas `\\transpose x y` sobe, e o texto depois do `{` que o abre."""
-    m = re.match(r"\s*\\transpose\s+(\S+)\s+(\S+)\s*\{", definicao)
-    if not m:
-        return 0, definicao
-    a, b = _par_de_alturas(m)
-    if a[:2] != b[:2]:
-        raise ErroFonte("\\transpose só pode mover oitavas inteiras")
-    return b[2] - a[2], definicao[m.end() - 1 :]
 
 
 COMANDOS = [
@@ -222,10 +119,3 @@ def ler_global(definicao: str) -> Voz:
     for m in re.finditer(r"\\(time|key)\b", definicao):
         _comando((definicao, m.start()), voz)
     return voz
-
-
-def armadura_em_numero(nome: str, modo: str) -> int:
-    """Sustenidos (+) ou bemóis (-) do tom."""
-    maior = {"c": 0, "g": 1, "d": 2, "a": 3, "e": 4, "b": 5, "fis": 6, "cis": 7, "f": -1, "bes": -2, "ees": -3, "aes": -4, "des": -5, "ges": -6, "ces": -7}
-    menor = {"a": 0, "e": 1, "b": 2, "fis": 3, "cis": 4, "gis": 5, "dis": 6, "ais": 7, "d": -1, "g": -2, "c": -3, "f": -4, "bes": -5, "ees": -6, "aes": -7}
-    return (maior if modo == "major" else menor)[nome]

@@ -59,6 +59,11 @@ class NumeroDoSvg(unittest.TestCase):
 
 
 class Zip(unittest.TestCase):
+    def assertSoHino1(self, saida):
+        """O zip só leva `partituras/hino-1.svg`."""
+        with zipfile.ZipFile(saida) as z:
+            self.assertEqual(z.namelist(), ["partituras/hino-1.svg"])
+
     def monta(self, tmp: Path, nomes_svg, extra=()):
         pasta = tmp / "svgs"
         pasta.mkdir()
@@ -100,8 +105,7 @@ class Zip(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             codigo, saida, out, err = self.monta(Path(t), ["hino-1.svg", "hino-2-paisagem.svg"])
             self.assertEqual(codigo, 0)
-            with zipfile.ZipFile(saida) as z:
-                self.assertEqual(z.namelist(), ["partituras/hino-1.svg"])
+            self.assertSoHino1(saida)
             self.assertIn("hino-2-paisagem.svg ignorado (falta o hino-2.svg", err)
             self.assertIn("1 partituras (0 com versão de paisagem)", out)
 
@@ -120,15 +124,13 @@ class Zip(unittest.TestCase):
     def test_nao_leva_o_timemap(self):
         with tempfile.TemporaryDirectory() as t:
             _, saida, _, err = self.monta(Path(t), [1], extra=["hino-1.timemap.json", "hino-1-paisagem.timemap.json"])
-            with zipfile.ZipFile(saida) as z:
-                self.assertEqual(z.namelist(), ["partituras/hino-1.svg"])
+            self.assertSoHino1(saida)
 
     def test_avisa_e_ignora_nome_ruim(self):
         with tempfile.TemporaryDirectory() as t:
             codigo, saida, _, err = self.monta(Path(t), [1], extra=["hino-01.svg", "leia-me.svg"])
             self.assertEqual(codigo, 0)
-            with zipfile.ZipFile(saida) as z:
-                self.assertEqual(z.namelist(), ["partituras/hino-1.svg"])
+            self.assertSoHino1(saida)
             self.assertIn("hino-01.svg ignorado", err)
             self.assertIn("leia-me.svg ignorado", err)
 

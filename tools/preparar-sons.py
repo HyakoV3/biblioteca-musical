@@ -106,8 +106,9 @@ def _cortar_e_conferir(arq: Path, faixa):
     return todas, mantidas, texto.encode("utf-8")
 
 
-def preparar_instrumento(arq: Path, saida, faixa):
-    """Corta um instrumento à faixa, grava em `saida` (só se não for None), confere a releitura e imprime o resumo. Devolve a linha do manifesto."""
+def preparar_instrumento(arq: Path, destino: tuple):
+    """Corta um instrumento à faixa, grava em `saida` (só se não for None), confere a releitura e imprime o resumo. Devolve a linha do manifesto. `destino` = (saida, faixa)."""
+    saida, faixa = destino
     instrumento = nome_do_instrumento(arq)
     if saida is not None:
         saida.mkdir(parents=True, exist_ok=True)
@@ -115,13 +116,7 @@ def preparar_instrumento(arq: Path, saida, faixa):
     if saida is not None:
         (saida / arq.name).write_bytes(dados)
     print(f"{instrumento:14} {len(todas):3} -> {len(mantidas):3} notas | {arq.stat().st_size/1e6:5.2f} MB -> {len(dados)/1e6:5.2f} MB")
-    return {
-        "instrumento": instrumento,
-        "arquivo": arq.name,
-        "notas": len(mantidas),
-        "bytes": len(dados),
-        "sha256": hashlib.sha256(dados).hexdigest(),
-    }
+    return {"instrumento": instrumento, "arquivo": arq.name, "notas": len(mantidas), "bytes": len(dados), "sha256": hashlib.sha256(dados).hexdigest()}
 
 
 def _gravar_manifesto(args, lista):
@@ -137,7 +132,7 @@ def main():
     arquivos = escolher_arquivos(args.entrada, args.instrumentos)
     saida = args.saida.expanduser()
     gravar_em = (args.aplicar and saida) or None
-    lista = [preparar_instrumento(arq, gravar_em, args.faixa) for arq in arquivos]
+    lista = [preparar_instrumento(arq, (gravar_em, args.faixa)) for arq in arquivos]
     nomes = ", ".join(a["instrumento"] for a in lista)
     if not aplicar_ou_simular(args.aplicar, f"prepararia {len(lista)} instrumento(s) ({nomes}) em {saida}, mais o manifesto.json"):
         return

@@ -19,8 +19,9 @@ p = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(p)
 
 
-def banco(pasta: Path, nome: str, notas: dict):
-    """Grava `<nome>-mp3.js` no formato do midi-js-soundfonts."""
+def banco(destino: tuple, notas: dict):
+    """Grava `<nome>-mp3.js` no formato do midi-js-soundfonts. `destino` = (pasta, nome)."""
+    pasta, nome = destino
     pasta.mkdir(parents=True, exist_ok=True)
     (pasta / f"{nome}-mp3.js").write_text(p.escrever(nome, notas), encoding="utf-8")
 
@@ -55,8 +56,8 @@ class Principal(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
         self.entrada = self.dir / "in"
-        banco(self.entrada, "flute", {"C1": "AAA", "A1": "BBB", "Db4": "CCC", "C4": "DDD", "C9": "EEE"})
-        banco(self.entrada, "organ", {"C4": "FFF", "E4": "GGG"})
+        banco((self.entrada, "flute"), {"C1": "AAA", "A1": "BBB", "Db4": "CCC", "C4": "DDD", "C9": "EEE"})
+        banco((self.entrada, "organ"), {"C4": "FFF", "E4": "GGG"})
 
     def tearDown(self):
         self.tmp.cleanup()

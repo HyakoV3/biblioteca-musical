@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aplicar import aplicar_ou_simular, flag_aplicar  # noqa: E402
+from manifesto.pacote import gravar_manifesto  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 LIB = RAIZ / "src" / "lib"
@@ -136,10 +137,8 @@ def main() -> int:
     resumo = f"{a.saida}: {len(texto.encode('utf-8')):,} bytes, {len(indice['partituras']['pacotes'])} tons, {len(indice['sons']['pacotes'])} pacote(s) de sons"
     if not aplicar_ou_simular(a.aplicar, f"gravaria o índice em {resumo}"):
         return 0
-    a.saida.parent.mkdir(parents=True, exist_ok=True)
-    a.saida.write_text(texto, encoding="utf-8")
-    print(resumo)
-    print("Publicar é ação à parte (release `indice` do repositório de pacotes): este script só grava o arquivo local.")
+    gravar_manifesto(a.saida, indice)  # mesmo JSON de `texto` (indent=1, UTF-8, \n no fim), criando a pasta
+    print(resumo + "\nPublicar é ação à parte (release `indice` do repositório de pacotes): este script só grava o arquivo local.")
     return 0
 
 
