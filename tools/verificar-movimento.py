@@ -30,17 +30,24 @@ def sem_comentarios(texto):
     return COMENTARIO.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), texto)
 
 
+def _tratar_marca(css, marca, destino):
+    """Abre (`{`) ou fecha (`}`) um bloco; o `;` não faz nada. `marca` = (achado, fim da marca anterior); `destino` = (pilha, blocos prontos)."""
+    achado, ultimo = marca
+    pilha, res = destino
+    i = achado.start()
+    if achado.group() == "{":
+        pilha.append((i, css[ultimo:i].split("}")[-1].split(";")[-1].strip()))
+    elif achado.group() == "}":
+        ini, cab = pilha.pop()
+        res.append((ini, i, cab))
+
+
 def blocos(css):
     """Lista de (inicio, fim, cabecalho) de cada bloco { ... }."""
-    pilha, res, ultimo = [], [], 0
-    for achado in re.finditer(r"[{};]", css):
-        i = achado.start()
-        if achado.group() == "{":
-            pilha.append((i, css[ultimo:i].split("}")[-1].split(";")[-1].strip()))
-        elif achado.group() == "}":
-            ini, cab = pilha.pop()
-            res.append((ini, i, cab))
-        ultimo = i + 1
+    marcas = list(re.finditer(r"[{};]", css))
+    pilha, res = [], []
+    for marca in zip(marcas, [0] + [m.end() for m in marcas]):
+        _tratar_marca(css, marca, (pilha, res))
     return res
 
 
@@ -56,8 +63,9 @@ def problema_de_transition(css_a_partir_dela, linha):
     return f"movimento.css:{linha}: transition sem var(--duracao) e fora do bloco no-preference"
 
 
-def problema_do_achado(css, m, lista):
-    """Mensagem de problema para um achado de PADRAO em movimento.css; None se está tudo certo."""
+def problema_do_achado(m, contexto):
+    """Mensagem de problema para um achado de PADRAO em movimento.css; None se está tudo certo. `contexto` = (css, blocos do css)."""
+    css, lista = contexto
     if dentro_de_sem_reduzir(m.start(), lista):
         return None
     linha = css.count("\n", 0, m.start()) + 1
@@ -69,7 +77,7 @@ def problema_do_achado(css, m, lista):
 
 def verificar_movimento_css(css):
     lista = blocos(css)
-    achados = (problema_do_achado(css, m, lista) for m in PADRAO.finditer(css))
+    achados = (problema_do_achado(m, (css, lista)) for m in PADRAO.finditer(css))
     return [p for p in achados if p]
 
 

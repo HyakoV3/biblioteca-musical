@@ -9,6 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bump  # noqa: E402
+import bump_tezcat  # noqa: E402
 
 LOCK_REAL = (
     '{\n  "name": "bibliotecamusical",\n  "version": "0.3.9",\n  "lockfileVersion": 3,\n  "packages": {\n'
@@ -101,13 +102,13 @@ class TesteTezcat(unittest.TestCase):
         with mock.patch.object(bump.shutil, "which", return_value=None):
             bump.exigir_tzt(True)  # --sem-tezcat não precisa dele
 
-    @mock.patch.object(bump.mudancas, "assuntos_desde", return_value=[])  # o git não entra neste teste: o `subprocess.run` simulado é só do tzt
+    @mock.patch.object(bump_tezcat.mudancas, "assuntos_desde", return_value=[])  # o git não entra neste teste: o `subprocess.run` simulado é só do tzt
     def test_falha_do_tzt_vira_codigo_diferente_de_zero(self, _):
-        with mock.patch.object(bump.subprocess, "run", side_effect=PermissionError("sem permissão")):
+        with mock.patch.object(bump_tezcat.subprocess, "run", side_effect=PermissionError("sem permissão")):
             self.assertNotEqual(bump.resumo_do_tezcat("0.3.9", "0.3.10"), 0)
-        with mock.patch.object(bump.subprocess, "run", side_effect=bump.subprocess.TimeoutExpired("tzt", 1)):
+        with mock.patch.object(bump_tezcat.subprocess, "run", side_effect=bump_tezcat.subprocess.TimeoutExpired("tzt", 1)):
             self.assertNotEqual(bump.resumo_do_tezcat("0.3.9", "0.3.10"), 0)
-        with mock.patch.object(bump.subprocess, "run", return_value=mock.Mock(returncode=3)):
+        with mock.patch.object(bump_tezcat.subprocess, "run", return_value=mock.Mock(returncode=3)):
             self.assertEqual(bump.resumo_do_tezcat("0.3.9", "0.3.10"), 3)
 
     def test_concluir_sai_com_1_e_mostra_o_comando_quando_o_tzt_falha(self):
@@ -125,9 +126,9 @@ class TesteTituloDoChangelog(unittest.TestCase):
     """O tzt só escreve o título `## [versão]` num CHANGELOG novo; o bump o garante num que já existe."""
 
     def com_changelog(self, texto: str, nova: str = "0.3.11") -> str:
-        with tempfile.TemporaryDirectory() as t, mock.patch.object(bump, "RAIZ", Path(t)):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(bump_tezcat, "RAIZ", Path(t)):
             (Path(t) / "CHANGELOG.md").write_bytes(texto.encode("utf-8"))
-            bump.garantir_titulo_no_changelog(nova, "2026-11-28")
+            bump_tezcat.garantir_titulo_no_changelog(nova, "2026-11-28")
             return (Path(t) / "CHANGELOG.md").read_bytes().decode("utf-8")
 
     def test_acrescenta_o_titulo_abaixo_do_cabecalho(self):
@@ -155,14 +156,14 @@ class TesteTituloDoChangelog(unittest.TestCase):
 
     def test_falha_ao_preparar_o_changelog_vira_codigo_2_sem_traceback(self):
         """Um CHANGELOG ilegível (fora de UTF-8) ou sem cabeçalho cai no aviso e no código 2, como a falha do próprio tzt."""
-        with mock.patch.object(bump, "garantir_titulo_no_changelog", side_effect=UnicodeDecodeError("utf-8", b"\xff", 0, 1, "x")):
+        with mock.patch.object(bump_tezcat, "garantir_titulo_no_changelog", side_effect=UnicodeDecodeError("utf-8", b"\xff", 0, 1, "x")):
             self.assertEqual(bump.resumo_do_tezcat("0.3.10", "0.3.11"), 2)
-        with mock.patch.object(bump, "garantir_titulo_no_changelog", side_effect=ValueError("sem cabeçalho")):
+        with mock.patch.object(bump_tezcat, "garantir_titulo_no_changelog", side_effect=ValueError("sem cabeçalho")):
             self.assertEqual(bump.resumo_do_tezcat("0.3.10", "0.3.11"), 2)
 
     def test_sem_changelog_nao_faz_nada(self):
-        with tempfile.TemporaryDirectory() as t, mock.patch.object(bump, "RAIZ", Path(t)):
-            bump.garantir_titulo_no_changelog("0.3.11")
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(bump_tezcat, "RAIZ", Path(t)):
+            bump_tezcat.garantir_titulo_no_changelog("0.3.11")
             self.assertFalse((Path(t) / "CHANGELOG.md").exists())
 
 
