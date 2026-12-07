@@ -23,7 +23,7 @@ class TesteTroca(unittest.TestCase):
 
     def troca(self, arquivo: str, antes: str) -> str:
         """Troca 0.3.9 por 0.3.10 em `antes` pela regra do `arquivo`."""
-        return bump.trocar(antes, self.regra(arquivo), "0.3.10")
+        return bump.trocar(antes, (self.regra(arquivo), "0.3.10"))
 
     def test_cargo_lock_so_troca_a_estrofe_do_app(self):
         lock = 'name = "serde"\nversion = "0.3.9"\n\nname = "bibliotecamusical"\nversion = "0.3.9"\n'
@@ -31,7 +31,7 @@ class TesteTroca(unittest.TestCase):
 
     def test_package_lock_real_troca_so_a_raiz_e_o_pacote_vazio(self):
         """Uma dependência com a mesma versão do app, numa linha própria (como no lockfile de verdade), não conta nem derruba o bump."""
-        novo = bump.trocar(LOCK_REAL, self.regra("package-lock.json"), "0.3.10")
+        novo = bump.trocar(LOCK_REAL, (self.regra("package-lock.json"), "0.3.10"))
         self.assertEqual(len(re.findall(r'"version": "0\.3\.10"', novo)), 2)
         self.assertIn('"node_modules/x": {\n      "version": "0.3.9"', novo)
 
@@ -45,13 +45,13 @@ class TesteTroca(unittest.TestCase):
 
     def test_recusa_quando_o_arquivo_mudou_de_forma(self):
         with self.assertRaises(SystemExit):
-            bump.trocar("sem versão aqui", self.regra("package.json"), "0.3.10")
+            bump.trocar("sem versão aqui", (self.regra("package.json"), "0.3.10"))
 
     def test_projeto_xcode_troca_as_duas_chaves_de_versao(self):
         yml = "        CFBundleShortVersionString: 0.3.9\n        CFBundleVersion: \"0.3.9\"\n        outra: 0.3.9\n"
         self.assertEqual(self.troca("src-tauri/gen/apple/project.yml", yml), "        CFBundleShortVersionString: 0.3.10\n        CFBundleVersion: \"0.3.10\"\n        outra: 0.3.9\n")
         plist = "\t<key>CFBundleShortVersionString</key>\r\n\t<string>0.3.9</string>\r\n\t<key>CFBundleVersion</key>\r\n\t<string>0.3.9</string>\r\n"
-        novo = bump.trocar(plist, self.regra("src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist"), "0.3.10")
+        novo = bump.trocar(plist, (self.regra("src-tauri/gen/apple/bibliotecamusical_iOS/Info.plist"), "0.3.10"))
         self.assertEqual(novo.count("0.3.10"), 2)
 
     def test_acha_todas_as_ocorrencias_nos_arquivos_reais_do_repositorio(self):
@@ -112,11 +112,11 @@ class TesteTezcat(unittest.TestCase):
 
     def test_concluir_sai_com_1_e_mostra_o_comando_quando_o_tzt_falha(self):
         with mock.patch.object(bump, "resumo_do_tezcat", return_value=2), mock.patch("sys.stderr") as erro:
-            self.assertEqual(bump.concluir(False, "0.3.9", "0.3.10"), 1)
+            self.assertEqual(bump.concluir(False, ("0.3.9", "0.3.10")), 1)
         texto = "".join(c.args[0] for c in erro.write.call_args_list)
         self.assertIn("--changelog-inject --version 0.3.10 --prev-version 0.3.9", texto)
         with mock.patch.object(bump, "resumo_do_tezcat") as roda:
-            self.assertEqual(bump.concluir(True, "0.3.9", "0.3.10"), 0)
+            self.assertEqual(bump.concluir(True, ("0.3.9", "0.3.10")), 0)
             roda.assert_not_called()
 
 

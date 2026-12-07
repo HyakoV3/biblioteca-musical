@@ -112,7 +112,7 @@ class Desenhar(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             pasta = Path(t)
             with mock.patch.object(g.subprocess, "run", side_effect=efeito):
-                return g.desenhar(pasta / "x.svg", pasta / "x.png", 64)
+                return g.desenhar((pasta / "x.svg", pasta / "x.png"), 64)
 
     def test_falha_do_inkscape_mostra_o_que_o_inkscape_disse(self):
         falha = subprocess.CalledProcessError(1, ["inkscape"], output="", stderr="Erro: arquivo corrompido na linha 7\n")
@@ -142,7 +142,7 @@ class Desenhar(unittest.TestCase):
                 return subprocess.CompletedProcess(cmd, 0, "", "")
 
             with mock.patch.object(g.subprocess, "run", side_effect=escreve):
-                im = g.desenhar(pasta / "x.svg", pasta / "x.png", 4)
+                im = g.desenhar((pasta / "x.svg", pasta / "x.png"), 4)
             (pasta / "x.png").unlink()  # a imagem não depende mais do arquivo
             self.assertEqual((im.mode, im.getpixel((0, 0))), ("RGBA", (1, 2, 3, 255)))
 
@@ -163,14 +163,17 @@ class Principal(unittest.TestCase):
         self.assertTrue(erro.startswith("erro: o Inkscape falhou"), erro)
         self.assertNotIn("Traceback", erro)
 
+    def _principal_com(self, svg, erro):
+        with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(svg), "--aplicar"]), mock.patch.object(g.shutil, "which", return_value="/x"), \
+                contextlib.redirect_stderr(erro):
+            return g.principal()
+
     def test_svg_que_nao_e_o_esperado_sai_com_codigo_2(self):
         with tempfile.TemporaryDirectory() as t:
             ruim = Path(t) / "ruim.svg"
             ruim.write_text(CABECA + "<g fill='none'>", encoding="utf-8")  # truncado
             erro = io.StringIO()
-            with mock.patch.object(sys, "argv", ["gerar-icone-do-app.py", str(ruim), "--aplicar"]), mock.patch.object(g.shutil, "which", return_value="/x"), \
-                    contextlib.redirect_stderr(erro):
-                self.assertEqual(g.principal(), 2)
+            self.assertEqual(self._principal_com(ruim, erro), 2)
             self.assertIn("erro:", erro.getvalue())
             self.assertNotIn("Traceback", erro.getvalue())
 

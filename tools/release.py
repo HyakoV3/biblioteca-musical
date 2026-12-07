@@ -84,8 +84,9 @@ def conferir_na_main_atualizada() -> None:
         sys.exit("o HEAD não é o origin/main: faça o bump a partir da main atualizada (nada foi gravado).")
 
 
-def mostrar_plano(atual: str, tag: str, commits: list[Commit], args: argparse.Namespace) -> tuple[str, str]:
-    """Imprime a versão sugerida, o plano do bump e a PR; devolve a versão escolhida e o corpo da PR."""
+def mostrar_plano(situacao: tuple, args: argparse.Namespace) -> tuple[str, str]:
+    """Imprime a versão sugerida, o plano do bump e a PR; devolve a versão escolhida e o corpo da PR. `situacao` = (atual, tag, commits)."""
+    atual, tag, commits = situacao
     sugestao = proxima_versao(atual, commits)
     versao = args.versao or sugestao[0]
     bump.conferir_ordem(atual, versao)
@@ -93,7 +94,7 @@ def mostrar_plano(atual: str, tag: str, commits: list[Commit], args: argparse.Na
     if sugestao:
         print(f"Sugerida: {sugestao[0]} ({sugestao[1]})" + ("" if args.versao in (None, sugestao[0]) else f"; você pediu {versao}"))
     print(f"versionCode: {version_code(versao)}\n")
-    bump.mostrar(bump.planejar(atual, versao), (atual, versao), args.sem_tezcat)
+    bump.mostrar(bump.planejar(atual, versao), (atual, versao, args.sem_tezcat))
     corpo = corpo_da_pr(versao, [a for a, _ in commits])
     print(f"\nBranch: release/{versao}\nPR: {titulo_da_pr(versao)}  (assignee @me, etiqueta chore, sem co-autoria)\n\n{corpo}")
     return versao, corpo
@@ -108,7 +109,7 @@ def cmd_preparar(args: argparse.Namespace) -> int:
     sugestao = proxima_versao(atual, commits)
     if sugestao is None and not args.versao:
         sys.exit(f"nenhum commit depois de {tag}: nada a lançar.")
-    plano = mostrar_plano(atual, tag, commits, args)
+    plano = mostrar_plano((atual, tag, commits), args)
     if not args.aplicar:
         print("Nada foi gravado (simulação). Para valer, acrescente --aplicar.")
         return 0

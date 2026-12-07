@@ -64,8 +64,9 @@ class Regra:
     esperado: int = 1
 
 
-def trocar(texto: str, regra: Regra, nova: str) -> str:
-    """Troca a versão, exigindo exatamente `esperado` ocorrências: se o arquivo mudou de forma, melhor parar que errar calado."""
+def trocar(texto: str, troca: tuple) -> str:
+    """Troca a versão, exigindo exatamente `esperado` ocorrências: se o arquivo mudou de forma, melhor parar que errar calado. `troca` = (regra, nova)."""
+    regra, nova = troca
     resultado, n = re.subn(regra.padrao, rf"\g<1>{nova}\g<2>", texto, flags=re.MULTILINE)
     if n != regra.esperado:
         sys.exit(f"{regra.arquivo}: esperava {regra.esperado} ocorrência(s) de {regra.padrao!r}, achei {n}. Ajuste o script ou o arquivo.")
@@ -87,16 +88,14 @@ def regras(antiga: str) -> list[Regra]:
         Regra("README.md", rf"(versão ){a}(\))"),
         Regra("README.en.md", rf"(version ){a}(\))"),
         Regra("README.es.md", rf"(versión ){a}(\))"),
-        Regra("docs/apk-de-teste.md", rf"(`bibliotecamusical-){a}(\.apk`)"),
-        Regra("docs/apk-de-teste.en.md", rf"(`bibliotecamusical-){a}(\.apk`)"),
-        Regra("docs/apk-de-teste.es.md", rf"(`bibliotecamusical-){a}(\.apk`)"),
+        *[Regra(f"docs/apk-de-teste{idioma}.md", rf"(`bibliotecamusical-){a}(\.apk`)") for idioma in ("", ".en", ".es")],
         Regra(".github/ISSUE_TEMPLATE/bug.yml", rf'(placeholder: "){a}(")'),
     ]
 
 
 def planejar(antiga: str, nova: str) -> Plano:
     """Todo o conteúdo novo, em memória: só se grava depois que TUDO deu certo (não deixa o repositório pela metade)."""
-    return {r.arquivo: trocar((RAIZ / r.arquivo).read_bytes().decode("utf-8"), r, nova) for r in regras(antiga)}
+    return {r.arquivo: trocar((RAIZ / r.arquivo).read_bytes().decode("utf-8"), (r, nova)) for r in regras(antiga)}
 
 
 def _escrever_temporarios(plano: Plano, temporarios: dict) -> None:
@@ -107,17 +106,25 @@ def _escrever_temporarios(plano: Plano, temporarios: dict) -> None:
         temporarios[caminho] = tmp
 
 
+def _apagar(temporarios) -> None:
+    for tmp in temporarios:
+        tmp.unlink(missing_ok=True)
+
+
+def _trocar_pelos_temporarios(temporarios: dict) -> None:
+    for caminho, tmp in temporarios.items():
+        os.replace(tmp, RAIZ / caminho)
+
+
 def gravar(plano: Plano) -> None:
     """Escreve tudo em `.bump.tmp` ao lado de cada arquivo e só então troca (os erros comuns, de permissão e de disco cheio, aparecem na
     primeira fase, antes de qualquer arquivo real mudar). Não converte quebras de linha: os bytes seguem como estavam."""
     temporarios: dict[str, Path] = {}
     try:
         _escrever_temporarios(plano, temporarios)
-        for caminho, tmp in temporarios.items():
-            os.replace(tmp, RAIZ / caminho)
+        _trocar_pelos_temporarios(temporarios)
     finally:
-        for tmp in temporarios.values():
-            tmp.unlink(missing_ok=True)
+        _apagar(temporarios.values())
 
 
 def comando_do_tezcat(antiga: str, nova: str) -> list[str]:
@@ -174,8 +181,9 @@ def conferir_ordem(antiga: str, nova: str) -> None:
         sys.exit(f"a nova versão ({nova}) tem de ser maior que a atual ({antiga}).")
 
 
-def mostrar(plano: Plano, versoes: Versoes, sem_tezcat: bool) -> None:
-    antiga, nova = versoes
+def mostrar(plano: Plano, alvo: tuple) -> None:
+    """Lista o que mudaria; `alvo` = (antiga, nova, sem_tezcat)."""
+    antiga, nova, sem_tezcat = alvo
     extras = [] if sem_tezcat else ["CHANGELOG.md (tzt --changelog-inject)"]
     print(f"{antiga} -> {nova}: {len(plano) + len(extras)} arquivo(s)")
     for caminho in [*plano, *extras]:
@@ -184,7 +192,8 @@ def mostrar(plano: Plano, versoes: Versoes, sem_tezcat: bool) -> None:
         print(f"  ! tzt não encontrado: com --aplicar isto vai recusar ({INSTALAR_TZT}), ou use --sem-tezcat.")
 
 
-def concluir(sem_tezcat: bool, antiga: str, nova: str) -> int:
+def concluir(sem_tezcat: bool, versoes: Versoes) -> int:
+    antiga, nova = versoes
     if not sem_tezcat and resumo_do_tezcat(antiga, nova) != 0:
         manual = " ".join(comando_do_tezcat(antiga, nova))
         print(f"A versão foi subida, mas o resumo do Tezcat falhou. Rode à mão: {manual}", file=sys.stderr)
@@ -199,13 +208,13 @@ def main() -> int:
     antiga, nova = versao_atual(), args.versao
     conferir_ordem(antiga, nova)
     plano = planejar(antiga, nova)
-    mostrar(plano, (antiga, nova), args.sem_tezcat)
+    mostrar(plano, (antiga, nova, args.sem_tezcat))
     if not args.aplicar:
         print("\nNada foi gravado (simulação). Para valer, acrescente --aplicar.")
         return 0
     exigir_tzt(args.sem_tezcat)
     gravar(plano)
-    return concluir(args.sem_tezcat, antiga, nova)
+    return concluir(args.sem_tezcat, (antiga, nova))
 
 
 if __name__ == "__main__":

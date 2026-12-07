@@ -47,7 +47,8 @@ ZONA_SEGURA = 66 / 108  # diâmetro do círculo seguro do ícone adaptativo, em 
 MARGEM_SEGURA = 0.93  # o símbolo ocupa 93% do círculo seguro, não 100%: sobra folga contra o recorte
 LIMIAR_CLARO = 0.35  # luminância (0 a 1) a partir da qual um pixel entra na silhueta monocromática
 FAVICON = 256
-def desenhar(svg: Path, saida: Path, largura: int):
+def desenhar(arquivos: tuple, largura: int):
+    svg, saida = arquivos
     try:
         subprocess.run(["inkscape", str(svg), "--export-type=png", f"--export-width={largura}", "--export-background-opacity=0",
                         f"--export-filename={saida}"], check=True, capture_output=True, text=True, timeout=300)
@@ -82,10 +83,9 @@ def recortar_quadrado(img: Image.Image, lado: int) -> Image.Image:
 def raio_maximo(img: Image.Image) -> float:
     """Distância, em pixels, do ponto opaco mais afastado do centro da imagem."""
     alfa = img.getchannel("A").tobytes()
-    w, h = img.size
-    cx, cy = (w - 1) / 2, (h - 1) / 2
-    maior = max(((i % w - cx) ** 2 + (i // w - cy) ** 2 for i, a in enumerate(alfa) if a > 8), default=0.0)
-    return maior ** 0.5
+    w = img.width
+    cx, cy = (w - 1) / 2, (img.height - 1) / 2
+    return max(((i % w - cx) ** 2 + (i // w - cy) ** 2 for i, a in enumerate(alfa) if a > 8), default=0.0) ** 0.5
 
 
 def primeiro_plano(simbolo: Image.Image, lado: int) -> Image.Image:
@@ -137,28 +137,28 @@ def desenhar_camadas(pasta: Path, partes: tuple) -> dict:
     imagens = {}
     for nome, caminhos in camadas.items():
         (pasta / f"{nome}.svg").write_text(montar_svg(cabecalho, caminhos), encoding="utf-8")
-        imagens[nome] = desenhar(pasta / f"{nome}.svg", pasta / f"{nome}-grande.png", TAMANHO * 2)
+        imagens[nome] = desenhar((pasta / f"{nome}.svg", pasta / f"{nome}-grande.png"), TAMANHO * 2)
     return imagens
 
 
-def gravar_fontes(pasta: Path, imagens: dict, cor_placa: str) -> Image.Image:
-    """Grava as imagens-fonte do `tauri icon` e o manifesto.json delas. Devolve o ícone padrão (para o favicon)."""
+def gravar_fontes(pasta: Path, fontes: tuple) -> Image.Image:
+    """Grava as imagens-fonte do `tauri icon` e o manifesto.json delas. Devolve o ícone padrão (para o favicon). `fontes` = (imagens, cor da placa)."""
+    imagens, cor_placa = fontes
     padrao = recortar_quadrado(imagens["completo"], TAMANHO)
     padrao.save(pasta / "padrao.png")
     Image.new("RGBA", (TAMANHO, TAMANHO), cor_placa).save(pasta / "fundo.png")
     frente = primeiro_plano(imagens["simbolo"], TAMANHO)
     frente.save(pasta / "frente.png")
     silhueta(frente).save(pasta / "monocromatico.png")
-    manifesto = {"default": "padrao.png", "bg_color": cor_placa, "android_bg": "fundo.png", "android_fg": "frente.png",
-                 "android_fg_scale": 100, "android_monochrome": "monocromatico.png"}
-    (pasta / "manifesto.json").write_text(json.dumps(manifesto), encoding="utf-8")
+    (pasta / "manifesto.json").write_text(json.dumps({"default": "padrao.png", "bg_color": cor_placa, "android_bg": "fundo.png", "android_fg": "frente.png",
+                                                      "android_fg_scale": 100, "android_monochrome": "monocromatico.png"}), encoding="utf-8")
     return padrao
 
 
 def gerar_na_pasta(pasta: Path, partes: tuple) -> int:
     """Desenha as camadas em `pasta`, roda o `tauri icon` e acerta o iOS e o favicon. `partes` = (cabecalho, placa, simbolo)."""
     cor_placa = partes[1][1][0]
-    padrao = gravar_fontes(pasta, desenhar_camadas(pasta, partes), cor_placa)
+    padrao = gravar_fontes(pasta, (desenhar_camadas(pasta, partes), cor_placa))
     r = subprocess.run(["npx", "tauri", "icon", str(pasta / "manifesto.json")], cwd=RAIZ, capture_output=True, text=True)
     sys.stdout.write(r.stdout)
     if r.returncode != 0:
