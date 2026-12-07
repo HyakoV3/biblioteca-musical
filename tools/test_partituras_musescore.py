@@ -18,18 +18,17 @@ from partituras import musescore as g  # noqa: E402
 
 class AcharMusescore(unittest.TestCase):
     def setUp(self):
-        self.entrada = Path("/ent")
-        self.trabalho = Path("/trab")
+        self.pastas = (Path("/ent"), Path("/trab"))
 
     def test_uma_lista_com_varios_itens_vale_como_esta_sem_dividir(self):
         # `--musescore` repetido: cada item é um argumento, então um caminho com espaço não se parte.
         pedido = ["C:\\Program Files\\MuseScore 4\\MuseScore4.exe", "--x"]
         with mock.patch.dict(os.environ, {"BM_MUSESCORE": "do-ambiente"}):
-            self.assertEqual(g.achar_musescore(self.entrada, self.trabalho, pedido), pedido)
+            self.assertEqual(g.achar_musescore(self.pastas, pedido), pedido)
 
     def test_uma_lista_de_um_item_e_dividida_como_texto(self):
         # `--musescore "meu mscore --x"` (uma vez só) chega como lista de um item e continua valendo como texto.
-        self.assertEqual(g.achar_musescore(self.entrada, self.trabalho, ["meu mscore --x"]), ["meu", "mscore", "--x"])
+        self.assertEqual(g.achar_musescore(self.pastas, ["meu mscore --x"]), ["meu", "mscore", "--x"])
 
     def test_no_windows_a_barra_fica_e_as_aspas_saem(self):
         texto = '"C:\\Program Files\\MuseScore 4\\MuseScore4.exe" --x'
@@ -39,24 +38,24 @@ class AcharMusescore(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "aspas sem fechar"):
             g._dividir('"C:\\Program Files\\MuseScore 4\\MuseScore4.exe --x', windows=True)
         with self.assertRaisesRegex(SystemExit, "aspas sem fechar"):
-            g.achar_musescore(self.entrada, self.trabalho, 'meu "mscore --x')
+            g.achar_musescore(self.pastas, 'meu "mscore --x')
 
     def test_no_linux_o_texto_e_dividido_como_no_shell(self):
         self.assertEqual(g._dividir("flatpak run 'org.musescore.MuseScore'", windows=False), ["flatpak", "run", "org.musescore.MuseScore"])
 
     def test_o_argumento_vence_a_variavel_de_ambiente(self):
         with mock.patch.dict(os.environ, {"BM_MUSESCORE": "do-ambiente"}):
-            self.assertEqual(g.achar_musescore(self.entrada, self.trabalho, "meu mscore --x"), ["meu", "mscore", "--x"])
+            self.assertEqual(g.achar_musescore(self.pastas, "meu mscore --x"), ["meu", "mscore", "--x"])
 
     def test_a_variavel_de_ambiente_vale_sem_argumento(self):
         with mock.patch.dict(os.environ, {"BM_MUSESCORE": "do-ambiente"}):
-            self.assertEqual(g.achar_musescore(self.entrada, self.trabalho, None), ["do-ambiente"])
+            self.assertEqual(g.achar_musescore(self.pastas, None), ["do-ambiente"])
 
     def test_usa_o_primeiro_comando_do_path(self):
         com = {"musescore4": "/usr/bin/musescore4", "musescore": "/usr/bin/musescore"}
         with mock.patch.dict(os.environ, {}, clear=False), mock.patch.object(shutil, "which", lambda c: com.get(c)):
             os.environ.pop("BM_MUSESCORE", None)
-            self.assertEqual(g.achar_musescore(self.entrada, self.trabalho, None), ["musescore4"])
+            self.assertEqual(g.achar_musescore(self.pastas, None), ["musescore4"])
 
     def test_flatpak_pede_acesso_as_duas_pastas(self):
         class Ok:
@@ -66,7 +65,7 @@ class AcharMusescore(unittest.TestCase):
                 mock.patch.object(shutil, "which", lambda c: "/usr/bin/flatpak" if c == "flatpak" else None), \
                 mock.patch.object(subprocess, "run", lambda *a, **k: Ok()):
             os.environ.pop("BM_MUSESCORE", None)
-            cmd = g.achar_musescore(self.entrada, self.trabalho, None)
+            cmd = g.achar_musescore(self.pastas, None)
         self.assertEqual(cmd, ["flatpak", "run", "--filesystem=/ent:ro", "--filesystem=/trab", "org.musescore.MuseScore"])
 
     def test_flatpak_que_trava_ou_nao_executa_vale_como_nao_instalado(self):
@@ -81,12 +80,12 @@ class AcharMusescore(unittest.TestCase):
                 mock.patch.object(shutil, "which", lambda c: "/usr/bin/flatpak" if c == "flatpak" else None), \
                 mock.patch.object(subprocess, "run", falha):
             os.environ.pop("BM_MUSESCORE", None)
-            self.assertIsNone(g.achar_musescore(self.entrada, self.trabalho, None))
+            self.assertIsNone(g.achar_musescore(self.pastas, None))
 
     def test_sem_nada_instalado_devolve_none(self):
         with mock.patch.dict(os.environ), mock.patch.object(shutil, "which", lambda c: None):
             os.environ.pop("BM_MUSESCORE", None)
-            self.assertIsNone(g.achar_musescore(self.entrada, self.trabalho, None))
+            self.assertIsNone(g.achar_musescore(self.pastas, None))
 
 
 class UltimasLinhas(unittest.TestCase):
@@ -99,18 +98,18 @@ class UltimasLinhas(unittest.TestCase):
 
 
 class MscxParaMusicxml(unittest.TestCase):
-    def falso(self, conteudo=None, codigo=0, **textos):
-        """Um subprocess.run falso: escreve (ou não) o arquivo do -o e devolve um resultado."""
+    def falso(self, conteudo=None, **resultado):
+        """Um subprocess.run falso: escreve (ou não) o arquivo do -o e devolve um resultado (`codigo`, `saida` e `erro` opcionais)."""
         def run(cmd, **k):
             if conteudo is not None:
                 Path(cmd[cmd.index("-o") + 1]).write_text(conteudo)
-            return subprocess.CompletedProcess(cmd, codigo, stdout=textos.get("saida", ""), stderr=textos.get("erro", ""))
+            return subprocess.CompletedProcess(cmd, resultado.get("codigo", 0), stdout=resultado.get("saida", ""), stderr=resultado.get("erro", ""))
         return run
 
     def chama(self, run, tempo=5):
         with tempfile.TemporaryDirectory() as t:
             with mock.patch.object(subprocess, "run", run):
-                return g.mscx_para_musicxml(["mscore"], (Path("x.mscx"), Path(t) / "saida.musicxml"), tempo)
+                return g.mscx_para_musicxml(g.Comando(["mscore"], tempo), (Path("x.mscx"), Path(t) / "saida.musicxml"))
 
     def test_sucesso_devolve_none(self):
         self.assertIsNone(self.chama(self.falso("<score/>")))
@@ -160,8 +159,8 @@ class MscxParaMusicxml(unittest.TestCase):
     def test_roda_sem_janela(self):
         visto = {}
 
-        def run(cmd, env=None, **k):
-            visto["env"] = env
+        def run(cmd, **k):
+            visto["env"] = k["env"]
             return subprocess.CompletedProcess(cmd, 0, "", "")
 
         self.chama(run)

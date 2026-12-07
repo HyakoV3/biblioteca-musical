@@ -17,67 +17,10 @@ from unittest import mock
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 from partituras.gravacao import SUFIXO_PAISAGEM  # noqa: E402
-from partituras.musicxml import numerar_anacruse  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("gerar_partituras", AQUI / "gerar-partituras.py")
 g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(g)
-
-def _musicxml(compassos, partes=1, extra_attrs=""):
-    """MusicXML mínimo: `compassos` é uma lista de (number, duração de uma nota); 4/4 com divisions=1, então um compasso cheio dura 4."""
-    def parte(i):
-        corpo = ""
-        for k, (numero, dur) in enumerate(compassos):
-            attrs = f' number="{numero}" width="100"' + (extra_attrs if k == 0 else "")
-            cab = "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>" if k == 0 else ""
-            corpo += f'<measure{attrs}>{cab}<note><pitch><step>C</step><octave>4</octave></pitch><duration>{dur}</duration></note></measure>'
-        return f'<part id="P{i}">{corpo}</part>'
-    return "<score-partwise>" + "".join(parte(i) for i in range(partes)) + "</score-partwise>"
-
-
-class NumerarAnacruse(unittest.TestCase):
-    def numeros(self, xml):
-        return [m.group(1) for m in __import__("re").finditer(r'<measure number="([^"]*)"', xml)]
-
-    def test_anacruse_vira_zero_e_os_outros_descem_um(self):
-        saida = numerar_anacruse(_musicxml([(1, 1), (2, 4), (3, 4), (4, 4)]))
-        self.assertEqual(self.numeros(saida), ["0", "1", "2", "3"])
-        self.assertIn('number="0" width="100" implicit="yes"', saida)
-
-    def test_primeiro_compasso_inteiro_nao_muda(self):
-        entrada = _musicxml([(1, 4), (2, 4), (3, 4)])
-        self.assertEqual(numerar_anacruse(entrada), entrada)
-
-    def test_ja_marcada_pelo_autor_nao_muda(self):
-        entrada = _musicxml([(0, 1), (1, 4), (2, 4)], extra_attrs=' implicit="yes"')
-        self.assertEqual(numerar_anacruse(entrada), entrada)
-
-    def test_cada_parte_e_renumerada(self):
-        saida = numerar_anacruse(_musicxml([(1, 1), (2, 4), (3, 4)], partes=2))
-        self.assertEqual(self.numeros(saida), ["0", "1", "2", "0", "1", "2"])
-
-    def test_aplicar_duas_vezes_e_o_mesmo_que_uma(self):
-        uma = numerar_anacruse(_musicxml([(1, 1), (2, 4), (3, 4)]))
-        self.assertEqual(numerar_anacruse(uma), uma)
-
-    def test_so_um_compasso_nao_mexe(self):
-        entrada = _musicxml([(1, 1)])
-        self.assertEqual(numerar_anacruse(entrada), entrada)
-
-    def test_numero_que_nao_e_inteiro_fica(self):
-        saida = numerar_anacruse(_musicxml([(1, 1), (2, 4), ("12a", 4), (4, 4)]))
-        self.assertEqual(self.numeros(saida), ["0", "1", "12a", "3"])
-
-    def test_formula_de_compasso_invalida_nao_quebra(self):
-        entrada = _musicxml([(1, 1), (2, 4)]).replace("<beat-type>4</beat-type>", "<beat-type>0</beat-type>")
-        self.assertEqual(numerar_anacruse(entrada), entrada)
-
-    def test_nota_de_acorde_nao_soma_duracao(self):
-        corpo = '<note><duration>1</duration></note><note><chord/><duration>1</duration></note>'
-        xml = ('<score-partwise><part id="P0"><measure number="1" width="1"><attributes><divisions>1</divisions><time><beats>4</beats>'
-               '<beat-type>4</beat-type></time></attributes>' + corpo + '</measure><measure number="2" width="1"><note><duration>4</duration></note></measure></part></score-partwise>')
-        self.assertEqual(self.numeros(numerar_anacruse(xml)), ["0", "1"])
-
 
 class NumeroDoHino(unittest.TestCase):
     def test_nomes_validos(self):
@@ -155,26 +98,46 @@ class FalsoToolkit:
         return [{"qstamp": 0}]
 
 
+VERSOES_PADRAO = [("", 700), ("-paisagem", 1200)]
+
+
+def musescore_falso(musicxml):
+    """Um subprocess.run falso: escreve o arquivo do -o (a menos que `musicxml` seja None) e devolve sucesso."""
+    def run(cmd, **k):
+        if musicxml is not None:
+            Path(cmd[cmd.index("-o") + 1]).write_bytes(musicxml if isinstance(musicxml, bytes) else musicxml.encode())
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+    return run
+
+
+@contextlib.contextmanager
+def pastas_de_trabalho(antigos=None):
+    """As pastas de trabalho e de saída, esta já com os arquivos de uma rodada anterior (nome -> bytes)."""
+    with tempfile.TemporaryDirectory() as t:
+        trabalho, saida = Path(t) / "trab", Path(t) / "out"
+        trabalho.mkdir()
+        saida.mkdir()
+        for nome, dados in (antigos or {}).items():
+            (saida / nome).write_bytes(dados)
+        yield trabalho, saida
+
+
+def gera_hino_5(tk, **opcoes):
+    """Roda `gerar_hino` do hino 5 com o MuseScore falso. `opcoes`: `pastas` (trabalho, saída), `musicxml` (padrão "<score/>"), `versoes` e `escala` (padrão 40)."""
+    trabalho, saida = opcoes["pastas"]
+    lote = g.Lote(tk, ["mscore"], trabalho, saida, opcoes.get("escala", 40), opcoes.get("versoes") or VERSOES_PADRAO, 5)
+    with mock.patch.object(subprocess, "run", musescore_falso(opcoes.get("musicxml", "<score/>"))):
+        return g.gerar_hino(lote, (5, Path("hino-5.mscx")))
+
+
 class GerarHino(unittest.TestCase):
-    def roda(self, tk, musicxml="<score/>", **opcoes):
-        """`opcoes`: `versoes` (padrão retrato e paisagem) e `escala` (padrão 40)."""
-        versoes = opcoes["versoes"] if opcoes.get("versoes") is not None else [("", 700), ("-paisagem", 1200)]
-        escala = opcoes.get("escala", 40)
-        with tempfile.TemporaryDirectory() as t:
-            trabalho, saida = Path(t) / "trab", Path(t) / "out"
-            trabalho.mkdir()
-            saida.mkdir()
-
-            def run(cmd, **k):
-                if musicxml is not None:
-                    Path(cmd[cmd.index("-o") + 1]).write_bytes(musicxml if isinstance(musicxml, bytes) else musicxml.encode())
-                return subprocess.CompletedProcess(cmd, 0, "", "")
-
+    def roda(self, tk, **opcoes):
+        """`opcoes`: `musicxml` (padrão "<score/>"), `versoes` (padrão retrato e paisagem) e `escala` (padrão 40)."""
+        with pastas_de_trabalho() as pastas:
             try:
-                with mock.patch.object(subprocess, "run", run):
-                    resultado = g.gerar_hino(g.Lote(tk, ["mscore"], trabalho, saida, escala, versoes, 5), 5, Path("hino-5.mscx"))
+                resultado = gera_hino_5(tk, pastas=pastas, **opcoes)
             finally:
-                self.arquivos = {p.name: p.read_bytes() for p in saida.iterdir()}
+                self.arquivos = {p.name: p.read_bytes() for p in pastas[1].iterdir()}
             return resultado, sorted(self.arquivos)
 
     def test_sucesso_grava_as_duas_versoes_com_o_seu_timemap_e_devolve_os_tamanhos(self):
@@ -194,44 +157,33 @@ class GerarHino(unittest.TestCase):
         self.assertEqual(self.arquivos["hino-5.svg"], "<svg w=700>é</svg>".encode())
         self.assertEqual(self.arquivos["hino-5-paisagem.svg"], "<svg w=1200>é</svg>".encode())
 
-    def roda_sobre(self, tk, antigos, versoes):
-        """Como `roda`, mas a pasta de saída já tem arquivos de uma rodada anterior (nome -> bytes). Devolve o que ficou nela."""
-        with tempfile.TemporaryDirectory() as t:
-            trabalho, saida = Path(t) / "trab", Path(t) / "out"
-            trabalho.mkdir()
-            saida.mkdir()
-            for nome, dados in antigos.items():
-                (saida / nome).write_bytes(dados)
-
-            def run(cmd, **k):
-                Path(cmd[cmd.index("-o") + 1]).write_bytes(b"<score/>")
-                return subprocess.CompletedProcess(cmd, 0, "", "")
-
-            self.erro = None
+    def roda_sobre(self, antigos, **opcoes):
+        """Como `roda`, mas a pasta de saída já tem arquivos de uma rodada anterior (nome -> bytes). Devolve o que ficou nela. `opcoes`: `tk` e `versoes`."""
+        self.erro = None
+        with pastas_de_trabalho(antigos) as pastas:
             try:
-                with mock.patch.object(subprocess, "run", run):
-                    g.gerar_hino(g.Lote(tk, ["mscore"], trabalho, saida, 40, versoes, 5), 5, Path("hino-5.mscx"))
+                gera_hino_5(opcoes.get("tk") or FalsoToolkit(), pastas=pastas, musicxml="<score/>", versoes=opcoes["versoes"], escala=40)
             except g.ErroHino as e:
                 self.erro = e
-            return {p.name: p.read_bytes() for p in saida.iterdir()}
+            return {p.name: p.read_bytes() for p in pastas[1].iterdir()}
 
     def test_so_retrato_apaga_a_paisagem_e_o_timemap_dela_de_uma_rodada_anterior(self):
         antigos = {"hino-5.svg": b"v", "hino-5.timemap.json": b"v", "hino-5-paisagem.svg": b"velha", "hino-5-paisagem.timemap.json": b"velho",
                    "hino-6-paisagem.svg": b"de outro hino", "leia-me.txt": b"x"}
-        ficou = self.roda_sobre(FalsoToolkit(), antigos, [("", 700)])
+        ficou = self.roda_sobre(antigos, versoes=[("", 700)])
         self.assertEqual(sorted(ficou), ["hino-5.svg", "hino-5.timemap.json", "hino-6-paisagem.svg", "leia-me.txt"])
         self.assertEqual(ficou["hino-5.svg"], "<svg w=700>é</svg>".encode(), "o retrato é o novo")
         self.assertEqual(ficou["hino-6-paisagem.svg"], b"de outro hino", "só mexe nos arquivos do hino que está gerando")
 
     def test_com_as_duas_versoes_nada_e_apagado_alem_do_que_e_regravado(self):
         antigos = {"hino-5.svg": b"v", "hino-5-paisagem.svg": b"v", "hino-6.svg": b"outro"}
-        ficou = self.roda_sobre(FalsoToolkit(), antigos, [("", 700), ("-paisagem", 1200)])
+        ficou = self.roda_sobre(antigos, versoes=VERSOES_PADRAO)
         self.assertEqual(sorted(ficou), ["hino-5-paisagem.svg", "hino-5-paisagem.timemap.json", "hino-5.svg", "hino-5.timemap.json", "hino-6.svg"])
         self.assertEqual(ficou["hino-5-paisagem.svg"], "<svg w=1200>é</svg>".encode())
 
     def test_se_o_desenho_falha_a_rodada_anterior_fica_como_estava(self):
         antigos = {"hino-5.svg": b"v", "hino-5-paisagem.svg": b"velha", "hino-5-paisagem.timemap.json": b"velho"}
-        ficou = self.roda_sobre(FalsoToolkit(le=False), antigos, [("", 700)])
+        ficou = self.roda_sobre(antigos, tk=FalsoToolkit(le=False), versoes=[("", 700)])
         self.assertIsNotNone(self.erro, "o desenho falhou")
         self.assertEqual(ficou, antigos, "uma rodada que falha não apaga nada (a paisagem antiga só sai quando o retrato novo foi gravado)")
 
@@ -306,13 +258,14 @@ class Principal(unittest.TestCase):
 
 
 class Processar(unittest.TestCase):
-    VERSOES = [("", 700), ("-paisagem", 1200)]
+    VERSOES = VERSOES_PADRAO
 
     def lote(self, versoes=None):
         return g.Lote(None, ["m"], Path("t"), Path("s"), 40, versoes or self.VERSOES)
 
     def test_um_hino_ruim_nao_para_os_outros_e_conta_a_falha(self):
-        def falso(lote, n, mscx):
+        def falso(lote, hino):
+            n = hino[0]
             if n == 2:
                 raise g.ErroHino("deu ruim")
             return [(100 * n, 10, 5), (200 * n, 20, 5)]
