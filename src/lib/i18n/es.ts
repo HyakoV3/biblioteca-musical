@@ -620,7 +620,7 @@ export const es: Dicionario = {
   "audio.laco_repetindo": "repitiendo de {inicio} a {fim}",
   "audio.laco_aviso_inicio": "Inicio marcado en {inicio}. Ahora marque el fin.",
   "audio.laco_aviso_ligado": "Repitiendo de {inicio} a {fim}.",
-  "audio.laco_aviso_fim_antes": "El fin debe venir después del inicio. Marque el fin de nuevo.",
+  "audio.laco_aviso_fim_antes": "El fin quedó antes del inicio, o el tramo es demasiado corto. Marque el fin de nuevo.",
   "audio.laco_aviso_nao_ligou": "No se pudo activar la repetición ahora. Inténtelo de nuevo.",
   "audio.laco_aviso_desligado": "Repetición desactivada: la música salió del tramo.",
   "player.andamento_rotulo": "Tempo",

@@ -620,7 +620,7 @@ export const en: Dicionario = {
   "audio.laco_repetindo": "repeating from {inicio} to {fim}",
   "audio.laco_aviso_inicio": "Start marked at {inicio}. Now mark the end.",
   "audio.laco_aviso_ligado": "Repeating from {inicio} to {fim}.",
-  "audio.laco_aviso_fim_antes": "The end must come after the start. Mark the end again.",
+  "audio.laco_aviso_fim_antes": "The end came before the start, or the section is too short. Mark the end again.",
   "audio.laco_aviso_nao_ligou": "Could not turn on repeat right now. Try again.",
   "audio.laco_aviso_desligado": "Repeat turned off: the music left the section.",
   "player.andamento_rotulo": "Tempo",

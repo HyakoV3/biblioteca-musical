@@ -620,7 +620,7 @@ export const pt = {
   "audio.laco_repetindo": "repetindo de {inicio} a {fim}",
   "audio.laco_aviso_inicio": "Início marcado em {inicio}. Agora marque o fim.",
   "audio.laco_aviso_ligado": "Repetindo de {inicio} a {fim}.",
-  "audio.laco_aviso_fim_antes": "O fim precisa vir depois do início. Marque o fim de novo.",
+  "audio.laco_aviso_fim_antes": "O fim veio antes do início, ou o trecho ficou curto demais. Marque o fim de novo.",
   "audio.laco_aviso_nao_ligou": "Não deu para ligar a repetição agora. Tente de novo.",
   "audio.laco_aviso_desligado": "Repetição desligada: a música saiu do trecho.",
   "player.andamento_rotulo": "Andamento",

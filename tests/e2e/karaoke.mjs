@@ -661,7 +661,7 @@ async function principal() {
   await tocarLaco();
   await dormir(300);
   l = await laco();
-  confere(l.estado === "fim" && /after the start/.test(l.aviso ?? "") && !l.faixa, `I-16: fim antes do início não liga, avisa e fica em "Mark end": ${JSON.stringify(l)}`);
+  confere(l.estado === "fim" && /before the start/.test(l.aviso ?? "") && !l.faixa, `I-16: fim antes do início não liga, avisa e fica em "Mark end": ${JSON.stringify(l)}`);
   await av(`(() => { const i = document.querySelector('#painel-ouvir .busca-entrada'); i.step = 'any'; return 1; })()`);
   confere(await buscar("#painel-ouvir .busca-entrada", 3.5), "I-16: barra levada a 0:03,5");
   await dormir(500);

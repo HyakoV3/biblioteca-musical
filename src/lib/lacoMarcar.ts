@@ -48,19 +48,24 @@ function maisPerto(x: number, divisas: readonly number[]): number {
 
 /**
  * O trecho marcado, de `a` (o início) a `b` (o fim), em batidas do hino, pronto para `reproducao.laco.definir`. `divisas(x)` dá as divisas de compasso
- * da parte em que `x` cai (ou nulo, sem compassos: vale o instante exato). Cada ponta vai à divisa mais próxima; se as duas caem na mesma, o fim vai à
- * divisa seguinte (um compasso, no mínimo). Nulo se o fim não vem depois do início ou se o trecho fica menor que `LACO_MIN_BATIDAS`.
+ * da parte em que `x` cai (ou nulo, sem compassos: vale o instante exato). Cada ponta vai à divisa mais próxima; se as duas caem na mesma, vale o compasso
+ * em que o início foi marcado (um compasso, no mínimo). Nulo se o fim não vem depois do início ou se o trecho fica menor que `LACO_MIN_BATIDAS`.
  */
 export function ajustarTrecho({ a, b }: Laco, divisas: (x: number) => number[] | null): Laco | null {
   if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a) return null;
   const doInicio = divisas(a);
   const doFim = divisas(b);
   const ini = doInicio ? maisPerto(a, doInicio) : a;
-  let fim = doFim ? maisPerto(b, doFim) : b;
-  if (fim - ini < LACO_MIN_BATIDAS) {
-    const seguintes = [...(doInicio ?? []), ...(doFim ?? [])].filter((d) => d - ini >= LACO_MIN_BATIDAS).sort((x, y) => x - y);
-    fim = seguintes[0] ?? b;
-  }
+  const fim = doFim ? maisPerto(b, doFim) : b;
+  if (fim - ini >= LACO_MIN_BATIDAS) return { a: ini, b: fim };
+  return doInicio ? compassoDasMarcas({ a, b }, [...doInicio, ...(doFim ?? [])]) : null;
+}
+
+/** As duas pontas caíram na mesma divisa: vale o compasso em que o início foi marcado (da divisa em ou antes dele até a seguinte). */
+function compassoDasMarcas({ a, b }: Laco, divisas: number[]): Laco | null {
+  const ordem = [...divisas].sort((x, y) => x - y);
+  const ini = ordem.filter((d) => d <= a + EPS).at(-1) ?? a;
+  const fim = ordem.find((d) => d - ini >= LACO_MIN_BATIDAS) ?? b;
   return fim - ini >= LACO_MIN_BATIDAS ? { a: ini, b: fim } : null;
 }
 

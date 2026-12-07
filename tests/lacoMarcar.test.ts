@@ -62,8 +62,9 @@ describe("ajustarTrecho: o início e o fim marcados viram o trecho do laço", ()
     expect(ajustarTrecho({ a: 14.5, b: 21 }, comCompassos)).toEqual({ a: 14, b: 22 });
   });
 
-  it("início e fim no mesmo compasso: o fim vai à divisa seguinte (um compasso no mínimo)", () => {
-    expect(ajustarTrecho({ a: 10.2, b: 11 }, comCompassos)).toEqual({ a: 10, b: 14 });
+  it("início e fim no mesmo compasso: vale esse compasso (um compasso no mínimo)", () => {
+    expect(ajustarTrecho({ a: 10.2, b: 11 }, comCompassos)).toEqual({ a: 10, b: 14 }); // as duas iriam a 10
+    expect(ajustarTrecho({ a: 12.1, b: 13 }, comCompassos)).toEqual({ a: 10, b: 14 }); // as duas iriam a 14: não pula para o compasso seguinte
     expect(ajustarTrecho({ a: 11.9, b: 12.1 }, comCompassos)).toEqual({ a: 10, b: 14 });
   });
 
@@ -78,8 +79,8 @@ describe("ajustarTrecho: o início e o fim marcados viram o trecho do laço", ()
     expect(ajustarTrecho({ a: Number.NaN, b: 6 }, semCompassos)).toBeNull();
   });
 
-  it("no fim do hino, sem divisa depois do início e sem meia batida até o fim marcado: não liga", () => {
-    expect(ajustarTrecho({ a: 27.8, b: 27.9 }, comCompassos)).toBeNull(); // as duas pontas vão a 28 e não há divisa depois
+  it("no fim do hino, as duas pontas no último compasso: vale o último compasso", () => {
+    expect(ajustarTrecho({ a: 27.8, b: 27.9 }, comCompassos)).toEqual({ a: 26, b: 28 }); // as duas iriam a 28, o fim do hino
   });
 });
 

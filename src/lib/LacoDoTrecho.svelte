@@ -35,27 +35,29 @@
     limpar: () => reproducao.laco.limpar(),
   });
 
-  // O hino parou ou trocou (outro hino, outra parte, o metrônomo), ou o botão sumiu: o início marcado não vale mais.
+  // Uma busca ou um pulo para fora do trecho desligou o laço (aviso abaixo).
+  let desligado = $state(false);
+  // O hino parou ou trocou (outro hino, outra parte, o metrônomo), ou o botão sumiu: o início marcado e os avisos não valem mais.
   let tocandoVisto = reproducao.atual;
   $effect(() => {
     const a = reproducao.atual;
     if (a === tocandoVisto && existe) return;
     tocandoVisto = a;
     marcacao.esquecer();
+    desligado = false;
   });
   // Uma gravação com o hino começou com o laço ligado: o laço não é oferecido durante a gravação, então desliga.
   $effect(() => {
     if (gravando && trecho) void reproducao.laco.limpar();
   });
 
-  // Uma busca ou um pulo para fora do trecho desligou o laço: avisa só se este painel é o que está à vista (senão quem avisa é o miniplayer).
-  let desligado = $state(false);
+  // Avisa só se este hino é o que toca e o painel dele está à vista (senão quem avisa é o miniplayer).
   vigiarDesligamento(
     () => reproducao.laco.desligadoPelaBusca,
     () => {
       marcacao.esquecer();
       desligado = false; // esvazia antes: o mesmo aviso duas vezes seguidas é lido de novo
-      void tick().then(() => (desligado = reproducao.painelNumero === hino.numero));
+      void tick().then(() => (desligado = existe && reproducao.painelNumero === hino.numero));
     },
   );
 

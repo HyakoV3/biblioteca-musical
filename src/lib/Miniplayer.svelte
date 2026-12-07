@@ -49,6 +49,10 @@
       void tick().then(() => (avisoLaco = visivel && atual ? t("audio.laco_aviso_desligado") : ""));
     },
   );
+  // O miniplayer sumiu ou passou a mostrar outra coisa: o aviso antigo não volta junto com ele.
+  $effect(() => {
+    if (!visivel || !atual) avisoLaco = "";
+  });
 
   /** O título da gravação leva à aba Gravador (sem recarregar a página). */
   function irAoGravadorDoMini(e: MouseEvent) {
