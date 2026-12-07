@@ -1,6 +1,6 @@
 // A ponte com o Android (`window.BmServico`, exposta por `PonteServico.kt`) e os dois jeitos de ligar e soltar um serviço por ela. Fora do Android a ponte não existe e tudo isto não faz nada.
 
-export type Ponte = { iniciar(titulo: string): void; parar(): void; iniciarGravacao?(): void; pararGravacao?(): void; temFone?(): boolean; rotaDeSaida?(): string; estadoDoAudio?(): string; progresso?(posicaoMs: number, duracaoMs: number): void; manterTela?(ligar: boolean): void; iniciarMetronomo?(): void; pararMetronomo?(): void; pausar?(quem: "hino" | "metronomo"): void; navegacao?(anterior: boolean, proximo: boolean): void; textoDoMetronomo?(texto: string): void };
+export type Ponte = { iniciar(titulo: string): void; parar(): void; iniciarGravacao?(): void; pararGravacao?(): void; temFone?(): boolean; rotaDeSaida?(): string; estadoDoAudio?(): string; memoria?(): string; iniciarMonitorDeMemoria?(): void; pararMonitorDeMemoria?(): number; progresso?(posicaoMs: number, duracaoMs: number): void; manterTela?(ligar: boolean): void; iniciarMetronomo?(): void; pararMetronomo?(): void; pausar?(quem: "hino" | "metronomo"): void; navegacao?(anterior: boolean, proximo: boolean): void; textoDoMetronomo?(texto: string): void };
 
 export const ponte = (): Ponte | null => (globalThis as { BmServico?: Ponte }).BmServico ?? null;
 

@@ -11,6 +11,13 @@ export const doConjunto = <T extends string>(v: unknown, permitidos: readonly T[
 /** Um rótulo curto (modo, rota, permissão, estado da faixa): só letras, números, ponto e hífen, até 24 caracteres. */
 export const rotulo = (v: unknown): string | null => (typeof v === "string" && /^[a-z0-9.-]{1,24}$/i.test(v) ? v : null);
 
+/** Uma quantidade de memória em MB, arredondada para 10 MB (menos preciso que o aparelho: não ajuda a identificá-lo); fora de 0 a 65536, `null`. */
+export const mb = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 65536 ? Math.round(v / 10) * 10 : null);
+/** A RAM total em FAIXA (3, 4, 6 ou 8 GB), nunca o valor exato; qualquer outro número vira `null`. */
+export const faixaGb = (v: unknown): number | null => (typeof v === "number" && [3, 4, 6, 8].includes(v) ? v : null);
+/** Uma contagem de eventos: inteiro de 0 a 1000; o resto vira `null`. */
+export const contagem = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 1000 ? v : null);
+
 export const ESTADOS = ["running", "suspended", "interrupted", "closed", "desconhecido"] as const;
 export const MICS = ["ok", "mudo", "quase_mudo", "sem_dados", "pulado"] as const;
 export const ACUSTICOS = ["detectado", "fraco", "nao", "inconclusivo", "pulado"] as const;

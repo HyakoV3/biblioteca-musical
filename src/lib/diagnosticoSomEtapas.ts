@@ -2,6 +2,7 @@
 import type { Acustico } from "./diagnosticoSom";
 import { subir } from "./diagnosticoSomAudio";
 import { fase, type Fase } from "./diagnosticoSomFase";
+import { comecarAmostragem } from "./diagnosticoSomMemoria";
 import { musica, type AlvoDaMusica } from "./diagnosticoSomMusica";
 import { Cancelado, type Execucao } from "./diagnosticoSomTipos";
 
@@ -34,10 +35,13 @@ export async function repetirComPadrao(x: Execucao, stream: MediaStream): Promis
 
 /** A segunda etapa só roda com os tons detectados (então não há repetição pendente): ela prova que a SÍNTESE do app chega, não só o bipe. */
 export async function etapaDaMusica(x: Execucao, alvo: AlvoDaMusica) {
+  const terminarMemoria = comecarAmostragem(x);
   try {
     x.entrada.musica = await musica(x, alvo);
   } catch (e) {
     x.entrada.musica = falhaDaMusica(e);
+  } finally {
+    x.entrada.memoria = terminarMemoria();
   }
 }
 

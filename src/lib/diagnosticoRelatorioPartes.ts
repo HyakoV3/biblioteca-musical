@@ -1,6 +1,6 @@
 // As partes da lista branca do relatório do diagnóstico (contexto, microfone, aparelho, tons, nativo e música): cada uma copia campo a campo, só números, booleanos e rótulos de listas fechadas.
 // A montagem do relatório inteiro fica em `diagnosticoRelatorio.ts`.
-import { ACUSTICOS, ESTADOS, MICS, MUSICAS, NOTAS_DA_MUSICA, RESULTADOS, SAIDAS, bool, doConjunto, num, obj, rotulo, type Cru } from "./diagnosticoRelatorioCampos";
+import { ACUSTICOS, ESTADOS, MICS, MUSICAS, NOTAS_DA_MUSICA, RESULTADOS, SAIDAS, bool, contagem, doConjunto, faixaGb, mb, num, obj, rotulo, type Cru } from "./diagnosticoRelatorioCampos";
 
 export const contexto = (c: Cru) => ({
   modo: rotulo(c.modo),
@@ -64,5 +64,21 @@ export function musica(bruto: unknown) {
     detectadas: num(o.detectadas, 0),
     validas: num(o.validas, 0),
     notas: (Array.isArray(o.notas) ? o.notas : []).slice(0, 8).map(notaDaMusica),
+  };
+}
+
+/** A memória durante a etapa da música (LEVE-13): RAM total só em faixa, MB arredondados, flags e a contagem de trims; `null` se não é um objeto (relatório antigo). */
+export function memoria(bruto: unknown) {
+  if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return null;
+  const m = obj(bruto);
+  return {
+    ramTotalGb: faixaGb(m.ramTotalGb),
+    livreMinMb: mb(m.livreMinMb),
+    appMb: mb(m.appMb),
+    heapMb: mb(m.heapMb),
+    pocaMemoria: bool(m.pocaMemoria),
+    baixaRam: bool(m.baixaRam),
+    trims: contagem(m.trims),
+    amostras: contagem(m.amostras),
   };
 }
