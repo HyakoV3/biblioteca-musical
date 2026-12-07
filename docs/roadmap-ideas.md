@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-16, I-18, I-23, I-44, I-45, I-51, I-59, I-60, I-61 e I-65; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-16, I-23, I-44, I-45, I-51, I-59, I-60, I-61 e I-65; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player) foi feita em 2026-12-07 e também está em [`implementadas/ideias.md`](implementadas/ideias.md). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
@@ -41,25 +41,6 @@ Marcar um **início** e um **fim** na barra de progresso e a música repetir só
 
 ### Critérios de aceitação (propostos)
 - O trecho repete sem estalo nem silêncio perceptível na emenda, tocando ou, depois de pausar, ao continuar.
-
----
-
-## I-18 — Pular uma parte inteira no miniplayer
-
-- **Status:** anotada
-- **Origem:** ideia do assistente, 2026-11-15.
-- **Prioridade:** a definir
-
-### O que se deseja
-Botões "parte anterior" e "próxima parte" (Intro, 1ª, 2ª...) no miniplayer e no player, em vez de arrastar a barra.
-
-### Perguntas em aberto
-1. Só no "hino todo" (onde há várias partes) ou também nas partes tocadas sozinhas?
-2. Quais ícones, e onde cabem no miniplayer sem apertar os botões que já existem?
-
-### Impacto técnico (hipóteses)
-- Os marcos das partes já existem (`atual.marcos`, em batidas, em `src/lib/reproducao.svelte.ts`) e `reproducao.irPara()` já
-  reposiciona o som e a letra: o botão seria "ir ao início da parte seguinte ou anterior".
 
 ---
 

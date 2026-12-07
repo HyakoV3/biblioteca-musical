@@ -16,6 +16,7 @@
   import { sons } from "./sons/pacotes.svelte";
   import { TRANSPOSICAO_MAX, reproducao, vezesDoHino } from "./reproducao.svelte";
   import Passo from "./Passo.svelte";
+  import PularParte from "./PularParte.svelte";
   import Icone from "./Icone.svelte";
   import type { IconeNome } from "./icones";
   import { rotuloCurtoDaVez, rotuloDaParte } from "./rotulo-vez";
@@ -215,9 +216,14 @@
 
       <div class="progresso-bloco">
         <Busca {decorrido} {duracao} habilitado={!parado && duracao > 0} aoBuscar={(s) => reproducao.irPara(s)} bind:previa={previaBusca} />
-        <div class="tempos" aria-hidden="true">
-          <span>{formatarTempo(previaBusca ?? decorrido)}</span>
-          <span>{duracao > 0 ? formatarTempo(duracao) : ""}</span>
+        <!-- [⏮] 0:12 … 1:40 [⏭]: os botões de pular parte (I-18) só existem no hino todo com várias partes. -->
+        <div class="linha-tempos">
+          <PularParte direcao="anterior" numero={hino.numero} />
+          <div class="tempos" aria-hidden="true">
+            <span>{formatarTempo(previaBusca ?? decorrido)}</span>
+            <span>{duracao > 0 ? formatarTempo(duracao) : ""}</span>
+          </div>
+          <PularParte direcao="proxima" numero={hino.numero} />
         </div>
       <!-- Só para o leitor de tela: andamento, tom e instrumentos só mudam com o hino pausado ou parado (o texto não fica à vista). -->
       {#if !parado}
@@ -367,7 +373,8 @@
   .texto-tocar { text-align: center; }
   .duracao { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .parar { order: 2; min-height: var(--toque-grande); }
-  .tempos { display: flex; justify-content: space-between; margin-top: 0.3rem; font-size: 0.85rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+  .linha-tempos { display: flex; align-items: center; gap: var(--espaco); margin-top: 0.3rem; --pular-tamanho: var(--toque); }
+  .tempos { flex: 1; display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--suave); font-variant-numeric: tabular-nums; }
 
   .rotulo { font-size: 0.95rem; }
   /* Andamento: rótulo em cima e os cinco itens (−5 −1 valor +1 +5) repartindo a largura toda. Botões de texto. */

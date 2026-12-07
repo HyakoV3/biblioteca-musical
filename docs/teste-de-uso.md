@@ -44,6 +44,7 @@ Para cada uma anote: **conseguiu?** (sim / com dificuldade / não), **tempo apro
 | 18 | "Mande a gravação que você fez **para você mesma(o)**, pelo WhatsApp." | Acha **Enviar**? Chega como áudio tocável (e não como arquivo)? |
 | 19 | "O som estala no seu fone. Tente melhorar." | Acha **Ajustes → Saída de áudio**? Entende buffer alto, médio e baixo? |
 | 19b | Aparelho com pouca memória (até 4 GB): em Ajustes aparece "Ativar modo leve?". | A sugestão aparece só nesse caso? "Agora não" a faz sumir para sempre? Ligar no cartão "Modo leve" muda o timbre do hino de forma aceitável? O gravador e o afinador seguem iguais? |
+| 19c | "Com o hino todo tocando, vá direto para a segunda vez, sem arrastar a barra." | Acha o ⏭ no miniplayer ou no player? Entende que o ⏮ volta ao início da parte e, tocado de novo, à anterior? |
 | 20 | "Deixe a tela acesa enquanto o hino toca." | Acha o botão do olho na tela do hino? |
 | 21 | "Volte para a lista e ache o hino que você estava lendo." | Vê o anel no hino aberto por último? Usa o atalho "Continuar de onde parou"? |
 | 22 | "Grave de novo com o ruído do ambiente reduzido." | Acha a escolha **Reduzir ruído** (Desligado, Baixo, Médio, Alto) no Gravador? Entende que vale na próxima gravação e que trava enquanto grava? |

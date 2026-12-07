@@ -11,6 +11,8 @@
   "play": "<path fill=\"currentColor\" d=\"M10 8.64L15.27 12L10 15.36zM8 5v14l11-7z\"/>",
   "pause": "<path fill=\"currentColor\" d=\"M6 19h4V5H6zm8-14v14h4V5z\"/>",
   "stop": "<path fill=\"currentColor\" d=\"M16 8v8H8V8zm2-2H6v12h12z\"/>",
+  "anterior": "<path fill=\"currentColor\" d=\"M6 6h2v12H6zm3.5 6l8.5 6V6zm6.5 2.14L12.97 12L16 9.86z\"/>",
+  "proxima": "<path fill=\"currentColor\" d=\"m6 18l8.5-6L6 6zm2-8.14L11.03 12L8 14.14zM16 6h2v12h-2z\"/>",
   "musica": "<path fill=\"currentColor\" d=\"m12 3l.01 10.55c-.59-.34-1.27-.55-2-.55a4.001 4.001 0 1 0 0 8c2.22 0 3.99-1.79 3.99-4V7h4V3zm-1.99 16c-1.1 0-2-.9-2-2s.9-2 2-2s2 .9 2 2s-.9 2-2 2\"/>",
   "bandeira": "<path fill=\"currentColor\" d=\"m12.36 6l.4 2H18v6h-3.36l-.4-2H7V6zM14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z\"/>",
   "som": "<path fill=\"currentColor\" d=\"M3 9v6h4l5 5V4L7 9zm7-.17v6.34L7.83 13H5v-2h2.83zM16.5 12A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77\"/>",
