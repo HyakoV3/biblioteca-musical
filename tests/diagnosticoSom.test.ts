@@ -10,27 +10,27 @@ describe.each([44100, 48000])("goertzel a %i Hz", (taxa) => {
   it("lê a amplitude de um seno em dBFS (erro de até 0,5 dB), em qualquer fase", () => {
     for (const [hz, db, fase] of [[1000, -6, 0], [2000, -20, 1.3], [3150, -40, 2.7]] as const) {
       const x = seno(N(taxa), taxa, hz, db, fase);
-      expect(Math.abs(goertzelDbfs(x, taxa, hz) - db)).toBeLessThan(0.5);
+      expect(Math.abs(goertzelDbfs(x, { taxa, freq: hz }) - db)).toBeLessThan(0.5);
     }
   });
   it("tolera um desvio de poucos Hz do relógio (tom a +5 Hz ainda é lido perto do nível)", () => {
     const x = seno(N(taxa), taxa, 1005, -10);
-    expect(goertzelDbfs(x, taxa, 1000)).toBeGreaterThan(-12);
+    expect(goertzelDbfs(x, { taxa, freq: 1000 })).toBeGreaterThan(-12);
   });
   it("não vê um tom em outra frequência (o de 2 kHz some quando se pergunta por 1370 Hz)", () => {
     const x = seno(N(taxa), taxa, 2000, -10);
-    expect(goertzelDbfs(x, taxa, CONTROLE_HZ)).toBeLessThan(-45);
+    expect(goertzelDbfs(x, { taxa, freq: CONTROLE_HZ })).toBeLessThan(-45);
   });
   it("nível DC e saturação (clipping) não quebram a conta: continua achando o tom", () => {
     const x = seno(N(taxa), taxa, 1000, 6).map((v) => Math.max(-1, Math.min(1, v + 0.3)));
-    expect(Number.isFinite(goertzelDbfs(x, taxa, 1000))).toBe(true);
-    expect(goertzelDbfs(x, taxa, 1000)).toBeGreaterThan(-6);
+    expect(Number.isFinite(goertzelDbfs(x, { taxa, freq: 1000 }))).toBe(true);
+    expect(goertzelDbfs(x, { taxa, freq: 1000 })).toBeGreaterThan(-6);
   });
 });
 
 describe("entradas ruins", () => {
   it("janela curta, taxa ou frequência inválidas dão o piso, sem NaN", () => {
-    for (const v of [goertzelDbfs([], 48000, 1000), goertzelDbfs([1], 48000, 1000), goertzelDbfs([0, 1, 0], 0, 1000), goertzelDbfs([0, 1, 0], 48000, 30000), rmsDbfs([]), picoDbfs([])]) {
+    for (const v of [goertzelDbfs([], { taxa: 48000, freq: 1000 }), goertzelDbfs([1], { taxa: 48000, freq: 1000 }), goertzelDbfs([0, 1, 0], { taxa: 0, freq: 1000 }), goertzelDbfs([0, 1, 0], { taxa: 48000, freq: 30000 }), rmsDbfs([]), picoDbfs([])]) {
       expect(Number.isFinite(v) && v < -200).toBe(true);
     }
   });

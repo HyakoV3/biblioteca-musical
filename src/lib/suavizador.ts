@@ -48,13 +48,18 @@ export class SuavizadorDeCents {
     // Nota congelada (o som acabou) e quadro suspeito de erro de oitava: a leitura é a MESMA de antes. Segura o valor, sem andar (senão a bola deslizaria esmaecida até o valor bruto antigo).
     if (e.repetida && this.suave !== null) return this.segurar(agora, e.tipo === "congelada");
 
+    this.avancar(agora, { atual, midi: e.leitura.midi });
+    return this.valor();
+  }
+
+  /** Atualiza o valor suave com a leitura nova: salta (sem deslizar) ou desliza, e lembra a nota e o instante. */
+  private avancar(agora: number, { atual, midi }: { atual: number; midi: number }): void {
     // Salta (sem deslizar): o primeiro valor, a troca da nota que SOA (a trilha se recentra e a leitura passa de, por exemplo, +55 para −45) e a volta depois do silêncio.
-    if (this.suave === null || e.leitura.midi !== this.midi || this.congelou) this.saltar(atual);
+    if (this.suave === null || midi !== this.midi || this.congelou) this.saltar(atual);
     else this.deslizar(agora, atual);
-    this.midi = e.leitura.midi;
+    this.midi = midi;
     this.t = agora;
     this.congelou = false;
-    return this.valor();
   }
 
   private valor(): Suave | null {
@@ -82,3 +87,6 @@ export class SuavizadorDeCents {
     if (Math.abs(this.suave - this.mostrado) >= this.zona) this.mostrado = Math.round(this.suave);
   }
 }
+
+/** Um suavizador novo (quem o usa sem depender da classe concreta). */
+export const criarSuavizador = (): SuavizadorDeCents => new SuavizadorDeCents();

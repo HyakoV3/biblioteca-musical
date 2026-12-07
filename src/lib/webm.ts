@@ -102,8 +102,15 @@ const TRATADORES = new Map<number, Tratador>([
   [ID.blocoGrupo, tratarBloco],
 ]);
 
+const fecharSeTrilha = (e: Estado, id: number): void => void (id === ID.trilha && fechaFaixa(e)); // um TrackEntry novo fecha o anterior
 const FIM = -1;
 const INVALIDO = -2;
+
+/** Um elemento folha de `tam` bytes a partir de `ini`: entrega os dados ao tratador, se há. Devolve onde começa o próximo ou `INVALIDO`. */
+function lerFolha(e: Estado, id: number, { ini, tam }: { ini: number; tam: number }): number {
+  const fim = Math.min(ini + tam, e.bytes.length);
+  return TRATADORES.get(id)?.(e, e.bytes.subarray(ini, fim), fim - ini === tam) === false ? INVALIDO : fim;
+}
 
 /** Lê o elemento que começa em `i`: devolve onde começa o próximo, `FIM` se não dá para ler mais ou `INVALIDO`. */
 function lerElemento(e: Estado, i: number): number {
@@ -113,12 +120,11 @@ function lerElemento(e: Estado, i: number): number {
   if (!id || !tam) return FIM;
   const ini = i + id.n + tam.n;
   if (MESTRES.has(id.v)) {
-    if (id.v === ID.trilha) fechaFaixa(e); // um TrackEntry novo fecha o anterior
+    fecharSeTrilha(e, id.v);
     return ini;
   }
   if (tam.v < 0) return INVALIDO; // tamanho desconhecido num elemento que não é mestre: não é um arquivo que se entenda
-  const fim = Math.min(ini + tam.v, b.length);
-  return TRATADORES.get(id.v)?.(e, b.subarray(ini, fim), fim - ini === tam.v) === false ? INVALIDO : fim;
+  return lerFolha(e, id.v, { ini, tam: tam.v });
 }
 
 /** Devolve o Opus do WebM, ou `null` se não for WebM com áudio Opus (ou se usar "lacing", que o Chrome não usa). */

@@ -6,32 +6,24 @@
 // O padrão é o de "A Tale of Two Clocks" (Chris Wilson): um temporizador grosso só OLHA ADIANTE e agenda os cliques no relógio de áudio (`start(tempo)`); o relógio
 // de áudio é preciso, o JavaScript só precisa acordar a tempo, não na hora. O temporizador nunca soa o clique.
 
-import { JANELA, JANELA_ESCONDIDA, agendar, compassoValido, limitarBpm, novoEstado } from "./metronomoAgenda";
-import { cancelarAgendados, soarClique, type Agendado } from "./metronomoClique";
-import { LeituraDoMetronomo } from "./metronomoLeitura";
-import { aoPerderAudio, devolverContexto, podar, suspenderContexto } from "./metronomoPoda";
-import { Vigia } from "./metronomoVigia";
-import { criarContexto } from "./saidaAudio";
+import { compassoValido, limitarBpm } from "./metronomoAgenda";
+import { AgendadorDoMetronomo, type OpcoesMetronomo } from "./metronomoAgendador";
+import { aoPerderAudio, devolverContexto, suspenderContexto } from "./metronomoPoda";
 
 export * from "./metronomoAgenda";
 export { CLIQUE_FORTE, CLIQUE_FRACO, CLIQUE_MEDIO, atrasoDeSaida, ehComposto, perfilDoClique } from "./metronomoClique";
 export * from "./metronomoPosicao";
 
-export type OpcoesMetronomo = {
-  /** Cria o contexto de áudio (um falso nos testes). */
-  contexto?: () => AudioContext;
-  /** A página está escondida? Escondida, a janela de agendamento é maior. */
-  escondida?: () => boolean;
-};
+export type { OpcoesMetronomo };
+
+/** Um metrônomo novo (quem o usa sem depender da classe concreta, como o estado do app). */
+export const criarMetronomo = (opcoes?: OpcoesMetronomo): Metronomo => new Metronomo(opcoes);
 
 /**
  * A casca fina do metrônomo, com o seu PRÓPRIO `AudioContext` criado no toque da pessoa (o do sintetizador é privado e a pausa do hino é `suspend()`, que calaria o clique; o
  * `TomSustentado` do afinador tomou a mesma decisão). Não há controle de volume: quem ajusta é o volume de mídia do celular.
  */
-export class Metronomo extends LeituraDoMetronomo {
-  private estado = novoEstado();
-  private agendados: Agendado[] = [];
-  private readonly vigia = new Vigia(() => this.olharAdiante());
+export class Metronomo extends AgendadorDoMetronomo {
   /** Muda a cada `iniciar()`, `parar()` e `fechar()`: um `iniciar()` que ainda esperava o áudio e vê o número mudado já não vale. */
   private geracao = 0;
   /** O número da última chamada de `iniciar()` (para saber, ao descartar uma antiga, se alguma mais nova a sucedeu). */
@@ -41,10 +33,6 @@ export class Metronomo extends LeituraDoMetronomo {
   aoMudar: (() => void) | null = null;
   /** Chamado quando o sistema tirou o áudio (ligação, outro app com o foco) e o metrônomo parou sozinho: a tela avisa. */
   aoInterromper: (() => void) | null = null;
-
-  constructor(private readonly opcoes: OpcoesMetronomo = {}) {
-    super();
-  }
 
   /** Muda o andamento (limitado a 30..240). Vale a partir do primeiro clique ainda não agendado, sem parar nem estalar. */
   definirBpm(bpm: number): void {
@@ -76,8 +64,7 @@ export class Metronomo extends LeituraDoMetronomo {
   async iniciar(): Promise<void> {
     const minha = ++this.geracao;
     this.ultimoIniciar = minha;
-    if (!this.ctx || this.ctx.state === "closed") this.ctx = (this.opcoes.contexto ?? criarContexto)();
-    const ctx = this.ctx;
+    const ctx = this.contextoAberto();
     await ctx.resume();
     // Enquanto o áudio iniciava, a pessoa pode ter parado, saído da aba (fechar) ou iniciado de novo: este já não vale.
     if (minha !== this.geracao || this.ctx !== ctx) {
@@ -130,35 +117,5 @@ export class Metronomo extends LeituraDoMetronomo {
     // Ao esconder a página o navegador freia os temporizadores: o vigia agenda já a janela grande, antes do próximo (atrasado) tick.
     this.vigia.ligar();
     this.aoMudar?.();
-  }
-
-  private recomecar(): void {
-    this.cancelar();
-    this.fila = [];
-    this.estado = novoEstado();
-  }
-
-  private olharAdiante(): void {
-    const ctx = this.ctx;
-    if (!ctx || !this._ligado) return;
-    const escondida = this.opcoes.escondida?.() ?? (typeof document !== "undefined" && document.hidden);
-    const { cliques, estado } = agendar(this.estado, {
-      bpm: this._bpm,
-      compasso: this._compasso,
-      grupo: this.grupo,
-      agora: ctx.currentTime,
-      janela: escondida ? JANELA_ESCONDIDA : JANELA,
-    });
-    this.estado = estado;
-    for (const c of cliques) {
-      this.agendados.push(soarClique(ctx, c, this.cliquesPorCompasso));
-      this.fila.push(c);
-    }
-    ({ agendados: this.agendados, fila: this.fila } = podar({ agendados: this.agendados, fila: this.fila }, ctx.currentTime));
-  }
-
-  private cancelar(): void {
-    cancelarAgendados(this.agendados, this.ctx?.currentTime ?? 0);
-    this.agendados = [];
   }
 }

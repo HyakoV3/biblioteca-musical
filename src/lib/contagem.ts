@@ -66,3 +66,6 @@ export class Contagem {
     }
   }
 }
+
+/** Uma contagem nova (quem a usa sem depender da classe concreta). */
+export const criarContagem = (aoMudar: (restante: number | null) => void, aoTerminar: () => void): Contagem => new Contagem(aoMudar, aoTerminar);

@@ -112,3 +112,6 @@ export class TomSustentado {
     this.env = null;
   }
 }
+
+/** Um tom novo (quem o usa sem depender da classe concreta). */
+export const criarTom = (): TomSustentado => new TomSustentado();
