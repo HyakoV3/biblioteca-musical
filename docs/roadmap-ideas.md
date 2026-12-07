@@ -20,7 +20,7 @@ Status possíveis: **anotada** · **em análise** · **planejada** · **feita** 
 
 ## I-16 — Repetir um trecho em laço
 
-- **Status:** **em parte** (2026-12-07): **motor feito (PR #NUMERO)**, sem tela. **Falta a tela** (parte 2): o botão de 3 estados no Player e o
+- **Status:** **em parte** (2026-12-07): **motor feito (PR #618)**, sem tela. **Falta a tela** (parte 2): o botão de 3 estados no Player e o
   indicador no Miniplayer.
 - **Origem:** ideia do assistente, 2026-11-15, ao fazer a barra de progresso que avança e retrocede.
 - **Prioridade:** a definir
@@ -39,7 +39,7 @@ Marcar um **início** e um **fim** e a música repetir só esse trecho, até a p
 4. **A e B** se ajustam ao compasso quando a partitura tem compassos (`compassos.ts`); sem compassos, valem o instante exato. O ajuste é da tela: o motor
    recebe A e B já em **batidas** do hino.
 
-### Parte 1, o motor (feito, PR #NUMERO)
+### Parte 1, o motor (feito, PR #618)
 - **A emenda:** o `sint.tocar` cala tudo, espera o contexto e marca o início 0,1 s à frente; reagendar ao chegar em B deixaria um vazio. Por isso as
   voltas são agendadas **à frente, no mesmo relógio do áudio**: `vozesEmLaco(vozes, { a, b, n })` (`src/lib/reproducaoLaco.ts`, pura) monta `n`
   voltas do trecho, recortando a nota que passa de B e começando em 0 a que atravessa A; a emenda é exata por construção.
