@@ -58,18 +58,19 @@ const notaFraca = (trecho: Float32Array): boolean => percentil(quadrosDe(trecho)
 const rmsDoLa5 = (c: Colhido): number => percentil(quadrosDe(trechoDaNota(c, LACO_NOTAS.findIndex((n) => n.midi === LACO_MIDI))).map(rmsDbfs), 0.5);
 
 /**
- * O veredito do laço, na ordem do caminho: não tocou (pico baixo no fim do grafo do app) → não gravou (sem arquivo ou curto demais) → gravou mudo → ambiente barulhento demais (inconclusivo) → por nota
- * (`juntarNotas`): gravou sem a nota (Goertzel não passa contra o piso do próprio arquivo) → o detector do Afinador não a reconhece dentro da tolerância → ok. As medidas do nível de cima são as do Lá5.
+ * O veredito do laço, na ordem do caminho: não tocou (pico baixo no fim do grafo do app) → não gravou (sem arquivo ou curto demais) → gravou mudo → por nota
+ * (`juntarNotas`): gravou sem a nota (Goertzel não passa contra o piso do próprio arquivo) → o detector do Afinador não a reconhece dentro da tolerância → ok; com o ambiente barulhento demais, tudo que não é ok vira inconclusivo. As medidas do nível de cima são as do Lá5.
  */
 export function analisarLaco(c: Colhido): AnaliseDoLaco {
   const antes = quebrouAntes(c);
   if (antes) return { resultado: antes };
   const { quietos } = separar(quadrosDe(c.amostras));
   const piso = medirPiso(quietos, { taxa: c.taxa, freqs: LACO_NOTAS.map((n) => n.hz) });
-  if (piso.rmsDb > PISO_ALTO_DBFS) return { resultado: "inconclusivo" };
   const colheita = { c, piso };
   const notas = LACO_NOTAS.map((_, i) => analisarNota(colheita, i));
   const referencia = notas.find((n) => n.midi === LACO_MIDI);
   const { midi: _midi, resultado: _resultado, ...doLa5 } = referencia ?? { midi: LACO_MIDI, resultado: "sem_nota" as const };
-  return { resultado: juntarNotas(notas), ...doLa5, rmsDb: rmsDoLa5(c), notas };
+  const resultado = juntarNotas(notas);
+  // Ambiente barulhento: só o "ok" vale (as notas passaram apesar do ruído); um negativo pode ser o ruído escondendo a nota.
+  return { resultado: resultado !== "ok" && piso.rmsDb > PISO_ALTO_DBFS ? "inconclusivo" : resultado, ...doLa5, rmsDb: rmsDoLa5(c), notas };
 }
