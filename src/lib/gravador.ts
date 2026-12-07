@@ -5,7 +5,7 @@
 
 import { FILTRO_PADRAO, type FiltroDeRuido } from "./filtroDeRuido";
 import { CapturaDoMicrofone, exigirSuporteAGravacao } from "./gravadorCaptura";
-import { criarRecorder, guardarPedaco, ligarOuvintes, pararEEntregar, pararSemAvisar, rastro } from "./recorderDoGravador";
+import { criarRecorder, ligarOuvintes, pararEEntregar, pararSemAvisar, rastro, receberPedaco } from "./recorderDoGravador";
 
 export * from "./gravadorTexto";
 export * from "./nivelDeSom";
@@ -62,7 +62,8 @@ export class Gravador extends CapturaDoMicrofone {
     this.tipo = recorder.mimeType || preferido || "";
     this.pedacos = [];
     this.fim = 0;
-    ligarOuvintes({ recorder, mic, ctxComFiltro: this.nos ? this.medidor.contexto : null }, { receber: (dado) => guardarPedaco({ pedacos: this.pedacos, aoPedaco: this.aoPedaco }, dado), interrompida: () => this.interrompida() });
+    const ctxComFiltro = this.nos ? this.medidor.contexto : null;
+    ligarOuvintes({ recorder, mic, ctxComFiltro }, { receber: receberPedaco(() => this.pedacos, () => this.aoPedaco), interrompida: () => this.interrompida() });
     recorder.start(1000); // um pedaço por segundo: uma queda no meio ainda deixa o que já foi gravado
     this.inicio = performance.now();
     rastro(`gravando (${this.tipo || "formato do navegador"}, filtro ${aplicado})`);

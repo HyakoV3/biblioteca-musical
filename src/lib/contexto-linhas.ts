@@ -80,7 +80,8 @@ export function linhasDoHino(h: ContextoHino, amb: Ambiente): LinhaDoContexto[] 
   // Abaixo do andamento e acima do tom do hino.
   const abertura = t("ctx.com_hino", { numero: h.numero, titulo: limpo(h.titulo) });
   const linhas: LinhaDoContexto[] = [{ texto: abertura }, linhaDasVozes(h, amb), linhaDoAndamento(h, amb), ...linhaDasPartesTocadas(h, amb)];
-  if (h.tonalidade) linhas.push(linhaSo(t("ctx.tom", { tom: limpo(nomeDaTonalidade(h.tonalidade, { idioma: idioma as Idioma, notacao })) })));
+  const escrita = { idioma: idioma as Idioma, notacao };
+  if (h.tonalidade) linhas.push(linhaSo(t("ctx.tom", { tom: limpo(nomeDaTonalidade(h.tonalidade, escrita)) })));
   if (h.transposicao !== 0) linhas.push(linhaSo(t("ctx.transposicao", descreverTransposicao(h.transposicao, t))));
   return [...linhas, ...linhaDaParte(h.parte, t)];
 }

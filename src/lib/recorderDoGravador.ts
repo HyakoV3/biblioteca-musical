@@ -82,8 +82,13 @@ export function ligarOuvintes({ recorder, mic, ctxComFiltro }: { recorder: Media
   if (ctx) ctx.onstatechange = () => ctx.state !== "running" && interrompida();
 }
 
+type AoPedaco = (indice: number, pedaco: Blob) => void;
+
+/** O `receber` do gravador: lê `pedacos` e `aoPedaco` a cada pedaço que chega (o gravador troca o array ao começar e ao soltar), em vez de fixá-los na hora de ligar. */
+export const receberPedaco = (pedacos: () => Blob[], aoPedaco: () => AoPedaco | null) => (dado: Blob): void => guardarPedaco({ pedacos: pedacos(), aoPedaco: aoPedaco() }, dado);
+
 /** Guarda o pedaço que chegou (se não vazio) e avisa `aoPedaco` com o número dele; uma falha de quem avisa não atrapalha a gravação. */
-export function guardarPedaco({ pedacos, aoPedaco }: { pedacos: Blob[]; aoPedaco: ((indice: number, pedaco: Blob) => void) | null }, dado: Blob): void {
+export function guardarPedaco({ pedacos, aoPedaco }: { pedacos: Blob[]; aoPedaco: AoPedaco | null }, dado: Blob): void {
   if (dado.size === 0) return;
   const indice = pedacos.length;
   pedacos.push(dado);
