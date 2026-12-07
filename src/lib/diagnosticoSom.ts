@@ -23,7 +23,10 @@ export const MARGEM_VIZINHANCA_DB = 6;
 export const NIVEL_MINIMO_DBFS = -75;
 /** Fração dos quadros do tom que precisa passar. */
 export const FRACAO_DE_QUADROS = 0.5;
-/** Piso de ruído (RMS, dBFS) acima do qual o ambiente atrapalha demais (TV, conversa) e o resultado é inconclusivo. */
+/**
+ * Piso de ruído (RMS, dBFS) acima do qual o ambiente atrapalha demais (TV, conversa). Um piso alto só invalida um resultado NEGATIVO (não dá para dizer que o tom não voltou se o ruído o
+ * esconderia); um tom que se destacou do piso apesar do ruído é prova forte (o controle pega o ruído de banda larga). Medido: o microfone cru do Motorola edge 30 pro dá -33 dBFS numa sala normal.
+ */
 export const PISO_ALTO_DBFS = -35;
 /** Quantos dos tons precisam ser ouvidos (de `TONS_HZ.length`). */
 export const TONS_MINIMOS = 2;
@@ -85,13 +88,14 @@ export function medirTom(quadros: readonly ArrayLike<number>[], { taxa, hz, piso
 export type Acustico = "detectado" | "fraco" | "nao" | "inconclusivo" | "pulado";
 
 /**
- * O resultado do conjunto de tons. Inconclusivo se o ambiente está barulhento demais (piso alto) ou se a frequência de controle (que não foi tocada) também "voltou" (ruído de banda larga).
+ * O resultado do conjunto de tons. Inconclusivo se o ambiente está barulhento demais (piso alto) e os tons não foram ouvidos, ou se a frequência de controle (que não foi tocada) também "voltou" (ruído de banda larga).
  * `controle` é a medida da frequência de controle, ou null se não foi medida.
  */
 export function juntarTons(tons: readonly MedidaDoTom[], { piso, controle }: { piso: Piso; controle: MedidaDoTom | null }): Acustico {
-  if (piso.quadros === 0 || piso.rmsDb > PISO_ALTO_DBFS) return "inconclusivo"; // sem piso medido, ou ambiente barulhento demais
+  if (piso.quadros === 0) return "inconclusivo"; // sem piso medido
   if (controle && controle.resultado === "detectado") return "inconclusivo";
   const bons = tons.filter((t) => t.resultado === "detectado").length;
+  if (bons < TONS_MINIMOS && piso.rmsDb > PISO_ALTO_DBFS) return "inconclusivo"; // ambiente barulhento demais para concluir que o tom não voltou
   const alguns = tons.filter((t) => t.resultado !== "nao").length;
   return bons >= TONS_MINIMOS ? "detectado" : alguns >= TONS_MINIMOS ? "fraco" : "nao";
 }

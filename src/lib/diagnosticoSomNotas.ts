@@ -80,8 +80,8 @@ export function medirNota(entrada: EntradaDaNota): MedidaDaNota {
 }
 
 /**
- * O resultado do trecho. `inconclusivo` se menos de `NOTAS_MINIMAS` notas têm janela, se o piso não vale ou está alto, ou se o controle voltou em `CONTROLES_MAXIMOS` notas ou mais; senão
- * `detectada` com ⌈0,75·y⌉ notas detectadas (6 de 8), `parcial` com detectadas + fracas ≥ ⌈y/2⌉ e `nao` no resto. `y` são as notas com janela.
+ * O resultado do trecho. `inconclusivo` se menos de `NOTAS_MINIMAS` notas têm janela, se o piso não vale, ou se o controle voltou em `CONTROLES_MAXIMOS` notas ou mais; senão
+ * `detectada` com ⌈0,75·y⌉ notas detectadas (6 de 8); com o piso alto, o que não é detectada é inconclusivo; senão `parcial` com detectadas + fracas ≥ ⌈y/2⌉ e `nao` no resto. `y` são as notas com janela.
  */
 export function juntarNotas(notas: readonly MedidaDaNota[], piso: Piso): { resultado: "detectada" | "parcial" | "nao" | "inconclusivo"; detectadas: number; validas: number } {
   const validas = notas.filter((n) => n.resultado !== "sem_janela");
@@ -90,8 +90,9 @@ export function juntarNotas(notas: readonly MedidaDaNota[], piso: Piso): { resul
   const fracas = validas.filter((n) => n.resultado === "fraca").length;
   const controles = validas.filter((n) => n.controle).length;
   const base = { detectadas, validas: y };
-  if (y < NOTAS_MINIMAS || piso.quadros === 0 || piso.rmsDb > PISO_ALTO_DBFS || controles >= CONTROLES_MAXIMOS) return { resultado: "inconclusivo", ...base };
+  if (y < NOTAS_MINIMAS || piso.quadros === 0 || controles >= CONTROLES_MAXIMOS) return { resultado: "inconclusivo", ...base };
   if (detectadas >= Math.ceil(FRACAO_DE_NOTAS * y - 1e-9)) return { resultado: "detectada", ...base };
+  if (piso.rmsDb > PISO_ALTO_DBFS) return { resultado: "inconclusivo", ...base }; // ambiente barulhento: só a detecção vale, o negativo não
   if (detectadas + fracas >= Math.ceil(y / 2)) return { resultado: "parcial", ...base };
   return { resultado: "nao", ...base };
 }
