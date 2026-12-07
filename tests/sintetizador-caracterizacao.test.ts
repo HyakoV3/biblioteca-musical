@@ -9,43 +9,53 @@ let contador: number;
 
 const arred = (v: unknown): unknown => (typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v);
 
-function no(nome: string): Record<string, unknown> {
+type Alvo = Record<string, unknown>;
+
+/** O que se faz ao LER uma propriedade de um parâmetro: `value` devolve o valor; qualquer outra vira uma função que registra a chamada. */
+const lerParam = (id: string, p: string, alvo: Alvo) => (_: Alvo, k: string | symbol) => (k === "value" ? alvo._v : (...a: unknown[]) => void log.push([id, p, k, ...a.map(arred)]));
+
+/** O que se faz ao ESCREVER: só `value` conta (e é registrado). */
+const escreverParam = (id: string, p: string, alvo: Alvo) => (_: Alvo, k: string | symbol, v: unknown) => {
+  if (k !== "value") return true;
+  alvo._v = v;
+  log.push([id, p, "value=", arred(v)]);
+  return true;
+};
+
+const param = (id: string, p: string) => {
+  const alvo: Alvo = { _v: 0 };
+  return new Proxy(alvo, { get: lerParam(id, p, alvo), set: escreverParam(id, p, alvo) });
+};
+
+const conectar = (id: string) => (x: { _id?: string }) => {
+  log.push([id, "connect", x._id ?? "destino"]);
+  return x;
+};
+
+/** Um nó falso: registra o que se faz com ele (o `type` é registrado ao ser escrito). */
+function no(nome: string): Alvo {
   const id = `${nome}${contador++}`;
-  const param = (p: string) => {
-    const alvo: Record<string, unknown> = { _v: 0 };
-    return new Proxy(alvo, {
-      get: (_, k) => (k === "value" ? alvo._v : (...a: unknown[]) => void log.push([id, p, k, ...a.map(arred)])),
-      set: (_, k, v) => {
-        if (k === "value") {
-          alvo._v = v;
-          log.push([id, p, "value=", arred(v)]);
-        }
-        return true;
-      },
-    });
-  };
-  const n: Record<string, unknown> = {
-    gain: param("gain"),
-    frequency: param("frequency"),
-    detune: param("detune"),
-    Q: param("Q"),
-    connect: (x: { _id?: string }) => {
-      log.push([id, "connect", x._id ?? "destino"]);
-      return x;
-    },
+  const n: Alvo = {
+    gain: param(id, "gain"),
+    frequency: param(id, "frequency"),
+    detune: param(id, "detune"),
+    Q: param(id, "Q"),
+    connect: conectar(id),
     disconnect: () => log.push([id, "disconnect"]),
     setPeriodicWave: (o: { harm: number[] }) => log.push([id, "onda", o.harm]),
     start: (t: number) => log.push([id, "start", arred(t)]),
     stop: (t: number) => log.push([id, "stop", arred(t)]),
     _id: id,
   };
-  return new Proxy(n, {
-    set: (t, k, v) => {
-      if (k === "type") log.push([id, "type", v]);
-      t[k as string] = v;
-      return true;
-    },
-  });
+  return new Proxy(n, { set: escreverNo(id) });
+}
+
+function escreverNo(id: string) {
+  return (t: Alvo, k: string | symbol, v: unknown) => {
+    if (k === "type") log.push([id, "type", v]);
+    t[k as string] = v;
+    return true;
+  };
 }
 
 class FakeCtx {

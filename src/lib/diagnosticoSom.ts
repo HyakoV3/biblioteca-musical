@@ -45,7 +45,7 @@ export type Piso = {
 /** Mede o piso a partir dos quadros de silêncio (cada um um bloco de amostras) para as frequências pedidas. */
 export function medirPiso(quadros: readonly ArrayLike<number>[], { taxa, freqs }: { taxa: number; freqs: readonly number[] }): Piso {
   const porFreqDb: Record<number, number> = {};
-  for (const f of freqs) porFreqDb[f] = percentil(quadros.map((q) => goertzelDbfs(q, taxa, f)), 0.9);
+  for (const f of freqs) porFreqDb[f] = percentil(quadros.map((q) => goertzelDbfs(q, { taxa, freq: f })), 0.9);
   return { rmsDb: percentil(quadros.map(rmsDbfs), 0.5), porFreqDb, quadros: quadros.length };
 }
 
@@ -63,13 +63,13 @@ export const mediaDb = (a: number, b: number): number => 10 * Math.log10((10 ** 
 export function medirTom(quadros: readonly ArrayLike<number>[], { taxa, hz, piso }: { taxa: number; hz: number; piso: Piso }): MedidaDoTom {
   const base = piso.porFreqDb[hz];
   // Sem piso medido (nenhum quadro de silêncio, ou esta frequência não foi medida) não há contra o que comparar: conservador, "nao", nunca "detectado" por um piso fabricado.
-  if (base === undefined || piso.quadros === 0) return { hz, nivelDb: percentil(quadros.map((q) => goertzelDbfs(q, taxa, hz)), 0.5), snrDb: null, resultado: "nao" };
+  if (base === undefined || piso.quadros === 0) return { hz, nivelDb: percentil(quadros.map((q) => goertzelDbfs(q, { taxa, freq: hz })), 0.5), snrDb: null, resultado: "nao" };
   const niveis: number[] = [];
   let passam = 0;
   let passamFraco = 0;
   for (const q of quadros) {
-    const nivel = goertzelDbfs(q, taxa, hz);
-    const vizinhos = mediaDb(goertzelDbfs(q, taxa, hz - VIZINHANCA_HZ), goertzelDbfs(q, taxa, hz + VIZINHANCA_HZ));
+    const nivel = goertzelDbfs(q, { taxa, freq: hz });
+    const vizinhos = mediaDb(goertzelDbfs(q, { taxa, freq: hz - VIZINHANCA_HZ }), goertzelDbfs(q, { taxa, freq: hz + VIZINHANCA_HZ }));
     const snr = nivel - base;
     niveis.push(nivel);
     if (nivel < NIVEL_MINIMO_DBFS) continue;

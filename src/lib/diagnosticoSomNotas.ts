@@ -21,8 +21,8 @@ const ordem = (x: StatusDoBloco): number => (x === "passa" ? 2 : x === "fraco" ?
 /** O bloco passa em uma frequência pelas mesmas regras dos bipes, com a vizinhança relativa. Devolve o status e o nível/SNR dessa frequência. */
 function blocoNaFrequencia(bloco: { amostras: ArrayLike<number>; taxa: number }, f: number, base: number): { status: StatusDoBloco; nivel: number; snr: number } {
   const { amostras, taxa } = bloco;
-  const nivel = goertzelDbfs(amostras, taxa, f);
-  const vizinhos = mediaDb(goertzelDbfs(amostras, taxa, f / FATOR_VIZINHANCA), goertzelDbfs(amostras, taxa, f * FATOR_VIZINHANCA));
+  const nivel = goertzelDbfs(amostras, { taxa, freq: f });
+  const vizinhos = mediaDb(goertzelDbfs(amostras, { taxa, freq: f / FATOR_VIZINHANCA }), goertzelDbfs(amostras, { taxa, freq: f * FATOR_VIZINHANCA }));
   const snr = nivel - base;
   if (nivel < NIVEL_MINIMO_DBFS) return { status: "nao", nivel, snr };
   if (snr >= SNR_DETECTADO_DB && nivel - vizinhos >= MARGEM_VIZINHANCA_DB) return { status: "passa", nivel, snr };

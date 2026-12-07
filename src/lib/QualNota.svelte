@@ -4,19 +4,16 @@
   import Aviso from "./Aviso.svelte";
   import Cartao from "./Cartao.svelte";
   import Icone from "./Icone.svelte";
-  import { DESLOCAMENTO_ESCRITO, classeDe, erroDeEscuta, palavraDeAfinacao, posicaoNaTrilha, zonaDeAfinacao, type Transposicao, type Zona } from "./afinador";
+  import { DESLOCAMENTO_ESCRITO, classeDe, palavraDeAfinacao, posicaoNaTrilha, type Transposicao } from "./afinador";
   import { lerInstrumento, salvarInstrumento } from "./afinadorPrefs";
-  import { Estabilizador, type Estado } from "./detector";
-  import { SuavizadorDeCents, type Suave } from "./suavizador";
-  import { Escuta } from "./escuta";
+  import { EscutaDaNota } from "./escutaDaNota.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
   import { escutaDoMicrofone } from "./escutaDoMicrofone.svelte";
   import { i18n } from "./i18n/index.svelte";
-  import { nomeDaNota, nomeDaNotaPorExtenso, oitavaDe } from "./notacao";
+  import { nomeDaNota, nomeDaNotaPorExtenso } from "./notacao";
   import { notacao } from "./notacao.svelte";
-  import { oitavas } from "./oitavas.svelte";
+  import { formatarHz, nomeDaMidi, porExtensoDaMidi } from "./rotulosDaNota";
   import { reproducao } from "./reproducao.svelte";
-  import { gravacaoTocando } from "./gravacaoTocando.svelte";
 
   // "Qual nota é essa?" (I-35): o app ouve o microfone e diz a nota que está soando, com os cents e as duas vizinhas (a de baixo e a de cima). O microfone só abre no toque em "Ouvir" e fecha
   // ao parar, ao sair da aba, ao ir para segundo plano, quando um hino começa, quando o Gravador começa a gravar e depois de 2 minutos sem som. Nada é gravado e nada sai do aparelho. Um som de cada vez:
@@ -31,7 +28,6 @@
   }: { ativa: boolean; ouvindo?: boolean; instrumento?: Transposicao; aoComecar: () => void } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
-  const SEM_SOM_MAX_MS = 120_000;
   /** Os 4 botões de tom, na ordem da tela (2 por linha): a nota de cada um (Dó, Si♭, Mi♭, Fá) e o que cada uma é. */
   const TONS: { id: Transposicao; classe: number }[] = [
     { id: "concerto", classe: 0 },
@@ -40,83 +36,15 @@
     { id: "fa", classe: 5 },
   ];
 
-  const escuta = new Escuta();
-  const estabilizador = new Estabilizador();
-  /** A posição da bola e o número calmos (I-41): o `estabilizador` diz qual nota é, este acalma onde a bola fica. */
-  const suavizador = new SuavizadorDeCents();
+  const escuta = new EscutaDaNota({ definirOuvindo: (v) => (ouvindo = v), aoComecar: () => aoComecar() });
   /** Começa fechado, como os outros cartões da aba (o resumo mostra a nota enquanto ouve). */
   let aberto = $state(false);
-  let estado = $state<Estado>({ tipo: "silencio" });
-  let suave = $state<Suave | null>(null);
-  /** A zona da faixa (I-50), com histerese, do valor CALMO (o da palavra), nunca do que move a bola. Nula sem leitura. */
-  let zona = $state<Zona | null>(null);
-  let erro = $state<"negada" | "sem_microfone" | "falhou" | "gravando" | null>(null);
   /** Os instrumentos do tom escolhido (só informativos: o app guarda o tom, e não o instrumento), um por linha, em duas colunas quando cabe. */
   const instrumentosDoTom = $derived(t(`afinador.lista_${instrumento}`).split("|"));
-  let ultimoSom = 0;
-  let tentativa = 0;
 
   onMount(() => {
     instrumento = lerInstrumento();
   });
-
-  function parar() {
-    tentativa++;
-    escuta.parar();
-    estabilizador.reiniciar();
-    suavizador.reiniciar();
-    estado = { tipo: "silencio" };
-    suave = null;
-    zona = null;
-    ouvindo = false;
-  }
-
-  /** Uma leitura bruta do detector: acalma a nota e a bola, e solta o microfone se ficou 2 minutos sem som. */
-  function aoReceberSom(bruta: Parameters<Estabilizador["entrar"]>[1]) {
-    const agora = performance.now();
-    estado = estabilizador.entrar(agora, bruta);
-    suave = suavizador.entrar(agora, estado);
-    zona = estado.tipo === "silencio" || !suave ? null : zonaDeAfinacao(suave.mostrado, zona);
-    if (estado.tipo !== "silencio") ultimoSom = agora;
-    else if (agora - ultimoSom > SEM_SOM_MAX_MS) parar(); // esquecida ligada: solta o microfone
-  }
-
-  /** Zera o que a escuta anterior deixou e abre o estado de "ouvindo". */
-  function prepararEscuta() {
-    reproducao.parar();
-    gravacaoTocando.parar();
-    aoComecar();
-    estabilizador.reiniciar();
-    suavizador.reiniciar();
-    ultimoSom = performance.now();
-    ouvindo = true;
-  }
-
-  /** O sistema tirou o microfone: não fica "ouvindo" sem ouvir. */
-  function aoPerderOMicrofone(minha: number) {
-    if (minha !== tentativa) return;
-    parar();
-    erro = "falhou";
-  }
-
-  async function iniciar() {
-    if (emCurso.gravando) {
-      erro = "gravando"; // dois microfones abertos ao mesmo tempo esbarram no WebView: na v1 não se ouve enquanto grava
-      return;
-    }
-    const minha = ++tentativa;
-    erro = null;
-    prepararEscuta();
-    try {
-      await escuta.iniciar(aoReceberSom, () => aoPerderOMicrofone(minha));
-      if (minha === tentativa) ultimoSom = performance.now(); // o relógio dos 2 min começa quando o microfone abre, e não no pedido de permissão
-    } catch (e) {
-      console.warn("afinador: não foi possível ouvir", e);
-      if (minha !== tentativa) return;
-      parar();
-      erro = erroDeEscuta(e);
-    }
-  }
 
   // Avisa o resto do app (o botão "Gravar com este hino") enquanto o microfone está aberto aqui.
   $effect(() => {
@@ -125,48 +53,45 @@
   });
   // O microfone fecha ao sair da aba, ao ir para segundo plano, quando um hino começa e quando o Gravador começa.
   $effect(() => {
-    if (!ativa && ouvindo) parar();
+    if (!ativa && ouvindo) escuta.parar();
   });
   $effect(() => {
-    if (ouvindo && reproducao.estado === "tocando") parar();
+    if (ouvindo && reproducao.estado === "tocando") escuta.parar();
   });
   $effect(() => {
     if (ouvindo && emCurso.gravando) {
-      parar();
-      erro = "gravando";
+      escuta.parar();
+      escuta.erro = "gravando";
     }
   });
   // `ouvindo` desligado (o pai, porque o tom de referência começou, ou esta tela): solta o microfone. Sempre, e não só com a escuta já ligada: `parar()` é idempotente e cancela um
   // pedido que ainda espera a permissão (senão o microfone abriria depois, com a tela em "Ouvir").
   $effect(() => {
-    if (!ouvindo) parar();
+    if (!ouvindo) escuta.parar();
   });
   $effect(() => {
     const aoEsconder = () => {
-      if (document.hidden && ouvindo) parar();
+      if (document.hidden && ouvindo) escuta.parar();
     };
     document.addEventListener("visibilitychange", aoEsconder);
     return () => {
       document.removeEventListener("visibilitychange", aoEsconder);
-      escuta.parar();
+      escuta.soltar();
     };
   });
 
-  const nome = (m: number) => `${nomeDaNota(classeDe(m), i18n.idioma, notacao.atual)}${oitavaDe(m, oitavas.atual)}`;
-  const porExtenso = (m: number) => `${nomeDaNotaPorExtenso(classeDe(m), i18n.idioma, notacao.atual)} ${oitavaDe(m, oitavas.atual)}`;
   // Com um tom que transpõe a pessoa lê o NOME da nota: o número da oitava mudaria de instrumento para instrumento (o sax tenor lê uma oitava abaixo do trompete), então some. Em Dó (concerto) fica.
-  const nomeEscrito = (m: number) => (instrumento === "concerto" ? nome(m) : nomeDaNota(classeDe(m), i18n.idioma, notacao.atual));
-  const extensoEscrito = (m: number) => (instrumento === "concerto" ? porExtenso(m) : nomeDaNotaPorExtenso(classeDe(m), i18n.idioma, notacao.atual));
-  const hz = (f: number) => new Intl.NumberFormat(i18n.idioma, { maximumFractionDigits: f >= 100 ? 0 : 1 }).format(f);
+  const nomeEscrito = (m: number) => (instrumento === "concerto" ? nomeDaMidi(m) : nomeDaNota(classeDe(m), i18n.idioma, notacao.atual));
+  const extensoEscrito = (m: number) => (instrumento === "concerto" ? porExtensoDaMidi(m) : nomeDaNotaPorExtenso(classeDe(m), i18n.idioma, notacao.atual));
 
-  const lida = $derived(estado.tipo === "silencio" ? null : estado);
+  const lida = $derived(escuta.estado.tipo === "silencio" ? null : escuta.estado);
   const desl = $derived(DESLOCAMENTO_ESCRITO[instrumento]);
   /** A nota que a pessoa lê (a que soa, somada à transposição do instrumento). */
   const escrita = $derived(lida ? lida.leitura.midi + desl : null);
   // O número, a palavra, o `aria-valuenow` e o `aria-valuetext` vêm TODOS do valor calmo (o mesmo que a tela mostra); só a bola usa o suave contínuo.
-  const cents = $derived(suave ? suave.mostrado : 0);
-  const palavra = $derived(lida && suave ? palavraDeAfinacao(suave.mostrado) : null);
-  const posicao = $derived(suave ? posicaoNaTrilha(suave.suave) : 0);
+  const cents = $derived(escuta.suave ? escuta.suave.mostrado : 0);
+  const palavra = $derived(lida && escuta.suave ? palavraDeAfinacao(escuta.suave.mostrado) : null);
+  const posicao = $derived(escuta.suave ? posicaoNaTrilha(escuta.suave.suave) : 0);
   const textoCents = $derived(lida ? `${cents > 0 ? "+" : cents < 0 ? "−" : ""}${Math.abs(cents)} ${t("afinador.cents")}` : "");
   const resumo = $derived(ouvindo ? (escrita !== null ? nomeEscrito(escrita) : t("afinador.escutando")) : "");
 
@@ -191,16 +116,16 @@
 </script>
 
 <Cartao titulo={t("afinador.qual_nota")} {resumo} bind:aberto grade>
-  <button class="botao primario ouvir" data-ativo={ouvindo} onclick={() => (ouvindo ? parar() : iniciar())}>
+  <button class="botao primario ouvir" data-ativo={ouvindo} onclick={() => (ouvindo ? escuta.parar() : escuta.iniciar())}>
     <Icone nome={ouvindo ? "stop" : "play"} tamanho={24} />
     {ouvindo ? t("audio.parar") : t("afinador.ouvir")}
   </button>
-  {#if erro}<Aviso tipo="erro">{t(`afinador.erro_${erro}`)}</Aviso>{/if}
+  {#if escuta.erro}<Aviso tipo="erro">{t(`afinador.erro_${escuta.erro}`)}</Aviso>{/if}
 
   {#if ouvindo}
-    <div class="leitura" class:esmaecida={estado.tipo !== "nota"}>
+    <div class="leitura" class:esmaecida={escuta.estado.tipo !== "nota"}>
       <div class="nome" aria-hidden="true">{escrita !== null ? nomeEscrito(escrita) : "—"}</div>
-      {#if lida && instrumento !== "concerto"}<div class="soa meta">{t("afinador.soa", { nota: nome(lida.leitura.midi) })}</div>{/if}
+      {#if lida && instrumento !== "concerto"}<div class="soa meta">{t("afinador.soa", { nota: nomeDaMidi(lida.leitura.midi) })}</div>{/if}
       <div
         class="medidor"
         role="meter"
@@ -215,13 +140,13 @@
           <span>{escrita !== null ? nomeEscrito(escrita + 1) : ""}</span>
         </div>
         <div class="trilha trilha-pendulo" aria-hidden="true">
-          <span class="faixa" data-zona={zona}></span>
+          <span class="faixa" data-zona={escuta.zona}></span>
           <span class="centro"></span>
           {#if lida}<span class="bola bola-afinador" style:left={`${50 + posicao * 50}%`}></span>{/if}
         </div>
       </div>
       <div class="detalhe" aria-hidden="true">
-        {#if lida && palavra}<strong>{t(`afinador.${palavra}`)}</strong> · {textoCents} · {hz(lida.freq)} Hz{:else}{t("afinador.toque")}{/if}
+        {#if lida && palavra}<strong>{t(`afinador.${palavra}`)}</strong> · {textoCents} · {formatarHz(lida.freq)} Hz{:else}{t("afinador.toque")}{/if}
       </div>
     </div>
     <p class="meta">{t("afinador.microfone_ligado")}</p>

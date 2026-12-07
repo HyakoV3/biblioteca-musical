@@ -7,15 +7,15 @@
 // 2) o bipe SEM microfone e a pergunta "ouviu?" (a orelha da pessoa é o sensor mais confiável, e abrir o microfone pode mudar a rota ou o volume do Android); 3) só então o microfone, que
 // mede o silêncio e escuta os tons. Só números saem daqui: o áudio gravado pelo laço da fase 2 fica na memória, é medido e descartado. Tudo que se abriu é fechado no `finally`.
 
-import { TONS_HZ, type Acustico } from "./diagnosticoSom";
+import { TONS_HZ } from "./diagnosticoSom";
 import { frequenciasDoTrecho } from "./diagnosticoSomNotas";
 import type { EntradaDoRelatorio } from "./diagnosticoRelatorio";
 import { concluir, fecharTudo, novaExecucao, pularPorFone } from "./diagnosticoSomExecucao";
 import { montarSaida, relogio, subir } from "./diagnosticoSomAudio";
-import { fase, type Fase } from "./diagnosticoSomFase";
+import { fase } from "./diagnosticoSomFase";
 import { abrirMicrofone, estadoDoMic, registrarAjustes } from "./diagnosticoSomMicrofone";
 import { etapaDoLaco } from "./diagnosticoSomLaco";
-import { musica, type AlvoDaMusica } from "./diagnosticoSomMusica";
+import { etapaDaMusica, repetirComPadrao, valeRepetir } from "./diagnosticoSomEtapas";
 import { Cancelado, LEITURA_MS, TOM_MS, checar, type Controle, type Deps, type Execucao } from "./diagnosticoSomTipos";
 
 export * from "./diagnosticoSomTipos";
@@ -64,49 +64,6 @@ async function tocarBipe(x: Execucao, ctx: AudioContext) {
 function saidaEhCaixinha(x: Execucao): boolean {
   const saidas = x.entrada.nativo?.saidas ?? [];
   return (x.d.rota() ?? "alto-falante") === "alto-falante" && !saidas.some((s) => s !== "alto-falante");
-}
-
-/** O tom não voltou no modo escolhido E o modo escolhido não é o automático: vale repetir com o contexto padrão. */
-const valeRepetir = (x: Execucao, f: Fase): boolean => f.acustico === "nao" && (x.d.modo() ?? "automatico") !== "automatico";
-
-/** A repetição em si: um contexto padrão, subido com prazo; devolve o resultado acústico, ou `null` se ele não roda. */
-async function repetirNoPadrao(x: Execucao, stream: MediaStream): Promise<Acustico | null> {
-  const { d, c } = x;
-  c.aoPasso("repetindo");
-  const padrao = d.contextoPadrao();
-  x.abertos.push({ fechar: () => void padrao.close().catch(() => undefined) });
-  if ((await subir(padrao)) !== "running") return null;
-  return (await fase({ ctx: padrao, stream, d, c, aoPasso: () => undefined })).acustico;
-}
-
-/**
- * Se o tom não voltou no modo escolhido, repete uma vez com o contexto padrão: se com ele funciona, achamos a causa (o modo de buffer da rota). A repetição é só um extra: um erro nela
- * (ex.: `new AudioContext()` recusado) não derruba o resultado; só o cancelamento sobe.
- */
-async function repetirComPadrao(x: Execucao, stream: MediaStream): Promise<Acustico | null> {
-  try {
-    return await repetirNoPadrao(x, stream);
-  } catch (e) {
-    if (e instanceof Cancelado) throw e;
-    console.warn("diagnóstico de som: a repetição com o contexto padrão falhou", e);
-    return null;
-  }
-}
-
-/** A segunda etapa só roda com os tons detectados (então não há repetição pendente): ela prova que a SÍNTESE do app chega, não só o bipe. */
-async function etapaDaMusica(x: Execucao, alvo: AlvoDaMusica) {
-  try {
-    x.entrada.musica = await musica(x, alvo);
-  } catch (e) {
-    x.entrada.musica = falhaDaMusica(e);
-  }
-}
-
-/** A etapa da música que falhou vira "inconclusivo", menos o cancelamento, que segue subindo. */
-function falhaDaMusica(e: unknown) {
-  if (e instanceof Cancelado) throw e;
-  console.warn("diagnóstico de som: a etapa da música falhou", e);
-  return { resultado: "inconclusivo" as const };
 }
 
 /** 2) o microfone: silêncio e tons, a repetição com o contexto padrão (se o tom não voltou), a música e o laço de gravação (se os tons foram detectados). */

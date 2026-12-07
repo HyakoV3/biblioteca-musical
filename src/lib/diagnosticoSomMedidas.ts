@@ -24,7 +24,7 @@ export function rmsDbfs(amostras: ArrayLike<number>): number {
  * A amplitude (dBFS: um seno de pico 1,0 dá 0 dBFS) da energia perto de `freq` numa janela, por Goertzel com janela de Hann (o lóbulo principal tolera um desvio de poucos Hz do relógio).
  * `taxa` é a taxa de amostragem REAL do contexto (44,1 ou 48 kHz).
  */
-export function goertzelDbfs(amostras: ArrayLike<number>, taxa: number, freq: number): number {
+export function goertzelDbfs(amostras: ArrayLike<number>, { taxa, freq }: { taxa: number; freq: number }): number {
   const n = amostras.length;
   if (n < 2 || !(taxa > 0) || !(freq > 0) || freq >= taxa / 2) return PISO_DBFS;
   const w = (2 * Math.PI * freq) / taxa;

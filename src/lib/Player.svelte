@@ -5,12 +5,13 @@
   import type { Hino } from "./biblioteca.svelte";
   import { i18n } from "#lib/i18n/index.svelte";
   import VozesLetras from "#lib/VozesLetras.svelte";
-  import { ORGAOS, PADRAO, instrumentosDaVoz, tipoDaVoz, type TipoVoz } from "./instrumentos";
-  import { lerCartoes, padrao, salvarCartoes, salvarVozes } from "./preferencias";
+  import { ORGAOS, PADRAO, instrumentosDaVoz, tipoDaVoz } from "./instrumentos";
+  import { lerCartoes, salvarCartoes, salvarVozes } from "./preferencias";
   import Cartao from "./Cartao.svelte";
   import ControleAndamento from "./ControleAndamento.svelte";
-  import { ehRealista, realistasDaVoz, sinteticoEquivalente } from "./realista";
-  import { instrumentoAoMudarModo, percentual, prefsDasVozes, sinal, transposicaoApos } from "./playerAjustes";
+  import { ehRealista, sinteticoEquivalente } from "./realista";
+  import { percentual, prefsDasVozes, sinal } from "./playerAjustes";
+  import { controlesDoPlayer } from "./playerControles";
   import { emCurso } from "./gravacaoEmCurso.svelte";
   import { sons } from "./sons/pacotes.svelte";
   import { TRANSPOSICAO_MAX, reproducao, vezesDoHino } from "./reproducao.svelte";
@@ -30,7 +31,8 @@
   const cfg = reproducao.config(hino);
   // svelte-ignore state_referenced_locally
   const padraoAndamento = hino.andamento ?? 90;
-
+  // svelte-ignore state_referenced_locally
+  const { gravadosDaVoz, aoMudarVoz, mudarModo, redefinirVozes, redefinirInstrumentos, restaurarPadrao, mudarTom } = controlesDoPlayer({ hino, cfg, padraoAndamento });
 
   // O Parar do hino para a música e também a gravação em curso (gravada junto com o hino): `emCurso.pararPorFora` guarda a gravação uma vez e solta o microfone e o serviço do Android, e cancela o pedido de microfone que ainda esperava.
   // O botão de gravar, esse, para só a gravação.
@@ -101,12 +103,6 @@
     return estado === "tocando" ? t("vez.pausar", { vez: nome }) : t("vez.continuar", { vez: nome });
   };
 
-  // Sons gravados (pacote opcional): só aparecem os que já foram baixados e servem à voz. O alternador troca o modo da
-  // voz mantendo o instrumento quando há equivalente (flauta sintetizada <-> flauta gravada).
-  const gravadosDaVoz = (tipo: TipoVoz | null) => realistasDaVoz(tipo).filter((id) => sons.instalado(id));
-  const mudarModo = (i: number, { tipo, gravado }: { tipo: TipoVoz | null; gravado: boolean }) => {
-    cfg.instrumentos[i] = instrumentoAoMudarModo(cfg.instrumentos[i], { gravado, instalados: gravadosDaVoz(tipo) });
-  };
   // Um instrumento gravado que não está (mais) instalado, por exemplo depois de remover o pacote, volta ao sintetizado.
   $effect(() => {
     if (!sons.carregado || !editavel) return;
@@ -119,29 +115,6 @@
   const resumoInstrumentos = $derived(
     new Set(cfg.instrumentos).size === 1 ? t(`inst.${cfg.instrumentos[0]}`) : t("player.instrumentos_varios"),
   );
-
-  const aoMudarVoz = (i: number) => reproducao.volumeAoVivo(hino.numero, i);
-
-  // Só volume e silenciar (valem na hora, até tocando). Os instrumentos têm o seu próprio botão.
-  function redefinirVozes() {
-    const p = padrao();
-    cfg.volumes = hino.vozes.map(() => p.volume);
-    cfg.mudas = hino.vozes.map(() => p.muda);
-    hino.vozes.forEach((_, i) => aoMudarVoz(i));
-  }
-
-  // Só os instrumentos (voltam ao padrão). Só muda parado ou pausado, como a escolha de cada instrumento.
-  function redefinirInstrumentos() {
-    const p = padrao();
-    cfg.instrumentos = hino.vozes.map(() => p.instrumento);
-  }
-
-  function restaurarPadrao() {
-    cfg.andamento = padraoAndamento;
-    cfg.transposicao = 0;
-  }
-
-  const mudarTom = (d: number) => (cfg.transposicao = transposicaoApos(cfg.transposicao, d));
 
   // Cards recolhíveis: só um fica aberto por vez (abrir um fecha os outros, para economizar tela) e o que está aberto fica
   // lembrado no aparelho. O card "Tocar" é fixo (sem ele, com a música tocando, não haveria como pausar daqui).

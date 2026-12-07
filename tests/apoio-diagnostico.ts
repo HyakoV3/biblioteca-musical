@@ -82,34 +82,34 @@ export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: stri
     a.__mic = true;
     micFonte = a;
   };
-  const novoContexto = (indice: number) => {
-    const cenario: Cenario = { ...padrao, ...(cenarios[Math.min(indice, cenarios.length - 1)] ?? {}) };
-    const info = { cenario, tons: [] as { hz: number; ini: number }[] };
-    criados.push(info);
+  /** O relógio do contexto falso. `partidaMs`: fica em 0 por esse tempo depois do início e então anda normal (o atraso de partida de um aparelho real). */
+  const relogioDoContexto = (c: Cenario): number => (c.relogioParado || agoraMs < c.partidaMs ? 0 : (agoraMs - c.partidaMs) / 1000);
+
+  const contextoFalso = (info: { cenario: Cenario; tons: { hz: number; ini: number }[] }) => {
+    const { cenario } = info;
     const ctx = {
       sampleRate: 48000,
       baseLatency: 0.01,
       outputLatency: 0.04,
       state: "suspended",
       destination: {},
-      get currentTime() {
-        // `partidaMs`: o relógio fica em 0 por esse tempo depois do início e então anda normal (o atraso de partida de um aparelho real).
-        return cenario.relogioParado ? 0 : agoraMs < cenario.partidaMs ? 0 : (agoraMs - cenario.partidaMs) / 1000;
-      },
-      resume: async () => {
-        ctx.state = cenario.estado;
-      },
-      close: async () => {
-        ctx.state = "closed";
-        log.ctxFechados++;
-      },
+      resume: async () => void (ctx.state = cenario.estado),
+      close: async () => void ((ctx.state = "closed"), log.ctxFechados++),
       createGain: ganhoFalso,
       createDynamicsCompressor: () => ({ connect() {} }),
       createOscillator: () => criarOscilador(info),
       createMediaStreamSource: () => ({ connect: ligarMicrofone }),
       createAnalyser: () => criarAnalisador(info, cenario),
     };
+    Object.defineProperty(ctx, "currentTime", { get: () => relogioDoContexto(cenario) });
     return ctx as unknown as AudioContext;
+  };
+
+  const novoContexto = (indice: number) => {
+    const cenario: Cenario = { ...padrao, ...(cenarios[Math.min(indice, cenarios.length - 1)] ?? {}) };
+    const info = { cenario, tons: [] as { hz: number; ini: number }[] };
+    criados.push(info);
+    return contextoFalso(info);
   };
 
   let n = 0;

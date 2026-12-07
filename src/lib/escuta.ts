@@ -56,3 +56,6 @@ export class Escuta {
     this.contexto = null;
   }
 }
+
+/** Uma escuta nova (quem a usa sem depender da classe concreta). */
+export const criarEscuta = (): Escuta => new Escuta();

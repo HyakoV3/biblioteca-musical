@@ -3,6 +3,7 @@
 import type { Captacao } from "./diagnosticoLacoTipos";
 import type { Deps } from "./diagnosticoSomTeste";
 import { Gravador } from "./gravador";
+import { gravadorDoLaco } from "./diagnosticoSomGravadorDoLaco";
 import { entrarEmGravacao } from "./sessaoDeAudio";
 import { criarContexto, lerModo, rotaAtual } from "./saidaAudio";
 import { estadoDoAudio } from "./servico";
@@ -10,28 +11,6 @@ import { Sintetizador } from "./sintetizador";
 
 /** O microfone sem tratamento (sem eco, ruído nem ganho automático): o teste quer o som como chegou, em mono. */
 const MICROFONE_CRU = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } };
-
-/** Para o gravador e solta o endereço que ele criou para tocar de volta: o laço usa só o `blob`. */
-async function pararSemEndereco(gravador: Gravador) {
-  const g = await gravador.parar();
-  if (g) URL.revokeObjectURL(g.url); // o endereço que o Gravador criou para tocar de volta não fica preso
-  return g;
-}
-
-/** O `Gravador` do app (o MESMO caminho do Gravador de verdade, sem filtro) no formato que o laço usa. */
-function gravadorDoLaco(gravador: Gravador): Captacao["gravador"] {
-  return {
-    iniciar: () => gravador.iniciar({ filtro: "desligado" }),
-    parar: () => pararSemEndereco(gravador),
-    soltar: () => gravador.soltar(),
-    get aoInterromper() {
-      return gravador.aoInterromper;
-    },
-    set aoInterromper(f) {
-      gravador.aoInterromper = f;
-    },
-  };
-}
 
 /** Decodifica o arquivo no contexto do teste e devolve o primeiro canal. */
 async function decodificarNoContexto(blob: Blob, ctx: AudioContext) {

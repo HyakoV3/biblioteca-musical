@@ -6,8 +6,7 @@ describe("Metronomo (casca): só os tempos", () => {
 
   it("com 6/8 por tempo agenda um clique a cada 3 colcheias, sem o clique médio, e a leitura mostra 2 marcas", async () => {
     vi.useFakeTimers();
-    const { ctx, oscs } = contextoFalso();
-    const m = new Metronomo({ contexto: () => ctx as never, escondida: () => true });
+    const { ctx, oscs, m } = metronomoCom(true);
     m.definirBpm(120);
     m.definirCompasso(6);
     expect(m.cliquesPorCompasso).toBe(6);
@@ -23,8 +22,7 @@ describe("Metronomo (casca): só os tempos", () => {
 
   it("ligado num compasso simples, mudar a opção não reinicia a contagem nem cancela cliques", async () => {
     vi.useFakeTimers();
-    const { ctx, oscs } = contextoFalso();
-    const m = new Metronomo({ contexto: () => ctx as never, escondida: () => true });
+    const { ctx, oscs, m } = metronomoCom(true);
     m.definirBpm(120);
     m.definirCompasso(4);
     await m.iniciar();
@@ -93,6 +91,13 @@ function contextoFalso() {
   return { ctx, oscs };
 }
 
+/** O contexto falso e um `Metronomo` sobre ele (`escondida` fixa a janela de agendamento; sem ela, vale o padrão). */
+function metronomoCom(escondida?: boolean) {
+  const falso = contextoFalso();
+  const m = new Metronomo({ contexto: () => falso.ctx as never, ...(escondida === undefined ? {} : { escondida: () => escondida }) });
+  return { ...falso, m };
+}
+
 describe("Metronomo (casca)", () => {
   afterEach(() => vi.useRealTimers());
 
@@ -104,8 +109,7 @@ describe("Metronomo (casca)", () => {
 
   it("iniciar agenda o 1º clique forte e parar cancela os que ainda não soaram", async () => {
     vi.useFakeTimers();
-    const { ctx, oscs } = contextoFalso();
-    const m = new Metronomo({ contexto: () => ctx as never, escondida: () => true });
+    const { ctx, oscs, m } = metronomoCom(true);
     m.definirBpm(120);
     await m.iniciar();
     expect(m.ligado).toBe(true);
@@ -119,8 +123,7 @@ describe("Metronomo (casca)", () => {
 
   it("mudar o compasso ligado recomeça no 1º tempo e cancela os cliques com o acento antigo", async () => {
     vi.useFakeTimers();
-    const { ctx, oscs } = contextoFalso();
-    const m = new Metronomo({ contexto: () => ctx as never, escondida: () => false });
+    const { ctx, oscs, m } = metronomoCom(false);
     m.definirBpm(120);
     await m.iniciar();
     const antes = oscs.length;
@@ -152,8 +155,7 @@ describe("Metronomo (casca)", () => {
   });
 
   it("parar suspende o contexto (a thread de áudio não calcula silêncio parada), e iniciar de novo o retoma e liga", async () => {
-    const { ctx } = contextoFalso();
-    const m = new Metronomo({ contexto: () => ctx as never });
+    const { ctx, m } = metronomoCom();
     const interrompeu = vi.fn();
     m.aoInterromper = interrompeu;
     await m.iniciar();
@@ -186,8 +188,7 @@ describe("Metronomo (casca)", () => {
 
   it("o sistema tirar o áudio com o metrônomo ligado para e avisa", async () => {
     vi.useFakeTimers();
-    const { ctx } = contextoFalso();
-    const m = new Metronomo({ contexto: () => ctx as never });
+    const { ctx, m } = metronomoCom();
     const avisou = vi.fn();
     m.aoInterromper = avisou;
     await m.iniciar();
@@ -200,8 +201,7 @@ describe("Metronomo (casca)", () => {
 
   it("fechar devolve o áudio (fecha o contexto)", async () => {
     vi.useFakeTimers();
-    const { ctx } = contextoFalso();
-    const m = new Metronomo({ contexto: () => ctx as never });
+    const { ctx, m } = metronomoCom();
     await m.iniciar();
     m.fechar();
     vi.advanceTimersByTime(200);

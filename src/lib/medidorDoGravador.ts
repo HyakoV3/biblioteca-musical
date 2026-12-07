@@ -7,6 +7,16 @@ type GlobalDeAudio = { AudioContext?: typeof AudioContext; webkitAudioContext?: 
 
 const IGNORAR = (): void => {}; // o `resume()` pode ser recusado: o medidor só não mede
 
+/** O contexto de áudio do medidor (a 48 kHz, se pedido: os filtros neurais precisam), ou nulo se o aparelho não tem Web Audio. */
+function novoContexto(taxa?: number): AudioContext | null {
+  const g = globalThis as GlobalDeAudio;
+  const Contexto = g.AudioContext ?? g.webkitAudioContext; // WebViews e Safari antigos só têm o nome com prefixo
+  if (!Contexto) return null;
+  return taxa ? new Contexto({ sampleRate: taxa }) : new Contexto();
+}
+
+const novasAmostras = (n: number): Float32Array<ArrayBuffer> => Float32Array.from({ length: n }, () => 0);
+
 export class MedidorDoGravador {
   contexto: AudioContext | null = null;
   private analisador: AnalyserNode | null = null;
@@ -32,13 +42,9 @@ export class MedidorDoGravador {
   }
 
   abrir(taxa?: number): void {
-    const opcoes = { sampleRate: taxa };
     try {
-      const g = globalThis as GlobalDeAudio;
-      const Contexto = g.AudioContext ?? g.webkitAudioContext; // WebViews e Safari antigos só têm o nome com prefixo
-      if (!Contexto) return;
-      this.contexto = taxa ? new Contexto(opcoes) : new Contexto(); // os filtros neurais pedem 48 kHz
-      void this.contexto.resume().catch(IGNORAR);
+      this.contexto = novoContexto(taxa);
+      void this.contexto?.resume().catch(IGNORAR);
     } catch {
       this.contexto = null; // sem medidor, a gravação segue igual
     }
@@ -60,7 +66,7 @@ export class MedidorDoGravador {
     try {
       this.analisador = this.contexto.createAnalyser();
       this.analisador.fftSize = 1024;
-      this.amostras = new Float32Array(new ArrayBuffer(this.analisador.fftSize * 4));
+      this.amostras = novasAmostras(this.analisador.fftSize);
       origem.connect(this.analisador);
     } catch {
       this.esquecerAnalisador();

@@ -3,7 +3,8 @@ import { BPM_PADRAO, COMPASSO_PADRAO, type Clique } from "./metronomoAgenda";
 import { atrasoDeSaida } from "./metronomoClique";
 import { ladoDoClique, posicaoDoPendulo, progressoNoCompasso, tempoAceso } from "./metronomoPosicao";
 
-export class LeituraDoMetronomo {
+/** O estado que o metrônomo expõe (andamento, compasso, ligado) e quantos cliques tem um compasso. */
+export class EstadoDoMetronomo {
   protected ctx: AudioContext | null = null;
   protected fila: Clique[] = [];
   protected _bpm = BPM_PADRAO;
@@ -32,7 +33,10 @@ export class LeituraDoMetronomo {
   get cliquesPorCompasso(): number {
     return this._compasso / this.grupo;
   }
+}
 
+/** A leitura da posição (bolinha, pêndulo, lado, tempo aceso) no instante visível. */
+export class LeituraDoMetronomo extends EstadoDoMetronomo {
   /** Posição da bolinha (0 a 1) no instante visível, ou null se não está tocando. */
   progresso(): number | null {
     const agora = this.instanteVisivel();

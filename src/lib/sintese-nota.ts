@@ -1,7 +1,7 @@
 // Uma nota sintetizada com Web Audio: oscilador, filtro de abertura nos metais, envoltória e vibrato.
 // Serve ao app (AudioContext) e às prévias geradas offline (OfflineAudioContext).
 import type { Perfil, SinteticoId } from "./instrumentos";
-import { perfilDaNota } from "./timbres";
+import { perfilDaNota, type PerfilDaNota } from "./timbres";
 
 /** As ondas já criadas, por (instrumento, altura). */
 export type Ondas = Map<string, PeriodicWave>;
@@ -62,6 +62,16 @@ function agendarVibrato(ctx: BaseAudioContext, vibrato: NonNullable<Perfil["vibr
   return lfo;
 }
 
+/** Liga o oscilador (com o filtro de abertura, se o perfil tem) à envoltória e ao destino; devolve as fontes (o oscilador e, se há, o LFO do vibrato). */
+function ligarFontes(cena: Cena, { perfil, osc, env, destino, f0, janela }: { perfil: PerfilDaNota; osc: OscillatorNode; env: GainNode; destino: AudioNode; f0: number; janela: Janela }): AudioScheduledSourceNode[] {
+  const { ctx } = cena;
+  const entrada: AudioNode = perfil.abertura ? osc.connect(criarFiltroDeAbertura(ctx, perfil.abertura, f0, janela.ini)) : osc;
+  entrada.connect(env).connect(destino);
+  const fontes: AudioScheduledSourceNode[] = [osc];
+  if (perfil.vibrato) fontes.push(agendarVibrato(ctx, perfil.vibrato, osc, janela));
+  return fontes;
+}
+
 /**
  * Agenda UMA nota sintetizada e devolve as fontes, para quem chamou poder pará-las. `ondas` guarda as ondas já criadas.
  */
@@ -77,11 +87,7 @@ export function agendarNota(cena: Cena, nota: NotaSintetica): AudioScheduledSour
   osc.frequency.value = f0;
   const janela: Janela = { ini, fim: ini + Math.max(dur, 0.05) };
   agendarEnvoltoria(env, perfil, janela);
-  const entrada: AudioNode = perfil.abertura ? osc.connect(criarFiltroDeAbertura(ctx, perfil.abertura, f0, ini)) : osc;
-  entrada.connect(env).connect(destino);
-  const fontes: AudioScheduledSourceNode[] = [osc];
-  if (perfil.vibrato) fontes.push(agendarVibrato(ctx, perfil.vibrato, osc, janela));
-
+  const fontes = ligarFontes(cena, { perfil, osc, env, destino, f0, janela });
   osc.start(ini);
   osc.stop(janela.fim + 0.02);
   return fontes;
