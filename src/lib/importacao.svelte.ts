@@ -56,36 +56,40 @@ type Pacote = PacotePartituras | null;
 type FontePacote = Pacote | (() => Pacote);
 const vigente = (f: FontePacote): Pacote => (typeof f === "function" ? f() : f);
 
+/** O que é igual nas duas lojas: há pacote publicado, tamanho e andamento (getters, lidos a cada uso). */
+type BasePublica = { readonly disponivel: boolean; readonly bytes: number; readonly andamento: Andamento };
+
+const haPacote = (p: Pacote): boolean => p !== null && p.url !== "";
+
+/** O descritor de um getter público (enumerável e configurável, como o de um getter de objeto literal). */
+const getter = (get: () => unknown): PropertyDescriptor => ({ enumerable: true, configurable: true, get });
+
 function publico<E extends object>(pacote: FontePacote, ler: () => Andamento, extra: E) {
-  const base = {
-    /** Há um pacote publicado (manifesto com endereço)? Sem ele, o botão Baixar não aparece. */
-    get disponivel() {
-      const p = vigente(pacote);
-      return p !== null && p.url !== "";
+  const base = Object.defineProperties(
+    {},
+    {
+      /** Há um pacote publicado (manifesto com endereço)? Sem ele, o botão Baixar não aparece. */
+      disponivel: getter(() => haPacote(vigente(pacote))),
+      /** Tamanho do arquivo, em bytes (0 sem pacote). */
+      bytes: getter(() => vigente(pacote)?.bytes ?? 0),
+      andamento: getter(ler),
     },
-    /** Tamanho do arquivo, em bytes (0 sem pacote). */
-    get bytes() {
-      return vigente(pacote)?.bytes ?? 0;
-    },
-    get andamento() {
-      return ler();
-    },
-  };
-  return Object.defineProperties(base, Object.getOwnPropertyDescriptors(extra)) as typeof base & E;
+  ) as BasePublica;
+  return Object.defineProperties(base, Object.getOwnPropertyDescriptors(extra)) as BasePublica & E;
 }
+
+/** Baixa e instala o pacote (só `instalar` é de quem chama). Devolve o que `instalar` devolveu, ou `undefined` se falhou (o erro fica no andamento). */
+const baixarCom = (definir: Definir) => <T>(p: PacotePartituras, instalar: Dependencias<T>["instalar"], aoComecar?: () => void) => baixar(definir, { pacote: p, instalar, aoComecar });
 
 export function criarImportacao(pacote: FontePacote) {
   let andamento = $state<Andamento>(OCIOSO);
   const definir: Definir = (novo) => (andamento = novo);
 
-  return {
-    get andamento() {
-      return andamento;
-    },
-    /** Baixa e instala o pacote (só `instalar` é de quem chama). Devolve o que `instalar` devolveu, ou `undefined` se falhou (o erro fica no andamento). */
-    baixar: <T>(p: PacotePartituras, instalar: Dependencias<T>["instalar"], aoComecar?: () => void) => baixar(definir, { pacote: p, instalar, aoComecar }),
+  const api = {
+    baixar: baixarCom(definir),
     remover: (remocao: () => Promise<unknown>) => remover(definir, remocao),
     /** O objeto público da loja: o que é igual nas duas (há pacote publicado? tamanho, andamento) mais o que é dela (`extra`, getters preservados). */
     publico: <E extends object>(extra: E) => publico(pacote, () => andamento, extra),
   };
+  return Object.defineProperty(api, "andamento", getter(() => andamento)) as typeof api & { readonly andamento: Andamento };
 }
