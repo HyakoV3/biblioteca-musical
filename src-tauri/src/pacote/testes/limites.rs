@@ -34,8 +34,7 @@ fn arquivos_demais() {
         ("partituras/hino-3.svg", SVG),
     ]);
     aceita_no_limite_e_recusa_abaixo(
-        &d,
-        &z,
+        (&d, &z),
         (
             &Limites {
                 entradas: 3,
@@ -45,8 +44,8 @@ fn arquivos_demais() {
                 entradas: 2,
                 ..pequenos()
             },
+            "zip_muitos_arquivos",
         ),
-        "zip_muitos_arquivos",
     );
     limpar(&d);
 }
@@ -57,8 +56,7 @@ fn total_descompactado_alto_demais_recusa_antes_de_descompactar() {
     let z = pacote_ok();
     let total = (SVG.len() * 2) as u64;
     aceita_no_limite_e_recusa_abaixo(
-        &d,
-        &z,
+        (&d, &z),
         (
             &Limites {
                 descompactado: total,
@@ -68,8 +66,8 @@ fn total_descompactado_alto_demais_recusa_antes_de_descompactar() {
                 descompactado: total - 1,
                 ..pequenos()
             },
+            "zip_descompactado_grande",
         ),
-        "zip_descompactado_grande",
     );
     limpar(&d);
 }
@@ -92,12 +90,7 @@ fn svg_acima_do_limite_e_recusado_so_ele() {
     let r = importar_zip_com(&d, (&z, &lim)).unwrap();
     assert_eq!(r.pacote.partituras["do"], vec![1]);
     assert_eq!(r.recusadas.len(), 1);
-    assert_eq!(r.recusadas[0].numero, 2);
-    assert!(
-        r.recusadas[0].motivo.contains("pacote_svg_grande"),
-        "{:?}",
-        r.recusadas
-    );
+    recusada_com(&r, (0, 2, "pacote_svg_grande"));
     limpar(&d);
 }
 

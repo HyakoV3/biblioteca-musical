@@ -73,30 +73,24 @@ fn zip_sem_nenhuma_partitura_e_recusado() {
         let e = importar_zip(&d, &z).unwrap_err();
         assert_eq!(codigo(&e), "partituras_nenhuma", "{e}");
     }
-    assert_eq!(arquivos(&d), ["hinario.json"]);
-    limpar(&d);
+    nada_gravado(&d);
 }
 
 #[test]
 fn svg_que_nao_passa_na_limpeza_e_recusado_e_o_resto_entra() {
-    let d = dir_com_hinario("recusa");
-    let z = zip_de(&[
-        ("partituras/hino-1.svg", SVG),
-        ("partituras/hino-2.svg", SVG_COM_SCRIPT),
-        ("partituras/hino-283.svg", "não é xml"),
-    ]);
-    let r = importar_zip(&d, &z).unwrap();
+    let (d, r) = importa_pacote(
+        "recusa",
+        &[
+            ("partituras/hino-1.svg", SVG),
+            ("partituras/hino-2.svg", SVG_COM_SCRIPT),
+            ("partituras/hino-283.svg", "não é xml"),
+        ],
+    );
     assert_eq!(r.partituras, 1);
     assert_eq!(r.pacote.partituras["do"], vec![1]);
     assert_eq!(r.recusadas.len(), 2);
-    assert_eq!(r.recusadas[0].numero, 2);
-    assert!(
-        r.recusadas[0].motivo.contains("svg_elemento"),
-        "{:?}",
-        r.recusadas
-    );
-    assert_eq!(r.recusadas[1].numero, 283);
-    assert!(r.recusadas[1].motivo.contains("svg_xml"));
+    recusada_com(&r, (0, 2, "svg_elemento"));
+    recusada_com(&r, (1, 283, "svg_xml"));
     assert!(
         !d.join("partituras/do/hino-2.svg").exists()
             && !d.join("partituras/do/hino-283.svg").exists()
@@ -106,12 +100,13 @@ fn svg_que_nao_passa_na_limpeza_e_recusado_e_o_resto_entra() {
 
 #[test]
 fn svg_de_hino_que_o_hinario_nao_tem_e_recusado() {
-    let d = dir_com_hinario("sem_hino");
-    let z = zip_de(&[
-        ("partituras/hino-1.svg", SVG),
-        ("partituras/hino-77.svg", SVG),
-    ]);
-    let r = importar_zip(&d, &z).unwrap();
+    let (d, r) = importa_pacote(
+        "sem_hino",
+        &[
+            ("partituras/hino-1.svg", SVG),
+            ("partituras/hino-77.svg", SVG),
+        ],
+    );
     assert_eq!(r.pacote.partituras["do"], vec![1]);
     assert_eq!(
         r.recusadas,
@@ -125,13 +120,10 @@ fn svg_de_hino_que_o_hinario_nao_tem_e_recusado() {
 
 #[test]
 fn nenhuma_partitura_aceita_nao_deixa_pasta_nem_marca() {
-    let d = dir_com_hinario("nenhuma");
-    let z = zip_de(&[("partituras/hino-1.svg", "x")]);
-    let r = importar_zip(&d, &z).unwrap();
+    let (d, r) = importa_pacote("nenhuma", &[("partituras/hino-1.svg", "x")]);
     assert_eq!(r.partituras, 0);
     assert_eq!(r.recusadas.len(), 1);
-    assert_eq!(arquivos(&d), ["hinario.json"]);
-    limpar(&d);
+    nada_gravado(&d);
 }
 
 #[test]
@@ -182,8 +174,7 @@ fn nome_repetido_recusa_o_pacote() {
     assert_eq!(achou, 2, "o nome aparece na entrada e no diretório central");
     let e = importar_zip(&d, &z).unwrap_err();
     assert_eq!(codigo(&e), "zip_repetido", "{e}");
-    assert_eq!(arquivos(&d), ["hinario.json"]);
-    limpar(&d);
+    nada_gravado(&d);
 }
 
 #[test]
@@ -192,8 +183,7 @@ fn zip_ruim_nao_grava_nada() {
     for lixo in [&b""[..], b"nao e zip", b"PK\x03\x04quebrado", &[0u8; 64]] {
         assert_eq!(codigo(&importar_zip(&d, lixo).unwrap_err()), "zip_invalido");
     }
-    assert_eq!(arquivos(&d), ["hinario.json"]);
-    limpar(&d);
+    nada_gravado(&d);
 }
 
 #[test]
@@ -245,7 +235,7 @@ fn importar_de_novo_troca_as_partituras_antigas() {
 fn sobra_de_importacao_interrompida_e_limpa() {
     let d = dir_com_hinario("sobra");
     std::fs::create_dir_all(d.join("partituras/do.novo")).unwrap();
-    escrever(&d, "partituras/do.novo/hino-9.svg", "lixo");
+    escrever(&d, ("partituras/do.novo/hino-9.svg", "lixo"));
     importar_zip(&d, &pacote_ok()).unwrap();
     assert!(!d.join("partituras/do.novo").exists());
     assert!(!d.join("partituras/do/hino-9.svg").exists());

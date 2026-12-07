@@ -23,15 +23,18 @@ mod disco;
 mod entradas;
 mod instalacao;
 mod leitura;
+mod migracao;
 mod preparo;
+mod resposta;
 mod tipos;
 
-use crate::hinario::{self, Pacote, erro};
+use crate::hinario::{self, erro};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use disco::marca;
 use entradas::{abrir_zip, listar_svgs};
 use instalacao::{Material, instalar_tom};
-use std::collections::{BTreeMap, HashSet};
+use resposta::responder;
+use std::collections::HashSet;
 use std::path::Path;
 use tipos::invalido;
 
@@ -81,6 +84,8 @@ fn importar_base64_com_progresso(
     importar_zip_com_progresso((imp, &bytes), progresso)
 }
 
+/// Os outros tons já instalados são lidos ANTES da troca: se a leitura falhar, nada mudou no disco (depois da troca não se relê).
+/// O 100% só sai no fim: a limpeza, a gravação da marca e a troca da pasta já terminaram. Nos caminhos de erro nenhum 100% é enviado.
 fn importar_zip_com_progresso(
     (imp, bytes): (Importar, &[u8]),
     progresso: &mut dyn FnMut(u32, u32),
@@ -90,9 +95,7 @@ fn importar_zip_com_progresso(
     let mut zip = abrir_zip(bytes, lim)?;
     let svgs = listar_svgs(&mut zip, lim)?;
     let (hinario, hinos) = hinario_instalado(destino.dir)?;
-
-    // Os outros tons já instalados, lidos ANTES da troca: se a leitura falhar, nada mudou no disco (depois da troca não se relê).
-    let mut instaladas = disco::instaladas_sem(destino.dir, &hinario.hinario.id, destino.tom)?;
+    let instaladas = disco::instaladas_sem(destino.dir, (&hinario.hinario.id, destino.tom))?;
     let material = Material {
         destino,
         svgs: &svgs,
@@ -101,12 +104,8 @@ fn importar_zip_com_progresso(
         lim,
     };
     let (aceitas, recusadas) = instalar_tom(&material, (&mut zip, progresso))?;
-    // O 100% só sai agora: a limpeza, a gravação da marca e a troca da pasta já terminaram. Nos caminhos de erro nenhum 100% é enviado.
     progresso(svgs.len() as u32, svgs.len() as u32);
-    let hinos_do_tom = hinos_do_tom(destino, (&hinario.hinario.id, &aceitas))?;
-    instaladas.extend((!hinos_do_tom.is_empty()).then(|| (destino.tom.to_string(), hinos_do_tom)));
-    let pacote = montar_pacote(hinario, instaladas);
-    Ok(resultado(pacote, (aceitas.len() as u32, recusadas)))
+    responder((destino, hinario, instaladas), (aceitas, recusadas))
 }
 
 /// O hinário já instalado (as partituras valem para ele: é dele que vêm a marca da pasta) e os números de hino que ele aceita.
@@ -114,36 +113,6 @@ fn hinario_instalado(dir: &Path) -> Result<(hinario::Hinario, HashSet<u32>), Str
     let hinario = hinario::instalado(dir)?.ok_or_else(|| erro("partituras_sem_hinario", &[]))?;
     let hinos = hinario.hinos.iter().map(|h| h.numero).collect();
     Ok((hinario, hinos))
-}
-
-/// Os hinos do tom importado, em ordem. Se nenhuma partitura foi aceita, nada foi trocado e o que o tom já tinha continua no disco.
-fn hinos_do_tom(destino: Destino, (id, aceitas): (&str, &[u32])) -> Result<Vec<u32>, String> {
-    let mut hinos = aceitas.to_vec();
-    hinos.sort_unstable();
-    if hinos.is_empty() {
-        hinos = disco::numeros(destino.dir, id, destino.tom)?;
-    }
-    Ok(hinos)
-}
-
-/// O pacote da resposta, com os tons instalados (os outros, lidos antes da troca, mais o tom importado se tem algum hino).
-fn montar_pacote(hinario: hinario::Hinario, instaladas: BTreeMap<String, Vec<u32>>) -> Pacote {
-    Pacote {
-        hinario,
-        exemplo: false,
-        partituras: instaladas,
-        partituras_erro: None,
-    }
-}
-
-/// A resposta da importação: o pacote com os tons instalados e o que foi recusado. Depois da troca, o que está instalado é o que foi lido ANTES dela mais
-/// o que foi aceito: não se relê o disco (uma falha de leitura aqui devolveria erro com as partituras novas já no lugar).
-fn resultado(pacote: Pacote, (quantas, recusadas): (u32, Vec<tipos::Recusada>)) -> Importacao {
-    Importacao {
-        partituras: quantas,
-        pacote,
-        recusadas,
-    }
 }
 
 #[cfg(test)]

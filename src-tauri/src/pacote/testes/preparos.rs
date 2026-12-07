@@ -8,7 +8,7 @@ use std::time::Duration;
 /// Deixa uma pasta de preparo como a sobra de uma instalação que o app não terminou.
 fn deixa_um_preparo(d: &Path, tom: &str) {
     std::fs::create_dir_all(d.join(format!("partituras/{tom}.novo"))).unwrap();
-    escrever(d, &format!("partituras/{tom}.novo/hino-9.svg"), "lixo");
+    escrever(d, (&format!("partituras/{tom}.novo/hino-9.svg"), "lixo"));
 }
 
 /// Repete `varrer` até `caminho` sumir. A tranca é global e outros testes a usam em paralelo: se estava ocupada, a varredura desistiu

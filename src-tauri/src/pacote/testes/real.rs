@@ -44,7 +44,7 @@ fn conteudo_real() {
 fn ler_de_volta(d: &std::path::Path, numeros: &[u32]) -> usize {
     let tentativas = numeros.iter().flat_map(|n| [(n, false), (n, true)]);
     let falhas = tentativas.filter_map(|(n, paisagem)| {
-        let e = ler_partitura_do(d, *n, paisagem).err()?;
+        let e = ler_partitura_do(d, (*n, paisagem)).err()?;
         println!("  leitura falhou: hino {n}, paisagem={paisagem}: {e}");
         Some(())
     });
@@ -79,9 +79,9 @@ fn pacote_real_e_importado_e_lido_de_volta() {
     assert_eq!(carregado.partituras, r.pacote.partituras);
     let mut com_paisagem = 0;
     for n in &carregado.partituras["do"] {
-        let retrato = ler_partitura_do(&d, *n, false).unwrap();
+        let retrato = ler_partitura_do(&d, (*n, false)).unwrap();
         assert!(retrato.starts_with("<svg xmlns="), "hino {n}");
-        let paisagem = ler_partitura_do(&d, *n, true).unwrap();
+        let paisagem = ler_partitura_do(&d, (*n, true)).unwrap();
         assert!(paisagem.starts_with("<svg xmlns="), "hino {n} (paisagem)");
         // se o pacote trouxe a paisagem, ela é outro desenho (outra largura de página); se não, vale o retrato
         if d.join("partituras/do")

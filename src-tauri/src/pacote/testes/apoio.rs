@@ -96,12 +96,10 @@ pub(super) fn pequenos() -> Limites {
     }
 }
 
-/// O mesmo zip importado com um limite no valor exato (aceito) e com um limite logo abaixo (recusado com o código dado); `limites` é o par (aceito, recusado).
+/// O mesmo zip importado com um limite no valor exato (aceito) e com um limite logo abaixo (recusado com o código dado); o segundo par é (limite aceito, limite recusado, código esperado).
 pub(super) fn aceita_no_limite_e_recusa_abaixo(
-    d: &Path,
-    z: &[u8],
-    (aceito, recusado): (&Limites, &Limites),
-    codigo_esperado: &str,
+    (d, z): (&Path, &[u8]),
+    (aceito, recusado, codigo_esperado): (&Limites, &Limites, &str),
 ) {
     assert!(importar_zip_com(d, (z, aceito)).is_ok());
     let e = importar_zip_com(d, (z, recusado)).unwrap_err();
@@ -124,7 +122,7 @@ pub(super) fn estraga_a_marca_do_tom(d: &Path, tom: &str) {
 }
 
 /// Grava um arquivo (caminho relativo ao diretório de teste).
-pub(super) fn escrever(d: &Path, relativo: &str, conteudo: impl AsRef<[u8]>) {
+pub(super) fn escrever(d: &Path, (relativo, conteudo): (&str, impl AsRef<[u8]>)) {
     std::fs::write(d.join(relativo), conteudo).unwrap();
 }
 
@@ -184,7 +182,24 @@ pub(super) fn importa_com_recusa(c: Caso) -> (std::path::PathBuf, String) {
 /// A leitura em tela larga cai no retrato (a paisagem não existe ou foi recusada).
 pub(super) fn paisagem_cai_no_retrato(d: &Path, hino: u32) {
     assert_eq!(
-        ler_partitura_do(d, hino, true).unwrap(),
-        ler_partitura_do(d, hino, false).unwrap()
+        ler_partitura_do(d, (hino, true)).unwrap(),
+        ler_partitura_do(d, (hino, false)).unwrap()
     );
+}
+
+/// A `i`-ésima recusa do resultado é a do hino `numero`, e o motivo traz `trecho`.
+pub(super) fn recusada_com(r: &Importacao, (i, numero, trecho): (usize, u32, &str)) {
+    assert_eq!(r.recusadas[i].numero, numero);
+    assert!(r.recusadas[i].motivo.contains(trecho), "{:?}", r.recusadas);
+}
+
+/// Depois de uma importação recusada, só o `hinario.json` ficou no diretório (que é então apagado).
+pub(super) fn nada_gravado(d: &Path) {
+    assert_eq!(arquivos(d), ["hinario.json"]);
+    limpar(d);
+}
+
+/// Os hinos com partitura no tom Dó, como o app os carrega do diretório.
+pub(super) fn do_instalado(d: &Path) -> Vec<u32> {
+    hinario::carregar(Some(d)).unwrap().partituras["do"].clone()
 }

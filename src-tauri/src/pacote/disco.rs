@@ -1,7 +1,9 @@
 //! O que já está no disco (ver `pacote.rs`): a marca do hinário, os números instalados, o alinhamento e a remoção (a leitura de cada partitura é de `leitura.rs`).
 
+use super::Destino;
 use super::entradas::classificar;
-use super::tipos::{Entrada, TOM_PADRAO, TONS, Variante};
+pub use super::migracao::migrar;
+use super::tipos::{Entrada, TONS, Variante};
 use crate::hinario::{self, erro};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -40,8 +42,8 @@ pub(super) fn pasta_do_tom(dir: &Path, tom: &str) -> std::path::PathBuf {
 
 /// Números dos hinos com partitura instalada no tom, em ordem; vazio se a pasta não pertence ao hinário `id`. Uma pasta que não
 /// pode ser lida é um erro, e não uma lista vazia (a tela mostraria "sem partitura" sem dizer por quê).
-pub fn numeros(dir: &Path, id: &str, tom: &str) -> Result<Vec<u32>, String> {
-    let pasta = pasta_do_tom(dir, tom);
+pub fn numeros(destino: Destino, id: &str) -> Result<Vec<u32>, String> {
+    let pasta = pasta_do_tom(destino.dir, destino.tom);
     if ler_marca(&pasta)?.as_deref() != Some(marca(id).as_str()) {
         return Ok(Vec::new());
     }
@@ -77,14 +79,13 @@ fn numero_do_retrato(nome: &str) -> Option<u32> {
 
 /// Os tons instalados (os que têm pasta) e os hinos de cada um, só dos que pertencem ao hinário `id`. Migra antes a pasta plana antiga.
 pub fn instaladas(dir: &Path, id: &str) -> Result<BTreeMap<String, Vec<u32>>, String> {
-    instaladas_sem(dir, id, "")
+    instaladas_sem(dir, (id, ""))
 }
 
 /// Como `instaladas`, sem ler o tom `sem` (o que está sendo importado: se a pasta dele estiver ilegível, reinstalá-lo é justamente o conserto).
 pub fn instaladas_sem(
     dir: &Path,
-    id: &str,
-    sem: &str,
+    (id, sem): (&str, &str),
 ) -> Result<BTreeMap<String, Vec<u32>>, String> {
     migrar(dir)?;
     let mut mapa = BTreeMap::new();
@@ -92,37 +93,10 @@ pub fn instaladas_sem(
         .into_iter()
         .filter(|t| *t != sem && pasta_do_tom(dir, t).is_dir());
     for tom in instalados {
-        let v = numeros(dir, id, tom)?;
+        let v = numeros(Destino { dir, tom }, id)?;
         mapa.extend((!v.is_empty()).then(|| (tom.to_string(), v)));
     }
     Ok(mapa)
-}
-
-/// As partituras de antes da escolha do tom ficavam soltas em `partituras/` (a marca `.hinario` direto nela). Passam a ser o tom Dó:
-/// `partituras/` → `partituras/do/`. Idempotente, e se for interrompida no meio (a app fechou entre os passos) a próxima chamada termina.
-pub fn migrar(dir: &Path) -> Result<(), String> {
-    // Duas chamadas ao mesmo tempo (os comandos do app rodam em paralelo) não podem renomear a mesma pasta: uma trava só da migração
-    // (a ordem é sempre a trava do conteúdo e depois esta, sem risco de deadlock).
-    static MIGRACAO: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    let _migracao = MIGRACAO.lock().unwrap_or_else(|e| e.into_inner());
-    let pasta = dir.join("partituras");
-    let migrando = dir.join("partituras.migrando");
-    let antigo_novo = dir.join("partituras.novo"); // sobra de uma importação interrompida do formato antigo
-    let falha = |e: std::io::Error| erro("partituras_gravar", &[e.to_string()]);
-    sem_erro_se_nao_existe(std::fs::remove_dir_all(&antigo_novo)).map_err(falha)?;
-    if pasta.join(".hinario").is_file() && !migrando.exists() {
-        std::fs::rename(&pasta, &migrando).map_err(falha)?;
-    }
-    if !migrando.is_dir() {
-        return Ok(());
-    }
-    std::fs::create_dir_all(&pasta).map_err(falha)?;
-    let destino = pasta.join(TOM_PADRAO);
-    if destino.exists() {
-        // O tom Dó novo já foi instalado depois: o que sobrou da pasta antiga não vale mais.
-        return sem_erro_se_nao_existe(std::fs::remove_dir_all(&migrando)).map_err(falha);
-    }
-    std::fs::rename(&migrando, &destino).map_err(falha)
 }
 
 /// Depois de importar um `hinario.json` sozinho: as partituras só ficam se forem do mesmo hinário (`id`). Cada tom é conferido à parte; se

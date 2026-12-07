@@ -12,10 +12,7 @@ fn importa_o_zip_em_base64() {
     let r = importar_base64(&d, &texto).unwrap();
     assert_eq!(r.partituras, 2);
     assert_eq!(r.pacote.partituras["do"], vec![1, 283]);
-    assert_eq!(
-        hinario::carregar(Some(&d)).unwrap().partituras["do"],
-        vec![1, 283]
-    );
+    assert_eq!(do_instalado(&d), [1, 283]);
     limpar(&d);
 }
 
