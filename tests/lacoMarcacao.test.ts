@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MarcacaoDoLaco } from "../src/lib/lacoDoTrecho.svelte";
+import { MarcacaoDoLaco } from "../src/lib/lacoMarcacao.svelte";
 import { ajustarTrecho } from "../src/lib/lacoMarcar";
 import type { Laco } from "../src/lib/reproducaoLaco";
 

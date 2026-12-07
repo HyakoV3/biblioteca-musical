@@ -1,13 +1,13 @@
 <script lang="ts">
   // I-16, parte 2: o botão de 3 estados do Player, logo abaixo dos tempos: "Marcar início" → "Marcar fim" → "Desligar repetição". Marca no instante
-  // que se ouve e, com compassos na partitura, ajusta o trecho ao compasso (`lacoMarcar.ts`); o estado do botão está em `lacoDoTrecho.svelte.ts`.
+  // que se ouve e, com compassos na partitura, ajusta o trecho ao compasso (`lacoMarcar.ts`); o estado do botão está em `lacoMarcacao.svelte.ts`.
   // Só existe com este hino tocando ou pausado e sem gravação em curso (o laço não é oferecido ao gravar com o hino). Os avisos vão num `role=status`.
   import { tick } from "svelte";
   import type { Hino } from "./biblioteca.svelte";
   import { i18n } from "#lib/i18n/index.svelte";
   import Icone from "./Icone.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
-  import { MarcacaoDoLaco, vigiarDesligamento } from "./lacoDoTrecho.svelte";
+  import { MarcacaoDoLaco, vigiarDesligamento } from "./lacoMarcacao.svelte";
   import { ajustarTrecho, batidaNoHino, divisasDoHino } from "./lacoMarcar";
   import { reproducao } from "./reproducao.svelte";
   import { formatarTempo } from "./tempo";

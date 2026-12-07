@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.3.41] (2026-12-07)
+
+### Mudanças
+
+#### Novidades
+
+* repetir um trecho em laço, a tela (I-16, parte 2) (#620)
+* motor do laço que repete um trecho, sem tela (I-16, parte 1) (#618)
+* pular uma parte inteira no miniplayer e no player (I-18) (#619)
+* modo leve sugerido em aparelho com pouca RAM (LEVE-08) (#615)
+* mede a memória (RAM total, livre, do app e pressão) (LEVE-13) (#616)
+
+#### Correções
+
+* o piso de ruído alto só invalida resultado negativo (tons a 45 dB saíam inconclusivo) (#617)
+
+#### Documentação
+
+* LEVE-13, o Diagnóstico de som passa a medir a memória (RAM total, livre, do app e pressão) (#614)
+
+#### Manutenção
+
+* zera o último aviso (clone de montagem em tests/lacoDoTrecho.test.ts) (#621)
+* esvazia o baseline (0 avisos; a catraca passa a exigir zero) (#613)
+
+<!-- tezcat: bibliotecamusical v0.3.41 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 844/844 classe(s) aprovada(s).
+
 ## [0.3.40] (2026-12-07)
 
 ### Mudanças

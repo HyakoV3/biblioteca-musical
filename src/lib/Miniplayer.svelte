@@ -8,7 +8,7 @@
   import { reproducao } from "./reproducao.svelte";
   import { rotuloDaParte } from "./rotulo-vez";
   import { irAoGravador } from "./irAoGravador";
-  import { vigiarDesligamento } from "./lacoDoTrecho.svelte";
+  import { vigiarDesligamento } from "./lacoMarcacao.svelte";
   import { trechoEmSegundos } from "./lacoMarcar";
   import { formatarTempo } from "./tempo";
 
