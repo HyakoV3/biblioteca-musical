@@ -23,6 +23,7 @@
   import { hinario } from "#lib/hinario/hinario.svelte";
   import DiagnosticoSom from "#lib/DiagnosticoSom.svelte";
   import CartaoSaida from "#lib/CartaoSaida.svelte";
+  import CartaoModoLeve from "#lib/CartaoModoLeve.svelte";
   import CartaoGravacao from "#lib/CartaoGravacao.svelte";
   import CartaoTroca from "#lib/CartaoTroca.svelte";
   import CartoesSobre from "#lib/CartoesSobre.svelte";
@@ -336,6 +337,10 @@
     <Cartao name="ajustes" id="cartao-diagnostico" titulo={t("diag.titulo")} resumo={diagnosticoN ? t("diag.resumo_n", { n: diagnosticoN }) : t("diag.resumo_vazio")} bind:aberto={diagnosticoAberto} aoAlternar={esquecerOsLembrados}>
       <DiagnosticoSom aoMudar={(n) => (diagnosticoN = n)} />
     </Cartao>
+  </section>
+
+  <section>
+    <CartaoModoLeve aoAlternar={esquecerOsLembrados} />
   </section>
 
   <section>

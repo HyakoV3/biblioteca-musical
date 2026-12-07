@@ -2270,9 +2270,9 @@ async function principal() {
   confere(saida1.guardado === '{"alto-falante":"estavel"}' && saida1.marcado === 'estavel', `escolher "Buffer alto" guarda o modo da rota atual (alto-falante no navegador): ${JSON.stringify(saida1)}`);
   await av(`document.querySelector('input[name="modo-saida"][value="automatico"]').click(); 1`);
   await dormir(200);
-  // A ordem dos cartões de Ajustes (todos no acordeão `name="ajustes"`): interface, conteúdo, som, gravação, ajuste fino, suporte e, no fim, Sobre e Créditos.
+  // A ordem dos cartões de Ajustes (todos no acordeão `name="ajustes"`): interface, conteúdo, som (saída, diagnóstico, modo leve), gravação, ajuste fino, suporte e, no fim, Sobre e Créditos.
   const ordemCartoes = await av(`[...document.querySelectorAll('details[name="ajustes"]')].map((d) => d.id).join(' ')`);
-  confere(ordemCartoes === 'cartao-idioma cartao-aparencia conteudo cartao-saida cartao-diagnostico cartao-gravacao cartao-troca estado cartao-sobre cartao-creditos', `Ajustes: os cartões na ordem combinada: ${ordemCartoes}`);
+  confere(ordemCartoes === 'cartao-idioma cartao-aparencia conteudo cartao-saida cartao-diagnostico cartao-leve cartao-gravacao cartao-troca estado cartao-sobre cartao-creditos', `Ajustes: os cartões na ordem combinada: ${ordemCartoes}`);
   // Diagnóstico de som: o cartão vem logo depois da Saída de áudio e o botão está habilitado (sem clicar: abriria o pedido de microfone do Chrome).
   const diag = await av(`(() => { const saida = document.getElementById('cartao-saida')?.closest('section'); const prox = saida?.nextElementSibling; const c = document.getElementById('cartao-diagnostico'); if (c && !c.open) c.querySelector('summary').click(); const b = document.getElementById('diag-rodar'); return { depoisDaSaida: !!prox && prox.contains(c), botao: !!b, habilitado: b ? !b.disabled : false, resumo: c?.querySelector('summary')?.innerText ?? '' }; })()`);
   confere(diag.depoisDaSaida && diag.botao && diag.habilitado && /No test yet|Nenhum teste|Ninguna prueba/i.test(diag.resumo), `Ajustes: o cartão Diagnóstico de som vem depois da Saída de áudio, com o botão habilitado e o resumo "nenhum teste": ${JSON.stringify(diag)}`);
