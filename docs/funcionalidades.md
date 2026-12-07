@@ -5,6 +5,9 @@ Lista completa do que o app faz. O [`README.md`](../README.md) traz só um resum
 - **Ouvir:** o hino todo (introdução, cada vez da letra e o final, com pausa entre as partes) ou só uma parte. A parte
   que está soando fica em destaque. Pausar, trocar o andamento, o tom ou o instrumento e continuar do mesmo ponto. No hino todo,
   os botões **Parte anterior** e **Próxima parte** (no miniplayer e no player) pulam uma parte inteira, como num player de música.
+  **Repetir um trecho:** no player, "Marcar início" e "Marcar fim" (ajustados ao compasso quando a partitura tem compassos) fazem o
+  trecho repetir sem emenda até "Desligar repetição"; a barra mostra a faixa do trecho, e o miniplayer, a faixa e o ícone de repetir.
+  Buscar fora do trecho desliga a repetição (com aviso). Não existe durante a gravação.
 - **Vozes:** volume próprio, silenciar e escolher o instrumento de cada voz (órgãos, flauta, clarinete, trompete,
   sax, trombone, tuba, cordas e outros). Com o card fechado, as letras S, C, T, B (em inglês S, A, T, B) mostram quais
   vozes estão ligadas (cheias) e quais não (só contorno, tracejadas e riscadas).

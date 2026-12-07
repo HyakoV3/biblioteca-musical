@@ -9,59 +9,12 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-16 (motor feito, falta a tela), I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-23, I-44, I-45, I-51, I-59, I-60, I-61 e I-65; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player) foi feita em 2026-12-07 e também está em [`implementadas/ideias.md`](implementadas/ideias.md). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-23, I-44, I-45, I-51, I-59, I-60, I-61 e I-65; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player) e a I-16 (repetir um trecho em laço, motor e tela) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
 [`archive/ideias-implementadas.md`](archive/ideias-implementadas.md); e o que ficou pendente dentro delas está na seção 7 de
 [`roadmap-pendencias.md`](roadmap-pendencias.md). Quando uma ideia daqui for implementada, mova-a do mesmo jeito.
-
----
-
-## I-16 — Repetir um trecho em laço
-
-- **Status:** **em parte** (2026-12-07): **motor feito (PR #618)**, sem tela. **Falta a tela** (parte 2): o botão de 3 estados no Player e o
-  indicador no Miniplayer.
-- **Origem:** ideia do assistente, 2026-11-15, ao fazer a barra de progresso que avança e retrocede.
-- **Prioridade:** a definir
-
-### O problema
-Para estudar uma parte difícil, a pessoa tem de reposicionar a música à mão toda vez que ela passa.
-
-### O que se deseja
-Marcar um **início** e um **fim** e a música repetir só esse trecho, até a pessoa desligar.
-
-### Decisões do responsável (2026-12-07, fechadas)
-1. **Como marcar:** um botão de 3 estados no Player (Marcar início → Marcar fim → Desligar). No Miniplayer, só um indicador de que o laço está ligado.
-2. **Buscar fora do trecho** desliga o laço e avisa (`role=status`). Buscar dentro dele segue em laço dali.
-3. **Quando some:** ao parar, ao trocar de hino ou de parte e ao ligar o metrônomo. **Fica** na pausa. **Não** é oferecido durante a gravação com
-   hino. **Não** é lembrado entre sessões.
-4. **A e B** se ajustam ao compasso quando a partitura tem compassos (`compassos.ts`); sem compassos, valem o instante exato. O ajuste é da tela: o motor
-   recebe A e B já em **batidas** do hino.
-
-### Parte 1, o motor (feito, PR #618)
-- **A emenda:** o `sint.tocar` cala tudo, espera o contexto e marca o início 0,1 s à frente; reagendar ao chegar em B deixaria um vazio. Por isso as
-  voltas são agendadas **à frente, no mesmo relógio do áudio**: `vozesEmLaco(vozes, { a, b, n })` (`src/lib/reproducaoLaco.ts`, pura) monta `n`
-  voltas do trecho, recortando a nota que passa de B e começando em 0 a que atravessa A; a emenda é exata por construção.
-- **Laço sem fim, em blocos:** cada bloco cobre cerca de 2 min de música (no mínimo 2 voltas); o novo `sint.acrescentar(vozes, deslocamento)` agenda o
-  bloco seguinte na **mesma cadeia de ganhos**, sem calar nada, quando falta menos de 1 min (folga de propósito: o WebView atrasa o relógio com a tela
-  apagada). Os sons gravados já carregados no primeiro `tocar` se reaproveitam (o limite do modo leve vale igual); o sintetizador só guarda as fontes
-  dos dois últimos blocos.
-- **O tempo:** uma dobra só, `noHino`/`audivelNoHino` (`reproducaoEstado.svelte.ts`): posição = A + ((t − A) mod L). A barra, o `ponto` (karaokê e
-  partitura), a pausa e o reagendar leem por ela. `duracao` continua a do hino; com laço o hino não termina sozinho (B no fim do hino vale). A cada
-  volta, `revisaoDoPonto` sobe (a notificação do Android e a partitura só se ressincronizam por ele).
-- **Pausa** mantém o laço; andamento, tom ou instrumento mudados na pausa reagendam o laço da posição dobrada ao continuar (A e B em batidas
-  sobrevivem). Volume e silenciar valem ao vivo. Em "tudo", o trecho pode incluir a pausa de 2 s entre as partes (aceitável).
-- **A API para a tela** (`reproducao.laco`): `trecho` (`{ a, b }` em batidas, ou nulo), `definir(a, b)` (liga ou troca; se a música está fora do
-  trecho, volta ao começo dele; recusa trecho menor que meia batida), `limpar()` (desliga e segue até o fim do hino) e `desligadoPelaBusca` (sobe a
-  cada busca fora do trecho, para a tela avisar). O metrônomo e o anterior/seguinte da notificação desligam o laço porque passam por `parar` e `tocar`.
-
-### Parte 2, a tela (falta)
-- O botão de 3 estados no Player (com o ajuste ao compasso), o indicador no Miniplayer, o aviso `role=status` quando `desligadoPelaBusca` sobe, e
-  esconder o botão durante a gravação com hino (o motor não confere isso).
-
-### Critérios de aceitação
-- O trecho repete sem estalo nem silêncio perceptível na emenda, tocando ou, depois de pausar, ao continuar.
 
 ---
 

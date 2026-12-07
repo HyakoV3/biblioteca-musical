@@ -58,6 +58,7 @@ const NOMES = {
   compartilhar: "outline-share", // três pontos ligados: Enviar
   apagar: "outline-delete", // lixeira
   apagar_mesmo: "outline-delete-forever", // lixeira com X: confirmação de apagar
+  repetir: "outline-repeat", // duas setas em laço: repetir um trecho (I-16); no player o botão de marcar e desligar, no miniplayer o sinal de que o laço está ligado
   automatico: "outline-auto-mode", // duas setas em círculo com uma estrela: "o app escolhe sozinho" (a opção Automático do Ajustes, no lugar da palavra, para ganhar largura)
 };
 // Só tags de desenho: o corpo do SVG é inserido na página com {@html}, então nada além disso pode passar.

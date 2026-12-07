@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { i18n } from "#lib/i18n/index.svelte";
   import Busca from "./Busca.svelte";
   import Icone from "./Icone.svelte";
@@ -7,6 +8,8 @@
   import { reproducao } from "./reproducao.svelte";
   import { rotuloDaParte } from "./rotulo-vez";
   import { irAoGravador } from "./irAoGravador";
+  import { vigiarDesligamento } from "./lacoDoTrecho.svelte";
+  import { trechoEmSegundos } from "./lacoMarcar";
   import { formatarTempo } from "./tempo";
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
@@ -35,6 +38,18 @@
     return rotuloDaParte(p, atual.comFinal && p === atual.total);
   });
 
+  // I-16: aqui o laço só se MOSTRA (a faixa no fio da barra e o ícone de repetir no tempo); marcar e desligar ficam no Player.
+  const lacoNaBarra = $derived(atual && reproducao.laco.trecho ? trechoEmSegundos(reproducao.laco.trecho, atual.andamento) : undefined);
+  // Uma busca ou um pulo daqui para fora do trecho desligou o laço: avisa (com o Player à vista, quem avisa é ele).
+  let avisoLaco = $state("");
+  vigiarDesligamento(
+    () => reproducao.laco.desligadoPelaBusca,
+    () => {
+      avisoLaco = ""; // esvazia antes: o mesmo aviso duas vezes seguidas é lido de novo
+      void tick().then(() => (avisoLaco = visivel && atual ? t("audio.laco_aviso_desligado") : ""));
+    },
+  );
+
   /** O título da gravação leva à aba Gravador (sem recarregar a página). */
   function irAoGravadorDoMini(e: MouseEvent) {
     e.preventDefault();
@@ -58,6 +73,7 @@
       duracao={duracao}
       habilitado={duracao > 0 && estado !== "carregando"}
       aoBuscar={irPara}
+      laco={lacoNaBarra}
       rotulo={gravacao ? t("gravador.posicao", { nome: tituloDaGravacao(gravacao) }) : undefined}
       bind:previa={previaBusca}
     />
@@ -86,13 +102,18 @@
           <!-- A parte e o tempo não se partem no meio: com a linha estreita (os botões de pular ao lado), o tempo desce inteiro. -->
           <span class="tempo"
             >{#if parte}<span class="inteiro">{parte} ·</span>{" "}{/if}<span class="inteiro"
-              >{formatarTempo(previaBusca ?? decorrido)} / {formatarTempo(duracao)}</span
+              >{#if lacoNaBarra}<span class="repetindo"
+                  ><Icone nome="repetir" tamanho={14} /><span class="so-leitor"
+                    >{t("audio.laco_repetindo", { inicio: formatarTempo(lacoNaBarra.inicio), fim: formatarTempo(lacoNaBarra.fim) })}</span
+                  ></span
+                >{" "}{/if}{formatarTempo(previaBusca ?? decorrido)} / {formatarTempo(duracao)}</span
             ></span
           >
         </a>
       {/if}
       <button class="acao" onclick={parar} aria-label={t("audio.parar")}><Icone nome="stop" tamanho={24} /></button>
     </div>
+    <p class="so-leitor" role="status">{avisoLaco}</p>
   </div>
 {/if}
 
@@ -119,5 +140,7 @@
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
   }
   .inteiro { white-space: nowrap; }
+  /* O ícone de repetir (I-16) vai na cor do texto do tempo, antes dele. */
+  .repetindo { display: inline-flex; vertical-align: middle; }
   .tempo { font-size: 0.8rem; color: var(--suave); font-variant-numeric: tabular-nums; }
 </style>
