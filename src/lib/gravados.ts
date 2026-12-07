@@ -43,7 +43,8 @@ export class Gravados {
     const chave = `${id}#${voz}`;
     const antigo = this.porVoz.get(chave);
     if (antigo && !notas.every((n) => antigo.notas.has(n))) this.soltar(chave);
-    const r = this.porVoz.get(chave) ?? this.criar(Soundfont, ctx, id, chave, notas);
+    const r = this.porVoz.get(chave) ?? criarCarregado(Soundfont, { ctx, id, notas });
+    this.porVoz.set(chave, r);
     try {
       await r.inst.ready;
     } catch (e) {
@@ -77,15 +78,14 @@ export class Gravados {
   private soltarOutrosDaVoz(voz: number, id: RealistaId): void {
     for (const chave of [...this.porVoz.keys()]) if (chave.endsWith(`#${voz}`) && chave !== `${id}#${voz}`) this.soltar(chave);
   }
+}
 
-  private criar(Soundfont: typeof import("smplr").Soundfont, ctx: AudioContext, id: RealistaId, chave: string, notas: readonly number[]): Carregado {
-    const saida = ctx.createGain();
-    saida.gain.value = REALISTAS[id].ganho; // iguala o volume ao da síntese equivalente
-    // `nearest`: uma nota que ficou de fora (fora do arquivo do instrumento, por exemplo) toca a mais próxima, em vez de calar.
-    const notesToLoad = { notes: [...notas], fallback: "nearest" as const };
-    const inst = Soundfont(ctx, { instrumentUrl: urlDoRealista(id), storage: armazenamentoDoSmplr, destination: saida, volume: 100, notesToLoad });
-    const r = { inst, saida, notas: new Set(notas) };
-    this.porVoz.set(chave, r);
-    return r;
-  }
+/** Cria o instrumento do `id` ligado a uma saída própria, com só as `notas` pedidas. */
+function criarCarregado(Soundfont: typeof import("smplr").Soundfont, { ctx, id, notas }: { ctx: AudioContext; id: RealistaId; notas: readonly number[] }): Carregado {
+  const saida = ctx.createGain();
+  saida.gain.value = REALISTAS[id].ganho; // iguala o volume ao da síntese equivalente
+  // `nearest`: uma nota que ficou de fora (fora do arquivo do instrumento, por exemplo) toca a mais próxima, em vez de calar.
+  const notesToLoad = { notes: [...notas], fallback: "nearest" as const };
+  const inst = Soundfont(ctx, { instrumentUrl: urlDoRealista(id), storage: armazenamentoDoSmplr, destination: saida, volume: 100, notesToLoad });
+  return { inst, saida, notas: new Set(notas) };
 }

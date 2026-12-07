@@ -45,6 +45,12 @@ describe("ReproducaoDeGravacao", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     p = new ReproducaoDeGravacao({ blob, criarAudio: () => audio as unknown as HTMLAudioElement, pararOutros });
   });
+  /** Toca uma gravação de 7 s cujo `<audio>` não informa a duração (`Infinity`): começa o truque de correção. */
+  const tocarWebmSemDuracao = async () => {
+    await p.tocar(meta("a", 7));
+    audio.duration = Infinity;
+    audio.dispatchEvent(new Event("loadedmetadata"));
+  };
 
   it("tocar cala os outros sons, lê o arquivo e passa a tocar com a duração do registro", async () => {
     await p.tocar(meta("a", 42));
@@ -103,9 +109,7 @@ describe("ReproducaoDeGravacao", () => {
   });
 
   it("duração infinita (WebM sem duração): usa meta.segundos e o truque ignora os eventos falsos", async () => {
-    await p.tocar(meta("a", 7));
-    audio.duration = Infinity;
-    audio.dispatchEvent(new Event("loadedmetadata"));
+    await tocarWebmSemDuracao();
     expect(audio.currentTime).toBe(1e101);
     expect(p.duracao).toBe(7);
     // o motor dispara timeupdate e pause falsos durante o truque
@@ -155,9 +159,7 @@ describe("ReproducaoDeGravacao", () => {
   });
 
   it("pausar durante a correção da duração vale, e um salto pedido nela é aplicado depois", async () => {
-    await p.tocar(meta("a", 7));
-    audio.duration = Infinity;
-    audio.dispatchEvent(new Event("loadedmetadata"));
+    await tocarWebmSemDuracao();
     p.alternar();
     expect(p.estado).toBe("pausado");
     p.irPara(3);
@@ -170,9 +172,7 @@ describe("ReproducaoDeGravacao", () => {
   });
 
   it("soltar a gravação cancela a correção dela: o timeupdate da próxima não é afetado", async () => {
-    await p.tocar(meta("a", 7));
-    audio.duration = Infinity;
-    audio.dispatchEvent(new Event("loadedmetadata"));
+    await tocarWebmSemDuracao();
     p.parar();
     audio.currentTime = 5;
     audio.dispatchEvent(new Event("timeupdate"));

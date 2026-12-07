@@ -14,15 +14,8 @@ import type { MetaGravacao, Mudancas } from "./gravacoes-registros";
 
 export type { MetaGravacao, Mudancas, Pagina, Posicao, Resumo, SessaoAberta } from "./gravacoes-registros";
 export { TAMANHO_DA_PAGINA } from "./gravacoes-consultas";
+export { formatarData } from "./gravacoes-data";
 export { BANCO, ESPERA_AO_ABRIR_MS, LIMITE_PARA_GUARDAR_MS, LimiteEstourado, TENTATIVAS_DE_ABRIR, comLimite } from "./gravacoes-banco";
-
-/** "17/11 10:46" (dia e mês na ordem do idioma, mais hora e minuto); com `comAno`, "17/11/2025 10:46". */
-export function formatarData(criadaEm: number, { idioma, comAno = false }: { idioma: string; comAno?: boolean }): string {
-  if (!Number.isFinite(criadaEm)) return "";
-  const opcoes: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false };
-  if (comAno) opcoes.year = "numeric";
-  return new Intl.DateTimeFormat(idioma, opcoes).format(new Date(criadaEm));
-}
 
 /** Aplica as mudanças aos ids dentro da transação (os que já não existem ficam de fora). Só se espera pedidos do IndexedDB aqui. */
 async function atualizarIdsNa(t: IDBTransaction, { ids, mudancas }: { ids: readonly string[]; mudancas: Mudancas }): Promise<MetaGravacao[]> {

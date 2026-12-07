@@ -43,7 +43,7 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
    */
   async recuperarSessoes(excluir: readonly string[] = []): Promise<MetaGravacao[]> {
     const banco = await this.banco();
-    const sessoes = (await transacao(banco, ["sessoes"], "readonly", (t) => pedido(t.objectStore("sessoes").getAll()))) as SessaoAberta[];
+    const sessoes = await sessoesAbertas(banco);
     const recuperadas: MetaGravacao[] = [];
     for (const s of sessoes) {
       if (excluir.includes(s.id) || this.encerradas.has(s.id)) continue;
@@ -64,13 +64,8 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
   }
 
   private async recuperarUma(banco: IDBDatabase, s: SessaoAberta): Promise<MetaGravacao | null> {
-    const faixa = faixaDaSessao(s.id);
-    const pedacos = (await transacao(banco, ["pedacos"], "readonly", (t) => pedido(t.objectStore("pedacos").getAll(faixa)))) as { dados: ArrayBuffer }[];
-    const blob = new Blob(
-      pedacos.map((p) => p.dados),
-      { type: s.tipo },
-    );
-    const meta = blob.size > 0 ? metaRecuperada(s, { pedacos: pedacos.length, bytes: blob.size }) : null;
+    const { blob, pedacos } = await juntarPedacos(banco, s);
+    const meta = blob.size > 0 ? metaRecuperada(s, { pedacos, bytes: blob.size }) : null;
     const dados = meta ? await blob.arrayBuffer() : null;
     const arquivo = meta && dados ? { meta, dados } : null;
     // Numa transação só: a gravação entra e a sessão sai (ou nada muda, e a próxima abertura tenta de novo).
@@ -81,4 +76,20 @@ export class SessoesDasGravacoes extends ConsultasDasGravacoes {
     this.encerradas.add(s.id);
     return meta;
   }
+}
+
+/** Os registros das sessões que estão abertas no banco. */
+async function sessoesAbertas(banco: IDBDatabase): Promise<SessaoAberta[]> {
+  return (await transacao(banco, ["sessoes"], "readonly", (t) => pedido(t.objectStore("sessoes").getAll()))) as SessaoAberta[];
+}
+
+/** Os pedaços de uma sessão, na ordem, juntados num arquivo (do tipo da sessão); devolve também quantos eram. */
+async function juntarPedacos(banco: IDBDatabase, s: SessaoAberta): Promise<{ blob: Blob; pedacos: number }> {
+  const faixa = faixaDaSessao(s.id);
+  const guardados = (await transacao(banco, ["pedacos"], "readonly", (t) => pedido(t.objectStore("pedacos").getAll(faixa)))) as { dados: ArrayBuffer }[];
+  const blob = new Blob(
+    guardados.map((p) => p.dados),
+    { type: s.tipo },
+  );
+  return { blob, pedacos: guardados.length };
 }

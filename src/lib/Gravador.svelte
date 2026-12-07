@@ -7,8 +7,7 @@
   import FiltrosGravacoes from "./FiltrosGravacoes.svelte";
   import BarraDeLote from "./BarraDeLote.svelte";
   import GravacaoNaoGuardada from "./GravacaoNaoGuardada.svelte";
-  import { formatarTamanho, formatarTempo, type Gravacao, type MotivoDoErro } from "./gravador";
-  import { gravacoes, type MetaGravacao } from "./gravacoes";
+  import { formatarTamanho, formatarTempo, type MotivoDoErro } from "./gravador";
   import { PAGINA, SEM_FILTRO, agrupar, filtrar, janela, resumir, type Consulta, type Grupo } from "./organizar";
   import { i18n } from "./i18n/index.svelte";
   import { emCurso, type Resultado } from "./gravacaoEmCurso.svelte";
@@ -19,6 +18,8 @@
   import { criarChaveDe } from "./gravadorChave";
   import { focarItem } from "./gravadorFoco";
   import { ListaDeGravacoes } from "./gravadorLista.svelte";
+  import { NaoGuardadaNaTela } from "./gravadorNaoGuardada.svelte";
+  import { renovarComOTempo } from "./gravadorRelogio";
   import { calcularFixadas, montarLinhas, ordemDaTela, rotuloDoGrupo, type Fixada } from "./gravadorLinhas";
 
   // A aba Gravador (I-03, primeira versão): grava o microfone, ouve de volta e descarta. Nada sai do aparelho. A permissão de microfone é pedida só
@@ -37,11 +38,6 @@
   let filtro = $state<FiltroDeRuido>(lerFiltroDeRuido());
   /** O filtro escolhido não pôde ser ligado na última gravação e ela foi feita sem filtro: a tela avisa. */
   let filtroFalhou = $state<FiltroDeRuido | null>(null);
-  /** Só existe quando a gravação NÃO pôde ser guardada (cota cheia, armazenamento indisponível): fica na tela para a pessoa ouvir antes de perder. */
-  let gravacao = $state<Gravacao | null>(null);
-  /** A sessão de recuperação da gravação que está na tela sem ter sido guardada (some se a pessoa a descarta). */
-  let sessaoDaGravacao: Promise<string | null> | null = null;
-  let erroGuardar = $state(false);
   let erro = $state<MotivoDoErro | null>(null);
   /** Busca e filtro de origem (limpos ao sair e ao reabrir: não são lembrados). */
   let consulta = $state<Consulta>({ ...SEM_FILTRO });
@@ -50,10 +46,11 @@
   /** O "agora" dos grupos por dia (Hoje, Ontem...): renovado ao voltar à aba e a cada minuto, para "Hoje" não ficar errado depois da meia-noite. */
   let agora = $state(Date.now());
 
-
   // ---- achar, filtrar e paginar (I-39) ----
   // O estado e as ações da lista moram em `gravadorLista.svelte.ts`; a ordem da tela (para o foco) vem das linhas derivadas abaixo.
   const lista: ListaDeGravacoes = new ListaDeGravacoes(() => ordemDaTela(fixadas, naJanela));
+  /** A gravação que não pôde ser guardada e fica na tela para ouvir (ver `gravadorNaoGuardada.svelte.ts`). */
+  const naoGuardada = new NaoGuardadaNaTela(lista);
   /** Quantidade e espaço, derivados da lista na memória (e não de um cursor no banco a cada mudança). */
   const resumo = $derived(resumir(lista.todas));
   const chaveDe = criarChaveDe((k, p) => t(k as Parameters<typeof t>[0], p), () => i18n.idioma);
@@ -65,26 +62,13 @@
   const consultaAtiva = $derived(consulta.filtro !== "todas" || consulta.busca.trim() !== "");
   const rotulo = (g: Grupo) => rotuloDoGrupo(g, { hoje: t("gravador.grupo_hoje"), ontem: t("gravador.grupo_ontem"), semana: t("gravador.grupo_semana"), idioma: i18n.idioma });
 
-  function descartar() {
-    if (gravacao) URL.revokeObjectURL(gravacao.url);
-    gravacao = null;
-    sessaoDaGravacao = null;
-    erroGuardar = false; // o aviso de "não pôde guardar" era sobre esta gravação
-  }
-
-  /** A PESSOA descartou a gravação que não pôde ser guardada (o botão, ou começar outra): a sessão de recuperação dela também sai, senão a gravação voltaria na próxima abertura do app. */
-  function descartarPorEscolha() {
-    emCurso.esquecerSessao(sessaoDaGravacao);
-    descartar();
-  }
-
   /** Começar ou parar: o ciclo de vida da gravação mora em `emCurso`; aqui se limpa a tela antes de começar e se mostra o que ele conta. */
   async function alternar() {
     if (emCurso.ocupado) return;
     if (!emCurso.gravando) {
       erro = null;
       filtroFalhou = null;
-      descartarPorEscolha();
+      naoGuardada.descartarPorEscolha();
       gravacaoTocando.parar(); // uma gravação da lista que tocava também: o alto-falante entraria na nova
     }
     const r = await emCurso.alternar(filtro);
@@ -102,37 +86,10 @@
 
   /** Como a gravação terminou: guardada (entra no topo da lista), vazia (erro) ou não guardada (fica na tela para a pessoa ouvir antes de perder). */
   function aoTerminar(r: Resultado) {
-    descartar(); // uma gravação não guardada anterior, se ainda estava na tela, não fica com a URL presa
+    naoGuardada.descartar(); // uma gravação não guardada anterior, se ainda estava na tela, não fica com a URL presa
     if (r.tipo === "vazia") erro = "falhou";
     else if (r.tipo === "guardada") lista.inserir(r.meta);
-    else manterNaTela(r);
-  }
-
-  /** A gravação não coube no armazenamento: fica na tela para ouvir, e a escrita atrasada, se terminar, a leva para a lista. */
-  function manterNaTela(r: Extract<Resultado, { tipo: "nao-guardada" }>) {
-    const nova = r.gravacao;
-    erroGuardar = true;
-    gravacao = nova;
-    sessaoDaGravacao = r.sessao;
-    void r.depois.then(
-      (meta) => aoGuardarDepois(nova, meta),
-      () => {},
-    );
-  }
-
-  const ignorar = () => {};
-
-  /** Se a escrita terminar depois do limite, a gravação JÁ está guardada: a lista e a contagem precisam saber (ou, se a pessoa já a descartou, ela é apagada de volta). */
-  function aoGuardarDepois(nova: Gravacao, meta: MetaGravacao) {
-    console.warn("gravador: a gravação foi guardada depois do limite de espera");
-    if (lista.destruida) return;
-    if (gravacao !== nova) {
-      void gravacoes.apagar(meta.id).catch(ignorar);
-      return;
-    }
-    lista.inserir(meta);
-    erroGuardar = false;
-    descartar();
+    else naoGuardada.manter(r);
   }
 
   /** Mudou a busca ou o filtro: volta à primeira página e a "nova" deixa de ser fixada. */
@@ -170,15 +127,7 @@
     // A gravação da lista que toca SEGUE ao trocar de aba (o miniplayer a mostra): o som é do player global (I-40).
   });
   // Os grupos por dia usam o "agora": renova ao voltar à aba e a cada minuto.
-  $effect(() => {
-    const renovar = () => (agora = Date.now());
-    const id = setInterval(renovar, 60_000);
-    document.addEventListener("visibilitychange", renovar);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", renovar);
-    };
-  });
+  $effect(() => renovarComOTempo(() => (agora = Date.now())));
   onMount(() => {
     emCurso.aoTerminar = aoTerminar;
     emCurso.guardada = false; // a lista (lida do armazenamento logo abaixo) já mostra a gravação que foi guardada na tela do hino
@@ -192,7 +141,7 @@
   onDestroy(() => {
     lista.destruir();
     emCurso.aoDesmontarATela(); // com o serviço do Android a gravação SEGUE; sem ele, para e guarda
-    descartar();
+    naoGuardada.descartar();
   });
 </script>
 
@@ -216,13 +165,13 @@
   {#if filtroFalhou}<Aviso tipo="info">{t("gravador.erro_filtro", { filtro: t(`gravador.ruido_tec_${filtroFalhou}`) })}</Aviso>{/if}
 
   {#if erro}<Aviso tipo="erro">{t(textoDoErroDeGravar[erro])}</Aviso>{/if}
-  {#if erroGuardar}<Aviso tipo="erro">{t("gravador.erro_guardar")}</Aviso>{/if}
+  {#if naoGuardada.erroGuardar}<Aviso tipo="erro">{t("gravador.erro_guardar")}</Aviso>{/if}
 
   <!-- Só para o leitor de tela: começou e terminou (não anuncia o tempo segundo a segundo). -->
   {#if gravando && semSom}<Aviso tipo="info"><span id="sem-som">{t("gravador.sem_som")}</span></Aviso>{/if}
-  <p class="so-leitor" role="status">{#if gravando}{ouviu ? t("gravador.recebendo") : t("gravador.gravando")}{:else if gravacao}{t("gravador.pronta", { tempo: formatarTempo(gravacao.segundos) })}{/if}</p>
+  <p class="so-leitor" role="status">{#if gravando}{ouviu ? t("gravador.recebendo") : t("gravador.gravando")}{:else if naoGuardada.gravacao}{t("gravador.pronta", { tempo: formatarTempo(naoGuardada.gravacao.segundos) })}{/if}</p>
 
-  {#if gravacao}<GravacaoNaoGuardada {gravacao} aoDescartar={descartarPorEscolha} />{/if}
+  {#if naoGuardada.gravacao}<GravacaoNaoGuardada gravacao={naoGuardada.gravacao} aoDescartar={() => naoGuardada.descartarPorEscolha()} />{/if}
 
   <section class="guardadas" aria-labelledby="titulo-guardadas">
     <div class="cabeca">

@@ -2,6 +2,9 @@
 // É só o encanamento: quem sabe o que cada depósito guarda é `gravacoes.ts`. O formato do banco (nome, versão, depósitos, chaves, índice) não pode mudar: é o que está no aparelho.
 
 import { rastro } from "./gravador";
+import { comLimite } from "./gravacoes-limite";
+
+export { LimiteEstourado, comLimite } from "./gravacoes-limite";
 
 export const BANCO = "bm-gravacoes";
 // Versão 2 (AND-002): `sessoes` e `pedacos`, onde a gravação em curso vai sendo guardada, um pedaço por vez, para sobreviver à queda do app.
@@ -31,6 +34,16 @@ function desistir(t: IDBTransaction, falha: (e: unknown) => void, e: unknown): v
   }
 }
 
+/** Chama `fn` com a transação. Um erro síncrono no meio (um valor que não pode ser guardado) também desfaz o que já foi pedido: aí não há o que esperar (nulo). */
+function rodar<T>(t: IDBTransaction, fn: (t: IDBTransaction) => Promise<T> | T, falha: (e: unknown) => void): Promise<T> | null {
+  try {
+    return Promise.resolve(fn(t));
+  } catch (e) {
+    desistir(t, falha, e);
+    return null;
+  }
+}
+
 /** Roda `fn` numa transação e devolve o que ela devolver DEPOIS de a transação terminar de verdade (confirmada); qualquer erro ou cota estourada rejeita. */
 export function transacao<T>(banco: IDBDatabase, lojas: string[], modo: IDBTransactionMode, fn: (t: IDBTransaction) => Promise<T> | T): Promise<T> {
   return new Promise((ok, falha) => {
@@ -39,37 +52,11 @@ export function transacao<T>(banco: IDBDatabase, lojas: string[], modo: IDBTrans
     t.oncomplete = () => ok(resultado);
     t.onerror = () => falha(t.error ?? new Error("falha no armazenamento"));
     t.onabort = () => falha(t.error ?? new Error("transação cancelada"));
-    let devolvido: Promise<T> | T;
-    try {
-      devolvido = fn(t);
-    } catch (e) {
-      return desistir(t, falha, e); // um erro síncrono no meio (um valor que não pode ser guardado) também desfaz o que já foi pedido
-    }
-    Promise.resolve(devolvido).then(
+    rodar(t, fn, falha)?.then(
       (r) => (resultado = r),
       (e) => desistir(t, falha, e),
     );
   });
-}
-
-/** O prazo de `comLimite` acabou (a escrita pode ainda terminar): um erro próprio, para quem trata não precisar comparar o texto da mensagem. */
-export class LimiteEstourado extends Error {
-  constructor(motivo: string) {
-    super(motivo);
-    this.name = "LimiteEstourado";
-  }
-}
-
-/**
- * Espera `promessa`, mas rejeita com `motivo` se ela não terminar em `ms`. Uma escrita no IndexedDB que nunca confirma (visto só no CI) deixaria a tela esperando para
- * sempre, sem erro e sem a gravação; assim a tela mostra o erro e deixa a gravação ao alcance (ouvir e enviar). O temporizador é desfeito quando a promessa termina.
- */
-export function comLimite<T>(promessa: Promise<T>, { ms, motivo }: { ms: number; motivo: string }): Promise<T> {
-  let relogio: ReturnType<typeof setTimeout> | undefined;
-  const estouro = new Promise<never>((_, falha) => {
-    relogio = setTimeout(() => falha(new LimiteEstourado(motivo)), ms);
-  });
-  return Promise.race([promessa, estouro]).finally(() => clearTimeout(relogio));
 }
 
 const CHAVE_ID = { keyPath: "id" };

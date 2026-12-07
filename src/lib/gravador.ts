@@ -3,10 +3,9 @@
 // (reexportadas aqui) e se testa no Vitest; o resto liga a API do navegador (`getUserMedia` e `MediaRecorder`), que no WebView do Android depende de o
 // aplicativo ter a permissão de microfone.
 
-import { FILTRO_PADRAO, TAXA_NEURAL, ehNeural, type FiltroDeRuido } from "./filtroDeRuido";
-import { ligarFiltroNeural, desligarNos, type NosDoFiltro } from "./filtroNeuralNoGravador";
+import { FILTRO_PADRAO, type FiltroDeRuido } from "./filtroDeRuido";
+import { CapturaDoMicrofone, exigirSuporteAGravacao } from "./gravadorCaptura";
 import { criarRecorder, guardarPedaco, ligarOuvintes, pararEEntregar, pararSemAvisar, rastro } from "./recorderDoGravador";
-import { MedidorDoGravador } from "./medidorDoGravador";
 
 export * from "./gravadorTexto";
 export * from "./nivelDeSom";
@@ -21,12 +20,8 @@ export type Gravacao = { url: string; blob: Blob; tipo: string; bytes: number; s
  * ganho automático desligados) para o som sair como foi tocado ou cantado. Quem usa deve evitar chamadas ao mesmo tempo (a tela ignora toques
  * enquanto um pedido ou uma parada está em andamento).
  */
-export class Gravador {
-  private fluxo: MediaStream | null = null;
+export class Gravador extends CapturaDoMicrofone {
   private gravador: MediaRecorder | null = null;
-  private readonly medidor = new MedidorDoGravador();
-  /** O filtro neural no caminho do microfone (fonte, filtro e destino), quando há: o gravador grava a saída do destino. */
-  private nos: NosDoFiltro | null = null;
   private pedacos: Blob[] = [];
   private inicio = 0;
   /** Quando a gravação terminou (por `parar` ou porque a trilha do microfone acabou); 0 enquanto grava. */
@@ -49,19 +44,10 @@ export class Gravador {
   async iniciar(opcoes: { filtro?: FiltroDeRuido } = {}): Promise<FiltroDeRuido> {
     if (this.gravando) return "desligado";
     const filtro = opcoes.filtro ?? FILTRO_PADRAO;
-    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw new DOMException("sem gravação", "NotSupportedError");
-    // O contexto do medidor nasce AGORA, no toque (o navegador só deixa o áudio iniciar depois de um gesto), e não depois da espera pela permissão.
-    this.medidor.abrir(ehNeural(filtro) ? TAXA_NEURAL : undefined);
+    exigirSuporteAGravacao();
     try {
-      this.fluxo = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: false, noiseSuppression: filtro === "android", autoGainControl: false, channelCount: 1 },
-      });
-    } catch (e) {
-      this.soltar();
-      throw e;
-    }
-    try {
-      return await this.comecar(this.fluxo, filtro);
+      const mic = await this.abrirMicrofone(filtro);
+      return await this.comecar(mic, filtro);
     } catch (e) {
       this.soltar();
       throw e;
@@ -70,16 +56,7 @@ export class Gravador {
 
   /** Com o microfone na mão, monta o caminho do som, cria o gravador e começa. Devolve o filtro de fato aplicado. */
   private async comecar(mic: MediaStream, filtro: FiltroDeRuido): Promise<FiltroDeRuido> {
-    // O que o gravador grava: o microfone direto, ou a saída do filtro neural.
-    let aGravar: MediaStream = mic;
-    let aplicado: FiltroDeRuido = filtro;
-    if (ehNeural(filtro)) {
-      const ligado = await this.ligarFiltro(filtro, mic);
-      if (this.fluxo !== mic) throw new DOMException("cancelado", "AbortError"); // `soltar` aconteceu enquanto o filtro carregava
-      if (ligado) aGravar = ligado;
-      else aplicado = "desligado";
-    }
-    if (!this.nos) this.medidor.ligarNoFluxo(mic);
+    const { aGravar, aplicado } = await this.ligarCaminho(mic, filtro);
     const { recorder, preferido } = criarRecorder(aGravar);
     this.gravador = recorder;
     this.tipo = recorder.mimeType || preferido || "";
@@ -92,34 +69,10 @@ export class Gravador {
     return aplicado;
   }
 
-  /** Põe o filtro neural entre o microfone e o gravador. Devolve o fluxo filtrado, ou nulo se não deu: aí a gravação segue sem filtro. O medidor passa a ler a saída do filtro. */
-  private async ligarFiltro(qual: "rnnoise" | "gtcrn", mic: MediaStream): Promise<MediaStream | null> {
-    const ctx = this.medidor.contexto;
-    // `soltar` durante a carga troca o fluxo ou o contexto: o filtro então não fica ligado.
-    const nos = await ligarFiltroNeural(ctx, { mic: this.fluxo, qual, valido: () => this.fluxo === mic && this.medidor.contexto === ctx });
-    if (!nos) return null;
-    this.nos = nos;
-    this.medidor.ligarEm(nos.filtro);
-    return nos.destino.stream;
-  }
-
   /** A gravação parou sozinha (o sistema tirou o microfone, o gravador deu erro ou o contexto de áudio parou): marca o fim e avisa. */
   private interrompida(): void {
     if (this.fim === 0) this.fim = performance.now();
     this.aoInterromper?.();
-  }
-
-  /**
-   * O medidor está funcionando (há analisador e o contexto de áudio está rodando). Sem ele, `nivel()` devolve sempre 0, e quem usa NÃO deve tirar
-   * disso a conclusão de que "não há som": o aviso de "sem som" só vale com o medidor ativo.
-   */
-  get medidorAtivo(): boolean {
-    return this.medidor.ativo;
-  }
-
-  /** O nível do microfone agora, de 0 a 1 (0 se o medidor não está disponível). */
-  nivel(): number {
-    return this.medidor.nivel();
   }
 
   /** Para e entrega o arquivo (ou nulo se não chegou nada). Também entrega o que foi gravado até aqui se a gravação já tinha parado sozinha. O microfone é devolvido ao aparelho. */
@@ -152,13 +105,9 @@ export class Gravador {
 
   /** Devolve o microfone ao aparelho (apaga o ícone de gravação do Android), esquece o gravador e os pedaços. */
   soltar(): void {
-    this.fluxo?.getTracks().forEach((t) => t.stop());
-    this.fluxo = null;
+    this.soltarCaptura();
     if (this.gravador) pararSemAvisar(this.gravador);
     this.gravador = null;
     this.pedacos = [];
-    if (this.nos) desligarNos(this.nos.fonte, this.nos.filtro);
-    this.nos = null;
-    this.medidor.fechar();
   }
 }
