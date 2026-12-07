@@ -29,11 +29,32 @@ function comandosDoRust(): Map<string, string[]> {
       .map((p) => p.trim())
       .filter(Boolean)
       .map((p) => ({ nome: p.split(":")[0].trim(), tipo: p.slice(p.indexOf(":") + 1).trim() }))
-      .filter((p) => !/AppHandle|WebviewWindow|Window|State</.test(p.tipo))
+      .filter((p) => !/AppHandle|WebviewWindow|Webview|Window|State</.test(p.tipo))
       .map((p) => camel(p.nome));
     mapa.set(nome, params);
   }
   return mapa;
+}
+
+// As chaves de primeiro nível do objeto de argumentos (`texto` na posição logo depois do `{`): o que está dentro de um objeto, lista ou chamada aninhada fica de fora.
+function chavesDeTopo(texto: string, inicio: number): string[] {
+  const chaves: string[] = [];
+  let nivel = 0;
+  let atual = "";
+  for (let i = inicio; i < texto.length; i++) {
+    const c = texto[i]!;
+    if (nivel === 0 && (c === "}" || c === ",")) {
+      const chave = atual.trim().split(/[:\s]/)[0];
+      if (chave) chaves.push(chave);
+      atual = "";
+      if (c === "}") break;
+      continue;
+    }
+    if ("{[(".includes(c)) nivel++;
+    else if ("}])".includes(c)) nivel--;
+    atual += c;
+  }
+  return chaves;
 }
 
 // Do lado do app: cada chamada `invoke<...>("nome", { chaves })`.
@@ -41,12 +62,9 @@ function chamadasDoApp(): { arquivo: string; nome: string; chaves: string[] }[] 
   const saida: { arquivo: string; nome: string; chaves: string[] }[] = [];
   for (const arquivo of arquivosTs("src")) {
     const texto = ler(arquivo);
-    for (const m of texto.matchAll(/\binvoke(?:<[^>]*>)?\(\s*"([a-z_]+)"\s*(?:,\s*\{([^}]*)\})?/g)) {
-      const chaves = (m[2] ?? "")
-        .split(",")
-        .map((c) => c.trim().split(/[:\s]/)[0])
-        .filter(Boolean);
-      saida.push({ arquivo, nome: m[1], chaves });
+    for (const m of texto.matchAll(/\binvoke(?:<[^>]*>)?\(\s*"([a-z_]+)"\s*(?:,\s*\{)?/g)) {
+      const abre = m[0].endsWith("{") ? m.index! + m[0].length : -1;
+      saida.push({ arquivo, nome: m[1], chaves: abre < 0 ? [] : chavesDeTopo(texto, abre) });
     }
   }
   return saida;
