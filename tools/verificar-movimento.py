@@ -30,9 +30,9 @@ def sem_comentarios(texto):
     return COMENTARIO.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), texto)
 
 
-def _tratar_marca(css, marca, destino):
-    """Abre (`{`) ou fecha (`}`) um bloco; o `;` não faz nada. `marca` = (achado, fim da marca anterior); `destino` = (pilha, blocos prontos)."""
-    achado, ultimo = marca
+def _tratar_marca(marca, destino):
+    """Abre (`{`) ou fecha (`}`) um bloco; o `;` não faz nada. `marca` = (css, achado, fim da marca anterior); `destino` = (pilha, blocos prontos)."""
+    css, achado, ultimo = marca
     pilha, res = destino
     i = achado.start()
     if achado.group() == "{":
@@ -46,8 +46,8 @@ def blocos(css):
     """Lista de (inicio, fim, cabecalho) de cada bloco { ... }."""
     marcas = list(re.finditer(r"[{};]", css))
     pilha, res = [], []
-    for marca in zip(marcas, [0] + [m.end() for m in marcas]):
-        _tratar_marca(css, marca, (pilha, res))
+    for achado, ultimo in zip(marcas, [0] + [m.end() for m in marcas]):
+        _tratar_marca((css, achado, ultimo), (pilha, res))
     return res
 
 
