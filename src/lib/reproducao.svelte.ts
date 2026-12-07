@@ -3,7 +3,8 @@
 import type { Hino } from "./biblioteca.svelte";
 import { continuar, irPara } from "./reproducaoAgenda.svelte";
 import { pausar, tocar } from "./reproducaoTocar.svelte";
-import { config, configs, est, parar, sint } from "./reproducaoEstado.svelte";
+import { audivelNoHino, config, configs, est, parar, sint } from "./reproducaoEstado.svelte";
+import { laco } from "./reproducaoLacoComandos.svelte";
 import { efetivo, parteTocandoDe, pontoDoHino, type Parte, type Ponto } from "./reproducaoPlano";
 import { destinoDoPulo, pularParte, pulaPartes } from "./reproducaoPulo.svelte";
 
@@ -46,7 +47,7 @@ function limpar() {
  * hino `numero` não é o que está tocando ou pausado. Não é reativo: quem chama lê a cada quadro.
  */
 function ponto(numero: number): Ponto | null {
-  return pontoDoHino({ atual: est.atual, estado: est.estado, numero }, () => sint.audivel());
+  return pontoDoHino({ atual: est.atual, estado: est.estado, numero }, audivelNoHino);
 }
 
 export const reproducao = {
@@ -82,6 +83,12 @@ export const reproducao = {
   set painelNumero(v: number | null) {
     est.painelNumero = v;
   },
+  /**
+   * I-16, o laço (API estável para a tela): `laco.trecho` é o trecho que repete, `{ a, b }` em BATIDAS do hino (a régua das notas e de `compassos.ts`),
+   * ou nulo; liga com `laco.definir(a, b)` e desliga com `laco.limpar()`. Some sozinho ao parar, ao tocar outra parte ou hino (o metrônomo e a
+   * notificação passam por esses) e numa busca fora do trecho (aí `laco.desligadoPelaBusca` sobe, para a tela avisar). Fica na pausa; não é lembrado.
+   */
+  laco,
   config,
   tocar,
   pausar,

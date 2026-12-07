@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { PADRAO } from "../src/lib/instrumentos";
 import { Sintetizador, notasAPartirDe, type Voz } from "../src/lib/sintetizador";
+import { deslocarVozes, vozesEmLaco } from "../src/lib/reproducaoLaco";
 import { FakeCtx, interno, notas, op, reg, tocandoComSuspensoesZeradas, vozes } from "./apoio-sintetizador";
 
 describe("notasAPartirDe (função pura)", () => {
@@ -211,3 +212,38 @@ describe("Sintetizador", () => {
   });
 });
 
+
+// I-16: o laço agenda as voltas à frente, no MESMO relógio do áudio. Trecho de 4 a 12 (L = 8 batidas = 4 s a 120 bpm), 2 voltas por bloco.
+describe("Sintetizador.acrescentar (laço)", () => {
+  const trecho = { a: 4, b: 12 };
+  const tocarBloco = async () => {
+    const s = new Sintetizador();
+    const bloco = vozesEmLaco(vozes, { ...trecho, n: 2 });
+    await s.tocar(deslocarVozes(bloco, trecho.a), op(120), { aPartirDe: trecho.a });
+    return { s, bloco };
+  };
+  const inicios = (de: number) => reg.osc.slice(de).map((o) => o.t0 ?? NaN);
+
+  it("o primeiro som do bloco seguinte cai exatamente em início + 2·L, sem lacuna nem reagendar", async () => {
+    const { s, bloco } = await tocarBloco();
+    const antes = reg.osc.length;
+    expect(Math.min(...inicios(0))).toBeCloseTo(0.1); // ATRASO_INICIAL
+    s.acrescentar(bloco, trecho.a + 2 * 8);
+    expect(Math.min(...inicios(antes))).toBeCloseTo(0.1 + 2 * 8 * 0.5);
+    const segundo = reg.osc.length;
+    s.acrescentar(bloco, trecho.a + 4 * 8);
+    expect(Math.min(...inicios(segundo))).toBeCloseTo(0.1 + 4 * 8 * 0.5);
+    expect(reg.ctxs).toHaveLength(1);
+  });
+
+  it("só guarda as fontes dos dois últimos blocos, e depois de parar não agenda nada", async () => {
+    const { s, bloco } = await tocarBloco();
+    const porBloco = interno(s).fontes.length;
+    for (let k = 1; k <= 4; k++) s.acrescentar(bloco, trecho.a + 2 * 8 * k);
+    expect(interno(s).fontes).toHaveLength(2 * porBloco);
+    s.parar();
+    const antes = reg.osc.length;
+    s.acrescentar(bloco, 100);
+    expect(reg.osc.length).toBe(antes);
+  });
+});

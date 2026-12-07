@@ -5,6 +5,7 @@
 import { agendarVozes, calarFontes, carregarGravados, montarCadeia } from "./sintetizadorApoio";
 import { RelogioDoSintetizador, type Partida } from "./sintetizadorContexto";
 import type { Cena, Nota, Opcoes, Voz } from "./agendamento";
+import type { InstrumentoGravado } from "./gravados";
 
 export { agendarNota, frequencia } from "./sintese-nota";
 export { notasAPartirDe, type Nota, type Opcoes, type Voz } from "./agendamento";
@@ -20,6 +21,11 @@ export class Sintetizador extends RelogioDoSintetizador {
   private fontes: AudioScheduledSourceNode[] = [];
   /** De onde veio o som de cada voz no último `tocar`: "gravado" se o instrumento gravado carregou, "sintetizado" se não (inclusive quando a carga falhou e a voz caiu na síntese). */
   private origensAtuais: ("sintetizado" | "gravado")[] = [];
+  /** O pedido do último `tocar` (relógio, ajustes, início) e os gravados que ele carregou: `acrescentar` agenda mais notas nele. Nulo depois de calar. */
+  private cena: Cena | null = null;
+  private reaisDaCena: (InstrumentoGravado | null)[] = [];
+  /** Onde, em `fontes`, começa o último bloco acrescentado: o anterior a ele já terminou e sai da lista (não segura nós parados na memória). */
+  private inicioDoUltimoBloco = 0;
 
   /**
    * Agenda e começa a tocar. Devolve a duração total do hino em segundos, no andamento pedido (contando também o
@@ -39,9 +45,27 @@ export class Sintetizador extends RelogioDoSintetizador {
     this.origensAtuais = reais.map((r) => (r ? "gravado" : "sintetizado"));
     this.inicio = ctx.currentTime + ATRASO_INICIAL;
     const cena: Cena = { ctx, opcoes, aPartirDe, seg, inicio: this.inicio, ondas: this.ondas };
+    this.cena = cena;
+    this.reaisDaCena = reais;
 
     const fim = agendarVozes({ cena, vozes, reais, ganhos, registro: { fontes: this.fontes, reaisAtivos: this.reaisAtivos } });
     return this.base + fim;
+  }
+
+  /**
+   * I-16 (laço): agenda mais notas no MESMO agendamento do último `tocar` (mesma cadeia de ganhos, mesmos ajustes, mesmo relógio), sem calar nada
+   * do que já soa. As notas de `vozes` (em batidas, a partir de 0) entram a partir da batida `deslocamento` do hino, na régua do `tocar`: a emenda
+   * com o que já estava agendado é exata. As vozes vêm na mesma ordem do `tocar`. Sem `tocar` ativo (parado), não faz nada.
+   */
+  acrescentar(vozes: Voz[], deslocamento: number): void {
+    const cena = this.cena;
+    if (!cena) return;
+    this.fontes = this.fontes.slice(this.inicioDoUltimoBloco);
+    this.inicioDoUltimoBloco = this.fontes.length;
+    const adiante: Cena = { ...cena, aPartirDe: 0, inicio: cena.inicio + (deslocamento - cena.aPartirDe) * cena.seg };
+    // Os gravados são os do `tocar` (já carregados e já em `reaisAtivos`): o registro deles aqui é descartado para não duplicar.
+    const registro = { fontes: this.fontes, reaisAtivos: [] };
+    agendarVozes({ cena: adiante, vozes, reais: this.reaisDaCena, ganhos: this.ganhos, registro });
   }
 
   /** O que de fato tocou em cada voz no último `tocar` (a falha de um som gravado é engolida e a voz cai na síntese: aqui se vê). */
@@ -72,6 +96,9 @@ export class Sintetizador extends RelogioDoSintetizador {
   private silenciar() {
     calarFontes(this.fontes, this.reaisAtivos);
     this.fontes = [];
+    this.inicioDoUltimoBloco = 0;
+    this.cena = null;
+    this.reaisDaCena = [];
     this.reaisAtivos = [];
     this.ganhos = [];
     this.mestre?.disconnect();

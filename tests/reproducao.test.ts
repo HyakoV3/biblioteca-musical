@@ -1,71 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Hino } from "../src/lib/biblioteca.svelte";
-import { escada } from "./amostras";
+import { contar, falso, hino, soltar, zerarFalso } from "./apoio-reproducao";
 
-// O sintetizador de verdade usa o Web Audio, que não existe no Node. Este falso guarda cada chamada e deixa o teste decidir QUANDO o `tocar` termina
-// (promessa controlada), para exercitar os `await` intercalados do store: parar, pausar e buscar no meio do carregamento do som.
-const falso = vi.hoisted(() => {
-  const estado = {
-    chamadas: [] as string[],
-    tocar: [] as { opcoes: unknown; partida: unknown; resolver: (d: number) => void; rejeitar: (e: unknown) => void }[],
-    relogio: 0,
-    automatico: true,
-    volumes: [] as string[],
-    /** Quando preenchida, `pausar` só termina quando o teste chamar isto. */
-    pausa: null as null | (() => void),
-    segurarPausa: false,
-  };
-  return estado;
-});
-
-vi.mock("../src/lib/sintetizador", () => ({
-  Sintetizador: class {
-    tocar(_vozes: unknown, opcoes: unknown, partida: unknown = {}) {
-      falso.chamadas.push("tocar");
-      return new Promise<number>((resolver, rejeitar) => {
-        falso.tocar.push({ opcoes, partida, resolver, rejeitar });
-        if (falso.automatico) resolver(10);
-      });
-    }
-    async pausar() {
-      falso.chamadas.push("pausar");
-      if (falso.segurarPausa) await new Promise<void>((ok) => (falso.pausa = ok));
-    }
-    async continuar() {
-      falso.chamadas.push("continuar");
-    }
-    parar() {
-      falso.chamadas.push("parar");
-    }
-    volume(voz: number, valor: number) {
-      falso.chamadas.push("volume");
-      falso.volumes.push(`${voz}:${valor}`);
-    }
-    decorrido() {
-      return falso.relogio;
-    }
-    audivel() {
-      return falso.relogio;
-    }
-  },
-}));
+// O sintetizador falso (`apoio-reproducao.ts`) guarda cada chamada e deixa o teste decidir QUANDO o `tocar` termina.
+vi.mock("../src/lib/sintetizador", async () => ({ Sintetizador: (await import("./apoio-reproducao")).SintetizadorFalso }));
 
 const { reproducao } = await import("../src/lib/reproducao.svelte");
-
-// Dados FICTÍCIOS: um hino de duas vozes, 3 estrofes, sem final nem introdução.
-const hino: Hino = {
-  numero: 1,
-  titulo: "Hino de teste",
-  letra: ["1. primeira", "2. segunda", "3. terceira"],
-  andamento: 60,
-  vozes: [escada("Soprano", { fim: 8, passo: 2 }), escada("Baixo", { fim: 8, passo: 2, base: 48 })],
-};
-
-const contar = (nome: string) => falso.chamadas.filter((c) => c === nome).length;
-const soltar = async () => {
-  await Promise.resolve();
-  await Promise.resolve();
-};
 
 /** Começa a tocar com o som ainda carregando (o `tocar` do falso só termina quando o teste mandar); devolve `{ p }`, a promessa do `tocar` do store. */
 const comecarCarregando = async () => {
@@ -87,13 +26,7 @@ const tocarEPausar = async () => {
 beforeEach(() => {
   vi.useFakeTimers();
   reproducao.limpar();
-  falso.chamadas.length = 0;
-  falso.tocar.length = 0;
-  falso.relogio = 0;
-  falso.automatico = true;
-  falso.volumes.length = 0;
-  falso.pausa = null;
-  falso.segurarPausa = false;
+  zerarFalso();
 });
 
 describe("store de reprodução", () => {
