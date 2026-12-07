@@ -8,7 +8,7 @@
 
 The app is **independent and unofficial** (it has no connection with the Christian Congregation in Brazil) and is in **closed testing**: it can still make mistakes. To install it:
 
-1. **Install the APK** as in [`android.en.md`](android.en.md) (download the newest `.apk` from Releases, for example `bibliotecamusical-0.3.39.apk`, allow installation from outside the store and **update over the top, without uninstalling**).
+1. **Install the APK** as in [`android.en.md`](android.en.md) (download the newest `.apk` from Releases, for example `bibliotecamusical-0.3.40.apk`, allow installation from outside the store and **update over the top, without uninstalling**).
 2. **Before uninstalling for any reason,** remember that it deletes the saved recordings and the downloaded packages (the app does not back up recordings): first share, with the Recorder's **Share** button, the ones you want to keep.
 3. **Check the version** in Settings, "About the app", and say which one it is when reporting a problem.
 4. **To report:** tell the person who gave you the link what you did, what you expected and what happened, and the version. Do not send personal data.
