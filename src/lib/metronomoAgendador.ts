@@ -49,8 +49,10 @@ export class AgendadorDoMetronomo extends LeituraDoMetronomo {
     if (!ctx || !this._ligado) return;
     const cliques = this.cliquesDaJanela(ctx);
     const compasso = this.cliquesPorCompasso;
-    this.agendados.push(...cliques.map((c) => soarClique({ ctx, c, compasso })));
-    this.fila.push(...cliques);
+    for (const c of cliques) {
+      this.agendados.push(soarClique({ ctx, c, compasso })); // cada clique é registrado logo ao soar: se um falhar, os anteriores ainda podem ser cancelados
+      this.fila.push(c);
+    }
     ({ agendados: this.agendados, fila: this.fila } = podar({ agendados: this.agendados, fila: this.fila }, ctx.currentTime));
   }
 
