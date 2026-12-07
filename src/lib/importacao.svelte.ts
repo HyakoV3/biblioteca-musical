@@ -16,7 +16,7 @@ const andamentoComErro = (erro: Andamento["erro"]): Andamento => ({ fase: "erro"
 
 /** Baixa e instala com a trava `instalando`, relatando cada fase por `definir`. Devolve o que `instalar` devolveu, ou `undefined` se falhou. */
 async function executar<T>(definir: Definir, { pacote, instalar }: { pacote: PacotePartituras; instalar: Dependencias<T>["instalar"] }): Promise<T | undefined> {
-  const dep = { baixar: baixarZip, sha256: sha256Hex, extrairDaPasta: extrairDaPastaReal, instalar };
+  const dep = { baixar: (url: string, estimativa: number, aoProgredir: (fracao: number) => void) => baixarZip({ url, estimativa }, { aoProgredir }), sha256: sha256Hex, extrairDaPasta: extrairDaPastaReal, instalar };
   const aoMudar = (fase: Fase, progresso: number) => definir(andamentoDe(fase, progresso));
   const execucao = { dep, aoMudar };
   try {

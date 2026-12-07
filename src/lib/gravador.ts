@@ -22,7 +22,8 @@ export type Gravacao = { url: string; blob: Blob; tipo: string; bytes: number; s
  */
 export class Gravador extends CapturaDoMicrofone {
   private gravador: MediaRecorder | null = null;
-  private pedacos: Blob[] = [];
+  /** Os pedaços desta sessão (público só para `guardarPedaco` os receber). */
+  pedacos: Blob[] = [];
   private inicio = 0;
   /** Quando a gravação terminou (por `parar` ou porque a trilha do microfone acabou); 0 enquanto grava. */
   private fim = 0;
@@ -62,7 +63,7 @@ export class Gravador extends CapturaDoMicrofone {
     this.tipo = recorder.mimeType || preferido || "";
     this.pedacos = [];
     this.fim = 0;
-    ligarOuvintes(recorder, mic, this.nos ? this.medidor.contexto : null, (d) => guardarPedaco(this.pedacos, d, this.aoPedaco), () => this.interrompida());
+    ligarOuvintes({ recorder, mic, ctxComFiltro: this.nos ? this.medidor.contexto : null }, { receber: (dado) => guardarPedaco(this, dado), interrompida: () => this.interrompida() });
     recorder.start(1000); // um pedaço por segundo: uma queda no meio ainda deixa o que já foi gravado
     this.inicio = performance.now();
     rastro(`gravando (${this.tipo || "formato do navegador"}, filtro ${aplicado})`);

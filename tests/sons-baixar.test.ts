@@ -37,7 +37,7 @@ describe("baixarZip", () => {
   it("junta os pedaços na ordem e avisa o progresso até 1", async () => {
     nativo.fetch.mockResolvedValue(new Response(corpo([bytes(3, 1), bytes(2, 2)]), { headers: { "content-length": "5" } }));
     const fracoes: number[] = [];
-    const r = await baixarZip("https://exemplo.invalid/a.zip", 999, (f) => fracoes.push(f));
+    const r = await baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 999 }, { aoProgredir: (f) => fracoes.push(f) });
     expect([...r]).toEqual([1, 1, 1, 2, 2]);
     expect(fracoes).toEqual([0.6, 1]);
   });
@@ -45,23 +45,23 @@ describe("baixarZip", () => {
   it("sem content-length, o progresso usa a estimativa (e nunca passa de 1)", async () => {
     nativo.fetch.mockResolvedValue(new Response(corpo([bytes(5), bytes(5)])));
     const fracoes: number[] = [];
-    await baixarZip("https://exemplo.invalid/a.zip", 8, (f) => fracoes.push(f));
+    await baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 8 }, { aoProgredir: (f) => fracoes.push(f) });
     expect(fracoes).toEqual([0.625, 1]);
   });
 
   it("recusa HTTP de erro como erro de rede", async () => {
     nativo.fetch.mockResolvedValue(new Response("não achei", { status: 404 }));
-    expect(await codigoDe(baixarZip("https://exemplo.invalid/a.zip", 1))).toBe("rede");
+    expect(await codigoDe(baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 }))).toBe("rede");
   });
 
   it("falha de conexão vira erro de rede", async () => {
     nativo.fetch.mockRejectedValue(new Error("sem rede"));
-    expect(await codigoDe(baixarZip("https://exemplo.invalid/a.zip", 1))).toBe("rede");
+    expect(await codigoDe(baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 }))).toBe("rede");
   });
 
   it("recusa de cara um content-length acima do limite", async () => {
     nativo.fetch.mockResolvedValue(new Response(corpo([bytes(1)]), { headers: { "content-length": String(LIMITE_ZIP + 1) } }));
-    expect(await codigoDe(baixarZip("https://exemplo.invalid/a.zip", 1))).toBe("tamanho");
+    expect(await codigoDe(baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 }))).toBe("tamanho");
   });
 
   it("corta o download que passa do limite mesmo sem content-length", async () => {
@@ -73,13 +73,13 @@ describe("baixarZip", () => {
       cancel: cancelou,
     });
     nativo.fetch.mockResolvedValue(new Response(grande));
-    expect(await codigoDe(baixarZip("https://exemplo.invalid/a.zip", 1))).toBe("tamanho");
+    expect(await codigoDe(baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 }))).toBe("tamanho");
     expect(cancelou).toHaveBeenCalled();
   });
 
   it("pede a conexão com tempo-limite e com sinal de cancelamento", async () => {
     nativo.fetch.mockResolvedValue(new Response(corpo([bytes(1)])));
-    await baixarZip("https://exemplo.invalid/a.zip", 1);
+    await baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 });
     const opcoes = nativo.fetch.mock.calls[0][1];
     expect(opcoes.connectTimeout).toBeGreaterThan(0);
     expect(opcoes.signal).toBeInstanceOf(AbortSignal);
@@ -87,12 +87,12 @@ describe("baixarZip", () => {
 
   it("aborta como erro de rede quando nenhum pedaço chega por semDadosMs", async () => {
     nativo.fetch.mockResolvedValue(new Response(corpo([bytes(2)], true)));
-    expect(await codigoDe(baixarZip("https://exemplo.invalid/a.zip", 1, undefined, 50))).toBe("rede");
+    expect(await codigoDe(baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 }, { semDadosMs: 50 }))).toBe("rede");
   });
 
   it("aborta quando nem a resposta chega (conexão que não abre)", async () => {
     nativo.fetch.mockImplementation(() => new Promise(() => {}));
-    expect(await codigoDe(baixarZip("https://exemplo.invalid/a.zip", 1, undefined, 50))).toBe("rede");
+    expect(await codigoDe(baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 }, { semDadosMs: 50 }))).toBe("rede");
   });
 
   it("o relógio recomeça a cada pedaço: um download lento mas que anda não é abortado", async () => {
@@ -105,7 +105,7 @@ describe("baixarZip", () => {
       },
     });
     nativo.fetch.mockResolvedValue(new Response(lento));
-    const r = await baixarZip("https://exemplo.invalid/a.zip", 4, undefined, 80); // dura ~150 ms, mas nunca fica 80 ms parado
+    const r = await baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 4 }, { semDadosMs: 80 }); // dura ~150 ms, mas nunca fica 80 ms parado
     expect(r.length).toBe(4);
   });
 
@@ -119,15 +119,15 @@ describe("baixarZip", () => {
       await new Promise((r) => setTimeout(r, 60)); // a conexão demora mais que semDadosMs (50)
       return semStream(bytes(3));
     });
-    expect((await baixarZip("https://exemplo.invalid/a.zip", 1, undefined, 100)).length).toBe(3);
+    expect((await baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 }, { semDadosMs: 100 })).length).toBe(3);
     nativo.fetch.mockResolvedValue(semStream(bytes(LIMITE_ZIP + 1)));
-    expect(await codigoDe(baixarZip("https://exemplo.invalid/a.zip", 1))).toBe("tamanho");
+    expect(await codigoDe(baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 }))).toBe("tamanho");
   });
 
   it("a mensagem diferencia 'sem resposta do servidor' de 'sem dados'", async () => {
     nativo.fetch.mockImplementation(() => new Promise(() => {}));
-    await expect(baixarZip("https://exemplo.invalid/a.zip", 1, undefined, 30)).rejects.toThrow(/sem resposta do servidor/);
+    await expect(baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 }, { semDadosMs: 30 })).rejects.toThrow(/sem resposta do servidor/);
     nativo.fetch.mockResolvedValue(new Response(corpo([bytes(1)], true)));
-    await expect(baixarZip("https://exemplo.invalid/a.zip", 1, undefined, 30)).rejects.toThrow(/sem dados/);
+    await expect(baixarZip({ url: "https://exemplo.invalid/a.zip", estimativa: 1 }, { semDadosMs: 30 })).rejects.toThrow(/sem dados/);
   });
 });

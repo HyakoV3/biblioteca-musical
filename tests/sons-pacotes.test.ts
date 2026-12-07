@@ -70,7 +70,7 @@ describe("sons: baixar", () => {
 
   it("a estimativa do progresso é o tamanho do zip, não a soma dos arquivos", async () => {
     await sons.baixar("teste");
-    expect(falsos.baixarZip.mock.calls[0][1]).toBe(500);
+    expect(falsos.baixarZip.mock.calls[0][0].estimativa).toBe(500);
   });
 
   it("duplo toque durante o download: o segundo é ignorado", async () => {
