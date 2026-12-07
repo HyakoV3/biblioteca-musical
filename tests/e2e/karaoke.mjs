@@ -108,19 +108,19 @@ const STUB = `window.__TAURI_INTERNALS__ = {
       return { hinario: ${JSON.stringify(hinario)}, exemplo: true, partituras: {} };
     }
     if (cmd === "ler_partitura") {
-      (window.__leituras = window.__leituras ?? []).push(args.paisagem === true); // cada leitura, com a versão pedida
-      if (args.numero === 997) return ${JSON.stringify(SVG_ROLAGEM)};
-      if (args.numero === 999) {
+      (window.__leituras = window.__leituras ?? []).push(args.pedido.paisagem === true); // cada leitura, com a versão pedida
+      if (args.pedido.numero === 997) return ${JSON.stringify(SVG_ROLAGEM)};
+      if (args.pedido.numero === 999) {
         // "e2e-falha-partitura": a PRÓXIMA leitura falha (um erro do Rust), e as seguintes dão certo.
         if (sessionStorage.getItem("e2e-falha-partitura") === "1") {
           sessionStorage.removeItem("e2e-falha-partitura");
           throw JSON.stringify(["ler", "falha simulada"]);
         }
-        const svg = args.paisagem === true ? ${JSON.stringify(SVG_PARTITURA_PAISAGEM)} : ${JSON.stringify(SVG_PARTITURA)};
+        const svg = args.pedido.paisagem === true ? ${JSON.stringify(SVG_PARTITURA_PAISAGEM)} : ${JSON.stringify(SVG_PARTITURA)};
         // "e2e-sem-tempo-nas-notas": a partitura vem como a de um pacote antigo, sem data-t e data-f.
         return sessionStorage.getItem("e2e-sem-tempo-nas-notas") === "1" ? svg.replace(/ data-[tf]="[^"]*"/g, "") : svg;
       }
-      throw JSON.stringify(["sem_partitura", String(args.numero)]);
+      throw JSON.stringify(["sem_partitura", String(args.pedido.numero)]);
     }
     // Comandos dos plugins do Tauri (eventos, janela) não têm o que simular: devolvem nulo. Qualquer outro nome desconhecido falha, como falharia o Rust
     // (um comando renomeado no app e esquecido aqui não pode passar em silêncio).

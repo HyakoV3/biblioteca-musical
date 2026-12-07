@@ -37,6 +37,7 @@ class ServicoAudio : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // tezcat:ignore Clean/Params assinatura imposta pela plataforma: `Service.onStartCommand` do Android tem de ter exatamente (Intent?, Int, Int)
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACAO_PARAR -> botoes.parar()

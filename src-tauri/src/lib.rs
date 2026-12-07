@@ -32,22 +32,31 @@ struct ProgressoInstalacao {
     total: u32,
 }
 
+/// Os dados da importação das partituras: o zip em base64, o tom de destino e o canal de progresso (que a interface cria e o Rust liga à janela).
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PedidoImportacao {
+    zip: String,
+    tom: String,
+    ao_progresso: tauri::ipc::JavaScriptChannelId,
+}
+
 /// Importa o pacote de partituras (`.zip` só com `partituras/hino-N.svg`, que o app baixou) que a interface manda em **base64**
 /// (`zip`), para o hinário já instalado. Não pode ser corpo binário: no Android o Tauri não entrega `InvokeBody::Raw` (ver
 /// `pacote::importar_base64_progresso`). É `async` para rodar fora da thread da interface.
 #[tauri::command]
 async fn importar_partituras(
-    app: tauri::AppHandle,
-    zip: String,
-    tom: String,
-    ao_progresso: tauri::ipc::Channel<ProgressoInstalacao>,
+    janela: tauri::Webview,
+    pedido: PedidoImportacao,
 ) -> Result<pacote::Importacao, String> {
-    let dir = pasta_conteudo(&app)?;
+    let dir = pasta_conteudo(janela.app_handle())?;
+    let ao_progresso: tauri::ipc::Channel<ProgressoInstalacao> =
+        pedido.ao_progresso.channel_on(janela.clone());
     let destino = pacote::Destino {
         dir: &dir,
-        tom: &tom,
+        tom: &pedido.tom,
     };
-    pacote::importar_base64_progresso((destino, &zip), &mut |feito, total| {
+    pacote::importar_base64_progresso((destino, &pedido.zip), &mut |feito, total| {
         // Se a interface já não escuta, o aviso se perde sem problema: a importação segue.
         let _ = ao_progresso.send(ProgressoInstalacao { feito, total });
     })
@@ -59,20 +68,23 @@ async fn remover_partituras(app: tauri::AppHandle, tom: String) -> Result<hinari
     hinario::remover_partituras(&pasta_conteudo(&app)?, &tom)
 }
 
-/// O SVG da partitura do hino `numero` (já conferido pela limpeza de `svg.rs`), na versão para a tela: `paisagem` pede a larga.
-#[tauri::command]
-async fn ler_partitura(
-    app: tauri::AppHandle,
+/// Qual partitura ler: o hino, a versão (`paisagem` pede a larga) e o tom.
+#[derive(serde::Deserialize)]
+struct PedidoLeitura {
     numero: u32,
     paisagem: bool,
     tom: String,
-) -> Result<String, String> {
+}
+
+/// O SVG da partitura do hino `numero` (já conferido pela limpeza de `svg.rs`), na versão para a tela: `paisagem` pede a larga.
+#[tauri::command]
+async fn ler_partitura(app: tauri::AppHandle, pedido: PedidoLeitura) -> Result<String, String> {
     let dir = pasta_conteudo(&app)?;
     let destino = pacote::Destino {
         dir: &dir,
-        tom: &tom,
+        tom: &pedido.tom,
     };
-    exemplo::ler_partitura_do_app(destino, (numero, paisagem))
+    exemplo::ler_partitura_do_app(destino, (pedido.numero, pedido.paisagem))
 }
 
 /// Apaga o conteúdo importado e volta ao pacote de exemplo.

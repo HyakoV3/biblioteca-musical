@@ -107,7 +107,7 @@ export const biblioteca = {
     // elas são ignoradas, para não religar a fase "instalando" depois de o chamador já ter voltado ao ocioso ou ao erro.
     let ativo = true;
     canal.onmessage = (m) => ativo && aoProgredir?.(m.total > 0 ? m.feito / m.total : 0);
-    const r = await invoke<Importacao>("importar_partituras", { zip: bytesParaBase64(bytes), tom, aoProgresso: canal }).finally(() => (ativo = false));
+    const r = await invoke<Importacao>("importar_partituras", { pedido: { zip: bytesParaBase64(bytes), tom, aoProgresso: canal } }).finally(() => (ativo = false));
     definir(r.pacote);
     return r;
   },
@@ -120,7 +120,7 @@ export const biblioteca = {
   /** O SVG (já conferido no Rust) da partitura do hino no tom escolhido, na versão da tela (`paisagem` pede a larga; sem ela no pacote vale o retrato).
    *  Lança erro se o hino não tiver partitura. */
   lerPartitura(numero: number, { paisagem, tom }: { paisagem: boolean; tom: Tom }) {
-    return invoke<string>("ler_partitura", { numero, paisagem, tom });
+    return invoke<string>("ler_partitura", { pedido: { numero, paisagem, tom } });
   },
 
   async remover() {
