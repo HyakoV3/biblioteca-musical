@@ -12,6 +12,9 @@ class MainActivity : TauriActivity() {
   private var compartilhar: PonteCompartilhar? = null
   private var webView: WebView? = null
 
+  /** Conta os avisos de pressão de memória durante o diagnóstico de som (`PonteDaMemoria`); removido em `onDestroy` se o teste não chegou a pará-lo. */
+  val monitorDeMemoria = MonitorDeMemoria(this)
+
   /** A atividade está em segundo plano (entre `onPause` e `onResume`): só então a WebView pode ser pausada de novo quando o áudio acaba. */
   @Volatile
   private var emSegundoPlano = false
@@ -71,6 +74,7 @@ class MainActivity : TauriActivity() {
 
   override fun onDestroy() {
     MidiaDoServico.aoOcioso = null
+    monitorDeMemoria.parar()
     webView = null
     AvisosDoServico.soltar()
     compartilhar?.cancelar() // a Activity foi destruída no meio de um envio: não deixa o arquivo aberto

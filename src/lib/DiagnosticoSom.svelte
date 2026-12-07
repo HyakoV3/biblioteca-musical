@@ -7,7 +7,7 @@
   import { depsDoApp } from "./diagnosticoSomDeps";
   import { rodarDiagnostico, type Controle, type Passo } from "./diagnosticoSomTeste";
   import type { Ouviu } from "./diagnosticoSom";
-  import { descDoVeredito, nomeDaSaida, nomeDoVeredito, textoDasNotas, textoDoLaco } from "./diagnosticoSomTextos";
+  import { descDoVeredito, nomeDaSaida, nomeDoVeredito, textoDasNotas, textoDoLaco, textosDaMemoria } from "./diagnosticoSomTextos";
   import { emCurso } from "./gravacaoEmCurso.svelte";
   import { baixarArquivo, compartilharGravacao, podeCompartilhar } from "./compartilhar";
   import { escutaDoMicrofone } from "./escutaDoMicrofone.svelte";
@@ -187,9 +187,10 @@
       {#if ultimo.laco && textoDoLaco(t, ultimo.laco)}<li>{textoDoLaco(t, ultimo.laco)}</li>{/if}
       {#if ultimo.laco && textoDasNotas(t, ultimo.laco)}<li>{textoDasNotas(t, ultimo.laco)}</li>{/if}
       {#if ultimo.laco?.formato}<li>{t("diag.det_laco_formato", { formato: ultimo.laco.formato })}</li>{/if}
+      {#each textosDaMemoria(t, ultimo) as linha (linha)}<li>{linha}</li>{/each}
       {#if ultimo.contexto.repeticaoPadrao === "detectado"}<li>{t("diag.det_repeticao")}</li>{/if}
     </ul>
-    <p class="meta">{t("diag.privacidade")}</p>
+    <p class="meta">{t("diag.privacidade")} {t("diag.privacidade_memoria")}</p>
     <div class="acoes">
       <button class="botao primario" onclick={compartilhar}>{t("diag.compartilhar")}</button>
       <button class="botao" onclick={copiar}>{t("diag.copiar")}</button>

@@ -7,7 +7,7 @@ import android.webkit.JavascriptInterface
  * chama tudo no mesmo objeto). Dona do `ControleDoServico`, que a `PonteServico` também usa. Os métodos chegam em uma thread da WebView, então tudo
  * o que mexe no Android passa para a thread principal.
  */
-open class PonteDeGravacaoEMetronomo(atividade: MainActivity) : PonteDoAparelho(atividade) {
+open class PonteDeGravacaoEMetronomo(atividade: MainActivity) : PonteDaMemoria(atividade) {
     protected val controle = ControleDoServico(atividade)
 
     /** A segunda linha da notificação com o metrônomo (andamento e compasso, já formatados pelo JavaScript); texto limitado a 40 caracteres. */

@@ -16,7 +16,7 @@ O que medir, como e onde guardar os números do trabalho de "app leve em celular
 ## Antes de medir
 
 - Sempre um APK **tipo release** (o de depuração tem ~270 MB e distorce; ver `apk-de-teste.md`): o de release de verdade para as medidas por `adb`, e a variante com `devtools` (ver abaixo) para o que precisa do inspetor.
-- Anotar: RAM (3 ou 4 GB), versão da MIUI/HyperOS, versão do WebView (aparece no relatório do Diagnóstico de som), os dados instalados (hinário completo, tons de partitura, pacote de sons), a versão e o commit do APK.
+- Anotar: RAM (3 ou 4 GB; **o Diagnóstico de som agora traz a RAM** (LEVE-13, PR #616): faixa da RAM total, RAM livre no pior momento da música, memória do app e avisos de pressão, então não precisa anotar à mão, só conferir; o PSS do app subconta, porque a WebView roda em outro processo), versão da MIUI/HyperOS, versão do WebView (aparece no relatório do Diagnóstico de som), os dados instalados (hinário completo, tons de partitura, pacote de sons), a versão e o commit do APK.
 - **MIUI:** a economia de bateria da Xiaomi costuma matar serviços em segundo plano. Se o som parar com a tela apagada, primeiro pôr o app em "Sem restrições" na economia de bateria, antes de supor bug do app.
 - O pacote do app é `app.bibliotecamusical`.
 
