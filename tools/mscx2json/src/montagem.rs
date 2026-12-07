@@ -42,14 +42,33 @@ fn contar_maiusculas(
     maiusculas
 }
 
+/// A última sílaba posta na estrofe: serve para descartar a repetição vinda de outra camada.
+struct Ultima {
+    t: f64,
+    texto: String,
+    voz: usize,
+}
+
+impl Ultima {
+    /// Só é duplicata a MESMA sílaba, no mesmo instante, vinda de OUTRA camada. Duas sílabas diferentes no
+    /// mesmo instante (ou na mesma camada) são texto de verdade e ficam.
+    fn e_duplicata(&self, sil: &Silaba) -> bool {
+        (sil.t - self.t).abs() < EPS && sil.voz != self.voz && sil.texto == self.texto
+    }
+
+    fn lembrar(&mut self, sil: &Silaba) {
+        self.t = sil.t;
+        self.texto = sil.texto.clone();
+        self.voz = sil.voz;
+    }
+}
+
 /// Uma estrofe sendo montada, linha a linha.
 struct Estrofe {
     linhas: Vec<String>,
     espaco: bool,
     quebra_vista: usize,
-    ultimo_t: f64,
-    ultimo_texto: String,
-    ultima_voz: usize,
+    ultima: Ultima,
 }
 
 impl Estrofe {
@@ -58,24 +77,12 @@ impl Estrofe {
             linhas: vec![String::new()],
             espaco: false,
             quebra_vista: 0,
-            ultimo_t: f64::NEG_INFINITY,
-            ultimo_texto: String::new(),
-            ultima_voz: usize::MAX,
+            ultima: Ultima {
+                t: f64::NEG_INFINITY,
+                texto: String::new(),
+                voz: usize::MAX,
+            },
         }
-    }
-
-    /// Só é duplicata a MESMA sílaba, no mesmo instante, vinda de OUTRA camada. Duas sílabas diferentes no
-    /// mesmo instante (ou na mesma camada) são texto de verdade e ficam.
-    fn e_duplicata(&self, sil: &Silaba) -> bool {
-        (sil.t - self.ultimo_t).abs() < EPS
-            && sil.voz != self.ultima_voz
-            && sil.texto == self.ultimo_texto
-    }
-
-    fn lembrar(&mut self, sil: &Silaba) {
-        self.ultimo_t = sil.t;
-        self.ultimo_texto = sil.texto.clone();
-        self.ultima_voz = sil.voz;
     }
 
     fn ultima_linha(&self) -> &str {
@@ -148,10 +155,10 @@ impl Letra<'_> {
         let quebras = quebras_ate(self.respiracoes, sil.t);
         let regra_do_verso = self.maiusculas.get(&sil.verso).copied().unwrap_or(0) >= 2;
         let e = self.estrofes.entry(sil.verso).or_insert_with(Estrofe::nova);
-        if e.e_duplicata(sil) {
+        if e.ultima.e_duplicata(sil) {
             return;
         }
-        e.lembrar(sil);
+        e.ultima.lembrar(sil);
         let texto = e.texto_de(sil);
         if texto.is_empty() {
             return;

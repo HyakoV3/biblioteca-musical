@@ -27,17 +27,25 @@ fn introducao_inclui_a_nota_que_leva_o_asterisco() {
     );
 }
 
-/// O caso de 413 dos 480 hinos do Dó: "*", a última nota da introdução e a respiração que a fecha; depois a música continua.
-#[test]
-fn introducao_termina_junto_da_respiracao_e_nao_corta_a_ultima_nota() {
+/// A introdução de: mínima (62), "*", o que mais vier em `entre`, semínima (64), respiração e semínima (65).
+fn intro_com_asterisco(entre: &str) -> Vec<(f64, f64, u8)> {
     let corpo = format!(
-        "{}{ASTERISCO}{}<Breath/>{}",
+        "{}{ASTERISCO}{entre}{}<Breath/>{}",
         acorde("half", 62),
         acorde("quarter", 64),
         acorde("quarter", 65)
     );
+    intro_de(&corpo)
+}
+
+/// O caso de 413 dos 480 hinos do Dó: "*", a última nota da introdução e a respiração que a fecha; depois a música continua.
+#[test]
+fn introducao_termina_junto_da_respiracao_e_nao_corta_a_ultima_nota() {
     // 62 (0 a 2), "*" sobre o 64 (2 a 3), respiração aos 3 e o 65 já é da música.
-    assert_eq!(intro_de(&corpo), vec![(0.0, 2.0, 62), (2.0, 1.0, 64)]);
+    assert_eq!(
+        intro_com_asterisco(""),
+        vec![(0.0, 2.0, 62), (2.0, 1.0, 64)]
+    );
 }
 
 #[test]
@@ -66,13 +74,10 @@ fn asterisco_sobre_uma_pausa_vai_ate_o_fim_dela() {
 /// Revisão do Vandame (#89): um texto de pauta e uma cifra "*" antes da mesma nota fecham os dois no fim dela; nenhum fica com o começo da nota.
 #[test]
 fn dois_asteriscos_antes_da_mesma_nota_fecham_os_dois() {
-    let corpo = format!(
-        "{}{ASTERISCO}<Harmony><name>*</name></Harmony>{}<Breath/>{}",
-        acorde("half", 62),
-        acorde("quarter", 64),
-        acorde("quarter", 65)
+    assert_eq!(
+        intro_com_asterisco("<Harmony><name>*</name></Harmony>"),
+        vec![(0.0, 2.0, 62), (2.0, 1.0, 64)]
     );
-    assert_eq!(intro_de(&corpo), vec![(0.0, 2.0, 62), (2.0, 1.0, 64)]);
 }
 
 /// Como no hino 250: o "*" vem depois de uma pausa invisível, um `tick` leva o tempo adiante e só então vem a respiração. A introdução termina na

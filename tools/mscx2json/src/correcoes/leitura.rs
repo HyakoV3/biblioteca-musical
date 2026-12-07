@@ -61,17 +61,6 @@ impl Item<'_> {
         }
     }
 
-    fn rejeitar_chave_desconhecida(&self) -> Result<(), String> {
-        match self.objeto.keys().find(|k| !CHAVES.contains(&k.as_str())) {
-            Some(k) => Err(format!(
-                "{}: chave desconhecida \"{k}\" (use: {})",
-                self.onde,
-                CHAVES.join(", ")
-            )),
-            None => Ok(()),
-        }
-    }
-
     fn acao(&self) -> Result<Acao, String> {
         let verbos: Vec<&str> = VERBOS
             .into_iter()
@@ -113,7 +102,7 @@ impl Item<'_> {
     }
 
     fn correcao(&self) -> Result<Correcao, String> {
-        self.rejeitar_chave_desconhecida()?;
+        rejeitar_chave_desconhecida(self)?;
         let estrofe = u32::try_from(self.inteiro_positivo("estrofe")?)
             .map_err(|_| format!("{}: \"estrofe\" grande demais", self.onde))?;
         let acao = self.acao()?;
@@ -129,6 +118,18 @@ impl Item<'_> {
             acao,
             ocorrencia,
         })
+    }
+}
+
+/// O item só pode ter as chaves conhecidas: um erro de digitação não passa em silêncio.
+fn rejeitar_chave_desconhecida(item: &Item) -> Result<(), String> {
+    match item.objeto.keys().find(|k| !CHAVES.contains(&k.as_str())) {
+        Some(k) => Err(format!(
+            "{}: chave desconhecida \"{k}\" (use: {})",
+            item.onde,
+            CHAVES.join(", ")
+        )),
+        None => Ok(()),
     }
 }
 
