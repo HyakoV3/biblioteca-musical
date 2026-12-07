@@ -513,6 +513,15 @@ async function principal() {
   await dormir(600);
   const tempoOuvir = await av("document.querySelector('#painel-ouvir .tempos span')?.textContent ?? null");
   confere(tempoOuvir === "0:02", `o tempo da aba Ouvir acompanha o slider: ${JSON.stringify(tempoOuvir)} (esperado "0:02")`);
+  // I-18: no player, os botões de pular ficam na linha dos tempos ([⏮] 0:02 … 0:12 [⏭]), com 3rem (48 px) de alvo.
+  const pularNoPlayer = await av(`(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const linha = document.querySelector('#painel-ouvir .linha-tempos');
+    const filhos = linha ? [...linha.children].map((e) => e.dataset.direcao ?? e.className.split(' ')[0]) : [];
+    const medidas = [...document.querySelectorAll('#painel-ouvir .pular')].map((b) => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height) / rem; });
+    return { filhos, medidas };
+  })()`);
+  confere(pularNoPlayer.filhos.join(" ") === "anterior tempos proxima" && pularNoPlayer.medidas.every((m) => m >= 3 - 0.01), `I-18: no player, [⏮] tempos [⏭] com alvos de 3rem: ${JSON.stringify(pularNoPlayer)}`);
   // O botão principal do Player diz o que vai fazer: pausar enquanto toca, continuar quando pausado, e não usa aria-pressed (A11Y-001).
   const nomePrincipal = () => av(`(() => { const b = document.querySelector('#painel-ouvir .botao.tocar'); return b ? { nome: b.textContent.replace(/\\s+/g, ' ').trim(), pressed: b.hasAttribute('aria-pressed') } : null; })()`);
   const tocandoP = await nomePrincipal();
@@ -558,6 +567,72 @@ async function principal() {
     (await av(`(() => { const e = document.querySelector('.mini .busca .preenchido'); return e ? getComputedStyle(e).backgroundColor : null; })()`)) === cores.ouro,
     "o fio do miniplayer usa o ouro-linha do tema",
   );
+  // I-18: pular uma parte inteira pelo miniplayer. O 999 no hino todo tem duas partes: a 1ª vez de 0 a 5 s e a 2ª de 7 a 12 s (depois da pausa de 2 s).
+  // Os botões ficam ao redor do play ([⏮ ▶ ⏭]), com pelo menos 2.75rem (44 px) de alvo, e dizem o destino no nome ("Próxima parte: Segunda vez").
+  const pular = (direcao) => av(`(() => { const b = document.querySelector('.mini .pular[data-direcao="${direcao}"]'); if (!b || b.disabled) return false; b.click(); return true; })()`);
+  const tempoDoMini = () => av("document.querySelector('.mini .tempo')?.textContent.replace(/\\s+/g, ' ').trim() ?? null");
+  confere(await buscar(".mini .busca-entrada", 1), "I-18: slider do miniplayer levado a 0:01 (1ª vez) antes de pular");
+  await dormir(400);
+  const botoesPular = await av(`(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const grupo = [...document.querySelectorAll('.mini .controles > *')].map((e) => e.classList.contains('pular') ? e.dataset.direcao : e.classList.contains('acao') ? 'play' : '?');
+    const medidas = [...document.querySelectorAll('.mini .pular')].map((b) => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height) / rem; });
+    const proxima = document.querySelector('.mini .pular[data-direcao="proxima"]');
+    return { grupo, medidas, nome: proxima?.getAttribute('aria-label') ?? null, dica: proxima?.getAttribute('title') ?? null };
+  })()`);
+  confere(botoesPular.grupo.join(" ") === "anterior play proxima", `I-18: os botões de pular ficam ao redor do play: ${JSON.stringify(botoesPular)}`);
+  confere(botoesPular.medidas.length === 2 && botoesPular.medidas.every((m) => m >= 2.75 - 0.01), `I-18: alvos de toque dos botões de pular >= 2.75rem: ${JSON.stringify(botoesPular.medidas)}`);
+  confere(/^(Próxima parte|Next part|Parte siguiente): (Segunda vez|Second time|Segunda vez)$/.test(botoesPular.nome ?? "") && botoesPular.dica === botoesPular.nome, `I-18: o nome do botão diz o destino: ${JSON.stringify(botoesPular)}`);
+  // Num celular de 360 px, com os três botões ao redor do play e o ■, um título longo não passa de duas linhas (reticências) e o tempo com o
+  // nome mais longo da parte não passa de duas (a parte e o tempo descem inteiros). Mede numa cópia da linha (as mesmas classes, então o mesmo
+  // estilo), para não mexer no texto que o Svelte controla.
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
+  await dormir(300);
+  const em360 = await av(`(() => {
+    const mini = document.querySelector('.mini');
+    const copia = mini.querySelector('.linha').cloneNode(true);
+    mini.append(copia);
+    const titulo = copia.querySelector('.titulo'), tempo = copia.querySelector('.tempo');
+    const linhas = (el, texto, html) => { if (html) el.innerHTML = html; else el.textContent = 'X'; const uma = el.getBoundingClientRect().height; if (html) el.innerHTML = texto; else el.textContent = texto; return Math.round(el.getBoundingClientRect().height / uma); };
+    const longo = '999 · Mais perto quero estar, meu Deus, de ti, ainda que seja a dor';
+    const r = {
+      largura: Math.round(copia.querySelector('.info').getBoundingClientRect().width),
+      tituloLinhas: linhas(titulo, longo),
+      tempoLinhas: linhas(tempo, '<span class="' + tempo.firstElementChild.className + '">Third time · final ·</span> <span class="' + tempo.firstElementChild.className + '">10:12 / 12:40</span>', '<span class="' + tempo.firstElementChild.className + '">X</span>'),
+    };
+    copia.remove();
+    return r;
+  })()`);
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+  await dormir(300);
+  confere(em360.tituloLinhas <= 2 && em360.tempoLinhas <= 2, `I-18: a 360 px, com os botões de pular, o título fica em até 2 linhas e o tempo em até 2: ${JSON.stringify(em360)}`);
+  // Tocando: a próxima leva ao início da 2ª vez e segue tocando.
+  confere(await pular("proxima"), "I-18: \"Próxima parte\" do miniplayer tocado, com a música tocando");
+  await dormir(600);
+  e = await lido();
+  let tempoPulo = await tempoDoMini();
+  confere(e.tocando, "I-18: pular para a próxima parte com a música tocando segue tocando");
+  confere(/^(Segunda vez|Second time) · 0:0[78] \//.test(tempoPulo ?? ""), `I-18: o tempo do miniplayer passa à 2ª vez: ${JSON.stringify(tempoPulo)}`);
+  confere((e.valor ?? "").startsWith("0:07") && e.tr === "la" && (e.est ?? "").includes("2"), `I-18: barra no início da 2ª vez e a letra na estrofe 2: ${JSON.stringify(e)}`);
+  // Logo depois (a menos de 2 s do início da parte), o anterior volta à 1ª vez.
+  confere(await pular("anterior"), "I-18: \"Parte anterior\" tocado logo depois de pular");
+  await dormir(500);
+  e = await lido();
+  confere(e.tocando && (e.valor ?? "").startsWith("0:00") && (e.est ?? "").includes("1"), `I-18: o anterior, a menos de 2 s do início da 2ª, volta à 1ª vez: ${JSON.stringify(e)}`);
+  // Pausado: a próxima fica pausada no início da 2ª, com a 1ª linha da estrofe 2 acesa.
+  await av("document.querySelector('.mini .acao')?.click(); 1");
+  await dormir(400);
+  confere(await pular("proxima"), "I-18: \"Próxima parte\" tocado com a música pausada");
+  await dormir(600);
+  e = await lido();
+  const linhaAcesa = await av("document.querySelector('.estrofe.da-vez p.acesa')?.id ?? null");
+  confere(!e.tocando && (e.valor ?? "").startsWith("0:07"), `I-18: pausado, pular mantém a pausa no início da 2ª vez: ${JSON.stringify(e)}`);
+  confere(linhaAcesa === "linha-2-0" && e.tr === "la", `I-18: pausado, pular já acende a 1ª linha da estrofe 2: ${JSON.stringify({ linhaAcesa, tr: e.tr })}`);
+  // Na 2ª (a última), a próxima fica desabilitada; o anterior segue habilitado.
+  const naUltima = await av(`[...document.querySelectorAll('.mini .pular')].map((b) => b.dataset.direcao + ':' + b.disabled).join(' ')`);
+  confere(naUltima === "anterior:false proxima:true", `I-18: na última parte a próxima fica desabilitada: ${naUltima}`);
+  await av("document.querySelector('.mini .acao')?.click(); 1"); // continua, como estava
+  await dormir(300);
   await av("document.querySelector('.chave-karaoke')?.click(); 1"); // desliga
   await dormir(400);
   confere((await av("document.querySelectorAll('.trecho').length")) === 0, "com o botão desligado nada fica aceso");
@@ -1001,6 +1076,7 @@ async function principal() {
     await av("document.querySelector('.chave-karaoke').click(); 1");
     await dormir(300);
   }
+  confere((await av("document.querySelectorAll('.mini .pular').length")) === 0 && (await av("!!document.querySelector('.mini')")), "I-18: num hino de uma parte só o miniplayer não tem os botões de pular parte");
   if ((await lido()).tocando) {
     await av("document.querySelector('.mini .acao').click(); 1");
     await dormir(500);
@@ -1529,8 +1605,9 @@ async function principal() {
   confere(g2.pressionado === "false" && g2.audio === true && g2.ativos === 0 && /^0:0[1-3] · .+ · (webm|ogg|mp4)/.test(g2.info ?? ""), `Gravador: ao parar entrega a gravação (tempo, tamanho e formato) e devolve o microfone: ${JSON.stringify(g2)}`);
   await av(`document.querySelector('.gravacao-item .ouvir')?.click(); 1`);
   await dormir(500);
-  const tocavel = await av(`(() => { const m = document.querySelector('.mini'); const t = m?.querySelector('.tempo')?.textContent.replace(/\\s+/g, ' ').trim() ?? null; return m ? { tempo: t, barra: !!document.querySelector('.gravacao-item .posicao input[type=range]'), tocando: /Pausar|Pause/.test(m.querySelector('.acao')?.getAttribute('aria-label') ?? '') } : null; })()`);
+  const tocavel = await av(`(() => { const m = document.querySelector('.mini'); const t = m?.querySelector('.tempo')?.textContent.replace(/\\s+/g, ' ').trim() ?? null; return m ? { tempo: t, barra: !!document.querySelector('.gravacao-item .posicao input[type=range]'), tocando: /Pausar|Pause/.test(m.querySelector('.acao')?.getAttribute('aria-label') ?? ''), pular: m.querySelectorAll('.pular').length } : null; })()`);
   confere(tocavel && tocavel.tocando && tocavel.barra && /\/ 0:0[1-3]$/.test(tocavel.tempo ?? ''), `Gravador: "Ouvir" toca no miniplayer, com a barra no item e a duração certa (~2 s, e não infinita): ${JSON.stringify(tocavel)}`);
+  confere(tocavel && tocavel.pular === 0, `I-18: numa gravação o miniplayer não tem os botões de pular parte: ${JSON.stringify(tocavel)}`);
   await apagarPrimeira();
   const g3 = await estadoGravador();
   confere(g3.audio === false, `Gravador: apagar (com confirmação) tira a gravação da lista: ${JSON.stringify(g3)}`);

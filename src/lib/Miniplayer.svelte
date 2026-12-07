@@ -2,6 +2,7 @@
   import { i18n } from "#lib/i18n/index.svelte";
   import Busca from "./Busca.svelte";
   import Icone from "./Icone.svelte";
+  import PularParte from "./PularParte.svelte";
   import { gravacaoTocando, tituloDaGravacao } from "./gravacaoTocando.svelte";
   import { reproducao } from "./reproducao.svelte";
   import { rotuloDaParte } from "./rotulo-vez";
@@ -61,13 +62,18 @@
       bind:previa={previaBusca}
     />
     <div class="coluna linha">
-      <button
-        class="acao"
-        onclick={alternar}
-        aria-label={tocando ? t("audio.pausar") : t("audio.continuar")}
-      >
-        <Icone nome={tocando ? "pause" : "play"} tamanho={24} />
-      </button>
+      <!-- [⏮ ▶ ⏭]: os botões de pular parte (I-18) ficam juntos do play, e só existem no hino todo com várias partes (não numa gravação). -->
+      <div class="controles">
+        {#if atual}<PularParte direcao="anterior" />{/if}
+        <button
+          class="acao"
+          onclick={alternar}
+          aria-label={tocando ? t("audio.pausar") : t("audio.continuar")}
+        >
+          <Icone nome={tocando ? "pause" : "play"} tamanho={24} />
+        </button>
+        {#if atual}<PularParte direcao="proxima" />{/if}
+      </div>
       {#if gravacao}
         <!-- v1: o toque no título leva à aba Gravador, onde a lista e a barra da gravação estão. -->
         <a class="info" href="/" onclick={irAoGravadorDoMini}>
@@ -77,8 +83,11 @@
       {:else if atual}
         <a class="info" href={`/hino/${atual.numero}`}>
           <span class="titulo">{atual.numero} · {atual.titulo}</span>
+          <!-- A parte e o tempo não se partem no meio: com a linha estreita (os botões de pular ao lado), o tempo desce inteiro. -->
           <span class="tempo"
-            >{parte ? `${parte} · ` : ""}{formatarTempo(previaBusca ?? decorrido)} / {formatarTempo(duracao)}</span
+            >{#if parte}<span class="inteiro">{parte} ·</span>{" "}{/if}<span class="inteiro"
+              >{formatarTempo(previaBusca ?? decorrido)} / {formatarTempo(duracao)}</span
+            ></span
           >
         </a>
       {/if}
@@ -100,7 +109,15 @@
     flex: none; width: 3rem; height: 3rem; font-size: 1.2rem; border-radius: var(--raio);
     border: 0; background: transparent; color: var(--texto); cursor: pointer;
   }
+  /* Play e pular parte num grupo só, sem espaço entre eles; os de pular medem 2.75rem (44 px), o mínimo de toque. */
+  .controles { flex: none; display: flex; align-items: center; --pular-tamanho: var(--toque-minimo); }
   .info { flex: 1; min-width: 0; display: flex; flex-direction: column; text-decoration: none; color: var(--texto); }
-  .titulo { overflow-wrap: anywhere; font-weight: 600; }
+  /* No máximo duas linhas (com reticências): com os botões de pular, sobram ~8rem (128 px) num celular de 22.5rem (360 px), e um título
+     longo ocuparia 3 ou 4 linhas. O nome inteiro continua no link (o leitor de tela lê tudo). */
+  .titulo {
+    overflow-wrap: anywhere; font-weight: 600;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  }
+  .inteiro { white-space: nowrap; }
   .tempo { font-size: 0.8rem; color: var(--suave); font-variant-numeric: tabular-nums; }
 </style>

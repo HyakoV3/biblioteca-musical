@@ -3,7 +3,8 @@
 Lista completa do que o app faz. O [`README.md`](../README.md) traz só um resumo; este arquivo guarda o detalhe (em português). Os textos em inglês e espanhol da interface estão em [`TRADUCOES.md`](TRADUCOES.md).
 
 - **Ouvir:** o hino todo (introdução, cada vez da letra e o final, com pausa entre as partes) ou só uma parte. A parte
-  que está soando fica em destaque. Pausar, trocar o andamento, o tom ou o instrumento e continuar do mesmo ponto.
+  que está soando fica em destaque. Pausar, trocar o andamento, o tom ou o instrumento e continuar do mesmo ponto. No hino todo,
+  os botões **Parte anterior** e **Próxima parte** (no miniplayer e no player) pulam uma parte inteira, como num player de música.
 - **Vozes:** volume próprio, silenciar e escolher o instrumento de cada voz (órgãos, flauta, clarinete, trompete,
   sax, trombone, tuba, cordas e outros). Com o card fechado, as letras S, C, T, B (em inglês S, A, T, B) mostram quais
   vozes estão ligadas (cheias) e quais não (só contorno, tracejadas e riscadas).

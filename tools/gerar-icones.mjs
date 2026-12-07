@@ -24,6 +24,8 @@ const NOMES = {
   play: "outline-play-arrow",
   pause: "outline-pause",
   stop: "outline-stop",
+  anterior: "outline-skip-previous", // barra com triângulo para trás: a parte anterior do hino todo (I-18)
+  proxima: "outline-skip-next", // triângulo com barra para a frente: a próxima parte do hino todo (I-18)
   musica: "outline-music-note",
   bandeira: "outline-flag",
   som: "outline-volume-up",
