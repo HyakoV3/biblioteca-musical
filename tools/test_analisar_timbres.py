@@ -58,7 +58,9 @@ def _nome_da_nota(midi):
     return f"{NOMES_DAS_NOTAS[midi % 12]}{midi // 12 - 1}"
 
 
-def _escrever_amostras(fonte, arquivo, notas):
+def _escrever_amostras(destino, notas):
+    """`destino` = (pasta da fonte, nome do arquivo)."""
+    fonte, arquivo = destino
     linhas = []
     for midi in sorted(notas):
         carga = base64.b64encode(str(midi).encode()).decode()
@@ -87,7 +89,7 @@ def _montar_arvore(destino):
         notas = _alturas_de_nivel()
         if arquivo in faixas:
             notas |= set(range(faixas[arquivo], faixas[arquivo] + 8))
-        _escrever_amostras(fonte, arquivo, notas)
+        _escrever_amostras((fonte, arquivo), notas)
     bin_falso = destino / "bin"
     bin_falso.mkdir()
     ffmpeg = bin_falso / "ffmpeg"

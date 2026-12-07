@@ -40,7 +40,7 @@ def montar(origem: tuple, tom: str) -> dict:
     link, zip_ = origem
     if tom not in TONS:
         raise ValueError(f"tom desconhecido: {tom!r} (use um destes: {', '.join(TONS)})")
-    pacote = montar_pacote(link, zip_, Regras(validar_https, _validar_corpo))["pacote"]
+    pacote = montar_pacote((link, zip_), Regras(validar_https, _validar_corpo))["pacote"]
     return {"tom": tom, **pacote}
 
 

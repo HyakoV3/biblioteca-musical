@@ -24,8 +24,9 @@ def validar_https(link: str) -> None:
         raise ValueError("o link precisa ser um endereço https:// sem espaços")
 
 
-def manifesto_do_pacote(link: str, nome: str, dados: bytes) -> dict:
-    """O manifesto de um pacote: o endereço, o nome do arquivo, o tamanho e o SHA-256 dos bytes."""
+def manifesto_do_pacote(origem: tuple, dados: bytes) -> dict:
+    """O manifesto de um pacote: o endereço, o nome do arquivo, o tamanho e o SHA-256 dos bytes. `origem` = (link, nome)."""
+    link, nome = origem
     return {"versao": 1, "pacote": {"url": link, "arquivo": nome, "bytes": len(dados), "sha256": hashlib.sha256(dados).hexdigest()}}
 
 
@@ -36,8 +37,9 @@ class Regras(NamedTuple):
     nome: Callable[[Path], None] = lambda _: None
 
 
-def montar_pacote(link: str, arquivo: Path, regras: Regras) -> dict:
-    """O `montar` comum: valida o link e o nome, lê o arquivo, valida o conteúdo e monta o manifesto. Levanta ValueError (ou OSError ao ler)."""
+def montar_pacote(alvo: tuple, regras: Regras) -> dict:
+    """O `montar` comum: valida o link e o nome, lê o arquivo, valida o conteúdo e monta o manifesto. `alvo` = (link, arquivo). Levanta ValueError (ou OSError ao ler)."""
+    link, arquivo = alvo
     regras.link(link)
     regras.nome(arquivo)
     tamanho = arquivo.stat().st_size  # antes de ler: um zip enorme não é carregado na memória só para ser recusado
@@ -45,7 +47,7 @@ def montar_pacote(link: str, arquivo: Path, regras: Regras) -> dict:
         raise ValueError(f"{arquivo.name} tem {tamanho:,} bytes e o app recusa baixar acima de {LIMITE_ZIP:,} (LIMITE_ZIP em src/lib/sons/extrair.ts)")
     dados = arquivo.read_bytes()
     regras.corpo(arquivo.name, dados)
-    return manifesto_do_pacote(link, arquivo.name, dados)
+    return manifesto_do_pacote((link, arquivo.name), dados)
 
 
 def gravar_manifesto(saida: Path, manifesto: dict) -> None:

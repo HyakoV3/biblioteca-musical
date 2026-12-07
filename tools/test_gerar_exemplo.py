@@ -169,15 +169,22 @@ def copia(tmp_path, monkeypatch):
     return destino
 
 
-def test_simulacao_com_partituras_falha_sem_verovio(copia, monkeypatch, capsys):
+@pytest.fixture()
+def sem_verovio(monkeypatch):
     monkeypatch.setattr(cli.importlib.util, "find_spec", lambda nome: None)
+
+
+@pytest.mark.usefixtures("copia", "sem_verovio")
+def test_simulacao_com_partituras_falha_sem_verovio(capsys):
     assert cli.principal(["--partituras"]) == 2
     assert "verovio" in capsys.readouterr().err
 
 
 @pytest.mark.skipif(shutil.which("cargo") is None, reason="precisa do cargo")
 @pytest.mark.parametrize("extra", [[], pytest.param(["--partituras"], marks=pytest.mark.skipif(__import__("importlib").util.find_spec("verovio") is None, reason="sem verovio"))])
-def test_sem_aplicar_simula_e_nao_grava_nada(copia, capsys, extra):
+@pytest.mark.usefixtures("copia")
+def test_sem_aplicar_simula_e_nao_grava_nada(capsys, extra):
+    copia = cli.EXEMPLO  # o `copia` já trocou o EXEMPLO pela cópia em tmp_path
     # estraga um arquivo e some com outro: a simulação não pode consertar nem recriar
     (copia / "fontes" / "mscx" / "hino-1.mscx").write_text("velho", encoding="utf-8")
     (copia / "hinario.json").unlink()

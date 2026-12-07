@@ -60,7 +60,7 @@ def _validar_nome(arquivo: Path) -> None:
 
 def montar(link: str, arquivo: Path) -> dict:
     """O manifesto do hinário. Levanta ValueError se o link ou o arquivo não servem."""
-    return montar_pacote(link, arquivo, Regras(_validar_endereco, _validar_corpo, _validar_nome))
+    return montar_pacote((link, arquivo), Regras(_validar_endereco, _validar_corpo, _validar_nome))
 
 
 def principal() -> int:
