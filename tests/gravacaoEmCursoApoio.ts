@@ -70,3 +70,25 @@ export function montar(sobrescrever: Partial<Dependencias> = {}) {
   c.aoTerminar = (r) => resultados.push(r);
   return { c, g, armazenamento, chamadas, ouvintes, pedacos, resultados, esconder: (v: boolean) => (escondida = v), semProtecao: () => (protegida = false) };
 }
+
+/** Como `montar`, mas o `salvar` do armazenamento só termina quando o teste chama `terminar` (um armazenamento que demora). */
+export function montarComSalvarPendente() {
+  const m = montar();
+  let terminar!: (meta: MetaGravacao) => void;
+  m.armazenamento.salvar.mockImplementation(() => new Promise<MetaGravacao>((ok) => (terminar = ok)));
+  return { ...m, terminar: (guardada: MetaGravacao) => terminar(guardada) };
+}
+
+/** Como `montar`, mas o pedido de microfone do gravador só responde quando o teste chama `liberar` (o aviso de permissão do Android esperando). */
+export function montarComMicrofonePendente() {
+  const m = montar();
+  let liberar!: () => void;
+  m.g.iniciar = () => new Promise((ok) => (liberar = () => ok("desligado" as const)));
+  return { ...m, liberar: () => liberar() };
+}
+
+/** O Android avisa que o serviço de gravação falhou (`__bmServicoDeGravacaoFalhou`) e o app trata. */
+export async function falharOServico(ouvintes: ReturnType<typeof montar>["ouvintes"]): Promise<void> {
+  ouvintes.falhou?.();
+  await vi.advanceTimersByTimeAsync(0);
+}

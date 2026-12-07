@@ -1,71 +1,32 @@
-// O estado da lista de gravações guardadas (a aba Gravador): ler tudo, inserir, apagar, renomear/favoritar e "Apagar todas", com o foco devolvido a um lugar sensato. A tela só mostra isto.
+// A lista de gravações guardadas (a aba Gravador): ler tudo, apagar, renomear/favoritar e "Apagar todas", com o foco devolvido a um lugar sensato. A tela só mostra isto.
+// O estado (as gravações, os erros, a janela) é de `EstadoDaListaDeGravacoes`.
+import { tick } from "svelte";
 import { apagarCopiasEnviadas } from "./compartilhar";
 import { gravacaoTocando } from "./gravacaoTocando.svelte";
 import { gravacoes, type MetaGravacao, type Mudancas } from "./gravacoes";
 import { focarVizinhoOuTitulo, itemTemOFoco, recuperarFoco, vizinhoNaOrdem } from "./gravadorFoco";
+import { EstadoDaListaDeGravacoes, novoRegistro } from "./gravadorListaBase.svelte";
 import { PAGINA, mesclar } from "./organizar";
 import { LoteDeGravacoes } from "./gravadorLote.svelte";
-import { ConfirmacaoComPrazo } from "./confirmacaoComPrazo.svelte";
-import { tick } from "svelte";
 
-/** O tempo para confirmar "Apagar todas" antes de o botão voltar ao normal. */
-export const ESPERA_DA_CONFIRMACAO_MS = 4000;
+export { ESPERA_DA_CONFIRMACAO_MS } from "./gravadorListaBase.svelte";
 
-/**
- * O que mudou enquanto a leitura completa corria: o que foi SALVO e o que foi APAGADO desde o início dela. Ao chegar, a leitura é mesclada com isso (`mesclar`), em vez de substituir a lista
- * (senão uma gravação feita durante a leitura sumiria, e uma apagada voltaria).
- */
-type Registro = { salvas: MetaGravacao[]; apagadas: Set<string>; alteradas: Map<string, MetaGravacao> };
-const novoRegistro = (): Registro => ({ salvas: [], apagadas: new Set<string>(), alteradas: new Map<string, MetaGravacao>() });
-
-export class ListaDeGravacoes {
-  /** Todas as gravações guardadas (só os metadados; o áudio fica no banco), da mais nova para a mais antiga. `$state.raw`: a lista é trocada por inteira, por cópia, sem um proxy por registro. */
-  todas = $state.raw<MetaGravacao[]>([]);
-  listaPronta = $state(false);
-  /** A leitura da lista falhou: aparece o aviso com "Tentar de novo". */
-  erroCarga = $state(false);
-  /** Apagar ou mudar falhou. */
-  erroAcao = $state(false);
-  /** Quantas gravações a lista mostra (cresce de PAGINA em PAGINA com "Mostrar mais"). */
-  mostrando = $state(PAGINA);
-  /** A gravação que acabou de ser feita: aparece sempre, mesmo fora do filtro, até a próxima troca de filtro ou busca. */
-  novaId = $state<string | null>(null);
-  /** O primeiro toque em "Apagar todas" pede confirmação, que expira. */
-  readonly confirmacao = new ConfirmacaoComPrazo(ESPERA_DA_CONFIRMACAO_MS);
+export class ListaDeGravacoes extends EstadoDaListaDeGravacoes {
   readonly lote = new LoteDeGravacoes(this); // as ações em lote (selecionar, apagar e favoritar várias)
-  /** O componente foi desmontado: o que chegar depois (a leitura atrasada, a escrita atrasada de uma gravação) não pode mexer no que já não existe. */
-  destruida = false;
-
-  #registro: Registro | null = null; // nulo fora de uma leitura
   /** Numera as leituras: "Apagar todas" ou uma leitura mais nova descarta a anterior. */
   #carga = 0;
   /** Os ids na ordem da tela (destaques e janela), para saber para onde o foco vai. */
   readonly #ordem: () => string[];
 
   constructor(ordem: () => string[]) {
+    super();
     this.#ordem = ordem;
-  }
-
-  /** Põe uma gravação recém-guardada no topo da lista (e a marca como "nova", para ela não sumir de um filtro que não a inclui). */
-  inserir(meta: MetaGravacao): void {
-    this.#registro?.salvas.push(meta);
-    this.todas = mesclar(this.todas, { salvas: [meta], apagadas: new Set() });
-    this.novaId = meta.id;
-  }
-
-  /** Tira da lista (e do que tocava e do "novo") o que já não existe. */
-  remover(ids: readonly string[]): void {
-    for (const id of ids) this.#registro?.apagadas.add(id);
-    const fora = new Set(ids);
-    this.todas = this.todas.filter((m) => !fora.has(m.id));
-    gravacaoTocando.pararSeFor(ids); // a que tocava e foi apagada cala (o item desmontado já não calava o som, que agora é global)
-    if (this.novaId !== null && fora.has(this.novaId)) this.novaId = null;
   }
 
   /** Lê todos os metadados de uma vez e os mescla com o que mudou durante a leitura. */
   async carregarTudo(): Promise<void> {
     const minha = ++this.#carga;
-    const meu = (this.#registro = novoRegistro());
+    const meu = (this.registro = novoRegistro());
     try {
       const lidas = await gravacoes.listarTodas();
       if (this.destruida || minha !== this.#carga) return; // "Apagar todas" ou uma leitura mais nova aconteceu no meio: esta é do passado
@@ -75,7 +36,7 @@ export class ListaDeGravacoes {
       console.warn("gravador: não foi possível ler as gravações", e);
       if (minha === this.#carga) this.erroCarga = true;
     } finally {
-      if (minha === this.#carga) [this.#registro, this.listaPronta] = [null, true];
+      if (minha === this.#carga) [this.registro, this.listaPronta] = [null, true];
     }
   }
 
@@ -96,14 +57,6 @@ export class ListaDeGravacoes {
       console.warn("gravador: não foi possível salvar a alteração", e);
       return false;
     }
-  }
-
-  /** Põe na lista as versões novas (nome ou estrela mudados) e as guarda para a mesclagem de uma leitura em andamento. */
-  aplicar(novas: readonly MetaGravacao[]): void {
-    const porId = new Map(novas.map((m) => [m.id, m]));
-    novas.forEach((m) => { this.#registro?.alteradas.set(m.id, m); gravacaoTocando.atualizarMeta(m); }); // o título do miniplayer acompanha o nome
-    this.todas = this.todas.map((m) => porId.get(m.id) ?? m);
-    this.erroAcao = false;
   }
 
   async apagarUma(id: string): Promise<void> {
@@ -142,7 +95,7 @@ export class ListaDeGravacoes {
   /** Tudo apagado: uma leitura em andamento é descartada (traria gravações que já não existem); se apagar falhar, ela segue. */
   #zerar(): void {
     this.#carga++;
-    this.#registro = null;
+    this.registro = null;
     this.todas = [];
     this.listaPronta = true; // sabemos o que há: nada
     gravacaoTocando.parar();
@@ -150,10 +103,5 @@ export class ListaDeGravacoes {
     this.novaId = null;
     this.mostrando = PAGINA;
     this.erroAcao = this.erroCarga = false;
-  }
-
-  destruir(): void {
-    this.destruida = true;
-    this.confirmacao.cancelar();
   }
 }

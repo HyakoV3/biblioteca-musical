@@ -7,6 +7,15 @@ describe("gravação em pedaços e recuperação (AND-002)", () => {
   const pedaco = (...bytes: number[]) => new Blob([new Uint8Array(bytes)]);
   const lerBytes = async (b: Blob | null) => [...new Uint8Array((await b?.arrayBuffer()) ?? new ArrayBuffer(0))];
 
+  /** Um banco novo com uma sessão aberta e o pedaço 0 já guardado. */
+  const sessaoComPedaco = async (...bytes: number[]) => {
+    const fabrica = new IDBFactory();
+    const g = new Gravacoes(() => fabrica);
+    const id = await g.abrirSessao("audio/webm");
+    await g.guardarPedaco(id, { indice: 0, pedaco: pedaco(...bytes) });
+    return { fabrica, g, id };
+  };
+
   it("uma sessão que ficou aberta vira uma gravação guardada, com os pedaços na ordem certa", async () => {
     const fabrica = new IDBFactory();
     const antes = new Gravacoes(() => fabrica);
@@ -55,10 +64,7 @@ describe("gravação em pedaços e recuperação (AND-002)", () => {
   });
 
   it("descartar a sessão apaga os pedaços, e um pedaço que chega atrasado não é escrito", async () => {
-    const fabrica = new IDBFactory();
-    const g = new Gravacoes(() => fabrica);
-    const id = await g.abrirSessao("audio/webm");
-    await g.guardarPedaco(id, { indice: 0, pedaco: pedaco(1) });
+    const { fabrica, g, id } = await sessaoComPedaco(1);
     await g.descartarSessao(id);
     await g.guardarPedaco(id, { indice: 1, pedaco: pedaco(2) }); // atrasado: a gravação já foi fechada
     const outro = new Gravacoes(() => fabrica);
@@ -66,10 +72,7 @@ describe("gravação em pedaços e recuperação (AND-002)", () => {
   });
 
   it("salvar com a sessão guarda a gravação e tira a sessão na mesma transação: nada é recuperado depois", async () => {
-    const fabrica = new IDBFactory();
-    const g = new Gravacoes(() => fabrica);
-    const id = await g.abrirSessao("audio/webm");
-    await g.guardarPedaco(id, { indice: 0, pedaco: pedaco(1, 2, 3) });
+    const { fabrica, g, id } = await sessaoComPedaco(1, 2, 3);
     const m = await g.salvar({ blob: pedaco(1, 2, 3), tipo: "audio/webm", segundos: 2, contexto: null, sessao: id });
     const depois = new Gravacoes(() => fabrica); // outra abertura do app
     expect(await depois.recuperarSessoes()).toEqual([]);

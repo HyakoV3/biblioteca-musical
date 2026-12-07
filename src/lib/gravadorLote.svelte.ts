@@ -4,11 +4,9 @@ import { tick } from "svelte";
 import { gravacoes } from "./gravacoes";
 import type { ListaDeGravacoes } from "./gravadorLista.svelte";
 import { focarVizinhoOuTitulo } from "./gravadorFoco";
+import { SelecaoDeGravacoes } from "./gravadorSelecao.svelte";
 
-export class LoteDeGravacoes {
-  selecionando = $state(false);
-  /** Os ids marcados. Pode guardar um id que o filtro escondeu ou que já foi apagado: quem usa cruza com a lista de agora. `$state.raw`: o conjunto é trocado por cópia. */
-  selecionadas = $state.raw<ReadonlySet<string>>(new Set());
+export class LoteDeGravacoes extends SelecaoDeGravacoes {
   /** O diálogo de "apagar as marcadas" está aberto. */
   confirmando = $state(false);
   /** Uma ação em lote está gravando (os botões do diálogo ficam parados). */
@@ -17,27 +15,8 @@ export class LoteDeGravacoes {
   readonly #lista: ListaDeGravacoes;
 
   constructor(lista: ListaDeGravacoes) {
+    super();
     this.#lista = lista;
-  }
-
-  entrar(): void {
-    this.selecionando = true;
-  }
-
-  sair(): void {
-    this.selecionando = false;
-    this.selecionadas = new Set();
-  }
-
-  alternar(id: string): void {
-    const novo = new Set(this.selecionadas);
-    if (!novo.delete(id)) novo.add(id);
-    this.selecionadas = novo;
-  }
-
-  /** Marca exatamente estes ids ("Selecionar as filtradas") ou, com a lista vazia, nenhum. */
-  marcar(ids: readonly string[]): void {
-    this.selecionadas = new Set(ids);
   }
 
   /** Esc sai do modo de seleção (com um diálogo aberto, o Esc é dele). */
@@ -81,7 +60,7 @@ export class LoteDeGravacoes {
     const mudancas = { favorita };
     try {
       const feitas = await gravacoes.atualizarVarias(ids, mudancas);
-      const vivas = new Set(feitas.map((m) => m.id));
+      const vivas = idsDe(feitas);
       this.#lista.aplicar(feitas);
       this.#lista.remover(ids.filter((id) => !vivas.has(id)));
       this.sair();
@@ -95,3 +74,5 @@ export class LoteDeGravacoes {
     }
   }
 }
+
+const idsDe = (metas: readonly { id: string }[]): Set<string> => new Set(metas.map((m) => m.id));

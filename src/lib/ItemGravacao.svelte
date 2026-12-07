@@ -3,11 +3,12 @@
   import Busca from "./Busca.svelte";
   import { gravacaoTocando } from "./gravacaoTocando.svelte";
   import { Confirmacao } from "./confirmacao.svelte";
-  import { compartilharGravacao, contextoFoiCopiado, nomeDoArquivo, podeCompartilhar, tipoSemCodec } from "./compartilhar";
+  import { podeCompartilhar, tipoSemCodec } from "./compartilhar";
   import Icone from "./Icone.svelte";
   import { contextoValido, linhaDoFiltro, linhasDoContexto, resumoDoContexto, textoDoEnvio as montarTextoDoEnvio } from "./contexto";
   import { formatarTamanho, formatarTempo, nomeDoFormato } from "./gravador";
-  import { gravacoes, type MetaGravacao, type Mudancas } from "./gravacoes";
+  import { type MetaGravacao, type Mudancas } from "./gravacoes";
+  import { EnvioDaGravacao, abrirModal } from "./itemGravacaoEnvio.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { TITULO_MAX, cortarGrafemas } from "./metaGravacao";
   import { notacao } from "./notacao.svelte";
@@ -107,53 +108,14 @@
     if (!carregando) void gravacaoTocando.alternarOuTocar(meta);
   }
 
-  let enviando = $state(false);
-  let falhouEnvio = $state(false);
-  let contextoCopiado = $state(false);
   const sePodeEnviar = podeCompartilhar();
   const contexto = $derived(contextoValido(meta.contexto));
   const textoDoEnvio = $derived(contexto ? montarTextoDoEnvio(contexto, tr, i18n.idioma, { notacao: notacao.atual, filtro: meta.filtro }) : "");
   /** O resumo de uma linha no card e as linhas completas ao abrir (as mesmas do texto enviado, sem a formatação). */
   const resumo = $derived(contexto ? resumoDoContexto(contexto, tr) : "");
   const linhasContexto = $derived(contexto ? [...linhasDoContexto(contexto, tr, i18n.idioma, { notacao: notacao.atual }), ...linhaDoFiltro(meta.filtro, tr)] : []);
-  /** O diálogo de envio só existe no DOM enquanto está aberto (com muitas gravações, um `<dialog>` por item pesaria à toa). */
-  let dialogoAberto = $state(false);
-  let dialogo = $state<HTMLDialogElement | null>(null);
-  function modal(el: HTMLDialogElement) {
-    el.showModal();
-  }
-  /** Fecha com `close()` (e não tirando o diálogo do DOM): só assim o navegador devolve o foco ao botão "Enviar". O `onclose` desmonta o diálogo. */
-  function fecharDialogo() {
-    if (dialogo) dialogo.close();
-    else dialogoAberto = false;
-  }
-
-  /** Com contexto, pergunta antes (modal): enviar com o texto do que a pessoa ouvia, ou só o áudio. Sem contexto, envia direto. */
-  function pedirEnvio() {
-    if (enviando) return;
-    if (contexto) dialogoAberto = true;
-    else void enviar(false);
-  }
-
-  /** Abre a folha de compartilhamento do sistema com o arquivo desta gravação (lido do armazenamento só agora). */
-  async function enviar(comContexto: boolean) {
-    fecharDialogo();
-    if (enviando) return;
-    enviando = true;
-    falhouEnvio = contextoCopiado = false;
-    const envio = { nome: nomeDoArquivo(meta.criadaEm, meta.tipo), titulo: t("gravador.enviar_titulo"), texto: comContexto ? textoDoEnvio : undefined };
-    try {
-      const blob = await gravacoes.blob(meta.id);
-      if (!blob) throw new Error("sem arquivo");
-      const r = await compartilharGravacao(blob, envio);
-      if (!destruido) [falhouEnvio, contextoCopiado] = [r === "erro", r === "ok" && comContexto && contextoFoiCopiado()];
-    } catch (e) {
-      console.warn("gravador: não foi possível enviar a gravação", e);
-      falhouEnvio ||= !destruido;
-    } finally {
-      enviando = false;
-    }
-  }
+  /** O envio (o diálogo de contexto e a folha de compartilhamento do sistema) mora em `itemGravacaoEnvio.svelte.ts`. */
+  const envio = new EnvioDaGravacao({ meta: () => meta, texto: () => textoDoEnvio, temContexto: () => !!contexto, titulo: () => t("gravador.enviar_titulo"), destruido: () => destruido });
 
   function apagar() {
     if (!confirmacao.pendente) {
@@ -224,8 +186,8 @@
     </div>
   {/if}
   {#if falhou}<p class="meta erro-item" role="alert">{t("gravador.erro_abrir")}</p>{/if}
-  {#if falhouEnvio}<p class="meta erro-item" role="alert">{t("gravador.erro_enviar")}</p>{/if}
-  {#if contextoCopiado}<p class="meta" role="status">{t("gravador.contexto_copiado")}</p>{/if}
+  {#if envio.falhou}<p class="meta erro-item" role="alert">{t("gravador.erro_enviar")}</p>{/if}
+  {#if envio.contextoCopiado}<p class="meta" role="status">{t("gravador.contexto_copiado")}</p>{/if}
   {#if erroAtualizar}<p class="meta erro-item" role="alert">{t("gravador.erro_atualizar")}</p>{/if}
   {#if resumo}
     <details class="contexto">
@@ -240,7 +202,7 @@
     <button class="botao acao ouvir" onclick={ouvir} disabled={carregando} aria-label={`${t(tocando ? "audio.pausar" : "gravador.ouvir")}: ${nome}`} title={t(tocando ? "audio.pausar" : "gravador.ouvir")}><Icone nome={tocando ? "pause" : "play"} tamanho={24} /></button>
     <button class="botao acao renomear-botao" bind:this={botaoRenomear} disabled={editando} onclick={comecarRenomear} aria-label={`${t("gravador.renomear")}: ${nome}`} title={t("gravador.renomear")}><Icone nome="editar" tamanho={24} /></button>
     {#if sePodeEnviar}
-      <button class="botao acao enviar" onclick={pedirEnvio} disabled={enviando} aria-label={`${t("gravador.enviar")}: ${nome}`} title={t("gravador.enviar")}><Icone nome="compartilhar" tamanho={24} /></button>
+      <button class="botao acao enviar" onclick={() => envio.pedir()} disabled={envio.enviando} aria-label={`${t("gravador.enviar")}: ${nome}`} title={t("gravador.enviar")}><Icone nome="compartilhar" tamanho={24} /></button>
     {/if}
     <button class="botao acao apagar" class:perigo={confirmacao.pendente} class:confirmando={confirmacao.pendente} onclick={apagar} onfocus={confirmacao.aoFocar} onblur={confirmacao.retomar} aria-label={`${confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}: ${nome}`} title={confirmacao.pendente ? t("gravador.apagar_mesmo") : t("gravador.apagar")}>
       <Icone nome={confirmacao.pendente ? "apagar_mesmo" : "apagar"} tamanho={24} />
@@ -248,15 +210,15 @@
     <span class="so-leitor" role="status">{confirmacao.pendente ? t("gravador.apagar_aviso", { nome }) : ""}</span>
   </div>
 
-  {#if dialogoAberto}
-  <dialog bind:this={dialogo} use:modal onclose={() => (dialogoAberto = false)} class="envio-contexto caixa-modal" aria-labelledby={`envio-${meta.id}`}>
+  {#if envio.dialogoAberto}
+  <dialog bind:this={envio.dialogo} use:abrirModal onclose={() => (envio.dialogoAberto = false)} class="envio-contexto caixa-modal" aria-labelledby={`envio-${meta.id}`}>
     <h2 id={`envio-${meta.id}`}>{t("gravador.contexto_titulo")}</h2>
     <p>{t("gravador.contexto_explica")}</p>
     <pre class="previa">{textoDoEnvio}</pre>
     <div class="botoes">
-      <button class="botao primario" onclick={() => enviar(true)}>{t("gravador.enviar_com")}</button>
-      <button class="botao" onclick={() => enviar(false)}>{t("gravador.enviar_sem")}</button>
-      <button class="botao" onclick={fecharDialogo}>{t("gravador.cancelar")}</button>
+      <button class="botao primario" onclick={() => envio.enviar(true)}>{t("gravador.enviar_com")}</button>
+      <button class="botao" onclick={() => envio.enviar(false)}>{t("gravador.enviar_sem")}</button>
+      <button class="botao" onclick={() => envio.fecharDialogo()}>{t("gravador.cancelar")}</button>
     </div>
   </dialog>
   {/if}

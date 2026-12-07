@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MetaGravacao } from "../src/lib/gravacoes";
-import { meta, montar } from "./gravacaoEmCursoApoio";
+import { falharOServico, meta, montar, montarComMicrofonePendente, montarComSalvarPendente } from "./gravacaoEmCursoApoio";
 
 // A gravação em curso quando a tela sai de cena, recuperar sessões e exigir o serviço do Android (GRV-001, AND-002, I-49), com os falsos de `gravacaoEmCursoApoio`.
 beforeEach(() => {
@@ -58,9 +58,7 @@ describe("a tela do Gravador sai de cena (GRV-001)", () => {
   });
 
   it("sem tela e com o armazenamento demorando, vira `incerta` e some se a escrita termina", async () => {
-    let terminar!: (m: MetaGravacao) => void;
-    const { c, armazenamento } = montar();
-    armazenamento.salvar.mockImplementation(() => new Promise<MetaGravacao>((ok) => (terminar = ok)));
+    const { c, terminar } = montarComSalvarPendente();
     await c.iniciar("desligado");
     c.aoDesmontarATela();
     const p = c.parar();
@@ -73,9 +71,7 @@ describe("a tela do Gravador sai de cena (GRV-001)", () => {
   });
 
   it("um pedido de microfone que ainda esperava é jogado fora quando chega", async () => {
-    const { c, g } = montar();
-    let liberar!: () => void;
-    g.iniciar = () => new Promise((ok) => (liberar = () => ok("desligado" as const)));
+    const { c, g, liberar } = montarComMicrofonePendente();
     const p = c.iniciar("desligado");
     c.aoDesmontarATela();
     liberar();
@@ -87,9 +83,7 @@ describe("a tela do Gravador sai de cena (GRV-001)", () => {
 
 describe("recuperar (AND-002)", () => {
   it("não trata como sobra a gravação que acabou de parar e ainda está sendo guardada (senão ficaria duplicada)", async () => {
-    let terminar!: (m: MetaGravacao) => void;
-    const { c, armazenamento } = montar();
-    armazenamento.salvar.mockImplementation(() => new Promise<MetaGravacao>((ok) => (terminar = ok)));
+    const { c, armazenamento, terminar } = montarComSalvarPendente();
     await c.iniciar("desligado");
     const parando = c.parar();
     await vi.advanceTimersByTimeAsync(0);
@@ -150,8 +144,7 @@ describe("exigir o serviço do Android (gravar a partir do hino, I-49)", () => {
     c.aoTerminar = null;
     await c.iniciar("desligado", { exigirServico: true });
     expect(c.gravando).toBe(true);
-    ouvintes.falhou?.(); // `__bmServicoDeGravacaoFalhou`
-    await vi.advanceTimersByTimeAsync(0);
+    await falharOServico(ouvintes);
     expect(c.servicoRecusou).toBe(true);
     expect(c.gravando).toBe(false);
     expect(c.guardada).toBe(false);
@@ -162,8 +155,7 @@ describe("exigir o serviço do Android (gravar a partir do hino, I-49)", () => {
   it("a mesma falha numa gravação que NÃO exigia o serviço (a do Gravador) só tira a proteção", async () => {
     const { c, ouvintes } = montar();
     await c.iniciar("desligado");
-    ouvintes.falhou?.();
-    await vi.advanceTimersByTimeAsync(0);
+    await falharOServico(ouvintes);
     expect(c.gravando).toBe(true);
     expect(c.protegida).toBe(false);
     expect(c.servicoRecusou).toBe(false);
