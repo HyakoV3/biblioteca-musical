@@ -15,21 +15,21 @@ describe("nomes das notas em sílabas ou letras", () => {
     expect(nome(1, "pt", "letras")).toBe("C♯");
   });
   it("por extenso diz bemol ou flat na língua da interface, também com letras", () => {
-    expect(extenso(10, "pt", "letras")).toBe("B bemol");
-    expect(extenso(10, "en", "silabas")).toBe("Si flat");
-    expect(extenso(6, "es")).toBe("Fa sostenido");
+    expect(extenso(10, { idioma: "pt", notacao: "letras" })).toBe("B bemol");
+    expect(extenso(10, { idioma: "en", notacao: "silabas" })).toBe("Si flat");
+    expect(extenso(6, { idioma: "es" })).toBe("Fa sostenido");
   });
   it("a tonalidade do hinário muda de sistema sem trocar a grafia (Ré♭ não vira Dó♯) e traduz maior e menor", () => {
-    expect(nomeDaTonalidade("Si♭ maior", "pt", "auto")).toBe("Si♭ maior");
-    expect(nomeDaTonalidade("Si♭ maior", "pt", "letras")).toBe("B♭ maior");
-    expect(nomeDaTonalidade("Ré♭ maior", "pt", "letras")).toBe("D♭ maior");
-    expect(nomeDaTonalidade("Mi♭ maior", "en", "auto")).toBe("E♭ major");
-    expect(nomeDaTonalidade("Mi♭ maior", "es", "auto")).toBe("Mi♭ mayor");
-    expect(nomeDaTonalidade("Sol maior", "en", "silabas")).toBe("Sol major");
-    expect(nomeDaTonalidade("Sib maior", "pt", "letras")).toBe("B♭ maior"); // "b" digitado vale como bemol
-    expect(nomeDaTonalidade("Fá# menor", "pt", "letras")).toBe("F♯ menor");
-    expect(nomeDaTonalidade("tonalidade livre", "pt", "letras")).toBe("tonalidade livre"); // o que não se reconhece volta como veio
-    expect(nomeDaTonalidade("Re\u0301♭ maior".replace("Re\u0301", "Ré".normalize("NFD")), "pt", "letras")).toBe("D♭ maior"); // "Ré" decomposto (NFD) também vale
+    expect(nomeDaTonalidade("Si♭ maior", { idioma: "pt", notacao: "auto" })).toBe("Si♭ maior");
+    expect(nomeDaTonalidade("Si♭ maior", { idioma: "pt", notacao: "letras" })).toBe("B♭ maior");
+    expect(nomeDaTonalidade("Ré♭ maior", { idioma: "pt", notacao: "letras" })).toBe("D♭ maior");
+    expect(nomeDaTonalidade("Mi♭ maior", { idioma: "en", notacao: "auto" })).toBe("E♭ major");
+    expect(nomeDaTonalidade("Mi♭ maior", { idioma: "es", notacao: "auto" })).toBe("Mi♭ mayor");
+    expect(nomeDaTonalidade("Sol maior", { idioma: "en", notacao: "silabas" })).toBe("Sol major");
+    expect(nomeDaTonalidade("Sib maior", { idioma: "pt", notacao: "letras" })).toBe("B♭ maior"); // "b" digitado vale como bemol
+    expect(nomeDaTonalidade("Fá# menor", { idioma: "pt", notacao: "letras" })).toBe("F♯ menor");
+    expect(nomeDaTonalidade("tonalidade livre", { idioma: "pt", notacao: "letras" })).toBe("tonalidade livre"); // o que não se reconhece volta como veio
+    expect(nomeDaTonalidade("Re\u0301♭ maior".replace("Re\u0301", "Ré".normalize("NFD")), { idioma: "pt", notacao: "letras" })).toBe("D♭ maior"); // "Ré" decomposto (NFD) também vale
   });
 });
 

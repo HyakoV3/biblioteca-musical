@@ -33,12 +33,12 @@ describe("nome das notas", () => {
 
   it("os nomes por extenso (para o leitor de tela) não levam símbolo", () => {
     for (const idioma of ["pt", "en", "es"] as const) {
-      for (let n = 0; n < 12; n++) expect(nomeDaNotaPorExtenso(n, idioma), `${idioma} ${n}`).not.toMatch(/[♭♯]/);
+      for (let n = 0; n < 12; n++) expect(nomeDaNotaPorExtenso(n, { idioma }), `${idioma} ${n}`).not.toMatch(/[♭♯]/);
     }
-    expect(nomeDaNotaPorExtenso(3, "pt")).toBe("Mi bemol");
-    expect(nomeDaNotaPorExtenso(6, "pt")).toBe("Fá sustenido");
-    expect(nomeDaNotaPorExtenso(1, "en")).toBe("C sharp");
-    expect(nomeDaNotaPorExtenso(10, "es")).toBe("Si bemol");
+    expect(nomeDaNotaPorExtenso(3, { idioma: "pt" })).toBe("Mi bemol");
+    expect(nomeDaNotaPorExtenso(6, { idioma: "pt" })).toBe("Fá sustenido");
+    expect(nomeDaNotaPorExtenso(1, { idioma: "en" })).toBe("C sharp");
+    expect(nomeDaNotaPorExtenso(10, { idioma: "es" })).toBe("Si bemol");
   });
 
   it("a classe fica de 0 a 11, também com número negativo ou fora da faixa", () => {

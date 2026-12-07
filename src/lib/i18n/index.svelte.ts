@@ -127,9 +127,11 @@ export const i18n = {
   /**
    * Texto com plural: escolhe a forma pela regra da língua atual (Intl.PluralRules).
    * `{n}` recebe o número, a menos que `params` traga outro `n` (ex.: "+2" com sinal).
+   * Com parâmetros extras, passe `{ n, params }` no lugar do número.
    * Ordem de busca: forma exata do plural, depois ".outros", depois o português.
    */
-  tn(base: BasePlural, n: number, params?: Parametros): string {
+  tn(base: BasePlural, quanto: number | { n: number; params: Parametros }): string {
+    const { n, params } = typeof quanto === "number" ? { n: quanto, params: undefined } : quanto;
     const dic = (carregados[atual] ?? pt) as Record<string, string>;
     const categoria = n === 0 && `${base}.zero` in dic ? "zero" : SUFIXOS[new Intl.PluralRules(atual).select(n)];
     const texto =

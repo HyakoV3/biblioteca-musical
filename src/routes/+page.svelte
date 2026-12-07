@@ -193,7 +193,7 @@
                 <span class="estado"><Icone nome={estado === "tocando" ? "som" : "pause"} tamanho={18} /><span class="so-leitor">{t(estado === "tocando" ? "biblioteca.tocando" : "biblioteca.pausado")}</span></span>
               {/if}
               {#if ultimo?.numero === h.numero && estado === "parado"}<span class="so-leitor">{t("biblioteca.ultimo")}</span>{/if}
-              {#if h.tonalidade}<small>{nomeDaTonalidade(h.tonalidade, i18n.idioma, notacao.atual)}</small>{/if}
+              {#if h.tonalidade}<small>{nomeDaTonalidade(h.tonalidade, { idioma: i18n.idioma, notacao: notacao.atual })}</small>{/if}
             </a>
           </li>
         {/each}
