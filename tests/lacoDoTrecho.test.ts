@@ -21,19 +21,28 @@ function montar(o: { definirOk?: boolean } = {}) {
       motor.trecho = null;
     },
   });
-  return { m, motor };
+  /** Aperta o botão com a música em `ponto` (segundos). */
+  const apertarEm = async (ponto: number) => {
+    motor.agora = ponto;
+    await m.apertar();
+  };
+  /** Marca o início agora e o fim em `fim` (dois toques no botão). */
+  const marcar = async (fim: number) => {
+    await m.apertar();
+    await apertarEm(fim);
+  };
+  return { m, motor, marcar, apertarEm };
 }
 
 describe("MarcacaoDoLaco: o botão de 3 estados", () => {
   it("marcar início, marcar fim (liga) e desligar", async () => {
-    const { m, motor } = montar();
+    const { m, motor, apertarEm } = montar();
     expect(m.estado).toBe("inicio");
     await m.apertar();
     expect(m.estado).toBe("fim");
     expect(m.inicio).toBe(2);
     expect(m.aviso).toBe("inicio");
-    motor.agora = 6;
-    await m.apertar();
+    await apertarEm(6);
     expect(motor.definidos).toEqual([{ a: 2, b: 6 }]);
     expect(m.estado).toBe("desligar");
     expect(m.inicio).toBeNull();
@@ -45,29 +54,23 @@ describe("MarcacaoDoLaco: o botão de 3 estados", () => {
   });
 
   it("fim antes do início (ou trecho curtíssimo) não liga, avisa e fica em 'Marcar fim' com o início guardado", async () => {
-    const { m, motor } = montar();
-    motor.agora = 5;
-    await m.apertar();
-    motor.agora = 3;
-    await m.apertar();
+    const { m, motor, apertarEm } = montar();
+    await apertarEm(5);
+    await apertarEm(3);
     expect(motor.definidos).toEqual([]);
     expect(m.estado).toBe("fim");
     expect(m.inicio).toBe(5);
     expect(m.aviso).toBe("fim_antes");
-    motor.agora = 5.1; // curtíssimo
-    await m.apertar();
+    await apertarEm(5.1); // curtíssimo
     expect(m.aviso).toBe("fim_antes");
-    motor.agora = 8; // agora sim
-    await m.apertar();
+    await apertarEm(8); // agora sim
     expect(motor.definidos).toEqual([{ a: 5, b: 8 }]);
     expect(m.estado).toBe("desligar");
   });
 
   it("o motor recusou (som sendo reagendado): avisa e deixa tentar de novo", async () => {
-    const { m, motor } = montar({ definirOk: false });
-    await m.apertar();
-    motor.agora = 6;
-    await m.apertar();
+    const { m, marcar } = montar({ definirOk: false });
+    await marcar(6);
     expect(m.aviso).toBe("nao_ligou");
     expect(m.estado).toBe("fim");
   });
@@ -80,10 +83,8 @@ describe("MarcacaoDoLaco: o botão de 3 estados", () => {
   });
 
   it("o laço desligado por fora (busca fora do trecho) volta o botão a 'Marcar início'; esquecer limpa o início marcado", async () => {
-    const { m, motor } = montar();
-    await m.apertar();
-    motor.agora = 6;
-    await m.apertar();
+    const { m, motor, marcar } = montar();
+    await marcar(6);
     motor.trecho = null; // a busca desligou
     expect(m.estado).toBe("inicio");
     await m.apertar();
