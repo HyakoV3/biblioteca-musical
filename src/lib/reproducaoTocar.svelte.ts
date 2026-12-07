@@ -2,12 +2,13 @@
 import type { Hino } from "./biblioteca.svelte";
 import { i18n } from "./i18n/index.svelte";
 import { reagendar } from "./reproducaoAgenda.svelte";
-import { config, est, iniciarRelogio, motor, pararRelogio, sint } from "./reproducaoEstado.svelte";
+import { audivelNoHino, config, esquecerLaco, est, iniciarRelogio, motor, pararRelogio, sint } from "./reproducaoEstado.svelte";
 import { descreverTocando, efetivo, mudou, planejar, type Config, type Parte } from "./reproducaoPlano";
 
 export async function tocar(hino: Hino, parte: Parte = "tudo") {
   if (motor.trocando) return;
   motor.trocando = true;
+  esquecerLaco(); // outra parte ou outro hino (ou o mesmo de novo, do começo): o laço não vale para ele (I-16)
   est.erro = "";
   const g = motor.geracao;
   try {
@@ -65,6 +66,6 @@ export async function pausar() {
   await sint.pausar();
   if (g !== motor.geracao) return; // Parar foi tocado enquanto o áudio suspendia: não ressuscita o estado
   pararRelogio();
-  est.decorrido = sint.audivel();
+  est.decorrido = audivelNoHino();
   est.estado = "pausado";
 }

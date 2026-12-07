@@ -1,7 +1,8 @@
 // Reagendar o som já tocando (arrastar a barra, retomar depois de mexer em tom ou andamento), continuar e ir para um ponto.
 // Separado de `reproducao.svelte.ts`.
-import { configs, est, iniciarRelogio, motor, parar, pararRelogio, sint } from "./reproducaoEstado.svelte";
+import { configs, esquecerLaco, est, noHino, iniciarRelogio, motor, parar, pararRelogio, sint } from "./reproducaoEstado.svelte";
 import { efetivo, mudou, type Agendado, type Config } from "./reproducaoPlano";
+import { dentroDoLaco, primeiroBloco, voltaNoLaco } from "./reproducaoLaco";
 
 /**
  * Reagenda o hino que está tocando ou pausado a partir de uma posição, com os ajustes de AGORA (instrumento, andamento, tom).
@@ -26,8 +27,10 @@ export async function reagendar(batida: number, pausado: boolean): Promise<boole
 
 /** O som reagendado de `batida`; se Parar foi tocado no meio, silencia o que acabou de ser agendado e sai sem erro (false). */
 async function reagendarSom(c: Config, vozes: Agendado["vozes"], de: { batida: number; pausado: boolean }, g: number): Promise<boolean> {
-  est.duracao = await sint.tocar(
-    vozes,
+  const laco = est.laco;
+  const emLaco = laco ? primeiroBloco(vozes, { ...laco, andamento: c.andamento }) : null;
+  const duracao = await sint.tocar(
+    emLaco ? emLaco.vozes : vozes,
     {
       andamento: c.andamento,
       transposicao: c.transposicao,
@@ -41,9 +44,12 @@ async function reagendarSom(c: Config, vozes: Agendado["vozes"], de: { batida: n
     sint.parar();
     return false;
   }
+  // Com laço o sintetizador devolve o fim do bloco, não o do hino: a duração do hino só muda com o andamento.
+  est.duracao = emLaco ? (est.duracao * motor.agendado.andamento) / c.andamento : duracao;
+  motor.laco = emLaco && laco && est.laco === laco ? { ...emLaco.agendado, volta: voltaNoLaco(de.batida, laco) } : null;
   motor.agendado = { vozes: motor.agendado.vozes, andamento: c.andamento, transposicao: c.transposicao, instrumentos: [...c.instrumentos] };
   est.atual.andamento = c.andamento; // os marcos das partes estão em batidas; o andamento novo os converte
-  est.decorrido = sint.decorrido();
+  est.decorrido = noHino(sint.decorrido());
   est.revisaoDoPonto++;
   return true;
 }
@@ -82,6 +88,14 @@ async function aplicarBuscaPendente(): Promise<void> {
   await irPara(s);
 }
 
+/** Uma busca FORA do trecho do laço o desliga (e a tela avisa); dentro dele, o laço segue dali. */
+function desligarLacoSeFora(batida: number): void {
+  const laco = est.laco;
+  if (!laco || dentroDoLaco(batida, laco)) return;
+  esquecerLaco();
+  est.lacoDesligadoPelaBusca++;
+}
+
 /** O ponto pedido na barra, preso ao hino (de 0 até um instante antes do fim). */
 function alvoDaBusca(proximo: number): number {
   return Math.min(Math.max(0, Number.isFinite(proximo) ? proximo : 0), Math.max(0, est.duracao - 0.05));
@@ -112,6 +126,7 @@ async function seguirBuscas(segundos: number): Promise<void> {
     const alvo = alvoDaBusca(proximo);
     const tocandoAntes = est.estado === "tocando";
     const batida = (alvo * motor.agendado.andamento) / 60;
+    desligarLacoSeFora(batida);
     pararRelogio();
     est.decorrido = alvo; // a barra já mostra o ponto escolhido enquanto o som é reagendado
     if (!(await reagendar(batida, !tocandoAntes))) return;
