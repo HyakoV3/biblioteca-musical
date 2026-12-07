@@ -3,21 +3,15 @@
 import { IDS_REALISTAS, arquivoDoRealista, type RealistaId } from "../realista";
 import * as armazenamento from "./armazenamento";
 import { baixarZip } from "./baixar";
-import { ErroPacote, extrairEConferir, sha256Hex, type CodigoErro } from "./extrair";
+import { OCIOSO, andamentoEm, codigoDoErro, emCurso, type Andamento } from "./andamento";
+import { ErroPacote, extrairEConferir } from "./extrair";
 import { somQueVale } from "../indice/indice";
 import { indice } from "../indice/indice.svelte";
+import { sha256Hex } from "./sha256";
 import { MANIFESTO } from "./manifesto";
 import { bytesParaBaixar, type PacoteSom } from "./tipos";
 
-export type Andamento = {
-  fase: "ocioso" | "baixando" | "conferindo" | "instalando" | "erro";
-  /** 0 a 1, só durante o download. */
-  progresso: number;
-  /** Código do erro (para a tela traduzir), quando `fase` é "erro". */
-  erro: CodigoErro | "outro" | "";
-};
-
-const OCIOSO: Andamento = { fase: "ocioso", progresso: 0, erro: "" };
+export type { Andamento };
 
 let instalados = $state<Set<string>>(new Set());
 /** Falso até a primeira leitura do armazenamento terminar (antes disso não dá para dizer o que está instalado). */
@@ -64,44 +58,48 @@ const achar = (id: string): PacoteSom => {
   return p;
 };
 
-const ocupado = (id: string) => ["baixando", "conferindo", "instalando"].includes(andamentos[id]?.fase ?? "");
+/** Grava um arquivo no Cache com o SHA-256 calculado dos bytes; devolve o nome (para a lista do que já foi gravado). */
+async function gravarUm(nome: string, dados: Uint8Array): Promise<string> {
+  await armazenamento.guardar(nome, { dados, sha256: await sha256Hex(dados) });
+  return nome;
+}
+
+async function gravarArquivos(arquivos: Map<string, Uint8Array>) {
+  const gravados: string[] = [];
+  try {
+    for (const [nome, dados] of arquivos) gravados.push(await gravarUm(nome, dados));
+  } catch (e) {
+    await armazenamento.apagar(gravados).catch(() => undefined); // não deixa um pacote pela metade
+    throw new ErroPacote("armazenamento", String(e));
+  }
+}
 
 async function baixar(id: string) {
   const pacote = achar(id);
-  if (ocupado(id)) return;
-  andamentos[id] = { fase: "baixando", progresso: 0, erro: "" };
-  const gravados: string[] = [];
+  if (emCurso(andamentos[id])) return;
+  andamentos[id] = andamentoEm("baixando");
   try {
     if (!armazenamento.disponivel()) throw new ErroPacote("armazenamento", "o aparelho não oferece o Cache API");
     await armazenamento.pedirPersistencia();
-    const zip = await baixarZip(pacote.url, bytesParaBaixar(pacote), (f) => (andamentos[id] = { fase: "baixando", progresso: f, erro: "" }));
-    andamentos[id] = { fase: "conferindo", progresso: 1, erro: "" };
+    const zip = await baixarZip(pacote.url, bytesParaBaixar(pacote), (f) => (andamentos[id] = andamentoEm("baixando", f)));
+    andamentos[id] = andamentoEm("conferindo", 1);
     const arquivos = await extrairEConferir(zip, pacote);
-    andamentos[id] = { fase: "instalando", progresso: 0, erro: "" }; // gravar no Cache API pode demorar em pacote grande
-    try {
-      for (const [nome, dados] of arquivos) {
-        await armazenamento.guardar(nome, dados, await sha256Hex(dados));
-        gravados.push(nome);
-      }
-    } catch (e) {
-      await armazenamento.apagar(gravados).catch(() => {}); // não deixa um pacote pela metade
-      throw new ErroPacote("armazenamento", String(e));
-    }
+    andamentos[id] = andamentoEm("instalando"); // gravar no Cache API pode demorar em pacote grande
+    await gravarArquivos(arquivos);
     await atualizar();
     andamentos[id] = OCIOSO;
   } catch (e) {
-    andamentos[id] = { fase: "erro", progresso: 0, erro: e instanceof ErroPacote ? e.codigo : "outro" };
+    andamentos[id] = andamentoEm("erro", 0, codigoDoErro(e));
   }
 }
 
 async function remover(id: string) {
-  if (ocupado(id)) return; // um download em curso regravaria o pacote "removido" e esconderia o progresso
+  if (emCurso(andamentos[id])) return; // um download em curso regravaria o pacote "removido" e esconderia o progresso
   try {
-    const pacote = achar(id);
-    await armazenamento.apagar(pacote.arquivos.map((a) => a.arquivo));
+    await armazenamento.apagar(achar(id).arquivos.map((a) => a.arquivo));
     andamentos[id] = OCIOSO;
   } catch {
-    andamentos[id] = { fase: "erro", progresso: 0, erro: "armazenamento" }; // o Cache pode recusar (disco cheio, cota, perfil bloqueado)
+    andamentos[id] = andamentoEm("erro", 0, "armazenamento"); // o Cache pode recusar (disco cheio, cota, perfil bloqueado)
   } finally {
     await atualizar(); // o que realmente ficou no Cache, com erro ou sem
   }

@@ -115,11 +115,12 @@ async function lerDeUmaVez(resposta: Response, { armar, estouro, limite }: Contr
 }
 
 async function lerEmPedacos(leitor: ReadableStreamDefaultReader<Uint8Array>, controle: ControleComAviso): Promise<Uint8Array> {
-  const partes = await acumular(leitor, controle).catch((e) => {
-    leitor.cancel().catch(() => {}); // solta a conexão (no caso do tempo estourado, ela ainda está aberta)
+  try {
+    return juntar(await acumular(leitor, controle));
+  } catch (e) {
+    void leitor.cancel().catch(() => undefined); // solta a conexão (no caso do tempo estourado, ela ainda está aberta)
     throw comoErroDeRede(e);
-  });
-  return juntar(partes);
+  }
 }
 
 const comoErroDeRede = (e: unknown): ErroPacote => (e instanceof ErroPacote ? e : new ErroPacote("rede", String(e)));
@@ -130,14 +131,17 @@ async function acumular(leitor: ReadableStreamDefaultReader<Uint8Array>, control
   let feito = 0;
   for (;;) {
     controle.armar(); // o relógio recomeça a cada pedaço: o que conta é ficar parado, não a duração total
-    const { done, value } = await Promise.race([leitor.read(), controle.estouro]);
-    if (done) return partes;
-    partes.push(value);
-    feito += value.length;
-    if (feito > controle.limite) {
-      await leitor.cancel();
-      throw new ErroPacote("tamanho", `zip passou de ${controle.limite} bytes`);
-    }
+    const lido = await Promise.race([leitor.read(), controle.estouro]);
+    if (lido.done) return partes;
+    partes.push(lido.value);
+    feito += lido.value.length;
+    if (feito > controle.limite) await recusarPorTamanho(leitor, controle.limite);
     controle.aoAvancar(feito);
   }
+}
+
+/** Passou do limite: cancela a leitura e recusa. */
+async function recusarPorTamanho(leitor: ReadableStreamDefaultReader<Uint8Array>, limite: number): Promise<never> {
+  await leitor.cancel();
+  throw new ErroPacote("tamanho", `zip passou de ${limite} bytes`);
 }

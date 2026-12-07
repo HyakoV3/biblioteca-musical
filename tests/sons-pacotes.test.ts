@@ -41,13 +41,20 @@ vi.mock("../src/lib/sons/armazenamento", () => ({
 
 const { sons } = await import("../src/lib/sons/pacotes.svelte");
 
+/** Começa um download que só termina quando o teste manda: `a` é a promessa do `baixar`, `terminar` entrega o zip. */
+function baixarPendente() {
+  let terminar!: (z: Uint8Array) => void;
+  falsos.baixarZip.mockReturnValue(new Promise<Uint8Array>((r) => (terminar = r)));
+  return { a: sons.baixar("teste"), terminar };
+}
+
 const dois = () => new Map(pacote.arquivos.map((a) => [a.arquivo, dados] as const));
 
 beforeEach(async () => {
   falsos.guardados.clear();
   falsos.baixarZip.mockReset().mockResolvedValue(new Uint8Array(1));
   falsos.extrair.mockReset().mockImplementation(async () => dois());
-  falsos.guardar.mockReset().mockImplementation(async (nome: string, _d: Uint8Array, sha: string) => void falsos.guardados.set(nome, sha));
+  falsos.guardar.mockReset().mockImplementation(async (nome: string, { sha256: sha }: { sha256: string }) => void falsos.guardados.set(nome, sha));
   falsos.apagar.mockReset().mockImplementation(async (nomes: string[]) => nomes.forEach((n) => falsos.guardados.delete(n)));
   falsos.disponivel.mockReturnValue(true);
   await sons.atualizar();
@@ -67,9 +74,7 @@ describe("sons: baixar", () => {
   });
 
   it("duplo toque durante o download: o segundo é ignorado", async () => {
-    let terminar!: (z: Uint8Array) => void;
-    falsos.baixarZip.mockReturnValue(new Promise<Uint8Array>((r) => (terminar = r)));
-    const a = sons.baixar("teste");
+    const { a, terminar } = baixarPendente();
     await sons.baixar("teste");
     expect(falsos.baixarZip).toHaveBeenCalledTimes(1);
     terminar(new Uint8Array(1));
@@ -95,7 +100,7 @@ describe("sons: baixar", () => {
 
   it("falha no meio da gravação: apaga o que já gravou (nada de pacote pela metade)", async () => {
     let n = 0;
-    falsos.guardar.mockImplementation(async (nome: string, _d: Uint8Array, sha: string) => {
+    falsos.guardar.mockImplementation(async (nome: string, { sha256: sha }: { sha256: string }) => {
       if (++n === 2) throw new Error("cota excedida");
       falsos.guardados.set(nome, sha);
     });
@@ -155,9 +160,7 @@ describe("sons: remover", () => {
   });
 
   it("remover durante um download do mesmo pacote é ignorado (e um id desconhecido não vira rejeição)", async () => {
-    let terminar!: (z: Uint8Array) => void;
-    falsos.baixarZip.mockReturnValue(new Promise<Uint8Array>((r) => (terminar = r)));
-    const a = sons.baixar("teste");
+    const { a, terminar } = baixarPendente();
     await sons.remover("teste");
     expect(falsos.apagar).not.toHaveBeenCalled();
     expect(sons.andamento("teste").fase).toBe("baixando");

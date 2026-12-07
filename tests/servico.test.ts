@@ -81,17 +81,6 @@ describe("serviço de reprodução (I-22)", () => {
     expect(chamadas).toEqual(["iniciar:A", "parar"]);
   });
 
-  it("o Tocar ou Pausar da notificação chama o que o app registrou, e soltar remove", async () => {
-    const aviso = globalThis as { __bmAlternadoPelaNotificacao?: () => void };
-    const { aoAlternarPelaNotificacao } = await carregar();
-    const alternou = vi.fn();
-    const soltar = aoAlternarPelaNotificacao(alternou);
-    aviso.__bmAlternadoPelaNotificacao?.();
-    expect(alternou).toHaveBeenCalledTimes(1);
-    soltar();
-    expect(aviso.__bmAlternadoPelaNotificacao).toBeUndefined();
-  });
-
   it("pausar o metrônomo usa pausar('metronomo'), ou solta o serviço com uma ponte antiga", async () => {
     const lista: string[] = [];
     g.BmServico = { iniciar: () => {}, parar: () => {}, pararMetronomo: () => lista.push("parar") } as never;
@@ -108,49 +97,6 @@ describe("serviço de reprodução (I-22)", () => {
     aoPararPelaNotificacao(parou);
     g.__bmParadoPelaNotificacao?.();
     expect(parou).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("serviço de gravação (Gravador em segundo plano)", () => {
-  afterEach(() => {
-    delete g.BmServico;
-    delete g.__bmGravacaoParadaPelaNotificacao;
-    vi.restoreAllMocks();
-  });
-
-  it("liga e desliga pela ponte e avisa que o Android assumiu a gravação", async () => {
-    const chamadas: string[] = [];
-    g.BmServico = { iniciar: () => {}, parar: () => {}, iniciarGravacao: () => chamadas.push("ligar"), pararGravacao: () => chamadas.push("desligar") };
-    const { ligarServicoDeGravacao, desligarServicoDeGravacao } = await carregar();
-    expect(ligarServicoDeGravacao()).toBe(true);
-    desligarServicoDeGravacao();
-    expect(chamadas).toEqual(["ligar", "desligar"]);
-  });
-
-  it("sem a ponte (navegador) ou com uma ponte antiga, devolve falso e não falha", async () => {
-    const { ligarServicoDeGravacao, desligarServicoDeGravacao } = await carregar();
-    expect(ligarServicoDeGravacao()).toBe(false);
-    g.BmServico = { iniciar: () => {}, parar: () => {} };
-    expect(ligarServicoDeGravacao()).toBe(false);
-    expect(() => desligarServicoDeGravacao()).not.toThrow();
-  });
-
-  it("uma falha da ponte vira falso, com aviso no console", async () => {
-    const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
-    g.BmServico = { iniciar: () => {}, parar: () => {}, iniciarGravacao: () => { throw new Error("recusou"); } };
-    const { ligarServicoDeGravacao } = await carregar();
-    expect(ligarServicoDeGravacao()).toBe(false);
-    expect(aviso).toHaveBeenCalled();
-  });
-
-  it("o botão Parar da notificação chama o que o Gravador registrou, e soltar remove", async () => {
-    const { aoPararGravacaoPelaNotificacao } = await carregar();
-    const parou = vi.fn();
-    const soltar = aoPararGravacaoPelaNotificacao(parou);
-    g.__bmGravacaoParadaPelaNotificacao?.();
-    expect(parou).toHaveBeenCalledTimes(1);
-    soltar();
-    expect(g.__bmGravacaoParadaPelaNotificacao).toBeUndefined();
   });
 });
 
@@ -174,70 +120,64 @@ describe("detecção de fone", () => {
   });
 });
 
-describe("falha do serviço de gravação", () => {
-  afterEach(() => {
-    delete (globalThis as { __bmServicoDeGravacaoFalhou?: () => void }).__bmServicoDeGravacaoFalhou;
-  });
+type Ponte = Record<string, unknown>;
+type Modulo = Record<string, (...args: never[]) => unknown>;
 
-  it("o aviso do Android chama o que o Gravador registrou, e soltar remove", async () => {
-    const { aoFalharServicoDeGravacao } = await carregar();
-    const g2 = globalThis as { __bmServicoDeGravacaoFalhou?: () => void };
-    const falhou = vi.fn();
-    const soltar = aoFalharServicoDeGravacao(falhou);
-    g2.__bmServicoDeGravacaoFalhou?.();
-    expect(falhou).toHaveBeenCalledTimes(1);
-    soltar();
-    expect(g2.__bmServicoDeGravacaoFalhou).toBeUndefined();
-  });
-});
-
-describe("serviço do metrônomo", () => {
+describe.each([
+  { nome: "gravação (Gravador em segundo plano)", ligar: "ligarServicoDeGravacao", desligar: "desligarServicoDeGravacao", iniciar: "iniciarGravacao", parar: "pararGravacao" },
+  { nome: "metrônomo", ligar: "ligarServicoDoMetronomo", desligar: "desligarServicoDoMetronomo", iniciar: "iniciarMetronomo", parar: "pararMetronomo" },
+])("serviço de $nome", ({ ligar, desligar, iniciar, parar }) => {
+  const base = { iniciar: () => {}, parar: () => {} };
   afterEach(() => {
     delete g.BmServico;
-    delete (globalThis as { __bmMetronomoParadoPelaNotificacao?: () => void }).__bmMetronomoParadoPelaNotificacao;
-    delete (globalThis as { __bmServicoDoMetronomoFalhou?: () => void }).__bmServicoDoMetronomoFalhou;
     vi.restoreAllMocks();
   });
 
   it("liga e desliga pela ponte e diz se o Android assumiu", async () => {
     const chamadas: string[] = [];
-    g.BmServico = { iniciar: () => {}, parar: () => {}, iniciarMetronomo: () => chamadas.push("ligar"), pararMetronomo: () => chamadas.push("desligar") };
-    const { ligarServicoDoMetronomo, desligarServicoDoMetronomo } = await carregar();
-    expect(ligarServicoDoMetronomo()).toBe(true);
-    desligarServicoDoMetronomo();
+    g.BmServico = { ...base, [iniciar]: () => chamadas.push("ligar"), [parar]: () => chamadas.push("desligar") } as never;
+    const modulo = (await carregar()) as unknown as Modulo;
+    expect(modulo[ligar]()).toBe(true);
+    modulo[desligar]();
     expect(chamadas).toEqual(["ligar", "desligar"]);
   });
 
   it("sem ponte, com ponte antiga ou com falha, devolve falso e não derruba", async () => {
-    const { ligarServicoDoMetronomo, desligarServicoDoMetronomo } = await carregar();
-    expect(ligarServicoDoMetronomo()).toBe(false);
-    g.BmServico = { iniciar: () => {}, parar: () => {} };
-    expect(ligarServicoDoMetronomo()).toBe(false);
-    expect(() => desligarServicoDoMetronomo()).not.toThrow();
+    const modulo = (await carregar()) as unknown as Modulo;
+    expect(modulo[ligar]()).toBe(false);
+    g.BmServico = base;
+    expect(modulo[ligar]()).toBe(false);
+    expect(() => modulo[desligar]()).not.toThrow();
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
-    g.BmServico = { iniciar: () => {}, parar: () => {}, iniciarMetronomo: () => { throw new Error("x"); } };
-    expect(ligarServicoDoMetronomo()).toBe(false);
+    g.BmServico = { ...base, [iniciar]: () => { throw new Error("x"); } } as never;
+    expect(modulo[ligar]()).toBe(false);
     expect(aviso).toHaveBeenCalled();
-  });
-
-  it("os avisos do Android (Parar da notificação e falha do serviço) chamam o que o app registrou, e soltar remove", async () => {
-    const { aoPararMetronomoPelaNotificacao, aoFalharServicoDoMetronomo } = await carregar();
-    const g2 = globalThis as { __bmMetronomoParadoPelaNotificacao?: () => void; __bmServicoDoMetronomoFalhou?: () => void };
-    const parou = vi.fn();
-    const falhou = vi.fn();
-    const s1 = aoPararMetronomoPelaNotificacao(parou);
-    const s2 = aoFalharServicoDoMetronomo(falhou);
-    g2.__bmMetronomoParadoPelaNotificacao?.();
-    g2.__bmServicoDoMetronomoFalhou?.();
-    expect(parou).toHaveBeenCalledTimes(1);
-    expect(falhou).toHaveBeenCalledTimes(1);
-    s1();
-    s2();
-    expect(g2.__bmMetronomoParadoPelaNotificacao).toBeUndefined();
-    expect(g2.__bmServicoDoMetronomoFalhou).toBeUndefined();
   });
 });
 
+// Os avisos do Android: o app registra uma função, o Android chama a global, e soltar remove.
+describe.each([
+  { nome: "Tocar ou Pausar da notificação", registrar: "aoAlternarPelaNotificacao", chave: "__bmAlternadoPelaNotificacao" },
+  { nome: "Parar da gravação pela notificação", registrar: "aoPararGravacaoPelaNotificacao", chave: "__bmGravacaoParadaPelaNotificacao" },
+  { nome: "falha do serviço de gravação", registrar: "aoFalharServicoDeGravacao", chave: "__bmServicoDeGravacaoFalhou" },
+  { nome: "Parar do metrônomo pela notificação", registrar: "aoPararMetronomoPelaNotificacao", chave: "__bmMetronomoParadoPelaNotificacao" },
+  { nome: "falha do serviço do metrônomo", registrar: "aoFalharServicoDoMetronomo", chave: "__bmServicoDoMetronomoFalhou" },
+])("aviso do Android: $nome", ({ registrar, chave }) => {
+  const global = globalThis as Ponte;
+  afterEach(() => {
+    delete global[chave];
+  });
+
+  it("chama o que o app registrou, e soltar remove", async () => {
+    const modulo = (await carregar()) as unknown as Modulo;
+    const chamado = vi.fn();
+    const soltar = modulo[registrar](chamado as never) as () => void;
+    (global[chave] as (() => void) | undefined)?.();
+    expect(chamado).toHaveBeenCalledTimes(1);
+    soltar();
+    expect(global[chave]).toBeUndefined();
+  });
+});
 
 describe("manter a tela ligada", () => {
   afterEach(() => {

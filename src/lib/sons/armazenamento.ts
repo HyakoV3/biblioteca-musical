@@ -2,7 +2,7 @@
 // ao smplr. Chaves virtuais `/sons/<arquivo>`: nunca são buscadas na rede.
 import type { Storage as ArmazenamentoSmplr } from "smplr";
 
-import { sha256Hex } from "./extrair";
+import { sha256Hex } from "./sha256";
 
 const NOME = "sons-gravados-v1";
 const CABECALHO_SHA = "x-sha256";
@@ -22,7 +22,7 @@ export async function pedirPersistencia(): Promise<void> {
 }
 
 /** Guarda o arquivo junto do SHA-256 dele (cabeçalho `x-sha256`), para depois conferir o que está guardado com o manifesto. */
-export async function guardar(arquivo: string, dados: Uint8Array, sha256: string): Promise<void> {
+export async function guardar(arquivo: string, { dados, sha256 }: { dados: Uint8Array; sha256: string }): Promise<void> {
   const cache = await caches.open(NOME);
   const headers = { "content-type": "text/javascript", [CABECALHO_SHA]: sha256 };
   await cache.put(chave(arquivo), new Response(new Blob([dados as BlobPart]), { headers }));
@@ -56,7 +56,7 @@ async function shaDoGuardado(cache: Cache, r: Request): Promise<string> {
   if (!resposta || sha256) return sha256;
   const dados = new Uint8Array(await resposta.arrayBuffer());
   const calculado = await sha256Hex(dados);
-  await guardar(arquivoDaChave(r.url), dados, calculado); // da próxima vez o cabeçalho já está lá
+  await guardar(arquivoDaChave(r.url), { dados, sha256: calculado }); // da próxima vez o cabeçalho já está lá
   return calculado;
 }
 

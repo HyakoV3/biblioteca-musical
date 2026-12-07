@@ -38,6 +38,14 @@ const casos = [
   { nome: "partituras (tom Dó)", loja: partituras.de("do")!, remover: () => m.biblioteca.removerPartituras },
 ];
 
+/** Baixar com a trava ocupada (outro download em curso) não chega a baixar nada. */
+async function baixarComATravaOcupada(baixar: () => Promise<unknown>) {
+  instalando.ocupar();
+  await baixar();
+  instalando.liberar();
+  expect(m.baixarEInstalar).not.toHaveBeenCalled();
+}
+
 describe.each(casos)("$nome", ({ loja, remover }) => {
   it("começa ocioso", () => {
     expect(loja.andamento).toEqual(OCIOSO);
@@ -64,10 +72,7 @@ describe.each(casos)("$nome", ({ loja, remover }) => {
   });
 
   it("baixar: não faz nada com a trava ocupada", async () => {
-    instalando.ocupar();
-    await loja.baixar();
-    instalando.liberar();
-    expect(m.baixarEInstalar).not.toHaveBeenCalled();
+    await baixarComATravaOcupada(() => loja.baixar());
   });
 
   it("remover: fica ocioso; se falhar, guarda o texto bruto", async () => {
@@ -129,10 +134,7 @@ describe("partituras", () => {
   });
 
   it("um download de cada vez: com outro tom baixando (trava ocupada), não baixa", async () => {
-    instalando.ocupar();
-    await la.baixar();
-    instalando.liberar();
-    expect(m.baixarEInstalar).not.toHaveBeenCalled();
+    await baixarComATravaOcupada(() => la.baixar());
   });
 
   it("sem hinário instalado (ou só o exemplo), não baixa", async () => {
