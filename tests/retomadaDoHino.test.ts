@@ -22,35 +22,44 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+/** Uma retomada nova, já armada (`lembrado`: há lugar lembrado; `daPartitura`: o lugar lembrado é a aba Partitura), com a rolagem espiada. */
+const retomadaArmada = (lembrado: boolean, daPartitura: boolean) => {
+  const rolar = vi.fn();
+  const r = criarRetomada(rolar);
+  r.armar(lembrado, daPartitura);
+  return { rolar, r };
+};
+
+/** O fim de uma navegação: o quadro de rolagem é agendado e depois roda. */
+const navegarERodar = async (r: ReturnType<typeof criarRetomada>) => {
+  r.aoNavegar();
+  await vazio();
+  rodarQuadros();
+};
+
+/** O desenho da partitura chegou: o quadro de rolagem roda. */
+const partituraChegouERodou = (r: ReturnType<typeof criarRetomada>) => {
+  r.aoPartituraCarregada();
+  rodarQuadros();
+};
+
 describe("rolagem de retomada do hino (I-49)", () => {
   it("rola uma vez ao fim da navegação; outra navegação com a página montada não rola de novo", async () => {
-    const rolar = vi.fn();
-    const r = criarRetomada(rolar);
-    r.armar(true, false);
-    r.aoNavegar();
-    await vazio();
-    rodarQuadros();
+    const { rolar, r } = retomadaArmada(true, false);
+    await navegarERodar(r);
     expect(rolar).toHaveBeenCalledTimes(1);
-    r.aoNavegar();
-    await vazio();
-    rodarQuadros();
+    await navegarERodar(r);
     expect(rolar).toHaveBeenCalledTimes(1);
   });
 
   it("sem lugar lembrado não rola", async () => {
-    const rolar = vi.fn();
-    const r = criarRetomada(rolar);
-    r.armar(false, false);
-    r.aoNavegar();
-    await vazio();
-    rodarQuadros();
+    const { rolar, r } = retomadaArmada(false, false);
+    await navegarERodar(r);
     expect(rolar).not.toHaveBeenCalled();
   });
 
   it("cancelar ao sair descarta a rolagem agendada", async () => {
-    const rolar = vi.fn();
-    const r = criarRetomada(rolar);
-    r.armar(true, false);
+    const { rolar, r } = retomadaArmada(true, false);
     r.aoNavegar();
     await vazio(); // o quadro já está agendado
     r.cancelar();
@@ -59,26 +68,19 @@ describe("rolagem de retomada do hino (I-49)", () => {
   });
 
   it("Partitura: reaplica a rolagem quando o desenho chega, uma vez", () => {
-    const rolar = vi.fn();
-    const r = criarRetomada(rolar);
-    r.armar(true, true);
-    r.aoPartituraCarregada();
-    rodarQuadros();
+    const { rolar, r } = retomadaArmada(true, true);
+    partituraChegouERodou(r);
     expect(rolar).toHaveBeenCalledTimes(1);
-    r.aoPartituraCarregada();
-    rodarQuadros();
+    partituraChegouERodou(r);
     expect(rolar).toHaveBeenCalledTimes(1);
   });
 
   it("Partitura: trocar de aba antes de o desenho chegar descarta a espera; fora da Partitura o desenho não rola nada", () => {
-    const rolar = vi.fn();
-    const r = criarRetomada(rolar);
-    r.armar(true, true);
+    const { rolar, r } = retomadaArmada(true, true);
     r.largarPartitura();
     r.aoPartituraCarregada();
     r.armar(true, false);
-    r.aoPartituraCarregada();
-    rodarQuadros();
+    partituraChegouERodou(r);
     expect(rolar).not.toHaveBeenCalled();
   });
 });

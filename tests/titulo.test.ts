@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buscar, indexar, type ItemBusca } from "../src/lib/busca-hinos";
 import { todosOsTitulos, tituloDoHino } from "../src/lib/titulo";
+import { expectConsultas } from "./apoio-busca-hinos";
 
 // Hinos FICTÍCIOS para o seletor e para a busca (o pacote de exemplo real tem o seu teste em exemplo.test.ts).
 const bilingue = { titulo: "Original", titulos: { pt: "Nome em português", es: "Nombre en español" } };
@@ -36,18 +37,22 @@ describe("busca por título em qualquer idioma", () => {
   const nums = (q: string) => buscar(ind, q).resultados.map((r) => r.item.numero);
 
   it("acha pelo título original e por cada tradução", () => {
-    expect(nums("stille")).toEqual([1]);
-    expect(nums("noite")).toEqual([1]);
-    expect(nums("silent")).toEqual([1]);
-    expect(nums("noche paz")).toEqual([1]);
-    expect(nums("ode to")).toEqual([2]);
-    expect(nums("oda")).toEqual([2]);
+    expectConsultas([
+      ["stille", [1]],
+      ["noite", [1]],
+      ["silent", [1]],
+      ["noche paz", [1]],
+      ["ode to", [2]],
+      ["oda", [2]],
+    ], nums);
   });
 
   it("segue a regra de acentos e caixa de sempre", () => {
-    expect(nums("ALEGRIA")).toEqual([2]);
-    expect(nums("alegría")).toEqual([2]);
-    expect(nums("a ode")).toEqual([2]); // "a" e "ode": os dois termos têm de estar no título
+    expectConsultas([
+      ["ALEGRIA", [2]],
+      ["alegría", [2]],
+      ["a ode", [2]], // "a" e "ode": os dois termos têm de estar no título
+    ], nums);
   });
 
   it("hino sem `titulos` continua achável pelo título", () => {
@@ -55,8 +60,10 @@ describe("busca por título em qualquer idioma", () => {
   });
 
   it("os termos não casam 'emprestados' entre traduções diferentes", () => {
-    expect(nums("silent paz")).toEqual([]); // "silent" é do inglês e "paz" do espanhol
-    expect(nums("silent night")).toEqual([1]);
+    expectConsultas([
+      ["silent paz", []], // "silent" é do inglês e "paz" do espanhol
+      ["silent night", [1]],
+    ], nums);
   });
 
   it("o título exato (original ou o de um idioma) ganha do que só começa com a consulta", () => {

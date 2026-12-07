@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buscar, indexar, indiceDe, numeroDaConsulta, tomDoHino, type ItemBusca } from "../src/lib/busca-hinos";
-import { h, ind, nums } from "./apoio-busca-hinos";
+import { expectConsultas, expectDestaque, h, ind, nums } from "./apoio-busca-hinos";
 
 describe("tom", () => {
   it("lê a tonalidade do hinário pela classe da nota e pelo modo", () => {
@@ -41,10 +41,12 @@ describe("tom", () => {
   });
 
   it("nota + modo, e 'tom' + nota", () => {
-    expect(nums("sol maior")).toEqual([2, 30]); // o 2 e o 30 (Rebanho) estão em Sol maior
-    expect(nums("tom sol")).toEqual([2, 30]);
-    expect(nums("la maior")).toEqual([210]);
-    expect(nums("mi maior")).toEqual([480]); // Mi maior, e não Mi♭
+    expectConsultas([
+      ["sol maior", [2, 30]], // o 2 e o 30 (Rebanho) estão em Sol maior
+      ["tom sol", [2, 30]],
+      ["la maior", [210]],
+      ["mi maior", [480]], // Mi maior, e não Mi♭
+    ]);
   });
 
   it("modo menor não casa com hinos maiores", () => {
@@ -60,21 +62,27 @@ describe("tom", () => {
   });
 
   it("tom junto de texto filtra e busca", () => {
-    expect(nums("sib prossegui")).toEqual([10]);
-    expect(nums("sib louvor")).toEqual([]);
+    expectConsultas([
+      ["sib prossegui", [10]],
+      ["sib louvor", []],
+    ]);
   });
 });
 
 describe("palavras comuns que também são notas", () => {
   it('"é", "a", "do" e "lá" só viram tom se a consulta inteira é o tom (ou depois de "tom")', () => {
     // "Deus é maior" é texto: acha o hino 40, e não vira "Mi maior" + "deus"
-    expect(nums("deus e maior")).toEqual([40]);
-    expect(nums("deus é maior")).toEqual([40]);
+    expectConsultas([
+      ["deus e maior", [40]],
+      ["deus é maior", [40]],
+    ]);
     // a consulta inteira É o tom: vale como tom
-    expect(nums("la maior")).toEqual([210]);
-    expect(nums("do maior")).toEqual([21, 40]);
-    expect(nums("e maior")).toEqual([480]); // Mi maior
-    expect(nums("tom a")).toEqual([210]); // com "tom" antes, a nota solta vale
+    expectConsultas([
+      ["la maior", [210]],
+      ["do maior", [21, 40]],
+      ["e maior", [480]], // Mi maior
+      ["tom a", [210]], // com "tom" antes, a nota solta vale
+    ]);
   });
 });
 
@@ -115,9 +123,7 @@ describe("destaque só do que casou naquele campo", () => {
   it("letra: 'cristo confio' mostra o verso que tem 'confio', e não o do título", () => {
     const a = indexar([h(1, "Cristo, rocha firme", { letra: ["1. Cristo é a rocha firme", "Em ti confio, Senhor"] })]);
     const d = buscar(a, "cristo confio").resultados[0]!.destaque!;
-    expect(d.onde).toBe("letra");
-    expect(d.achado).toBe("confio");
-    expect(d.antes + d.achado + d.depois).toBe("Em ti confio, Senhor");
+    expectDestaque(d, { onde: "letra", achado: "confio", texto: "Em ti confio, Senhor" });
   });
   it("texto em NFD: o acento combinante fica dentro do destaque", () => {
     const nfd = "Minha fe\u0301 vive".normalize("NFD");

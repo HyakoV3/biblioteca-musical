@@ -9,11 +9,12 @@
   import { RolagemDaPartitura } from "./rolagemDaPartitura";
   import { reproducao } from "./reproducao.svelte";
   import Estado from "./Estado.svelte";
-  import { traduzirErro } from "./erros";
+  import { lerCarga, type Carga } from "./partituraCarga";
+  import { usarVarianteDaTela } from "./partituraTela.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { propsControleTamanho, rotulosControleTamanho } from "./controleTamanho";
-  import { CONSULTA_PAISAGEM, ESCALAS_PARTITURA, ZOOM_PADRAO, escalaDoZoom, limitarZoom, varianteDaTela, type EstadoPartitura, type Variante } from "./partitura";
-  import { lerZoomPartitura, salvarZoomPartitura } from "./preferencias";
+  import { ESCALAS_PARTITURA, ZOOM_PADRAO, type EstadoPartitura, type Variante } from "./partitura";
+  import { usarZoomDaPartitura } from "./partituraZoom.svelte";
   import ControleDeTamanho from "./ControleDeTamanho.svelte";
   import { aCadaQuadro } from "./partituraDestaque";
 
@@ -27,55 +28,31 @@
   const exemplo = $derived(biblioteca.pacote?.exemplo ?? false);
 
   // --- Zoom: lembrado no aparelho e igual em todos os hinos. ---
-  let passo = $state(lerZoomPartitura());
-  const escala = $derived(escalaDoZoom(passo));
-  function mudarZoom(acao: "menos" | "padrao" | "mais") {
-    passo = acao === "padrao" ? ZOOM_PADRAO : limitarZoom(passo + (acao === "mais" ? 1 : -1));
-    salvarZoomPartitura(passo);
-  }
+  const zoom = usarZoomDaPartitura();
+  const escala = $derived(zoom.escala);
 
   // --- Versão: o SVG é pré-desenhado (quebras de linha fixas), então há uma versão para a tela estreita (retrato) e outra para a larga
   // (paisagem). Segue a janela: ao virar o celular a outra versão entra. ---
-  let larga = $state(false);
-  $effect(() => {
-    const consulta = matchMedia(CONSULTA_PAISAGEM);
-    larga = consulta.matches;
-    const mudou = (e: MediaQueryListEvent) => (larga = e.matches);
-    consulta.addEventListener("change", mudou);
-    return () => consulta.removeEventListener("change", mudou);
-  });
-  const variante = $derived<Variante>(varianteDaTela(larga));
+  const telaDaVersao = usarVarianteDaTela();
+  const variante = $derived<Variante>(telaDaVersao.valor);
 
   // --- Carga: sozinha só na primeira vez que cada versão é preciso (o SVG tem até algumas centenas de KB); a que já foi lida fica guardada,
   // então virar o celular de volta não lê de novo. Se falhar, o aviso de erro traz o botão "Tentar de novo" (não repete sozinha ao
   // trocar de aba: isso esconderia o erro). ---
-  type Carga = { svg: string } | { erro: string };
   let cargas = $state<Record<Variante, Carga | null>>({ retrato: null, paisagem: null });
   const pediu: Record<Variante, boolean> = { retrato: false, paisagem: false };
   const lendo: Record<Variante, boolean> = { retrato: false, paisagem: false }; // uma leitura de cada vez por versão
   const carga = $derived(cargas[variante]);
-  async function lerCarga(v: Variante): Promise<Carga> {
-    if (tom === null) return { erro: traduzirErro(JSON.stringify(["sem_partitura", String(numero)]), t) };
-    try {
-      const leitura = { paisagem: v === "paisagem", tom };
-      return comSvg(await biblioteca.lerPartitura(numero, leitura));
-    } catch (e) {
-      return comErro(e);
-    }
-  }
-  const comSvg = (svg: string): Carga => ({ svg });
-  const comErro = (e: unknown): Carga => ({ erro: traduzirErro(String(e), t) });
   async function carregar(v: Variante) {
     if (lendo[v]) return;
     lendo[v] = true;
     cargas[v] = null; // volta ao "Carregando..."
-    try {
-      cargas[v] = await lerCarga(v);
-      await tick();
-      aoCarregar?.(); // a página reaplica a rolagem lembrada, que só cabe depois de a partitura ocupar a altura dela
-    } finally {
-      lendo[v] = false;
-    }
+    await ler(v).finally(() => (lendo[v] = false));
+  }
+  async function ler(v: Variante) {
+    cargas[v] = await lerCarga({ numero, tom, variante: v, t });
+    await tick();
+    aoCarregar?.(); // a página reaplica a rolagem lembrada, que só cabe depois de a partitura ocupar a altura dela
   }
   $effect(() => {
     const v = variante;
@@ -169,7 +146,7 @@
   <div class="barra-zoom">
     <ControleDeTamanho
       rotulos={rotulosControleTamanho(t, { chaves: { grupo: "partitura.zoom", diminuir: "partitura.diminuir", restaurar: "partitura.restaurar", aumentar: "partitura.aumentar" }, escalaNormal: ESCALAS_PARTITURA[ZOOM_PADRAO] })}
-      {...propsControleTamanho({ passo, passos: ESCALAS_PARTITURA.length, padrao: ZOOM_PADRAO, aoMudar: mudarZoom })}
+      {...propsControleTamanho({ passo: zoom.passo, passos: ESCALAS_PARTITURA.length, padrao: ZOOM_PADRAO, aoMudar: zoom.mudar })}
     />
     <!-- Os botões da página (a troca de instrumento) ficam na MESMA linha do zoom, à direita. -->
     {#if acoes}{@render acoes()}{/if}

@@ -7,6 +7,12 @@ import { pt } from "../src/lib/i18n/pt";
 import { CREDITOS, dominioPublico, semLicenca, textoDaLicenca } from "../src/lib/licencas";
 import { TEXTO_APACHE_2, TEXTO_GENERALUSER, TEXTO_MIT, TEXTO_OFL } from "../src/lib/licencas-textos";
 
+/** O texto da licença (o primeiro) do crédito `id`. */
+const textoDoCredito = (id: string): string => textoDaLicenca(CREDITOS.find((c) => c.id === id)!.textos[0]);
+const expectContem = (texto: string, trechos: string[]): void => {
+  for (const trecho of trechos) expect(texto).toContain(trecho);
+};
+
 describe("créditos e licenças", () => {
   it("ids únicos e cada crédito tem nome, autoria, licença e ao menos um texto", () => {
     const ids = CREDITOS.map((c) => c.id);
@@ -30,33 +36,20 @@ describe("créditos e licenças", () => {
   });
 
   it("o MIT leva a linha de direitos e o texto padrão; a Apache 2.0 vem inteira", () => {
-    const fflate = CREDITOS.find((c) => c.id === "fflate")!;
-    const mit = textoDaLicenca(fflate.textos[0]);
-    expect(mit).toContain("Arjun Barrett");
-    expect(mit).toContain("Permission is hereby granted, free of charge");
-    expect(mit).toContain("The above copyright notice and this permission notice shall be included");
-    expect(mit).toContain(TEXTO_MIT);
-    const icones = CREDITOS.find((c) => c.id === "icones")!;
-    expect(textoDaLicenca(icones.textos[0])).toBe(TEXTO_APACHE_2);
-    expect(TEXTO_APACHE_2).toContain("Apache License");
-    expect(TEXTO_APACHE_2).toContain("Version 2.0, January 2004");
-    expect(TEXTO_APACHE_2).toContain("END OF TERMS AND CONDITIONS");
+    const mit = textoDoCredito("fflate");
+    expectContem(mit, ["Arjun Barrett", "Permission is hereby granted, free of charge", "The above copyright notice and this permission notice shall be included", TEXTO_MIT]);
+    expect(textoDoCredito("icones")).toBe(TEXTO_APACHE_2);
+    expectContem(TEXTO_APACHE_2, ["Apache License", "Version 2.0, January 2004", "END OF TERMS AND CONDITIONS"]);
   });
 
   it("o GeneralUser GS mostra a licença do autor, sem alteração", () => {
-    const g = CREDITOS.find((c) => c.id === "generaluser")!;
-    expect(textoDaLicenca(g.textos[0])).toBe(TEXTO_GENERALUSER);
-    expect(TEXTO_GENERALUSER).toContain("GeneralUser GS v2.0.3");
-    expect(TEXTO_GENERALUSER).toContain("Please feel free to use it in your software projects");
+    expect(textoDoCredito("generaluser")).toBe(TEXTO_GENERALUSER);
+    expectContem(TEXTO_GENERALUSER, ["GeneralUser GS v2.0.3", "Please feel free to use it in your software projects"]);
   });
 
   it("a Leipzig (fonte da partitura) leva a linha de direitos, o nome reservado e a OFL 1.1 inteira", () => {
     const l = CREDITOS.find((c) => c.id === "leipzig")!;
-    const texto = textoDaLicenca(l.textos[0]);
-    expect(texto).toContain("Copyright (c) 2014");
-    expect(texto).toContain("Laurent Pugin");
-    expect(texto).toContain('with Reserved Font Name "Leipzig"');
-    expect(texto).toContain(TEXTO_OFL);
+    expectContem(textoDoCredito("leipzig"), ["Copyright (c) 2014", "Laurent Pugin", 'with Reserved Font Name "Leipzig"', TEXTO_OFL]);
     // a OFL em si, do começo ao fim
     expect(TEXTO_OFL.startsWith("SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007")).toBe(true);
     for (const parte of ["PREAMBLE", "DEFINITIONS", "PERMISSION & CONDITIONS", "TERMINATION", "DISCLAIMER"]) expect(TEXTO_OFL).toContain(parte);
