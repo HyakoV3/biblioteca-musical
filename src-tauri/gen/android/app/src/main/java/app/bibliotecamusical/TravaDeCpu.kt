@@ -17,7 +17,7 @@ internal class TravaDeCpu(private val contexto: Context) {
         val pm = contexto.getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bm:reproducao").apply {
             setReferenceCounted(false)
-            if (ServicoAudio.gravando || ServicoAudio.metronomo) acquire() else acquire(LIMITE_WAKE_LOCK_MS)
+            if (MidiaDoServico.gravando || MidiaDoServico.metronomo) acquire() else acquire(LIMITE_WAKE_LOCK_MS)
         }
     }
 

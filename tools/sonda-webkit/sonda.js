@@ -2,14 +2,14 @@
 // Sonda de recursos do WKWebView (Fase A2 do iOS). Sem dependências: cada teste devolve {status: ok|fail, detalhe}.
 // O relatório sai por 3 canais, porque o console do WKWebView não é legível no runner: (1) POST para o ouvinte do runner (127.0.0.1, a rede do
 // simulador é a do host), (2) localStorage (arquivo no contêiner do app, lido do host) e (3) a própria tela (captura com `simctl io screenshot`).
-// Os arquivos sonda-base.js, sonda-armazenamento.js, sonda-audio.js e sonda-sistema.js são carregados antes (ver index.html) e trazem as sondas.
+// Os arquivos sonda-base.js, sonda-armazenamento.js, sonda-audio.js, sonda-microfone.js e sonda-sistema.js são carregados antes (ver index.html) e trazem as sondas.
 
 // Um arquivo que não carregou (404, erro de sintaxe, nome repetido) não derruba os outros grupos: a falha entra no relatório com o nome do arquivo.
 const GRUPOS = [
   ["sonda-armazenamento.js", () => SONDAS_ARMAZENAMENTO],
   ["sonda-audio.js", () => SONDAS_AUDIO],
   ["sonda-sistema.js", () => SONDAS_SISTEMA],
-  ["sonda-audio.js (getUserMedia)", () => SONDAS_AUDIO_GUM], // por último: os itens anteriores seguem na mesma ordem
+  ["sonda-microfone.js (getUserMedia)", () => SONDAS_AUDIO_GUM], // por último: os itens anteriores seguem na mesma ordem
 ];
 async function sondarGrupo(arquivo, obter) {
   let lista;
@@ -37,9 +37,10 @@ function guardarLocal(json) {
     return `localStorage falhou: ${e}`;
   }
 }
+const PEDIDO_AO_OUVINTE = (json) => ({ method: "POST", headers: { "Content-Type": "text/plain" }, body: json });
 async function enviarAoOuvinte(json) {
   try {
-    const r = await fetch(`http://127.0.0.1:${PORTA}/relatorio`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: json });
+    const r = await fetch(`http://127.0.0.1:${PORTA}/relatorio`, PEDIDO_AO_OUVINTE(json));
     return `POST ${r.status}`;
   } catch (e) {
     return `POST falhou: ${e.name}: ${e.message}`;

@@ -7,7 +7,7 @@ import android.media.session.PlaybackState
 internal data class EstadoDoServico(val gravando: Boolean, val tocando: Boolean, val metronomo: Boolean, val pausado: Boolean, val hino: Boolean = false, val anterior: Boolean = false, val proximo: Boolean = false)
 
 /** Lê o estado atual do `ServicoAudio`. */
-internal fun estadoDoServico() = EstadoDoServico(ServicoAudio.gravando, ServicoAudio.tocando, ServicoAudio.metronomo, ServicoAudio.pausadoAlgum(), ServicoAudio.tocando || ServicoAudio.hinoPausado, ServicoAudio.temAnterior, ServicoAudio.temProximo)
+internal fun estadoDoServico() = EstadoDoServico(MidiaDoServico.gravando, MidiaDoServico.tocando, MidiaDoServico.metronomo, MidiaDoServico.pausadoAlgum(), MidiaDoServico.tocando || MidiaDoServico.hinoPausado, MidiaDoServico.temAnterior, MidiaDoServico.temProximo)
 
 /** Os botões que a notificação pode ter: alternar (tocar ou pausar) e parar. */
 internal enum class BotaoMidia { ANTERIOR, ALTERNAR, PROXIMO, PARAR }

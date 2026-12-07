@@ -11,25 +11,12 @@ import android.os.SystemClock
  * nas Configurações rápidas) e recebe os botões do fone. Não guarda estado próprio: o JavaScript manda, e `atualizar` só reflete.
  * `alternar(querTocar)` recebe true para o play e false para o pause; `parar` é o stop.
  */
-internal class SessaoDeMidia(contexto: Context, private val alternar: (Boolean) -> Unit, private val parar: () -> Unit, private val irPara: (Long) -> Unit, private val anterior: () -> Unit, private val proximo: () -> Unit) {
+internal class SessaoDeMidia(contexto: Context, alternar: (Boolean) -> Unit, parar: () -> Unit, irPara: (Long) -> Unit, anterior: () -> Unit, proximo: () -> Unit) {
     private val sessao = MediaSession(contexto, "bm-servico")
 
     init {
         marcarBotoesDoFone()
-        sessao.setCallback(object : MediaSession.Callback() {
-            override fun onPlay() = alternar(true)
-
-            override fun onPause() = alternar(false)
-
-            override fun onStop() = parar()
-
-            override fun onSkipToPrevious() = anterior()
-
-            override fun onSkipToNext() = proximo()
-
-            /** Arrastar a bolinha da barra na notificação: o JavaScript salta para esse ponto do hino. */
-            override fun onSeekTo(pos: Long) = irPara(pos)
-        })
+        sessao.setCallback(BotoesDaSessao(alternar, parar, irPara, anterior, proximo))
     }
 
     val token: MediaSession.Token
@@ -45,21 +32,21 @@ internal class SessaoDeMidia(contexto: Context, private val alternar: (Boolean) 
     /** Reflete o estado atual (título e se há som saindo); sem o botão de alternar (gravação), só o stop vale. */
     fun atualizar(titulo: String) {
         val botoes = botoesDaNotificacao(estadoDoServico())
-        val duracao = ServicoAudio.duracaoMs
+        val duracao = MidiaDoServico.duracaoMs
         // Durante a GRAVAÇÃO a notificação só tem "Parar": mesmo com um hino ativo nos fones, nada de barra nem de arrastar (e `alternarPelaNotificacao` já a ignora).
-        val progresso = !ServicoAudio.gravando && progressoConhecido(ServicoAudio.posicaoMs, duracao)
+        val progresso = !MidiaDoServico.gravando && progressoConhecido(MidiaDoServico.posicaoMs, duracao)
         sessao.setMetadata(metadadosDaSessao(titulo, if (progresso) duracao else null))
-        val posicao = if (progresso) posicaoLimitada(ServicoAudio.posicaoMs, duracao) else PlaybackState.PLAYBACK_POSITION_UNKNOWN
+        val posicao = if (progresso) posicaoLimitada(MidiaDoServico.posicaoMs, duracao) else PlaybackState.PLAYBACK_POSITION_UNKNOWN
         sessao.setPlaybackState(estadoDaReproducao(acoesDeMidia(botoes, progresso), posicao))
         sessao.isActive = true
     }
 
     /** O estado da sessão: `posicao` desconhecida (`PLAYBACK_POSITION_UNKNOWN`) é o mesmo que sem progresso. */
     private fun estadoDaReproducao(acoes: Long, posicao: Long): PlaybackState {
-        val tocandoAgora = ServicoAudio.gravando || somSaindo(ServicoAudio.tocando, ServicoAudio.metronomo)
+        val tocandoAgora = MidiaDoServico.gravando || somSaindo(MidiaDoServico.tocando, MidiaDoServico.metronomo)
         val estado = if (tocandoAgora) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED
-        val velocidade = velocidadeDaBarra(posicao != PlaybackState.PLAYBACK_POSITION_UNKNOWN, ServicoAudio.tocando)
-        val quando = if (ServicoAudio.posicaoEm > 0) ServicoAudio.posicaoEm else SystemClock.elapsedRealtime()
+        val velocidade = velocidadeDaBarra(posicao != PlaybackState.PLAYBACK_POSITION_UNKNOWN, MidiaDoServico.tocando)
+        val quando = if (MidiaDoServico.posicaoEm > 0) MidiaDoServico.posicaoEm else SystemClock.elapsedRealtime()
         return PlaybackState.Builder().setActions(acoes).setState(estado, posicao, velocidade, quando).build()
     }
 
@@ -67,4 +54,26 @@ internal class SessaoDeMidia(contexto: Context, private val alternar: (Boolean) 
         sessao.isActive = false
         sessao.release()
     }
+}
+
+/** Os botões que a sessão recebe (fone, notificação, barra de progresso) e o que cada um pede ao serviço. */
+private class BotoesDaSessao(
+    private val alternar: (Boolean) -> Unit,
+    private val parar: () -> Unit,
+    private val irPara: (Long) -> Unit,
+    private val anterior: () -> Unit,
+    private val proximo: () -> Unit,
+) : MediaSession.Callback() {
+    override fun onPlay() = alternar(true)
+
+    override fun onPause() = alternar(false)
+
+    override fun onStop() = parar()
+
+    override fun onSkipToPrevious() = anterior()
+
+    override fun onSkipToNext() = proximo()
+
+    /** Arrastar a bolinha da barra na notificação: o JavaScript salta para esse ponto do hino. */
+    override fun onSeekTo(pos: Long) = irPara(pos)
 }
