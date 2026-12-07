@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.3.40] (2026-12-07)
+
+### Mudanças
+
+#### Novidades
+
+* cartões na ordem do uso: interface, conteúdo, som, gravação e suporte (#575)
+* (Científica) e (Yamaha) viram subtítulo menor sob a numeração das oitavas (#574)
+
+#### Correções
+
+* serde_json 1.0.157 (RUSTSEC-2026-0649 e RUSTSEC-2026-0650) (#599)
+* varre a pasta de preparo órfã ao carregar o hinário (#583)
+* guarda de tamanho do zip nos manifestos e achar_musescore com lista e Windows (#577)
+
+#### Código
+
+* zera os últimos avisos (aninhamento em linhasDoHino e em Gravador.comecar) (#611)
+* rodada 2 B — TS restante (#610)
+* rodada 2 C — comandos Tauri, Kotlin e Python (#609)
+* tn e funções de notacao recebem objeto (rodada 2 A) (#608)
+* lote 8 — Rust (src-tauri e mscx2json), Kotlin e sonda-webkit (#607)
+
+… e mais 32 mudança(s).
+
+<!-- tezcat: bibliotecamusical v0.3.40 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 816/816 classe(s) aprovada(s).
+
 ## [0.3.39] (2026-12-06)
 
 ### Mudanças
