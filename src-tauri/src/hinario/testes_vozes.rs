@@ -1,6 +1,6 @@
 //! Testes de `hinario.rs`: as vozes e as notas: a passada final, a introdução, o nome das vozes, as notas e o andamento inválidos.
 
-use super::testes_apoio::args;
+use super::testes_apoio::{args, sem_o_extra};
 use super::*;
 
 fn json_com_final(vozes_final: &str) -> String {
@@ -25,15 +25,7 @@ fn passada_final_e_lida_e_volta_com_o_nome_final() {
     // ao serializar, a chave continua "final" (e some quando não há final)
     let saida = serde_json::to_string(&h.hinos[0]).unwrap();
     assert!(saida.contains(r#""final":{"vozes""#), "{saida}");
-    let sem =
-        ler(r#"{"versao":1,"hinario":{"id":"a","nome":"A"},"hinos":[{"numero":1,"titulo":"T"}]}"#)
-            .unwrap();
-    assert!(sem.hinos[0].passada_final.is_none());
-    assert!(
-        !serde_json::to_string(&sem.hinos[0])
-            .unwrap()
-            .contains("final")
-    );
+    sem_o_extra(|h| h.passada_final.is_none(), "final");
 }
 
 #[test]
@@ -80,15 +72,7 @@ fn introducao_e_lida_volta_na_saida_e_some_quando_nao_ha() {
             .unwrap()
             .contains(r#""introducao":{"vozes""#)
     );
-    let sem =
-        ler(r#"{"versao":1,"hinario":{"id":"a","nome":"A"},"hinos":[{"numero":1,"titulo":"T"}]}"#)
-            .unwrap();
-    assert!(sem.hinos[0].introducao.is_none());
-    assert!(
-        !serde_json::to_string(&sem.hinos[0])
-            .unwrap()
-            .contains("introducao")
-    );
+    sem_o_extra(|h| h.introducao.is_none(), "introducao");
 }
 
 #[test]

@@ -23,53 +23,51 @@ abstract class BuildTask : DefaultTask() {
 
     @TaskAction
     fun assemble() {
-        val executable = """npm""";
+        val executable = """npm"""
+        val falha = tentar(executable) ?: return
+        if (!Os.isFamily(Os.FAMILY_WINDOWS)) throw falha
+        tentarComExtensoesDoWindows(executable, falha)
+    }
+
+    /** Roda o CLI do Tauri com `executable`; devolve a falha, ou `null` se deu certo. */
+    private fun tentar(executable: String): Exception? =
         try {
             runTauriCli(executable)
+            null
         } catch (e: Exception) {
-            if (Os.isFamily(Os.FAMILY_WINDOWS)) {
-                // Try different Windows-specific extensions
-                val fallbacks = listOf(
-                    "$executable.exe",
-                    "$executable.cmd",
-                    "$executable.bat",
-                )
-
-                var lastException: Exception = e
-                for (fallback in fallbacks) {
-                    try {
-                        runTauriCli(fallback)
-                        return
-                    } catch (fallbackException: Exception) {
-                        lastException = fallbackException
-                    }
-                }
-                throw lastException
-            } else {
-                throw e;
-            }
+            e
         }
+
+    /** No Windows o `npm` pode ser `npm.exe`, `npm.cmd` ou `npm.bat`: tenta cada um e, se nenhum serve, lança a última falha. */
+    private fun tentarComExtensoesDoWindows(executable: String, primeiraFalha: Exception) {
+        var ultimaFalha = primeiraFalha
+        for (extensao in listOf(".exe", ".cmd", ".bat")) {
+            ultimaFalha = tentar(executable + extensao) ?: return
+        }
+        throw ultimaFalha
     }
 
     fun runTauriCli(executable: String) {
         val rootDirRel = rootDirRel ?: throw GradleException("rootDirRel cannot be null")
         val target = target ?: throw GradleException("target cannot be null")
         val release = release ?: throw GradleException("release cannot be null")
-        val args = listOf("run", "--", "tauri", "android", "android-studio-script");
+        val args = argumentos(release, target)
 
         execOperations.exec {
             workingDir(File(projectDir, rootDirRel))
             executable(executable)
             args(args)
-            if (logger.isEnabled(LogLevel.DEBUG)) {
-                args("-vv")
-            } else if (logger.isEnabled(LogLevel.INFO)) {
-                args("-v")
-            }
-            if (release) {
-                args("--release")
-            }
-            args(listOf("--target", target))
         }.assertNormalExitValue()
+    }
+
+    /** Os argumentos do `npm run -- tauri android android-studio-script`, com a verbosidade do Gradle e o modo de build. */
+    private fun argumentos(release: Boolean, target: String): List<String> {
+        val verbosidade = when {
+            logger.isEnabled(LogLevel.DEBUG) -> listOf("-vv")
+            logger.isEnabled(LogLevel.INFO) -> listOf("-v")
+            else -> emptyList()
+        }
+        val modo = if (release) listOf("--release") else emptyList()
+        return listOf("run", "--", "tauri", "android", "android-studio-script") + verbosidade + modo + listOf("--target", target)
     }
 }

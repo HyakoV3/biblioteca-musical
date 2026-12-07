@@ -24,17 +24,28 @@ pub fn ler_partitura(destino: Destino, (numero, paisagem): (u32, bool)) -> Resul
     conferir_tom(destino.tom)?;
     migrar(destino.dir)?;
     let mut recusada: Option<String> = None;
-    for variante in ordem_de_leitura(paisagem) {
-        match ler_variante(destino, (numero, *variante))? {
-            None => continue,
-            Some(Ok(svg)) => return Ok(svg),
-            Some(Err(motivo)) => recusada = Some(recusar(numero, (*variante, motivo))?),
-        }
-    }
+    let achada = ordem_de_leitura(paisagem)
+        .iter()
+        .find_map(|v| tentar((destino, numero, *v), &mut recusada).transpose());
     // Só a paisagem existia e foi recusada: sem retrato para cair, o motivo é o erro.
-    match recusada {
+    achada.unwrap_or_else(|| match recusada {
         Some(motivo) => Err(erro("partitura_invalida", &[numero.to_string(), motivo])),
         None => Err(erro("sem_partitura", &[numero.to_string()])),
+    })
+}
+
+/// Tenta uma versão: `Some(svg)` se serve, `None` se falta ou foi recusada (a de paisagem recusada deixa o motivo em `recusada`).
+fn tentar(
+    (destino, numero, variante): (Destino, u32, Variante),
+    recusada: &mut Option<String>,
+) -> Result<Option<String>, String> {
+    match ler_variante(destino, (numero, variante))? {
+        None => Ok(None),
+        Some(Ok(svg)) => Ok(Some(svg)),
+        Some(Err(motivo)) => {
+            *recusada = Some(recusar(numero, (variante, motivo))?);
+            Ok(None)
+        }
     }
 }
 

@@ -14,9 +14,9 @@ import android.os.Build
 internal class NotificacaoServico(private val contexto: Context) {
     /** O título muda com o que o serviço segura: o hino que toca, o metrônomo sozinho ou o nome do app (gravação). */
     fun titulo(): String {
-        return if ((ServicoAudio.tocando || ServicoAudio.hinoPausado) && ServicoAudio.tituloAtual.isNotBlank()) {
-            ServicoAudio.tituloAtual
-        } else if ((ServicoAudio.metronomo || ServicoAudio.metronomoPausado) && !ServicoAudio.gravando) {
+        return if ((MidiaDoServico.tocando || MidiaDoServico.hinoPausado) && MidiaDoServico.tituloAtual.isNotBlank()) {
+            MidiaDoServico.tituloAtual
+        } else if ((MidiaDoServico.metronomo || MidiaDoServico.metronomoPausado) && !MidiaDoServico.gravando) {
             contexto.getString(R.string.notificacao_metronomo_titulo)
         } else {
             contexto.getString(R.string.app_name)
@@ -57,7 +57,7 @@ internal class NotificacaoServico(private val contexto: Context) {
 
     /** A segunda linha: com o metrônomo tocando, o andamento e o compasso que o JavaScript mandou; no resto, o texto do estado. */
     private fun textoDaLinha(): String {
-        val metro = ServicoAudio.textoMetronomo
+        val metro = MidiaDoServico.textoMetronomo
         val estado = estadoDoServico()
         return if (metro.isNotBlank() && !estado.gravando && !estado.tocando && !estado.hino && (estado.metronomo || estado.pausado)) metro else contexto.getString(textoDoEstado(estado))
     }
@@ -85,7 +85,7 @@ private fun visualDe(botao: BotaoMidia): Visual = when (botao) {
     BotaoMidia.PROXIMO -> Visual(R.drawable.ic_midia_proximo, R.string.notificacao_proximo, 4, ServicoAudio.ACAO_PROXIMO)
     BotaoMidia.PARAR -> Visual(R.drawable.ic_midia_parar, R.string.notificacao_parar, 1, ServicoAudio.ACAO_PARAR)
     BotaoMidia.ALTERNAR ->
-        if (somSaindo(ServicoAudio.tocando, ServicoAudio.metronomo)) Visual(R.drawable.ic_midia_pause, R.string.notificacao_pausar, 2, ServicoAudio.ACAO_ALTERNAR)
+        if (somSaindo(MidiaDoServico.tocando, MidiaDoServico.metronomo)) Visual(R.drawable.ic_midia_pause, R.string.notificacao_pausar, 2, ServicoAudio.ACAO_ALTERNAR)
         else Visual(R.drawable.ic_midia_play, R.string.notificacao_tocar, 2, ServicoAudio.ACAO_ALTERNAR)
 }
 

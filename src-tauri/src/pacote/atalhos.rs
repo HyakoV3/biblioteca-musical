@@ -9,11 +9,17 @@ use std::path::Path;
 
 /// Os hinos com partitura do tom Dó (forma curta usada pelos testes).
 pub fn numeros(dir: &Path, id: &str) -> Result<Vec<u32>, String> {
-    disco::numeros(dir, id, TOM_PADRAO)
+    disco::numeros(
+        Destino {
+            dir,
+            tom: TOM_PADRAO,
+        },
+        id,
+    )
 }
 
 /// A partitura do hino no tom Dó (forma curta usada pelos testes).
-pub fn ler_partitura_do(dir: &Path, numero: u32, paisagem: bool) -> Result<String, String> {
+pub fn ler_partitura_do(dir: &Path, (numero, paisagem): (u32, bool)) -> Result<String, String> {
     let destino = Destino {
         dir,
         tom: TOM_PADRAO,

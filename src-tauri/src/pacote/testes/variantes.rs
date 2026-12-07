@@ -28,10 +28,7 @@ fn importa_as_duas_versoes_e_a_contagem_e_de_hinos() {
         )
     );
     // o app relê do disco: a lista de hinos não duplica
-    assert_eq!(
-        hinario::carregar(Some(&d)).unwrap().partituras["do"],
-        vec![1, 283]
-    );
+    assert_eq!(do_instalado(&d), [1, 283]);
     assert_eq!(numeros(&d, "x").unwrap(), vec![1, 283]);
     limpar(&d);
 }
@@ -39,8 +36,8 @@ fn importa_as_duas_versoes_e_a_contagem_e_de_hinos() {
 #[test]
 fn le_a_versao_pedida_e_a_paisagem_ausente_volta_para_o_retrato() {
     let d = dir_com_pacote("le_variante", &pacote_com_paisagem());
-    let retrato = ler_partitura_do(&d, 1, false).unwrap();
-    let paisagem = ler_partitura_do(&d, 1, true).unwrap();
+    let retrato = ler_partitura_do(&d, (1, false)).unwrap();
+    let paisagem = ler_partitura_do(&d, (1, true)).unwrap();
     assert!(
         retrato.contains("viewBox=\"0 0 10 10\"") && !retrato.contains("larga"),
         "{retrato}"
@@ -55,7 +52,7 @@ fn le_a_versao_pedida_e_a_paisagem_ausente_volta_para_o_retrato() {
     // e sem o hino, nenhuma das duas
     for paisagem in [false, true] {
         assert_eq!(
-            codigo(&ler_partitura_do(&d, 1, paisagem).unwrap_err()),
+            codigo(&ler_partitura_do(&d, (1, paisagem)).unwrap_err()),
             "sem_partitura"
         );
     }
@@ -162,19 +159,19 @@ fn retrato_recusado_nao_gera_uma_segunda_recusa_pela_paisagem() {
 #[test]
 fn a_paisagem_tambem_e_limpa_na_leitura_e_tem_o_limite_de_tamanho() {
     let d = dir_com_pacote("paisagem_adulterada", &pacote_com_paisagem());
-    escrever(&d, "partituras/do/hino-1-paisagem.svg", SVG_COM_SCRIPT);
+    escrever(&d, ("partituras/do/hino-1-paisagem.svg", SVG_COM_SCRIPT));
     // a paisagem recusada não derruba o hino: a leitura cai no retrato
     paisagem_cai_no_retrato(&d, 1);
-    escrever(&d, "partituras/do/hino-283-paisagem.svg", svg_grande());
+    escrever(&d, ("partituras/do/hino-283-paisagem.svg", svg_grande()));
     paisagem_cai_no_retrato(&d, 283);
     // o retrato recusado continua sendo erro, com o motivo
-    escrever(&d, "partituras/do/hino-283.svg", svg_grande());
-    let e = ler_partitura_do(&d, 283, false).unwrap_err();
+    escrever(&d, ("partituras/do/hino-283.svg", svg_grande()));
+    let e = ler_partitura_do(&d, (283, false)).unwrap_err();
     assert_eq!(codigo(&e), "partitura_invalida");
     assert!(args(&e)[2].contains("pacote_svg_grande"), "{e}");
     // sem retrato, só a paisagem recusada: o motivo dela é o erro
     std::fs::remove_file(d.join("partituras/do/hino-283.svg")).unwrap();
-    let e = ler_partitura_do(&d, 283, true).unwrap_err();
+    let e = ler_partitura_do(&d, (283, true)).unwrap_err();
     assert!(args(&e)[2].contains("pacote_svg_grande"), "{e}");
     limpar(&d);
 }
@@ -184,7 +181,7 @@ fn paisagem_solta_no_disco_sem_o_retrato_nao_conta_como_partitura() {
     // um arquivo de paisagem sem o retrato do mesmo hino (adulterado ou sobra) não faz o hino "ter partitura": a aba apareceria e a
     // leitura em retrato falharia
     let d = dir_com_pacote("paisagem_solta", &pacote_com_paisagem());
-    escrever(&d, "partituras/do/hino-2-paisagem.svg", SVG_LARGO);
+    escrever(&d, ("partituras/do/hino-2-paisagem.svg", SVG_LARGO));
     assert_eq!(numeros(&d, "x").unwrap(), vec![1, 283]);
     std::fs::remove_file(d.join("partituras/do/hino-1.svg")).unwrap();
     assert_eq!(
@@ -208,8 +205,7 @@ fn importar_de_novo_troca_as_duas_versoes_e_remover_apaga_tudo() {
             .partituras
             .is_empty()
     );
-    assert_eq!(arquivos(&d), ["hinario.json"]);
-    limpar(&d);
+    nada_gravado(&d);
 }
 
 #[test]
@@ -217,8 +213,7 @@ fn os_limites_contam_os_dois_arquivos_de_cada_hino() {
     let d = dir_com_hinario("lim_variantes");
     let z = pacote_com_paisagem(); // 4 arquivos
     aceita_no_limite_e_recusa_abaixo(
-        &d,
-        &z,
+        (&d, &z),
         (
             &Limites {
                 entradas: 4,
@@ -228,13 +223,12 @@ fn os_limites_contam_os_dois_arquivos_de_cada_hino() {
                 entradas: 3,
                 ..pequenos()
             },
+            "zip_muitos_arquivos",
         ),
-        "zip_muitos_arquivos",
     );
     let total = (SVG.len() * 2 + SVG_LARGO.len() * 2) as u64;
     aceita_no_limite_e_recusa_abaixo(
-        &d,
-        &z,
+        (&d, &z),
         (
             &Limites {
                 descompactado: total,
@@ -244,8 +238,8 @@ fn os_limites_contam_os_dois_arquivos_de_cada_hino() {
                 descompactado: total - 1,
                 ..pequenos()
             },
+            "zip_descompactado_grande",
         ),
-        "zip_descompactado_grande",
     );
     limpar(&d);
 }

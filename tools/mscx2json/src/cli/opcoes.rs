@@ -18,6 +18,8 @@ pub(super) struct Opcoes {
     pub idioma: Option<String>,
     pub arquivo_correcoes: Option<PathBuf>,
     pub arquivo_avisos: Option<PathBuf>,
+    /// A ajuda foi pedida e já impressa.
+    ajuda: bool,
 }
 
 /// O caminho que vem depois de `--avisos`. É a única opção que GRAVA: nunca sobre uma partitura de origem.
@@ -57,27 +59,34 @@ impl Opcoes {
             idioma: None,
             arquivo_correcoes: None,
             arquivo_avisos: None,
+            ajuda: false,
         }
     }
 
-    /// Lê os argumentos. `None` quando o pedido era só a ajuda (já impressa).
+    /// Lê os argumentos. `None` quando o pedido era só a ajuda (já impressa): nada depois dela é lido.
     pub(super) fn ler(args: Vec<String>) -> Result<Option<Self>, String> {
         let mut o = Opcoes::padrao();
         let mut it = args.into_iter();
-        while let Some(a) = it.next() {
-            match a.as_str() {
-                "--id" | "--nome" | "--idioma" => o.guardar(&a, it.next()),
-                "--nomes-originais" => o.renomear = false,
-                "--avisos" => o.arquivo_avisos = Some(caminho_dos_avisos(&mut it)?),
-                "--correcoes" => o.arquivo_correcoes = Some(caminho_das_correcoes(&mut it)?),
-                "-h" | "--ajuda" => {
-                    println!("{AJUDA}");
-                    return Ok(None);
-                }
-                _ => o.entradas.push(PathBuf::from(a)),
-            }
+        while let Some(a) = it.next().filter(|_| !o.ajuda) {
+            o.aplicar(a, &mut it)?;
         }
-        Ok(Some(o))
+        Ok((!o.ajuda).then_some(o))
+    }
+
+    /// Aplica um argumento; os que levam valor tiram o seguinte de `it`.
+    fn aplicar(&mut self, a: String, it: &mut impl Iterator<Item = String>) -> Result<(), String> {
+        match a.as_str() {
+            "--id" | "--nome" | "--idioma" => self.guardar(&a, it.next()),
+            "--nomes-originais" => self.renomear = false,
+            "--avisos" => self.arquivo_avisos = Some(caminho_dos_avisos(it)?),
+            "--correcoes" => self.arquivo_correcoes = Some(caminho_das_correcoes(it)?),
+            "-h" | "--ajuda" => {
+                println!("{AJUDA}");
+                self.ajuda = true;
+            }
+            _ => self.entradas.push(PathBuf::from(a)),
+        }
+        Ok(())
     }
 
     /// As opções que levam um valor texto.

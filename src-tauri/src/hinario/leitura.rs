@@ -7,6 +7,25 @@ const VERSAO_SUPORTADA: u32 = 1;
 const ANDAMENTO_MIN: u32 = 20;
 const ANDAMENTO_MAX: u32 = 300;
 
+const LIMITE_BYTES: usize = 20 * 1024 * 1024;
+
+/// Confere um `hinario.json`: tamanho, estrutura, ao menos um hino e números sem repetição.
+pub(crate) fn validar(json: &str) -> Result<Hinario, String> {
+    if json.len() > LIMITE_BYTES {
+        return Err(erro("grande_demais", &[]));
+    }
+    let h = ler(json)?;
+    if h.hinos.is_empty() {
+        return Err(erro("vazio", &[]));
+    }
+    let mut numeros: Vec<u32> = h.hinos.iter().map(|x| x.numero).collect();
+    numeros.sort_unstable();
+    if let Some(par) = numeros.windows(2).find(|p| p[0] == p[1]) {
+        return Err(erro("repetido", &[par[0].to_string()]));
+    }
+    Ok(h)
+}
+
 pub fn ler(json: &str) -> Result<Hinario, String> {
     let mut h: Hinario =
         serde_json::from_str(json).map_err(|e| erro("json_invalido", &[e.to_string()]))?;

@@ -34,7 +34,7 @@ class MainActivity : TauriActivity() {
     // mantém a prioridade de "importante" mesmo escondido. (Só existe a partir do Android 8; antes, nada a fazer.)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
     // Quando o serviço de áudio acaba com o app ainda em segundo plano, garante que a WebView esteja pausada (senão o JavaScript e a renderização gastariam bateria à toa).
-    ServicoAudio.aoOcioso = { runOnUiThread { pausarSeOcioso() } }
+    MidiaDoServico.aoOcioso = { runOnUiThread { pausarSeOcioso() } }
     // Sem o brilho/elástico de fim de rolagem nem o gesto de puxar para atualizar: no app não há o que recarregar, e o efeito só atrapalha (o CSS `overscroll-behavior` cobre o resto).
     webView.overScrollMode = View.OVER_SCROLL_NEVER
     registrarPontes(webView)
@@ -44,7 +44,7 @@ class MainActivity : TauriActivity() {
     webView.addJavascriptInterface(PonteServico(this, webView), "BmServico")
     // A ponte de compartilhar uma gravação (Gravador): `window.BmCompartilhar`, abre a folha de compartilhamento do sistema.
     val outra = PonteCompartilhar(this)
-    outra.limparAntigos() // cópias de gravações enviadas numa sessão anterior não ficam no cache sem prazo
+    PastaDeEnvios(this).limparAntigos() // cópias de gravações enviadas numa sessão anterior não ficam no cache sem prazo
     compartilhar = outra
     webView.addJavascriptInterface(outra, "BmCompartilhar")
     // A ponte do tema: `window.BmTema`, a cor dos ícones das barras do sistema e o fundo da janela.
@@ -66,14 +66,14 @@ class MainActivity : TauriActivity() {
 
   /** O áudio acabou: se o app segue em segundo plano, garante que a WebView esteja pausada (hoje ela já foi pausada em `onPause`; isto é só uma segurança). */
   private fun pausarSeOcioso() {
-    if (emSegundoPlano && !(ServicoAudio.tocando || ServicoAudio.gravando || ServicoAudio.metronomo)) webView?.onPause()
+    if (emSegundoPlano && !(MidiaDoServico.tocando || MidiaDoServico.gravando || MidiaDoServico.metronomo)) webView?.onPause()
   }
 
   override fun onDestroy() {
-    ServicoAudio.aoOcioso = null
+    MidiaDoServico.aoOcioso = null
     webView = null
     AvisosDoServico.soltar()
-    compartilhar?.soltar()
+    compartilhar?.cancelar() // a Activity foi destruída no meio de um envio: não deixa o arquivo aberto
     compartilhar = null
     // Fechar o app de vez (não uma recriação por rotação) leva a WebView, e com ela o som: o serviço e a notificação não ficam sobrando.
     if (isFinishing) stopService(android.content.Intent(this, ServicoAudio::class.java))

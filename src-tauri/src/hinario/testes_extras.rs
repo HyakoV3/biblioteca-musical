@@ -1,6 +1,6 @@
 //! Testes de `hinario.rs`: os extras do hino: a sincronia do karaokê e os compassos (lidos, descartados quando malformados).
 
-use super::testes_apoio::args;
+use super::testes_apoio::{args, sem_o_extra};
 use super::*;
 
 fn json_com_sincronia(sincronia: &str) -> String {
@@ -37,15 +37,7 @@ fn sincronia_e_lida_volta_na_saida_e_some_quando_nao_ha() {
         "{saida}"
     );
 
-    let sem =
-        ler(r#"{"versao":1,"hinario":{"id":"a","nome":"A"},"hinos":[{"numero":1,"titulo":"T"}]}"#)
-            .unwrap();
-    assert!(sem.hinos[0].sincronia.is_none());
-    assert!(
-        !serde_json::to_string(&sem.hinos[0])
-            .unwrap()
-            .contains("sincronia")
-    );
+    sem_o_extra(|h| h.sincronia.is_none(), "sincronia");
 }
 
 #[test]
@@ -118,15 +110,7 @@ fn compassos_sao_lidos_voltam_na_saida_com_a_chave_final_e_somem_quando_nao_ha()
         "{saida}"
     );
 
-    let sem =
-        ler(r#"{"versao":1,"hinario":{"id":"a","nome":"A"},"hinos":[{"numero":1,"titulo":"T"}]}"#)
-            .unwrap();
-    assert!(sem.hinos[0].compassos.is_none());
-    assert!(
-        !serde_json::to_string(&sem.hinos[0])
-            .unwrap()
-            .contains("compassos")
-    );
+    sem_o_extra(|h| h.compassos.is_none(), "compassos");
 }
 
 #[test]

@@ -6,21 +6,21 @@ import android.content.pm.ServiceInfo
 
 /** O tipo do serviço em primeiro plano (Android 10 em diante): mídia, e microfone se há gravação. */
 internal fun tipoDoServico(): Int {
-    var tipo = if (ServicoAudio.tocando || ServicoAudio.metronomo || !ServicoAudio.gravando) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
-    if (ServicoAudio.gravando) tipo = tipo or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+    var tipo = if (MidiaDoServico.tocando || MidiaDoServico.metronomo || !MidiaDoServico.gravando) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
+    if (MidiaDoServico.gravando) tipo = tipo or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
     return tipo
 }
 
 /** Zera o que o serviço segurava: hino, gravação e metrônomo, tocando ou pausados. */
 internal fun zerarEstadoDaMidia() {
-    ServicoAudio.tocando = false
-    ServicoAudio.gravando = false
-    ServicoAudio.metronomo = false
-    ServicoAudio.hinoPausado = false
-    ServicoAudio.metronomoPausado = false
-    ServicoAudio.temAnterior = false
-    ServicoAudio.temProximo = false
-    ServicoAudio.textoMetronomo = ""
+    MidiaDoServico.tocando = false
+    MidiaDoServico.gravando = false
+    MidiaDoServico.metronomo = false
+    MidiaDoServico.hinoPausado = false
+    MidiaDoServico.metronomoPausado = false
+    MidiaDoServico.temAnterior = false
+    MidiaDoServico.temProximo = false
+    MidiaDoServico.textoMetronomo = ""
 }
 
 /**
@@ -30,10 +30,10 @@ internal fun zerarEstadoDaMidia() {
  */
 internal fun registrarRecusaDoPrimeiroPlano(e: Exception) {
     android.util.Log.w("bm", "startForeground recusado; o hino segue sem o serviço", e)
-    ServicoAudio.aguardandoPrimeiroPlano = false
-    ServicoAudio.paradaPendente = false
-    val eraGravacao = ServicoAudio.gravando
-    val eraMetronomo = ServicoAudio.metronomo
+    MidiaDoServico.aguardandoPrimeiroPlano = false
+    MidiaDoServico.paradaPendente = false
+    val eraGravacao = MidiaDoServico.gravando
+    val eraMetronomo = MidiaDoServico.metronomo
     zerarEstadoDaMidia()
     if (eraGravacao) AvisosDoServico.aoFalhar?.invoke()
     if (eraMetronomo) AvisosDoServico.aoFalharMetronomo?.invoke()

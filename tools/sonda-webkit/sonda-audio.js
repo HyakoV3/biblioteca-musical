@@ -63,38 +63,3 @@ const SONDAS_AUDIO = [
   ["WebAssembly SIMD", wasmSimd],
   ["navigator.audioSession", sessaoDeAudio],
 ];
-
-// Chama o getUserMedia DE VERDADE (sem gesto do usuário e sem como tocar no prompt do sistema): registra o que vier, sem fingir sucesso. Fica por último no relatório.
-const ESPERA_DO_GETUSERMEDIA_MS = 5000;
-const SEM_RESPOSTA = Symbol("sem resposta");
-const pararFaixas = (fluxo) => fluxo.getTracks().forEach((f) => f.stop());
-const descreverFaixas = (fluxo) => fluxo.getAudioTracks().map((f) => `${f.label || "sem rótulo"} (${f.readyState})`).join(", ");
-/** A chamada e o limite de tempo; se o prompt for aceito depois do limite, ninguém mais usa o fluxo e o microfone é solto na hora. */
-function pedirMicrofone() {
-  const estado = { estourou: false };
-  const chamada = navigator.mediaDevices.getUserMedia({ audio: true }).then(
-    (fluxo) => { if (estado.estourou) pararFaixas(fluxo); return { fluxo }; },
-    (erro) => ({ erro }),
-  );
-  let espera;
-  const tempo = new Promise((res) => { espera = setTimeout(() => { estado.estourou = true; res(SEM_RESPOSTA); }, ESPERA_DO_GETUSERMEDIA_MS); });
-  return Promise.race([chamada, tempo]).finally(() => clearTimeout(espera));
-}
-function resultadoDoPedido(r) {
-  if (r === SEM_RESPOSTA) return falha(`sem resposta em ${ESPERA_DO_GETUSERMEDIA_MS / 1000} s (prompt de permissão pendente ou ignorado)`);
-  if (r.erro) return falha(`${r.erro.name}: ${r.erro.message}`);
-  try {
-    return ok(`obteve o fluxo: ${descreverFaixas(r.fluxo)}`);
-  } finally {
-    pararFaixas(r.fluxo);
-  }
-}
-async function getUserMediaChamada(tipoDaSessao) {
-  if (tipoDaSessao && "audioSession" in navigator) navigator.audioSession.type = tipoDaSessao; // o item "navigator.audioSession" deixou a sessão em 'playback', que não captura
-  if (!navigator.mediaDevices?.getUserMedia) return falha("navigator.mediaDevices.getUserMedia ausente");
-  return resultadoDoPedido(await pedirMicrofone());
-}
-const SONDAS_AUDIO_GUM = [
-  ["getUserMedia (chamada real)", () => getUserMediaChamada(null)],
-  ["getUserMedia (chamada real, audioSession play-and-record)", () => getUserMediaChamada("play-and-record")],
-];

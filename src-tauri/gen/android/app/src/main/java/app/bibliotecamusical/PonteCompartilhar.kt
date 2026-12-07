@@ -14,42 +14,19 @@ import java.io.FileOutputStream
  * (WhatsApp etc.) pode ainda estar lendo o arquivo de um envio anterior. O JavaScript envia um de cada vez.
  */
 class PonteCompartilhar(private val atividade: MainActivity) {
+    private val pasta = PastaDeEnvios(atividade)
     private var saida: FileOutputStream? = null
     private var arquivo: File? = null
     private var mime = "audio/*"
-    private val umaHora = 60L * 60 * 1000
 
     /** O contexto do último envio chegou à área de transferência? O JavaScript lê depois de `enviarComTexto` (`getCopiouContexto`) para só avisar "copiado" quando foi mesmo. */
     @Volatile @get:JavascriptInterface var copiouContexto = false
         private set
 
-    private fun pasta() = File(atividade.cacheDir, "compartilhar")
-
-    /** Apaga os envios com mais de uma hora. Chamada ao abrir o app (o cache pode ter ficado de uma sessão anterior que não chegou a começar outro envio). */
-    @Synchronized
-    fun limparAntigos() {
-        try {
-            val agora = System.currentTimeMillis()
-            pasta().listFiles()?.forEach { if (agora - it.lastModified() > umaHora) it.deleteRecursively() }
-        } catch (e: Exception) {
-            android.util.Log.w("bm", "compartilhar: não limpou os envios antigos", e)
-        }
-    }
-
     /** Apaga TODAS as cópias de gravações enviadas que ficaram no cache (o JavaScript chama ao "Apagar todas" do Gravador). Não mexe no envio em andamento. */
     @JavascriptInterface
     @Synchronized
-    fun limparTudo(): Boolean {
-        return try {
-            val emAndamento = arquivo?.parentFile
-            var tudo = true
-            pasta().listFiles()?.forEach { if (it != emAndamento && !it.deleteRecursively()) tudo = false }
-            tudo
-        } catch (e: Exception) {
-            android.util.Log.w("bm", "compartilhar: não limpou as cópias enviadas", e)
-            false
-        }
-    }
+    fun limparTudo(): Boolean = pasta.limparTudo(arquivo?.parentFile)
 
     /** Começa um novo arquivo, numa subpasta nova. Envios com mais de uma hora são apagados (a pasta não cresce). Devolve false se não deu para criar. */
     @JavascriptInterface
@@ -57,7 +34,7 @@ class PonteCompartilhar(private val atividade: MainActivity) {
     fun comecar(nome: String, tipo: String): Boolean {
         cancelar()
         return try {
-            val f = novoArquivo(nome)
+            val f = pasta.novoArquivo(nome)
             saida = FileOutputStream(f)
             arquivo = f
             mime = mimeValido(tipo)
@@ -67,16 +44,6 @@ class PonteCompartilhar(private val atividade: MainActivity) {
             cancelar()
             false
         }
-    }
-
-    /** Cria a subpasta do envio (nomeada pelo instante) e devolve o arquivo dentro dela, com o nome saneado. */
-    private fun novoArquivo(nome: String): File {
-        val raiz = pasta()
-        raiz.mkdirs()
-        limparAntigos()
-        val dir = File(raiz, System.currentTimeMillis().toString())
-        dir.mkdirs()
-        return File(dir, nomeSaneado(nome))
     }
 
     @JavascriptInterface
@@ -138,7 +105,4 @@ class PonteCompartilhar(private val atividade: MainActivity) {
         arquivo?.let { it.parentFile?.deleteRecursively() }
         arquivo = null
     }
-
-    /** A Activity foi destruída no meio de um envio: não deixa o arquivo aberto. */
-    fun soltar() = cancelar()
 }

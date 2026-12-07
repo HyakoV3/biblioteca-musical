@@ -56,9 +56,9 @@ fn remover_apaga_as_partituras_e_volta_ao_exemplo() {
 #[test]
 fn numeros_ignora_marca_de_outro_hinario_e_arquivos_estranhos() {
     let d = dir_com_pacote("numeros", &pacote_ok());
-    escrever(&d, "partituras/do/hino-5.svg.bak", "x");
-    escrever(&d, "partituras/do/leia-me.txt", "x");
-    escrever(&d, "partituras/do/hino-007.svg", "x");
+    escrever(&d, ("partituras/do/hino-5.svg.bak", "x"));
+    escrever(&d, ("partituras/do/leia-me.txt", "x"));
+    escrever(&d, ("partituras/do/hino-007.svg", "x"));
     assert_eq!(numeros(&d, "x").unwrap(), vec![1, 283]);
     assert!(numeros(&d, "outro").unwrap().is_empty());
     assert!(numeros(&d, "").unwrap().is_empty());
@@ -74,10 +74,7 @@ fn id_com_caracteres_estranhos_funciona_como_marca() {
     let z = zip_de(&[("partituras/hino-1.svg", SVG)]);
     let r = importar_zip(&d, &z).unwrap();
     assert_eq!(r.pacote.partituras["do"], vec![1]);
-    assert_eq!(
-        hinario::carregar(Some(&d)).unwrap().partituras["do"],
-        vec![1]
-    );
+    assert_eq!(do_instalado(&d), [1]);
     assert!(
         numeros(&d, "a\nb\"c").unwrap().is_empty(),
         "a marca é exata"
@@ -115,7 +112,7 @@ fn sem_marca_e_sem_pasta_e_so_ausencia_e_nao_erro() {
     let d = dir_com_hinario("sem_marca");
     assert!(numeros(&d, "x").unwrap().is_empty()); // nem a pasta existe
     std::fs::create_dir_all(d.join("partituras/do")).unwrap();
-    escrever(&d, "partituras/do/hino-1.svg", SVG);
+    escrever(&d, ("partituras/do/hino-1.svg", SVG));
     assert!(numeros(&d, "x").unwrap().is_empty()); // pasta sem marca: não é deste hinário
     alinhar(&d, "x").unwrap(); // e aí sim é apagada
     assert!(!d.join("partituras/do").exists());
@@ -145,13 +142,13 @@ fn pasta_de_partituras_que_nao_da_para_listar_e_erro_e_nao_lista_vazia() {
 #[test]
 fn le_a_partitura_pelo_numero() {
     let d = dir_com_pacote("partituras_ler", &pacote_ok());
-    let svg = ler_partitura_do(&d, 283, false).unwrap();
+    let svg = ler_partitura_do(&d, (283, false)).unwrap();
     assert!(
         svg.starts_with("<svg xmlns=") && svg.contains("<path d=\"M0 0L1 1\"></path>"),
         "{svg}"
     );
     assert_eq!(
-        args(&ler_partitura_do(&d, 2, false).unwrap_err()),
+        args(&ler_partitura_do(&d, (2, false)).unwrap_err()),
         vec!["sem_partitura".to_string(), "2".to_string()]
     );
     limpar(&d);
@@ -160,14 +157,14 @@ fn le_a_partitura_pelo_numero() {
 #[test]
 fn leitura_limpa_de_novo_e_recusa_arquivo_adulterado() {
     let d = dir_com_pacote("adulterado", &pacote_ok());
-    escrever(&d, "partituras/do/hino-1.svg", SVG_COM_SCRIPT);
-    let e = ler_partitura_do(&d, 1, false).unwrap_err();
+    escrever(&d, ("partituras/do/hino-1.svg", SVG_COM_SCRIPT));
+    let e = ler_partitura_do(&d, (1, false)).unwrap_err();
     let a = args(&e);
     assert_eq!((a[0].as_str(), a[1].as_str()), ("partitura_invalida", "1"));
     assert!(a[2].contains("svg_elemento"), "{e}");
     // arquivo grande demais
-    escrever(&d, "partituras/do/hino-283.svg", svg_grande());
-    let e = ler_partitura_do(&d, 283, false).unwrap_err();
+    escrever(&d, ("partituras/do/hino-283.svg", svg_grande()));
+    let e = ler_partitura_do(&d, (283, false)).unwrap_err();
     assert_eq!(codigo(&e), "partitura_invalida");
     assert!(args(&e)[2].contains("pacote_svg_grande"), "{e}"); // pelo tamanho, antes de tentar ler
     limpar(&d);
