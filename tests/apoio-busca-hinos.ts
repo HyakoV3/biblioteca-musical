@@ -1,3 +1,4 @@
+import { expect } from "vitest";
 import { buscar, indexar, type ItemBusca } from "../src/lib/busca-hinos";
 
 // Hinos FICTÍCIOS (o hinário real é conteúdo de terceiros e não entra no Git). Os números imitam o hinário: de 1 a 480.
@@ -19,3 +20,17 @@ export const ACERVO: ItemBusca[] = [
 ];
 export const ind = indexar(ACERVO);
 export const nums = (consulta: string, op = {}) => buscar(ind, consulta, op).resultados.map((r) => r.item.numero);
+
+type Achar = (consulta: string) => number[];
+type Tabela = ReadonlyArray<readonly [string, number[]]>;
+/** Cada consulta da tabela acha exatamente estes números, nesta ordem (`achar` é a busca; por padrão, a do acervo de apoio). */
+export function expectConsultas(tabela: Tabela, achar: Achar = nums): void {
+  for (const [consulta, esperado] of tabela) expect(achar(consulta), consulta).toEqual(esperado);
+}
+
+/** O destaque do resultado: onde casou, o trecho achado e o texto inteiro do campo (antes + achado + depois). */
+export function expectDestaque(destaque: NonNullable<ReturnType<typeof buscar>["resultados"][number]["destaque"]>, esperado: { onde: string; achado: string; texto: string }): void {
+  expect(destaque.onde).toBe(esperado.onde);
+  expect(destaque.achado).toBe(esperado.achado);
+  expect(destaque.antes + destaque.achado + destaque.depois).toBe(esperado.texto);
+}

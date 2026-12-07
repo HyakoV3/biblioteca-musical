@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buscar, chaveDoHino, indexar, normalizar, numeroDaConsulta } from "../src/lib/busca-hinos";
-import { ACERVO, h, ind, nums } from "./apoio-busca-hinos";
+import { ACERVO, expectConsultas, expectDestaque, h, ind, nums } from "./apoio-busca-hinos";
 
 describe("normalizar", () => {
   it("tira acentos, caixa e pontuação", () => {
@@ -65,14 +65,18 @@ describe("número", () => {
   });
 
   it("com tantos dígitos quanto o maior número (3), só o exato", () => {
-    expect(nums("100")).toEqual([100]);
-    expect(nums("210")).toEqual([210]);
+    expectConsultas([
+      ["100", [100]],
+      ["210", [210]],
+    ]);
     expect(buscar(ind, "100").maisNumeros).toBe(0);
   });
 
   it("dois dígitos ainda mostram os de prefixo (21 → 210; 48 → 480)", () => {
-    expect(nums("21")).toEqual([21, 210]);
-    expect(nums("48")).toEqual([480]); // o 48 não existe: sem exato, mas o 480 aparece
+    expectConsultas([
+      ["21", [21, 210]],
+      ["48", [480]], // o 48 não existe: sem exato, mas o 480 aparece
+    ]);
     expect(buscar(ind, "48").exato).toBeNull();
   });
 
@@ -103,16 +107,20 @@ describe("título", () => {
   });
 
   it("todos os termos precisam casar (E)", () => {
-    expect(nums("prossegui cristo")).toEqual([10]);
-    expect(nums("prossegui louvor")).toEqual([]);
+    expectConsultas([
+      ["prossegui cristo", [10]],
+      ["prossegui louvor", []],
+    ]);
   });
 });
 
 describe("autoria", () => {
   it("acha pelo nome, em qualquer parte do nome", () => {
-    expect(nums("leila")).toEqual([10, 21]);
-    expect(nums("naylor")).toEqual([10, 21]);
-    expect(nums("joao")).toEqual([11]);
+    expectConsultas([
+      ["leila", [10, 21]],
+      ["naylor", [10, 21]],
+      ["joao", [11]],
+    ]);
   });
 
   it("devolve o destaque da autoria", () => {
@@ -134,9 +142,7 @@ describe("letra", () => {
 
   it("o trecho vem do texto original (com acento e caixa) e com o termo destacado", () => {
     const d = buscar(ind, "pastor").resultados[0]!.destaque!;
-    expect(d.onde).toBe("letra");
-    expect(d.achado).toBe("pastor");
-    expect(d.antes + d.achado + d.depois).toBe("Senhor, tu és o meu pastor");
+    expectDestaque(d, { onde: "letra", achado: "pastor", texto: "Senhor, tu és o meu pastor" });
   });
 
   it("título vale mais que letra: 'cristo' acha o 10 e o 100 (no título) antes do 50 (só na letra)", () => {
@@ -146,8 +152,10 @@ describe("letra", () => {
   });
 
   it("palavras curtas só valem inteiras na letra (fé, ti, só)", () => {
-    expect(nums("fé ti")).toEqual([12]); // 'fé' e 'ti' como palavras, ambos na letra do 12
-    expect(nums("só ele")).toEqual([2]);
+    expectConsultas([
+      ["fé ti", [12]], // 'fé' e 'ti' como palavras, ambos na letra do 12
+      ["só ele", [2]],
+    ]);
     // 'ti' inteira está no 12 e no 100 ('Em ti confio'), mas só o 12 tem também "louvamos"
     expect(nums("ti louvamos")).toEqual([12]);
   });

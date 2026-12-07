@@ -10,6 +10,13 @@ const ler = (caminho: string): string => readFileSync(new URL(`../${caminho}`, i
 const appHtml = ler("src/app.html");
 const temaCss = ler("src/lib/tema.css");
 
+/** Os valores entre aspas da linha do app.html que casa com `linha` (a condição que atribui o atributo do estilo ou do modo). */
+const citadosNaCondicao = (linha: RegExp, oQue: string): string[] => {
+  const condicao = appHtml.match(linha)?.[0] ?? "";
+  expect(condicao, `não achei a linha que aplica ${oQue}`).not.toBe("");
+  return [...condicao.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+};
+
 const outros = ESTILOS.filter((x) => x !== "normal");
 
 describe("estilos de cor", () => {
@@ -28,10 +35,7 @@ describe("estilos de cor", () => {
 
     it("aplica exatamente os estilos que não são o normal (nem a mais, nem a menos)", () => {
       // A condição que atribui o atributo: só pode citar os estilos diferentes do normal.
-      const condicao = appHtml.match(/if \(e === [^)]*\) document\.documentElement\.dataset\.estilo = e;/)?.[0] ?? "";
-      expect(condicao, "não achei a linha que aplica o estilo").not.toBe("");
-      const citados = [...condicao.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-      expect(citados.sort()).toEqual([...outros].sort());
+      expect(citadosNaCondicao(/if \(e === [^)]*\) document\.documentElement\.dataset\.estilo = e;/, "o estilo").sort()).toEqual([...outros].sort());
     });
 
     // Executa o script de verdade num contexto isolado: aplica o que está salvo e não cria variável global.
@@ -92,10 +96,7 @@ describe("modo alto contraste", () => {
   });
 
   it("o script do app.html aplica exatamente os modos que não são o Automático", () => {
-    const condicao = appHtml.match(/if \(t === [^)]*\) document\.documentElement\.dataset\.tema = t;/)?.[0] ?? "";
-    expect(condicao, "não achei a linha que aplica o modo").not.toBe("");
-    const citados = [...condicao.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-    expect(citados.sort()).toEqual(temas.filter((x) => x !== "sistema").sort());
+    expect(citadosNaCondicao(/if \(t === [^)]*\) document\.documentElement\.dataset\.tema = t;/, "o modo").sort()).toEqual(temas.filter((x) => x !== "sistema").sort());
   });
 
   it("aplica o alto contraste salvo antes da primeira pintura, com qualquer estilo", () => {

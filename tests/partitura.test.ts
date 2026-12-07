@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { expectEscalaDoPasso, expectEscalas, expectLimitador, instalarArmazenamentoEmMemoria } from "./apoio-testes";
+import { describe, expect, it } from "vitest";
+import { comArmazenamentoEmMemoria, instalarArmazenamentoIndisponivel } from "./apoio-armazenamento";
+import { testarFamiliaDeEscalas } from "./apoio-escalas";
 import {
   ESCALAS_PARTITURA,
   CONSULTA_PAISAGEM,
@@ -41,20 +42,21 @@ describe("quando a aba Partitura aparece (decisão do responsável)", () => {
 });
 
 describe("zoom da partitura", () => {
-  it("9 passos de 50% a 400%, crescentes, com o padrão (100%, cabe na tela) no meio e dá para diminuir e aumentar", () => {
-    expect(ESCALAS_PARTITURA).toHaveLength(9);
-    expectEscalas({ escalas: ESCALAS_PARTITURA, primeira: 0.5, ultima: 4, padrao: ZOOM_PADRAO });
-    expect(ZOOM_PADRAO).toBeGreaterThan(0); // há passos menores que o padrão
-    expect(ZOOM_PADRAO).toBeLessThan(ESCALAS_PARTITURA.length - 1); // e maiores
-  });
-
-  it("limitarZoom: dentro dos limites; fora vira o limite; inválido vira o padrão", () => {
-    expectLimitador({ limitar: limitarZoom, padrao: ZOOM_PADRAO, ultimo: 8 });
-  });
-
-  it("escalaDoZoom devolve a escala do passo, também fora dos limites", () => {
-    expectEscalaDoPasso({ escalaDo: escalaDoZoom, primeira: 0.5, ultima: 4, padrao: ZOOM_PADRAO });
-    expect(escalaDoZoom(6)).toBe(2);
+  testarFamiliaDeEscalas({
+    escalas: ESCALAS_PARTITURA,
+    primeira: 0.5,
+    ultima: 4,
+    padrao: ZOOM_PADRAO,
+    ultimo: 8,
+    limitar: limitarZoom,
+    escalaDo: escalaDoZoom,
+    titulos: ["9 passos de 50% a 400%, crescentes, com o padrão (100%, cabe na tela) no meio e dá para diminuir e aumentar", "limitarZoom: dentro dos limites; fora vira o limite; inválido vira o padrão", "escalaDoZoom devolve a escala do passo, também fora dos limites"],
+    alem: () => {
+      expect(ESCALAS_PARTITURA).toHaveLength(9);
+      expect(ZOOM_PADRAO).toBeGreaterThan(0); // há passos menores que o padrão
+      expect(ZOOM_PADRAO).toBeLessThan(ESCALAS_PARTITURA.length - 1); // e maiores
+    },
+    alemDoPasso: () => expect(escalaDoZoom(6)).toBe(2),
   });
 
   it("passoDaEscala: só os degraus exatos valem; o resto volta ao padrão", () => {
@@ -72,40 +74,29 @@ describe("zoom da partitura", () => {
 });
 
 describe("zoom salvo no aparelho", () => {
-  let mem: Record<string, string>;
-  beforeEach(() => {
-    mem = instalarArmazenamentoEmMemoria();
-  });
-  afterEach(() => vi.unstubAllGlobals());
+  const armazenamento = comArmazenamentoEmMemoria();
 
   it("nada salvo: padrão; salva a ESCALA e lê de volta o mesmo passo", () => {
     expect(lerZoomPartitura()).toBe(ZOOM_PADRAO);
     salvarZoomPartitura(6);
-    expect(mem["prefs.partitura"]).toBe('{"escala":2}');
+    expect(armazenamento.mem["prefs.partitura"]).toBe('{"escala":2}');
     expect(lerZoomPartitura()).toBe(6);
     salvarZoomPartitura(0); // dá para guardar um tamanho menor que o padrão
-    expect(mem["prefs.partitura"]).toBe('{"escala":0.5}');
+    expect(armazenamento.mem["prefs.partitura"]).toBe('{"escala":0.5}');
     expect(lerZoomPartitura()).toBe(0);
   });
 
   it("o que estava salvo no formato antigo ({zoom: índice}) não vira um tamanho errado: volta ao padrão", () => {
-    mem["prefs.partitura"] = '{"zoom":4}';
+    armazenamento.mem["prefs.partitura"] = '{"zoom":4}';
     expect(lerZoomPartitura()).toBe(ZOOM_PADRAO);
   });
 
   it("JSON quebrado, valor estranho ou armazenamento indisponível: padrão, sem erro", () => {
-    mem["prefs.partitura"] = "{ quebrado";
+    armazenamento.mem["prefs.partitura"] = "{ quebrado";
     expect(lerZoomPartitura()).toBe(ZOOM_PADRAO);
-    mem["prefs.partitura"] = '{"escala":999}';
+    armazenamento.mem["prefs.partitura"] = '{"escala":999}';
     expect(lerZoomPartitura()).toBe(ZOOM_PADRAO);
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("sem armazenamento");
-      },
-      setItem: () => {
-        throw new Error("sem armazenamento");
-      },
-    });
+    instalarArmazenamentoIndisponivel();
     expect(lerZoomPartitura()).toBe(ZOOM_PADRAO);
     expect(() => salvarZoomPartitura(2)).not.toThrow();
   });

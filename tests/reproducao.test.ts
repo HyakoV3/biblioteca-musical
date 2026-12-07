@@ -67,6 +67,23 @@ const soltar = async () => {
   await Promise.resolve();
 };
 
+/** Começa a tocar com o som ainda carregando (o `tocar` do falso só termina quando o teste mandar); devolve `{ p }`, a promessa do `tocar` do store. */
+const comecarCarregando = async () => {
+  falso.automatico = false;
+  const p = reproducao.tocar(hino, 1);
+  await soltar();
+  return { p }; // embrulhada: devolver a promessa solta faria o `await` de quem chama esperar o som terminar de carregar
+};
+/** O som falha ao carregar: o `tocar` pendente é rejeitado e o store o digere. */
+const falharAoCarregar = async (p: Promise<void>, motivo: string) => {
+  falso.tocar[0].rejeitar(new Error(motivo));
+  await p;
+};
+const tocarEPausar = async () => {
+  await reproducao.tocar(hino, 1);
+  await reproducao.pausar();
+};
+
 beforeEach(() => {
   vi.useFakeTimers();
   reproducao.limpar();
@@ -89,8 +106,7 @@ describe("store de reprodução", () => {
   });
 
   it("pausar e continuar alternam o estado e chamam o sintetizador", async () => {
-    await reproducao.tocar(hino, 1);
-    await reproducao.pausar();
+    await tocarEPausar();
     expect(reproducao.estado).toBe("pausado");
     await reproducao.continuar();
     expect(reproducao.estado).toBe("tocando");
@@ -108,9 +124,7 @@ describe("store de reprodução", () => {
   });
 
   it("Parar durante o carregamento não deixa o som começar", async () => {
-    falso.automatico = false;
-    const p = reproducao.tocar(hino, 1);
-    await soltar();
+    const { p } = await comecarCarregando();
     reproducao.parar(); // a pessoa tocou em Parar enquanto o áudio iniciava
     falso.tocar[0].resolver(10);
     await p;
@@ -120,11 +134,8 @@ describe("store de reprodução", () => {
   });
 
   it("falha ao iniciar o áudio: volta a 'parado' e mostra o erro", async () => {
-    falso.automatico = false;
-    const p = reproducao.tocar(hino, 1);
-    await soltar();
-    falso.tocar[0].rejeitar(new Error("bloqueado"));
-    await p;
+    const { p } = await comecarCarregando();
+    await falharAoCarregar(p, "bloqueado");
     expect(reproducao.estado).toBe("parado");
     expect(reproducao.erro).toContain("bloqueado");
   });
@@ -137,8 +148,7 @@ describe("store de reprodução", () => {
   });
 
   it("irPara pausado reagenda pausado e fica pausado", async () => {
-    await reproducao.tocar(hino, 1);
-    await reproducao.pausar();
+    await tocarEPausar();
     await reproducao.irPara(2);
     expect(reproducao.estado).toBe("pausado");
     expect(falso.tocar[1].partida).toEqual({ aPartirDe: 2, pausado: true });
@@ -165,8 +175,7 @@ describe("store de reprodução", () => {
   });
 
   it("continuar reagenda se o andamento mudou na pausa", async () => {
-    await reproducao.tocar(hino, 1);
-    await reproducao.pausar();
+    await tocarEPausar();
     reproducao.config(hino).andamento = 90;
     await reproducao.continuar();
     expect(falso.tocar).toHaveLength(2);
@@ -174,9 +183,7 @@ describe("store de reprodução", () => {
   });
 
   it("REP-001: volume e mudo mexidos durante o carregamento chegam ao som quando ele começa", async () => {
-    falso.automatico = false;
-    const p = reproducao.tocar(hino, 1);
-    await soltar();
+    const { p } = await comecarCarregando();
     const c = reproducao.config(hino);
     c.mudas[0] = true;
     c.volumes[1] = 0.4;
@@ -187,9 +194,7 @@ describe("store de reprodução", () => {
   });
 
   it("REP-001: andamento mudado durante o carregamento reagenda do começo com o valor novo", async () => {
-    falso.automatico = false;
-    const p = reproducao.tocar(hino, 1);
-    await soltar();
+    const { p } = await comecarCarregando();
     reproducao.config(hino).andamento = 90;
     falso.tocar[0].resolver(10);
     await soltar();
@@ -203,12 +208,9 @@ describe("store de reprodução", () => {
   });
 
   it("REP-004: Parar durante o carregamento seguido de falha do áudio não mostra erro", async () => {
-    falso.automatico = false;
-    const p = reproducao.tocar(hino, 1);
-    await soltar();
+    const { p } = await comecarCarregando();
     reproducao.parar();
-    falso.tocar[0].rejeitar(new Error("cancelado"));
-    await p;
+    await falharAoCarregar(p, "cancelado");
     expect(reproducao.erro).toBe("");
     expect(reproducao.estado).toBe("parado");
   });
@@ -226,8 +228,7 @@ describe("store de reprodução", () => {
   });
 
   it("REP-005: busca durante o 'continuar' (que reagenda) é aplicada ao terminar, não descartada", async () => {
-    await reproducao.tocar(hino, 1);
-    await reproducao.pausar();
+    await tocarEPausar();
     reproducao.config(hino).andamento = 90; // continuar vai reagendar
     falso.automatico = false;
     const c = reproducao.continuar();

@@ -4,51 +4,11 @@
 
 import type { Compassos } from "./biblioteca.svelte";
 import { compassoDoPonto } from "./compassos";
-import { acesasDoPonto, indexarNotas, mesmasNotas, temNotas, type Acesa, type NotaDoDesenho } from "./notas";
-import { andarCurva, criarCurva, removerCurva, type CurvaAcesa } from "./partituraCurva";
-import { criarBarra, criarHalo, criarRetangulo, medirCaixa } from "./partituraDestaque";
+import { NotasAcesas } from "./notasAcesas";
+import { acesasDoPonto, indexarNotas, temNotas, type NotaDoDesenho } from "./notas";
+import { criarBarra, criarRetangulo, medirCaixa } from "./partituraDestaque";
 
 type Ponto = Parameters<typeof compassoDoPonto>[1];
-
-/** A luz que anda nas ligaduras das notas que soam: só recria as curvas quando o conjunto muda; a luz anda a cada chamada. */
-class CurvasAcesas {
-  private acesas: CurvaAcesa[] = [];
-  private pedidas: NotaDoDesenho<Element>[] = []; // as curvas da última chamada, mesmo as que não puderam ser desenhadas (senão uma ignorada refaria tudo a cada quadro)
-
-  constructor(private readonly reduzirMovimento: boolean) {}
-
-  /** Tira as curvas do desenho. */
-  limpar(): void {
-    for (const c of this.acesas) removerCurva(c);
-    this.acesas = [];
-    this.pedidas = [];
-  }
-
-  /** Esquece as curvas sem mexer no DOM (o SVG foi trocado: elas eram do desenho antigo). */
-  esquecer(): void {
-    this.acesas = [];
-    this.pedidas = [];
-  }
-
-  destacar(curvas: Acesa<Element>[]): void {
-    const mesmas = curvas.length === this.pedidas.length && curvas.every((c, i) => c.n === this.pedidas[i]);
-    if (!mesmas) this.recriar(curvas);
-    const passo = { local: 0, reduzirMovimento: this.reduzirMovimento };
-    for (const c of this.acesas) {
-      passo.local = curvas.find((x) => x.n === c.n)?.local ?? c.n.f;
-      andarCurva(c, passo);
-    }
-  }
-
-  private recriar(curvas: Acesa<Element>[]): void {
-    this.limpar();
-    this.pedidas = curvas.map((c) => c.n);
-    for (const { n } of curvas) {
-      const nova = criarCurva(n);
-      if (nova) this.acesas.push(nova);
-    }
-  }
-}
 
 export class DestaqueDaPartitura {
   /** O compasso que toca agora (a rolagem lê daqui, no laço de quadros); `null` se nenhum. */
@@ -59,16 +19,14 @@ export class DestaqueDaPartitura {
   // I-26, por nota: cada nota e pausa do SVG traz o instante em que soa dentro do compasso (`data-t` e `data-f`, ver `notas.ts`). As
   // soando agora ganham um halo dourado ATRÁS (a nota fica na cor do tema), e o retângulo do compasso vira só um fundo mais fraco.
   private indiceNotas: NotaDoDesenho<Element>[][] | null = null; // lido do SVG na primeira vez que se precisa
-  private notasAcesas: NotaDoDesenho<Element>[] = [];
-  private aureolas: SVGEllipseElement[] = [];
   private porNota = false; // o SVG traz o tempo das notas (uma partitura de um pacote antigo não traz: fica só o compasso)
-  private readonly curvas: CurvasAcesas;
+  private readonly notas: NotasAcesas;
 
   constructor(
     private readonly folha: () => HTMLDivElement | undefined,
     reduzirMovimento: boolean,
   ) {
-    this.curvas = new CurvasAcesas(reduzirMovimento);
+    this.notas = new NotasAcesas(reduzirMovimento);
   }
 
   /** O SVG foi trocado (outra versão, ou lido de novo): o retângulo, os halos, as curvas e o índice guardados eram do DOM antigo. */
@@ -76,9 +34,7 @@ export class DestaqueDaPartitura {
     this.retangulo = null;
     this.barra = null;
     this.compassoAceso = -1;
-    this.aureolas = [];
-    this.curvas.esquecer();
-    this.notasAcesas = [];
+    this.notas.esquecer();
     this.indiceNotas = null;
     this.porNota = false;
   }
@@ -87,8 +43,7 @@ export class DestaqueDaPartitura {
   limpar(): void {
     this.limparMarcas();
     this.compassoAceso = -1;
-    this.curvas.limpar();
-    this.limparHalos();
+    this.notas.limpar();
   }
 
   /** Limpa tudo e esquece o compasso atual: o karaokê saiu de cena (outra aba, desligado, sem compassos). */
@@ -109,13 +64,7 @@ export class DestaqueDaPartitura {
       this.limpar(); // trocou o jeito de mostrar o compasso: refaz do zero
     }
     this.destacar(compassoDoPonto(compassos, ponto));
-    this.destacarNotas(tem ? acesasDoPonto({ compassos, ponto }, this.indiceNotas) : []);
-  }
-
-  private limparHalos(): void {
-    for (const a of this.aureolas) a.remove();
-    this.aureolas = [];
-    this.notasAcesas = [];
+    this.notas.destacar(tem ? acesasDoPonto({ compassos, ponto }, this.indiceNotas) : []);
   }
 
   private limparMarcas(): void {
@@ -123,19 +72,6 @@ export class DestaqueDaPartitura {
     this.retangulo = null;
     this.barra?.remove();
     this.barra = null;
-  }
-
-  /** Põe o halo nas notas que soam agora e tira o das que pararam; a luz da ligadura anda a cada chamada. Só recria o desenho quando o conjunto muda. */
-  private destacarNotas(acesas: Acesa<Element>[]): void {
-    this.curvas.destacar(acesas.filter((a) => a.n.ligadura));
-    const novas = acesas.filter((a) => !a.n.ligadura).map((a) => a.n);
-    if (mesmasNotas(novas, this.notasAcesas)) return;
-    this.limparHalos();
-    this.notasAcesas = novas;
-    for (const { el } of novas) {
-      const halo = criarHalo(el);
-      if (halo) this.aureolas.push(halo);
-    }
   }
 
   /** Marca o compasso: o fundo (só sem o tempo das notas) e a barra dourada, ambos atrás das notas. */

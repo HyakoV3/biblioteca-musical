@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { lerVoz, ajustesPadrao, cartoesPadrao, lerAjustes, lerCartoes, lerKaraoke, lerCiente, lerManterTela, lerAvisoGuardada, salvarAvisoGuardada, salvarAjustes, salvarCartoes, salvarCiente, salvarKaraoke, salvarManterTela } from "../src/lib/preferencias";
 import { instalarArmazenamentoEmMemoria } from "./apoio-testes";
+import { expectBooleanoPersistido, expectBooleanoSemArmazenamento, instalarArmazenamentoIndisponivel } from "./apoio-armazenamento";
 
 // localStorage simples, em memória.
 let mem: Record<string, string>;
@@ -47,14 +48,7 @@ describe("aviso de app independente (Concordo)", () => {
   });
 
   it("sem armazenamento não quebra e o aviso segue à vista", () => {
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("bloqueado");
-      },
-      setItem: () => {
-        throw new Error("bloqueado");
-      },
-    });
+    instalarArmazenamentoIndisponivel("bloqueado");
     expect(lerCiente()).toBe(false);
     expect(() => salvarCiente()).not.toThrow();
     vi.unstubAllGlobals();
@@ -63,48 +57,21 @@ describe("aviso de app independente (Concordo)", () => {
 
 describe("manter a tela ligada", () => {
   it("vem desligado por padrão, e salvar vale entre aberturas", () => {
-    expect(lerManterTela()).toBe(false);
-    salvarManterTela(true);
-    expect(lerManterTela()).toBe(true);
-    salvarManterTela(false);
-    expect(lerManterTela()).toBe(false);
+    expectBooleanoPersistido({ ler: lerManterTela, salvar: salvarManterTela, padrao: false });
   });
 
   it("sem armazenamento não quebra e vale o padrão (desligado)", () => {
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("bloqueado");
-      },
-      setItem: () => {
-        throw new Error("bloqueado");
-      },
-    });
-    expect(lerManterTela()).toBe(false);
-    expect(() => salvarManterTela(true)).not.toThrow();
-    vi.unstubAllGlobals();
+    expectBooleanoSemArmazenamento({ ler: lerManterTela, salvar: salvarManterTela, padrao: false });
   });
 });
 
 describe("karaokê", () => {
   it("vem ligado por padrão, e salvar vale entre aberturas", () => {
-    expect(lerKaraoke()).toBe(true);
-    salvarKaraoke(false);
-    expect(lerKaraoke()).toBe(false);
-    salvarKaraoke(true);
-    expect(lerKaraoke()).toBe(true);
+    expectBooleanoPersistido({ ler: lerKaraoke, salvar: salvarKaraoke, padrao: true });
   });
 
   it("sem armazenamento (erro ao ler ou gravar) não quebra e vale o padrão", () => {
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("bloqueado");
-      },
-      setItem: () => {
-        throw new Error("bloqueado");
-      },
-    });
-    expect(lerKaraoke()).toBe(true);
-    expect(() => salvarKaraoke(false)).not.toThrow();
+    expectBooleanoSemArmazenamento({ ler: lerKaraoke, salvar: salvarKaraoke, padrao: true });
   });
 });
 
@@ -145,14 +112,7 @@ describe("cartões abertos de Ajustes", () => {
   });
 
   it("sem armazenamento (erro ao ler ou gravar) não quebra e vale o padrão", () => {
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("bloqueado");
-      },
-      setItem: () => {
-        throw new Error("bloqueado");
-      },
-    });
+    instalarArmazenamentoIndisponivel("bloqueado");
     expect(lerAjustes()).toEqual(TODOS_FECHADOS);
     expect(() => salvarAjustes({ aparencia: true, idioma: true, conteudo: true })).not.toThrow();
   });
@@ -177,14 +137,7 @@ describe("o último hino aberto (I-17)", () => {
 
   it("sem armazenamento não quebra", async () => {
     const { lerUltimoHino, salvarUltimoHino } = await import("../src/lib/preferencias");
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("bloqueado");
-      },
-      setItem: () => {
-        throw new Error("bloqueado");
-      },
-    });
+    instalarArmazenamentoIndisponivel("bloqueado");
     expect(lerUltimoHino()).toBeNull();
     expect(() => salvarUltimoHino(5)).not.toThrow();
   });
@@ -205,14 +158,7 @@ describe("filtro de ruído do Gravador (I-29)", () => {
     expect(lerFiltroDeRuido()).toBe("desligado");
     mem["prefs.reduzir-ruido"] = "lixo";
     expect(lerFiltroDeRuido()).toBe("desligado");
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("bloqueado");
-      },
-      setItem: () => {
-        throw new Error("bloqueado");
-      },
-    });
+    instalarArmazenamentoIndisponivel("bloqueado");
     expect(lerFiltroDeRuido()).toBe("desligado");
     expect(() => salvarFiltroDeRuido("rnnoise")).not.toThrow();
   });
@@ -242,18 +188,11 @@ describe("as duas flautas", () => {
 
 describe("aviso de gravação guardada", () => {
   it("padrão ligado; guarda o desligado e o religado; valor estranho vale como ligado", () => {
-    expect(lerAvisoGuardada()).toBe(true);
-    salvarAvisoGuardada(false);
-    expect(lerAvisoGuardada()).toBe(false);
-    salvarAvisoGuardada(true);
-    expect(lerAvisoGuardada()).toBe(true);
+    expectBooleanoPersistido({ ler: lerAvisoGuardada, salvar: salvarAvisoGuardada, padrao: true });
     mem["prefs.aviso-guardada"] = "talvez";
     expect(lerAvisoGuardada()).toBe(true);
   });
   it("sem armazenamento, segue ligado", () => {
-    vi.stubGlobal("localStorage", { getItem: () => { throw new Error("x"); }, setItem: () => { throw new Error("x"); } });
-    expect(lerAvisoGuardada()).toBe(true);
-    expect(() => salvarAvisoGuardada(false)).not.toThrow();
-    vi.unstubAllGlobals();
+    expectBooleanoSemArmazenamento({ ler: lerAvisoGuardada, salvar: salvarAvisoGuardada, padrao: true });
   });
 });

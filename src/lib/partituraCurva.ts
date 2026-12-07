@@ -100,25 +100,29 @@ function meioDaCurva(original: SVGPathElement, caixa: DOMRect): Ponto[] {
   }
 }
 
+/** Os elementos SVG da luz da ligadura: o recorte (e seu `clipPath`), a faixa, o traço fino e o ponto. Ainda fora do desenho. */
+function elementosDaLuz(d: string, caixa: DOMRect) {
+  const id = `recorte-ligadura-${++contadorDeRecortes}`;
+  const recorte = elemento("rect", { width: "0" }); // o x, o y e a altura vêm de `ajustarEscala`
+  const clip = elemento("clipPath", { id });
+  clip.appendChild(recorte);
+  const faixa = elemento("path", { class: "faixa-ligadura", d, "clip-path": `url(#${id})` });
+  const copia = elemento("path", { class: "destaque-ligadura", d, "clip-path": `url(#${id})` });
+  const ponto = elemento("circle", { class: "ponto-ligadura", cx: String(caixa.x), cy: String(caixa.y + caixa.height / 2) });
+  return { recorte, clip, faixa, copia, ponto };
+}
+
 /** Desenha a luz da ligadura `n` (a faixa atrás da curva; o traço fino e o ponto por cima), ou nulo se a curva não tem layout. */
 export function criarCurva(n: NotaDoDesenho<Element>): CurvaAcesa | null {
   const original = n.el.querySelector("path") as SVGPathElement | null;
   const caixa = original ? medirCaixa(original) : null;
   if (!original || !caixa || caixa.width === 0) return null;
-  const d = original.getAttribute("d") ?? "";
-  const id = `recorte-ligadura-${++contadorDeRecortes}`;
-  const recorte = elemento("rect", { width: "0" }); // o x, o y e a altura vêm de `ajustarEscala`
-  const clip = elemento("clipPath", { id });
-  clip.appendChild(recorte);
-  const recortada = `url(#${id})`;
-  const faixa = elemento("path", { class: "faixa-ligadura", d, "clip-path": recortada });
-  const copia = elemento("path", { class: "destaque-ligadura", d, "clip-path": recortada });
-  const ponto = elemento("circle", { class: "ponto-ligadura", cx: String(caixa.x), cy: String(caixa.y + caixa.height / 2) });
+  const luz = elementosDaLuz(original.getAttribute("d") ?? "", caixa);
   const meio = meioDaCurva(original, caixa);
   // A faixa vai ATRÁS da curva (antes dela); o traço fino e o ponto, por cima.
-  original.before(faixa);
-  n.el.append(clip, copia, ponto);
-  const nova: CurvaAcesa = { n, recorte, clip, faixa, copia, ponto, largura: caixa.width, meio, original, caixa, escala: 0 };
+  original.before(luz.faixa);
+  n.el.append(luz.clip, luz.copia, luz.ponto);
+  const nova: CurvaAcesa = { n, ...luz, largura: caixa.width, meio, original, caixa, escala: 0 };
   ajustarEscala(nova);
   return nova;
 }

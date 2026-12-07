@@ -1,21 +1,21 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ALINHAMENTOS, ESCALAS_LETRA, PASSO_PADRAO, escalaDoPasso, leituraPadrao, limitarPasso, normalizarLeitura } from "../src/lib/leitura";
 import { lerLeitura, salvarLeitura } from "../src/lib/preferencias";
-import { expectEscalaDoPasso, expectEscalas, expectLimitador, instalarArmazenamentoEmMemoria } from "./apoio-testes";
+import { comArmazenamentoEmMemoria, instalarArmazenamentoIndisponivel } from "./apoio-armazenamento";
+import { testarFamiliaDeEscalas } from "./apoio-escalas";
 
 describe("tamanho da letra", () => {
-  it("6 passos, de 85% a 160%, crescentes, com o padrão (100%) no índice certo", () => {
-    expect(ESCALAS_LETRA).toHaveLength(6);
-    expectEscalas({ escalas: ESCALAS_LETRA, primeira: 0.85, ultima: 1.6, padrao: PASSO_PADRAO });
-  });
-
-  it("limitarPasso: dentro dos limites; fora vira o limite; inválido vira o padrão", () => {
-    expectLimitador({ limitar: limitarPasso, padrao: PASSO_PADRAO, ultimo: 5 });
-  });
-
-  it("escalaDoPasso devolve a escala do passo, também para passo fora dos limites", () => {
-    expectEscalaDoPasso({ escalaDo: escalaDoPasso, primeira: 0.85, ultima: 1.6, padrao: PASSO_PADRAO });
-    expect(escalaDoPasso(5)).toBe(1.6);
+  testarFamiliaDeEscalas({
+    escalas: ESCALAS_LETRA,
+    primeira: 0.85,
+    ultima: 1.6,
+    padrao: PASSO_PADRAO,
+    ultimo: 5,
+    limitar: limitarPasso,
+    escalaDo: escalaDoPasso,
+    titulos: ["6 passos, de 85% a 160%, crescentes, com o padrão (100%) no índice certo", "limitarPasso: dentro dos limites; fora vira o limite; inválido vira o padrão", "escalaDoPasso devolve a escala do passo, também para passo fora dos limites"],
+    alem: () => expect(ESCALAS_LETRA).toHaveLength(6),
+    alemDoPasso: () => expect(escalaDoPasso(5)).toBe(1.6),
   });
 });
 
@@ -46,11 +46,7 @@ describe("normalizarLeitura (o que vem do armazenamento pode ser qualquer coisa)
 });
 
 describe("preferência salva no aparelho", () => {
-  let mem: Record<string, string>;
-  beforeEach(() => {
-    mem = instalarArmazenamentoEmMemoria();
-  });
-  afterEach(() => vi.unstubAllGlobals());
+  const armazenamento = comArmazenamentoEmMemoria();
 
   it("nada salvo: padrão", () => {
     expect(lerLeitura()).toEqual(leituraPadrao());
@@ -62,18 +58,11 @@ describe("preferência salva no aparelho", () => {
   });
 
   it("JSON quebrado, valor estranho ou armazenamento indisponível: padrão, sem erro", () => {
-    mem["prefs.letra"] = "{ quebrado";
+    armazenamento.mem["prefs.letra"] = "{ quebrado";
     expect(lerLeitura()).toEqual(leituraPadrao());
-    mem["prefs.letra"] = '{"passo":999,"alinhamento":"x"}';
+    armazenamento.mem["prefs.letra"] = '{"passo":999,"alinhamento":"x"}';
     expect(lerLeitura()).toEqual({ passo: 5, alinhamento: "esquerda" });
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("sem armazenamento");
-      },
-      setItem: () => {
-        throw new Error("sem armazenamento");
-      },
-    });
+    instalarArmazenamentoIndisponivel();
     expect(lerLeitura()).toEqual(leituraPadrao());
     expect(() => salvarLeitura({ passo: 2, alinhamento: "direita" })).not.toThrow();
   });

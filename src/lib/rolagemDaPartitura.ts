@@ -11,6 +11,40 @@ const unidadesDeLinha = (folha: HTMLElement) => {
   return sistemas.length ? sistemas : folha.querySelectorAll("svg g.measure");
 };
 
+/** Leva a tela à linha de agora: a linha no topo da área útil (ou ao topo da página, na linha 0), a menos que ela e a seguinte já caibam. */
+function rolarVertical(folha: HTMLElement, linha: number): void {
+  // Sem `g.system` no desenho, cada compasso é a própria linha.
+  const el = unidadesDeLinha(folha);
+  const atual = el[linha]?.getBoundingClientRect();
+  if (!atual || atual.height === 0) return; // sem layout (painel escondido)
+  const alvo = alvoDaRolagem({
+    linha,
+    atual,
+    seguinte: el[linha + 1]?.getBoundingClientRect() ?? null,
+    faixa: faixaUtil(),
+    scrollY: window.scrollY,
+    scrollMax: document.documentElement.scrollHeight - window.innerHeight,
+    folga: FOLGA_REM * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16),
+  });
+  // Sem `behavior`: a suavidade (ou o corte seco, com "reduzir movimento") vem do CSS (movimento.css).
+  if (alvo !== null) window.scrollTo({ top: alvo });
+}
+
+/** Com zoom acima de 100% o compasso pode sair da região para os lados: rola só a `.rolagem`, por compasso. */
+function rolarHorizontal(folha: HTMLElement, indice: number): void {
+  const regiao = folha.parentElement;
+  const medida = folha.querySelectorAll("svg g.measure")[indice];
+  if (!regiao || !medida) return;
+  const alvo = alvoHorizontal({ compasso: medida.getBoundingClientRect(), regiao: regiao.getBoundingClientRect(), scrollLeft: regiao.scrollLeft, scrollMaxX: regiao.scrollWidth - regiao.clientWidth });
+  if (alvo !== null) regiao.scrollTo({ left: alvo });
+}
+
+/** Rola o que precisa: na vertical (se há linha) e/ou na horizontal. */
+function rolar(folha: HTMLElement, { indice, linha, vertical, horizontal }: { indice: number; linha: number | null; vertical: boolean; horizontal: boolean }): void {
+  if (vertical && linha !== null) rolarVertical(folha, linha);
+  if (horizontal) rolarHorizontal(folha, indice);
+}
+
 export class RolagemDaPartitura {
   private linhas: number[] | null = null; // a linha de música de cada compasso, montada uma vez por SVG
   private linhaAlinhada: number | null = null; // a linha a que a tela já foi levada (separada do compasso destacado: a virada de `porNota` limpa o destaque, não a rolagem)
@@ -89,41 +123,9 @@ export class RolagemDaPartitura {
     const horizontal = precisaDecidir({ linha: indice, linhaAlinhada: this.compassoAlinhado, pendente: this.pendente });
     if (!vertical && !horizontal) return;
     if (tocando && !pausaAcabou(performance.now())) return; // a próxima passada tenta de novo
-    if (vertical && linha !== null) this.rolarVertical(linha);
-    if (horizontal) this.rolarHorizontal(indice);
+    rolar(folha, { indice, linha, vertical, horizontal });
     this.linhaAlinhada = linha;
     this.compassoAlinhado = indice;
     this.pendente = false;
-  }
-
-  /** Leva a tela à linha de agora: a linha no topo da área útil (ou ao topo da página, na linha 0), a menos que ela e a seguinte já caibam. */
-  private rolarVertical(linha: number): void {
-    const folha = this.folha();
-    if (!folha) return;
-    // Sem `g.system` no desenho, cada compasso é a própria linha.
-    const el = unidadesDeLinha(folha);
-    const atual = el[linha]?.getBoundingClientRect();
-    if (!atual || atual.height === 0) return; // sem layout (painel escondido)
-    const alvo = alvoDaRolagem({
-      linha,
-      atual,
-      seguinte: el[linha + 1]?.getBoundingClientRect() ?? null,
-      faixa: faixaUtil(),
-      scrollY: window.scrollY,
-      scrollMax: document.documentElement.scrollHeight - window.innerHeight,
-      folga: FOLGA_REM * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16),
-    });
-    // Sem `behavior`: a suavidade (ou o corte seco, com "reduzir movimento") vem do CSS (movimento.css).
-    if (alvo !== null) window.scrollTo({ top: alvo });
-  }
-
-  /** Com zoom acima de 100% o compasso pode sair da região para os lados: rola só a `.rolagem`, por compasso. */
-  private rolarHorizontal(indice: number): void {
-    const folha = this.folha();
-    const regiao = folha?.parentElement;
-    const medida = folha?.querySelectorAll("svg g.measure")[indice];
-    if (!regiao || !medida) return;
-    const alvo = alvoHorizontal({ compasso: medida.getBoundingClientRect(), regiao: regiao.getBoundingClientRect(), scrollLeft: regiao.scrollLeft, scrollMaxX: regiao.scrollWidth - regiao.clientWidth });
-    if (alvo !== null) regiao.scrollTo({ left: alvo });
   }
 }

@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { page } from "$app/state";
-  import BotaoInfo from "#lib/BotaoInfo.svelte";
   import Icone from "#lib/Icone.svelte";
   import type { Chave } from "#lib/i18n/pt";
   import { sons } from "#lib/sons/pacotes.svelte";
@@ -10,16 +9,17 @@
   import Aviso from "#lib/Aviso.svelte";
   import Cartao from "#lib/Cartao.svelte";
   import LinhaPacote from "#lib/LinhaPacote.svelte";
+  import CartaoIdioma from "#lib/CartaoIdioma.svelte";
+  import ListaDePartituras from "#lib/ListaDePartituras.svelte";
   import Barra from "#lib/Barra.svelte";
   import { biblioteca } from "#lib/biblioteca.svelte";
-  import { IDIOMAS, i18n, type Idioma } from "#lib/i18n/index.svelte";
+  import { i18n } from "#lib/i18n/index.svelte";
   import { usarVoltar } from "#lib/navegacao";
   import { ESTILOS, TEMAS, estilo, tema } from "#lib/tema.svelte";
   import { traduzirErro, traduzirErroDoDownload } from "#lib/erros";
-  import { listaCurta } from "#lib/pacote";
   import { andamentoDe as andamentoDaLinha, erroDoSom, removerHinario, type ResultadoDaAcao } from "#lib/ajustesAcoes";
   import { aplicarAcordeao, ouvintesDoAcordeao } from "#lib/ajustesLembrado";
-  import { acaoDasPartituras as montarAcaoDasPartituras, estadoDoTom, resumoDoConteudo } from "#lib/ajustesTextos";
+  import { acaoDasPartituras as montarAcaoDasPartituras, resumoDoConteudo } from "#lib/ajustesTextos";
   import { hinario } from "#lib/hinario/hinario.svelte";
   import DiagnosticoSom from "#lib/DiagnosticoSom.svelte";
   import CartaoSaida from "#lib/CartaoSaida.svelte";
@@ -28,9 +28,6 @@
   import CartoesSobre from "#lib/CartoesSobre.svelte";
   import EstadoDoApp from "#lib/EstadoDoApp.svelte";
   import Segmentado from "#lib/Segmentado.svelte";
-  import { NOTACOES, NUMERACOES } from "#lib/notacao";
-  import { notacao } from "#lib/notacao.svelte";
-  import { oitavas } from "#lib/oitavas.svelte";
   import { instalando } from "#lib/instalando.svelte";
   import { partituras } from "#lib/partituras/partituras.svelte";
   import type { Tom } from "#lib/partituras/tipos";
@@ -52,7 +49,6 @@
   const { lembrar, esquecerOsLembrados } = ouvintesDoAcordeao(lembrado);
   let aparenciaAberta = $state(lembrado.aparencia);
   let idiomaAberto = $state(lembrado.idioma);
-  let infoOitavas = $state(false);
   let conteudoAberto = $state(lembrado.conteudo);
   let diagnosticoAberto = $state(false);
   let diagnosticoN = $state(0);
@@ -215,35 +211,7 @@
   {/if}
 
   <section>
-    <Cartao name="ajustes" id="cartao-idioma" titulo={t("ajustes.idioma")} resumo={IDIOMAS[i18n.idioma].nome} bind:aberto={idiomaAberto} aoAlternar={lembrar("idioma")}>
-      <select
-        aria-label={t("ajustes.idioma")}
-        value={i18n.idioma}
-        onchange={(e) => (i18n.idioma = e.currentTarget.value as Idioma)}
-      >
-        <!-- Cada nome está na própria língua: o lang faz o leitor de tela pronunciar certo. -->
-        {#each Object.entries(IDIOMAS) as [id, l]}<option value={id} lang={id}>{l.nome}</option>{/each}
-      </select>
-      <!-- Os nomes das notas (Afinador e tonalidade dos hinos): em sílabas (Dó, Ré, Mi… e Si♭), em letras (C, D, E… e B♭) ou automático (segue o idioma). -->
-      <p class="rotulo-grupo" id="rotulo-notas">{t("ajustes.notas")}</p>
-      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-notas">
-        <Segmentado
-          nome="notacao"
-          valor={notacao.atual}
-          opcoes={NOTACOES.map((id) => ({ valor: id, rotulo: t(`notacao.${id}`), icone: id === "auto" ? ("automatico" as const) : undefined }))}
-          aoEscolher={(id) => (notacao.atual = id)}
-        />
-      </fieldset>
-      <!-- A numeração das oitavas (Afinador): na científica o Dó central é o Dó4 e os 440 Hz são o Lá4; nos teclados Yamaha o Dó central é o Dó3 e os 440 Hz são o Lá3. A nota é a mesma. -->
-      <div class="linha-info">
-        <p class="rotulo-grupo" id="rotulo-oitavas">{t("ajustes.oitavas")}</p>
-        <BotaoInfo bind:aberto={infoOitavas} controla="nota-oitavas" rotulo={t("ajustes.explicacao", { secao: t("ajustes.oitavas") })} />
-      </div>
-      <fieldset class="grupo-segmentado" aria-labelledby="rotulo-oitavas" aria-describedby={infoOitavas ? "nota-oitavas" : undefined}>
-        <Segmentado nome="oitavas" valor={oitavas.atual} opcoes={NUMERACOES.map((id) => ({ valor: id, rotulo: t(`oitavas.${id}`), subtitulo: t(`oitavas.${id}_sub`) }))} aoEscolher={(id) => (oitavas.atual = id)} />
-      </fieldset>
-      {#if infoOitavas}<p class="meta" id="nota-oitavas">{t("ajustes.oitavas_nota")}</p>{/if}
-    </Cartao>
+    <CartaoIdioma bind:aberto={idiomaAberto} aoAlternar={lembrar("idioma")} />
   </section>
 
   <section>
@@ -322,47 +290,7 @@
             {@render opcoes("tom-partitura", partituras.instalados, partituras.ativo ?? "", (id) => partituras.escolher(id as Tom), (id) => t(`partituras.curto.${id as Tom}`))}
           </fieldset>
         {/if}
-        {#if listaAberta}
-        <div id="partituras-lista">
-        {#each partituras.tons as l (l.tom)}
-          <LinhaPacote
-            titulo={t(`partituras.tom.${l.tom}`)}
-            detalhe={estadoDoTom(t, { loja: l, embutidas })}
-            {...andamentoDe("partituras", l.andamento)}
-            instalado={l.instalado && !embutidas}
-            rotuloRemover={t("partituras.remover")}
-            aoRemover={() => l.remover()}
-            confirmarRemocao={{ titulo: t("partituras.remover_titulo", { tom: t(`partituras.tom.${l.tom}`) }), texto: t("partituras.remover_texto") }}
-            desabilitarRemover={instalando.ocupado}
-            rotuloBaixar={t("partituras.baixar", { tamanho: formatarMB(l.bytes, i18n.idioma) })}
-            aoBaixar={() => l.baixar()}
-            desabilitarBaixar={instalando.ocupado || !hinarioInstalado}
-            selecionavel
-            selecionado={partituras.marcado(l.tom)}
-            aoSelecionar={(sim) => partituras.marcar(l.tom, sim)}
-          />
-          {#if l.andamento.fase === "erro"}
-            <Aviso tipo="erro">{traduzirErroDoDownload(l.andamento.erro, t)}</Aviso>
-          {/if}
-          {#if l.recusadas.length > 0}
-            <Aviso tipo="info">
-              {t("partituras.recusadas", {
-                total: l.recusadas.length,
-                lista: listaCurta(l.recusadas.map((x) => x.numero)),
-                motivo: traduzirErro(l.recusadas[0].motivo, t),
-              })}
-            </Aviso>
-          {/if}
-        {/each}
-        {#if acaoDasPartituras && hinarioInstalado}
-          <!-- O botão único: baixa os instrumentos marcados e atualiza os que têm pacote novo, um de cada vez. -->
-          <div class="acao-partituras" id="partituras-acao">
-            <span class="meta">{acaoDasPartituras.resumo}</span>
-            <button class="botao primario" disabled={instalando.ocupado} onclick={() => partituras.baixarPendentes()}>{acaoDasPartituras.rotulo}</button>
-          </div>
-        {/if}
-        </div>
-        {/if}
+        {#if listaAberta}<ListaDePartituras {hinarioInstalado} {embutidas} acao={acaoDasPartituras} />{/if}
         {#if biblioteca.pacote?.partituras_erro}
           <!-- A pasta de partituras não pôde ser lida: o hinário abre sem elas e o motivo aparece aqui. -->
           <Aviso tipo="erro">{traduzirErro(biblioteca.pacote.partituras_erro, t)}</Aviso>
@@ -440,16 +368,8 @@
   .info[aria-expanded="true"] { color: var(--ouro-linha); }
   .sub { margin: 1.1rem 0 0.2rem; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--suave); }
   .sub.primeiro { margin-top: 0.4rem; }
-  select {
-    width: 100%; box-sizing: border-box; /* ocupa toda a largura, como as opções de aparência */
-    min-height: var(--toque); font-size: 1rem; padding: 0 0.6rem; border-radius: var(--raio);
-    border: var(--borda-padrao); background: var(--superficie); color: var(--texto);
-  }
   /* Aparência: três opções lado a lado; a escolhida tem "✓", negrito e borda de acento (não só cor). */
-  .acao-partituras { display: grid; gap: var(--espaco); margin: 0.6rem 0; }
   .rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
-  /* O rótulo com o ⓘ à direita; o ⓘ tem margem negativa e não aumenta a linha. */
-  .linha-info { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
   .rotulo-grupo:first-of-type { margin-top: 0.4rem; }
   .segmentos { display: flex; gap: 0.4rem; margin: 0; padding: 0; border: 0; }
   /* "Mostrar partitura em": nomes curtos, 3 a 4 por linha no celular em pé. */
