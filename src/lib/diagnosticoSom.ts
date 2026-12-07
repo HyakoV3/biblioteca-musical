@@ -25,7 +25,7 @@ export const NIVEL_MINIMO_DBFS = -75;
 export const FRACAO_DE_QUADROS = 0.5;
 /**
  * Piso de ruído (RMS, dBFS) acima do qual o ambiente atrapalha demais (TV, conversa). Um piso alto só invalida um resultado NEGATIVO (não dá para dizer que o tom não voltou se o ruído o
- * esconderia); um tom que se destacou do piso apesar do ruído é prova forte (o controle pega o ruído de banda larga). Medido: o microfone cru do Motorola edge 30 pro dá -33 dBFS numa sala normal.
+ * esconderia); um tom que se destacou do piso apesar do ruído é prova forte (o controle pega o ruído de banda larga). Caso real: num lugar barulhento (ventilação, gente lavando banheiro) o Motorola edge 30 pro mediu -33 dBFS e os 3 tons voltaram com 45 a 54 dB de SNR: o teste tinha provado o caminho e saía inconclusivo.
  */
 export const PISO_ALTO_DBFS = -35;
 /** Quantos dos tons precisam ser ouvidos (de `TONS_HZ.length`). */

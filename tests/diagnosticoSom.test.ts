@@ -88,7 +88,7 @@ describe("medirTom e juntarTons (taxa 48 kHz)", () => {
     expect(juntarTons([t(1000, "detectado"), t(2000, "nao"), t(3150, "nao")], { piso: p, controle: null })).toBe("nao");
     expect(juntarTons([t(1000, "detectado"), t(2000, "fraco"), t(3150, "nao")], { piso: p, controle: null })).toBe("fraco");
   });
-  it("piso alto (-33 dBFS, o microfone cru do edge 30 pro): tons com SNR folgado seguem detectados; sem os tons, inconclusivo", () => {
+  it("piso alto (-33 dBFS, lugar barulhento, edge 30 pro): tons com SNR folgado seguem detectados; sem os tons, inconclusivo", () => {
     const alto = { ...piso(-70), rmsDb: -33 };
     const t = (hz: number, r: MedidaDoTom["resultado"]): MedidaDoTom => ({ hz, nivelDb: -9, snrDb: 45, resultado: r });
     expect(juntarTons([t(1000, "detectado"), t(2000, "detectado"), t(3150, "detectado")], { piso: alto, controle: null })).toBe("detectado");
