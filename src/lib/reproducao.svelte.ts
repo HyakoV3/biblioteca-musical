@@ -6,9 +6,11 @@ import { pausar, tocar } from "./reproducaoTocar.svelte";
 import { audivelNoHino, config, configs, est, parar, sint } from "./reproducaoEstado.svelte";
 import { laco } from "./reproducaoLacoComandos.svelte";
 import { efetivo, parteTocandoDe, pontoDoHino, type Parte, type Ponto } from "./reproducaoPlano";
+import { destinoDoPulo, pularParte, pulaPartes } from "./reproducaoPulo.svelte";
 
 // A API pública continua aqui: os componentes e os testes importam tudo de `reproducao.svelte`.
 export { ANDAMENTO_MAX, ANDAMENTO_MIN, TRANSPOSICAO_MAX, vezesDoHino, type Config, type Estado, type Parte, type Ponto } from "./reproducaoPlano";
+export type { DirecaoDoPulo } from "./puloDeParte";
 
 /**
  * Botão de uma parte do hino (o hino todo ou uma vez): se é a que está tocando, pausa ou continua;
@@ -92,6 +94,10 @@ export const reproducao = {
   pausar,
   continuar,
   irPara,
+  // Pular uma parte inteira do hino todo (I-18).
+  pulaPartes,
+  destinoDoPulo,
+  pularParte,
   parar,
   alternar,
   alternarAtual,
