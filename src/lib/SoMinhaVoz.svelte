@@ -1,0 +1,73 @@
+<script lang="ts">
+  import type { Hino } from "./biblioteca.svelte";
+  import { i18n } from "#lib/i18n/index.svelte";
+  import { tipoDaVoz } from "./instrumentos";
+  import { reproducao } from "./reproducao.svelte";
+  import Segmentado from "./Segmentado.svelte";
+  import { soloAposToque, type ModoSolo } from "./soloPorHino";
+
+  // I-67, "Só a minha voz": um toque numa voz a põe à frente (as outras ficam baixas) ou a tira, conforme o modo escolhido embaixo; outro toque na mesma voz
+  // volta ao conjunto como estava (os mudos e volumes do cartão Vozes não mudam). Vale na hora, no sintetizado e no gravado, e fica lembrado para este hino.
+  // À vista, sem abrir o cartão Vozes (que é recolhível). O miniplayer não tem o atalho.
+  let { hino }: { hino: Hino } = $props();
+  const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
+
+  // O pai recria o Player (e este bloco) a cada hino com {#key}.
+  // svelte-ignore state_referenced_locally
+  const cfg = reproducao.config(hino);
+  // O modo do próximo toque; com uma voz escolhida, é o dela (trocar o modo vale na hora para ela).
+  // svelte-ignore state_referenced_locally
+  let modo = $state<ModoSolo>(cfg.solo?.modo ?? "frente");
+
+  const nomeVoz = (nome: string) => {
+    const tipo = tipoDaVoz(nome);
+    return tipo ? t(`voz.${tipo}`) : nome;
+  };
+
+  const tocarNaVoz = (voz: number) => reproducao.definirSolo(hino, soloAposToque(cfg.solo, { voz, modo }));
+
+  function escolherModo(m: ModoSolo) {
+    modo = m;
+    if (cfg.solo) reproducao.definirSolo(hino, { voz: cfg.solo.voz, modo: m });
+  }
+
+  const escolhida = $derived(cfg.solo ? nomeVoz(hino.vozes[cfg.solo.voz]?.nome ?? "") : "");
+  const estado = $derived(!cfg.solo ? t("solo.estado_conjunto") : t(cfg.solo.modo === "frente" ? "solo.estado_frente" : "solo.estado_sem", { voz: escolhida }));
+  const id = (parte: string) => `solo-${parte}-${hino.numero}`;
+</script>
+
+<section class="cartao" aria-labelledby={id("titulo")}>
+  <div class="corpo">
+    <h2 class="titulo" id={id("titulo")}>{t("solo.titulo")}</h2>
+    <!-- Botões de alternar (aria-pressed): o nome é o da voz, e o título do bloco dá o sentido. -->
+    <div class="vozes" role="group" aria-labelledby={id("titulo")} aria-describedby={id("estado")}>
+      {#each hino.vozes as v, i}
+        <button type="button" class="botao voz" aria-pressed={cfg.solo?.voz === i} onclick={() => tocarNaVoz(i)}>{nomeVoz(v.nome)}</button>
+      {/each}
+    </div>
+    <p class="rotulo-grupo" id={id("modo")}>{t("solo.modo")}</p>
+    <fieldset class="grupo-segmentado" aria-labelledby={id("modo")}>
+      <Segmentado
+        nome={id("modo-opcao")}
+        valor={modo}
+        opcoes={[
+          { valor: "frente", rotulo: t("solo.frente") },
+          { valor: "sem", rotulo: t("solo.sem") },
+        ]}
+        aoEscolher={escolherModo}
+      />
+    </fieldset>
+    <p class="meta" id={id("estado")} role="status">{estado}</p>
+  </div>
+</section>
+
+<style>
+  .corpo { display: grid; gap: 0.6rem; padding: 0.9rem; }
+  .titulo { margin: 0; font-size: 1rem; font-weight: 600; }
+  /* Uma fatia por voz (o `.botao` do app, com a altura de toque de 3rem); numa tela estreita (320 px) as quatro quebram em duas linhas. */
+  .vozes { display: flex; flex-wrap: wrap; gap: var(--espaco-p); }
+  .voz { flex: 1 1 5.5rem; padding: 0 0.5rem; overflow-wrap: anywhere; font-weight: 600; }
+  /* A voz escolhida: preenchida e com anel (o contorno muda, não só a cor). 0.125rem (2 px). */
+  .voz[aria-pressed="true"] { background: var(--acento); color: var(--acento-texto); box-shadow: 0 0 0 0.125rem var(--ouro-linha); }
+  .meta, .rotulo-grupo { margin: 0; }
+</style>

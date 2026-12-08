@@ -17,6 +17,7 @@
   import { TRANSPOSICAO_MAX, reproducao, vezesDoHino } from "./reproducao.svelte";
   import Passo from "./Passo.svelte";
   import PularParte from "./PularParte.svelte";
+  import SoMinhaVoz from "./SoMinhaVoz.svelte";
   import LacoDoTrecho from "./LacoDoTrecho.svelte";
   import { trechoEmSegundos } from "./lacoMarcar";
   import Icone from "./Icone.svelte";
@@ -265,10 +266,15 @@
       <button class="botao secundario" disabled={!editavel} onclick={restaurarPadrao}>{t("player.restaurar_padrao")}</button>
   </Cartao>
 
+  <!-- I-67: o atalho "Só a minha voz", à vista (sem abrir o cartão Vozes). Com uma voz só, não há o que destacar. -->
+  {#if hino.vozes.length > 1}
+    <SoMinhaVoz {hino} />
+  {/if}
+
   <!-- Card 3: vozes. Mixer: cada voz tem dois controles distintos. Interruptor = liga/desliga a voz;
        controle deslizante = volume. O instrumento fica no card seguinte. -->
   <Cartao titulo={t("player.vozes")} bind:aberto={cartoes.vozes} name="cartoes-ouvir" grade>
-    {#snippet resumo()}<VozesLetras vozes={hino.vozes} mudas={cfg.mudas} />{/snippet}
+    {#snippet resumo()}<VozesLetras vozes={hino.vozes} mudas={cfg.mudas} solo={cfg.solo} />{/snippet}
       <div class="vozes" role="group" aria-label={t("player.vozes")}>
         {#each hino.vozes as v, i}
           <div class="voz" class:silenciada={cfg.mudas[i]}>
@@ -302,7 +308,7 @@
         {/each}
       </div>
 
-      <!-- Só volume e silenciar: vale na hora, também tocando. -->
+      <!-- Só volume e silenciar (e o atalho "Só a minha voz" do hino): vale na hora, também tocando. -->
       <button class="botao secundario" onclick={redefinirVozes}>{t("player.redefinir")}</button>
   </Cartao>
 

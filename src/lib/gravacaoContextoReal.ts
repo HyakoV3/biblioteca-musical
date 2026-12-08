@@ -3,6 +3,7 @@ import { biblioteca } from "./biblioteca.svelte";
 import { montarContexto, type ContextoGravacao, type Entrada, type ParteTocada } from "./contexto";
 import { metronomo } from "./metronomo.svelte";
 import { reproducao } from "./reproducao.svelte";
+import { mudaOuvida, type Config } from "./reproducaoPlano";
 import { foneConectado } from "./servico";
 
 /** O hino que toca agora (com a configuração dele), para o contexto da gravação. Nulo se nada toca. */
@@ -21,11 +22,12 @@ function hinoTocandoParaContexto(): Entrada["hino"] {
     andamento: c.andamento,
     andamentoOriginal: hino.andamento,
     parte: atual.parte,
-    vozes: vozesDoContexto(hino.vozes, c.mudas),
+    vozes: vozesDoContexto(hino.vozes, c),
   };
 }
 
-const vozesDoContexto = (vozes: readonly { nome: string }[], mudas: readonly boolean[]) => vozes.map((v, i) => ({ nome: v.nome, muda: mudas[i] ?? false }));
+// A voz como é ouvida: com o atalho "Só a minha voz" (I-67), a voz tirada conta como muda (as que ficam baixas, não).
+const vozesDoContexto = (vozes: readonly { nome: string }[], c: Config) => vozes.map((v, i) => ({ nome: v.nome, muda: mudaOuvida(c, i) }));
 
 /** O que a pessoa ouve no fone agora (metrônomo ou hino), para guardar com a gravação (I-38). Nulo sem fone ou sem nada tocando. */
 export function lerContextoReal(): ContextoGravacao | null {
