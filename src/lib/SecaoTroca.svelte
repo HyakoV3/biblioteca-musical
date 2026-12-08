@@ -34,8 +34,6 @@
 <style>
   /* O subtítulo no desenho dos do Conteúdo (hinário, partituras, sons): caixa alta, menor e suave. */
   .sub { margin: 1.1rem 0 0.4rem; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--suave); }
-  .rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
-  .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
   /* O mini-celular do botão de troca: uma moldura 9:16 com o botão em uma das 6 posições (lado x altura), do tamanho real em proporção. */
   .troca-previa { display: flex; align-items: center; gap: var(--espaco-g); margin-bottom: 0.25rem; }
   .troca-previa .meta { margin: 0; }
