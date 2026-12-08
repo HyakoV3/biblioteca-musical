@@ -27,7 +27,7 @@ export function novaExecucao(d: Deps, c: Controle): Execucao {
     nativo: d.nativo(),
     memoria: null,
   };
-  return { d, c, entrada, abertos: [], relogioOk: null, picoDoApp: null, mic: "pulado", eco: null, amostrarMemoria: () => undefined };
+  return { d, c, entrada, abertos: [], relogioOk: null, picoDoApp: null, mic: "pulado", eco: null, amostrarMemoria: () => undefined, memoriaInicial: null };
 }
 
 /** Fecha tudo que se abriu (contextos, faixas do microfone, player), sem deixar um erro de um impedir o fechamento dos outros. */
