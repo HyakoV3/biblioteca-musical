@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Cartao from "./Cartao.svelte";
-  import Icone from "./Icone.svelte";
+  import BotaoInfo from "./BotaoInfo.svelte";
   import Segmentado from "./Segmentado.svelte";
   import { i18n } from "./i18n/index.svelte";
+  import { opcoesComAutomatico } from "./opcoesSegmentadas";
   import { MODOS, aoMedir, lerModo, rotaAtual, salvarModo, ultimaMedida, type Modo } from "./saidaAudio";
 
   // O cartão "Saída de áudio" de Ajustes: de onde o som sai e o modo do AudioContext para essa saída (o fone USB-C estala diferente do alto-falante). O modo é guardado POR rota
@@ -60,24 +61,10 @@
 >
   <div class="cab-secao linha-entre">
     <p class="rotulo-grupo" id="rotulo-saida">{t("saida.agora", { rota: t(`saida.rota.${rota}`) })}</p>
-    <button
-      type="button"
-      class="info"
-      aria-expanded={info}
-      aria-controls={info ? "saida-info" : undefined}
-      aria-label={t("ajustes.explicacao", { secao: t("ajustes.saida") })}
-      onclick={() => (info = !info)}
-    >
-      <Icone nome="info" tamanho={20} />
-    </button>
+    <BotaoInfo bind:aberto={info} controla="saida-info" rotulo={t("ajustes.explicacao", { secao: t("ajustes.saida") })} />
   </div>
   <fieldset class="grupo-segmentado" aria-labelledby="rotulo-saida">
-    <Segmentado
-      nome="modo-saida"
-      valor={modo}
-      opcoes={MODOS.map((id) => ({ valor: id, rotulo: t(`saida.${id}`), icone: id === "automatico" ? ("automatico" as const) : undefined }))}
-      aoEscolher={(id) => escolherModo(id)}
-    />
+    <Segmentado nome="modo-saida" valor={modo} opcoes={opcoesComAutomatico(MODOS, (id) => t(`saida.${id}`), "automatico")} aoEscolher={(id) => escolherModo(id)} />
   </fieldset>
   <p class="meta" id="saida-descricao">{t(`saida.desc.${modo}`)}</p>
   {#if info}
@@ -101,15 +88,8 @@
 </Cartao>
 
 <style>
-  .rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
+  /* O primeiro rótulo do cartão encosta no título (o resto do .rotulo-grupo e o .grupo-segmentado vêm de comum.css). */
   .rotulo-grupo:first-of-type { margin-top: 0.4rem; }
-  .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
-  /* O ⓘ ao lado do rótulo; o botão tem alvo de 2,75 rem, mas a margem negativa o deixa sem aumentar a linha. */
-  .info {
-    flex: none; min-width: 2.75rem; min-height: var(--toque-minimo); margin: -0.7rem -0.6rem -0.7rem 0; display: grid; place-items: center;
-    background: transparent; border: 0; border-radius: var(--raio); color: var(--suave); cursor: pointer;
-  }
-  .info[aria-expanded="true"] { color: var(--ouro-linha); }
   /* O atalho para o Diagnóstico: o link ganha a altura de toque mínima sem mudar o desenho da linha. */
   .atalho a { display: inline-flex; align-items: center; min-height: var(--toque-minimo); }
 </style>

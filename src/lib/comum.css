@@ -7,6 +7,11 @@
 /* Linha com o título à esquerda e a ação à direita. */
 .linha-entre { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 
+/* O rótulo visível de um grupo de escolha (dá o nome ao <fieldset> por aria-labelledby) e o próprio <fieldset> do controle segmentado, sem a moldura
+   padrão. O `:first-of-type` (o primeiro rótulo encosta no título) fica escopado em cada cartão que o usa. */
+.rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
+.grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
+
 /* <input type="radio"> escondido por cima do <label>: a caixa visível é o <span> irmão, e o rádio continua recebendo toque, teclado e foco. */
 .radio-oculto { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 

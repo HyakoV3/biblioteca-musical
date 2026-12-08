@@ -2,6 +2,7 @@
   import { onMount, tick } from "svelte";
   import { page } from "$app/state";
   import Icone from "#lib/Icone.svelte";
+  import BotaoInfo from "#lib/BotaoInfo.svelte";
   import type { Chave } from "#lib/i18n/pt";
   import { sons } from "#lib/sons/pacotes.svelte";
   import { formatarMB } from "#lib/sons/formato";
@@ -33,6 +34,7 @@
   import { instalando } from "#lib/instalando.svelte";
   import { partituras } from "#lib/partituras/partituras.svelte";
   import type { Tom } from "#lib/partituras/tipos";
+  import { opcoesComAutomatico } from "#lib/opcoesSegmentadas";
   import { lerAjustes, lerCiente, salvarAjustes, salvarCiente } from "#lib/preferencias";
   // O aviso "app independente e não oficial": fica na tela até a pessoa dizer "Concordo"; aí some e a escolha é guardada.
   let ciente = $state(lerCiente());
@@ -161,29 +163,11 @@
     <h3 class="sub" class:primeiro={chave === "hinario"} {id}>{titulo}</h3>
     <span class="botoes-cab">
     {#if instalado}
-      <button
-        type="button"
-        class="info"
-        aria-expanded={explicacoes[chave]}
-        aria-controls={explicacoes[chave] ? `explica-${chave}` : undefined}
-        aria-label={t("ajustes.explicacao", { secao: titulo })}
-        onclick={() => (explicacoes[chave] = !explicacoes[chave])}
-      >
-        <Icone nome="info" tamanho={20} />
-      </button>
+      <BotaoInfo bind:aberto={explicacoes[chave]} controla={`explica-${chave}`} rotulo={t("ajustes.explicacao", { secao: titulo })} />
     {/if}
     {#if chave === "partituras" && partituras.aAtualizar.length > 0}
       <!-- Segundo ⓘ: o que é a atualização e quais instrumentos têm pacote novo (o resumo só leva o ponto e a contagem). -->
-      <button
-        type="button"
-        class="info"
-        aria-expanded={explicacoes.atualizacao}
-        aria-controls={explicacoes.atualizacao ? "explica-atualizacao" : undefined}
-        aria-label={t("partituras.atualizacao_aria")}
-        onclick={() => (explicacoes.atualizacao = !explicacoes.atualizacao)}
-      >
-        <Icone nome="info" tamanho={20} />
-      </button>
+      <BotaoInfo bind:aberto={explicacoes.atualizacao} controla="explica-atualizacao" rotulo={t("partituras.atualizacao_aria")} />
     {/if}
     {#if chave === "partituras"}
       <!-- A lista dos instrumentos abre e fecha por aqui, na mesma coluna dos chevrons dos cartões: seta para baixo (fechada) e para cima (aberta). -->
@@ -237,12 +221,7 @@
            ao grupo (aria-labelledby), então texto visível e nome acessível são sempre o mesmo. -->
       <p class="rotulo-grupo" id="rotulo-modo">{t("ajustes.modo")}</p>
       <fieldset class="grupo-segmentado" aria-labelledby="rotulo-modo">
-        <Segmentado
-          nome="tema"
-          valor={tema.atual}
-          opcoes={TEMAS.map((id) => ({ valor: id, rotulo: t(`tema.${id}`), icone: id === "sistema" ? ("automatico" as const) : undefined }))}
-          aoEscolher={(id) => (tema.atual = id)}
-        />
+        <Segmentado nome="tema" valor={tema.atual} opcoes={opcoesComAutomatico(TEMAS, (id) => t(`tema.${id}`), "sistema")} aoEscolher={(id) => (tema.atual = id)} />
       </fieldset>
       <p class="rotulo-grupo" id="rotulo-estilo">{t("ajustes.estilo")}</p>
       <!-- O Alto contraste tem paleta própria: com ele o estilo não vale, então o grupo fica desativado e uma nota diz por quê. -->
@@ -376,25 +355,18 @@
   .nome-senhor { display: block; white-space: nowrap; font-size: clamp(0.7rem, 3.4vw, 1rem); font-weight: 600; color: var(--suave); text-align: end; }
   section { margin-bottom: 0.9rem; }
 
-  /* O grupo do controle segmentado (o <fieldset> com a legenda é o rótulo-grupo de cima): sem a moldura padrão do fieldset. */
-  .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
-  /* O título da seção e o ⓘ na mesma linha; o botão tem alvo de 2,75 rem, mas a margem negativa o deixa sem aumentar a linha. */
-  .info {
-    flex: none; min-width: 2.75rem; min-height: var(--toque-minimo); margin: -0.7rem -0.6rem -0.7rem 0; display: grid; place-items: center;
-    background: transparent; border: 0; border-radius: var(--raio); color: var(--suave); cursor: pointer;
-  }
-  .info[aria-expanded="true"] { color: var(--ouro-linha); }
   .sub { margin: 1.1rem 0 0.2rem; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--suave); }
   .sub.primeiro { margin-top: 0.4rem; }
   /* Aparência: três opções lado a lado; a escolhida tem "✓", negrito e borda de acento (não só cor). */
-  .rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
+  /* O primeiro rótulo do cartão encosta no título (o resto do .rotulo-grupo e o .grupo-segmentado vêm de comum.css). */
   .rotulo-grupo:first-of-type { margin-top: 0.4rem; }
   .segmentos { display: flex; gap: 0.4rem; margin: 0; padding: 0; border: 0; }
   /* "Mostrar partitura em": nomes curtos, 3 a 4 por linha no celular em pé. */
   .segmentos.tons { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr)); }
   .segmentos.tons span { padding-inline: 0.25rem; }
   .botoes-cab { display: flex; align-items: center; }
-  .botoes-cab:has(.alterna-lista) .info { margin-right: 0; } /* o chevron é quem fica na coluna da direita */
+  /* O ⓘ (BotaoInfo, de outro componente: daí o :global) sai da coluna da direita, que é do chevron. */
+  .botoes-cab:has(.alterna-lista) :global(.info) { margin-right: 0; }
   .alterna-lista {
     flex: none; min-width: 2.75rem; min-height: var(--toque-minimo); margin: -0.7rem -0.6rem -0.7rem 0; display: grid; place-items: center;
     background: transparent; border: 0; border-radius: var(--raio); color: var(--suave); cursor: pointer;

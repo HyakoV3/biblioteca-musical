@@ -6,6 +6,7 @@
   import { NOTACOES, NUMERACOES, nomeDaNota, numeroDaOitava } from "./notacao";
   import { notacao } from "./notacao.svelte";
   import { oitavas } from "./oitavas.svelte";
+  import { opcoesComAutomatico } from "./opcoesSegmentadas";
 
   // O cartão "Notas e oitavas" de Ajustes (I-65): a escrita musical do Afinador e da tonalidade dos hinos (os nomes das notas e a numeração das oitavas), à parte do idioma da interface.
   // Começa fechado e não é lembrado; `aoAlternar` avisa quando a PESSOA abre ou fecha o cartão (o acordeão de Ajustes).
@@ -23,12 +24,7 @@
   <!-- Os nomes das notas (Afinador e tonalidade dos hinos): em sílabas (Dó, Ré, Mi… e Si♭), em letras (C, D, E… e B♭) ou automático (segue o idioma; a linha de baixo diz isso). -->
   <p class="rotulo-grupo" id="rotulo-notas">{t("ajustes.notas")}</p>
   <fieldset class="grupo-segmentado" aria-labelledby="rotulo-notas" aria-describedby="nota-notas-auto">
-    <Segmentado
-      nome="notacao"
-      valor={notacao.atual}
-      opcoes={NOTACOES.map((id) => ({ valor: id, rotulo: t(`notacao.${id}`), icone: id === "auto" ? ("automatico" as const) : undefined }))}
-      aoEscolher={(id) => (notacao.atual = id)}
-    />
+    <Segmentado nome="notacao" valor={notacao.atual} opcoes={opcoesComAutomatico(NOTACOES, (id) => t(`notacao.${id}`), "auto")} aoEscolher={(id) => (notacao.atual = id)} />
   </fieldset>
   <p class="meta" id="nota-notas-auto">{t("ajustes.notas_auto")}</p>
   <!-- A numeração das oitavas (Afinador): na científica o Dó central é o Dó4 e os 440 Hz são o Lá4; nos teclados Yamaha o Dó central é o Dó3 e os 440 Hz são o Lá3. A nota é a mesma. -->
@@ -43,10 +39,8 @@
 </Cartao>
 
 <style>
-  .rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
+  /* O primeiro rótulo do cartão encosta no título (o resto do .rotulo-grupo e o .grupo-segmentado vêm de comum.css). */
   .rotulo-grupo:first-of-type { margin-top: 0.4rem; }
-  /* O grupo do controle segmentado (o <fieldset> com a legenda é o rótulo-grupo de cima): sem a moldura padrão do fieldset. */
-  .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
   /* O rótulo com o ⓘ à direita; o ⓘ tem margem negativa e não aumenta a linha. */
   .linha-info { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 </style>
