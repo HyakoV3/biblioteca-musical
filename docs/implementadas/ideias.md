@@ -60,6 +60,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-18** | Pular uma parte inteira (anterior e próxima) no miniplayer e no player | feita; a ver no aparelho | `src/lib/PularParte.svelte`, `src/lib/puloDeParte.ts`, `src/lib/reproducaoPulo.svelte.ts`, `src/lib/Miniplayer.svelte`, `src/lib/Player.svelte`, `tests/puloDeParte.test.ts`, `tests/reproducaoPulo.test.ts`, `tests/e2e/karaoke.mjs` |
 | **I-16** | Repetir um trecho em laço (marcar início e fim no player) | feita (motor na PR #618, tela na #620); a ouvir no aparelho | `src/lib/reproducaoLaco.ts`, `src/lib/reproducaoLacoComandos.svelte.ts`, `src/lib/lacoMarcar.ts`, `src/lib/lacoMarcacao.svelte.ts`, `src/lib/LacoDoTrecho.svelte`, `src/lib/Busca.svelte`, `src/lib/Miniplayer.svelte`, `tests/reproducao-laco.test.ts`, `tests/lacoMarcar.test.ts`, `tests/lacoMarcacao.test.ts`, `tests/e2e/karaoke.mjs` |
 | **I-51** | Intensidade interna dos filtros de ruído (escala 1 a 12, só na compilação) | feita (o mecanismo); **a afinar de ouvido no aparelho** | `src/lib/filtroDeRuido.ts` (`misturaDoFiltro`, `lerNivel`, `ATRASO_DO_FILTRO`), `src/lib/misturaDoFiltroNoGravador.ts`, `src/lib/filtroNeuralNoGravador.ts`, `vite.config.js`, `tests/filtroDeRuido.test.ts`, `tests/misturaDoFiltroNoGravador.test.ts`, `tests/gravadorFiltro.test.ts`; texto original em [`archive/ideia-intensidade-dos-filtros-de-ruido.md`](../archive/ideia-intensidade-dos-filtros-de-ruido.md) |
+| **I-45** | Partituras do exemplo fora do texto da biblioteca nativa (APK menor) | feita (medida antes e depois; APK universal -1,3 MiB) | [`../pacote-de-exemplo.md`](../pacote-de-exemplo.md) ("Tamanho"), `src-tauri/build.rs`, `src-tauri/src/exemplo.rs` |
 
 ---
 
@@ -394,6 +395,13 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
   sai com os padrões.
 - **Pendente:** afinar os níveis de ouvido no aparelho, com instrumento e com voz, e conferir lá o atraso (som oco) e o CPU; ver a seção 7 de
   [`../roadmap-pendencias.md`](../roadmap-pendencias.md) (I-51).
+
+## I-45 — Partituras do exemplo fora do texto da biblioteca nativa (APK menor)
+- **O problema:** os 10 SVG do pacote de exemplo (874.002 bytes) entravam por `include_str!` na biblioteca nativa, que o APK guarda **sem compressão** e **uma vez por arquitetura**.
+- **Medido antes de decidir (pergunta 1, 2026-12-07):** APK universal (arm64 + x86_64) do `e203dc8`, contra o mesmo commit com os SVG comprimidos: a `.so` arm64 caiu de 10.227.736 para 9.541.672 bytes (-686.064), a x86_64 de 11.361.968 para 10.678.656 (-683.312), e o APK de 23.562.406 para 22.190.966 bytes (**-1.371.440, ~1,3 MiB**). Por arquitetura, ~0,65 MiB, cerca de 6,7% da `.so` arm64. O ganho é um pouco menor que a diferença entre o texto e o zip (722.865 bytes).
+- **O que virou (perguntas 2 e 3):** nem asset do Tauri nem do Android: o próprio `build.rs` junta os SVG de `exemplo/partituras/` num **zip comprimido** (deflate nível 9, data fixa, 151.137 bytes) em `OUT_DIR`, e `exemplo.rs` o inclui com `include_bytes!` e descomprime o SVG pedido a cada leitura, que segue passando por `svg::limpar`. Uma implementação só (Android, iOS, desktop), sem dependência nova: o `zip` já era dependência do app e passou também a `build-dependencies`, na mesma versão do `Cargo.lock`. Os SVG continuam no Git como texto.
+- **Onde:** `src-tauri/build.rs` (`gravar_partituras_do_exemplo`), `src-tauri/src/exemplo.rs` (`ZIP`, `NUMEROS`, `descomprimir`; o teste novo confere que o zip tem exatamente os SVG da pasta, byte a byte), `src-tauri/Cargo.toml`, [`../pacote-de-exemplo.md`](../pacote-de-exemplo.md). Conferido no emulador (x86_64): o app abre com os 5 hinos e a partitura do hino 1 aparece.
+- **Pendente:** nada. O `hinario.json` do exemplo (32 KB) segue em texto: não compensa.
 
 ---
 
