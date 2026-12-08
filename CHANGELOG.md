@@ -1,5 +1,45 @@
 # Changelog
 
+## [0.3.42] (2026-12-07)
+
+### Mudanças
+
+#### Novidades
+
+* um assunto por cartão, Notas e oitavas à parte e Troca rápida dentro da Aparência (I-65) (#627)
+* intensidade interna dos filtros de ruído, escala 1 a 12 na compilação (I-51) (#626)
+* a queda da RAM livre durante o teste, que pega a WebView (LEVE-13b) (#624)
+
+#### Desempenho
+
+* partituras do exemplo comprimidas no binário (APK universal 1,3 MiB menor, I-45) (#625)
+
+#### Código
+
+* aCadaQuadro e consulta de mídia num lugar só (lote 2 das duplicações) (#630)
+* apoio comum aos testes de tools/ e hino de duas estrofes no Rust (lote 5 das duplicações) (#634)
+* SHA-256 em hex, prng e liberação do diagnóstico em helpers (lote 4) (#632)
+* leitura e gravação no aparelho num módulo só (armazenamento.ts) (#633)
+* BotaoInfo nos 3 ⓘ, rótulo e grupo segmentado em comum.css e opcoesComAutomatico (#631)
+
+#### Documentação
+
+* rascunho revisado de I-66 (laço progressivo), I-67 (só a minha voz) e I-68 (contagem e clique) (#629)
+* pesquisa da I-44, sem tradução em português provada (#628)
+
+<!-- tezcat: bibliotecamusical v0.3.42 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 856/856 classe(s) aprovada(s).
+
 ## [0.3.41] (2026-12-07)
 
 ### Mudanças
