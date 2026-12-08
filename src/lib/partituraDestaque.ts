@@ -75,14 +75,3 @@ export function sistemasDosCompassos(folha: ParentNode): number[] {
     return sistema ? (indice.get(sistema) ?? -1) : -1;
   });
 }
-
-/** Chama `f` a cada quadro de animação; devolve a função que para o laço. */
-export function aCadaQuadro(f: () => void): () => void {
-  let id = 0;
-  const quadro = () => {
-    f();
-    id = requestAnimationFrame(quadro);
-  };
-  id = requestAnimationFrame(quadro);
-  return () => cancelAnimationFrame(id);
-}

@@ -16,7 +16,7 @@
   import { ESCALAS_PARTITURA, ZOOM_PADRAO, type EstadoPartitura, type Variante } from "./partitura";
   import { usarZoomDaPartitura } from "./partituraZoom.svelte";
   import ControleDeTamanho from "./ControleDeTamanho.svelte";
-  import { aCadaQuadro } from "./partituraDestaque";
+  import { aCadaQuadro } from "./aCadaQuadro";
 
   // O painel da aba Partitura (I-08). Com a partitura do hino instalada, mostra o SVG que o Rust entrega (já conferido na
   // importação e de novo na leitura) embutido na página, para seguir o tema; sem nenhuma partitura instalada, avisa e leva a Ajustes.

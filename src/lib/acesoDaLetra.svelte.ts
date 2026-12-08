@@ -1,7 +1,8 @@
 import { untrack } from "svelte";
 import type { Hino } from "./biblioteca.svelte";
 import { acesoNoPonto, mesmoAceso, type Aceso, type Marca } from "./karaoke";
-import { aCadaQuadro, rolarAteALinha } from "./karaokeNaTela";
+import { aCadaQuadro } from "./aCadaQuadro";
+import { rolarAteALinha } from "./karaokeNaTela";
 import { reproducao } from "./reproducao.svelte";
 
 /**
