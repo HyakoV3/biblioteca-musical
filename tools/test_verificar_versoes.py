@@ -1,11 +1,12 @@
-import importlib.util
 import re
 import shutil
+import sys
 from pathlib import Path
 
-_spec = importlib.util.spec_from_file_location("verificar_versoes", Path(__file__).parent / "verificar-versoes.py")
-mod = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(mod)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from apoio_testes import carregar_script  # noqa: E402
+
+mod = carregar_script("verificar_versoes", Path(__file__).parent / "verificar-versoes.py")
 
 RAIZ = Path(__file__).resolve().parent.parent
 ARQUIVOS = ["package.json", "src-tauri/tauri.conf.json", "src-tauri/Cargo.toml", mod.PLIST, mod.YML]

@@ -258,3 +258,17 @@ pub(crate) fn acorde_de_quarta(sil: &[(&str, Option<u32>, &str)], pitch: u8) -> 
         "<Chord><durationType>quarter</durationType>{ls}<Note><pitch>{pitch}</pitch></Note></Chord>"
     )
 }
+
+/// Três semínimas com duas estrofes de letra ("ba-la um" e "la lá dois") e uma respiração antes da 3ª, no formato do
+/// MuseScore 2. Confere a letra montada antes de devolver o hino (os testes da letra e da sincronia partem dela).
+pub(crate) fn hino_de_duas_estrofes() -> Hino {
+    let c = format!(
+        "{C44}{}{}<Breath/>{}",
+        acorde_de_quarta(&[("begin", None, "ba"), ("", Some(1), "la")], 60),
+        acorde_de_quarta(&[("end", None, "la"), ("", Some(1), "lá")], 62),
+        acorde_de_quarta(&[("", None, "um"), ("", Some(1), "dois")], 64),
+    );
+    let h = hino_de_ms2(&c);
+    assert_eq!(h.letra, vec!["1. bala", "um", "", "2. la lá", "dois"]);
+    h
+}

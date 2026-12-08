@@ -1,10 +1,11 @@
-import importlib.util
+import sys
 import zipfile
 from pathlib import Path
 
-_spec = importlib.util.spec_from_file_location("verificar_compassos", Path(__file__).parent / "verificar-compassos.py")
-mod = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(mod)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from apoio_testes import carregar_script  # noqa: E402
+
+mod = carregar_script("verificar_compassos", Path(__file__).parent / "verificar-compassos.py")
 
 
 def svg(n):

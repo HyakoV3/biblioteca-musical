@@ -1,4 +1,3 @@
-import importlib.util
 import json
 import shutil
 import sys
@@ -15,9 +14,9 @@ from exemplo.compassos import dividir, figuras  # noqa: E402
 from exemplo.lilypond import ErroFonte, ler_global, ler_voz, variaveis  # noqa: E402
 from exemplo.montagem import estrofes_de, preparar, vozes_do_hino  # noqa: E402
 
-_spec = importlib.util.spec_from_file_location("gerar_exemplo", RAIZ / "tools" / "gerar-exemplo.py")
-cli = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(cli)
+from apoio_testes import carregar_script  # noqa: E402
+
+cli = carregar_script("gerar_exemplo", RAIZ / "tools" / "gerar-exemplo.py")
 EXEMPLO = RAIZ / "src-tauri" / "exemplo"
 FONTES = EXEMPLO / "fontes"
 

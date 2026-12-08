@@ -5,7 +5,6 @@ Uso:  python3 tools/test_gerar_partituras.py
 """
 import argparse
 import contextlib
-import importlib.util
 import io
 import subprocess
 import sys
@@ -18,9 +17,9 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 from partituras.gravacao import SUFIXO_PAISAGEM  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("gerar_partituras", AQUI / "gerar-partituras.py")
-g = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(g)
+from apoio_testes import carregar_script  # noqa: E402
+
+g = carregar_script("gerar_partituras", AQUI / "gerar-partituras.py")
 
 class NumeroDoHino(unittest.TestCase):
     def test_nomes_validos(self):

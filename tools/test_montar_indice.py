@@ -7,6 +7,8 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 RAIZ = TOOLS.parent
 SCRIPT = TOOLS / "montar-indice.py"
+sys.path.insert(0, str(TOOLS))
+from apoio_testes import carregar_script  # noqa: E402
 
 
 def _rodar(*args, cwd):
@@ -40,12 +42,9 @@ def test_recusa_versao_minima_invalida(tmp_path):
 
 
 def test_recusa_manifesto_que_o_app_descartaria(tmp_path):
-    import importlib.util
     import shutil
 
-    spec = importlib.util.spec_from_file_location("montar_indice", SCRIPT)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    mod = carregar_script("montar_indice", SCRIPT)
     lib = tmp_path / "lib"
     for pasta in ("hinario", "partituras", "sons"):
         (lib / pasta).mkdir(parents=True)

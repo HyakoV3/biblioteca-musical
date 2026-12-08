@@ -208,14 +208,7 @@ fn limita_vozes_ao_nome_da_pauta_e_avisa() {
 
 #[test]
 fn letra_por_estrofe_com_silabas_e_quebra_na_respiracao() {
-    let c = format!(
-        "{C44}{}{}<Breath/>{}",
-        acorde_de_quarta(&[("begin", None, "ba"), ("", Some(1), "la")], 60),
-        acorde_de_quarta(&[("end", None, "la"), ("", Some(1), "lá")], 62),
-        acorde_de_quarta(&[("", None, "um"), ("", Some(1), "dois")], 64),
-    );
-    let h = hino_de_ms2(&c);
-    assert_eq!(h.letra, vec!["1. bala", "um", "", "2. la lá", "dois"]);
+    let h = hino_de_duas_estrofes();
     assert!(para_json(&h)["letra"].is_array());
 }
 

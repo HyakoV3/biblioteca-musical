@@ -1,4 +1,3 @@
-import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -6,9 +5,10 @@ from unittest import mock
 
 import pytest
 
-_spec = importlib.util.spec_from_file_location("montar_manifesto_hinario", Path(__file__).parent / "montar-manifesto-hinario.py")
-mod = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(mod)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from apoio_testes import carregar_script  # noqa: E402
+
+mod = carregar_script("montar_manifesto_hinario", Path(__file__).parent / "montar-manifesto-hinario.py")
 
 LINK = "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/hinario-abc.json"
 
