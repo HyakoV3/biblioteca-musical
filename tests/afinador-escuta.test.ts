@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { esperarSaidas } from "./apoio-testes";
 import { PERTO_CENTS, erroDeEscuta, palavraDeAfinacao, zonaDeAfinacao } from "../src/lib/afinador";
 
 describe("erroDeEscuta", () => {
@@ -22,13 +23,7 @@ describe("erroDeEscuta", () => {
 
 describe("zonaDeAfinacao (I-50)", () => {
   it("sem histerese: dentro até 5, perto até 15, longe além; simétrica", () => {
-    expect(zonaDeAfinacao(0)).toBe("dentro");
-    expect(zonaDeAfinacao(5)).toBe("dentro");
-    expect(zonaDeAfinacao(-5)).toBe("dentro");
-    expect(zonaDeAfinacao(5.5)).toBe("perto");
-    expect(zonaDeAfinacao(-15)).toBe("perto");
-    expect(zonaDeAfinacao(15.5)).toBe("longe");
-    expect(zonaDeAfinacao(50)).toBe("longe");
+    esperarSaidas((c: number) => zonaDeAfinacao(c), [[0, "dentro"], [5, "dentro"], [-5, "dentro"], [5.5, "perto"], [-15, "perto"], [15.5, "longe"], [50, "longe"]]);
     expect(PERTO_CENTS).toBe(15);
   });
   it("leitura inválida: nulo (sem tinta)", () => {

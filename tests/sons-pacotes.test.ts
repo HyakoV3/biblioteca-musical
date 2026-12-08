@@ -61,6 +61,13 @@ beforeEach(async () => {
   await sons.atualizar();
 });
 
+// Faz a etapa `etapa` falhar com um ErroPacote e tenta baixar o pacote de teste.
+async function baixarFalhando(etapa: { mockRejectedValue: (e: unknown) => unknown }, codigo: string, detalhe: string) {
+  const { ErroPacote } = await import("../src/lib/sons/extrair");
+  etapa.mockRejectedValue(new ErroPacote(codigo as never, detalhe));
+  await sons.baixar("teste");
+}
+
 describe("sons: baixar", () => {
   it("baixa, confere, grava com o SHA do manifesto e passa a contar como instalado", async () => {
     await sons.baixar("teste");
@@ -84,17 +91,13 @@ describe("sons: baixar", () => {
   });
 
   it("falha na rede: o erro aparece com o código e nada é gravado", async () => {
-    const { ErroPacote } = await import("../src/lib/sons/extrair");
-    falsos.baixarZip.mockRejectedValue(new ErroPacote("rede", "caiu"));
-    await sons.baixar("teste");
+    await baixarFalhando(falsos.baixarZip, "rede", "caiu");
     expect(sons.andamento("teste")).toMatchObject({ fase: "erro", erro: "rede" });
     expect(falsos.guardar).not.toHaveBeenCalled();
   });
 
   it("zip adulterado: o erro de integridade aparece e nada é gravado", async () => {
-    const { ErroPacote } = await import("../src/lib/sons/extrair");
-    falsos.extrair.mockRejectedValue(new ErroPacote("integridade", "flute-mp3.js"));
-    await sons.baixar("teste");
+    await baixarFalhando(falsos.extrair, "integridade", "flute-mp3.js");
     expect(sons.andamento("teste")).toMatchObject({ fase: "erro", erro: "integridade" });
     expect(sons.pacoteInstalado(pacote)).toBe(false);
   });

@@ -150,11 +150,7 @@ fn musescore_2_voz_solta_no_compasso() {
         acorde("half", 62)
     );
     let extra = format!("<voice>{}</voice>", acorde("whole", 55));
-    let h = converter(
-        &doc(&parte(1, "S"), &pauta(1, &compasso_ms2(&corpo, &extra))),
-        1,
-    )
-    .unwrap();
+    let h = converter_pauta_s(&compasso_ms2(&corpo, &extra));
     assert_eq!(h.andamento, Some(60));
     assert_eq!(nomes_das_vozes(&h), vec!["S (1)", "S (2)"]);
     assert_eq!(notas(&h, 0), vec![(0.0, 2.0, 60), (2.0, 2.0, 62)]);

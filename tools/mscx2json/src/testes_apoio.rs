@@ -29,6 +29,11 @@ pub(crate) fn parte(id: u32, nome: &str) -> String {
     format!(r#"<Part><Staff id="{id}"/><trackName>{nome}</trackName></Part>"#)
 }
 
+/// Converte o hino 1 de uma pauta só, de uma parte chamada "S"; `pauta_xml` é o conteúdo da pauta (os compassos).
+pub(crate) fn converter_pauta_s(pauta_xml: &str) -> Hino {
+    converter(&doc(&parte(1, "S"), &pauta(1, pauta_xml)), 1).unwrap()
+}
+
 pub(crate) fn doc(partes: &str, pautas: &str) -> String {
     format!(
         r#"<?xml version="1.0"?><museScore version="3.02"><Score><Division>480</Division>

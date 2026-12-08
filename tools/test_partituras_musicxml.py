@@ -15,25 +15,28 @@ class RemoverAndamento(unittest.TestCase):
     TEMPO = ('<direction placement="above"><direction-type><words>(</words></direction-type><direction-type><metronome><beat-unit>eighth</beat-unit>'
              '<per-minute>112</per-minute></metronome></direction-type><sound tempo="56"/></direction>')
 
+    def confere(self, xml, esperado):
+        self.assertEqual(g.remover_andamento(xml), esperado)
+
     def test_tira_o_texto_e_deixa_o_sound_tempo(self):
-        self.assertEqual(g.remover_andamento(self.TEMPO), '<direction placement="above"><sound tempo="56"/></direction>')
+        self.confere(self.TEMPO, '<direction placement="above"><sound tempo="56"/></direction>')
 
     def test_nao_toca_nas_outras_direcoes(self):
         outras = ('<direction placement="above"><direction-type><words>*</words></direction-type></direction>'
                   '<direction><direction-type><dynamics><p/></dynamics></direction-type></direction>')
-        self.assertEqual(g.remover_andamento(outras), outras)
+        self.confere(outras, outras)
 
     def test_so_a_direcao_do_andamento_perde_o_texto(self):
         xml = '<m>' + self.TEMPO + '<direction><direction-type><words>Coro</words></direction-type></direction></m>'
-        self.assertEqual(g.remover_andamento(xml), '<m><direction placement="above"><sound tempo="56"/></direction><direction><direction-type><words>Coro</words></direction-type></direction></m>')
+        self.confere(xml, '<m><direction placement="above"><sound tempo="56"/></direction><direction><direction-type><words>Coro</words></direction-type></direction></m>')
 
     def test_metronome_sem_sound_tambem_sai(self):
         xml = '<direction><direction-type><metronome><per-minute>60</per-minute></metronome></direction-type></direction>'
-        self.assertEqual(g.remover_andamento(xml), '<direction></direction>')
+        self.confere(xml, '<direction></direction>')
 
     def test_sem_andamento_nada_muda(self):
         xml = '<score><part><measure><note><pitch/></note></measure></part></score>'
-        self.assertEqual(g.remover_andamento(xml), xml)
+        self.confere(xml, xml)
 
 
 class RemoverLetra(unittest.TestCase):

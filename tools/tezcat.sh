@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A catraca do Tezcat no perfil strict: falha só em violação NOVA ou PIORADA em relação a tezcat-baseline.json (a dívida conhecida, congelada).
+# A catraca do Tezcat no perfil strict: falha em qualquer FAIL ou WARN (--fail-on warn); tezcat-baseline.json está vazio, então não há dívida congelada.
 # Roda no computador do responsável, onde o `tzt` está instalado (pipx install git+https://github.com/HyakoV3/tezcat.git); o repositório do Tezcat é
 # privado, então isto não roda no CI.
 #   tools/tezcat.sh                 confere: sai com erro se algo piorou
@@ -11,6 +11,6 @@ command -v tzt >/dev/null || { echo "tzt não encontrado: pipx install git+https
 case "${1:-}" in
   --tudo) exec tzt . --profile strict --no-baseline --summary ;;
   --baseline) exec tzt . --profile strict --baseline-write ;;
-  "") exec tzt . --profile strict --fail-on fail --summary ;;
+  "") exec tzt . --profile strict --fail-on warn --summary ;;
   *) echo "uso: tools/tezcat.sh [--tudo | --baseline]" >&2; exit 2 ;;
 esac

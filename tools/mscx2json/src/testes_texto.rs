@@ -114,13 +114,17 @@ fn duas_pautas_e_duas_vozes_viram_vozes_separadas() {
     assert_eq!(notas(&h, 2), vec![(0.0, 4.0, 48)]);
 }
 
-#[test]
-fn avisa_sobre_repeticoes_e_rejeita_arquivo_errado() {
-    let c = format!(
+/// Um compasso que abre uma repetição.
+fn compasso_com_repeticao() -> String {
+    format!(
         "<Measure><startRepeat/><voice>{C44}{}</voice></Measure>",
         acorde("whole", 60)
-    );
-    let h = converter(&doc(&parte(1, "S"), &pauta(1, &c)), 1).unwrap();
+    )
+}
+
+#[test]
+fn avisa_sobre_repeticoes_e_rejeita_arquivo_errado() {
+    let h = converter_pauta_s(&compasso_com_repeticao());
     assert!(h.avisos[0].contains("repetições"));
     assert!(converter("<x/>", 1).unwrap_err().contains("falta <Score>"));
     assert!(

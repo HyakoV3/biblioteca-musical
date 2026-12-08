@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { esperarListaDeRecentes } from "./apoio-testes";
 import { quantosCabem } from "../src/lib/cabem";
 import { CHAVE_AFINADOR, RECENTES_MAX, adicionarNota, lerAfinador, normalizarPref, salvarAfinador } from "../src/lib/afinadorPrefs";
 
@@ -25,13 +26,8 @@ describe("quantos itens cabem na tela", () => {
 
 describe("o que o afinador lembra", () => {
   it("a nota nova vai para o topo, sem repetir, com no máximo 10", () => {
-    let l = adicionarNota([], { classe: 0, oitava: 4 });
-    l = adicionarNota(l, { classe: 7, oitava: 3 });
-    l = adicionarNota(l, { classe: 0, oitava: 4 });
-    expect(l).toEqual([{ classe: 0, oitava: 4 }, { classe: 7, oitava: 3 }]);
-    for (let i = 0; i < 12; i++) l = adicionarNota(l, { classe: i % 12, oitava: 5 });
-    expect(l).toHaveLength(RECENTES_MAX);
-    expect(l[0]).toEqual({ classe: 11, oitava: 5 });
+    const extras = Array.from({ length: 12 }, (_, i) => ({ classe: i, oitava: 5 }));
+    esperarListaDeRecentes(adicionarNota, { classe: 0, oitava: 4 }, { classe: 7, oitava: 3 }, extras, RECENTES_MAX);
   });
   it("valores inválidos são descartados ao ler, mantendo a ordem salva", () => {
     expect(normalizarPref(null).recentes).toEqual([]);

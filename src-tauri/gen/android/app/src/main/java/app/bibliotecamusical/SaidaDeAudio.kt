@@ -35,12 +35,7 @@ internal object SaidaDeAudio {
      */
     fun estado(contexto: Context): String {
         val json = JSONObject()
-        val audio = try {
-            contexto.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        } catch (e: Exception) {
-            android.util.Log.w("bm", "não deu para abrir o AudioManager", e)
-            return json.toString()
-        }
+        val audio = servicoDoSistema<AudioManager>(contexto, Context.AUDIO_SERVICE) ?: return json.toString()
         preencherEstado(json, audio)
         return json.toString()
     }

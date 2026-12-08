@@ -133,13 +133,25 @@ fn juntar_e_separar_exigem_pelo_menos_duas_silabas() {
     assert!(ler(&com(r#"{ "estrofe": 1, "trocar": "al", "por": "bl" }"#)).is_ok());
 }
 
+/// Exatamente um aviso, com todos os `trechos`.
+fn um_aviso_com(avisos: &[String], trechos: &[&str]) {
+    assert_eq!(avisos.len(), 1, "{avisos:?}");
+    for t in trechos {
+        assert!(avisos[0].contains(t), "{avisos:?}");
+    }
+}
+
+/// A letra e os avisos depois de pedir à estrofe 1 que junte `texto`.
+fn juntando(sil: Vec<Silaba>, texto: &str) -> (Vec<String>, Vec<String>) {
+    letra(sil, vec![corr(1, Acao::Juntar(p(texto)))])
+}
+
 #[test]
 fn juntar_forma_uma_palavra() {
     let sil = vec![s(0.0, "al"), s(1.0, "fa"), s(2.0, "beta")];
-    let (letra, avisos) = letra(sil, vec![corr(1, Acao::Juntar(p("al fa")))]);
+    let (letra, avisos) = juntando(sil, "al fa");
     assert_eq!(letra, vec!["1. alfa beta"]);
-    assert_eq!(avisos.len(), 1);
-    assert!(avisos[0].contains("correção aplicada") && avisos[0].contains("hino 7, estrofe 1"));
+    um_aviso_com(&avisos, &["correção aplicada", "hino 7, estrofe 1"]);
 }
 
 #[test]
@@ -251,10 +263,9 @@ fn ignora_o_numero_da_estrofe_escrito_na_primeira_silaba() {
 #[test]
 fn texto_nao_encontrado_vira_aviso_e_nada_muda() {
     let sil = vec![s(0.0, "al"), s(1.0, "fa")];
-    let (letra, avisos) = letra(sil, vec![corr(1, Acao::Juntar(p("al xx")))]);
+    let (letra, avisos) = juntando(sil, "al xx");
     assert_eq!(letra, vec!["1. al fa"]);
-    assert_eq!(avisos.len(), 1);
-    assert!(avisos[0].contains("NÃO aplicada") && avisos[0].contains("al xx"));
+    um_aviso_com(&avisos, &["NÃO aplicada", "al xx"]);
 }
 
 #[test]

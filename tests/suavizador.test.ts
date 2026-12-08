@@ -6,6 +6,13 @@ const nota = (midi: number, cents: number, extra: { repetida?: true } = {}): Est
 const congelada = (midi: number, cents: number): Estado => ({ tipo: "congelada", leitura: { midi, cents }, freq: 440, repetida: true });
 const SILENCIO: Estado = { tipo: "silencio" };
 
+// Dois suavizadores já com o primeiro ponto em 0 cent.
+function parNoZero(): [SuavizadorDeCents, SuavizadorDeCents] {
+  const par: [SuavizadorDeCents, SuavizadorDeCents] = [new SuavizadorDeCents(), new SuavizadorDeCents()];
+  for (const s of par) s.entrar(0, nota(69, 0));
+  return par;
+}
+
 describe("SuavizadorDeCents: média exponencial simétrica", () => {
   it("o primeiro valor é o valor cru", () => {
     const s = new SuavizadorDeCents();
@@ -37,20 +44,14 @@ describe("SuavizadorDeCents: média exponencial simétrica", () => {
   });
 
   it("é simétrica: o degrau para baixo é o espelho do degrau para cima", () => {
-    const cima = new SuavizadorDeCents();
-    const baixo = new SuavizadorDeCents();
-    cima.entrar(0, nota(69, 0));
-    baixo.entrar(0, nota(69, 0));
+    const [cima, baixo] = parNoZero();
     for (let t = 50; t <= 400; t += 50) {
       expect(baixo.entrar(t, nota(69, -40))!.suave).toBeCloseTo(-cima.entrar(t, nota(69, 40))!.suave, 9);
     }
   });
 
   it("para uma entrada constante, passos de 50 ms e de 25 ms dão o mesmo valor no mesmo instante", () => {
-    const a = new SuavizadorDeCents();
-    const b = new SuavizadorDeCents();
-    a.entrar(0, nota(69, 0));
-    b.entrar(0, nota(69, 0));
+    const [a, b] = parNoZero();
     let va = 0;
     let vb = 0;
     for (let t = 50; t <= 300; t += 50) va = a.entrar(t, nota(69, 40))!.suave;
