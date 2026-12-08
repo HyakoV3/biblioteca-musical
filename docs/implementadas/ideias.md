@@ -36,7 +36,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-24** | Ajustes em cartões, com o cartão Conteúdo | feita | `src/lib/Cartao.svelte`, `src/lib/LinhaPacote.svelte`, `src/routes/ajustes/+page.svelte` |
 | **I-26** | Karaokê na partitura por nota | feita e testada no celular (APK 044 e 045) | [`../FORMATO.md`](../FORMATO.md) ("Notas na partitura"), `src/lib/notas.ts`, `src/lib/Partitura.svelte`, `tools/gerar-partituras.py`, `tests/e2e/karaoke.mjs`, PRs #82, #86, #88 a #95 |
 | **I-28** | Abas na tela inicial (Hinos, Afinador, Gravador) | feita | `src/lib/Abas.svelte`, `src/routes/+page.svelte` |
-| **I-29** | Filtro de ruído no Gravador | feita e testada no aparelho; a intensidade segue na I-51 | `src/lib/RuidoGravador.svelte`, `src/lib/filtroDeRuido.ts`, `src/lib/filtroNeuralNoGravador.ts`, PRs #189 e #193 |
+| **I-29** | Filtro de ruído no Gravador | feita e testada no aparelho; a intensidade foi feita na I-51 | `src/lib/RuidoGravador.svelte`, `src/lib/filtroDeRuido.ts`, `src/lib/filtroNeuralNoGravador.ts`, PRs #189 e #193 |
 | **I-31** | Servir hinário e partituras pelo GitHub | feita dentro da I-34; o nginx de reserva não foi feito | [`../pacote-do-hinario.md`](../pacote-do-hinario.md), `src-tauri/capabilities/default.json`, PRs #156, #158 e #163 |
 | **I-32 e I-35** | Afinador que ouve e diz a nota | feita; calibrar no aparelho | [`archive/ideia-detectar-nota-tocada.md`](../archive/ideia-detectar-nota-tocada.md), `src/lib/QualNota.svelte`, `src/lib/detector.ts`, PRs #172, #180 e #188 |
 | **I-37** | Busca inteligente | feita, a testar no aparelho | [`archive/ideia-busca-inteligente.md`](../archive/ideia-busca-inteligente.md), `src/lib/busca-*.ts`, PR #177 |
@@ -60,6 +60,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-18** | Pular uma parte inteira (anterior e próxima) no miniplayer e no player | feita; a ver no aparelho | `src/lib/PularParte.svelte`, `src/lib/puloDeParte.ts`, `src/lib/reproducaoPulo.svelte.ts`, `src/lib/Miniplayer.svelte`, `src/lib/Player.svelte`, `tests/puloDeParte.test.ts`, `tests/reproducaoPulo.test.ts`, `tests/e2e/karaoke.mjs` |
 | **I-16** | Repetir um trecho em laço (marcar início e fim no player) | feita (motor na PR #618, tela na #620); a ouvir no aparelho | `src/lib/reproducaoLaco.ts`, `src/lib/reproducaoLacoComandos.svelte.ts`, `src/lib/lacoMarcar.ts`, `src/lib/lacoMarcacao.svelte.ts`, `src/lib/LacoDoTrecho.svelte`, `src/lib/Busca.svelte`, `src/lib/Miniplayer.svelte`, `tests/reproducao-laco.test.ts`, `tests/lacoMarcar.test.ts`, `tests/lacoMarcacao.test.ts`, `tests/e2e/karaoke.mjs` |
 | **I-65** | Ajustes: separar ou juntar cartões (um assunto por cartão) | feita; a ver no aparelho (320 px e TalkBack) | `src/lib/CartaoNotas.svelte`, `src/lib/CartaoIdioma.svelte`, `src/lib/SecaoTroca.svelte`, `src/lib/CartaoSaida.svelte`, `src/routes/ajustes/+page.svelte`, `src/lib/i18n/{pt,en,es}.ts`, `tests/e2e/karaoke.mjs`, [`ideia-ajustes-estrutura.md`](../ideia-ajustes-estrutura.md) |
+| **I-51** | Intensidade interna dos filtros de ruído (escala 1 a 12, só na compilação) | feita (o mecanismo); **a afinar de ouvido no aparelho** | `src/lib/filtroDeRuido.ts` (`misturaDoFiltro`, `lerNivel`, `ATRASO_DO_FILTRO`), `src/lib/misturaDoFiltroNoGravador.ts`, `src/lib/filtroNeuralNoGravador.ts`, `vite.config.js`, `tests/filtroDeRuido.test.ts`, `tests/misturaDoFiltroNoGravador.test.ts`, `tests/gravadorFiltro.test.ts`; texto original em [`archive/ideia-intensidade-dos-filtros-de-ruido.md`](../archive/ideia-intensidade-dos-filtros-de-ruido.md) |
 | **I-45** | Partituras do exemplo fora do texto da biblioteca nativa (APK menor) | feita (medida antes e depois; APK universal -1,3 MiB) | [`../pacote-de-exemplo.md`](../pacote-de-exemplo.md) ("Tamanho"), `src-tauri/build.rs`, `src-tauri/src/exemplo.rs` |
 
 ---
@@ -370,6 +371,36 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 - **O que virou:** a proposta do card ([`ideia-ajustes-estrutura.md`](../ideia-ajustes-estrutura.md)), aplicada sobre a ordem de hoje, que já tinha o **Modo leve** (LEVE-08) depois do Diagnóstico. São **11 cartões** (e não 10, como no card, escrito antes do Modo leve), um assunto por cartão: **Idioma** (só o seletor), **Notas e oitavas** (novo: os nomes das notas e a numeração das oitavas; o resumo fechado mostra a escrita em uso, "Dó, Ré, Mi · Dó4", e uma linha diz que o Automático segue o idioma), **Aparência** (modo e estilo e, sob o subtítulo "Botão de troca rápida", o mini-celular e o lado e a altura do botão), **Conteúdo**, **Saída de áudio** (com o atalho "Ainda com estalos? Diagnóstico de som" no fim, que abre o Diagnóstico, fecha a Saída e leva o foco ao título dele), **Diagnóstico de som**, **Modo leve**, **Gravação**, **Versão e estado**, **Sobre** e **Créditos e licenças** (o nome já era esse). O cartão `cartao-troca` deixou de existir; os ids usados por links e pelo e2e ficaram. O Notas e oitavas **não é lembrado** (sem chave nova em `prefs.ajustes`): abre fechado, como os outros cartões novos.
 - **Onde:** `src/lib/CartaoNotas.svelte`, `src/lib/CartaoIdioma.svelte`, `src/lib/SecaoTroca.svelte` (era `CartaoTroca.svelte`), `src/lib/CartaoSaida.svelte` (`aoIrAoDiagnostico`), `src/routes/ajustes/+page.svelte` (`irAoDiagnostico`), `src/lib/i18n/{pt,en,es}.ts` (`ajustes.notas_oitavas`, `ajustes.notas_auto`, `saida.ainda_estalos`), `tests/e2e/karaoke.mjs` (a ordem dos cartões, a troca dentro da Aparência, o atalho e o resumo das notas).
 - **Pendente:** ver no aparelho a 320 px (a Aparência ficou mais longa) e com o TalkBack (o subtítulo da troca e o atalho para o Diagnóstico).
+
+## I-51 — Intensidade interna dos filtros de ruído
+- **O que virou (2026-12-07):** o Médio (RNNoise) e o Alto (GTCRN) deixaram de ser o filtrado puro: o som gravado é a **mistura** do filtrado com o
+  **original atrasado** (`fonte → filtro → molhado → soma` e `fonte → atraso → seco → soma`; a soma vai ao gravador e ao medidor). A proporção sai de
+  uma **escala interna de 1 a 12, escolhida na compilação** e que não aparece em lugar nenhum da tela: `RUIDO_NIVEL_RNNOISE` e `RUIDO_NIVEL_GTCRN`
+  (inteiros de 1 a 12), lidas pelo `vite.config.js` e repassadas por `define`, como o commit. Ausente, fora de 1 a 12 ou não inteiro: vale o padrão.
+  Não há ajuste em tempo de execução. O Desligado e o Baixo (filtro do Android) ficam como estavam. Os textos da tela não mudaram (o aviso "podem
+  abafar notas longas" continua verdadeiro, só que menos).
+- **O que o nível significa (decisão do responsável, 2026-12-07):** **atenuação máxima em dB**, não fração linear. O nível n tira **até n × 1,8 dB**
+  (onde a rede zera o som, sobra o original no peso `1 − m`), e daí `m = 1 − 10^(−dB/20)`; o **12 é só filtrado** (o som de antes da I-51, sem o
+  caminho do original). Padrões: **Médio 6** e **Alto 10** (antes, 8 e 11 por sensação de ouvido).
+
+  | Nível | 1 | 2 | 3 | 4 | 5 | **6** | 7 | 8 | 9 | **10** | 11 | 12 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | Corte máximo (dB) | 1,8 | 3,6 | 5,4 | 7,2 | 9,0 | **10,8** | 12,6 | 14,4 | 16,2 | **18,0** | 19,8 | só filtrado |
+  | Parte filtrada `m` | 0,19 | 0,34 | 0,46 | 0,56 | 0,65 | **0,71** | 0,77 | 0,81 | 0,85 | **0,87** | 0,90 | 1 |
+
+- **Atraso do original (medido, 2026-12-07):** por correlação cruzada com voz sintética (f0 deslizando, grave e aguda), num `OfflineAudioContext` do
+  Chrome 158 com os worklets do pacote: **RNNoise 992 amostras (20,67 ms)** a 48 kHz (o anel de 512 do worklet mais o quadro de 480, como a revisão
+  estimou) e **GTCRN 1530 amostras (31,875 ms)**. Pico nítido e igual nos dois sinais (correlação 0,89 a 0,998; os vizinhos de ±1 amostra já caem), bem
+  dentro da tolerância de 1 ms (48 amostras). O clique puro não serve: as duas redes o apagam. Os atrasos são estruturais (o tamanho do quadro e do anel),
+  então não devem mudar com o aparelho, mas falta conferir lá. Ficam em `ATRASO_DO_FILTRO`.
+- **Corte medido do ruído (mesmo banco, ruído branco a −40 dBFS):** com o GTCRN a mistura bate com a escala (nível 6: 10,7 dB; 10: 17,8 dB; 11:
+  19,5 dB; 12: ~35 dB). O RNNoise **quase não tira ruído branco sintético** (~1 a 2 dB mesmo no 12), então ali a escala é só o teto: o corte real
+  depende do ruído (no aparelho, com ruído de verdade, ele cortava). Com o atraso certo a mistura segue o original (correlação 0,97 a 0,999 na voz).
+- **Como gerar um APK com outros valores:** `RUIDO_NIVEL_RNNOISE=8 RUIDO_NIVEL_GTCRN=11 npm run tauri android build` (o Tauri roda o `npm run build`,
+  que herda o ambiente). No `release.yml`, a variável teria de ficar no `env` do **job** (o APK e o AAB são dois builds); hoje o release não a passa, e
+  sai com os padrões.
+- **Pendente:** afinar os níveis de ouvido no aparelho, com instrumento e com voz, e conferir lá o atraso (som oco) e o CPU; ver a seção 7 de
+  [`../roadmap-pendencias.md`](../roadmap-pendencias.md) (I-51).
 
 ## I-45 — Partituras do exemplo fora do texto da biblioteca nativa (APK menor)
 - **O problema:** os 10 SVG do pacote de exemplo (874.002 bytes) entravam por `include_str!` na biblioteca nativa, que o APK guarda **sem compressão** e **uma vez por arquitetura**.

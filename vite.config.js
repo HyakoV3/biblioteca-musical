@@ -31,7 +31,14 @@ function commit() {
 export default defineConfig(async () => ({
   // A partir do SvelteKit 3 a configuração mora aqui (o svelte.config.js deixou de ser lido)
   plugins: [await sveltekit({ preprocess: vitePreprocess(), adapter: adapter({ fallback: "index.html" }) })],
-  define: { __APP_VERSAO__: JSON.stringify(versao), __APP_COMMIT__: JSON.stringify(commit()) },
+  // RUIDO_NIVEL_RNNOISE e RUIDO_NIVEL_GTCRN (I-51): o nível interno (1 a 12) do Médio e do Alto, só para quem compila. Vão crus; quem valida (e volta ao
+  // padrão, 6 e 10, se ausente ou inválido) é `src/lib/filtroDeRuido.ts`. No release, ficam no `env` do JOB, para o APK e o AAB saírem iguais.
+  define: {
+    __APP_VERSAO__: JSON.stringify(versao),
+    __APP_COMMIT__: JSON.stringify(commit()),
+    __RUIDO_NIVEL_RNNOISE__: JSON.stringify(process.env.RUIDO_NIVEL_RNNOISE ?? ""),
+    __RUIDO_NIVEL_GTCRN__: JSON.stringify(process.env.RUIDO_NIVEL_GTCRN ?? ""),
+  },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
