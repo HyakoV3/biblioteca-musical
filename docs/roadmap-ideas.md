@@ -325,9 +325,6 @@ Uma tradução em português de cada letra, **só** de autor falecido há mais d
 
 ---
 
-
----
-
 ## I-52 — Revisar todo o Python (`tools/`) com o Tezcat
 
 - **Status:** **em parte** (2026-12-06). O Python de `tools/` está com **0 FAIL** no perfil strict (eram 61 em 2026-11-27) e a catraca `tools/tezcat.sh` passa; restam **WARN** (212 em `tools/`, contando o conversor em Rust e os testes, conferido em 2026-12-06) e a duplicação medida com `--dup`. O que falta é decidir quais WARN valem o redesenho. A pasta `content/hinario-480/pipeline/` (que o Git ignora) saiu da varredura: `content/*` entrou em `skip_files` no `tezcat.toml` em 2026-12-03 (PR #447), então os 9 FAIL dela não aparecem mais.
