@@ -23,6 +23,20 @@ export function aleatorio(semente: number): () => number {
   };
 }
 
+/** O SHA-256 dos bytes, em hex minúsculo (64 dígitos). Escrito à parte do `sha256Hex` do app, para o teste não conferir o código com ele mesmo. */
+export async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const resumo = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
+  return [...new Uint8Array(resumo)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** O `replacer` do `JSON.stringify` (ex.: arredondar os números antes do hash). */
+type Substituto = (chave: string, v: unknown) => unknown;
+
+/** O SHA-256 em hex do `JSON.stringify(valor, replacer)`: o hash de caracterização de uma saída. */
+export function hashDoJson(valor: unknown, replacer?: Substituto): Promise<string> {
+  return sha256Hex(new TextEncoder().encode(JSON.stringify(valor, replacer)));
+}
+
 /** A lista de escalas é estritamente crescente. */
 export function expectCrescente(escalas: readonly number[]): void {
   for (let i = 1; i < escalas.length; i++) expect(escalas[i]).toBeGreaterThan(escalas[i - 1]);

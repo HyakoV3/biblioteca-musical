@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { contextoValido, linhasDoContexto, marcarMudanca, montarContexto, resumoDoContexto, textoDoContexto, type ContextoGravacao, type Entrada } from "../src/lib/contexto";
 import esperado from "./fixtures/contexto-caracterizacao.sha256?raw";
+import { hashDoJson } from "./apoio-testes";
 import { pt } from "../src/lib/i18n/pt";
 import { en } from "../src/lib/i18n/en";
 import { es } from "../src/lib/i18n/es";
@@ -72,14 +73,13 @@ function saidasDoIdioma(c: ContextoGravacao, id: string): Record<string, unknown
 
 const saidasDoTexto = (c: ContextoGravacao): Record<string, unknown> => Object.assign({}, ...Object.keys(DICIONARIOS).map((id) => saidasDoIdioma(c, id)));
 
-async function gerar(): Promise<string> {
+function gerar(): Promise<string> {
   const saida: unknown[] = [];
   const todas = entradas().map((e) => montarContexto(e));
   for (const c of todas) saida.push({ c, valido: contextoValido(c), mudou: marcarMudanca(c, c), mudou2: marcarMudanca(c, todas[1] ?? null), ...(c ? saidasDoTexto(c) : {}) });
   saida.push(lixo.map((x) => contextoValido(x)));
   saida.push([marcarMudanca(null, null), marcarMudanca(todas[1] ?? null, null)]);
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(saida)));
-  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return hashDoJson(saida);
 }
 
 describe("contexto: caracterização", () => {

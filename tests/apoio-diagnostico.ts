@@ -1,9 +1,12 @@
 // Um mundo falso para testar o executor do diagnóstico de som (`rodarDiagnostico`), sem áudio nem navegador de verdade.
+import { expect } from "vitest";
 import type { EstadoNativo } from "../src/lib/diagnosticoRelatorio";
 import type { Ouviu } from "../src/lib/diagnosticoSom";
 import type { Opcoes, Voz } from "../src/lib/agendamento";
 import { rodarDiagnostico, type Controle, type Deps, type Passo } from "../src/lib/diagnosticoSomTeste";
 import { gravacaoSinteticaNotas, type GravacaoDeNotas } from "./apoio-laco";
+// O `prng` dos sinais (não o `aleatorio` de apoio-testes: é outra variante do mulberry32 e mudaria o ruído do microfone).
+import { prng } from "./apoio-sinais";
 
 // Um mundo falso com RELÓGIO VIRTUAL: `esperar` só avança o tempo. Os tons que o executor agenda ficam registrados, e o "microfone" gera amostras sintéticas (ruído de sala + o tom que estiver tocando,
 // se o cenário diz que o microfone ouve): é o Goertzel de verdade que decide cada cenário.
@@ -13,17 +16,6 @@ export type CenarioMusica = { ouve?: boolean; notasOuvidas?: number; tocarLanca?
 export type CenarioLaco = { gravacao?: GravacaoDeNotas; semSom?: boolean; gravadorFalha?: boolean; semArquivo?: boolean; decodificarFalha?: boolean; decodificarLixo?: boolean; interrompe?: boolean; sessao?: string | null };
 export type Cenario = { micOuve: boolean; micMudo: boolean; appGera: boolean; estado: string; relogioParado: boolean; partidaMs: number };
 const padrao: Cenario = { micOuve: true, micMudo: false, appGera: true, estado: "running", relogioParado: false, partidaMs: 0 };
-
-function prng(semente: number) {
-  let a = semente >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: string; rota?: string; nativo?: EstadoNativo | null; ouviu?: Ouviu; negarMicrofone?: boolean; cancelarEm?: Passo; musica?: CenarioMusica; laco?: CenarioLaco; memoria?: Deps["memoria"]; iniciarTrims?: Deps["iniciarTrims"] } = {}) {
   let agoraMs = 0;
@@ -205,4 +197,11 @@ export function mexerNoMicrofone(deps: ReturnType<typeof mundo>["deps"], mexer: 
 export async function rodarCancelandoEm(passo: Passo) {
   const m = mundo([{}], { cancelarEm: passo });
   return { m, r: await rodarDiagnostico(m.deps, m.controle) };
+}
+
+/** Confere que o diagnóstico soltou o que abriu: a faixa do microfone parada e o contexto fechado (uma vez cada) e, com `players`, o player fechado. */
+export function esperarRecursosLiberados(m: ReturnType<typeof mundo>, opcoes: { players?: boolean } = {}): void {
+  if (opcoes.players) expect(m.log.playersFechados).toBe(1);
+  expect(m.log.faixasParadas).toBe(1);
+  expect(m.log.ctxFechados).toBe(1);
 }

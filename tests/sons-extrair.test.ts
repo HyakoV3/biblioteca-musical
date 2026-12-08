@@ -2,17 +2,13 @@ import { zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { ErroPacote, LIMITE_EXTRAIDO, extrairEConferir } from "../src/lib/sons/extrair";
 import type { ArquivoSom, PacoteSom } from "../src/lib/sons/tipos";
+import { sha256Hex } from "./apoio-testes";
 
 // Zips SINTÉTICOS: o teste monta os arquivos, calcula o tamanho e o SHA-256 deles e confere o que o app recusa.
 const enc = (s: string) => new TextEncoder().encode(s);
 
-async function sha256(dados: Uint8Array): Promise<string> {
-  const h = await crypto.subtle.digest("SHA-256", dados as BufferSource);
-  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 async function arquivo(instrumento: string, bytes: Uint8Array): Promise<ArquivoSom> {
-  return { instrumento, arquivo: `${instrumento}-mp3.js`, bytes: bytes.length, sha256: await sha256(bytes) };
+  return { instrumento, arquivo: `${instrumento}-mp3.js`, bytes: bytes.length, sha256: await sha256Hex(bytes) };
 }
 
 /** Conteúdo determinístico de `n` bytes. */

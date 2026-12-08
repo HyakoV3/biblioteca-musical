@@ -1,6 +1,7 @@
 import { zipSync } from "fflate";
 import { describe, expect, it, vi } from "vitest";
 import type { PacoteSom } from "../src/lib/sons/tipos";
+import { sha256Hex } from "./apoio-testes";
 
 // PERF-005: a descompactação roda num Web Worker (`unzip` do fflate). Se o ambiente não deixa criar o worker, cai na versão síncrona; um erro do zip em si não cai.
 const falha = vi.hoisted(() => ({ modo: "erro" as "erro" | "mudo" | "nulo", mensagem: "Failed to construct 'Worker': blocked by CSP" }));
@@ -20,9 +21,7 @@ const { ErroPacote, TEMPO_DO_WORKER_MS, extrairEConferir } = await import("../sr
 
 const enc = (s: string) => new TextEncoder().encode(s);
 async function pacoteDe(dados: Uint8Array): Promise<PacoteSom> {
-  const h = await crypto.subtle.digest("SHA-256", dados as BufferSource);
-  const sha = [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  return { arquivos: [{ instrumento: "x", arquivo: "x-mp3.js", bytes: dados.length, sha256: sha }] } as unknown as PacoteSom;
+  return { arquivos: [{ instrumento: "x", arquivo: "x-mp3.js", bytes: dados.length, sha256: await sha256Hex(dados) }] } as unknown as PacoteSom;
 }
 
 describe("extrairEConferir sem Web Worker", () => {

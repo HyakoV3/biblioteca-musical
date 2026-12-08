@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { rodarDiagnostico } from "../src/lib/diagnosticoSomTeste";
-import { mexerNoMicrofone, mundo, rodarCancelandoEm } from "./apoio-diagnostico";
+import { esperarRecursosLiberados, mexerNoMicrofone, mundo, rodarCancelandoEm } from "./apoio-diagnostico";
 
 describe("rodarDiagnostico", () => {
   describe("a segunda etapa (música)", () => {
@@ -91,9 +91,7 @@ describe("rodarDiagnostico", () => {
     it("cancelar durante a música fecha o player, o microfone e o contexto, e devolve null", async () => {
       const { m, r } = await rodarCancelandoEm("musica");
       expect(r).toBeNull();
-      expect(m.log.playersFechados).toBe(1);
-      expect(m.log.faixasParadas).toBe(1);
-      expect(m.log.ctxFechados).toBe(1);
+      esperarRecursosLiberados(m, { players: true });
     });
 
     it("cancelar com o tocar ainda pendente fecha o player (registrado ANTES do await)", async () => {

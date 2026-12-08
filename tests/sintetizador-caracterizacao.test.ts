@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Sintetizador, type Voz } from "../src/lib/sintetizador";
 import type { InstrumentoId } from "../src/lib/instrumentos";
+import { hashDoJson } from "./apoio-testes";
 
 // Caracterização da síntese: grava, em ordem, cada criação, ligação e agendamento de parâmetro feitos no AudioContext
 // (números arredondados a 6 casas: Math.log/pow variam entre versões do Node). O hash prende a ordem dos nós e as envoltórias.
@@ -96,8 +97,7 @@ describe("caracterização do sintetizador", () => {
     const dur1 = await s.tocar(vozes, { andamento: 90, transposicao: 2, instrumentos, volumes: [1, 0.5] });
     const dur2 = await s.tocar(vozes, { andamento: 70, transposicao: -3, instrumentos: ["oboe", "orgao_pleno"], volumes: [0, 1] }, { aPartirDe: 1.5, pausado: true });
     const resumo = { dur1: arred(dur1), dur2: arred(dur2), n: log.length, decorrido: arred(s.decorrido()) };
-    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([resumo, log])));
-    const hash = [...new Uint8Array(bytes)].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const hash = await hashDoJson([resumo, log]);
     expect({ resumo, hash }).toMatchInlineSnapshot(`
       {
         "hash": "48f73b32993bc8775c2e54f54b9c65f4ea11a563a7a9359f3641670a6569dac9",

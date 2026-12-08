@@ -102,6 +102,18 @@ describe("Gravador (com um MediaRecorder falso)", () => {
     vi.stubGlobal("MediaRecorder", RecorderFalso);
     vi.stubGlobal("navigator", navegadorCom(microfoneComTrilha));
   }
+  /** Um gravador pronto, com o aviso de interrupção espiado. */
+  function gravadorComAviso() {
+    preparar();
+    const g = new Gravador();
+    const avisos = vi.fn();
+    g.aoInterromper = avisos;
+    return { g, avisos };
+  }
+  /** Libera a URL do arquivo entregue (se houve arquivo). */
+  const soltarUrl = (r: { url: string } | null | undefined) => {
+    if (r) URL.revokeObjectURL(r.url);
+  };
   afterEach(() => {
     vi.unstubAllGlobals();
     RecorderFalso.ultimo = null;
@@ -145,7 +157,7 @@ describe("Gravador (com um MediaRecorder falso)", () => {
     expect(r?.tipo).toBe("audio/ogg;codecs=opus");
     expect(trilha.parou).toBe(true);
     expect(g.gravando).toBe(false);
-    if (r) URL.revokeObjectURL(r.url);
+    soltarUrl(r);
   });
 
   it("cada pedaço que chega é avisado, com o número dele, e uma falha de quem guarda não atrapalha a gravação (AND-002)", async () => {
@@ -183,7 +195,7 @@ describe("Gravador (com um MediaRecorder falso)", () => {
       // os ouvintes do gravador antigo saem: um pedaço que chegasse tarde não pode entrar numa gravação nova
       expect(RecorderFalso.ultimo!.ondataavailable).toBeNull();
       expect(RecorderFalso.ultimo!.onerror).toBeNull();
-      if (r) URL.revokeObjectURL(r.url);
+      soltarUrl(r);
     } finally {
       vi.useRealTimers();
     }
@@ -215,7 +227,7 @@ describe("Gravador (com um MediaRecorder falso)", () => {
       const r = await g.parar();
       expect(r?.bytes).toBe(300);
       expect(vi.getTimerCount()).toBe(0);
-      if (r) URL.revokeObjectURL(r.url);
+      soltarUrl(r);
     } finally {
       vi.useRealTimers();
     }
@@ -228,14 +240,11 @@ describe("Gravador (com um MediaRecorder falso)", () => {
     RecorderFalso.ultimo!.entregar(500);
     const r = await g.parar();
     expect((g as unknown as { pedacos: Blob[] }).pedacos).toHaveLength(0);
-    if (r) URL.revokeObjectURL(r.url);
+    soltarUrl(r);
   });
 
   it("se a gravação para sozinha (o sistema tirou o microfone), avisa e `parar` ainda entrega o que foi gravado", async () => {
-    preparar();
-    const g = new Gravador();
-    const avisos = vi.fn();
-    g.aoInterromper = avisos;
+    const { g, avisos } = gravadorComAviso();
     await g.iniciar();
     const rec = RecorderFalso.ultimo!;
     rec.entregar(700);
@@ -244,14 +253,11 @@ describe("Gravador (com um MediaRecorder falso)", () => {
     expect(avisos).toHaveBeenCalledTimes(1);
     const r = await g.parar();
     expect(r?.bytes).toBe(700);
-    if (r) URL.revokeObjectURL(r.url);
+    soltarUrl(r);
   });
 
   it("um erro do gravador também avisa", async () => {
-    preparar();
-    const g = new Gravador();
-    const avisos = vi.fn();
-    g.aoInterromper = avisos;
+    const { g, avisos } = gravadorComAviso();
     await g.iniciar();
     RecorderFalso.ultimo!.onerror?.();
     expect(avisos).toHaveBeenCalledTimes(1);

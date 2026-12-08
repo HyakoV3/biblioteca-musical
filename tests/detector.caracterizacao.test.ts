@@ -2,7 +2,7 @@
 // pausas longas) passa pelo estabilizador e o hash da saída (números com 6 casas) é comparado com o gravado antes do refactor.
 import { describe, expect, it } from "vitest";
 import { Estabilizador, rms, type Bruta } from "../src/lib/detector";
-import { aleatorio } from "./apoio-testes";
+import { aleatorio, hashDoJson } from "./apoio-testes";
 import esperado from "./fixtures/detector-caracterizacao.sha256?raw";
 
 const NOTAS_HZ = [110, 146.83, 220, 261.63, 440, 466.16, 880];
@@ -35,11 +35,10 @@ function percorrer(estabilizador: Estabilizador, semente: number): unknown[] {
 /** `Math.sin`, `log2` e `pow` não dão o mesmo último dígito em todas as versões do Node (o CI usa outra que a de quem desenvolve): os números entram no hash com 6 casas. */
 const arredondar = (_: string, v: unknown): unknown => (typeof v === "number" && Number.isFinite(v) ? Number(v.toFixed(6)) : v);
 
-async function gerar(): Promise<string> {
+function gerar(): Promise<string> {
   const janela = Float32Array.from({ length: 64 }, (_, i) => Math.sin(i / 3) * 0.3);
   const saida = [percorrer(new Estabilizador(), 1), percorrer(new Estabilizador(432), 2), rms(janela), rms([])];
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(saida, arredondar)));
-  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return hashDoJson(saida, arredondar);
 }
 
 describe("detector: caracterização", () => {

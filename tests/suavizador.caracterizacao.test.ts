@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { SuavizadorDeCents } from "../src/lib/suavizador";
 import type { Estado } from "../src/lib/detector";
-import { aleatorio } from "./apoio-testes";
+import { aleatorio, hashDoJson } from "./apoio-testes";
 import esperado from "./fixtures/suavizador-caracterizacao.sha256?raw";
 
 function estadoAleatorio(r: () => number): Estado {
@@ -27,10 +27,9 @@ function percorrer(suavizador: SuavizadorDeCents, semente: number): unknown[] {
   return saida;
 }
 
-async function gerar(): Promise<string> {
+function gerar(): Promise<string> {
   const saida = [percorrer(new SuavizadorDeCents(), 1), percorrer(new SuavizadorDeCents(80, 0.5), 2), percorrer(new SuavizadorDeCents(400, 3), 3)];
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(saida)));
-  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return hashDoJson(saida);
 }
 
 describe("suavizador: caracterização", () => {
