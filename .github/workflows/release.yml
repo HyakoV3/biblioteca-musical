@@ -267,9 +267,17 @@ jobs:
             echo "::error::não consegui consultar o release ${GITHUB_REF_NAME}: $saida"
             exit 1
           fi
-          # Cada informação em seu parágrafo (linha em branco entre elas), para o texto do release ficar fácil de ler; o link do iOS sozinho na última linha, sem recuo (com recuo viraria bloco de código).
-          notas="O APK e o AAB são assinados. Os hashes estão em SHA256SUMS."
-          if [ -n "${ipa:-}" ]; then notas="$notas"$'\n\n'"O .ipa do iPhone NÃO está assinado e exige sideload (Sideloadly, AltStore ou Xcode):"$'\n\n'"https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/ios-instalar-no-iphone.md"; fi
+          # Notas nos 3 idiomas (pt, en, es), cada informação em seu parágrafo (linha em branco entre elas); o link do iOS sozinho na linha, sem recuo (com recuo viraria bloco de código).
+          ios="https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/ios-instalar-no-iphone.md"
+          notas="## Português"$'\n\n'"O APK e o AAB são assinados. Os hashes estão em SHA256SUMS."
+          en="## English"$'\n\n'"The APK and the AAB are signed. The hashes are in SHA256SUMS."
+          es="## Español"$'\n\n'"El APK y el AAB están firmados. Los hashes están en SHA256SUMS."
+          if [ -n "${ipa:-}" ]; then
+            notas="$notas"$'\n\n'"O .ipa do iPhone NÃO está assinado e exige sideload (Sideloadly, AltStore ou Xcode):"$'\n\n'"$ios"
+            en="$en"$'\n\n'"The iPhone .ipa is NOT signed and needs sideloading (Sideloadly, AltStore or Xcode):"$'\n\n'"$ios"
+            es="$es"$'\n\n'"El .ipa del iPhone NO está firmado y requiere sideload (Sideloadly, AltStore o Xcode):"$'\n\n'"$ios"
+          fi
+          notas="$notas"$'\n\n'"$en"$'\n\n'"$es"
           gh release create "${GITHUB_REF_NAME}" saida/* --verify-tag --title "Biblioteca Musical ${GITHUB_REF_NAME#v}" --generate-notes --notes "$notas" $pre
 
   play:
