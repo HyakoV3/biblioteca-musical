@@ -703,3 +703,40 @@ A largura de hoje (10% da trilha) **é** a tolerância (±5 cents). Alargar só 
 
 - **Decisões das perguntas em aberto:** "perto" fica em **15 cents** (`PERTO_CENTS`, hipótese a conferir com o instrumento); **degraus** com transição de ~150 ms (`var(--duracao)`, 0 com movimento reduzido), e não mistura contínua; histerese de **1 cent** (`ZONA_FOLGA_CENTS`) só entre perto e longe (perto entra a 14 e sai depois de 16); a borda de "dentro" segue a palavra (±5, sem histerese) para cor e palavra nunca discordarem; **sem borda laranja**: `--aviso` só tinge o fundo e a borda segue `--borda-destaque` (as notas de contraste da borda laranja acima ficam superadas); a borda de "dentro" fica mais grossa (0,25 rem) em todas as paletas, porque verde e laranja se confundem no daltonismo vermelho-verde.
 - **Código:** `zonaDeAfinacao(cents, anterior)` em `src/lib/afinador.ts` (constantes `PERTO_CENTS` e `ZONA_FOLGA_CENTS` junto de `AFINADO_CENTS`); `QualNota.svelte` guarda a zona a partir de `suave.mostrado` (o valor da palavra) e a põe em `data-zona` na `.faixa`; `--aviso` nas seis paletas e no alto contraste em `src/lib/tema.css` (alto contraste sem tinta, só borda de 0,25 rem quando dentro); a transição está em `src/lib/movimento.css`; linha do token em `docs/design-tokens.md`; testes em `tests/afinador.test.ts`.
+
+
+# Movidas de `roadmap-ideas.md` em 2026-12-08 (texto original, com a seção "Implementada" no fim)
+
+## I-52 — Revisar todo o Python (`tools/`) com o Tezcat
+
+- **Status:** **em parte** (2026-12-06). O Python de `tools/` está com **0 FAIL** no perfil strict (eram 61 em 2026-11-27) e a catraca `tools/tezcat.sh` passa; restam **WARN** (212 em `tools/`, contando o conversor em Rust e os testes, conferido em 2026-12-06) e a duplicação medida com `--dup`. O que falta é decidir quais WARN valem o redesenho. A pasta `content/hinario-480/pipeline/` (que o Git ignora) saiu da varredura: `content/*` entrou em `skip_files` no `tezcat.toml` em 2026-12-03 (PR #447), então os 9 FAIL dela não aparecem mais.
+- **Origem:** o responsável, 2026-11-27, ao fechar a refatoração do app: "revisar tudo do Python com o Tezcat, para a gente fazer depois".
+- **Prioridade:** baixa (os scripts não rodam no app; mexer neles não muda nada para quem usa).
+
+### O problema
+- O Python ficou **fora da meta** da refatoração do Tezcat (que cobriu Kotlin, Svelte/TypeScript e Rust). Medido em 2026-11-27 no perfil `strict`: **74 unidades, nota média 91,5, 61 FAIL**. Os piores: `tools/analisar-timbres.py` e `tools/gerar-partituras.py` (13 cada), `tools/contraste.py` (5, com um `main` de 86 linhas e 32 ramos), `tools/test_gerar_partituras.py` (630 linhas, `falso` com 9 parâmetros), `tools/montar-manifesto-sons.py`, `tools/preparar-sons.py`, `tools/verificar-*.py`.
+- Nove desses FAIL estavam em `content/hinario-480/pipeline/`, que o Git **ignora** e o Tezcat varria mesmo assim (apareciam como "regressões" fixas só na máquina do responsável). **Resolvido em 2026-12-03:** `content/*` entrou em `skip_files` no `tezcat.toml`.
+- O bloco "🔬 Code Quality" que o `tools/bump.py` injeta no `CHANGELOG.md` conta o Python: um release com o app em 0 FAIL ainda mostra "❌ OCP 31" por causa dos scripts.
+
+### O que se deseja
+- O **mesmo tratamento do app**: refatorar em blocos menores (funções curtas, `main` que só orquestra), deduplicar o que se repete e **testes de caracterização** antes de mexer. PRs pequenas, **uma por arquivo**, baseline só encolhendo, nota média do Python acima de 90 com 0 FAIL.
+- Em vez de hash da saída em memória, a caracterização dos geradores (`gerar-partituras.py`, `montar-pacote.py`, `montar-manifesto-*.py`) deve comparar a **saída gerada** (arquivos, com hash) antes e depois, para provar que o conteúdo não mudou.
+
+### Perguntas em aberto
+- ~~O `content/hinario-480/pipeline/` entra?~~ **Decidido:** saiu da varredura (`skip_files = ["content/*"]` no `tezcat.toml`, com o motivo escrito).
+- Os scripts de `tools/` devem aparecer na nota do release? Alternativa: tirá-los da varredura de release (o bloco do `CHANGELOG.md` passa a refletir só o app) e medi-los à parte.
+- Vale unificar o que os scripts têm em comum (leitura do manifesto, `main` com `argparse`, escrita de arquivos) num módulo pequeno de `tools/`?
+
+### Impacto técnico (hipóteses)
+- O risco é regredir o conteúdo gerado (partituras, pacotes, manifestos), não o app: os testes de `tools/test_*.py` cobrem parte; o resto pede a caracterização por saída acima.
+- `tools/test_gerar_partituras.py` (630 linhas) pede o mesmo fatiamento que se fez nos testes de gravações: arquivos por tema com um `apoio` compartilhado.
+
+### Critérios de aceitação (propostos)
+- 0 FAIL e média acima de 90 no Python, com o baseline só encolhendo.
+- Nenhuma mudança na saída gerada (hash igual antes e depois) e `python3 -m unittest` verde.
+- A decisão sobre `content/…/pipeline` e sobre o bloco do release registrada em `tezcat.toml` e em `docs/archive/tezcat-violacoes.md`.
+
+### Implementada (2026-12-08)
+
+- O "restam WARN" do status acima ficou superado: `tzt . --profile strict --no-baseline --dup --dup-include-tests` em 2026-12-08: **856 classes, 0 FAIL, 0 WARN**, um só `tezcat:ignore` e duplicação de ~197 linhas (eram ~425); a catraca `tools/tezcat.sh` passa (o `tezcat-baseline.json` está vazio desde a #613).
+- Feito nas PRs #615 a #634 e na rodada de duplicações #629 a #635 (lotes 1 a 5). O sumário está em [`../implementadas/ideias.md`](../implementadas/ideias.md) (I-52).

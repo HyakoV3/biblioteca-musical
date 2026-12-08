@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52, I-62 (esta, "em andamento") e I-67 (silenciar e volume por voz já existem e são lembrados; falta o atalho de um toque); **só anotadas, sem código** I-23, I-59, I-60, I-61, I-66 (laço com velocidade progressiva) e I-68 (contagem e clique no player; o metrônomo da I-20 existe à parte) (I-66 a I-68 conferidas com o código em 2026-12-07); **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)) e I-44 (pesquisada em 2026-12-07, sem tradução provada: nenhum dos 5 hinos do exemplo fechou a prova de domínio público, e ele segue no idioma original). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela), a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor), a I-51 (intensidade interna dos filtros de ruído, o mecanismo; a afinar de ouvido no aparelho) e a I-65 (Ajustes com um assunto por cartão) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-62 (esta, "em andamento") e I-67 (silenciar e volume por voz já existem e são lembrados; falta o atalho de um toque); **só anotadas, sem código** I-23, I-59, I-60, I-61, I-66 (laço com velocidade progressiva) e I-68 (contagem e clique no player; o metrônomo da I-20 existe à parte) (I-66 a I-68 conferidas com o código em 2026-12-07); **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)) e I-44 (pesquisada em 2026-12-07, sem tradução provada: nenhum dos 5 hinos do exemplo fechou a prova de domínio público, e ele segue no idioma original). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela), a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor), a I-51 (intensidade interna dos filtros de ruído, o mecanismo) e a I-65 (Ajustes com um assunto por cartão) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md); a I-16, a I-18, a I-51 e a I-65 foram conferidas no aparelho em 2026-12-08. A I-52 (revisar o Python de `tools/` com o Tezcat) foi concluída em 2026-12-08 (0 FAIL e 0 WARN no perfil strict, PRs #615 a #635) e também está lá. A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
@@ -429,37 +429,6 @@ Verovio) ficam iguais. "Letra por idioma" exigiria mudar o formato do hinário e
 - Cada letra nova traz autor, ano, fonte e a prova da data de morte em `licencas-de-terceiros.md`.
 - ~~O hinário passa a ter letra por idioma, ou o exemplo escolhe uma só~~ **Decidido acima:** o exemplo escolhe uma só (o português, no hino provado).
 - Antes de implementar um hino, fechar os itens "O que falta" dele (acima).
-
----
-
-## I-52 — Revisar todo o Python (`tools/`) com o Tezcat
-
-- **Status:** **em parte** (2026-12-06). O Python de `tools/` está com **0 FAIL** no perfil strict (eram 61 em 2026-11-27) e a catraca `tools/tezcat.sh` passa; restam **WARN** (212 em `tools/`, contando o conversor em Rust e os testes, conferido em 2026-12-06) e a duplicação medida com `--dup`. O que falta é decidir quais WARN valem o redesenho. A pasta `content/hinario-480/pipeline/` (que o Git ignora) saiu da varredura: `content/*` entrou em `skip_files` no `tezcat.toml` em 2026-12-03 (PR #447), então os 9 FAIL dela não aparecem mais.
-- **Origem:** o responsável, 2026-11-27, ao fechar a refatoração do app: "revisar tudo do Python com o Tezcat, para a gente fazer depois".
-- **Prioridade:** baixa (os scripts não rodam no app; mexer neles não muda nada para quem usa).
-
-### O problema
-- O Python ficou **fora da meta** da refatoração do Tezcat (que cobriu Kotlin, Svelte/TypeScript e Rust). Medido em 2026-11-27 no perfil `strict`: **74 unidades, nota média 91,5, 61 FAIL**. Os piores: `tools/analisar-timbres.py` e `tools/gerar-partituras.py` (13 cada), `tools/contraste.py` (5, com um `main` de 86 linhas e 32 ramos), `tools/test_gerar_partituras.py` (630 linhas, `falso` com 9 parâmetros), `tools/montar-manifesto-sons.py`, `tools/preparar-sons.py`, `tools/verificar-*.py`.
-- Nove desses FAIL estavam em `content/hinario-480/pipeline/`, que o Git **ignora** e o Tezcat varria mesmo assim (apareciam como "regressões" fixas só na máquina do responsável). **Resolvido em 2026-12-03:** `content/*` entrou em `skip_files` no `tezcat.toml`.
-- O bloco "🔬 Code Quality" que o `tools/bump.py` injeta no `CHANGELOG.md` conta o Python: um release com o app em 0 FAIL ainda mostra "❌ OCP 31" por causa dos scripts.
-
-### O que se deseja
-- O **mesmo tratamento do app**: refatorar em blocos menores (funções curtas, `main` que só orquestra), deduplicar o que se repete e **testes de caracterização** antes de mexer. PRs pequenas, **uma por arquivo**, baseline só encolhendo, nota média do Python acima de 90 com 0 FAIL.
-- Em vez de hash da saída em memória, a caracterização dos geradores (`gerar-partituras.py`, `montar-pacote.py`, `montar-manifesto-*.py`) deve comparar a **saída gerada** (arquivos, com hash) antes e depois, para provar que o conteúdo não mudou.
-
-### Perguntas em aberto
-- ~~O `content/hinario-480/pipeline/` entra?~~ **Decidido:** saiu da varredura (`skip_files = ["content/*"]` no `tezcat.toml`, com o motivo escrito).
-- Os scripts de `tools/` devem aparecer na nota do release? Alternativa: tirá-los da varredura de release (o bloco do `CHANGELOG.md` passa a refletir só o app) e medi-los à parte.
-- Vale unificar o que os scripts têm em comum (leitura do manifesto, `main` com `argparse`, escrita de arquivos) num módulo pequeno de `tools/`?
-
-### Impacto técnico (hipóteses)
-- O risco é regredir o conteúdo gerado (partituras, pacotes, manifestos), não o app: os testes de `tools/test_*.py` cobrem parte; o resto pede a caracterização por saída acima.
-- `tools/test_gerar_partituras.py` (630 linhas) pede o mesmo fatiamento que se fez nos testes de gravações: arquivos por tema com um `apoio` compartilhado.
-
-### Critérios de aceitação (propostos)
-- 0 FAIL e média acima de 90 no Python, com o baseline só encolhendo.
-- Nenhuma mudança na saída gerada (hash igual antes e depois) e `python3 -m unittest` verde.
-- A decisão sobre `content/…/pipeline` e sobre o bloco do release registrada em `tezcat.toml` e em `docs/archive/tezcat-violacoes.md`.
 
 ---
 
