@@ -75,7 +75,7 @@ npm run tauri android build -- --apk --target aarch64                      # sem
 # BM_PACOTE=/caminho/do/hinario.json npm run tauri android build -- --apk --target aarch64   # só se for embutir um hinário
 ```
 
-Sai `src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk` (**~11,4 MiB** só com arm64: o `v0.3.9-rc10` mede 11.958.353 bytes; ~6 MB com o hinário completo embutido, que hoje ninguém usa). Desde a #225 o **pacote de exemplo** (10 SVG e o `hinario.json`, ~0,9 MB) vai dentro da biblioteca nativa, que o APK guarda sem compressão (ver [`pacote-de-exemplo.md`](pacote-de-exemplo.md)).
+Sai `src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk` (**~11,4 MiB** só com arm64: o `v0.3.9-rc10` mede 11.958.353 bytes; ~6 MB com o hinário completo embutido, que hoje ninguém usa). Desde a #225 o **pacote de exemplo** (10 SVG e o `hinario.json`) vai dentro da biblioteca nativa, que o APK guarda sem compressão; desde a I-45 os SVG vão num zip comprimido (~0,15 MB por arquitetura em vez de ~0,87 MB; ver [`pacote-de-exemplo.md`](pacote-de-exemplo.md)).
 **Conferir o tamanho:** bem acima disso (arm64 só), o APK está levando algo velho. Se o **nome da biblioteca Rust mudar** (o `name` do `[lib]` do `src-tauri/Cargo.toml`), apague as `lib*.so` antigas
 de `src-tauri/gen/android/app/src/main/jniLibs/*/` antes de gerar: elas ficam lá (pasta gerada, fora do Git) e entram no APK sem uso (foi o que aconteceu do 062 ao 064, +3,8 MB).
 **Não use `--debug`**: o APK fica com ~270 MB.

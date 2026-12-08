@@ -16,6 +16,7 @@ import { fase } from "./diagnosticoSomFase";
 import { abrirMicrofone, estadoDoMic, registrarAjustes } from "./diagnosticoSomMicrofone";
 import { etapaDoLaco } from "./diagnosticoSomLaco";
 import { etapaDaMusica, repetirComPadrao, valeRepetir } from "./diagnosticoSomEtapas";
+import { lerLinhaDeBase } from "./diagnosticoSomMemoria";
 import { Cancelado, LEITURA_MS, TOM_MS, checar, type Controle, type Deps, type Execucao } from "./diagnosticoSomTipos";
 
 export * from "./diagnosticoSomTipos";
@@ -108,6 +109,7 @@ async function escutar(x: Execucao, ctx: AudioContext) {
 async function medirTudo(x: Execucao) {
   x.c.aoPasso("preparando");
   checar(x.c);
+  lerLinhaDeBase(x);
   const ctx = await prepararContexto(x);
   checar(x.c);
   // Só segue se o app consegue gerar som: sem contexto rodando ou com o relógio parado, o veredito já está dado.

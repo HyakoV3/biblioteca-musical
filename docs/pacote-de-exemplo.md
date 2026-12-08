@@ -22,7 +22,8 @@ Cada hino tem `titulo` (o original) e `titulos` com o nome consagrado em portugu
 | O MusicXML gerado, sem letra (entrada do Verovio) | `src-tauri/exemplo/fontes/musicxml/` |
 | O hinário que o app lê | `src-tauri/exemplo/hinario.json` |
 | As partituras que o app embute | `src-tauri/exemplo/partituras/hino-N.svg` e `hino-N-paisagem.svg` |
-| O leitor que embute os SVG (cada um passa por `svg::limpar`) | `src-tauri/src/exemplo.rs` |
+| O zip comprimido dos SVG, montado no build (I-45) | `src-tauri/build.rs` (`gravar_partituras_do_exemplo`, grava `OUT_DIR/exemplo_partituras.zip`) |
+| O leitor que descomprime cada SVG do zip embutido (e o passa por `svg::limpar`) | `src-tauri/src/exemplo.rs` |
 | O gerador | `tools/gerar-exemplo.py` e `tools/exemplo/` |
 
 As partituras embutidas só valem **sem hinário instalado**; com um hinário instalado, só as do disco valem (a embutida não vaza para um hino de mesmo número). Em Ajustes o card das partituras mostra "Embutidas no exemplo", sem Remover.
@@ -54,4 +55,4 @@ Sem `--partituras` o gerador não precisa do `verovio`. O teste `tools/test_gera
 - **Ligadura:** um arco entre duas notas de **mesma altura** é lido como ligadura de prolongamento (a nota toca uma vez só e aparece ligada na partitura). Um arco entre alturas diferentes vira melisma na letra.
 - **Fidelidade:** as notas de cada hino foram conferidas contra o `.mid` que o Mutopia publica (início e altura), com a única diferença das notas ligadas. A partitura desenhada não foi comparada com o PDF do Mutopia.
 - **Andamento:** o do `.mid` do Mutopia (dois hinos ficam lentos, em 50); o app deixa mudar.
-- **Tamanho:** os 10 SVG somam cerca de 0,87 MB (0,15 MB em zip) e entram **sem compressão** na biblioteca nativa, **uma vez por arquitetura** (arm64 e x86_64 no APK universal). O APK arm64 do `v0.3.9-rc10` tem 11,4 MiB. Cada hino a mais pesa cerca de 0,18 MB.
+- **Tamanho (I-45, 2026-12-07):** os 10 SVG somam 874.002 bytes em texto. O APK guarda a biblioteca nativa **sem compressão** e **uma vez por arquitetura**, então desde a I-45 o `build.rs` os junta num **zip comprimido** (deflate nível 9, data fixa: a mesma entrada dá os mesmos bytes; 151.137 bytes) que o binário inclui; `exemplo.rs` descomprime o SVG pedido a cada leitura e o passa por `svg::limpar`, como antes. Medido no APK universal (arm64 + x86_64) do commit `e203dc8`: a `.so` arm64 caiu de 10.227.736 para 9.541.672 bytes (-686.064), a x86_64 de 11.361.968 para 10.678.656 (-683.312), e o APK de 23.562.406 para 22.190.966 bytes (**-1.371.440, ~1,3 MiB**; ~0,65 MiB por arquitetura). Cada hino a mais pesa agora cerca de 30 KB comprimido por arquitetura. Os SVG seguem no Git como texto (`exemplo/partituras/`); o zip só existe no `OUT_DIR` do build. O `hinario.json` do exemplo (32 KB) continua em texto (`include_str!` em `hinario.rs`).
