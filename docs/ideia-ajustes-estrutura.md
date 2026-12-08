@@ -1,6 +1,6 @@
 # Ajustes: separar ou juntar cartões (I-65)
 
-- **Status:** anotada (o responsável decide se implementa).
+- **Status:** **feita** em 2026-12-07 (o que virou está em [`implementadas/ideias.md`](implementadas/ideias.md)). Diferença do plano abaixo: o **Modo leve** (LEVE-08) entrou depois que o card foi escrito, entre o Diagnóstico e a Gravação, e ficou onde estava; por isso são **11 cartões**, e não 10. O "Créditos e licenças" já tinha esse nome. O cartão Notas e oitavas não é lembrado (sem chave nova em `prefs.ajustes`).
 - **Origem:** o responsável, 2026-12-06, junto com a nova ordem dos cartões: "ver se tem algo que deve ser separado ou unificado".
 - **Ponto de partida:** a ordem nova (interface, conteúdo, som, gravação, ajuste fino, suporte, Sobre e Créditos), já aplicada em `src/routes/ajustes/+page.svelte`.
 

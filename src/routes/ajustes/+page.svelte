@@ -10,6 +10,7 @@
   import Cartao from "#lib/Cartao.svelte";
   import LinhaPacote from "#lib/LinhaPacote.svelte";
   import CartaoIdioma from "#lib/CartaoIdioma.svelte";
+  import CartaoNotas from "#lib/CartaoNotas.svelte";
   import ListaDePartituras from "#lib/ListaDePartituras.svelte";
   import Barra from "#lib/Barra.svelte";
   import { biblioteca } from "#lib/biblioteca.svelte";
@@ -25,7 +26,7 @@
   import CartaoSaida from "#lib/CartaoSaida.svelte";
   import CartaoModoLeve from "#lib/CartaoModoLeve.svelte";
   import CartaoGravacao from "#lib/CartaoGravacao.svelte";
-  import CartaoTroca from "#lib/CartaoTroca.svelte";
+  import SecaoTroca from "#lib/SecaoTroca.svelte";
   import CartoesSobre from "#lib/CartoesSobre.svelte";
   import EstadoDoApp from "#lib/EstadoDoApp.svelte";
   import Segmentado from "#lib/Segmentado.svelte";
@@ -45,7 +46,7 @@
 
   let resultado = $state<ResultadoDaAcao | null>(null);
   // Cada bloco é um cartão recolhível, fechado de saída: a linha de resumo ao lado do título mostra o estado sem abrir. Aparência, Idioma e
-  // Conteúdo lembram se a pessoa os deixou abertos (`prefs.ajustes`); Sobre e Créditos abrem sempre fechados.
+  // Conteúdo lembram se a pessoa os deixou abertos (`prefs.ajustes`); os outros (Notas e oitavas, Saída, Diagnóstico... até Sobre e Créditos) abrem sempre fechados.
   const lembrado = aplicarAcordeao(lerAjustes());
   const { lembrar, esquecerOsLembrados } = ouvintesDoAcordeao(lembrado);
   let aparenciaAberta = $state(lembrado.aparencia);
@@ -53,6 +54,16 @@
   let conteudoAberto = $state(lembrado.conteudo);
   let diagnosticoAberto = $state(false);
   let diagnosticoN = $state(0);
+  // O atalho "Ainda com estalos?" no fim da Saída de áudio abre o Diagnóstico de som (o acordeão fecha a Saída), rola até ele e leva o foco ao título. Conta como abertura da pessoa:
+  // a lembrança de quem estava aberto é apagada, como ao tocar no título de um cartão que não é lembrado.
+  async function irAoDiagnostico() {
+    esquecerOsLembrados(true);
+    diagnosticoAberto = true;
+    await tick();
+    const titulo = document.querySelector<HTMLElement>("#cartao-diagnostico summary");
+    titulo?.scrollIntoView({ block: "start" });
+    titulo?.focus({ preventScroll: true });
+  }
 
   // O botão "Abrir Ajustes" da aba Partitura traz `?abrir=partituras` (ou `?abrir=hinario`, com o pacote de exemplo): abre o Conteúdo e rola até as partituras (ou ao hinário). Essa abertura NÃO é lembrada. Não conto
   // com a abertura automática do <details> ao seguir um #hash (depende da versão da WebView): o cartão é aberto por aqui.
@@ -198,8 +209,9 @@
 </Barra>
 
 <main class="coluna conteudo">
-  <!-- A ordem dos cartões vai do que muda a experiência ao que é de suporte: a interface (Idioma, Aparência), o Conteúdo que se baixa logo depois de instalar,
-       o som (Saída de áudio e, junto dela, o Diagnóstico), a Gravação, o ajuste fino da Troca rápida, Versão e estado (o que se manda ao pedir ajuda) e, no fim, Sobre e Créditos. -->
+  <!-- A ordem dos cartões vai do que muda a experiência ao que é de suporte, um assunto por cartão (I-65): a interface (Idioma, Notas e oitavas, Aparência com a Troca rápida),
+       o Conteúdo que se baixa logo depois de instalar, o som (Saída de áudio e, junto dela, o Diagnóstico e o Modo leve), a Gravação, Versão e estado (o que se manda ao pedir ajuda)
+       e, no fim, Sobre e Créditos e licenças. -->
   <!-- Aviso: o app não tem ligação com a CCB. Vem antes de tudo, em destaque. -->
   <!-- Some depois do "Concordo" (a escolha fica guardada no aparelho). -->
   {#if !ciente}
@@ -213,6 +225,10 @@
 
   <section>
     <CartaoIdioma bind:aberto={idiomaAberto} aoAlternar={lembrar("idioma")} />
+  </section>
+
+  <section>
+    <CartaoNotas aoAlternar={esquecerOsLembrados} />
   </section>
 
   <section>
@@ -234,6 +250,8 @@
         {@render opcoes("estilo", ESTILOS, estilo.atual, (id) => (estilo.atual = id as typeof estilo.atual), (id) => t(`estilo.${id as (typeof ESTILOS)[number]}`))}
       </fieldset>
       {#if tema.atual === "alto-contraste"}<p class="meta">{t("ajustes.estilo_alto_contraste")}</p>{/if}
+      <!-- O botão de troca rápida (I-49) também muda o desenho da tela: é uma seção da Aparência, sob um subtítulo (I-65). -->
+      <SecaoTroca />
     </Cartao>
   </section>
 
@@ -327,9 +345,8 @@
     </Cartao>
   </section>
 
-
   <section>
-    <CartaoSaida aoAlternar={esquecerOsLembrados} />
+    <CartaoSaida aoAlternar={esquecerOsLembrados} aoIrAoDiagnostico={irAoDiagnostico} />
   </section>
 
   <section>
@@ -345,10 +362,6 @@
 
   <section>
     <CartaoGravacao aoAlternar={esquecerOsLembrados} />
-  </section>
-
-  <section>
-    <CartaoTroca aoAlternar={esquecerOsLembrados} />
   </section>
 
   <!-- Versão e estado (I-27): o último antes de Sobre e Créditos; a `Versão (commit)` fica no resumo, à vista com ele fechado. -->
