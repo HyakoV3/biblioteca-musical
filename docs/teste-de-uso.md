@@ -36,13 +36,14 @@ Para cada uma anote: **conseguiu?** (sim / com dificuldade / não), **tempo apro
 | 10 | "Saia da tela do hino com a música tocando e depois pause." | Vê e entende o miniplayer? |
 | 11 | "Mude para o tema escuro." | Acha **Ajustes**? |
 | 12 | "Mude o idioma do app para espanhol." | Acha o idioma? |
+| 12b | "Faça o afinador mostrar as notas em letras (C, D, E)." | Acha **Ajustes → Notas e oitavas** (e não procura no Idioma)? Entende que o Automático segue o idioma? |
 | 13 | "Na tela inicial, dê o tom Lá para afinar o seu instrumento." | Acha a aba **Afinador**? Entende "Lá 440" e "Outra nota"? |
 | 14 | "Grave a sua voz por 10 segundos e ouça depois." (**antes, peça licença em voz alta**: a gravação é da voz dela) | Acha a aba **Gravador**? Entende onde a gravação fica guardada? |
 | 15 | "Ligue um metrônomo a 90 bpm, em 3 tempos." | Acha a aba **Metrônomo**? Entende o andamento e o compasso? |
 | 16 | "Bloqueie a tela com o metrônomo ou a gravação ligados." | O som continua? Entende a notificação e o botão Parar? |
 | 17 | "Abra a partitura do hino e acompanhe a música." | Acha a aba **Partitura**? Entende o destaque da nota? |
 | 18 | "Mande a gravação que você fez **para você mesma(o)**, pelo WhatsApp." | Acha **Enviar**? Chega como áudio tocável (e não como arquivo)? |
-| 19 | "O som estala no seu fone. Tente melhorar." | Acha **Ajustes → Saída de áudio**? Entende buffer alto, médio e baixo? |
+| 19 | "O som estala no seu fone. Tente melhorar." | Acha **Ajustes → Saída de áudio**? Entende buffer alto, médio e baixo? Usa o atalho "Ainda com estalos? Diagnóstico de som" no fim do cartão? |
 | 19b | Aparelho com pouca memória (até 4 GB): em Ajustes aparece "Ativar modo leve?". | A sugestão aparece só nesse caso? "Agora não" a faz sumir para sempre? Ligar no cartão "Modo leve" muda o timbre do hino de forma aceitável? O gravador e o afinador seguem iguais? |
 | 19c | "Com o hino todo tocando, vá direto para a segunda vez, sem arrastar a barra." | Acha o ⏭ no miniplayer ou no player? Entende que o ⏮ volta ao início da parte e, tocado de novo, à anterior? |
 | 19d | "Estude só o trecho difícil do hino: faça ele repetir sem parar e, depois, siga até o fim." | Acha **Marcar início** e **Marcar fim** no player? Entende que o trecho se ajusta ao compasso? Vê a faixa na barra? Acha **Desligar repetição**? |
