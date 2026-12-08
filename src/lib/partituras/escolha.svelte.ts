@@ -1,27 +1,13 @@
 // O tom (instrumento) escolhido para mostrar nas partituras, lembrado neste aparelho, e o escolhido ANTES dele (o botão de troca rápida da aba Partitura).
 // Só vale se o tom estiver instalado: a tela cai no primeiro instalado (ver `tomAtivo`, em partitura.ts). Ficam `null` até a pessoa escolher.
+import { gravarTexto as gravar, lerTexto } from "../armazenamento";
 import { ehTom, type Tom } from "./tipos";
 
 export const CHAVE_TOM_PARTITURA = "partituras.tom";
 export const CHAVE_TOM_ANTERIOR = "partituras.tom.anterior";
 
-function ler(chave: string): Tom | null {
-  try {
-    const salvo = typeof localStorage === "undefined" ? null : localStorage.getItem(chave);
-    return ehTom(salvo) ? salvo : null;
-  } catch {
-    return null; // sem armazenamento: sem escolha
-  }
-}
-
-function gravar(chave: string, tom: Tom | null) {
-  try {
-    if (tom === null) localStorage.removeItem(chave);
-    else localStorage.setItem(chave, tom);
-  } catch {
-    // sem armazenamento: vale só nesta abertura
-  }
-}
+/** O tom guardado em `chave`; sem armazenamento ou sem escolha, `null` (e `gravar(chave, null)` apaga a escolha). */
+const ler = (chave: string): Tom | null => lerTexto(chave, ehTom, null);
 
 let atual = $state<Tom | null>(ler(CHAVE_TOM_PARTITURA));
 let anterior = $state<Tom | null>(ler(CHAVE_TOM_ANTERIOR));
