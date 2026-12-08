@@ -1,9 +1,9 @@
 {
  "versao": 1,
  "pacote": {
-  "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/hinario-24d768fa/hinario-24d768fa.json",
-  "arquivo": "hinario-24d768fa.json",
-  "bytes": 4120172,
-  "sha256": "24d768fadcf7b2618a25844ed1e20eee01ef23a1627bd06bc1be1f7e17d73322"
+  "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/hinario-a9db801e/hinario-a9db801e.json",
+  "arquivo": "hinario-a9db801e.json",
+  "bytes": 4147052,
+  "sha256": "a9db801edc7eb919c30ab011eb570b677c3c258a7b33dd71af747ceafd6e3797"
  }
 }

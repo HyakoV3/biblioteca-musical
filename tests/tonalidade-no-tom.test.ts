@@ -23,10 +23,10 @@ describe("a tonalidade escrita para o instrumento", () => {
     expect(tonalidadeNoTom("Mi♭", { tom: "sib", numero: 1 })).toBe("Mi♭");
   });
 
-  it("a tabela tem os 480 hinos de cada tom, com armaduras de -7 a 7", () => {
+  it("a tabela tem os 486 hinos de cada tom (480 + os coros 481 a 486), com armaduras de -7 a 7", () => {
     for (const t of TONS) {
       const a = (armaduras as Record<string, number[]>)[t]!;
-      expect(a, t).toHaveLength(480);
+      expect(a, t).toHaveLength(486);
       expect(a.every((x) => Number.isInteger(x) && x >= -7 && x <= 7), t).toBe(true);
     }
   });

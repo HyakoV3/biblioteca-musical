@@ -19,6 +19,19 @@ O pacote é um `.zip` só com `partituras/hino-<número>.svg` e, opcional, `part
 ## Numeração dos compassos (2026-12-05)
 O número no começo de cada linha da partitura vem do `number` do MusicXML. Em 290 hinos a anacruse (o compasso incompleto do início) saía como compasso 1 e todo número impresso ficava um acima do da partitura de papel (Si♭ 333: 3, 5, 8 em vez de 2, 4, 7). O gerador agora marca a anacruse como compasso 0 (`numerar_anacruse` em `tools/partituras/musicxml.py`); a linha da anacruse fica sem número. Os 7 pacotes foram regerados depois (ver "Estado publicado (2026-12-05)" abaixo).
 
+## Estado publicado (2026-12-08): coros 1 a 6 (hinos 481 a 486)
+Os 7 pacotes ganharam os coros 1 a 6 do hinário (`hino-481` a `hino-486`, retrato e paisagem: 972 arquivos cada). Os 960 arquivos dos 480 hinos são os mesmos de antes (o zip reconstruído sem os coros reproduz o SHA-256 publicado do Dó). Os releases anteriores ficam.
+
+| Tom | Release | Bytes | SHA-256 (início) |
+|---|---|---|---|
+| Dó | `partituras-c653fd27` | 19.594.346 | c653fd27 |
+| Ré | `partituras-re-5c2191b6` | 20.379.090 | 5c2191b6 |
+| Mi♭ (2s) | `partituras-mib-2s-2e8a1932` | 19.456.045 | 2e8a1932 |
+| Fá | `partituras-fa-44799f94` | 19.285.786 | 44799f94 |
+| Sol | `partituras-sol-83960f36` | 19.611.678 | 83960f36 |
+| Lá | `partituras-la-11649642` | 20.965.268 | 11649642 |
+| Si♭ | `partituras-sib-d68faf82` | 19.377.572 | d68faf82 |
+
 ## Estado publicado (2026-12-05): numeração dos compassos corrigida
 Os 7 pacotes foram regerados com o gerador de #498 (anacruse = compasso 0) e substituem os de 2026-12-01 no manifesto; os releases antigos continuam no repositório de pacotes, para os APK que ainda os baixam. Cada um foi baixado e conferido (SHA-256), passou em `verificar-compassos.py` (480 hinos) e no teste `conteudo_real`. **Decisão fechada (2026-12-05, do responsável): NÃO fazer o "1" aparecer na linha do primeiro compasso.** Não perguntar de novo nem propor como pendência. A linha do compasso 1 não leva número (o Verovio não imprime o "1"), a da anacruse também não; os demais números batem com os da partitura de papel.
 
