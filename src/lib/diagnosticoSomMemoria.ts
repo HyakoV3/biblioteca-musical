@@ -1,6 +1,6 @@
 // A amostragem da memória durante a etapa da música do diagnóstico (LEVE-13): lê no começo, no meio e no fim e guarda o PIOR momento (a RAM livre mínima), mais a contagem de avisos de pressão
-// (`onTrimMemory`) que chegaram nesse intervalo. Nada aqui lança: uma leitura que falha só deixa de entrar, e o teste segue. O ouvinte da pressão é fechado no fim da etapa e, se ela for cancelada,
-// pelo `finally` do teste (`abertos`).
+// (`onTrimMemory`) que chegaram nesse intervalo. Antes de tudo, no começo do teste (com o app aberto, antes de criar o contexto de áudio), lê a linha de base, para a queda da RAM livre.
+// Nada aqui lança: uma leitura que falha só deixa de entrar, e o teste segue. O ouvinte da pressão é fechado no fim da etapa e, se ela for cancelada, pelo `finally` do teste (`abertos`).
 import { criarAmostrador, type LeituraDeMemoria, type MemoriaDoDiagnostico } from "./diagnosticoMemoria";
 import type { MonitorDeTrims } from "./servicoMemoria";
 import type { Deps, Execucao } from "./diagnosticoSomTipos";
@@ -25,12 +25,17 @@ function monitorSemFalhar(d: Deps): MonitorDeTrims {
   }
 }
 
+/** A linha de base da memória, lida no começo do teste (antes do contexto de áudio): a queda da RAM livre da música é medida a partir dela. */
+export function lerLinhaDeBase(x: Execucao): void {
+  x.memoriaInicial = lerSemFalhar(x.d);
+}
+
 /**
  * Começa a amostrar: lê agora, liga a contagem de trims e deixa `x.amostrarMemoria` pronto para a etapa ler no meio. Devolve o `terminar`, que lê pela última vez, para a contagem e devolve o resumo
  * (`null` se nada foi lido). O monitor também vai para `x.abertos`: se a etapa for cancelada antes do `terminar`, o `finally` do teste o fecha.
  */
 export function comecarAmostragem(x: Execucao): () => MemoriaDoDiagnostico | null {
-  const amostrador = criarAmostrador();
+  const amostrador = criarAmostrador(x.memoriaInicial);
   const amostrar = () => amostrador.somar(lerSemFalhar(x.d));
   const monitor = monitorSemFalhar(x.d);
   x.abertos.push({ fechar: () => void monitor.parar() });

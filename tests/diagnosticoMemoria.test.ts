@@ -1,9 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { criarAmostrador, faixaDeRam, resumirLeituras, type LeituraDeMemoria } from "../src/lib/diagnosticoMemoria";
+import { comQueda, criarAmostrador, faixaDeRam, quedaDaLivre, resumirLeituras, type LeituraDeMemoria } from "../src/lib/diagnosticoMemoria";
 import { montarRelatorio, reconstruir, type EntradaDoRelatorio } from "../src/lib/diagnosticoRelatorio";
 import { contagem, faixaGb, mb } from "../src/lib/diagnosticoRelatorioCampos";
 import { iniciarMonitorDeTrims, lerMemoria, lerMemoriaNativa } from "../src/lib/servicoMemoria";
 import { rodarDiagnostico } from "../src/lib/diagnosticoSomTeste";
+import { textosDaMemoria } from "../src/lib/diagnosticoSomTextos";
+import type { Tr } from "../src/lib/ajustesAcoes";
+import { pt } from "../src/lib/i18n/pt";
+import { en } from "../src/lib/i18n/en";
+import { es } from "../src/lib/i18n/es";
 import { mundo } from "./apoio-diagnostico";
 
 const GB = 2 ** 30;
@@ -30,7 +35,21 @@ describe("amostrador", () => {
     a.somar(null); // leitura que falhou não entra
     a.somar(lida({ totalBytes: 3.7 * GB, livreBytes: 400 * MB, appKb: 260 * 1024, pouca: true, baixaRam: false }));
     a.somar(lida({ totalBytes: 3.7 * GB, livreBytes: 700 * MB, appKb: 230 * 1024, pouca: false, baixaRam: false }));
-    expect(a.resumo(2)).toEqual({ ramTotalGb: 4, livreMinMb: 400, appMb: 260, heapMb: null, pocaMemoria: true, baixaRam: false, trims: 2, amostras: 3 });
+    expect(a.resumo(2)).toEqual({ ramTotalGb: 4, livreMinMb: 400, appMb: 260, quedaLivreMb: null, heapMb: null, pocaMemoria: true, baixaRam: false, trims: 2, amostras: 3 });
+  });
+  it("a queda da RAM livre vem da linha de base até o MÍNIMO da música; a base não entra nos mínimos", () => {
+    const base = lida({ totalBytes: 3.7 * GB, livreBytes: 1500 * MB, appKb: 900 * 1024 });
+    const a = criarAmostrador(base);
+    a.somar(lida({ livreBytes: 1200 * MB, appKb: 200 * 1024 }));
+    a.somar(lida({ livreBytes: 1100 * MB, appKb: 210 * 1024 }));
+    expect(a.resumo(0)).toMatchObject({ livreMinMb: 1100, quedaLivreMb: 400, appMb: 210, ramTotalGb: null });
+  });
+  it("a queda: RAM livre que SUBIU dá 0 (outro app soltou memória), sem a base ou sem o mínimo, null", () => {
+    expect(quedaDaLivre(1000, 700)).toBe(300);
+    expect(quedaDaLivre(700, 1000)).toBe(0);
+    expect([quedaDaLivre(null, 700), quedaDaLivre(1000, null)]).toEqual([null, null]);
+    expect(comQueda(resumirLeituras([lida({ livreBytes: 900 * MB })], null), lida({ livreBytes: null }))?.quedaLivreMb).toBeNull();
+    expect(comQueda(null, lida({ livreBytes: 900 * MB }))).toBeNull();
   });
   it("sem leituras, sem resumo; sem a ponte, a faixa vem do deviceMemory de reserva", () => {
     expect(criarAmostrador().resumo(0)).toBeNull();
@@ -41,10 +60,14 @@ describe("amostrador", () => {
 describe("relatório com memória", () => {
   const base = { quando: "2026-12-02T14:00:00.000Z", app: { versao: "1", commit: "a" }, contexto: { estado: "running" }, mic: {}, tons: [], acustico: "detectado", veredito: "tudo_ok", nativo: null };
   it("passa pela lista branca: faixa, MB arredondados, nada de campo a mais", () => {
-    const memoria = { ramTotalGb: 4, livreMinMb: 437, appMb: 262, heapMb: null, pocaMemoria: true, baixaRam: false, trims: 2, amostras: 3, totalExatoBytes: 3963617280, modelo: "x" };
+    const memoria = { ramTotalGb: 4, livreMinMb: 437, appMb: 262, quedaLivreMb: 1234.5, heapMb: null, pocaMemoria: true, baixaRam: false, trims: 2, amostras: 3, totalExatoBytes: 3963617280, modelo: "x" };
     const r = montarRelatorio({ ...base, memoria } as unknown as EntradaDoRelatorio);
-    expect(r.memoria).toEqual({ ramTotalGb: 4, livreMinMb: 440, appMb: 260, heapMb: null, pocaMemoria: true, baixaRam: false, trims: 2, amostras: 3 });
+    expect(r.memoria).toEqual({ ramTotalGb: 4, livreMinMb: 440, appMb: 260, quedaLivreMb: 1230, heapMb: null, pocaMemoria: true, baixaRam: false, trims: 2, amostras: 3 });
     expect(JSON.stringify(r)).not.toContain("3963617280");
+  });
+  it("a queda da RAM livre passa pelo validador de MB: negativa, absurda ou texto vira null; relatório sem ela lê null", () => {
+    for (const quedaLivreMb of [-10, 70000, "300", NaN]) expect(montarRelatorio({ ...base, memoria: { quedaLivreMb } } as unknown as EntradaDoRelatorio).memoria?.quedaLivreMb).toBeNull();
+    expect(reconstruir({ ...base, aparelho: {}, memoria: { livreMinMb: 400 } })?.memoria).toMatchObject({ livreMinMb: 400, quedaLivreMb: null });
   });
   it("RAM total fora das faixas vira null; relatório antigo (sem memoria) segue válido com null", () => {
     expect(montarRelatorio({ ...base, memoria: { ramTotalGb: 3.7 } } as unknown as EntradaDoRelatorio).memoria?.ramTotalGb).toBeNull();
@@ -104,7 +127,8 @@ describe("a etapa da música amostra a memória", () => {
     const parar = vi.fn(() => 4);
     const m = mundo([{}], { memoria: () => lida({ totalBytes: 3.8 * GB, livreBytes: livres[Math.min(lidas++, 3)]! * MB }), iniciarTrims: () => ({ parar }) });
     const r = await rodarDiagnostico(m.deps, m.controle);
-    expect(r!.memoria).toMatchObject({ ramTotalGb: 4, livreMinMb: 300, trims: 4, amostras: 3 });
+    // A 1.ª leitura (900) é a linha de base, no começo do teste: ela não entra nas amostras da música, mas dá a queda (900 - 300).
+    expect(r!.memoria).toMatchObject({ ramTotalGb: 4, livreMinMb: 300, quedaLivreMb: 600, trims: 4, amostras: 3 });
     expect(parar).toHaveBeenCalled();
   });
   it("memória que lança ou monitor que não liga não derrubam o teste", async () => {
@@ -119,5 +143,25 @@ describe("a etapa da música amostra a memória", () => {
     const m = mundo([{}], { cancelarEm: "musica", iniciarTrims: () => ({ parar }) });
     expect(await rodarDiagnostico(m.deps, m.controle)).toBeNull();
     expect(parar).toHaveBeenCalled();
+  });
+});
+
+describe("a tela mostra a queda da RAM livre com a ressalva", () => {
+  const preencher = (dic: Record<string, string>): Tr => ((chave: string, p: Record<string, string | number> = {}) => dic[chave]!.replace(/\{(\w+)\}/g, (_, k: string) => String(p[k]))) as Tr;
+  const memoria = { ramTotalGb: 4, livreMinMb: 400, appMb: 90, quedaLivreMb: 350, heapMb: 10, pocaMemoria: false, baixaRam: false, trims: 0, amostras: 3 };
+  const relatorio = (m: typeof memoria | null) =>
+    reconstruir({ quando: "2026-12-02T14:00:00.000Z", app: { versao: "1", commit: "a" }, contexto: { estado: "running", razaoRelogio: 1, baseLatencyMs: 10 }, mic: {}, tons: [], acustico: "detectado", veredito: "tudo_ok", aparelho: {}, memoria: m })!;
+  for (const [idioma, dic, trecho] of [["pt", pt, "não é só do app"], ["en", en, "not only the app"], ["es", es, "no es solo de la app"]] as const) {
+    it(`${idioma}: a linha da queda vem depois da RAM livre, com o número e o aviso de que não é só do app`, () => {
+      const linhas = textosDaMemoria(preencher(dic), relatorio(memoria));
+      const i = linhas.findIndex((l) => l.includes("350"));
+      expect(i).toBe(linhas.findIndex((l) => l.includes("400")) + 1);
+      expect(linhas[i]).toContain(trecho);
+    });
+  }
+  it("sem a queda (relatório antigo ou sem a linha de base), a linha não aparece", () => {
+    const linhas = textosDaMemoria(preencher(pt), relatorio({ ...memoria, quedaLivreMb: null as unknown as number }));
+    expect(linhas.some((l) => l.startsWith("Queda"))).toBe(false);
+    expect(linhas.length).toBeGreaterThan(0);
   });
 });
