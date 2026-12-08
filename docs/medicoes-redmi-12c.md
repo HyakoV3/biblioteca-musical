@@ -10,8 +10,13 @@ O que medir, como e onde guardar os números do trabalho de "app leve em celular
 | LEVE-02 | #476 (mesclada) | hinário em `$state.raw` (sem proxies por objeto lido) | A, B |
 | LEVE-01a | #477 (mesclada) | sons gravados carregam só as notas do hino por voz e soltam o que a voz deixou | C |
 | LEVE-07a | #478 (mesclada) | `content-visibility: auto` nas linhas da lista | B |
+| LEVE-05a | #486 (mesclada, desde a rc33) | só o idioma escolhido carrega na abertura; os outros, sob demanda | A |
+| LEVE-05b | #493 (mesclada, desde a rc34) | smplr e fflate sob demanda (fora do pacote inicial) | A, C |
+| LEVE-08 | #615 (mesclada, desde a rc41) | **modo leve** (desligado por padrão; Ajustes o sugere com até 4 GB): o hino a 24 kHz e no máximo 2 vozes com instrumento gravado. Medir com ele **ligado e desligado** no mesmo APK | C, D, E |
+| LEVE-13 e 13b | #616 e #624 (mescladas, rc41 e rc42) | o Diagnóstico de som mede a memória (não muda o desempenho; ajuda a anotar) | — |
+| I-45 | #625 (mesclada, desde a rc42) | as partituras do exemplo vão comprimidas na biblioteca nativa (APK menor; cada abertura de partitura do exemplo descomprime um SVG) | — (anotar o tamanho do APK) |
 
-**A linha de base é o APK do rc31 (0.3.31)**, que ainda não tem nenhuma delas. O APK "depois" só vale se for cortado de um commit da `main` que já tenha todas as linhas acima; **em cada linha de resultado, anotar o commit do APK**, para saber quais PRs ele contém (o APK sai de um commit, não de uma lista).
+**A linha de base é o APK do rc31 (0.3.31)**, que ainda não tem nenhuma delas (o pré-lançamento mais novo, em 2026-12-08, é a `v0.3.42-rc42`, que tem todas). O APK "depois" só vale se for cortado de um commit da `main` que já tenha todas as linhas acima; **em cada linha de resultado, anotar o commit do APK**, para saber quais PRs ele contém (o APK sai de um commit, não de uma lista).
 
 ## Antes de medir
 

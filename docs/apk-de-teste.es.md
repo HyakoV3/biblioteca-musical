@@ -10,7 +10,7 @@ La app es **independiente y no oficial** (no tiene vínculo con la Congregación
 
 1. **Instale el APK** como en [`android.es.md`](android.es.md) (descargue el `.apk` más nuevo de Releases, por ejemplo `bibliotecamusical-0.3.42.apk`, permita la instalación desde fuera de la tienda y **actualice encima, sin desinstalar**).
 2. **Antes de desinstalar, por cualquier motivo,** recuerde que eso borra las grabaciones guardadas y los paquetes descargados (la app no hace copia de seguridad de las grabaciones): comparta antes, con el botón **Compartir** del Grabador, las que quiera conservar.
-3. **Compruebe la versión** en Ajustes, "Acerca de la app", e indíquela al reportar un problema.
+3. **Compruebe la versión** en Ajustes, en la tarjeta "Versión y estado" (la versión aparece junto al título; abierta, el botón **Copiar el estado** copia el texto para pegarlo en el reporte), e indíquela al reportar un problema.
 4. **Para reportar:** cuente a quien le pasó el enlace qué hizo, qué esperaba y qué ocurrió, y la versión. No envíe datos personales.
 
 La app ya abre con **5 himnos de ejemplo** (dominio público, con letra y partitura) para que vea cómo funciona. En el primer acceso ofrece **descargar el himnario** (cerca de 4 MB); las partituras y los sonidos grabados son opcionales, en Ajustes, "Contenido". Una vez descargados, todo funciona sin conexión.

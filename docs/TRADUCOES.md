@@ -8,8 +8,10 @@ idioma do aparelho (se for um dos disponíveis) e a escolha do usuário fica sal
 1. Copie `src/lib/i18n/pt.ts` para `src/lib/i18n/<codigo>.ts` (por exemplo `fr.ts`).
 2. Troque o cabeçalho por `import type { Dicionario } from "./pt";` e declare
    `export const fr: Dicionario = { ... }`, traduzindo **só os valores**. Não mude as chaves.
-3. Registre o idioma em `src/lib/i18n/index.svelte.ts`:
-   `import { fr } from "./fr";` e, em `IDIOMAS`, `fr: { nome: "Français", dic: fr },`.
+3. Registre o idioma em `src/lib/i18n/index.svelte.ts`, em dois lugares: em `IDIOMAS`, `fr: { nome: "Français" },`, e em `CARGAS`,
+   `fr: () => import("./fr").then((m) => m.fr),`. Desde a LEVE-05a (#486) só o português vem junto do código (é a reserva de
+   `t()`); os outros dicionários são baixados sob demanda, só o do idioma escolhido (`carregarIdioma`). **Não** importe o
+   dicionário novo de forma estática.
 
 O TypeScript (`npm run check`) acusa chave faltando ou sobrando. Os trechos entre chaves, como
 `{n}`, `{nome}` e `{voz}`, são preenchidos pelo app: mantenha-os no texto traduzido, na posição

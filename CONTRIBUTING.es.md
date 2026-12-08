@@ -27,7 +27,7 @@ npm run build                       # Tauri exige la carpeta build/ para compila
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --lib   # en src-tauri (en Linux, con las bibliotecas de Tauri)
 ```
 
-**Tezcat (forma del código):** el proyecto adopta el perfil `strict` con un trinquete: `tezcat-baseline.json` congela la deuda conocida y `npm run tezcat` falla solo ante una violación **nueva o empeorada** (función más larga, más ramas, más anidamiento). Corre en el computador de quien contribuye (el repositorio de Tezcat es privado, así que no está en el CI). Si su PR **paga** deuda, ejecute `tools/tezcat.sh --baseline` y lleve el archivo más pequeño; su diff solo puede encogerse. El código nuevo debe nacer dentro de la regla.
+**Tezcat (forma del código):** el proyecto adopta el perfil `strict` con un trinquete: `tezcat-baseline.json` congela la deuda conocida y `npm run tezcat` falla ante una violación **nueva o empeorada** (función más larga, más ramas, más anidamiento). Desde el 2026-12-07 (PR #613) el baseline está **vacío** (`{}`): no hay deuda congelada, así que cualquier aviso nuevo hace fallar el trinquete. Corre en el computador de quien contribuye (el repositorio de Tezcat es privado, así que no está en el CI). El archivo solo puede encogerse: no ejecute `tools/tezcat.sh --baseline` para aceptar un aviso nuevo. El código nuevo debe nacer dentro de la regla.
 
 La prueba de extremo a extremo del Grabador falló de vez en cuando en el CI sin error en pantalla (vea [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md)); si el job "Karaokê num Chrome de verdade" cae en una PR que no toca eso, ejecútelo de nuevo antes de buscar el defecto.
 
@@ -54,7 +54,7 @@ Seguimos **Conventional Commits** desde 2026-11-24: `tipo(alcance): resumen`, en
 
 ## Reportar problemas
 
-Un error o una idea: abra una *issue* describiendo lo que esperaba y lo que pasó (la versión y el commit aparecen al final de la pantalla **Ajustes**). **Falla de seguridad:** no abra una *issue* pública, siga [`SECURITY.es.md`](SECURITY.es.md).
+Un error o una idea: abra una *issue* describiendo lo que esperaba y lo que pasó (la versión y el commit aparecen en **Ajustes**, en la tarjeta **Versión y estado**, que también copia el estado de la app para pegarlo en el reporte). **Falla de seguridad:** no abra una *issue* pública, siga [`SECURITY.es.md`](SECURITY.es.md).
 
 ## Licencia
 

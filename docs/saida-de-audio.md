@@ -31,14 +31,16 @@ Por isso o cartão mostra o que **valeu**: taxa de amostragem, `baseLatency` e `
 - **Sintetizador:** guarda a chave com que o contexto nasceu; ao trocar de saída ou de modo, **fecha o contexto velho** (as ondas e os instrumentos gravados nasceram nele) e
   cria outro antes do próximo hino. O metrônomo e o afinador criam o contexto a cada uso e já nascem com a escolha.
 - A mudança vale no **próximo som** que tocar (não troca o contexto no meio de um hino).
+- **Modo leve (LEVE-08, Ajustes → Modo leve):** ligado, só o contexto do **hino** muda: nasce a 24 kHz (`TAXA_LEVE` em `src/lib/modoLeve.ts`) e, no Automático, com `latencyHint: "playback"`; um modo escolhido para a rota continua valendo, só a taxa muda (`opcoesDoContexto` em `saidaAudio.ts`). Se o navegador recusar a taxa, o contexto é criado de novo sem ela, mantendo o modo. O metrônomo, o afinador, o gravador e o diagnóstico não mudam.
 
 ## Verificar no aparelho
 
 1. Ligue o fone, abra Ajustes → Saída de áudio e confira a rota (USB-C, fio, Bluetooth, alto-falante).
 2. Toque um hino sintetizado e volte ao cartão: aparecem a taxa e os atrasos medidos.
 3. Troque o modo, toque de novo e compare o estalo e os números. Cada rota guarda o seu modo.
+4. Se ainda estalar, o atalho **"Ainda com estalos? Diagnóstico de som"**, no fim do cartão (I-65), abre o Diagnóstico de som, logo abaixo, e leva o foco ao título dele.
 
-Ideia ainda não feita: fixar a taxa em 48 kHz (a do mixer do Android), caso a conversão de taxa seja a causa; só vale se os modos não resolverem.
+Ideia ainda não feita: fixar a taxa em 48 kHz (a do mixer do Android), caso a conversão de taxa seja a causa; só vale se os modos não resolverem. (O modo leve faz o contrário, 24 kHz, para gastar menos; o efeito dele no estalo não foi medido.)
 
 ## Estalo ao bloquear e desbloquear a tela (2026-11-23)
 

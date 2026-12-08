@@ -75,6 +75,11 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | 2026-12-06 | I-43: explicações atrás do ⓘ no Gravador e no Afinador | PR #526 |
 | 2026-12-06 | I-46: créditos do pacote de exemplo em Ajustes | PR #525 |
 | 2026-12-06 | I-50: faixa "afinado" maior e com cor por proximidade | PR #524 |
+| 2026-12-07 | I-18: pular uma parte inteira no miniplayer e no player (conferida no aparelho em 2026-12-08) | [I-18](implementadas/ideias.md), PR #619 |
+| 2026-12-07 | I-16: repetir um trecho em laço, motor e tela (conferida no aparelho em 2026-12-08) | [I-16](implementadas/ideias.md), PRs #618, #620 e #623 |
+| 2026-12-07 | I-45: partituras do exemplo comprimidas no binário (APK universal ~1,3 MiB menor) | [I-45](implementadas/ideias.md), PR #625 |
+| 2026-12-07 | I-51: intensidade interna dos filtros de ruído, escala 1 a 12 na compilação (conferida no aparelho em 2026-12-08) | [I-51](implementadas/ideias.md), PR #626 |
+| 2026-12-07 | I-65: Ajustes com um assunto por cartão (11 cartões; conferida no aparelho em 2026-12-08) | [I-65](implementadas/ideias.md), PR #627 |
 | 2026-12-08 | I-52: Python de `tools/` revisado com o Tezcat (0 FAIL e 0 WARN no strict, duplicação de ~425 para ~197 linhas) | [I-52](implementadas/ideias.md), PRs #615 a #635 |
 
 ### Operação e infraestrutura ([`implementadas/operacao.md`](implementadas/operacao.md))
@@ -97,6 +102,10 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | 2026-12-04 | Anel do último hino e anel de foco da lista deixam de ser cortados (#482, no app desde o rc33) | [operacao.md](implementadas/operacao.md) |
 | 2026-12-06 | Snap do Android Studio removido (o Toolbox ficou só com a instalação própria) | [operacao.md](implementadas/operacao.md) |
 | 2026-12-06 | Worktrees e branches dos agentes removidos (47 worktrees, 4,6 GB; 102 branches); repositório só com a `main` | [operacao.md](implementadas/operacao.md) |
+| 2026-12-06 | Pedido do vandame com os pontos do projeto (rede e integridade, acessibilidade, `rem` e 3 línguas, dados de terceiros, refatoração) | [operacao.md](implementadas/operacao.md), PR #584 |
+| 2026-12-06 | Guarda de tamanho do zip nos manifestos (`LIMITE_ZIP`) e `achar_musescore` com lista e Windows | [operacao.md](implementadas/operacao.md), PR #577 |
+| 2026-12-07 | Tezcat: `tezcat-baseline.json` vazio (0 avisos; a catraca exige zero) depois das rodadas #579 a #611 | [operacao.md](implementadas/operacao.md), PR #613 |
+| 2026-12-07 | Duplicações tiradas em 5 lotes (~425 para ~197 linhas no strict): `armazenamento.ts` e `preferenciaLembrada.svelte.ts`, `aCadaQuadro.ts`, `consultaDeMidia.svelte.ts`, `opcoesSegmentadas.ts`, `tools/apoio_testes.py` | [operacao.md](implementadas/operacao.md), PRs #630 a #634 |
 | sem data registrada | App novo criado na Play Console com `app.bibliotecamusical` (rc23 em teste fechado; rc37 ao vivo) | [operacao.md](implementadas/operacao.md) |
 
 ### Releases ([`implementadas/releases.md`](implementadas/releases.md))
@@ -109,6 +118,7 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | 2026-12-04 | Tag `v0.3.33-rc33` (PR #489; linha em `apk-de-teste.md` no #490) | [releases.md](implementadas/releases.md) |
 | 2026-12-05 | Tags `v0.3.35-rc35` e `v0.3.36-rc36` (hinário `309ef6c5`) | [releases.md](implementadas/releases.md) |
 | 2026-12-06 | Tags `v0.3.37-rc37` (hinário `24d768fa`, primeira via `tools/release.py`), `v0.3.38-rc38` (bump #551) e `v0.3.39-rc39` (bump #569) | [releases.md](implementadas/releases.md) |
+| 2026-12-07 | Tags `v0.3.40-rc40` (bump #612), `v0.3.41-rc41` (bump #622) e `v0.3.42-rc42` (bump #635), sem hinário novo | [releases.md](implementadas/releases.md) |
 
 ### Hinário e partituras ([`implementadas/hinario.md`](implementadas/hinario.md))
 
