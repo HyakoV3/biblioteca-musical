@@ -10,7 +10,7 @@ O app traz dentro do binário um pacote de exemplo: **5 hinos reais de domínio 
 | 4 | Amazing Grace (New Britain) | Amazing Grace | inglês (Newton, 1779) |
 | 5 | Ode à Alegria | An die Freude | alemão (Schiller, texto de 1808) |
 
-Cada hino tem `titulo` (o original) e `titulos` com o nome consagrado em português, inglês e espanhol; a chave da língua original falta de propósito (ver "Campos de identificação" em [`FORMATO.md`](FORMATO.md)). **As letras não são traduzidas.**
+Cada hino tem `titulo` (o original) e `titulos` com o nome consagrado em português, inglês e espanhol; a chave da língua original falta de propósito (ver "Campos de identificação" em [`FORMATO.md`](FORMATO.md)). **As letras não são traduzidas:** a regra é o idioma original, a menos que haja tradução em português de domínio público com fonte datada; o levantamento da I-44 (2026-12-07, em [`roadmap-ideas.md`](roadmap-ideas.md)) não achou prova completa para nenhum dos cinco (resumo em [`licencas-de-terceiros.md`](licencas-de-terceiros.md)). Se um hino a fechar, troca-se só a letra dele no `letras.json` (uma `letra` por hino, como hoje).
 
 ## Onde está cada coisa
 
