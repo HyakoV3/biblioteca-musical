@@ -73,7 +73,10 @@ export NDK_HOME=~/Android/Sdk/ndk/30.0.16248370
 npm run tauri android build -- --apk --target aarch64                      # sem o hinário completo (o padrão desde o 060); o exemplo de 5 hinos vai sempre dentro
 # Para o emulador (x86_64), acrescente --target x86_64 (o APK sai universal, com as duas arquiteturas, ~23 MB)
 # BM_PACOTE=/caminho/do/hinario.json npm run tauri android build -- --apk --target aarch64   # só se for embutir um hinário
+# RUIDO_NIVEL_RNNOISE=8 RUIDO_NIVEL_GTCRN=11 npm run tauri android build -- --apk --target aarch64   # I-51: outra intensidade do Médio e do Alto (1 a 12; padrão 6 e 10)
 ```
+
+**Intensidade dos filtros de ruído (I-51):** `RUIDO_NIVEL_RNNOISE` (Médio) e `RUIDO_NIVEL_GTCRN` (Alto) escolhem, só na compilação, quanto cada filtro pode tirar do som: o nível n tira até n × 1,8 dB, e o 12 é o filtro inteiro (a tabela está na I-51 em [`implementadas/ideias.md`](implementadas/ideias.md)). Ausente ou inválido (fora de 1 a 12, não inteiro), vale o padrão (6 e 10). A tela não muda e não mostra o nível: anote no nome do APK de teste qual valor ele leva.
 
 Sai `src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk` (**~11,4 MiB** só com arm64: o `v0.3.9-rc10` mede 11.958.353 bytes; ~6 MB com o hinário completo embutido, que hoje ninguém usa). Desde a #225 o **pacote de exemplo** (10 SVG e o `hinario.json`, ~0,9 MB) vai dentro da biblioteca nativa, que o APK guarda sem compressão (ver [`pacote-de-exemplo.md`](pacote-de-exemplo.md)).
 **Conferir o tamanho:** bem acima disso (arm64 só), o APK está levando algo velho. Se o **nome da biblioteca Rust mudar** (o `name` do `[lib]` do `src-tauri/Cargo.toml`), apague as `lib*.so` antigas

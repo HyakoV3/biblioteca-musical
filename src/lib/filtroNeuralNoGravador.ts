@@ -1,18 +1,24 @@
-// Liga o filtro neural de ruído entre o microfone e o gravador (fonte → filtro → destino) dentro do contexto de áudio do gravador.
+// Liga o filtro neural de ruído entre o microfone e o gravador dentro do contexto de áudio do gravador: o filtrado e o original atrasado se somam na
+// proporção da escala interna (I-51, `misturaDoFiltroNoGravador.ts`), e a soma vai ao destino (o que se grava).
 
 import { TAXA_NEURAL } from "./filtroDeRuido";
+import { ligarMistura } from "./misturaDoFiltroNoGravador";
 import type { NoDeFiltro } from "./ruido";
 
 type NoComFim = AudioNode & { destroy?: () => void };
-/** Os nós que o filtro neural deixa ligados: o gravador grava a saída do `destino`. */
-export type NosDoFiltro = { fonte: AudioNode; filtro: NoComFim; destino: MediaStreamAudioDestinationNode };
-/** O que já foi criado no meio do caminho, para desfazer se algo falhar. */
-type Parcial = { fonte?: AudioNode; filtro?: NoDeFiltro };
+/**
+ * Os nós que o filtro neural deixa ligados: o gravador grava a saída do `destino`, e o medidor lê a `soma` (a mistura, o que vai ser gravado). `mistura` são
+ * os nós da mistura (ganhos, atraso e soma), para desligar junto.
+ */
+export type NosDoFiltro = { fonte: AudioNode; filtro: NoComFim; soma: AudioNode; mistura: AudioNode[]; destino: MediaStreamAudioDestinationNode };
+/** O que já foi criado (no meio do caminho, se algo falhar), para desfazer. */
+type Parcial = { fonte?: AudioNode; filtro?: NoComFim; mistura?: AudioNode[] };
 
-/** Desfaz as ligações (se já estavam desfeitas, não faz mal). */
-export function desligarNos(fonte: AudioNode | undefined, filtro: NoComFim | undefined): void {
+/** Desfaz as ligações, inclusive as da mistura (se já estavam desfeitas, não faz mal). */
+export function desligarNos({ fonte, filtro, mistura = [] }: Parcial): void {
   try {
     fonte?.disconnect();
+    mistura.forEach((no) => no.disconnect());
     filtro?.disconnect();
     filtro?.destroy?.();
   } catch {
@@ -62,13 +68,14 @@ export async function ligarFiltroNeural(ctx: AudioContext | null, { mic, qual, v
     const filtro = await carregarFiltro(ctx, { qual, valido, parcial });
     if (!filtro) return null;
     const fonte = (parcial.fonte = ctx.createMediaStreamSource(mic));
+    const { soma, nos } = ligarMistura(ctx, { fonte, filtro, qual });
+    parcial.mistura = nos;
     const destino = ctx.createMediaStreamDestination();
-    fonte.connect(filtro);
-    filtro.connect(destino);
-    return { fonte, filtro, destino };
+    soma.connect(destino);
+    return { fonte, filtro, soma, mistura: nos, destino };
   } catch (e) {
     console.warn(`gravador: não foi possível ligar o filtro de ruído ${qual}; gravando sem filtro`, e);
-    desligarNos(parcial.fonte, parcial.filtro);
+    desligarNos(parcial);
     return null;
   }
 }

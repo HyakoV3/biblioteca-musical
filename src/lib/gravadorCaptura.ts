@@ -22,7 +22,7 @@ const restricoesDoMicrofone = (filtro: FiltroDeRuido): MediaStreamConstraints =>
 export class CapturaDoMicrofone {
   protected fluxo: MediaStream | null = null;
   protected readonly medidor = new MedidorDoGravador();
-  /** O filtro neural no caminho do microfone (fonte, filtro e destino), quando há: o gravador grava a saída do destino. */
+  /** O filtro neural no caminho do microfone (fonte, filtro, mistura e destino), quando há: o gravador grava a saída do destino. */
   protected nos: NosDoFiltro | null = null;
 
   /**
@@ -54,24 +54,24 @@ export class CapturaDoMicrofone {
     return { aGravar: mic, aplicado: ehNeural(filtro) ? "desligado" : filtro };
   }
 
-  /** Põe o filtro neural entre o microfone e o gravador. Devolve o fluxo filtrado, ou nulo se não deu: aí a gravação segue sem filtro. O medidor passa a ler a saída do filtro. */
+  /** Põe o filtro neural entre o microfone e o gravador. Devolve o fluxo filtrado, ou nulo se não deu: aí a gravação segue sem filtro. O medidor passa a ler a mistura do filtro com o original. */
   private async ligarFiltro(qual: "rnnoise" | "gtcrn", mic: MediaStream): Promise<MediaStream | null> {
     const ctx = this.medidor.contexto;
     // `soltar` durante a carga troca o fluxo ou o contexto: o filtro então não fica ligado.
     const nos = await ligarFiltroNeural(ctx, { mic: this.fluxo, qual, valido: () => this.fluxo === mic && this.medidor.contexto === ctx });
     if (nos) {
       this.nos = nos;
-      this.medidor.ligarEm(nos.filtro);
+      this.medidor.ligarEm(nos.soma); // a mistura (I-51): o que vai ser gravado
     }
     if (this.fluxo !== mic) throw gravacaoCancelada(); // `soltar` aconteceu enquanto o filtro carregava
     return nos ? nos.destino.stream : null;
   }
 
-  /** Devolve o microfone ao aparelho (apaga o ícone de gravação do Android), desliga o filtro e fecha o medidor. */
+  /** Devolve o microfone ao aparelho (apaga o ícone de gravação do Android), desliga o filtro e a mistura e fecha o medidor. */
   protected soltarCaptura(): void {
     this.fluxo?.getTracks().forEach((t) => t.stop());
     this.fluxo = null;
-    if (this.nos) desligarNos(this.nos.fonte, this.nos.filtro);
+    if (this.nos) desligarNos(this.nos);
     this.nos = null;
     this.medidor.fechar();
   }
