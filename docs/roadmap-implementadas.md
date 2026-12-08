@@ -81,6 +81,7 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | 2026-12-07 | I-51: intensidade interna dos filtros de ruído, escala 1 a 12 na compilação (conferida no aparelho em 2026-12-08) | [I-51](implementadas/ideias.md), PR #626 |
 | 2026-12-07 | I-65: Ajustes com um assunto por cartão (11 cartões; conferida no aparelho em 2026-12-08) | [I-65](implementadas/ideias.md), PR #627 |
 | 2026-12-08 | I-52: Python de `tools/` revisado com o Tezcat (0 FAIL e 0 WARN no strict, duplicação de ~425 para ~197 linhas) | [I-52](implementadas/ideias.md), PRs #615 a #635 |
+| 2026-12-08 | I-67: "Só a minha voz", atalho no player para destacar uma voz (as outras a 25%) ou tirá-la, lembrado por hino (até 200) | [I-67](implementadas/ideias.md), PR #637 |
 
 ### Operação e infraestrutura ([`implementadas/operacao.md`](implementadas/operacao.md))
 

@@ -30,11 +30,19 @@ describe("resumoDasVozes", () => {
   });
   it("nome vazio usa o número da voz; nome fora do BMP não quebra a letra", () => {
     const r = resumoDasVozes([{ nome: "  " }, { nome: "😀 coro" }], [false, false], t(pt));
-    expect(r[0]).toEqual({ letra: "1", nome: "1, ligada", ligada: true });
+    expect(r[0]).toEqual({ letra: "1", nome: "1, ligada", ligada: true, frente: false });
     expect(r[1].letra).toBe("😀");
   });
   it("voz com outro nome usa a 1ª letra e o próprio nome", () => {
     const r = resumoDasVozes([{ nome: "parte I" }], [false], t(pt));
-    expect(r[0]).toEqual({ letra: "P", nome: "parte I, ligada", ligada: true });
+    expect(r[0]).toEqual({ letra: "P", nome: "parte I, ligada", ligada: true, frente: false });
+  });
+  it("com o atalho 'Só a minha voz' (I-67), mostra o que se ouve: à frente, mais baixas, ou a voz tirada desligada", () => {
+    const frente = resumoDasVozes(vozes, mudas, t(pt), { voz: 2, modo: "frente" });
+    expect(frente.map((x) => x.nome)).toEqual(["Soprano, mais baixa", "Contralto, desligada", "Tenor, à frente", "Baixo, desligada"]);
+    expect(frente.map((x) => x.frente)).toEqual([false, false, true, false]);
+    const sem = resumoDasVozes(vozes, [false, false, false, false], t(en), { voz: 0, modo: "sem" });
+    expect(sem.map((x) => x.ligada)).toEqual([false, true, true, true]);
+    expect(sem[1].nome).toBe("Alto, on");
   });
 });

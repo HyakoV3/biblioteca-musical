@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-62 (esta, "em andamento") e I-67 (silenciar e volume por voz já existem e são lembrados; falta o atalho de um toque); **só anotadas, sem código** I-23, I-59, I-60, I-61, I-66 (laço com velocidade progressiva) e I-68 (contagem e clique no player; o metrônomo da I-20 existe à parte) (I-66 a I-68 conferidas com o código em 2026-12-07); **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)) e I-44 (pesquisada em 2026-12-07, sem tradução provada: nenhum dos 5 hinos do exemplo fechou a prova de domínio público, e ele segue no idioma original). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela), a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor), a I-51 (intensidade interna dos filtros de ruído, o mecanismo) e a I-65 (Ajustes com um assunto por cartão) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md); a I-16, a I-18, a I-51 e a I-65 foram conferidas no aparelho em 2026-12-08. A I-52 (revisar o Python de `tools/` com o Tezcat) foi concluída em 2026-12-08 (0 FAIL e 0 WARN no perfil strict, PRs #615 a #635) e também está lá. A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-23, I-59, I-60, I-61, I-66 (laço com velocidade progressiva) e I-68 (contagem e clique no player; o metrônomo da I-20 existe à parte) (I-66 e I-68 conferidas com o código em 2026-12-07); **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)) e I-44 (pesquisada em 2026-12-07, sem tradução provada: nenhum dos 5 hinos do exemplo fechou a prova de domínio público, e ele segue no idioma original). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela), a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor), a I-51 (intensidade interna dos filtros de ruído, o mecanismo) e a I-65 (Ajustes com um assunto por cartão) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md); a I-16, a I-18, a I-51 e a I-65 foram conferidas no aparelho em 2026-12-08. A I-52 (revisar o Python de `tools/` com o Tezcat) foi concluída em 2026-12-08 (0 FAIL e 0 WARN no perfil strict, PRs #615 a #635) e também está lá. A I-67 ("Só a minha voz": atalho no player para pôr uma voz à frente ou tirá-la, lembrado por hino) foi feita em 2026-12-08 e também está lá. A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
@@ -773,46 +773,6 @@ No laço, um modo opcional em que o trecho começa mais devagar (por exemplo 70%
 - A pessoa vê em que degrau está e consegue sair do modo sem perder o laço marcado; o leitor de tela anuncia só a troca de degrau.
 - Com a tela apagada por 5 min, os degraus continuam subindo (o mesmo teste da I-16 na seção 7 de `roadmap-pendencias.md`).
 - Desligado, o laço se comporta exatamente como hoje.
-
----
-
-## I-67 — "Só a minha voz": atalho para destacar uma voz, com memória por hino
-
-- **Status:** anotada; **conferida com o código em 2026-12-07: em parte.** Silenciar e volume por voz já existem, valem **ao vivo**, no sintetizado e no gravado, e **já são lembrados**, para todos os hinos. Faltam o atalho de um toque e, se o responsável quiser, a memória **por hino**.
-- **Origem:** proposta de Claude em 2026-12-07, aprovada pelo responsável para rascunho.
-- **Prioridade:** a definir
-
-### O problema
-Quem estuda uma voz (soprano, contralto, tenor ou baixo) quer ouvi-la mais alta que as outras, ou tirá-la para cantar no lugar. Isso já é possível no cartão **Vozes** do player, mas custa vários toques: abrir o cartão (recolhível, e só um fica aberto por vez), desligar três interruptores e ligá-los de novo depois. "Redefinir" volta ao conjunto, mas também zera os volumes escolhidos. A escolha **é lembrada, só que para todos os hinos**: silenciar o tenor no hino 10 deixa o tenor mudo no hino 20.
-
-### O que se deseja
-Um atalho no player: tocar numa voz para destacá-la (as outras ficam baixas) ou deixar só ela, e um toque para voltar ao conjunto **como estava antes**. Opcionalmente, o app lembra a escolha **por hino**.
-
-### O que já existe (conferido no código, 2026-12-07)
-- **Os controles:** no cartão Vozes (`Player.svelte`), cada voz tem um interruptor (`cfg.mudas`) e um volume de 0 a 1 em passos de 0,05 (`cfg.volumes`). O resumo do cartão fechado (`VozesLetras.svelte`, as letras S C T B) é **só indicador, não botão**. O miniplayer não tem controle de voz.
-- **Ao vivo, nos dois sons:** `reproducao.volumeAoVivo` chama `sint.volume`, que faz `setTargetAtTime` no `GainNode` da voz (`montarCadeia`, em `sintetizadorApoio.ts`). O gravado (`carregarGravados`) e o sintetizado (`agendarSintetizada`) saem pelo **mesmo ganho por voz**, então o atalho funciona nos dois sem reagendar. Silenciar só zera o ganho: a voz continua agendada e não poupa CPU.
-- **Onde fica guardado:** a cada mudança, um `$effect` do `Player.svelte` grava em `prefs.vozes` (`salvarVozes`, `preferencias-voz.ts`), com chave **por tipo de voz** (ou pelo nome, se não for reconhecido). A `cfg` de cada hino (`config()`, em `reproducaoEstado.svelte.ts`) nasce dessas preferências na primeira vez da sessão. O mapa `configs` guarda os ajustes por hino **só na memória**, até fechar o app ou trocar o conteúdo (`limpar`). **Não há nenhuma chave por hino** no `localStorage`: nem andamento nem tom são lembrados por hino.
-- **O compressor no fim da cadeia** (`DynamicsCompressor`): baixar as outras vozes sobe um pouco a que ficou (achado 4 da revisão da I-23). O destaque soa menor do que a conta diz, e não há volume acima de 1.
-- **A gravação com contexto (I-38)** registra quais vozes tocavam (`contexto.ts`, `vozes[].muda`).
-
-### Perguntas em aberto
-1. "Destacar" deixa as outras mudas ou só mais baixas? Proposta: dois modos, **"só esta"** (as outras mudas) e **"esta à frente"** (as outras em ~0,3, valor a acertar de ouvido por causa do compressor).
-2. ~~Silenciar vale só para o hino atual ou para todos?~~ **Hoje vale para todos** (global, por tipo de voz). A pergunta passa a ser: o atalho é **lembrado por hino**, **global** como o resto, ou **só da sessão**? Por hino é a opção mais cara (ver abaixo).
-3. Onde fica o atalho? O mais barato e à vista: tornar botões as letras S C T B do resumo do cartão Vozes, que já aparecem com o cartão fechado. O miniplayer não tem controle de voz e é estreito (320 px); fica fora na primeira versão.
-4. Convivência com a I-23 (só anotada): o "equalizador de canais" que ela pede mexe no **mesmo ganho por voz**. Se a I-23 criar um balanço automático, o atalho deve **multiplicar** por ele, não substituí-lo.
-
-### Impacto técnico (conferido no código)
-- **O atalho não pode escrever direto em `cfg.mudas`/`cfg.volumes`:** o `$effect` gravaria em `prefs.vozes`, e o próximo hino abriria já em solo, e "voltar ao conjunto" perderia os volumes de antes. O caminho é um estado à parte (a sobreposição "solo"), aplicado em `efetivo()` (`reproducaoPlano.ts`), que já decide o ganho de cada voz. Ele não vai para `prefs.vozes`, e desligá-lo devolve o que estava.
-- **Memória por hino é coisa nova:** uma chave `prefs.*` com um mapa (hino → escolha), validada ao ler como as outras. A chave precisa distinguir o hinário do pacote de exemplo, se os números se repetirem (a conferir). A memória também precisa ser limpa quando o conteúdo muda.
-- **O resumo e o contexto seguem o efetivo:** `VozesLetras` e o contexto da gravação (I-38) devem mostrar a voz como ouvida, com a sobreposição aplicada.
-- **Riscos:** nenhum no relógio do áudio, no laço ou com a tela apagada, porque só mexe em ganho, ao vivo. No modo leve, nada muda (silenciar não poupa CPU hoje e continuaria não poupando).
-
-### Critérios de aceitação (propostos)
-- Um toque deixa só a voz (ou a põe à frente), ao vivo, no som sintetizado e no gravado, sem cortar nem reagendar.
-- Um toque volta ao conjunto **com os volumes e mudos de antes**.
-- O atalho não altera as preferências globais de voz (`prefs.vozes`): outro hino abre como hoje, salvo se a memória por hino estiver decidida e houver escolha para ele.
-- O resumo S C T B e o contexto da gravação mostram o estado ouvido; o leitor de tela lê "Tenor, só esta voz" (ou equivalente).
-- Hino sem escolha toca como hoje.
 
 ---
 

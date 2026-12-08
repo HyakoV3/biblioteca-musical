@@ -22,12 +22,12 @@ export function controlesDoPlayer({ hino, cfg, padraoAndamento }: { hino: Hino; 
     mudarModo: (i: number, { tipo, gravado }: { tipo: TipoVoz | null; gravado: boolean }) => {
       cfg.instrumentos[i] = instrumentoAoMudarModo(cfg.instrumentos[i], { gravado, instalados: gravadosDaVoz(tipo) });
     },
-    /** Só volume e silenciar (valem na hora, até tocando). Os instrumentos têm o seu próprio botão. */
+    /** Só volume e silenciar, e o atalho "Só a minha voz" do hino volta ao conjunto (valem na hora, até tocando). Os instrumentos têm o seu próprio botão. */
     redefinirVozes: () => {
       const p = padrao();
       cfg.volumes = hino.vozes.map(() => p.volume);
       cfg.mudas = hino.vozes.map(() => p.muda);
-      hino.vozes.forEach((_, i) => aoMudarVoz(i));
+      reproducao.definirSolo(hino, null); // também aplica o ganho de cada voz na hora
     },
     /** Só os instrumentos (voltam ao padrão). Só muda parado ou pausado, como a escolha de cada instrumento. */
     redefinirInstrumentos: () => {

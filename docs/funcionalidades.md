@@ -11,6 +11,8 @@ Lista completa do que o app faz. O [`README.md`](../README.md) traz só um resum
 - **Vozes:** volume próprio, silenciar e escolher o instrumento de cada voz (órgãos, flauta, clarinete, trompete,
   sax, trombone, tuba, cordas e outros). Com o card fechado, as letras S, C, T, B (em inglês S, A, T, B) mostram quais
   vozes estão ligadas (cheias) e quais não (só contorno, tracejadas e riscadas).
+- **Só a minha voz:** um toque numa voz a destaca (as outras ficam baixas, a 25%) ou a tira, conforme o modo; outro toque volta ao
+  conjunto. Vale na hora, também tocando, e fica lembrado para cada hino (até 200 hinos); não muda o que vale para os outros hinos.
 - **Andamento** de 1 em 1 e de 5 em 5 bpm, e **transposição** em semitons.
 - **Sons gravados (opcional):** por padrão o som é sintetizado no aparelho. Em Ajustes dá para baixar um pacote de
   instrumentos gravados (GeneralUser GS, de S. Christian Collins, com licença própria que permite redistribuir; ver [`docs/licencas-de-terceiros.md`](licencas-de-terceiros.md)), conferido por SHA-256 e usado offline depois. O pacote não está no
