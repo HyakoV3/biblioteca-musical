@@ -27,10 +27,11 @@ export function textoDasNotas(t: Tr, l: Laco): string | null {
 }
 
 type Memoria = NonNullable<Relatorio["memoria"]>;
-const mem = (t: Tr, chave: "diag.det_ram_livre" | "diag.det_ram_app", mb: number | null): string[] => (mb === null ? [] : [t(chave, { mb })]);
+const mem = (t: Tr, chave: "diag.det_ram_livre" | "diag.det_ram_queda" | "diag.det_ram_app", mb: number | null): string[] => (mb === null ? [] : [t(chave, { mb })]);
 
 /**
- * As frases da memória medida durante a música (LEVE-13), sem afirmar causa: a última lembra que memória apertada não prova o estalo e manda cruzar com a razão do relógio e a latência base. Relatório
+ * As frases da memória medida durante a música (LEVE-13), sem afirmar causa: a queda da RAM livre diz que não é só do app (a WebView, que o Android não deixa medir, entra junto com o resto do
+ * aparelho), e a última lembra que memória apertada não prova o estalo e manda cruzar com a razão do relógio e a latência base. Relatório
  * antigo (sem `memoria`) ou sem nenhum número, nada.
  */
 export function textosDaMemoria(t: Tr, r: Relatorio): string[] {
@@ -40,6 +41,7 @@ export function textosDaMemoria(t: Tr, r: Relatorio): string[] {
     ...(faixa ? [faixa] : []),
     ...(m?.baixaRam ? [t("diag.det_ram_baixa")] : []),
     ...mem(t, "diag.det_ram_livre", m?.livreMinMb ?? null),
+    ...mem(t, "diag.det_ram_queda", m?.quedaLivreMb ?? null),
     ...(m?.pocaMemoria ? [t("diag.det_ram_pouca")] : []),
     ...mem(t, "diag.det_ram_app", m?.appMb ?? null),
     ...(m?.trims !== null && m?.trims !== undefined ? [t("diag.det_ram_trims", { n: m.trims })] : []),

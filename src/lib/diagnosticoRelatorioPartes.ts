@@ -67,7 +67,7 @@ export function musica(bruto: unknown) {
   };
 }
 
-/** A memória durante a etapa da música (LEVE-13): RAM total só em faixa, MB arredondados, flags e a contagem de trims; `null` se não é um objeto (relatório antigo). */
+/** A memória durante a etapa da música (LEVE-13): RAM total só em faixa, MB arredondados (a queda da RAM livre também), flags e a contagem de trims; `null` se não é um objeto (relatório antigo). */
 export function memoria(bruto: unknown) {
   if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return null;
   const m = obj(bruto);
@@ -75,6 +75,7 @@ export function memoria(bruto: unknown) {
     ramTotalGb: faixaGb(m.ramTotalGb),
     livreMinMb: mb(m.livreMinMb),
     appMb: mb(m.appMb),
+    quedaLivreMb: mb(m.quedaLivreMb),
     heapMb: mb(m.heapMb),
     pocaMemoria: bool(m.pocaMemoria),
     baixaRam: bool(m.baixaRam),
