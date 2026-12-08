@@ -25,8 +25,7 @@
 #### Documentação
 
 * rascunho revisado de I-66 (laço progressivo), I-67 (só a minha voz) e I-68 (contagem e clique) (#629)
-
-… e mais 1 mudança(s).
+* pesquisa da I-44, sem tradução em português provada (#628)
 
 <!-- tezcat: bibliotecamusical v0.3.42 | Svelte 5 · SvelteKit -->
 
