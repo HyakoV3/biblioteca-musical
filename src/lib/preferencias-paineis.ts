@@ -1,5 +1,6 @@
 // Quais painéis ficam abertos, guardados no aparelho (localStorage): os cards do player e os cartões de Ajustes.
 // O que estiver inválido no armazenamento volta ao padrão, e qualquer falha de armazenamento é ignorada.
+import { gravarJson, lerJson } from "./armazenamento";
 
 /** Quais cards do player ficam abertos. O card "Tocar" é fixo e não entra aqui. */
 export type Cartoes = { ajustes: boolean; vozes: boolean; instrumentos: boolean };
@@ -17,12 +18,6 @@ function aplicarBooleanos<T extends Record<string, boolean>>(alvo: T, salvo: unk
     const v = o[k];
     if (typeof v === "boolean") alvo[k] = v as T[typeof k];
   }
-}
-
-/** O JSON guardado em `chave`, ou `null` se não há nada; lança se o JSON for inválido ou o armazenamento falhar. */
-function lerJson(chave: string): unknown {
-  const bruto = localStorage.getItem(chave);
-  return bruto ? JSON.parse(bruto) : null;
 }
 
 /**
@@ -47,11 +42,7 @@ export function lerCartoes(): Cartoes {
 }
 
 export function salvarCartoes(c: Cartoes) {
-  try {
-    localStorage.setItem(CHAVE_CARTOES, JSON.stringify(c));
-  } catch {
-    /* sem armazenamento: vale só nesta sessão */
-  }
+  gravarJson(CHAVE_CARTOES, c);
 }
 
 /** Quais cartões de Ajustes ficam abertos. Sobre e Créditos não entram: abrem sempre fechados. */
@@ -74,10 +65,5 @@ export function lerAjustes(): AjustesAbertos {
 
 export function salvarAjustes(a: AjustesAbertos) {
   const { aparencia, idioma, conteudo } = a;
-  const json = JSON.stringify({ aparencia, idioma, conteudo });
-  try {
-    localStorage.setItem(CHAVE_AJUSTES, json);
-  } catch {
-    /* sem armazenamento: vale só nesta sessão */
-  }
+  gravarJson(CHAVE_AJUSTES, { aparencia, idioma, conteudo });
 }

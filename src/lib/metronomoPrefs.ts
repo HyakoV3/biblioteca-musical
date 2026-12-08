@@ -1,5 +1,6 @@
 // O que o metrônomo lembra (I-20): o último andamento e compasso usados e a lista dos últimos (sem repetir, o mais recente no topo). Guardado no aparelho
 // (localStorage) e SEMPRE validado ao ler: qualquer valor fora da faixa volta ao padrão, e uma falha de armazenamento é ignorada.
+import { gravarJson, lerJsonOu } from "./armazenamento";
 import { BPM_PADRAO, COMPASSO_PADRAO, compassoValido, limitarBpm } from "./metronomo";
 
 export type Recente = { bpm: number; compasso: number };
@@ -53,19 +54,6 @@ export function normalizarPref(bruto: unknown): PrefMetronomo {
   return { bpm: campo("bpm"), compasso: campo("compasso"), porTempo: campo("porTempo"), recentes: campo("recentes") };
 }
 
-export function lerMetronomo(): PrefMetronomo {
-  try {
-    const bruto = localStorage.getItem(CHAVE_METRONOMO);
-    return normalizarPref(bruto ? JSON.parse(bruto) : null);
-  } catch {
-    return prefPadrao();
-  }
-}
+export const lerMetronomo = (): PrefMetronomo => lerJsonOu(CHAVE_METRONOMO, normalizarPref, prefPadrao);
 
-export function salvarMetronomo(p: PrefMetronomo): void {
-  try {
-    localStorage.setItem(CHAVE_METRONOMO, JSON.stringify(p));
-  } catch {
-    // sem armazenamento: o app segue com o que tem na memória
-  }
-}
+export const salvarMetronomo = (p: PrefMetronomo): void => gravarJson(CHAVE_METRONOMO, p);

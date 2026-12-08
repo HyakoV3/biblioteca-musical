@@ -3,6 +3,7 @@
 // (prefers-contrast): não se sabe se a WebView repassa essa preferência, e mudar a cor de quem não escolheu surpreenderia.
 // O app.html aplica a escolha salva antes da primeira pintura, para não piscar.
 
+import { gravarTexto, lerTexto } from "./armazenamento";
 import { CHAVE_ESTILO, ESTILOS, ehEstilo, type Estilo } from "./estilos";
 
 export { ESTILOS, type Estilo };
@@ -14,26 +15,6 @@ const CHAVE = "tema";
 
 const ehTema = (x: unknown): x is Tema => typeof x === "string" && (TEMAS as readonly string[]).includes(x);
 
-/** Lê a preferência salva; sem armazenamento, ou com valor que não vale, devolve o padrão. */
-function lerSalvo<T extends string>(chave: string, vale: (x: unknown) => x is T, padrao: T): T {
-  try {
-    const salvo = localStorage.getItem(chave);
-    if (vale(salvo)) return salvo;
-  } catch {
-    /* sem armazenamento: fica o padrão */
-  }
-  return padrao;
-}
-
-/** Grava a preferência; se não der, ela só vale nesta sessão. */
-function gravar(chave: string, valor: string) {
-  try {
-    localStorage.setItem(chave, valor);
-  } catch {
-    /* preferência não salva */
-  }
-}
-
 const PADRAO_DO_ATRIBUTO = { tema: "sistema", estilo: "normal" };
 
 /** Define o atributo `data-<nome>` do <html>, ou o remove quando o valor é o padrão do CSS. */
@@ -42,7 +23,7 @@ function aplicarAtributo(nome: "tema" | "estilo", valor: string) {
   else document.documentElement.dataset[nome] = valor;
 }
 
-const inicial = (): Tema => lerSalvo(CHAVE, ehTema, "sistema");
+const inicial = (): Tema => lerTexto(CHAVE, ehTema, "sistema");
 
 /** Aplica o tema ao documento (chamado pelo layout sempre que a escolha muda). */
 export function aplicarTema(t: Tema) {
@@ -50,7 +31,7 @@ export function aplicarTema(t: Tema) {
 }
 
 // --- Estilo de cor (normal, pergaminho, marinho), independente do modo acima ---
-const estiloInicial = (): Estilo => lerSalvo(CHAVE_ESTILO, ehEstilo, "normal");
+const estiloInicial = (): Estilo => lerTexto(CHAVE_ESTILO, ehEstilo, "normal");
 
 /** Aplica o estilo ao documento. O normal é o padrão do CSS, então não leva atributo. */
 export function aplicarEstilo(e: Estilo) {
@@ -65,7 +46,7 @@ export const estilo = {
   },
   set atual(v: Estilo) {
     estiloAtual = v;
-    gravar(CHAVE_ESTILO, v);
+    gravarTexto(CHAVE_ESTILO, v);
   },
 };
 
@@ -77,6 +58,6 @@ export const tema = {
   },
   set atual(v: Tema) {
     atual = v;
-    gravar(CHAVE, v);
+    gravarTexto(CHAVE, v);
   },
 };
