@@ -73,6 +73,29 @@ def lista(assuntos: list[str]) -> str:
     return "### Mudanças\n\n" + "\n\n".join(blocos) + "\n\n" if blocos else ""
 
 
+# Os nomes das seções nos outros idiomas (as mensagens dos commits ficam em português).
+IDIOMAS = {
+    "Português": {},
+    "English": {"Novidades": "New", "Correções": "Fixes", "Desempenho": "Performance", "Código": "Code", "Documentação": "Documentation", "Testes": "Tests", "Automação": "Automation", "Manutenção": "Maintenance", "Outras mudanças": "Other changes"},
+    "Español": {"Novidades": "Novedades", "Correções": "Correcciones", "Desempenho": "Rendimiento", "Código": "Código", "Documentação": "Documentación", "Testes": "Pruebas", "Automação": "Automatización", "Manutenção": "Mantenimiento", "Outras mudanças": "Otros cambios"},
+}
+
+
+def notas_do_release(assuntos: list[str]) -> str:
+    """As mudanças do release agrupadas pelo tipo do commit, com o nome da seção em português, inglês e espanhol. Vazio se não há o que listar."""
+    itens = sorted(map(secao_e_texto, assuntos), key=lambda x: ORDEM.index(x[0]))
+    grupos: dict[str, list[str]] = {}
+    for secao, texto in itens:
+        grupos.setdefault(secao, []).append(texto)
+    if not grupos:
+        return ""
+    blocos = []
+    for idioma, nomes in IDIOMAS.items():
+        secoes_do_idioma = [f"#### {nomes.get(nome, nome)}\n\n" + "\n".join(map("* {}".format, grupos[nome])) for nome in ORDEM if nome in grupos]
+        blocos.append(f"## {idioma}\n\n" + "\n\n".join(secoes_do_idioma))
+    return "\n\n".join(blocos) + "\n"
+
+
 def titulo_da_versao(texto: str, versao: str):
     """O título `## [versão]` do CHANGELOG (com a linha em branco que o segue), ou None."""
     return re.search(rf"^## \[{re.escape(versao)}\][^\r\n]*\r?\n(\r?\n)?", texto, flags=re.MULTILINE)
@@ -107,6 +130,9 @@ def inserir(nova: str, bloco: str) -> None:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args[:1] == ["--notas"] and len(args) == 3:  # tools/mudancas.py --notas <tag anterior> <tag nova>: o texto das notas do release (usado pelo release.yml)
+        print(notas_do_release(assuntos_entre(args[1], args[2])), end="")
+        sys.exit(0)
     if args[:1] != ["--historico"] or set(args[1:]) - {"--aplicar", "--apply"}:
         sys.exit("uso: tools/mudancas.py --historico [--aplicar]   (preenche a lista de mudanças das versões antigas do CHANGELOG; sem --aplicar só mostra)")
     import mudancas_historico

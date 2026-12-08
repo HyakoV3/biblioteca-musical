@@ -24,6 +24,12 @@ class TesteMudancas(unittest.TestCase):
         self.assertTrue(mudancas.RUIDO.match("docs(apk): registra a linha (#318)"))
         self.assertFalse(mudancas.RUIDO.match("docs: outro (#9)"))
 
+    def test_notas_do_release_nos_3_idiomas(self):
+        texto = mudancas.notas_do_release(["feat: algo (#1)", "fix: outro (#2)"])
+        for trecho in ("## Português", "#### Novidades", "## English", "#### New", "#### Fixes", "## Español", "#### Novedades", "#### Correcciones"):
+            self.assertIn(trecho, texto)
+        self.assertEqual("", mudancas.notas_do_release([]))
+
     def test_sem_commits_nao_ha_bloco(self):
         self.assertEqual(mudancas.lista([]), "")
 
