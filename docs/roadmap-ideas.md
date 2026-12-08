@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-23, I-44, I-45, I-51, I-59, I-60, I-61 e I-65; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player) e a I-16 (repetir um trecho em laço, motor e tela) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-23, I-44, I-51, I-59, I-60, I-61 e I-65; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela) e a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
@@ -322,33 +322,6 @@ Uma tradução em português de cada letra, **só** de autor falecido há mais d
 
 - Cada letra nova traz autor, ano, fonte e a prova da data de morte em `licencas-de-terceiros.md`.
 - O hinário passa a ter letra por idioma, ou o exemplo escolhe uma só (decisão a tomar; o formato hoje tem uma `letra` por hino).
-
----
-
-## I-45 — Partituras do exemplo fora da biblioteca nativa (APK menor)
-
-- **Status:** anotada (2026-11-27).
-- **Origem:** medida do `v0.3.9-rc10`: os 10 SVG (~0,87 MB) entram por `include_str!`, e o APK guarda a biblioteca nativa **sem compressão** e **uma vez por arquitetura**. No APK universal isso foi +1,8 MB.
-- **Prioridade:** baixa.
-
-### O problema
-
-O exemplo pesa cerca de +0,9 MB por arquitetura no APK, quando comprimido seriam ~0,15 MB.
-
-### O que se deseja
-
-Levar os SVG como **recurso comprimido** do APK (assets do Android, lidos pelo lado nativo) em vez de texto dentro do binário, ou comprimi-los no próprio binário e descomprimir na leitura. Cada um continua passando por `svg::limpar`.
-
-### Perguntas em aberto
-
-1. **Quanto realmente pesa o exemplo?** Falta medir o `main` sem o exemplo contra o `main` com ele (a comparação feita incluiu duas outras PRs).
-2. **Asset do Tauri ou do Android?** O primeiro mantém uma só implementação; o segundo comprime melhor no APK.
-3. **Vale a complexidade?** O ganho é de uns 0,7 MB por arquitetura; um APK arm64 tem 11,4 MiB.
-
-### Critérios de aceitação (propostos)
-
-- Mesmo conteúdo, mesma limpeza, e os testes do `exemplo.rs` seguem valendo.
-- O APK universal encolhe o equivalente ao exemplo duplicado.
 
 ---
 
