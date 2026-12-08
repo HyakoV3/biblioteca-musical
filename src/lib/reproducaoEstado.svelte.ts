@@ -1,7 +1,8 @@
 // O estado da reprodução global (o que a tela vê e o que só o motor sabe), o relógio, os ajustes de cada hino e o `parar`.
 // Separado de `reproducao.svelte.ts` para que o tocar/pausar e o reagendar/irPara dividam o mesmo estado sem se importarem em círculo.
-import type { Hino } from "./biblioteca.svelte";
+import { biblioteca, type Hino } from "./biblioteca.svelte";
 import { lerVoz } from "./preferencias";
+import { chaveDoSolo, lerSolo } from "./soloPorHino";
 import { Sintetizador } from "./sintetizador";
 import { configInicial, type Agendado, type Config, type Estado, type Tocando } from "./reproducaoPlano";
 import { FOLGA_S, dobrarNoLaco, voltaNoLaco, type Laco, type LacoAgendado } from "./reproducaoLaco";
@@ -95,14 +96,19 @@ export function esquecerLaco() {
   motor.laco = null;
 }
 
-/** Ajustes do hino; criados na primeira vez a partir das preferências salvas de cada voz. */
+/** Onde o atalho "Só a minha voz" (I-67) deste hino fica lembrado: o hinário instalado e o número. */
+export const chaveDoSoloDe = (hino: Hino) => chaveDoSolo(biblioteca.pacote?.hinario.hinario.id, hino.numero);
+
+/** Ajustes do hino; criados na primeira vez a partir das preferências salvas de cada voz e do atalho lembrado para ele. */
 export function config(hino: Hino): Config {
   const existente = configs.get(hino.numero);
   if (existente) return existente;
+  const nomes = hino.vozes.map((v) => v.nome);
   const nova = $state<Config>(
     configInicial(
       hino,
-      hino.vozes.map((v) => lerVoz(v.nome)),
+      nomes.map((nome) => lerVoz(nome)),
+      lerSolo(chaveDoSoloDe(hino), nomes),
     ),
   );
   configs.set(hino.numero, nova);

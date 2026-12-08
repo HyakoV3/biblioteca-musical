@@ -6,16 +6,21 @@ import { totalDeEstrofes } from "./letra";
 import { PAUSA_ENTRE_PARTES_S, ehFinal, montarTudo, parteNaBatida, partesDoTudo, temFinal, temIntroducao, totalDeVezes, vozesDaIntroducao, vozesDaVez, type ParteDoTudo } from "./vezes";
 import { tituloDoHino } from "./titulo";
 import type { Voz } from "./sintetizador";
+import { ganhoComSolo, mudaComSolo, type Solo } from "./soloPorHino";
 
 export type Estado = "parado" | "tocando" | "pausado";
 
-/** Ajustes de um hino. Instrumento, volume e silenciar de cada voz vêm das preferências salvas. */
+/**
+ * Ajustes de um hino. Instrumento, volume e silenciar de cada voz vêm das preferências salvas. `solo` é o atalho "Só a minha voz" (I-67), lembrado
+ * por hino e à parte de `volumes`/`mudas` (que vão para as preferências de todos os hinos): só `efetivo()` o junta a eles.
+ */
 export type Config = {
   andamento: number;
   transposicao: number;
   instrumentos: InstrumentoId[];
   volumes: number[];
   mudas: boolean[];
+  solo: Solo | null;
 };
 
 /** O que tocar: o hino todo (introdução, 1ª vez, 2ª, ... final, com pausas), só a introdução, ou uma vez (1 = primeira). */
@@ -55,11 +60,16 @@ export type Agendado = { vozes: Voz[]; andamento: number; transposicao: number; 
 export const mudou = (c: Config, a: Agendado) =>
   c.andamento !== a.andamento || c.transposicao !== a.transposicao || c.instrumentos.length !== a.instrumentos.length || c.instrumentos.some((id, i) => id !== a.instrumentos[i]);
 
-export const efetivo = (c: Config, i: number) => (c.mudas[i] ? 0 : c.volumes[i]);
+/** O ganho que a voz `i` toca: o volume dela (0 se muda) e, por cima, o atalho "Só a minha voz" do hino, se houver. */
+export const efetivo = (c: Config, i: number) => ganhoComSolo(c.solo, { i, muda: c.mudas[i], volume: c.volumes[i] });
 
-/** Os ajustes iniciais de um hino, a partir das preferências salvas de cada voz (`salvas`, na ordem das vozes). */
-export function configInicial(hino: Hino, salvas: { instrumento: InstrumentoId; volume: number; muda: boolean }[]): Config {
+/** Se a voz `i` está calada como se ouve (com o atalho do hino): o resumo S C T B e o contexto da gravação (I-38) mostram isto. */
+export const mudaOuvida = (c: Pick<Config, "mudas" | "solo">, i: number) => mudaComSolo(c.solo, { i, muda: c.mudas[i] ?? false });
+
+/** Os ajustes iniciais de um hino, a partir das preferências salvas de cada voz (`salvas`, na ordem das vozes) e do atalho lembrado para ele (`solo`). */
+export function configInicial(hino: Hino, salvas: { instrumento: InstrumentoId; volume: number; muda: boolean }[], solo: Solo | null = null): Config {
   return {
+    solo,
     andamento: hino.andamento ?? 90,
     transposicao: 0,
     instrumentos: salvas.map((p) => p.instrumento),
