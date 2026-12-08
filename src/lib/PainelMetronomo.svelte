@@ -13,6 +13,7 @@
   import { reproducao } from "./reproducao.svelte";
   import { gravacaoTocando } from "./gravacaoTocando.svelte";
   import { foneConectado } from "./servico";
+  import { acompanharConsulta } from "./consultaDeMidia.svelte";
 
   // A aba Metrônomo (I-20): um clique regular, com o 1º tempo forte e os demais fracos. O clique NÃO para ao sair da aba nem ao abrir um hino: o estado vive em
   // `metronomo.svelte.ts` e só para quando a pessoa manda (aqui ou na notificação), quando o sistema tira o áudio ou quando um hino começa a tocar (um som de
@@ -34,15 +35,8 @@
   let posicao = $state(0);
   let aceso = $state<number | null>(null);
   // "Reduzir movimento" pode mudar com o app aberto (Ajustes do sistema): a preferência é relida pelo evento `change`, e não só na montagem.
-  let reduzirMovimento = $state(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  $effect(() => {
-    if (typeof matchMedia !== "function") return;
-    const mq = matchMedia("(prefers-reduced-motion: reduce)");
-    reduzirMovimento = mq.matches;
-    const mudou = (e: MediaQueryListEvent) => (reduzirMovimento = e.matches);
-    mq.addEventListener("change", mudou);
-    return () => mq.removeEventListener("change", mudou);
-  });
+  // O valor inicial é lido na criação, de forma síncrona (acompanharConsulta).
+  const reduzirMovimento = acompanharConsulta("(prefers-reduced-motion: reduce)");
   let quadro = 0;
   // A bolinha anda por `transform` (só composição, sem refazer o layout a cada quadro): precisa das larguras da trilha e dela mesma, medidas pelo Svelte (ResizeObserver).
   let larguraTrilha = $state(0);
@@ -54,7 +48,7 @@
     const l = metronomo.lado();
     aceso = metronomo.tempoAceso();
     // Pêndulo: a bolinha vai de uma ponta à outra entre dois cliques (cada clique é uma ponta). Com movimento reduzido ela não desliza: só pula de ponta em ponta.
-    posicao = p === null ? 0 : reduzirMovimento && l !== null ? l : p;
+    posicao = p === null ? 0 : reduzirMovimento.casa && l !== null ? l : p;
     quadro = requestAnimationFrame(desenhar);
   }
 

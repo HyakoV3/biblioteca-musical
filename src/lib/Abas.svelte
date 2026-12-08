@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { acompanharConsulta } from "./consultaDeMidia.svelte";
   // Abas de uma tela (ex.: Ouvir | Letra), no padrão dos apps de celular: barra fixa embaixo, ao alcance do polegar.
   // Com o celular deitado (pouca altura) vira uma barra lateral à esquerda, como o "navigation rail" do Material.
   // Publica o próprio tamanho em variáveis CSS do documento para o resto da tela abrir espaço:
@@ -14,14 +15,8 @@
   }: { abas: Aba[]; selecionada: string; aoSelecionar: (id: string) => void; rotulo: string } = $props();
 
   // Celular deitado: pouca altura. Tablets e telas altas ficam com a barra embaixo.
-  let trilho = $state(false);
-  $effect(() => {
-    const mq = matchMedia("(orientation: landscape) and (max-height: 32.5em)");
-    trilho = mq.matches;
-    const mudou = (e: MediaQueryListEvent) => (trilho = e.matches);
-    mq.addEventListener("change", mudou);
-    return () => mq.removeEventListener("change", mudou);
-  });
+  const deitadoBaixo = acompanharConsulta("(orientation: landscape) and (max-height: 32.5em)");
+  const trilho = $derived(deitadoBaixo.casa);
 
   let altura = $state(0);
   let largura = $state(0);
