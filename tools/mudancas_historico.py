@@ -54,7 +54,7 @@ def resumo(aplicar: bool, n: int) -> str:
 
 def _mostrar_e_inserir(feita: tuple, aplicar: bool) -> None:
     versao, de, ate, bloco = feita
-    print(f"{versao} ({de}..{ate}): {bloco.count(chr(10) + '* ')} item(ns){' (com corte)' if '… e mais' in bloco else ''}")
+    print(f"{versao} ({de}..{ate}): {bloco.count(chr(10) + '* ')} item(ns)")
     if aplicar:
         mudancas.inserir(versao, bloco)
 

@@ -54,8 +54,6 @@ def secao_e_texto(assunto: str) -> tuple[str, str]:
     return SECOES.get(m["tipo"], "Outras mudanças"), assunto[m.end():]
 
 
-# Mais que isto numa versão vira "… e mais N mudanças": o CHANGELOG é para ler, não para guardar o histórico (o git log guarda).
-LIMITE = 10
 ORDEM = [*dict.fromkeys(SECOES.values()), "Outras mudanças"]
 
 
@@ -67,12 +65,11 @@ def secoes(itens: list[tuple[str, str]]) -> list[str]:
     return [f"#### {nome}\n\n" + "\n".join(map("* {}".format, grupos[nome])) for nome in ORDEM if nome in grupos]
 
 
-def lista(assuntos: list[str], limite: int = LIMITE) -> str:
-    """O bloco "### Mudanças" do CHANGELOG: um item por commit, agrupado por tipo (Novidades primeiro), com no máximo `limite` itens. Vazio se não há o que listar."""
+def lista(assuntos: list[str]) -> str:
+    """O bloco "### Mudanças" do CHANGELOG: um item por commit, agrupado por tipo (Novidades primeiro), **sem cortar**: um marcador como "… e mais N" não é texto de changelog
+    e escondia mudanças de quem lê o CHANGELOG e as notas do release (o revisor automático pegou isso no 0.3.42). Vazio se não há o que listar."""
     itens = sorted(map(secao_e_texto, assuntos), key=lambda x: ORDEM.index(x[0]))  # estável: dentro da seção, a ordem do git (a mais nova primeiro)
-    blocos = secoes(itens[:limite])
-    if len(itens) > limite:
-        blocos.append(f"… e mais {len(itens) - limite} mudança(s).")
+    blocos = secoes(itens)
     return "### Mudanças\n\n" + "\n\n".join(blocos) + "\n\n" if blocos else ""
 
 
