@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-23, I-59, I-60 e I-61; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)) e I-44 (pesquisada em 2026-12-07, sem tradução provada: nenhum dos 5 hinos do exemplo fechou a prova de domínio público, e ele segue no idioma original). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela), a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor), a I-51 (intensidade interna dos filtros de ruído, o mecanismo; a afinar de ouvido no aparelho) e a I-65 (Ajustes com um assunto por cartão) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52, I-62 (esta, "em andamento") e I-67 (silenciar e volume por voz já existem e são lembrados; falta o atalho de um toque); **só anotadas, sem código** I-23, I-59, I-60, I-61, I-66 (laço com velocidade progressiva) e I-68 (contagem e clique no player; o metrônomo da I-20 existe à parte) (I-66 a I-68 conferidas com o código em 2026-12-07); **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)) e I-44 (pesquisada em 2026-12-07, sem tradução provada: nenhum dos 5 hinos do exemplo fechou a prova de domínio público, e ele segue no idioma original). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela), a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor), a I-51 (intensidade interna dos filtros de ruído, o mecanismo; a afinar de ouvido no aparelho) e a I-65 (Ajustes com um assunto por cartão) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
@@ -758,6 +758,140 @@ Motivos:
 **Relação com outras ideias:** **I-30** (os Hinários 1 a 4 seguem sem fonte editável), **I-44** (traz a data de morte de von Hafe e a autoria de "Noite Feliz") e **I-63** (entrega o "primeiro passo" da revisão: a lista de hinos da Harpa com tradutor identificado).
 
 **Este levantamento não é parecer jurídico.** As regras de direitos e as linhas "a confirmar" ou "não verificado" estão no card completo.
+
+---
+
+## I-66 — Laço com velocidade progressiva (começar devagar e subir a cada volta)
+
+- **Status:** anotada; **conferida com o código em 2026-12-07: sem código.** O laço (I-16) e a troca de andamento por reagendamento existem; a subida volta a volta, não.
+- **Origem:** proposta de Claude em 2026-12-07, aprovada pelo responsável para rascunho. Estende a I-16 (laço de trecho, já feita).
+- **Prioridade:** a definir
+
+### O problema
+Para ensaiar uma passagem difícil, a pessoa toca o laço da I-16 na velocidade do hino e erra. Baixar o andamento "à mão" hoje custa caro: o andamento **só muda com a música parada ou pausada** (`editavel` em `Player.svelte`; o `continuar` reagenda com o valor novo), então cada degrau é pausar, tocar −5 e continuar, e é fácil esquecer de subir de volta.
+
+### O que se deseja
+No laço, um modo opcional em que o trecho começa mais devagar (por exemplo 70% do andamento) e sobe um degrau a cada N voltas, até chegar a 100%. Valores propostos para discussão: ponto de partida de 50% a 90%, degrau de 5% ou 10%, N de 1 a 8 voltas. Ao chegar a 100%, o laço segue nele (ou para, a decidir).
+
+### O que já existe (conferido no código, 2026-12-07)
+- **O andamento é aplicado reagendando as notas, não por `playbackRate`:** `Sintetizador.tocar` (`sintetizador.ts`) converte batidas em segundos com `seg = 60 / andamento`, para o sintetizado e para o gravado. Mudar o andamento **não muda o tom nem o timbre** dos gravados.
+- **Mudar o andamento hoje é `reagendar`** (`reproducaoAgenda.svelte.ts`): cala tudo e agenda de novo, com `ATRASO_INICIAL` de 0,1 s mais os `await` do áudio. É o vazio que o comentário de `reproducaoLaco.ts` recusa na emenda do laço.
+- **O laço agenda à frente, num andamento só:** `primeiroBloco` monta `n` voltas (`voltasPorBloco`: no mínimo 2 e pelo menos 120 s, `BLOCO_S`) e `seguirLaco` (`reproducaoEstado.svelte.ts`) acrescenta **o mesmo `l.bloco`** com `sint.acrescentar` quando falta menos de 60 s (`FOLGA_S`). Tudo vai na mesma `Cena`, com um `seg` só.
+- **A dobra do tempo supõe voltas iguais:** `noHino`, `dobrarNoLaco` e `voltaNoLaco` usam uma largura fixa `L = b − a`. A barra, o karaokê, a partitura, a pausa e o reagendar leem a posição por `noHino`.
+- **As voltas já são contadas** (`motor.laco.volta`, a cada tique). Mas, ao pausar e continuar com algo mudado, ou ao buscar dentro do trecho, `reagendar` recalcula a volta por `voltaNoLaco(batida)` com a batida já dobrada, e ela volta a 0. Hoje isso não importa. No modo progressivo, voltaria ao degrau inicial.
+
+### Perguntas em aberto
+1. ~~Degrau por voltas ou por tempo?~~ **Por voltas:** o motor já conta voltas; por tempo, o degrau cairia no meio de uma volta.
+2. Ao chegar a 100%, repete nele para sempre (como o laço de hoje, que nunca para sozinho) ou para? **Decisão do responsável.**
+3. ~~Muda sem estalo nem salto de tom?~~ **Tom: sim, não muda** (sem `playbackRate`). **Sem estalo: sim, desde que as voltas lentas sejam montadas já esticadas dentro do bloco** (ver abaixo). Reagendar a cada degrau deixaria o vazio de ~0,1 s.
+4. **Referência dos 100%:** o laço agenda com `cfg.andamento`, o andamento **escolhido** no controle, e não o do hino. É a referência natural: quem baixou para 80 bpm começa em 56 (70%). Falta decidir se o degrau inicial respeita o mínimo do controle (`ANDAMENTO_MIN` = 40 bpm; 50% de 60 bpm daria 30).
+5. **Nova:** os parâmetros (partida, degrau, N) ficam lembrados como preferência? O laço em si não é lembrado.
+
+### Impacto técnico (conferido no código)
+- **Caminho viável:** esticar cada volta lenta dentro do próprio bloco. A volta `k`, com fator `f_k`, tem início e duração das notas multiplicados por `1/f_k`, na `Cena` do andamento de 100%. A emenda continua exata por construção, como hoje. Muda: `vozesEmLaco`/`primeiroBloco` (fator por volta); `seguirLaco`, que passa a montar cada bloco na hora enquanto sobe (não pode repetir `l.bloco`; ao chegar em 100% volta a repetir); e a dobra do tempo, que passa a ser **por trechos** (soma das larguras das voltas), para a barra e o karaokê seguirem certos.
+- **O degrau vem do motor, não da batida:** guardar a volta absoluta (ou o degrau) e preservá-la em `reagendar` (pausa, busca dentro do trecho), senão o degrau volta ao início.
+- **Gravados nas voltas lentas:** as notas ficam mais longas. As amostras do pacote têm 2,6 s segurada mais 0,5 s de cauda (ver I-23): uma nota longa a 50% pode acabar antes da hora. Isso já acontece hoje em andamento baixo; conferir de ouvido.
+- **Tela apagada:** sem risco novo. Os blocos continuam agendados à frente, e a emenda não depende de temporizador. Com voltas lentas, um bloco de 120 s cobre menos voltas, mas a folga de 60 s continua valendo.
+- **Modo leve (LEVE-08):** sem custo novo relevante (blocos diferentes em vez do mesmo, de poucos KB).
+- **Tela:** um interruptor "subir aos poucos" junto do botão de 3 estados (`LacoDoTrecho.svelte`) e a leitura do degrau ("volta 3 · 80%"). O leitor de tela é avisado só na troca de degrau, num `role=status`, para não falar por cima da música. No miniplayer e na notificação, nada além do indicador do laço que já existe.
+- **Testes:** os puros em `tests/reproducao-laco.test.ts` (o bloco com fator por volta e a dobra por trechos).
+- **Sem duplicação:** nenhuma ideia aberta trata disso; estende só a I-16.
+
+### Critérios de aceitação (propostos)
+- Com o modo ligado, cada volta toca no andamento do seu degrau, sem estalo nem silêncio na emenda, no gravado e no sintetizado, e sem mudar o tom.
+- A barra, o karaokê e a partitura acompanham as voltas lentas sem salto.
+- Pausar e continuar, ou buscar dentro do trecho, mantém o degrau em que estava.
+- A pessoa vê em que degrau está e consegue sair do modo sem perder o laço marcado; o leitor de tela anuncia só a troca de degrau.
+- Com a tela apagada por 5 min, os degraus continuam subindo (o mesmo teste da I-16 na seção 7 de `roadmap-pendencias.md`).
+- Desligado, o laço se comporta exatamente como hoje.
+
+---
+
+## I-67 — "Só a minha voz": atalho para destacar uma voz, com memória por hino
+
+- **Status:** anotada; **conferida com o código em 2026-12-07: em parte.** Silenciar e volume por voz já existem, valem **ao vivo**, no sintetizado e no gravado, e **já são lembrados**, para todos os hinos. Faltam o atalho de um toque e, se o responsável quiser, a memória **por hino**.
+- **Origem:** proposta de Claude em 2026-12-07, aprovada pelo responsável para rascunho.
+- **Prioridade:** a definir
+
+### O problema
+Quem estuda uma voz (soprano, contralto, tenor ou baixo) quer ouvi-la mais alta que as outras, ou tirá-la para cantar no lugar. Isso já é possível no cartão **Vozes** do player, mas custa vários toques: abrir o cartão (recolhível, e só um fica aberto por vez), desligar três interruptores e ligá-los de novo depois. "Redefinir" volta ao conjunto, mas também zera os volumes escolhidos. A escolha **é lembrada, só que para todos os hinos**: silenciar o tenor no hino 10 deixa o tenor mudo no hino 20.
+
+### O que se deseja
+Um atalho no player: tocar numa voz para destacá-la (as outras ficam baixas) ou deixar só ela, e um toque para voltar ao conjunto **como estava antes**. Opcionalmente, o app lembra a escolha **por hino**.
+
+### O que já existe (conferido no código, 2026-12-07)
+- **Os controles:** no cartão Vozes (`Player.svelte`), cada voz tem um interruptor (`cfg.mudas`) e um volume de 0 a 1 em passos de 0,05 (`cfg.volumes`). O resumo do cartão fechado (`VozesLetras.svelte`, as letras S C T B) é **só indicador, não botão**. O miniplayer não tem controle de voz.
+- **Ao vivo, nos dois sons:** `reproducao.volumeAoVivo` chama `sint.volume`, que faz `setTargetAtTime` no `GainNode` da voz (`montarCadeia`, em `sintetizadorApoio.ts`). O gravado (`carregarGravados`) e o sintetizado (`agendarSintetizada`) saem pelo **mesmo ganho por voz**, então o atalho funciona nos dois sem reagendar. Silenciar só zera o ganho: a voz continua agendada e não poupa CPU.
+- **Onde fica guardado:** a cada mudança, um `$effect` do `Player.svelte` grava em `prefs.vozes` (`salvarVozes`, `preferencias-voz.ts`), com chave **por tipo de voz** (ou pelo nome, se não for reconhecido). A `cfg` de cada hino (`config()`, em `reproducaoEstado.svelte.ts`) nasce dessas preferências na primeira vez da sessão. O mapa `configs` guarda os ajustes por hino **só na memória**, até fechar o app ou trocar o conteúdo (`limpar`). **Não há nenhuma chave por hino** no `localStorage`: nem andamento nem tom são lembrados por hino.
+- **O compressor no fim da cadeia** (`DynamicsCompressor`): baixar as outras vozes sobe um pouco a que ficou (achado 4 da revisão da I-23). O destaque soa menor do que a conta diz, e não há volume acima de 1.
+- **A gravação com contexto (I-38)** registra quais vozes tocavam (`contexto.ts`, `vozes[].muda`).
+
+### Perguntas em aberto
+1. "Destacar" deixa as outras mudas ou só mais baixas? Proposta: dois modos, **"só esta"** (as outras mudas) e **"esta à frente"** (as outras em ~0,3, valor a acertar de ouvido por causa do compressor).
+2. ~~Silenciar vale só para o hino atual ou para todos?~~ **Hoje vale para todos** (global, por tipo de voz). A pergunta passa a ser: o atalho é **lembrado por hino**, **global** como o resto, ou **só da sessão**? Por hino é a opção mais cara (ver abaixo).
+3. Onde fica o atalho? O mais barato e à vista: tornar botões as letras S C T B do resumo do cartão Vozes, que já aparecem com o cartão fechado. O miniplayer não tem controle de voz e é estreito (320 px); fica fora na primeira versão.
+4. Convivência com a I-23 (só anotada): o "equalizador de canais" que ela pede mexe no **mesmo ganho por voz**. Se a I-23 criar um balanço automático, o atalho deve **multiplicar** por ele, não substituí-lo.
+
+### Impacto técnico (conferido no código)
+- **O atalho não pode escrever direto em `cfg.mudas`/`cfg.volumes`:** o `$effect` gravaria em `prefs.vozes`, e o próximo hino abriria já em solo, e "voltar ao conjunto" perderia os volumes de antes. O caminho é um estado à parte (a sobreposição "solo"), aplicado em `efetivo()` (`reproducaoPlano.ts`), que já decide o ganho de cada voz. Ele não vai para `prefs.vozes`, e desligá-lo devolve o que estava.
+- **Memória por hino é coisa nova:** uma chave `prefs.*` com um mapa (hino → escolha), validada ao ler como as outras. A chave precisa distinguir o hinário do pacote de exemplo, se os números se repetirem (a conferir). A memória também precisa ser limpa quando o conteúdo muda.
+- **O resumo e o contexto seguem o efetivo:** `VozesLetras` e o contexto da gravação (I-38) devem mostrar a voz como ouvida, com a sobreposição aplicada.
+- **Riscos:** nenhum no relógio do áudio, no laço ou com a tela apagada, porque só mexe em ganho, ao vivo. No modo leve, nada muda (silenciar não poupa CPU hoje e continuaria não poupando).
+
+### Critérios de aceitação (propostos)
+- Um toque deixa só a voz (ou a põe à frente), ao vivo, no som sintetizado e no gravado, sem cortar nem reagendar.
+- Um toque volta ao conjunto **com os volumes e mudos de antes**.
+- O atalho não altera as preferências globais de voz (`prefs.vozes`): outro hino abre como hoje, salvo se a memória por hino estiver decidida e houver escolha para ele.
+- O resumo S C T B e o contexto da gravação mostram o estado ouvido; o leitor de tela lê "Tenor, só esta voz" (ou equivalente).
+- Hino sem escolha toca como hoje.
+
+---
+
+## I-68 — Contagem antes de tocar ("1, 2, 3, 4") e clique opcional durante o hino
+
+- **Status:** anotada; **conferida com o código em 2026-12-07: sem código no player.** O metrônomo (I-20, feito) existe, mas à parte, com o seu próprio áudio, e **hoje não pode tocar junto do hino, de propósito** (regra "um som de cada vez"). Não há contagem de entrada em lugar nenhum: o `contagem.ts` é outra coisa.
+- **Origem:** proposta de Claude em 2026-12-07, aprovada pelo responsável para rascunho.
+- **Prioridade:** a definir
+
+### O problema
+Quem canta ou toca junto com o hino não tem tempo de entrar: o som começa 0,1 s depois do toque (`ATRASO_INICIAL` em `sintetizador.ts`). Quem quer o clique no andamento do hino precisa abrir a aba Metrônomo e acertar o bpm à mão, e ligar o metrônomo **para o hino**.
+
+### O que se deseja
+1. Uma **contagem** opcional antes de começar (por exemplo um compasso, no andamento escolhido do hino, ao apertar tocar).
+2. Um **clique** opcional durante o hino, no andamento e na fórmula de compasso do hino.
+
+### O que já existe (conferido no código, 2026-12-07)
+- **Metrônomo (I-20):** aba própria (`PainelMetronomo.svelte`), núcleo em `metronomo.ts` (com `metronomoAgenda`, `metronomoAgendador`, `metronomoClique`, `metronomoVigia`), no padrão "A Tale of Two Clocks". Tem de 30 a 240 bpm, compassos 2, 3, 4, 6, 9 e 12, "por tempo" nos compostos e acento forte, médio ou fraco (`perfilDoClique`). Segue com a tela bloqueada pelo serviço Kotlin, com notificação e lista de recentes. **Usa o seu próprio `AudioContext`**: o comentário em `metronomo.ts` explica que o do sintetizador é privado e que a pausa do hino é `suspend()`, que calaria o clique.
+- **"Um som de cada vez":** em `+layout.svelte`, um hino que começa a tocar cala o metrônomo, e o metrônomo que liga com um hino pausado para o hino. `PainelMetronomo.alternar` e `GravarComMetronomo.svelte` chamam `reproducao.parar()`. Ligar o metrônomo também desfaz o laço (I-16). A regra está registrada em `archive/ideia-tocar-e-gravar.md`.
+- **`contagem.ts` não é contagem de entrada:** é o temporizador do tom do Afinador (I-13), em segundos, com `setInterval`, que para o tom sozinho.
+- **`ControleAndamento.svelte`** é só o controle −5 −1 +1 +5, o mesmo no player e no metrônomo. Não existe "metrônomo no andamento deste hino".
+- **O hinário não traz a fórmula de compasso:** só `compassos` (opcional; onde cada compasso começa, em batidas, por parte; FORMATO.md). As batidas são **semínimas**, então num 6/8 o compasso tem 3 batidas, e um clique por batida marcaria semínimas, não as duas colcheias pontuadas. O conversor **lê** o `TimeSig` (`sigN`/`sigD`, em `tools/mscx2json/src/leitura.rs`) para medir os compassos, mas não o escreve no JSON.
+- **O app não tem nenhum som de voz falada:** uma contagem falada pediria gravar "1, 2, 3, 4" em português, inglês e espanhol.
+
+### Perguntas em aberto
+1. ~~Falada, clique ou os dois?~~ **Só clique** (o timbre do metrônomo, `soarClique`). Falada pediria sons novos em 3 idiomas.
+2. Quantos tempos? Proposta: **um compasso**, tirado de `compassos` (com anacruse, só os tempos que faltam até ela entrar); sem `compassos`, 4 batidas. A decidir.
+3. ~~Vale ao retomar da pausa e a cada volta do laço?~~ **No laço, nunca**: quebraria a emenda exata da I-16. **Ao continuar da pausa, não na primeira versão**: `continuar` só retoma o relógio (`sint.continuar`, sem reagendar), e contar ali obrigaria a reagendar. Só ao tocar do começo (ou uma parte).
+4. O clique acompanha mudanças de andamento? **Sim, se for agendado como uma voz do hino** (ver abaixo): o andamento só muda na pausa, e o `reagendar` refaz tudo. Mudança de compasso no meio do hino só com a fórmula emitida por compasso pelo conversor (rara nos hinos; a conferir).
+5. **Nova:** o clique durante o hino quebra a regra "um som de cada vez"? Não, se for do **player** (o mesmo som do hino) e não do metrônomo, que continua exclusivo como hoje.
+
+### Impacto técnico (conferido no código)
+- **No mesmo relógio do hino, não no do metrônomo:** são dois `AudioContext`, com relógios e `outputLatency` próprios. Juntar os dois desalinharia. Contagem e clique vão no contexto do sintetizador.
+- **Contagem:** em `Sintetizador.tocar`, quando pedida, empurrar `inicio` em N × `seg` e agendar N cliques antes dele, registrados em `fontes` para que Parar os cale (`calarFontes`). Como `decorrido()` já trava em 0 antes de `inicio` (`sintetizadorContexto.ts`), a barra e o karaokê ficam parados em 0 durante a contagem sem mudar nada neles. Pausar no meio da contagem congela o relógio, como hoje.
+- **Clique durante o hino:** o mais barato é uma **voz extra de cliques**, montada a partir de `compassos` (o 1º tempo de cada compasso forte) e agendada junto das notas, com ganho próprio (volume ao vivo, como as vozes). Ela herda andamento, pausa, busca, `reagendar` e **o laço** (`vozesEmLaco` repete todas as vozes) sem código próprio. Custo: um oscilador por clique (~360 num hino de 4 min a 90 bpm), pouco perto das notas, que já são agendadas de uma vez (LEVE-04). Nas pausas entre as partes do "hino todo" não há clique.
+- **Fórmula de compasso:** para acertar 6/8, 9/8 e 12/8, o conversor passa a escrever a fórmula (`sigN`/`sigD`) no hinário. Isso muda o FORMATO e exige regerar o hinário. Sem ela, os compostos ficam errados.
+- **Tela apagada:** melhor que o metrônomo. Tudo vai agendado à frente, sem vigia nem temporizador, e o serviço do hino (I-22) já cobre.
+- **Modo leve:** custo pequeno (um oscilador curto por batida).
+- **Gravar com o hino:** sem fone, o clique entra na gravação junto com o hino (a mesma regra de hoje). O contexto da gravação (I-38) deveria registrar "com clique".
+- **Mais barato, se bastar:** um botão no metrônomo "usar o andamento deste hino" (`cfg.andamento`) atende quem ensaia **sem** o hino, sem mexer no player.
+- **Sem duplicação** com ideia aberta; reaproveita o timbre da I-20 e convive com o laço da I-16.
+
+### Critérios de aceitação (propostos)
+- Com a contagem ligada, o hino entra exatamente no tempo seguinte à contagem (mesmo relógio). A barra fica em 0 durante a contagem, e Parar no meio cala tudo.
+- A contagem nunca soa na emenda do laço nem ao continuar da pausa.
+- O clique durante o hino fica alinhado às notas, inclusive depois de mudar o andamento, de buscar na barra e dentro do laço, com o 1º tempo de cada compasso forte e os compostos marcados certo.
+- O metrônomo da aba continua exclusivo como hoje.
+- Desligados, o player toca como hoje (inclusive o atraso inicial).
 
 ---
 
