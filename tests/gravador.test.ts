@@ -110,7 +110,7 @@ describe("Gravador (com um MediaRecorder falso)", () => {
     g.aoInterromper = avisos;
     return { g, avisos };
   }
-  /** Devolve a URL do arquivo entregue (se houve arquivo). */
+  /** Libera a URL do arquivo entregue (se houve arquivo). */
   const soltarUrl = (r: { url: string } | null | undefined) => {
     if (r) URL.revokeObjectURL(r.url);
   };
