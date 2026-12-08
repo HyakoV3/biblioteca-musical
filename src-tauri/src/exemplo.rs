@@ -7,38 +7,29 @@
 use crate::hinario::erro;
 use crate::{pacote, svg};
 
-/// (número do hino, retrato, paisagem).
-const PARTITURAS: [(u32, &str, &str); 5] = [
-    (
-        1,
-        include_str!("../exemplo/partituras/hino-1.svg"),
-        include_str!("../exemplo/partituras/hino-1-paisagem.svg"),
-    ),
-    (
-        2,
-        include_str!("../exemplo/partituras/hino-2.svg"),
-        include_str!("../exemplo/partituras/hino-2-paisagem.svg"),
-    ),
-    (
-        3,
-        include_str!("../exemplo/partituras/hino-3.svg"),
-        include_str!("../exemplo/partituras/hino-3-paisagem.svg"),
-    ),
-    (
-        4,
-        include_str!("../exemplo/partituras/hino-4.svg"),
-        include_str!("../exemplo/partituras/hino-4-paisagem.svg"),
-    ),
-    (
-        5,
-        include_str!("../exemplo/partituras/hino-5.svg"),
-        include_str!("../exemplo/partituras/hino-5-paisagem.svg"),
-    ),
-];
+/// Os SVG de `exemplo/partituras/` (`hino-N.svg` e `hino-N-paisagem.svg`) num zip comprimido que o `build.rs` monta: em texto puro eles
+/// ocupavam ~0,87 MB por arquitetura no APK, que guarda a biblioteca nativa sem compressão (I-45).
+const ZIP: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/exemplo_partituras.zip"));
+
+/// Os números dos hinos do exemplo, cada um com retrato e paisagem no `ZIP`.
+const NUMEROS: [u32; 5] = [1, 2, 3, 4, 5];
+
+/// O texto do SVG `nome` do `ZIP`, como foi gravado em `exemplo/partituras/`.
+fn descomprimir(nome: &str) -> Result<String, String> {
+    use std::io::Read;
+    let falha = |e: &dyn std::fmt::Display| format!("{nome}: {e}");
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(ZIP)).map_err(|e| falha(&e))?;
+    let mut svg = String::new();
+    zip.by_name(nome)
+        .map_err(|e| falha(&e))?
+        .read_to_string(&mut svg)
+        .map_err(|e| falha(&e))?;
+    Ok(svg)
+}
 
 /// Os números dos hinos do exemplo que têm partitura embutida, em ordem.
 pub fn numeros() -> Vec<u32> {
-    PARTITURAS.iter().map(|(n, _, _)| *n).collect()
+    NUMEROS.to_vec()
 }
 
 /// As partituras embutidas do exemplo, no formato do `Pacote.partituras` (por tom): são o tom Dó.
@@ -48,11 +39,17 @@ pub fn por_tom() -> std::collections::BTreeMap<String, Vec<u32>> {
 
 /// O SVG (limpo) do hino `numero`, na versão da tela (`paisagem` pede a larga). Hino sem partitura embutida: erro `sem_partitura`.
 pub fn ler(numero: u32, paisagem: bool) -> Result<String, String> {
-    let Some((_, retrato, larga)) = PARTITURAS.iter().find(|(n, _, _)| *n == numero) else {
+    if !NUMEROS.contains(&numero) {
         return Err(erro("sem_partitura", &[numero.to_string()]));
+    }
+    let nome = if paisagem {
+        format!("hino-{numero}-paisagem.svg")
+    } else {
+        format!("hino-{numero}.svg")
     };
-    let bruto = if paisagem { larga } else { retrato };
-    svg::limpar(bruto).map_err(|motivo| erro("partitura_invalida", &[numero.to_string(), motivo]))
+    let invalida = |motivo| erro("partitura_invalida", &[numero.to_string(), motivo]);
+    let bruto = descomprimir(&nome).map_err(invalida)?;
+    svg::limpar(&bruto).map_err(invalida)
 }
 
 /// A partitura que o comando `ler_partitura` entrega: sem hinário instalado (`hinario.json` ausente em `dir`) vale a embutida do exemplo; com
@@ -90,6 +87,32 @@ mod testes {
                 );
             }
         }
+    }
+
+    #[test]
+    fn o_zip_embutido_tem_exatamente_os_svg_da_pasta_sem_mudar_um_byte() {
+        let pasta = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("exemplo/partituras");
+        let mut na_pasta: Vec<String> = std::fs::read_dir(&pasta)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .filter(|n| n.ends_with(".svg"))
+            .collect();
+        na_pasta.sort();
+        let mut esperados: Vec<String> = NUMEROS
+            .iter()
+            .flat_map(|n| [format!("hino-{n}.svg"), format!("hino-{n}-paisagem.svg")])
+            .collect();
+        esperados.sort();
+        assert_eq!(na_pasta, esperados);
+        for nome in &na_pasta {
+            let original = std::fs::read_to_string(pasta.join(nome)).unwrap();
+            assert!(descomprimir(nome).unwrap() == original, "{nome}");
+        }
+        assert!(
+            ZIP.len() < 200_000,
+            "o zip deveria estar comprimido: {} bytes",
+            ZIP.len()
+        );
     }
 
     #[test]
