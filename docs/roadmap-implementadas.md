@@ -75,6 +75,7 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | 2026-12-06 | I-43: explicações atrás do ⓘ no Gravador e no Afinador | PR #526 |
 | 2026-12-06 | I-46: créditos do pacote de exemplo em Ajustes | PR #525 |
 | 2026-12-06 | I-50: faixa "afinado" maior e com cor por proximidade | PR #524 |
+| 2026-12-08 | I-52: Python de `tools/` revisado com o Tezcat (0 FAIL e 0 WARN no strict, duplicação de ~425 para ~197 linhas) | [I-52](implementadas/ideias.md), PRs #615 a #635 |
 
 ### Operação e infraestrutura ([`implementadas/operacao.md`](implementadas/operacao.md))
 
