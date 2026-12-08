@@ -10,7 +10,7 @@ O alvo principal é o **Android**; o desktop funciona para desenvolver.
 > **Aviso:** projeto **não oficial**, sem vínculo com a Congregação Cristã no Brasil. O app não é vendido e não pode
 > ser usado para vender conteúdo.
 
-**Estado:** em desenvolvimento, em teste fechado com músicos (versão 0.3.42). Ainda não há versão publicada em loja. Quer ajudar? Veja o [`CONTRIBUTING.md`](CONTRIBUTING.md); falhas de segurança, o [`SECURITY.md`](SECURITY.md).
+**Estado:** em desenvolvimento, em teste fechado com músicos (versão 0.3.43). Ainda não há versão publicada em loja. Quer ajudar? Veja o [`CONTRIBUTING.md`](CONTRIBUTING.md); falhas de segurança, o [`SECURITY.md`](SECURITY.md).
 
 ## Sobre o conteúdo
 

@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.3.43] (2026-12-08)
+
+### Mudanças
+
+#### Novidades
+
+* coros 1 a 6 (hinos 481 a 486) no hinário e nas partituras (#644)
+* atalho "Só a minha voz" com memória por hino (I-67) (#637)
+
+#### Correções
+
+* o CHANGELOG lista todas as mudanças, sem o marcador "… e mais N" (#642)
+
+#### Código
+
+* catraca do Tezcat em --fail-on warn e duplicação zerada (#643)
+
+#### Documentação
+
+* tira o 'tauri android init' (o projeto Android já está no repositório) (#645)
+* atualização geral em 2026-12-08 (rc40 a rc42, Tezcat sem dívida, pendências fechadas) (#641)
+* I-52 implementada e I-16, I-18, I-51 e I-65 conferidas no aparelho (#636)
+
+#### Manutenção
+
+* bump org.jetbrains.kotlin:kotlin-gradle-plugin (#640)
+* bump the tudo group with 8 updates (#638)
+* bump taiki-e/install-action (#639)
+
+<!-- tezcat: bibliotecamusical v0.3.43 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 862/862 classe(s) aprovada(s).
+
 ## [0.3.42] (2026-12-07)
 
 ### Mudanças
