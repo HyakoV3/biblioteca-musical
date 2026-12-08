@@ -2468,9 +2468,17 @@ async function principal() {
   confere(saida1.guardado === '{"alto-falante":"estavel"}' && saida1.marcado === 'estavel', `escolher "Buffer alto" guarda o modo da rota atual (alto-falante no navegador): ${JSON.stringify(saida1)}`);
   await av(`document.querySelector('input[name="modo-saida"][value="automatico"]').click(); 1`);
   await dormir(200);
-  // A ordem dos cartões de Ajustes (todos no acordeão `name="ajustes"`): interface, conteúdo, som (saída, diagnóstico, modo leve), gravação, ajuste fino, suporte e, no fim, Sobre e Créditos.
+  // A ordem dos cartões de Ajustes (todos no acordeão `name="ajustes"`), um assunto por cartão (I-65): interface (idioma, notas e oitavas, aparência), conteúdo, som (saída, diagnóstico,
+  // modo leve), gravação, suporte e, no fim, Sobre e Créditos. A Troca rápida não é mais cartão: é uma seção da Aparência.
   const ordemCartoes = await av(`[...document.querySelectorAll('details[name="ajustes"]')].map((d) => d.id).join(' ')`);
-  confere(ordemCartoes === 'cartao-idioma cartao-aparencia conteudo cartao-saida cartao-diagnostico cartao-leve cartao-gravacao cartao-troca estado cartao-sobre cartao-creditos', `Ajustes: os cartões na ordem combinada: ${ordemCartoes}`);
+  confere(ordemCartoes === 'cartao-idioma cartao-notas cartao-aparencia conteudo cartao-saida cartao-diagnostico cartao-leve cartao-gravacao estado cartao-sobre cartao-creditos', `Ajustes: os cartões na ordem combinada: ${ordemCartoes}`);
+  const trocaNaAparencia = await av(`(() => { const s = document.getElementById('secao-troca'); return { naAparencia: !!s && s.closest('details')?.id === 'cartao-aparencia', subtitulo: s?.querySelector('h3')?.textContent.trim() ?? '', lado: !!s?.querySelector('input[name="troca-lado"]'), altura: !!s?.querySelector('input[name="troca-altura"]'), semCartao: !document.getElementById('cartao-troca') }; })()`);
+  confere(trocaNaAparencia.naAparencia && trocaNaAparencia.subtitulo.length > 0 && trocaNaAparencia.lado && trocaNaAparencia.altura && trocaNaAparencia.semCartao, `Ajustes: a Troca rápida é uma seção (com subtítulo) do cartão Aparência, não um cartão à parte: ${JSON.stringify(trocaNaAparencia)}`);
+  // O atalho "Ainda com estalos?" no fim da Saída de áudio (aberta acima) abre o Diagnóstico de som, fecha a Saída (acordeão) e leva o foco ao título dele.
+  await av(`document.getElementById('saida-ir-diagnostico').click(); 1`);
+  await dormir(300);
+  const atalhoDiag = await av(`({ diag: document.getElementById('cartao-diagnostico')?.open, saida: document.getElementById('cartao-saida')?.open, foco: document.activeElement === document.querySelector('#cartao-diagnostico summary'), hash: location.hash })`);
+  confere(atalhoDiag.diag === true && atalhoDiag.saida === false && atalhoDiag.foco && atalhoDiag.hash === '', `Ajustes: o atalho da Saída de áudio abre o Diagnóstico de som, fecha a Saída e leva o foco ao título: ${JSON.stringify(atalhoDiag)}`);
   // Diagnóstico de som: o cartão vem logo depois da Saída de áudio e o botão está habilitado (sem clicar: abriria o pedido de microfone do Chrome).
   const diag = await av(`(() => { const saida = document.getElementById('cartao-saida')?.closest('section'); const prox = saida?.nextElementSibling; const c = document.getElementById('cartao-diagnostico'); if (c && !c.open) c.querySelector('summary').click(); const b = document.getElementById('diag-rodar'); return { depoisDaSaida: !!prox && prox.contains(c), botao: !!b, habilitado: b ? !b.disabled : false, resumo: c?.querySelector('summary')?.innerText ?? '' }; })()`);
   confere(diag.depoisDaSaida && diag.botao && diag.habilitado && /No test yet|Nenhum teste|Ninguna prueba/i.test(diag.resumo), `Ajustes: o cartão Diagnóstico de som vem depois da Saída de áudio, com o botão habilitado e o resumo "nenhum teste": ${JSON.stringify(diag)}`);
@@ -2606,15 +2614,18 @@ async function principal() {
   await av(`sessionStorage.removeItem('e2e-exemplo'); sessionStorage.setItem('e2e-sem-partituras', '1'); 1`);
   await av(`${semPartiturasAntes === null ? "sessionStorage.removeItem('e2e-sem-partituras')" : `sessionStorage.setItem('e2e-sem-partituras', '${semPartiturasAntes}')`}; 1`);
 
-  // ---- Nomes das notas (Ajustes) e o hino que toca na lista ----
+  // ---- Nomes das notas (Ajustes, cartão "Notas e oitavas", à parte do Idioma desde a I-65) e o hino que toca na lista ----
   await irParaAjustes(AJ);
-  await av(`document.querySelector('#cartao-idioma summary').click(); 1`);
+  await av(`document.querySelector('#cartao-notas summary').click(); 1`);
   await dormir(300);
   await av(`localStorage.removeItem('notacao'); 1`);
   await av(`document.querySelector('input[name="notacao"][value="silabas"]').click(); 1`);
   await dormir(300);
   const not1 = await av(`({ salvo: localStorage.getItem('notacao'), marcada: document.querySelector('input[name="notacao"]:checked')?.value })`);
   confere(not1.salvo === 'silabas' && not1.marcada === 'silabas', `Ajustes: a opção dos nomes das notas (sílabas) é lembrada: ${JSON.stringify(not1)}`);
+  // O resumo do cartão fechado mostra a escrita em uso: com sílabas e a numeração científica, "Dó, Ré, Mi · Dó4" (mesmo com a interface em inglês).
+  const resumoNotas = await av(`document.querySelector('#cartao-notas summary .resumo')?.textContent.trim()`);
+  confere(resumoNotas === 'Dó, Ré, Mi · Dó4', `Ajustes: o resumo do cartão Notas e oitavas mostra a escrita em uso: "${resumoNotas}"`);
   // "Automático" é só um ícone (ganha largura), mas continua com nome acessível e sem texto visível; vale para os nomes das notas e para a saída de áudio.
   const autoIcone = await av(`['notacao:auto', 'modo-saida:automatico'].map((x) => { const [n, v] = x.split(':'); const i = document.querySelector('input[name="' + n + '"][value="' + v + '"]'); const l = i?.closest('label'); return { x, nome: (i?.getAttribute('aria-label') || '').length > 0, svg: !!l?.querySelector('svg'), semTexto: (l?.innerText || '').trim() === '', dica: (l?.querySelector('span')?.title || '').length > 0 }; })`);
   confere(autoIcone.every((o) => o.nome && o.svg && o.semTexto && o.dica), `Ajustes: o Automático dos nomes das notas e da saída de áudio é só ícone, com nome acessível e dica: ${JSON.stringify(autoIcone)}`);

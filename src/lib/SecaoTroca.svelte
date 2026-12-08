@@ -1,21 +1,19 @@
 <script lang="ts">
-  import Cartao from "./Cartao.svelte";
   import Icone from "./Icone.svelte";
   import Segmentado from "./Segmentado.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { ALTURAS, LADOS } from "./posicaoTroca";
   import { posicaoTroca } from "./posicaoTroca.svelte";
 
-  // O cartão "Troca rápida" de Ajustes (I-49): o lado e a altura do botão de troca rápida. Começa fechado e não é lembrado; `aoAlternar` avisa o acordeão de Ajustes.
-  let { aoAlternar }: { aoAlternar: (aberto: boolean) => void } = $props();
-
+  // A seção "Botão de troca rápida" (I-49) dentro do cartão Aparência de Ajustes: o lado e a altura do botão. Era um cartão à parte; desde a I-65 é um subtítulo da Aparência,
+  // porque os dois mudam o desenho da tela. Sem estado próprio de aberto: abre e fecha com a Aparência.
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
-  let aberto = $state(false);
 </script>
 
-<!-- O botão de troca rápida (I-49) NÃO aparece nesta tela, então o cartão traz um mini-celular com o botão no lugar escolhido (decorativo: o lado e a altura em texto estão nos controles).
+<!-- O botão de troca rápida (I-49) NÃO aparece nesta tela, então a seção traz um mini-celular com o botão no lugar escolhido (decorativo: o lado e a altura em texto estão nos controles).
      Mexe no mesmo estado do arrasto por toque longo, para quem não consegue o gesto. -->
-<Cartao name="ajustes" id="cartao-troca" titulo={t("ajustes.troca")} resumo={`${t(`troca.lado.${posicaoTroca.atual.lado}`)} · ${t(`troca.altura.${posicaoTroca.atual.altura}`)}`} bind:aberto {aoAlternar}>
+<div id="secao-troca">
+  <h3 class="sub" id="titulo-troca">{t("ajustes.troca")}</h3>
   <div class="troca-previa">
     <div class="mini-celular" aria-hidden="true">
       <span class="mini-botao" data-lado={posicaoTroca.atual.lado} data-altura={posicaoTroca.atual.altura}><Icone nome="trocar" tamanho={18} /></span>
@@ -31,11 +29,12 @@
     <Segmentado nome="troca-altura" valor={posicaoTroca.atual.altura} opcoes={ALTURAS.map((id) => ({ valor: id, rotulo: t(`troca.altura.${id}`) }))} aoEscolher={(id) => (posicaoTroca.atual = { ...posicaoTroca.atual, altura: id })} />
   </fieldset>
   <p class="meta">{t("ajustes.troca_dica")}</p>
-</Cartao>
+</div>
 
 <style>
+  /* O subtítulo no desenho dos do Conteúdo (hinário, partituras, sons): caixa alta, menor e suave. */
+  .sub { margin: 1.1rem 0 0.4rem; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--suave); }
   .rotulo-grupo { margin: 0.9rem 0 0.35rem; font-size: 0.9rem; color: var(--suave); }
-  .rotulo-grupo:first-of-type { margin-top: 0.4rem; }
   .grupo-segmentado { margin: 0; padding: 0; border: 0; min-width: 0; }
   /* O mini-celular do botão de troca: uma moldura 9:16 com o botão em uma das 6 posições (lado x altura), do tamanho real em proporção. */
   .troca-previa { display: flex; align-items: center; gap: var(--espaco-g); margin-bottom: 0.25rem; }

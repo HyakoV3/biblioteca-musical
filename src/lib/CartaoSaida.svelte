@@ -8,8 +8,9 @@
 
   // O cartão "Saída de áudio" de Ajustes: de onde o som sai e o modo do AudioContext para essa saída (o fone USB-C estala diferente do alto-falante). O modo é guardado POR rota
   // (alto-falante, fio, USB-C, Bluetooth). A rota é relida ao abrir o cartão e ao voltar ao app (a pessoa pode ligar o fone com o app aberto); as medidas vêm do último contexto
-  // criado (hino, metrônomo ou afinador). `aoAlternar` avisa quando a PESSOA abre ou fecha o cartão (o acordeão de Ajustes).
-  let { aoAlternar }: { aoAlternar: (aberto: boolean) => void } = $props();
+  // criado (hino, metrônomo ou afinador). `aoAlternar` avisa quando a PESSOA abre ou fecha o cartão (o acordeão de Ajustes). `aoIrAoDiagnostico` é o atalho do fim do cartão
+  // ("Ainda com estalos?"): quem trocou o buffer e o som segue falhando vai direto ao Diagnóstico de som, o cartão de baixo (I-65).
+  let { aoAlternar, aoIrAoDiagnostico }: { aoAlternar: (aberto: boolean) => void; aoIrAoDiagnostico: () => void } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
@@ -86,6 +87,17 @@
       <p class="meta" id="saida-medida">{textoDaMedida}</p>
     </div>
   {/if}
+  <p class="meta atalho">
+    {t("saida.ainda_estalos")}
+    <a
+      href="#cartao-diagnostico"
+      id="saida-ir-diagnostico"
+      onclick={(e) => {
+        e.preventDefault();
+        aoIrAoDiagnostico();
+      }}>{t("diag.titulo")}</a
+    >
+  </p>
 </Cartao>
 
 <style>
@@ -98,4 +110,6 @@
     background: transparent; border: 0; border-radius: var(--raio); color: var(--suave); cursor: pointer;
   }
   .info[aria-expanded="true"] { color: var(--ouro-linha); }
+  /* O atalho para o Diagnóstico: o link ganha a altura de toque mínima sem mudar o desenho da linha. */
+  .atalho a { display: inline-flex; align-items: center; min-height: var(--toque-minimo); }
 </style>

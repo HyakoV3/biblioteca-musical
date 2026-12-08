@@ -29,6 +29,14 @@ class RecorderFalso {
 }
 type No = { connect: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn>; destroy: ReturnType<typeof vi.fn> };
 const novoNo = (): No => ({ connect: vi.fn(), disconnect: vi.fn(), destroy: vi.fn() });
+type NoComValor = No & { gain?: { value: number }; delayTime?: { value: number } };
+/** Os ganhos e atrasos que a mistura (I-51) cria, na ordem. */
+const criados: NoComValor[] = [];
+const criar = (extra: Partial<NoComValor>): NoComValor => {
+  const no = { ...novoNo(), ...extra };
+  criados.push(no);
+  return no;
+};
 
 let ctxAtual: ContextoFalso;
 let fonte: No;
@@ -47,6 +55,12 @@ class ContextoFalso {
   }
   createMediaStreamSource() {
     return fonte;
+  }
+  createGain() {
+    return criar({ gain: { value: 1 } });
+  }
+  createDelay() {
+    return criar({ delayTime: { value: 0 } });
   }
   createMediaStreamDestination() {
     return { stream: streamDoDestino };
@@ -78,23 +92,32 @@ afterEach(() => {
   vi.useRealTimers();
   criarFiltro.mockReset();
   recorders.length = 0;
+  criados.length = 0;
 });
 
 describe("Gravador com filtro neural", () => {
-  it("liga fonte → filtro → destino, grava a saída do destino e desfaz tudo ao soltar", async () => {
+  it("liga a mistura (fonte → filtro → molhado → soma e fonte → atraso → seco → soma), grava a soma, mede a soma e desfaz tudo ao soltar", async () => {
     preparar();
     const filtro = novoNo();
     criarFiltro.mockResolvedValue(filtro);
     const g = new Gravador();
     expect(await g.iniciar({ filtro: "gtcrn" })).toBe("gtcrn");
     expect(criarFiltro).toHaveBeenCalledWith(ctxAtual, "gtcrn");
-    expect(fonte.connect).toHaveBeenCalledWith(filtro);
-    expect(filtro.connect).toHaveBeenCalledTimes(2); // ao destino e ao analisador do medidor
+    const [molhado, soma, atraso, seco] = criados;
+    expect(fonte.connect.mock.calls.map(([n]) => n)).toEqual([filtro, atraso]);
+    expect(filtro.connect.mock.calls.map(([n]) => n)).toEqual([molhado]); // o medidor não lê mais o filtrado puro
+    expect(molhado!.connect).toHaveBeenCalledWith(soma);
+    expect(atraso!.connect).toHaveBeenCalledWith(seco);
+    expect(seco!.connect).toHaveBeenCalledWith(soma);
+    expect(soma!.connect).toHaveBeenCalledTimes(2); // ao destino e ao analisador do medidor
+    // Alto no padrão (nível 10, até 18 dB): o original entra com 10^(−18/20) e atrasado 1530 amostras a 48 kHz.
+    expect(seco!.gain!.value).toBeCloseTo(10 ** (-18 / 20), 6);
+    expect(molhado!.gain!.value + seco!.gain!.value).toBeCloseTo(1, 9);
+    expect(atraso!.delayTime!.value).toBeCloseTo(1530 / 48000, 9);
     expect(recorders[0]!.entrada).toBe(streamDoDestino);
     expect(g.medidorAtivo).toBe(true);
     g.soltar();
-    expect(fonte.disconnect).toHaveBeenCalled();
-    expect(filtro.disconnect).toHaveBeenCalled();
+    for (const no of [fonte, filtro, ...criados]) expect(no.disconnect).toHaveBeenCalled();
     expect(filtro.destroy).toHaveBeenCalledOnce();
     expect(ctxAtual.fechado).toBe(true);
   });
