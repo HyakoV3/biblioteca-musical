@@ -98,4 +98,6 @@ export type Execucao = {
   eco: boolean | null;
   /** Lê a memória e guarda a amostra (a etapa da música a chama no meio do trecho); não faz nada fora dela. */
   amostrarMemoria: () => void;
+  /** A leitura da memória no começo do teste (linha de base da queda da RAM livre); `null` se não deu para ler. */
+  memoriaInicial: LeituraDeMemoria | null;
 };
