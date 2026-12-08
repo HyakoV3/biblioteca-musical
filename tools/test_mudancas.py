@@ -51,16 +51,14 @@ class TesteMudancas(unittest.TestCase):
         with mock.patch.object(mudancas.subprocess, "run", return_value=falha), self.assertRaises(RuntimeError):
             mudancas.git("log")
 
-    def test_passou_do_limite_vira_e_mais_n(self):
-        assuntos = [f"fix: conserto {i}" for i in range(4)] + [f"feat: novo {i}" for i in range(9)]
+    def test_lista_tudo_sem_cortar_e_sem_marcador_e_mais(self):
+        assuntos = [f"fix: conserto {i}" for i in range(4)] + [f"feat: novo {i}" for i in range(9)] + [f"docs: texto {i}" for i in range(30)]
         bloco = mudancas.lista(assuntos)
-        self.assertEqual(bloco.count("\n* "), 10)
-        self.assertIn("… e mais 3 mudança(s).", bloco)
-        self.assertNotIn("#### Correções", bloco.split("#### Novidades")[0])  # Novidades vêm antes; as correções que sobram são as cortadas
-        self.assertIn("* novo 8", bloco)
-
-    def test_ate_o_limite_nao_ha_e_mais(self):
-        self.assertNotIn("e mais", mudancas.lista([f"feat: x{i}" for i in range(10)]))
+        self.assertEqual(bloco.count("\n* "), 43)
+        self.assertNotIn("e mais", bloco)
+        self.assertNotIn("…", bloco)
+        self.assertLess(bloco.index("#### Novidades"), bloco.index("#### Correções"))  # a ordem das seções continua
+        self.assertIn("* conserto 3", bloco)
 
     def test_historico_so_mexe_em_versao_sem_lista_e_so_grava_com_aplicar(self):
         with tempfile.TemporaryDirectory() as t, mock.patch.object(mudancas, "RAIZ", Path(t)):

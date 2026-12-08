@@ -20,7 +20,7 @@ def commits_desde(tag: str) -> list[Commit]:
 
 
 def corpo_da_pr(versao: str, assuntos: list[str]) -> str:
-    notas = mudancas.lista(assuntos, limite=len(assuntos) or 1)
+    notas = mudancas.lista(assuntos)
     return (
         f"Sobe o app para a **{versao}** (`versionCode` {version_code(versao)}) com `tools/bump.py` ({len(bump.regras(bump.versao_atual()))} arquivos) e o resumo do Tezcat no `CHANGELOG.md`.\n\n"
         f"{notas}## Como conferir\n\n"
