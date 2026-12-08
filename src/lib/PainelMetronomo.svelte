@@ -35,8 +35,8 @@
   let posicao = $state(0);
   let aceso = $state<number | null>(null);
   // "Reduzir movimento" pode mudar com o app aberto (Ajustes do sistema): a preferência é relida pelo evento `change`, e não só na montagem.
-  // O valor inicial é lido na criação, de forma síncrona (acompanharConsulta).
-  const reduzirMovimento = acompanharConsulta("(prefers-reduced-motion: reduce)");
+  // O valor inicial é lido já na criação, de forma síncrona: o pêndulo não chega a andar antes de saber a preferência.
+  const reduzirMovimento = acompanharConsulta("(prefers-reduced-motion: reduce)", { jaNaCriacao: true });
   let quadro = 0;
   // A bolinha anda por `transform` (só composição, sem refazer o layout a cada quadro): precisa das larguras da trilha e dela mesma, medidas pelo Svelte (ResizeObserver).
   let larguraTrilha = $state(0);

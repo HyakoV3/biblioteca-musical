@@ -1,12 +1,13 @@
 /**
  * Acompanha uma consulta de mídia (ex.: "(prefers-reduced-motion: reduce)"): `casa` diz se ela vale agora e muda
  * sozinho pelo evento `change` (girar o celular, mudar a preferência nos Ajustes do sistema com o app aberto).
- * O valor inicial é lido já na criação, de forma síncrona. Sem `matchMedia` (jsdom nos testes) fica `false`.
+ * Por padrão começa `false` e é lida no `$effect` (depois da montagem); com `jaNaCriacao` o valor inicial é lido
+ * de forma síncrona, já na criação. Sem `matchMedia` (jsdom nos testes) fica `false`.
  * Chamar na inicialização do componente (usa `$effect`).
  */
-export function acompanharConsulta(consulta: string): { readonly casa: boolean } {
+export function acompanharConsulta(consulta: string, { jaNaCriacao = false } = {}): { readonly casa: boolean } {
   const temMatchMedia = typeof matchMedia === "function";
-  let casa = $state(temMatchMedia && matchMedia(consulta).matches);
+  let casa = $state(jaNaCriacao && temMatchMedia && matchMedia(consulta).matches);
   $effect(() => {
     if (!temMatchMedia) return;
     const mq = matchMedia(consulta);
