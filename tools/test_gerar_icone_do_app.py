@@ -4,7 +4,6 @@
 Uso:  python3 tools/test_gerar_icone_do_app.py
 """
 import contextlib
-import importlib.util
 import io
 import subprocess
 import sys
@@ -16,9 +15,10 @@ from unittest import mock
 from PIL import Image, ImageDraw
 
 AQUI = Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location("gerar_icone_do_app", AQUI / "gerar-icone-do-app.py")
-g = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(g)
+sys.path.insert(0, str(AQUI))
+from apoio_testes import carregar_script  # noqa: E402
+
+g = carregar_script("gerar_icone_do_app", AQUI / "gerar-icone-do-app.py")
 
 CABECA = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 100 100">\n'
 GRUPO = '<g stroke-width="2.00" fill="none"><path stroke="#7f6928" d="M0 0L1 1"/></g>\n'

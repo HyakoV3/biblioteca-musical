@@ -4,7 +4,6 @@
 Uso:  python3 tools/test_preparar_sons.py
 """
 import contextlib
-import importlib.util
 import io
 import json
 import sys
@@ -14,9 +13,10 @@ from pathlib import Path
 from unittest import mock
 
 AQUI = Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location("preparar_sons", AQUI / "preparar-sons.py")
-p = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(p)
+sys.path.insert(0, str(AQUI))
+from apoio_testes import carregar_script  # noqa: E402
+
+p = carregar_script("preparar_sons", AQUI / "preparar-sons.py")
 
 
 def banco(destino: tuple, notas: dict):

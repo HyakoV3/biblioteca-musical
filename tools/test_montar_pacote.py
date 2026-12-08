@@ -5,7 +5,6 @@ Uso:  python3 tools/test_montar_pacote.py
 """
 import contextlib
 import hashlib
-import importlib.util
 import io
 import json
 import sys
@@ -16,17 +15,11 @@ from pathlib import Path
 from unittest import mock
 
 AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI))
+from apoio_testes import carregar_script  # noqa: E402
 
-
-def carrega(nome, arquivo):
-    spec = importlib.util.spec_from_file_location(nome, AQUI / arquivo)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
-
-
-m = carrega("montar_pacote", "montar-pacote.py")
-mm = carrega("montar_manifesto", "montar-manifesto-partituras.py")
+m = carregar_script("montar_pacote", AQUI / "montar-pacote.py")
+mm = carregar_script("montar_manifesto", AQUI / "montar-manifesto-partituras.py")
 
 
 def principal_de(modulo, *argv):

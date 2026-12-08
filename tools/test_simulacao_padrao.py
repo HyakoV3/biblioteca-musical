@@ -4,7 +4,6 @@ Prova duas coisas: (1) sem a flag nada é criado, alterado ou baixado e a saída
 (2) com `--aplicar` e com `--apply` o resultado é byte a byte o de sempre (o esperado vem de uma montagem independente do script).
 """
 import hashlib
-import importlib.util
 import itertools
 import json
 import subprocess
@@ -15,15 +14,11 @@ from types import SimpleNamespace
 import pytest
 
 TOOLS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS))
+from apoio_testes import arvore, carregar_script, nada_gravado  # noqa: E402
+
 AVISO = "Nada foi gravado (simulação)"
 GITHUB = "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/x/"
-
-
-def _carregar(nome, arquivo):
-    spec = importlib.util.spec_from_file_location(nome, TOOLS / arquivo)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def _rodar(onde, *args):
@@ -34,7 +29,7 @@ def _rodar(onde, *args):
 
 def _foto(pasta: Path):
     """Tudo o que existe sob `pasta` (caminho -> bytes ou None para pasta): para provar que nada mudou."""
-    return {str(p.relative_to(pasta)): (p.read_bytes() if p.is_file() else None) for p in sorted(pasta.rglob("*"))}
+    return arvore(pasta, pastas=True)
 
 
 def _esperado(manifesto):
@@ -66,8 +61,7 @@ def test_manifesto_de_pacote_simula_sem_a_flag(tmp_path, caso):
     assert r.returncode == 0, r.stderr
     assert AVISO in r.stdout
     assert f"{len(dados):,} bytes" in r.stdout and hashlib.sha256(dados).hexdigest()[:12] in r.stdout
-    assert _foto(tmp_path) == antes
-    assert not (tmp_path / "sub").exists()
+    nada_gravado((antes, _foto(tmp_path)), tmp_path / "sub")
 
 
 @pytest.mark.parametrize("caso_e_flag", list(itertools.product(CASOS_PACOTE, ["--aplicar", "--apply"])))
@@ -97,20 +91,19 @@ def _dist_falso(raiz: Path, grupos):
 
 
 def test_manifesto_de_sons_simula_sem_a_flag(tmp_path):
-    mod = _carregar("montar_manifesto_sons", "montar-manifesto-sons.py")
+    mod = carregar_script("montar_manifesto_sons", TOOLS / "montar-manifesto-sons.py")
     _dist_falso(tmp_path / "dist", mod.GRUPOS)
     antes = _foto(tmp_path)
     r = _rodar(("montar-manifesto-sons.py", tmp_path), "--dist", "dist", "--saida", "novo/m.json", "--link", f"todos={URL_SONS}")
     assert r.returncode == 0, r.stderr
     assert AVISO in r.stdout
     assert "todos" in r.stdout and "4 arquivo(s)" in r.stdout
-    assert _foto(tmp_path) == antes
-    assert not (tmp_path / "novo").exists()
+    nada_gravado((antes, _foto(tmp_path)), tmp_path / "novo")
 
 
 @pytest.mark.parametrize("flag", ["--aplicar", "--apply"])
 def test_manifesto_de_sons_grava_igual_com_a_flag(tmp_path, flag):
-    mod = _carregar("montar_manifesto_sons", "montar-manifesto-sons.py")
+    mod = carregar_script("montar_manifesto_sons", TOOLS / "montar-manifesto-sons.py")
     _dist_falso(tmp_path / "dist", mod.GRUPOS)
     r = _rodar(("montar-manifesto-sons.py", tmp_path), "--dist", "dist", "--saida", "novo/m.json", "--link", f"todos={URL_SONS}", flag)
     assert r.returncode == 0, r.stderr
@@ -132,20 +125,19 @@ def _banco_falso(pasta: Path, p):
 
 
 def test_preparar_sons_simula_sem_a_flag(tmp_path):
-    p = _carregar("preparar_sons", "preparar-sons.py")
+    p = carregar_script("preparar_sons", TOOLS / "preparar-sons.py")
     _banco_falso(tmp_path / "in", p)
     antes = _foto(tmp_path)
     r = _rodar(("preparar-sons.py", tmp_path), "--entrada", "in", "--saida", "out/sons", "--faixa", "40", "70")
     assert r.returncode == 0, r.stderr
     assert AVISO in r.stdout
     assert "flute" in r.stdout and "organ" in r.stdout and "out/sons" in r.stdout
-    assert _foto(tmp_path) == antes
-    assert not (tmp_path / "out").exists()
+    nada_gravado((antes, _foto(tmp_path)), tmp_path / "out")
 
 
 @pytest.mark.parametrize("flag", ["--aplicar", "--apply"])
 def test_preparar_sons_grava_igual_com_a_flag(tmp_path, flag):
-    p = _carregar("preparar_sons", "preparar-sons.py")
+    p = carregar_script("preparar_sons", TOOLS / "preparar-sons.py")
     _banco_falso(tmp_path / "in", p)
     r = _rodar(("preparar-sons.py", tmp_path), "--entrada", "in", "--saida", "out/sons", "--faixa", "40", "70", "--pacote", "p1", "--banco", "B1", flag)
     assert r.returncode == 0, r.stderr
@@ -188,7 +180,7 @@ def _dados_do_instrumento(nome):
 def _baixar(ambiente, *args):
     """Roda o main() do baixar-sons-gm com destino em tmp_path e rede falsa; devolve (módulo, pedidos feitos). `ambiente` = (monkeypatch, tmp_path)."""
     monkeypatch, tmp_path = ambiente
-    mod = _carregar("baixar_sons_gm", "baixar-sons-gm.py")
+    mod = carregar_script("baixar_sons_gm", TOOLS / "baixar-sons-gm.py")
     pedidos = []
 
     def falso(url, timeout=None):

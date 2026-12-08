@@ -12,14 +12,7 @@ fn comp_com_silaba((extra, pitch): (&str, u8), silaba: &str) -> String {
 
 #[test]
 fn sincronia_marca_a_posicao_na_linha_e_o_instante_de_cada_silaba() {
-    let c = format!(
-        "{C44}{}{}<Breath/>{}",
-        acorde_de_quarta(&[("begin", None, "ba"), ("", Some(1), "la")], 60),
-        acorde_de_quarta(&[("end", None, "la"), ("", Some(1), "lá")], 62),
-        acorde_de_quarta(&[("", None, "um"), ("", Some(1), "dois")], 64),
-    );
-    let h = hino_de_ms2(&c);
-    assert_eq!(h.letra, vec!["1. bala", "um", "", "2. la lá", "dois"]);
+    let h = hino_de_duas_estrofes();
     let s = h.sincronia.expect("deveria ter sincronia");
     assert!(s.passada_final.is_none());
     // Estrofe 1: "bala" (ba=0..2 em t0, la=2..4 em t1) e "um" na linha seguinte (t2).

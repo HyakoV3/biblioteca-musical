@@ -19,6 +19,9 @@ pytest.importorskip("numpy")
 
 RAIZ = Path(__file__).resolve().parent.parent
 FERRAMENTAS = RAIZ / "tools"
+sys.path.insert(0, str(FERRAMENTAS))
+from apoio_testes import arvore  # noqa: E402
+
 FAIXA_VOZ = {"soprano": (60, 81), "contralto": (55, 74), "tenor": (48, 67), "baixo": (40, 60)}
 NOMES_DAS_NOTAS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
@@ -98,6 +101,12 @@ def _montar_arvore(destino):
     return bin_falso
 
 
+def _preparar_arvore(raiz):
+    """Monta a árvore em `raiz` e devolve o ambiente do subprocesso, com o ffmpeg falso à frente no PATH."""
+    bin_falso = _montar_arvore(raiz)
+    return {**os.environ, "PATH": f"{bin_falso}{os.pathsep}{os.environ['PATH']}"}
+
+
 CENARIOS = [
     ("completo", ["--aplicar"]),
     ("so_um_atualiza", ["--instrumento", "oboe", "--apply"]),
@@ -116,8 +125,7 @@ ARQUIVOS_GERADOS = ["completo.json", "so_um_atualiza.json", "realista.ts"]
 @pytest.fixture(scope="module")
 def resultados(tmp_path_factory):
     raiz = tmp_path_factory.mktemp("timbres")
-    bin_falso = _montar_arvore(raiz)
-    ambiente = {**os.environ, "PATH": f"{bin_falso}{os.pathsep}{os.environ['PATH']}"}
+    ambiente = _preparar_arvore(raiz)
     saidas = {}
     for nome, args in CENARIOS:
         r = subprocess.run([sys.executable, str(raiz / "tools" / "analisar-timbres.py"), *[a.replace("{RAIZ}", str(raiz)) for a in args]], capture_output=True, text=True, env=ambiente)
@@ -165,8 +173,7 @@ def test_saida_igual_a_original(resultados, nome):
 def simulacoes(tmp_path_factory):
     """Roda sem --aplicar numa árvore nova e devolve (raiz, saídas): nada dentro dela pode mudar."""
     raiz = tmp_path_factory.mktemp("simulacao")
-    bin_falso = _montar_arvore(raiz)
-    ambiente = {**os.environ, "PATH": f"{bin_falso}{os.pathsep}{os.environ['PATH']}"}
+    ambiente = _preparar_arvore(raiz)
     antes = _fotografia(raiz)
     saidas = {}
     for nome, args in [("gerar", []), ("um", ["--instrumento", "oboe"]), ("calibrar", ["--calibrar"]), ("escrever_sozinho", ["--calibrar", "--escrever"])]:
@@ -176,7 +183,7 @@ def simulacoes(tmp_path_factory):
 
 
 def _fotografia(raiz):
-    return {str(p.relative_to(raiz)): p.read_bytes() for p in sorted(raiz.rglob("*")) if p.is_file() and "__pycache__" not in p.parts}
+    return arvore(raiz, ignorar=("__pycache__",))
 
 
 @pytest.mark.parametrize("nome", ["gerar", "um", "calibrar", "escrever_sozinho"])
