@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { rodarDiagnostico, permissaoDoErro } from "../src/lib/diagnosticoSomTeste";
-import { mexerNoMicrofone, mundo, rodarCancelandoEm } from "./apoio-diagnostico";
+import { esperarRecursosLiberados, mexerNoMicrofone, mundo, rodarCancelandoEm } from "./apoio-diagnostico";
 
 describe("rodarDiagnostico", () => {
   it("caminho feliz: a pessoa ouviu e o microfone ouviu os 3 tons → tudo_ok, e tudo é fechado", async () => {
@@ -161,8 +161,7 @@ describe("rodarDiagnostico", () => {
   it("cancelado no meio: devolve null e FECHA o contexto e as faixas do microfone", async () => {
     const { m, r } = await rodarCancelandoEm("tons");
     expect(r).toBeNull();
-    expect(m.log.faixasParadas).toBe(1);
-    expect(m.log.ctxFechados).toBe(1);
+    esperarRecursosLiberados(m);
   });
 
   it("cancelar ENQUANTO o diálogo de permissão está aberto não deixa o microfone ligado (as faixas são paradas)", async () => {
@@ -172,8 +171,7 @@ describe("rodarDiagnostico", () => {
     mexerNoMicrofone(m.deps, () => (cancelou = true)); // a pessoa tocou em Cancelar (ou o app foi para o fundo) enquanto o getUserMedia estava pendente
     const r = await rodarDiagnostico(m.deps, m.controle);
     expect(r).toBeNull();
-    expect(m.log.faixasParadas).toBe(1);
-    expect(m.log.ctxFechados).toBe(1);
+    esperarRecursosLiberados(m);
   });
 
   it("se a repetição com o contexto padrão falha, o resultado principal NÃO se perde", async () => {

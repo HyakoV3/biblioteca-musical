@@ -141,10 +141,14 @@ describe("medidor do Gravador (com um AudioContext falso)", () => {
       criados.push(this);
     }
   }
-  function preparar(globais: Record<string, unknown>) {
+  /** Um gravador já gravando, no mundo com os `globais` dados (o AudioContext de cada caso). */
+  async function gravadorIniciado(globais: Record<string, unknown>) {
     vi.stubGlobal("MediaRecorder", RecorderFalso);
     vi.stubGlobal("navigator", navegadorCom(async () => ({ getTracks: () => [new Trilha()] })));
     for (const [nome, valor] of Object.entries(globais)) vi.stubGlobal(nome, valor);
+    const g = new Gravador();
+    await g.iniciar();
+    return g;
   }
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -152,9 +156,7 @@ describe("medidor do Gravador (com um AudioContext falso)", () => {
   });
 
   it("com AudioContext rodando o medidor está ativo e mede o nível", async () => {
-    preparar({ AudioContext: ContextoFalso });
-    const g = new Gravador();
-    await g.iniciar();
+    const g = await gravadorIniciado({ AudioContext: ContextoFalso });
     expect(g.medidorAtivo).toBe(true);
     expect(g.nivel()).toBeCloseTo(0.9, 2); // amostras em 0,5 (RMS 0,5): −6 dBFS, (−6 + 60) / 60
     g.soltar();
@@ -163,9 +165,7 @@ describe("medidor do Gravador (com um AudioContext falso)", () => {
   });
 
   it("sem AudioContext o medidor não está ativo (nem se deve avisar \"sem som\")", async () => {
-    preparar({});
-    const g = new Gravador();
-    await g.iniciar();
+    const g = await gravadorIniciado({});
     expect(g.gravando).toBe(true); // a gravação segue igual
     expect(g.medidorAtivo).toBe(false);
     expect(g.nivel()).toBe(0);
@@ -176,17 +176,13 @@ describe("medidor do Gravador (com um AudioContext falso)", () => {
     class Suspenso extends ContextoFalso {
       override state = "suspended" as const;
     }
-    preparar({ AudioContext: Suspenso });
-    const g = new Gravador();
-    await g.iniciar();
+    const g = await gravadorIniciado({ AudioContext: Suspenso });
     expect(g.medidorAtivo).toBe(false);
     g.soltar();
   });
 
   it("usa o nome com prefixo (webkitAudioContext) quando é o único", async () => {
-    preparar({ webkitAudioContext: ContextoFalso });
-    const g = new Gravador();
-    await g.iniciar();
+    const g = await gravadorIniciado({ webkitAudioContext: ContextoFalso });
     expect(g.medidorAtivo).toBe(true);
     g.soltar();
   });

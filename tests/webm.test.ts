@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { lerOpusDoWebm, opusHeadValido } from "../src/lib/webm";
 import { OPUS_WEBM, OPUS_WEBM_AO_VIVO, bytesDe } from "./fixtures/opus";
+import { hashDoJson, sha256Hex } from "./apoio-testes";
 
 // Testes de caracterização do leitor de WebM: os resumos foram gerados pelo código de antes da refatoração.
-
-const sha = async (b: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b as BufferSource))].map((x) => x.toString(16).padStart(2, "0")).join("");
 
 /** Resumo estável do resultado: cabeçalho, descarte, quantidade e hash de todos os pacotes (com os tamanhos). */
 async function resumo(b: Uint8Array) {
@@ -17,7 +16,7 @@ async function resumo(b: Uint8Array) {
     todos.set(p, i + 4);
     i += p.length + 4;
   }
-  return { cabecalho: Array.from(o.cabecalho), descarte: o.descarte, pacotes: o.pacotes.length, hash: await sha(todos) };
+  return { cabecalho: Array.from(o.cabecalho), descarte: o.descarte, pacotes: o.pacotes.length, hash: await sha256Hex(todos) };
 }
 
 // Construtor mínimo de EBML para os casos sintéticos.
@@ -54,7 +53,7 @@ describe("lerOpusDoWebm: arquivos reais", () => {
       const r = await resumo(b.subarray(0, n));
       saidas.push(r ? [r.pacotes, r.descarte, r.hash.slice(0, 8)] : null);
     }
-    expect(await sha(new TextEncoder().encode(JSON.stringify(saidas)))).toBe(ESPERADO.cortes);
+    expect(await hashDoJson(saidas)).toBe(ESPERADO.cortes);
   });
 });
 

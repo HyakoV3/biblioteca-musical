@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { escreverOgg, webmParaOgg } from "../src/lib/ogg";
 import { lerOpusDoWebm } from "../src/lib/webm";
 import { OPUS_WEBM, OPUS_WEBM_AO_VIVO, bytesDe } from "./fixtures/opus";
+import { sha256Hex } from "./apoio-testes";
 
 // Testes de caracterização: o hash SHA-256 da saída em bytes foi gerado pelo código de antes da refatoração e tem de continuar idêntico.
-const sha = async (b: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b as BufferSource))].map((x) => x.toString(16).padStart(2, "0")).join("");
-const resumo = async (b: Uint8Array) => [b.length, await sha(b)];
+const resumo = async (b: Uint8Array) => [b.length, await sha256Hex(b)];
 
 /** Pacote Opus determinístico (CELT 20 ms) de `n` bytes com conteúdo variado. */
 const pacote = (n: number, semente: number) => {

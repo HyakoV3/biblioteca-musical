@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PacoteSom } from "../src/lib/sons/tipos";
+import { sha256Hex } from "./apoio-testes";
 
 // O store dos sons gravados, com o download, a conferência e o Cache trocados por falsos: o que se testa é a MÁQUINA DE ESTADOS (duplo toque,
 // rollback, remoção que falha, o que conta como instalado), não o Cache do navegador.
 const dados = new TextEncoder().encode("conteudo");
-const SHA = [...new Uint8Array(await crypto.subtle.digest("SHA-256", dados))].map((b) => b.toString(16).padStart(2, "0")).join(""); // o app grava o hash REAL dos bytes
+const SHA = await sha256Hex(dados); // o app grava o hash REAL dos bytes
 const pacote: PacoteSom = {
   id: "teste",
   url: "https://exemplo.invalid/teste.zip",
