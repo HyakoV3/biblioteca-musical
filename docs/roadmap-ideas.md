@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-23, I-44, I-59, I-60 e I-61; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela), a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor), a I-51 (intensidade interna dos filtros de ruído, o mecanismo; a afinar de ouvido no aparelho) e a I-65 (Ajustes com um assunto por cartão) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30, I-52 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-23, I-59, I-60 e I-61; **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)) e I-44 (pesquisada em 2026-12-07, sem tradução provada: nenhum dos 5 hinos do exemplo fechou a prova de domínio público, e ele segue no idioma original). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela), a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor), a I-51 (intensidade interna dos filtros de ruído, o mecanismo; a afinar de ouvido no aparelho) e a I-65 (Ajustes com um assunto por cartão) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md). A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
@@ -299,7 +299,7 @@ da linha 4 e "A Rocha" no fim da estrofe 2.
 
 ## I-44 — Letras em português no pacote de exemplo
 
-- **Status:** anotada (2026-11-27).
+- **Status:** **em análise**: pesquisada, sem tradução provada (2026-12-07). Nenhum dos 5 hinos fechou a prova de domínio público; o exemplo segue no idioma original. O levantamento está na seção "Pesquisa de 2026-12-07", abaixo.
 - **Origem:** o responsável, 2026-11-26/27, ao pedir os 5 hinos de exemplo: "usar o idioma original, a menos que se ache tradução em português com fonte datada".
 - **Prioridade:** baixa.
 
@@ -318,10 +318,117 @@ Uma tradução em português de cada letra, **só** de autor falecido há mais d
 3. **E os outros quatro hinos?** "Noite Feliz", "Santo, Santo, Santo", "Maravilhosa Graça" e "Ode à Alegria" não foram pesquisados.
 4. **A música cabe na letra traduzida?** O alinhamento sílaba a nota (`letras.json`) refaz-se por tradução.
 
+*(Respondidas, até onde deu, na seção seguinte.)*
+
+### Pesquisa de 2026-12-07 (respostas às perguntas acima)
+
+> **Isto não é parecer jurídico.** É um levantamento de fontes feito na internet, para o responsável decidir; antes de uma publicação aberta, vale a
+> conferência de um advogado. Regra usada (a mesma de [`ideia-dominio-publico.md`](ideia-dominio-publico.md), card da I-64, que este levantamento
+> reaproveita): no Brasil, 70 anos contados de 1º de janeiro do ano seguinte à morte do autor (Lei 9.610/1998, art. 41), ou seja, em 2026-12-07 está
+> livre a obra de autor morto **até 1955**; obra anônima conta da primeira publicação (art. 43). Cada afirmação traz a URL e o grau: **confirmado**
+> (lido na página citada), **fonte única** (lido, mas só numa fonte, sem segunda conferência) ou **não achei**. As letras não foram copiadas para
+> este documento (regra do `CONTRIBUTING.md`): cita-se só a primeira linha, como título.
+
+**Critério de "prova completa" adotado:** (a) a data de morte do tradutor (ou do autor da versão) em **duas fontes independentes**, anterior a 1956;
+(b) o texto tirado de uma **edição datada** (impressa) anterior a 1956, ou de edição posterior que comprovadamente o reproduza sem revisão; (c) a letra
+cabendo na música do exemplo sem mudar as notas. **Nenhum dos cinco fechou (a) e (b) juntos**, por isso nada foi implementado.
+
+| N | Hino | Melhor candidato achado | (1) Morte do tradutor | (2) Texto de edição datada | (3) Situação | (4) Cabe na música? |
+|---|---|---|---|---|---|---|
+| 1 | Castelo Forte | Jacob Eduard von Hafe, 1886, a partir da versão espanhola de Cabrera | 1908, **fonte única** (hinologia.org) | **achado**: *Psalmos e Hymnos*, Lisboa, s. d. (catálogo: "[188-?]"), nº 270, assinado "E. von H." | **falta a 2ª fonte da morte** | sim, com sinalefas; esforço médio |
+| 2 | Noite Feliz | Frei Pedro Sinzig, c. 1912 | 1952-12-08, **confirmado** (duas fontes) | **não achei** edição datada anterior a 1956 | **falta a edição datada** | provável; esforço baixo |
+| 3 | Santo, Santo, Santo | J. T. Houston (texto de 1888) ou João Gomes da Rocha (revisão posterior) | Houston 1929, **fonte única** (sem fonte citada); Rocha 1947, **confirmado** (duas fontes) | **achado** o de Houston (*Hymnos evangelicos*, 1888); o de Rocha só numa edição de 1959 | **falta a 2ª fonte da morte de Houston** (ou edição do texto de Rocha anterior a 1956) | quase: o 1º verso tem uma sílaba a mais; esforço médio |
+| 4 | Maravilhosa Graça | nenhum | — | — | **não achei** tradução livre | — |
+| 5 | Ode à Alegria | nenhum | — | — | **não achei** tradução livre | — |
+
+#### 1. "Castelo Forte é nosso Deus" (von Hafe)
+
+- **Tradutor e ano:** Jacob Eduard (Eduardo) von Hafe, 1886, a partir da versão espanhola de Juan Bautista Cabrera Ibarz. **Confirmado** em várias fontes:
+  pt.wikisource ("Versão em língua portuguesa feita em 1886 por Jacob Eduardo von Hafe"), <https://pt.wikisource.org/wiki/Castelo_Forte_%C3%A9_o_Nosso_Deus>;
+  hymnary.org ("Port. Jacob Eduard von Hafe, através do espanhol, 1886"), <https://hymnary.org/hymn/HPCC2011/406>; Rolando de Nassau, <http://www.hinologia.org/o-hino-de-lutero/>;
+  Ultimato ("professor Eduardo Von Hafe que trabalhou no Porto, Portugal, data de 1886"), <https://www.ultimato.com.br/conteudo/o-mais-famoso-hino-da-reforma-protestante>.
+- **(1) Data de morte: 1908, fonte única.** Só o Rolando de Nassau dá as datas ("Jacob Eduard von Hafe (1829-1908)"; fonte citada por ele: *Salmos e Hinos* nº 640,
+  Igreja Evangélica Fluminense), <http://www.hinologia.org/o-hino-de-lutero/>. A página de pessoa do hymnary.org **não tem datas** ("does not have biographical
+  information"), <https://hymnary.org/person/Hafe_Jacob>; a pt.wikisource não tem página de autor (link vermelho); a Ultimato não dá datas. Buscas por
+  "von Hafe" com 1829/1908, Porto e professor não acharam segunda fonte. **Não achei** a prova independente.
+- **(2) O texto da Wikisource não é o de 1886.** A própria página diz que o texto foi tirado do hinário presbiteriano *Novo Cântico* (novocantico.com.br, hino 155,
+  acesso em 2014-12-26), um hinário moderno; e um hinário de 1972 creditaria "J. Eduardo von Hafe (1886, alt.)", o "alt." indicando texto alterado (visto só no resumo da busca, <https://hymnary.org/hymn/SL1972/192>, **não verificado**). **Achei uma
+  edição antiga:** *Psalmos e Hymnos*, Lisboa, Rua das Janellas Verdes 32, sem data impressa, nº 270, "Castello forte é nosso Deus", 4 estrofes, assinado
+  "E. von H." (digitalização da Princeton Theological Seminary Library, coleção Benson, marca de domínio público),
+  <https://archive.org/details/psalmosehymnos00unse>. O catálogo (MARC da Princeton) data o volume de **"[188-?]"** (estimativa; o arquivo diz "1880", que não
+  pode ser, porque o hino é de 1886). Como está na coleção de Louis F. Benson, foi impresso antes da morte dele (1930, **não conferido** aqui). Esta é a melhor
+  fonte para o texto, mas **a data dela é estimada, não impressa**.
+- **(4) Cabe na música:** a métrica de Cabrera segue a de Lutero (8.7.8.7.6.6.6.6.7); o 1º verso da edição de Lisboa tem 8 sílabas cantadas com a sinalefa
+  "for-te é", como o alemão. Alinhar as 4 estrofes nas notas do Mutopia é trabalho **médio** (de uma a duas horas), com a ortografia de 1880-1900 a decidir
+  (manter "Castello", "Satanaz" ou atualizar, o que é uma escolha editorial a registrar).
+- **O que falta:** uma 2ª fonte independente para a morte de von Hafe (registro de óbito em Portugal, obituário em jornal evangélico de 1908, um
+  dicionário biográfico); ou, no mínimo, para o nascimento em 1829.
+
+#### 2. "Noite Feliz" (Sinzig)
+
+- **Tradutor e ano:** Frei Pedro (Peter) Sinzig, OFM, "c. 1912". **Confirmado como atribuição** (pt.wikipedia, citando o site Memória Rondonense, que hoje dá
+  404), <https://pt.wikipedia.org/wiki/Noite_Feliz>; lieder.net ("written c1912 [an adaptation]", sem edição citada), <https://www.lieder.net/lieder/get_text.html?TextId=120034>.
+  O ano é aproximado: o luterano.org.br só cita um jornal de Joinville de dezembro de 1912 em que se cantou "Noite Feliz" em português ("Provavelmente se trata
+  da versão do Padre Sinzig"), <https://www.luterano.org.br/pedro-sinzig-1876-1952>.
+- **(1) Data de morte: 8 de dezembro de 1952, em Düsseldorf. Confirmado** em duas fontes: luterano.org.br ("Faleceu 08 de dezembro de 1952 em Düsseldorf"),
+  <https://www.luterano.org.br/pedro-sinzig-1876-1952>; de.wikipedia, <https://de.wikipedia.org/wiki/Pedro_Sinzig>. Livre no Brasil desde 2023-01-01.
+- **(2) Edição datada: não achei.** A versão se espalhou na década de 1930 por um folheto nas caixas de velas da Cia. Wetzel, de Joinville; o hinário luterano
+  *Hinos do Povo de Deus* (nº 13) a traz "com pequenas adaptações", e a fonte do artigo é *Cânticos de Natal*, de Henriqueta Rosa Fernandes Braga, 1960
+  (posterior a 1956), <https://www.luterano.org.br/noite-feliz-noite-feliz>. As letras divergem entre sites. Também não achei o livro de cânticos do próprio
+  Sinzig em que ela teria saído.
+- **(4) Cabe na música:** é a versão cantada no Brasil na melodia de Gruber, provavelmente sem ajuste; esforço **baixo**, depois de achado o texto.
+- **O que falta:** uma edição impressa e datada anterior a 1956 (um cancioneiro católico de Sinzig, o folheto da Wetzel, um hinário dos anos 1930/40),
+  idealmente digitalizada na Hemeroteca da Biblioteca Nacional ou no Internet Archive.
+
+#### 3. "Santo, Santo, Santo" (Houston / Rocha)
+
+- **O texto de 1888: James Theodore Houston.** *Hymnos evangelicos e canticos sagrados*, compilado por John Boyle (1845–1892), Rio de Janeiro, Laemmert & C.,
+  **1888** (ano impresso na folha de rosto), nº 396, "Ao Sancto Deus", métrica "12.11", 4 estrofes; o índice de autores do livro credita o hino a "Houston",
+  <https://archive.org/details/himnos-evangelicos-e-canticos-sagrados-1888>. **Confirmado** (lido na digitalização; o arquivo declara CC BY-NC-ND, que não vale
+  para um texto de 1888 em domínio público, mas a digitalização em si é de quem a fez).
+- **(1) Morte de Houston: 1929, fonte única e sem fonte citada.** O hymnary.org dá "1847-1929", diz que morreu em Oakland aos 82 anos e marca a biografia com
+  "[Source?]", <https://hymnary.org/person/Houston_JT>. **Não achei** segunda fonte.
+- **O texto de João Gomes da Rocha:** o hymnary.org data a tradução de Rocha de "1888", <https://hymnary.org/text/santo_santo_santo_deus_onipotente>, mas a
+  primeira estrofe dela, na edição de 1959 de *Salmos e Hinos*, repete os dois primeiros versos do texto de Houston: parece uma **revisão** do texto de 1888,
+  não uma tradução nova (**inferência**, não verificada). Rocha morreu em **1947**: **confirmado** em duas fontes (luterano.org.br, "Faleceu: 11 de julho de 1947
+  em Londres", <https://www.luterano.org.br/joao-gomes-da-rocha-1861-1947>; hymnary.org, ano só, <https://hymnary.org/person/Rocha_JoaoGomes>). Mas o texto dele
+  só apareceu em *Salmos e Hinos*, Igreja Evangélica Fluminense, Casa Editôra Presbiteriana, **1959**, nº 221, assinado "J. G. R.",
+  <https://archive.org/details/343168749SalmosEHinos>: edição posterior a 1956, que diz ser "em tudo semelhante à que fêz editar em 1952" e traz
+  "Reservam-se os direitos de propriedade". Sem a edição de 1952 (ou anterior) não dá para separar o texto de Rocha de uma revisão da igreja.
+- **Outra versão, que não serve:** a edição de Lisboa (nº 200, <https://archive.org/details/psalmosehymnos00unse>) traz um "Santo, Santo, Santo" vindo do espanhol,
+  em outra métrica, que não cabe na melodia NICAEA.
+- **(4) Cabe na música:** quase. NICAEA tem 11, 12, 12 e 10 notas por verso; o texto de Houston tem 12, 12, 12 e 10 sílabas cantadas, uma a mais no 1º verso
+  ("Deus omnipotente"), que teria de dividir uma nota com outra (`+` no `letras.json`) ou pedir uma escolha de leitura. Esforço **médio**, com a ortografia de
+  1888 ("Sancto", "Creador") a decidir.
+- **O que falta:** uma 2ª fonte para a morte de Houston (o necrológio da missão presbiteriana no Brasil, o *Minutes of the General Assembly* de 1929/1930 ou um
+  obituário em Oakland); ou uma edição anterior a 1956 com o texto de Rocha.
+
+#### 4. "Maravilhosa Graça" (Amazing Grace)
+
+- **Não achei tradução em português de domínio público.** As que achei: *Hinário para o Culto Cristão* nº 314, estrofe 1 da comissão do HCC (1990) e 2 a 4 de
+  João Wilson Faustini (1969), **com copyright** ("© … 1990 JUERP; … 1969 João W. Faustini"), <https://hymnary.org/hymn/HPCC1991/314>; "Sublime graça", de Luiz
+  Soares (nascido em 1930), *Hinos e Cânticos* nº 14, 1999, <https://hymnary.org/text/sublime_graca>; "Graça Sublime", de Daniel Borges, no Cyber Hymnal, que
+  a marca como "Public Domain", mas sem datas do tradutor nem edição, <https://www.hymnary.org/text/o_sublime_graca_do_senhor>. Nenhuma das três passa.
+  Nos hinários antigos lidos (Lisboa, s. d.; Boyle, 1888; *Salmos e Hinos*, 1959) a busca no texto digitalizado (que tem erros de OCR) não achou versão de
+  "Amazing Grace"; a busca foi por palavras, não uma leitura completa, e o hymnary.org não foi varrido por idioma (**a confirmar**).
+
+#### 5. "Ode à Alegria" (Schiller)
+
+- **Não achei tradução em português de domínio público.** A única versão cantável citada na pt.wikipedia é a de João Pimentel Ferreira (publicada no blog
+  Vera Veritas em 2013, autor vivo), <https://pt.wikipedia.org/wiki/Hino_%C3%A0_Alegria>; outra, de Leonardo Marcondes Alves (2018), aparece num blog
+  (vista só no resumo da busca, **não verificada**). A pt.wikipedia não cita tradução do século XIX ou do começo do XX.
+
+### Decisão para quando houver prova completa
+
+Se um hino fechar a prova, o caminho mais simples e conservador é **trocar a letra dele no exemplo para o português e manter os outros no original**
+(uma `letra` por hino, como hoje): o formato não muda, só o `letras.json` e o `hinario.json` gerado, e as partituras (o MusicXML vai **sem letra** para o
+Verovio) ficam iguais. "Letra por idioma" exigiria mudar o formato do hinário e o leitor, o que não se justifica por cinco hinos de exemplo.
+
 ### Critérios de aceitação (propostos)
 
 - Cada letra nova traz autor, ano, fonte e a prova da data de morte em `licencas-de-terceiros.md`.
-- O hinário passa a ter letra por idioma, ou o exemplo escolhe uma só (decisão a tomar; o formato hoje tem uma `letra` por hino).
+- ~~O hinário passa a ter letra por idioma, ou o exemplo escolhe uma só~~ **Decidido acima:** o exemplo escolhe uma só (o português, no hino provado).
+- Antes de implementar um hino, fechar os itens "O que falta" dele (acima).
 
 ---
 
