@@ -25,7 +25,12 @@ fn gravar_pacote() -> Result<(), String> {
 fn listar_svgs(pasta: &Path) -> Result<Vec<PathBuf>, String> {
     let mut nomes: Vec<PathBuf> = fs::read_dir(pasta)
         .map_err(|e| format!("ler {}: {e}", pasta.display()))?
-        .filter_map(|e| e.ok().map(|e| e.path()))
+        .map(|e| {
+            e.map(|e| e.path())
+                .map_err(|e| format!("ler {}: {e}", pasta.display()))
+        })
+        .collect::<Result<Vec<_>, _>>()?
+        .into_iter()
         .filter(|p| p.extension().is_some_and(|x| x == "svg"))
         .collect();
     nomes.sort();
