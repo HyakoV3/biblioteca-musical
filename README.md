@@ -55,7 +55,6 @@ Requisitos: Rust, Node.js e as [dependências do Tauri](https://tauri.app/start/
 ```bash
 npm install
 npm run tauri dev            # desktop
-npm run tauri android init   # uma vez
 npm run tauri android dev    # Android
 ```
 

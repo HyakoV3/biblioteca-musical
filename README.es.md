@@ -49,7 +49,6 @@ Requisitos: Rust, Node.js y las [dependencias de Tauri](https://tauri.app/start/
 ```bash
 npm install
 npm run tauri dev            # escritorio
-npm run tauri android init   # una vez
 npm run tauri android dev    # Android
 npm run check                # tipos (svelte-check, incluye tests/)
 npm test                     # pruebas de la lógica (Vitest), solo con datos ficticios o de dominio público
