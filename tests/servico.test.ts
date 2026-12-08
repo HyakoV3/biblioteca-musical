@@ -9,6 +9,12 @@ async function carregar() {
   return import("../src/lib/servico");
 }
 
+// Carrega o módulo e envia os estados em sequência: [tocando, título].
+async function enviar(...estados: [boolean, string][]) {
+  const { sincronizarServico } = await carregar();
+  for (const [tocando, titulo] of estados) sincronizarServico({ tocando, titulo });
+}
+
 describe("serviço de reprodução (I-22)", () => {
   let chamadas: string[];
   beforeEach(() => {
@@ -22,26 +28,17 @@ describe("serviço de reprodução (I-22)", () => {
   });
 
   it("liga ao começar a tocar e desliga ao parar", async () => {
-    const { sincronizarServico } = await carregar();
-    sincronizarServico({ tocando: false, titulo: "" }); // parado desde o começo: nada a desligar
-    sincronizarServico({ tocando: true, titulo: "Cristo, meu Mestre" });
-    sincronizarServico({ tocando: false, titulo: "" });
+    await enviar([false, ""], [true, "Cristo, meu Mestre"], [false, ""]); // parado desde o começo: nada a desligar
     expect(chamadas).toEqual(["iniciar:Cristo, meu Mestre", "parar"]);
   });
 
   it("repetir o mesmo estado não chama a ponte de novo", async () => {
-    const { sincronizarServico } = await carregar();
-    sincronizarServico({ tocando: true, titulo: "A" });
-    sincronizarServico({ tocando: true, titulo: "A" });
-    sincronizarServico({ tocando: false, titulo: "" });
-    sincronizarServico({ tocando: false, titulo: "" });
+    await enviar([true, "A"], [true, "A"], [false, ""], [false, ""]);
     expect(chamadas).toEqual(["iniciar:A", "parar"]);
   });
 
   it("trocar de hino com o serviço ligado atualiza o título", async () => {
-    const { sincronizarServico } = await carregar();
-    sincronizarServico({ tocando: true, titulo: "A" });
-    sincronizarServico({ tocando: true, titulo: "B" });
+    await enviar([true, "A"], [true, "B"]);
     expect(chamadas).toEqual(["iniciar:A", "iniciar:B"]);
   });
 

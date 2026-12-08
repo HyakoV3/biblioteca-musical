@@ -52,6 +52,13 @@ const soltar = async () => {
   await Promise.resolve();
   await Promise.resolve();
 };
+/** Termina os dois reagendamentos pendentes (2ª e 3ª partida) com a duração `s` e espera o pulo `a`. */
+const terminarReagendamentos = async (a: Promise<void>, s: number) => {
+  falso.tocar[1].resolver(s);
+  await soltar();
+  falso.tocar[2].resolver(s);
+  await a;
+};
 /** O relógio do áudio chega a `s` segundos e o store o lê (o `decorrido` anda a cada 200 ms). */
 const relogioEm = async (s: number) => {
   falso.relogio = s;
@@ -124,10 +131,7 @@ describe("pular parte pelo store (I-18)", () => {
     const a = reproducao.pularParte("proxima"); // reagenda para a 2ª
     await soltar();
     await reproducao.pularParte("proxima"); // chega com o reagendamento em curso: parte do ponto já pedido, vai à 3ª
-    falso.tocar[1].resolver(28);
-    await soltar();
-    falso.tocar[2].resolver(28);
-    await a;
+    await terminarReagendamentos(a, 28);
     expect(partida(1)).toBeCloseTo(10.01, 6);
     expect(partida(2)).toBeCloseTo(20.01, 6);
     expect(reproducao.parteTocando).toBe(3);
@@ -142,10 +146,7 @@ describe("pular parte pelo store (I-18)", () => {
     await soltar();
     await reproducao.pularParte("proxima");
     await reproducao.pularParte("proxima");
-    falso.tocar[1].resolver(38);
-    await soltar();
-    falso.tocar[2].resolver(38);
-    await a;
+    await terminarReagendamentos(a, 38);
     expect(partida(2)).toBeCloseTo(30.01, 6);
   });
 });

@@ -70,3 +70,19 @@ export function expectEscalaDoPasso(opcoes: { escalaDo: (v: number) => number; p
   expect(escalaDo(100)).toBe(ultima);
   expect(escalaDo(-1)).toBe(primeira);
 }
+
+/** Confere, caso a caso, que `fn(entrada)` devolve a saída esperada: `[entrada, saída][]`. */
+export function esperarSaidas<A, R>(fn: (entrada: A) => R, casos: readonly (readonly [A, R])[]): void {
+  for (const [entrada, saida] of casos) expect(fn(entrada), String(entrada)).toBe(saida);
+}
+
+/** A lista de recentes: o repetido sobe ao topo sem duplicar e a lista guarda no máximo `max` (o último de `extras` fica no topo). */
+export function esperarListaDeRecentes<T>(adicionar: (lista: T[], item: T) => T[], a: T, b: T, extras: readonly T[], max: number): void {
+  let l = adicionar([], a);
+  l = adicionar(l, b);
+  l = adicionar(l, a);
+  expect(l).toEqual([a, b]);
+  for (const x of extras) l = adicionar(l, x);
+  expect(l).toHaveLength(max);
+  expect(l[0]).toEqual(extras[extras.length - 1]);
+}

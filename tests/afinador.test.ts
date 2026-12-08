@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { esperarSaidas } from "./apoio-testes";
 import {
   LA_PADRAO,
   leituraComHisterese,
@@ -53,9 +54,7 @@ describe("nome das notas", () => {
 
 describe("oitava", () => {
   it("fica dentro da faixa oferecida e o que não é número volta à padrão", () => {
-    expect(limitarOitava(0)).toBe(OITAVA_MIN);
-    expect(limitarOitava(99)).toBe(OITAVA_MAX);
-    expect(limitarOitava(3.6)).toBe(4);
+    esperarSaidas(limitarOitava, [[0, OITAVA_MIN], [99, OITAVA_MAX], [3.6, 4]]);
     for (const ruim of [NaN, Infinity, "4", null, undefined, {}, []]) expect(limitarOitava(ruim), String(ruim)).toBe(OITAVA_PADRAO);
   });
 });
@@ -205,11 +204,7 @@ describe("Qual nota é essa? (I-35): contas do medidor de vizinhas", () => {
   });
 
   it("palavra: afinado até ±5 cents, depois baixo ou alto", () => {
-    expect(palavraDeAfinacao(0)).toBe("afinado");
-    expect(palavraDeAfinacao(5)).toBe("afinado");
-    expect(palavraDeAfinacao(-5)).toBe("afinado");
-    expect(palavraDeAfinacao(5.1)).toBe("alto");
-    expect(palavraDeAfinacao(-5.1)).toBe("baixo");
+    esperarSaidas(palavraDeAfinacao, [[0, "afinado"], [5, "afinado"], [-5, "afinado"], [5.1, "alto"], [-5.1, "baixo"]]);
   });
 
   it("nota escrita dos instrumentos que transpõem (com a oitava)", () => {

@@ -13,12 +13,7 @@ import org.json.JSONObject
 internal object MemoriaDoAparelho {
     fun leitura(contexto: Context): String {
         val json = JSONObject()
-        val gerente = try {
-            contexto.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        } catch (e: Exception) {
-            android.util.Log.w("bm", "não deu para abrir o ActivityManager", e)
-            return json.toString()
-        }
+        val gerente = servicoDoSistema<ActivityManager>(contexto, Context.ACTIVITY_SERVICE) ?: return json.toString()
         ler("memória do sistema") { preencherSistema(json, gerente) }
         ler("RAM baixa") { json.put("baixaRam", gerente.isLowRamDevice) }
         ler("PSS do app") { json.put("appKb", pssDoApp()) }

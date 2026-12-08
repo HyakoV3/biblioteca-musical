@@ -18,6 +18,12 @@ const falharAoCarregar = async (p: Promise<void>, motivo: string) => {
   falso.tocar[0].rejeitar(new Error(motivo));
   await p;
 };
+/** Começa a carregar, roda `aoMeio` (se houver) e então o som falha com `motivo`. */
+const carregandoQueFalha = async (motivo: string, aoMeio?: () => void) => {
+  const { p } = await comecarCarregando();
+  aoMeio?.();
+  await falharAoCarregar(p, motivo);
+};
 const tocarEPausar = async () => {
   await reproducao.tocar(hino, 1);
   await reproducao.pausar();
@@ -67,8 +73,7 @@ describe("store de reprodução", () => {
   });
 
   it("falha ao iniciar o áudio: volta a 'parado' e mostra o erro", async () => {
-    const { p } = await comecarCarregando();
-    await falharAoCarregar(p, "bloqueado");
+    await carregandoQueFalha("bloqueado");
     expect(reproducao.estado).toBe("parado");
     expect(reproducao.erro).toContain("bloqueado");
   });
@@ -141,9 +146,7 @@ describe("store de reprodução", () => {
   });
 
   it("REP-004: Parar durante o carregamento seguido de falha do áudio não mostra erro", async () => {
-    const { p } = await comecarCarregando();
-    reproducao.parar();
-    await falharAoCarregar(p, "cancelado");
+    await carregandoQueFalha("cancelado", () => reproducao.parar());
     expect(reproducao.erro).toBe("");
     expect(reproducao.estado).toBe("parado");
   });

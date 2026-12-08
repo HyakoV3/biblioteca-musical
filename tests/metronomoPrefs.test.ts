@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { esperarListaDeRecentes } from "./apoio-testes";
 import { CHAVE_METRONOMO, RECENTES_MAX, adicionarRecente, lerMetronomo, normalizarPref, prefPadrao, salvarMetronomo } from "../src/lib/metronomoPrefs";
 
 function armazenamento() {
@@ -37,13 +38,8 @@ describe("preferências do metrônomo", () => {
   });
 
   it("a lista não repete (o item sobe ao topo) e guarda no máximo 10", () => {
-    let l = adicionarRecente([], { bpm: 60, compasso: 4 });
-    l = adicionarRecente(l, { bpm: 90, compasso: 3 });
-    l = adicionarRecente(l, { bpm: 60, compasso: 4 });
-    expect(l).toEqual([{ bpm: 60, compasso: 4 }, { bpm: 90, compasso: 3 }]);
-    for (let b = 100; b < 130; b++) l = adicionarRecente(l, { bpm: b, compasso: 2 });
-    expect(l).toHaveLength(RECENTES_MAX);
-    expect(l[0]).toEqual({ bpm: 129, compasso: 2 });
+    const extras = Array.from({ length: 30 }, (_, i) => ({ bpm: 100 + i, compasso: 2 }));
+    esperarListaDeRecentes(adicionarRecente, { bpm: 60, compasso: 4 }, { bpm: 90, compasso: 3 }, extras, RECENTES_MAX);
   });
 
   it("a ordem da lista guardada é mantida ao ler", () => {

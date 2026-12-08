@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { esperarSaidas } from "./apoio-testes";
 import { BPM_MAX, BPM_MIN, COMPASSOS, agendar, compassoValido, ladoDoClique, posicaoDoPendulo, limitarBpm, novoEstado, progressoNoCompasso, tempoAceso, type Clique, type EstadoAgenda } from "../src/lib/metronomo";
 
 /** Roda o agendador como o temporizador de 25 ms faria, até `fim` (s), e devolve todos os cliques. */
@@ -17,6 +18,21 @@ function simular(p: { bpm: number | ((t: number) => number); compasso: number | 
     todos.push(...r.cliques);
   }
   return todos;
+}
+
+// Anda de `de` a `ate` em passos de 10 ms e confere que a bolinha nunca salta e fica entre 0 e 1; devolve a posição inicial.
+function percorrerSemSalto(trecho: { fila: Clique[]; de: number; ate: number }): number {
+  const { fila, de, ate } = trecho;
+  const inicial = posicaoDoPendulo(fila, { agora: de, bpm: 120 })!;
+  let antes = inicial;
+  for (let a = de + 0.01; a < ate; a += 0.01) {
+    const p = posicaoDoPendulo(fila, { agora: a, bpm: 120 })!;
+    expect(Math.abs(p - antes)).toBeLessThan(0.05);
+    expect(p).toBeGreaterThanOrEqual(0);
+    expect(p).toBeLessThanOrEqual(1);
+    antes = p;
+  }
+  return inicial;
 }
 
 describe("agendar (função pura)", () => {
@@ -196,27 +212,12 @@ describe("pêndulo", () => {
     expect(ladoDoClique(fila, 1.5)).toBe(1);
   });
   it("sem salto nem volta ao começo: a posição varia pouco entre instantes próximos, mesmo na virada do compasso", () => {
-    let antes = posicaoDoPendulo(fila, { agora: 1, bpm: 120 })!;
-    for (let a = 1.01; a < 2.9; a += 0.01) {
-      const p = posicaoDoPendulo(fila, { agora: a, bpm: 120 })!;
-      expect(Math.abs(p - antes)).toBeLessThan(0.05);
-      expect(p).toBeGreaterThanOrEqual(0);
-      expect(p).toBeLessThanOrEqual(1);
-      antes = p;
-    }
+    percorrerSemSalto({ fila, de: 1, ate: 2.9 });
   });
   it("depois de batidas perdidas o pêndulo não salta: o intervalo cobre várias batidas e a bolinha faz o mesmo número de idas e vindas", () => {
     for (const perdidas of [1, 2, 3]) {
       const fila: Clique[] = [{ tempo: 10, indice: 0, n: 4 }, { tempo: 10 + 0.5 * (1 + perdidas), indice: (1 + perdidas) % 4, n: 5 + perdidas }];
-      let antes = posicaoDoPendulo(fila, { agora: 10, bpm: 120 })!;
-      expect(antes).toBeCloseTo(0, 9); // n = 4: esquerda
-      for (let a = 10.01; a < 10 + 0.5 * (1 + perdidas); a += 0.01) {
-        const p = posicaoDoPendulo(fila, { agora: a, bpm: 120 })!;
-        expect(Math.abs(p - antes)).toBeLessThan(0.05); // sem salto de largura total
-        expect(p).toBeGreaterThanOrEqual(0);
-        expect(p).toBeLessThanOrEqual(1);
-        antes = p;
-      }
+      expect(percorrerSemSalto({ fila, de: 10, ate: 10 + 0.5 * (1 + perdidas) })).toBeCloseTo(0, 9); // n = 4: esquerda; no caminho, sem salto de largura total
       expect(posicaoDoPendulo(fila, { agora: 10 + 0.5 * (1 + perdidas), bpm: 120 })).toBeCloseTo((5 + perdidas) % 2, 9); // a ponta certa do clique seguinte
     }
   });
@@ -235,10 +236,7 @@ describe("pêndulo", () => {
 
 describe("limites", () => {
   it("limita o andamento a 30..240 e arredonda", () => {
-    expect(limitarBpm(10)).toBe(BPM_MIN);
-    expect(limitarBpm(999)).toBe(BPM_MAX);
-    expect(limitarBpm(100.6)).toBe(101);
-    expect(limitarBpm(NaN)).toBe(60);
+    esperarSaidas(limitarBpm, [[10, BPM_MIN], [999, BPM_MAX], [100.6, 101], [NaN, 60]]);
   });
   it("os compassos são os simples (2, 3, 4) e os compostos (6, 9, 12): sem 1 (não existe) nem 5 e 7 (irregulares)", () => {
     expect([...COMPASSOS]).toEqual([2, 3, 4, 6, 9, 12]);

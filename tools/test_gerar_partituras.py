@@ -23,8 +23,7 @@ g = carregar_script("gerar_partituras", AQUI / "gerar-partituras.py")
 
 class NumeroDoHino(unittest.TestCase):
     def test_nomes_validos(self):
-        self.assertEqual(g.numero_do_hino("hino-283.mscx"), 283)
-        self.assertEqual(g.numero_do_hino("hino-1.mscx"), 1)
+        self.assertEqual({n: g.numero_do_hino(n) for n in ("hino-283.mscx", "hino-1.mscx")}, {"hino-283.mscx": 283, "hino-1.mscx": 1})
 
     def test_nomes_que_nao_sao_hino(self):
         for nome in ("hino-.mscx", "hino-2a.mscx", "hino-283.mscz", "x-hino-283.mscx", "hino-283.mscx.bak", "283.mscx"):
@@ -33,8 +32,8 @@ class NumeroDoHino(unittest.TestCase):
 
 class InteiroPositivo(unittest.TestCase):
     def test_aceita_inteiros_maiores_que_zero(self):
-        self.assertEqual(g.inteiro_positivo("700"), 700)
-        self.assertEqual(g.inteiro_positivo("1"), 1)
+        for texto, valor in (("700", 700), ("1", 1)):
+            self.assertEqual(g.inteiro_positivo(texto), valor, texto)
 
     def test_rejeita_zero_negativo_e_o_que_nao_e_inteiro(self):
         for texto in ("0", "-1", "-700", "abc", "", "1.5", "7e2"):

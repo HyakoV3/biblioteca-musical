@@ -4,6 +4,13 @@ import { Sintetizador, notasAPartirDe, type Voz } from "../src/lib/sintetizador"
 import { deslocarVozes, vozesEmLaco } from "../src/lib/reproducaoLaco";
 import { FakeCtx, interno, notas, op, reg, tocandoComSuspensoesZeradas, vozes } from "./apoio-sintetizador";
 
+// Toca com as contagens de suspensão zeradas, roda `acao` e devolve o sintetizador.
+async function tocandoEDepois(acao: (s: Sintetizador) => void) {
+  const s = await tocandoComSuspensoesZeradas();
+  acao(s);
+  return s;
+}
+
 describe("notasAPartirDe (função pura)", () => {
   it("posição 0, negativa, NaN e além do fim", () => {
     expect(notasAPartirDe(notas, 0)).toEqual(notas);
@@ -90,8 +97,7 @@ describe("Sintetizador", () => {
     expect(reg.suspend).toBe(0);
   });
   it("parar suspende o contexto (parado, a thread de áudio não deve calcular silêncio); tocar de novo o retoma", async () => {
-    const s = await tocandoComSuspensoesZeradas();
-    s.parar();
+    const s = await tocandoEDepois((x) => x.parar());
     expect(reg.suspend).toBe(1);
     reg.ctxs[0].state = "suspended"; // o falso não muda o estado sozinho
     s.parar();
@@ -112,8 +118,7 @@ describe("Sintetizador", () => {
     expect(reg.suspend).toBe(0);
   });
   it("fechar não suspende (fecha o contexto)", async () => {
-    const s = await tocandoComSuspensoesZeradas();
-    s.fechar();
+    await tocandoEDepois((x) => x.fechar());
     expect(reg.suspend).toBe(0);
     expect(reg.ctxs[0].state).toBe("closed");
   });

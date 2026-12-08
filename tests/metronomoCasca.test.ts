@@ -1,14 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CLIQUE_FORTE, CLIQUE_FRACO, CLIQUE_MEDIO, COMPASSOS, Metronomo, ehComposto, perfilDoClique } from "../src/lib/metronomo";
 
+// Metrônomo falso a 120 bpm no compasso dado, com o relógio simulado.
+function metronomoNoCompasso(compasso: number) {
+  vi.useFakeTimers();
+  const r = metronomoCom(true);
+  r.m.definirBpm(120);
+  r.m.definirCompasso(compasso);
+  return r;
+}
+
 describe("Metronomo (casca): só os tempos", () => {
   afterEach(() => vi.useRealTimers());
 
   it("com 6/8 por tempo agenda um clique a cada 3 colcheias, sem o clique médio, e a leitura mostra 2 marcas", async () => {
-    vi.useFakeTimers();
-    const { ctx, oscs, m } = metronomoCom(true);
-    m.definirBpm(120);
-    m.definirCompasso(6);
+    const { oscs, m } = metronomoNoCompasso(6);
     expect(m.cliquesPorCompasso).toBe(6);
     m.definirPorTempo(true);
     expect(m.cliquesPorCompasso).toBe(2);
@@ -21,10 +27,7 @@ describe("Metronomo (casca): só os tempos", () => {
   });
 
   it("ligado num compasso simples, mudar a opção não reinicia a contagem nem cancela cliques", async () => {
-    vi.useFakeTimers();
-    const { ctx, oscs, m } = metronomoCom(true);
-    m.definirBpm(120);
-    m.definirCompasso(4);
+    const { oscs, m } = metronomoNoCompasso(4);
     await m.iniciar();
     m.definirPorTempo(true);
     expect(oscs.every((o) => !o.desconectado)).toBe(true);
