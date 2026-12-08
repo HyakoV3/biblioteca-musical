@@ -315,7 +315,8 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 - **Onde:** [`archive/ideia-partituras-por-instrumento.md`](../archive/ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](../pacote-de-partituras.md),
   `src/lib/partituras/` (`manifesto.json`, `versoes.svelte.ts`, `escolha.svelte.ts`, `armaduras.json`), `tests/partituras-atualizacao.test.ts`,
   `tests/escolha-do-tom.test.ts`. **PRs #341, #344, #347, #355, #358 e #362.**
-- **Pendente:** o que falta está em [`../roadmap-pendencias.md`](../roadmap-pendencias.md), seção 7 (I-53 e I-54).
+- **Depois (PR #583, rc40):** a pasta de preparo órfã de um tom (`partituras/<tom>.novo`, sobra de uma instalação interrompida) é varrida ao carregar o hinário (`varrer_preparos` em `src-tauri/src/pacote/instalacao.rs`, só com a tranca do conteúdo livre).
+- **Pendente:** o que falta está em [`../roadmap-pendencias.md`](../roadmap-pendencias.md), seções 7 e 11 (I-53 e I-54).
 
 ## I-55 — Site em bibliotecamusical.app
 - **O que virou:** o domínio `bibliotecamusical.app` com certificado, `www` redirecionando para o raiz, a landing e a política de privacidade
@@ -343,6 +344,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 ## I-57 — Diagnóstico de som: segunda etapa com um trecho do soprano
 - **O que virou:** depois dos 3 bipes detectados, o teste toca as 8 primeiras notas do soprano da Ode à Alegria (constante no código, uma oitava acima, no órgão sintetizado) por uma instância própria do sintetizador e mede no microfone, em até 3 harmônicos por nota, quantas chegam. Vereditos novos `musica_nao_chega`, `musica_parcial` e `inconclusivo_eco`; o relatório sobe para `bibliotecamusical-diagnostico/2`, com o campo `musica`.
 - **Onde:** `src/lib/diagnosticoSom.ts`, `src/lib/diagnosticoSomTeste.ts`, `src/lib/diagnosticoRelatorio.ts`, `src/lib/DiagnosticoSom.svelte`, `src/lib/sintetizador.ts`, `src/lib/i18n/{pt,en,es}.ts`, `tests/diagnosticoSom*.test.ts`. **PR #406** (rc30).
+- **Depois (PR #617, rc41, 2026-12-07): o piso de ruído alto só invalida resultado negativo.** Acima de `PISO_ALTO_DBFS` (−35 dBFS, `diagnosticoSom.ts`) o ambiente é barulhento demais para dizer que um tom **não** voltou, mas um tom que se destacou do piso vale: antes, o Motorola edge 30 pro numa sala com −33 dBFS tinha os 3 tons com 45 a 54 dB de SNR e saía "inconclusivo", pulando a música e o laço. Vale para os tons, as notas da música (`diagnosticoSomNotas.ts`) e o laço da I-58 (`diagnosticoLacoAnalise.ts`). O Diagnóstico também passou a medir a memória (LEVE-13, #616, e a queda da RAM livre, LEVE-13b, #624; ver a I-62 em [`../roadmap-ideas.md`](../roadmap-ideas.md)).
 - **Pendente:** a calibração dos limiares só no aparelho (o Motorola edge 30 pro e o Redmi passaram os bipes com folga, mas ninguém rodou ainda a etapa da música); o tempo de partida do segundo `AudioContext`; o efeito do cancelamento de eco; uma chamada recebida no meio do teste. O som gravado ficou de fora da primeira versão.
 
 ## I-58 — Diagnóstico de som, fase 2: o app grava a si mesmo e confere se detecta

@@ -32,7 +32,7 @@ npm run build                       # o Tauri exige a pasta build/ para compilar
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --lib   # em src-tauri (no Linux, com as bibliotecas do Tauri)
 ```
 
-**Tezcat (forma do código):** o projeto adota o perfil `strict` com uma catraca: `tezcat-baseline.json` congela a dívida conhecida e `npm run tezcat` falha só em violação **nova ou piorada** (função maior, mais ramos, mais aninhamento). Ele roda no computador de quem contribui (o repositório do Tezcat é privado, então não está no CI). Se a sua PR **paga** dívida, rode `tools/tezcat.sh --baseline` e leve o arquivo menor junto; o diff dele só pode encolher. Código novo deve nascer dentro da régua.
+**Tezcat (forma do código):** o projeto adota o perfil `strict` com uma catraca: `tezcat-baseline.json` congela a dívida conhecida e `npm run tezcat` falha em violação **nova ou piorada** (função maior, mais ramos, mais aninhamento). Desde 2026-12-07 (PR #613) o baseline está **vazio** (`{}`): não há dívida congelada, então qualquer aviso novo derruba a catraca. Ele roda no computador de quem contribui (o repositório do Tezcat é privado, então não está no CI). O arquivo só pode encolher: não rode `tools/tezcat.sh --baseline` para aceitar um aviso novo. Código novo deve nascer dentro da régua.
 
 O teste de ponta a ponta do Gravador já falhou de vez em quando no CI sem erro na tela (ver [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md));
 se o job "Karaokê num Chrome de verdade" cair numa PR que não mexe nisso, rode-o de novo antes de procurar o defeito.
@@ -83,7 +83,7 @@ mais que um grande. Sem atribuição automática de ferramentas nos commits e na
 
 ## Relatar problemas
 
-Bug ou ideia: abra uma *issue* descrevendo o que você esperava e o que aconteceu (versão e commit aparecem no fim da tela **Ajustes**). **Falha de
+Bug ou ideia: abra uma *issue* descrevendo o que você esperava e o que aconteceu (versão e commit aparecem em **Ajustes**, no cartão **Versão e estado**, que também copia o estado do app para colar no relato). **Falha de
 segurança:** não abra *issue* pública, siga o [`SECURITY.md`](SECURITY.md).
 
 ## Licença

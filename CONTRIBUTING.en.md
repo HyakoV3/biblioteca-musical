@@ -27,7 +27,7 @@ npm run build                       # Tauri requires the build/ folder to compil
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --lib   # in src-tauri (on Linux, with the Tauri libraries)
 ```
 
-**Tezcat (code shape):** the project adopts the `strict` profile with a ratchet: `tezcat-baseline.json` freezes the known debt and `npm run tezcat` fails only on a **new or worsened** violation (a longer function, more branches, deeper nesting). It runs on the contributor's own machine (Tezcat's repository is private, so it is not in CI). If your PR **pays down** debt, run `tools/tezcat.sh --baseline` and ship the smaller file with it; its diff can only shrink. New code should be born within the ruler.
+**Tezcat (code shape):** the project adopts the `strict` profile with a ratchet: `tezcat-baseline.json` freezes the known debt and `npm run tezcat` fails on a **new or worsened** violation (a longer function, more branches, deeper nesting). Since 2026-12-07 (PR #613) the baseline is **empty** (`{}`): there is no frozen debt, so any new warning breaks the ratchet. It runs on the contributor's own machine (Tezcat's repository is private, so it is not in CI). The file can only shrink: do not run `tools/tezcat.sh --baseline` to accept a new warning. New code should be born within the ruler.
 
 The Recorder's end-to-end test has failed now and then in CI with no error on screen (see [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md)); if the "Karaokê num Chrome de verdade" job fails on a PR that does not touch that, run it again before hunting for the defect.
 
@@ -54,7 +54,7 @@ We follow **Conventional Commits** since 2026-11-24: `type(scope): summary`, in 
 
 ## Reporting problems
 
-A bug or an idea: open an *issue* describing what you expected and what happened (the version and commit appear at the bottom of the **Settings** screen). **Security flaw:** do not open a public *issue*, follow [`SECURITY.en.md`](SECURITY.en.md).
+A bug or an idea: open an *issue* describing what you expected and what happened (the version and commit appear in **Settings**, on the **Version and status** card, which can also copy the app's status to paste into the report). **Security flaw:** do not open a public *issue*, follow [`SECURITY.en.md`](SECURITY.en.md).
 
 ## License
 

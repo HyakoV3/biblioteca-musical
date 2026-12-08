@@ -48,9 +48,11 @@ Voltar ao índice: [`../roadmap-implementadas.md`](../roadmap-implementadas.md).
       resolver conversas só roda em PR do próprio repositório. Ativar também "exigir aprovação para primeiros
       colaboradores" nas configurações de Actions.
 
+- [x] **Pedido da revisão com os pontos do projeto** (PR #584, 2026-12-06; vindo da seção 3 de `roadmap-pendencias.md`): o `PROMPT_REVIEW` de `.github/workflows/claude-code-review.yml` passou a cobrir rede e integridade (SHA-256), acessibilidade, CSS em `rem` e textos nas 3 línguas, dados de terceiros fora do Git e refatoração, além dos pontos genéricos.
+
 ## Testes automatizados
 
-- [x] **Testes do app no repositório** (`tests/`, executor Vitest): `npm test`. **690 testes em 53 arquivos** (2026-11-27; hoje cerca de 1255, em 111 arquivos), só com dados
+- [x] **Testes do app no repositório** (`tests/`, executor Vitest): `npm test`. **690 testes em 53 arquivos** (2026-11-27; em 2026-12-08, 1393 testes em 132 arquivos, contados por `npx vitest run` com a I-67 (#637) já na `main`), só com dados
       **fictícios** (`tests/amostras.ts`) ou o pacote de exemplo de domínio público (`tests/exemplo.test.ts`, `tests/titulo.test.ts`; nenhum outro hino real entra no Git): partes e vezes do hino (introdução, final,
       pausas), sintetizador (reagendar na pausa, tempo audível, filtro de abertura dos metais, uma onda por altura),
       timbres por altura (interpolação das medidas, volume preservado; `tests/timbres.test.ts`), karaokê (validação e escolha da sílaba), pacote de
@@ -62,16 +64,20 @@ Voltar ao índice: [`../roadmap-implementadas.md`](../roadmap-implementadas.md).
 - [x] **Ponta a ponta do karaokê** (`npm run test:e2e`, `tests/e2e/karaoke.mjs`): sobe o Vite e um Chrome mudo, entrega
       um hino fictício por um `invoke` simulado do Tauri e confere sílaba, estrofe, tempo, pausa e o botão. Precisa de
       Chrome ou Chromium (variável `CHROME` indica o executável) e não sobra processo nem pasta temporária.
-- [x] O conversor `tools/mscx2json` tem testes em Rust, dentro do repositório (`cargo test`: 142), e o leitor do app também
-      (`cargo test --lib` em `src-tauri`: 131, mais 4 que só rodam sob pedido, com conteúdo real). As ferramentas em Python têm os seus (`pytest tools`: 183, em 2026-12-06).
+- [x] O conversor `tools/mscx2json` tem testes em Rust, dentro do repositório (`cargo test`: 139, rodado em 2026-12-08), e o leitor do app também
+      (`cargo test --lib` em `src-tauri`: 135, mais 4 que só rodam sob pedido, com conteúdo real; contados pelos `#[test]` e `#[ignore]` do código em 2026-12-08). As ferramentas em Python têm os seus (`pytest tools`: 310 coletados em 2026-12-08; eram 183 em 2026-12-06).
 - [x] **Store de reprodução testado** (`tests/reproducao.test.ts`, `tests/gravacao-reproducao.test.ts`): o Vitest compila as runes de `reproducao.svelte.ts` com o plugin do Svelte (`vitest.config.ts`), com um sintetizador falso (PR #202, 2026-11-26). Falta só montar componentes `.svelte` (seção 4 de `../roadmap-pendencias.md`).
 - [x] Tudo isso roda no **CI** (seção 2), inclusive o teste de ponta a ponta.
+- [x] **Tezcat sem dívida (2026-12-07 e 2026-12-08):** as rodadas #579 a #611 zeraram os avisos e a #613 esvaziou o `tezcat-baseline.json` (`{}`): a catraca `tools/tezcat.sh` (`npm run tezcat`, só na máquina de quem contribui) passa a exigir zero. Depois, 5 lotes tiraram duplicações (#630 a #634; módulos novos `src/lib/armazenamento.ts`, `src/lib/preferenciaLembrada.svelte.ts`, `src/lib/aCadaQuadro.ts`, `src/lib/consultaDeMidia.svelte.ts`, `src/lib/opcoesSegmentadas.ts` e `tools/apoio_testes.py`). Medido em 2026-12-08 com `tzt . --profile strict --no-baseline --dup --dup-include-tests`: 856 classes, 0 FAIL, 0 WARN, score 99,8, um só `tezcat:ignore` e ~197 linhas duplicadas (eram ~425).
+- [x] **Nomes sem colisão (#623, 2026-12-07):** o módulo `lacoDoTrecho.svelte.ts` e o componente `LacoDoTrecho.svelte` só diferiam na maiúscula e quebravam o build do iOS (macOS, sistema de arquivos sem distinção de maiúsculas); o módulo virou `src/lib/lacoMarcacao.svelte.ts`, e `tests/nomes-sem-colisao.test.ts` impede um par igual de novo.
 
 ## Operação do dia a dia
 
 - [x] **Branches locais sem dono (conferido em 2026-11-24; em 2026-12-05 nenhuma delas existe mais no clone local, só as das PRs recentes):** `apk-070` e `apk-071-som` só têm um commit de *merge* (nenhum conteúdo próprio);
       `som-sem-religar-webview` só difere da `main` em comentários (o código entrou pela PR #142); `conversor-refrao` (4 *patches*),
       `worktree-card-i30-eneas` (2, os mesmos do `conversor-refrao`) e `docs-auditoria-perfis` (1) têm conteúdo próprio. O responsável decide quais apagar.
+
+- [x] **Guarda de tamanho nos manifestos e `achar_musescore` com lista** (PR #577, 2026-12-06; vindo da seção 9 de `roadmap-pendencias.md`): `tools/manifesto/pacote.py` recusa, antes de ler, um arquivo acima de `LIMITE_ZIP` (100 MiB, o mesmo de `src/lib/sons/extrair.ts`), e `achar_musescore` (`tools/partituras/musescore.py`) aceita o comando como texto ou lista (caminho com espaço e Windows), com erro claro para aspas sem fechar no `--musescore`.
 
 ## Google Play, domínio e site
 

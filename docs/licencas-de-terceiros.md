@@ -15,7 +15,7 @@ O código deste projeto é MIT (`LICENSE`). Alguns materiais de terceiros acompa
 
 ## Pacote de exemplo embutido: 5 hinos de domínio público (`src-tauri/exemplo/`)
 
-O app traz embutido (`src-tauri/exemplo/hinario.json`, lido por `src-tauri/src/hinario.rs`) um pacote de exemplo com **5 hinos reais de domínio público**, em quatro vozes (soprano, contralto, tenor e baixo), com letra, sincronia do karaokê e **partitura em SVG embutida no app** (retrato e paisagem, `src-tauri/exemplo/partituras/`, lida por `src-tauri/src/exemplo.rs`; passa pela mesma limpeza `svg::limpar` das partituras baixadas). É a **única exceção** à regra de que hinos reais não entram no Git.
+O app traz embutido (`src-tauri/exemplo/hinario.json`, lido por `src-tauri/src/hinario.rs`) um pacote de exemplo com **5 hinos reais de domínio público**, em quatro vozes (soprano, contralto, tenor e baixo), com letra, sincronia do karaokê e **partitura em SVG embutida no app** (retrato e paisagem, `src-tauri/exemplo/partituras/`; desde a I-45 o `src-tauri/build.rs` junta os SVG num zip comprimido que vai no binário, e `src-tauri/src/exemplo.rs` descomprime o SVG pedido; passa pela mesma limpeza `svg::limpar` das partituras baixadas). É a **única exceção** à regra de que hinos reais não entram no Git.
 
 - **Declaração do responsável:** o responsável pelo projeto afirmou (2026-11-26) que os cinco hinos são de domínio público. Cada linha abaixo registra o que foi **conferido de fato** (a página da edição e o texto dela); o que não pôde ser confirmado está dito.
 - **Como foi gerado:** `python3 tools/gerar-exemplo.py --partituras --aplicar` (sem `--aplicar` só simula; os SVG precisam do pacote Python `verovio`, num venv) lê as partituras LilyPond de `src-tauri/exemplo/fontes/*.ly` (cópias **sem alteração** dos arquivos do Mutopia Project, SHA-256 abaixo) e `fontes/letras.json` (a letra, escolhida e alinhada às notas pelo responsável) e escreve: os `.mscx` (`fontes/mscx/`), que o `tools/mscx2json` valida e converte em `hinario.json` (sem avisos); e o MusicXML sem letra (`fontes/musicxml/`), que o `tools/gerar-partituras.py` (Verovio 6.4.1) desenha nos SVG de `partituras/` (a partitura é uma **obra derivada da edição do Mutopia**, que é de domínio público, e da mesma licença; o desenho não acrescenta nada que tenha direito próprio). O código do gerador está em `tools/exemplo/`. O script confere que as 4 vozes têm a mesma duração, e a ordem dos `g.measure` de cada SVG bate com a lista `compassos` do hinário (teste em `tools/test_gerar_exemplo.py`). As notas (início e altura) de cada hino foram **conferidas, uma a uma, contra o `.mid` que o Mutopia publica** para a mesma partitura: nenhuma diferença, exceto as 9 notas que são a 2ª metade de uma ligadura de prolongamento (o MIDI do Mutopia as repete; o hinário as une, como a partitura escreve). A partitura desenhada **não foi comparada** com o PDF do Mutopia (conferi só a imagem de dois hinos, a olho).
@@ -56,7 +56,7 @@ Arquivos baixados de `https://www.mutopiaproject.org/ftp/` (LutherM/ein_feste_bu
 
 ## Ícones: Google Material Icons (conjunto `ic`) e Material Symbols (conjunto `material-symbols`)
 
-- **Onde:** `src/lib/icones.json` (22 ícones em SVG), gerado por `tools/gerar-icones.mjs` a partir do Iconify. A maioria vem do
+- **Onde:** `src/lib/icones.json` (35 ícones em SVG, contados em 2026-12-08), gerado por `tools/gerar-icones.mjs` a partir do Iconify. A maioria vem do
   `ic`; o marca-texto do karaokê vem do `material-symbols`, a família nova do mesmo projeto (o `ic` não tem esse desenho). O gerador
   só aceita esses dois conjuntos.
 - **Autoria:** Material Design Authors (Google), nos dois conjuntos.
@@ -96,14 +96,14 @@ desde 2000); (2) não linkar o arquivo dele diretamente, e sim hospedar a própr
 
 ### Créditos exibidos no app
 
-Ajustes, "Créditos e licenças" (`src/lib/licencas.ts`, textos em `src/lib/licencas-textos.ts`), com o autor, a licença e o
-texto integral da licença de cada item. A lista: GeneralUser GS, smplr, ícones Google Material (Apache 2.0, texto
-integral), fflate, Svelte e SvelteKit, Tauri, os crates do Rust do app (zip, MIT; roxmltree, base64, serde e serde_json, MIT ou Apache 2.0; as linhas de copyright do zip, do roxmltree e do base64 foram lidas nos arquivos de licença deles, e o serde e o serde_json não publicam linha de copyright: o serde entra com os autores declarados e o serde_json sem autor), Pitchy (MIT), web-noise-suppressor (MIT), RNNoise (BSD 3-Clause) com rnnoise-wasm (Apache 2.0) e GTCRN com gtcrn-wasm (MIT) (linhas de copyright lidas nos arquivos de licença dos pacotes instalados).
+Ajustes, "Créditos e licenças" (`src/lib/licencas.ts`; a lista em `src/lib/licencas-creditos.ts` e `src/lib/licencas-creditos-fim.ts`, os textos em `src/lib/licencas-textos.ts`), com o autor, a licença e o
+texto integral da licença de cada item. A lista: as transcrições do Enéias Ramos (direitos reservados, sem licença), GeneralUser GS, smplr, ícones Google Material (Apache 2.0, texto
+integral), fflate, Svelte e SvelteKit, a fonte Leipzig (OFL 1.1), Tauri e o plugin http, os crates do Rust do app (zip, MIT; roxmltree, base64, serde e serde_json, MIT ou Apache 2.0; as linhas de copyright do zip, do roxmltree e do base64 foram lidas nos arquivos de licença deles, e o serde e o serde_json não publicam linha de copyright: o serde entra com os autores declarados e o serde_json sem autor), Pitchy (MIT), web-noise-suppressor (MIT), RNNoise (BSD 3-Clause) com rnnoise-wasm (Apache 2.0) e GTCRN com gtcrn-wasm (MIT) (linhas de copyright lidas nos arquivos de licença dos pacotes instalados) e, do pacote de exemplo, as edições do Mutopia Project (música) e da Wikisource (letras), marcadas como domínio público (I-46; dados em `src/lib/licencas-creditos-fim.ts`).
 Os arquivos de som ficam fora do Git (`sons-fonte/`).
 
 - **Biblioteca que toca as amostras:** `smplr`, MIT (campo `license` do pacote e seção "License" do README). O pacote não
   publica arquivo `LICENSE` nem linha de copyright; o app registra "Author: danigb", como o pacote declara.
-- **Fora desta lista, por ora:** as dependências indiretas do JavaScript e os crates indiretos do Rust (os que o Tauri e o zip puxam, como `zlib-rs`, `typed-path` e `constant_time_eq`, e o `zmij`, do `serde_json`; os plugins `opener` e `http` do Tauri entram no crédito do Tauri: mesma licença e mesmo copyright) (cada uma com o seu
+- **Fora desta lista, por ora:** as dependências indiretas do JavaScript e os crates indiretos do Rust (os que o Tauri e o zip puxam, como `zlib-rs`, `typed-path` e `constant_time_eq`, e o `zmij`, do `serde_json`; o plugin `http` do Tauri entra no crédito do Tauri: mesma licença e mesmo copyright; o `opener` saiu do app na #210) (cada uma com o seu
   aviso). Se o app for publicado em loja, vale gerar essa lista por ferramenta (por exemplo `cargo about` e um gerador
   de avisos do npm), em vez de mantê-la à mão.
 
