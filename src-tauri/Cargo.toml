@@ -17,6 +17,8 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+# Comprime os SVG do pacote de exemplo no build (o mesmo `zip` das dependências; ver build.rs).
+zip = { version = "9.6.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
