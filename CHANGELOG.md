@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.3.44] (2026-12-15)
+
+### Mudanças
+
+#### Novidades
+
+* notas do release em português, inglês e espanhol (#647)
+
+#### Correções
+
+* letras dos hinos 61, 62 e 189 (hinário 7cfb32af) (#648)
+
+#### Manutenção
+
+* bump the tudo group with 2 updates (#653)
+* bump gradle-wrapper (#652)
+* bump the tudo group with 4 updates (#651)
+* bump the tudo group in /src-tauri with 2 updates (#650)
+* bump the tudo group in /tools/mscx2json with 2 updates (#649)
+
+<!-- tezcat: bibliotecamusical v0.3.44 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ⚠️ **OCP** (Open/Closed Principle) — 1 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 862/862 classe(s) aprovada(s).
+
 ## [0.3.43] (2026-12-08)
 
 ### Mudanças
