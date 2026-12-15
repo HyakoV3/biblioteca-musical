@@ -1,6 +1,6 @@
 [package]
 name = "bibliotecamusical"
-version = "0.3.43"
+version = "0.3.44"
 description = "BibliotecaMusical - app não oficial para músicos em treino"
 authors = []
 license = "MIT"
