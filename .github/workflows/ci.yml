@@ -19,7 +19,7 @@ concurrency:
 jobs:
   web:
     name: App (tipos, testes e verificadores)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -48,7 +48,7 @@ jobs:
 
   conversor:
     name: Conversor de partituras (Rust)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -63,7 +63,7 @@ jobs:
   leitor:
     name: Leitor do hinário (Rust, src-tauri)
     # Fixo: o Tauri precisa das bibliotecas do WebKitGTK, e o ubuntu-latest mudou de versão
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -104,7 +104,7 @@ jobs:
   e2e:
     name: Karaokê num Chrome de verdade
     # Fixo: usa o Chrome que já vem na imagem do Ubuntu 24.04
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
