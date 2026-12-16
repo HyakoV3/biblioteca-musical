@@ -55,6 +55,7 @@ jobs:
       - run: rustup toolchain install   # a versão exata de rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
         with:
+          cache-bin: false   # runner local: sem isso a action apaga o rustup de ~/.cargo/bin
           workspaces: tools/mscx2json
       - run: cargo fmt --manifest-path tools/mscx2json/Cargo.toml --check
       - run: cargo clippy --manifest-path tools/mscx2json/Cargo.toml --all-targets -- -D warnings
@@ -97,6 +98,7 @@ jobs:
       - run: rustup toolchain install   # a versão exata de rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
         with:
+          cache-bin: false   # runner local: sem isso a action apaga o rustup de ~/.cargo/bin
           workspaces: src-tauri
       # binário pronto (compilar o cargo-audit do zero passa de 30 minutos)
       - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
