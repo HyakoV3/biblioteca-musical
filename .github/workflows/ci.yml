@@ -62,7 +62,8 @@ jobs:
 
   leitor:
     name: Leitor do hinário (Rust, src-tauri)
-    # Fixo: o Tauri precisa das bibliotecas do WebKitGTK, e o ubuntu-latest mudou de versão
+    # O Tauri precisa das bibliotecas do WebKitGTK (ubuntu-24.04 no hospedado). No runner local elas já
+    # estão instaladas na máquina; o passo abaixo só tenta o apt se alguma faltar.
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
@@ -74,10 +75,16 @@ jobs:
       - name: Dependências do Tauri no Linux
         # O apt já travou sem fim nos runners do GitHub: cada tentativa tem limite de tempo e a rede tem retries.
         run: |
+          pacotes="libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev"
+          # runner local: já instalados e sem sudo sem senha, então não há o que fazer
+          if dpkg -s $pacotes >/dev/null 2>&1; then
+            echo "dependências do Tauri já instaladas"
+            exit 0
+          fi
           opcoes="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
           for tentativa in 1 2 3; do
             if sudo timeout 300 apt-get update $opcoes \
-              && sudo timeout 600 apt-get install -y $opcoes libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev; then
+              && sudo timeout 600 apt-get install -y $opcoes $pacotes; then
               exit 0
             fi
             echo "apt falhou na tentativa $tentativa; esperando para repetir"
@@ -103,7 +110,7 @@ jobs:
 
   e2e:
     name: Karaokê num Chrome de verdade
-    # Fixo: usa o Chrome que já vem na imagem do Ubuntu 24.04
+    # Usa o Chrome da máquina: vem na imagem do Ubuntu 24.04 (hospedado) e está instalado no runner local.
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
