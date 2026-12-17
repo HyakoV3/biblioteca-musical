@@ -31,7 +31,7 @@ env:
 jobs:
   android:
     name: Android (APK e AAB)
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 60
     permissions:
       contents: read
@@ -220,7 +220,7 @@ jobs:
     name: GitHub Release
     if: ${{ !cancelled() && (github.event_name == 'push' && github.ref_type == 'tag') && needs.android.result == 'success' }}
     needs: [android, ios]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 10
     permissions:
       contents: write
@@ -297,7 +297,7 @@ jobs:
     if: ${{ !cancelled() && needs.android.result == 'success' && needs.publicar.result == 'success' && (github.event_name == 'push' && github.ref_type == 'tag') && !contains(github.ref_name, '-') && vars.ENVIAR_PLAY_STORE == 'true' }}
     # Depois do `publicar`: se o GitHub Release for recusado (já existe), o AAB não segue sozinho para a Play Store e os dois canais não divergem.
     needs: [android, publicar]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
