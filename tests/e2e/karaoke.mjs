@@ -2048,7 +2048,8 @@ async function principal() {
   await dormir(200);
   await av(`history.back(); 1`);
   await dormir(700);
-  await av(`(() => { const antes = ${JSON.stringify(posicaoAntes)}; if (antes === null) localStorage.removeItem('troca.posicao'); else localStorage.setItem('troca.posicao', antes); return 1; })()`);
+  // O valor volta em base64 (nada do que foi lido entra como código na expressão).
+  await av(posicaoAntes === null ? `localStorage.removeItem('troca.posicao'); 1` : `localStorage.setItem('troca.posicao', atob('${Buffer.from(posicaoAntes, 'utf8').toString('base64')}')); 1`);
   await av(`document.getElementById('metronomo-iniciar').click(); 1`);
   await dormir(900);
   const gB = await av(`({ pressionado: document.getElementById('gravar').getAttribute('data-ativo'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, metro: document.getElementById('metronomo-iniciar').getAttribute('data-ativo') })`);
