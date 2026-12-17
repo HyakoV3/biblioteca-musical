@@ -14,7 +14,7 @@ const com = (v: string) => {
   mem["prefs.cartoes"] = v;
   return lerCartoes();
 };
-const SO_VOZES = { ajustes: false, vozes: true, instrumentos: false };
+const SO_VOZES = { ajustes: false, solo: false, vozes: true, instrumentos: false };
 
 describe("cards abertos do player", () => {
   it("padrão: só as vozes", () => {
@@ -22,11 +22,12 @@ describe("cards abertos do player", () => {
     expect(lerCartoes()).toEqual(SO_VOZES); // nada salvo
   });
 
-  it("os cards são um grupo exclusivo: vale o primeiro por prioridade (vozes, ajustes, instrumentos)", () => {
+  it("os cards são um grupo exclusivo: vale o primeiro por prioridade (vozes, solo, ajustes, instrumentos)", () => {
     expect(com('{"ajustes":true,"vozes":true,"instrumentos":true}')).toEqual(SO_VOZES);
-    expect(com('{"ajustes":true,"vozes":false,"instrumentos":true}')).toEqual({ ajustes: true, vozes: false, instrumentos: false });
-    expect(com('{"ajustes":false,"vozes":false,"instrumentos":true}')).toEqual({ ajustes: false, vozes: false, instrumentos: true });
-    expect(com('{"ajustes":false,"vozes":false,"instrumentos":false}')).toEqual({ ajustes: false, vozes: false, instrumentos: false });
+    expect(com('{"ajustes":true,"vozes":false,"instrumentos":true}')).toEqual({ ajustes: true, solo: false, vozes: false, instrumentos: false });
+    expect(com('{"ajustes":true,"solo":true,"vozes":false,"instrumentos":true}')).toEqual({ ajustes: false, solo: true, vozes: false, instrumentos: false });
+    expect(com('{"ajustes":false,"vozes":false,"instrumentos":true}')).toEqual({ ajustes: false, solo: false, vozes: false, instrumentos: true });
+    expect(com('{"ajustes":false,"vozes":false,"instrumentos":false}')).toEqual({ ajustes: false, solo: false, vozes: false, instrumentos: false });
   });
 
   it("JSON inválido ou valor que não é booleano volta ao padrão", () => {
@@ -35,8 +36,41 @@ describe("cards abertos do player", () => {
   });
 
   it("salvar e ler", () => {
-    salvarCartoes({ ajustes: true, vozes: false, instrumentos: false });
-    expect(lerCartoes()).toEqual({ ajustes: true, vozes: false, instrumentos: false });
+    salvarCartoes({ ajustes: true, solo: false, vozes: false, instrumentos: false });
+    expect(lerCartoes()).toEqual({ ajustes: true, solo: false, vozes: false, instrumentos: false });
+  });
+
+  it("o cartão \"Só a minha voz\" aberto fica lembrado e um estado antigo (sem a chave solo) lê como fechado", () => {
+    salvarCartoes({ ajustes: false, solo: true, vozes: false, instrumentos: false });
+    expect(lerCartoes().solo).toBe(true);
+    expect(com('{"ajustes":false,"vozes":true,"instrumentos":false}').solo).toBe(false);
+  });
+});
+
+describe("cartão \"Só a minha voz\" num hino de uma voz (I-67)", () => {
+  it("com solo salvo aberto e sem o cartão, vale o padrão dos demais (vozes aberta)", () => {
+    expect(com('{"ajustes":false,"solo":true,"vozes":false,"instrumentos":false}')).toEqual({ ajustes: false, solo: true, vozes: false, instrumentos: false }); // com o cartão: solo aberto
+    mem["prefs.cartoes"] = '{"ajustes":false,"solo":true,"vozes":false,"instrumentos":false}';
+    expect(lerCartoes(false)).toEqual(SO_VOZES);
+  });
+
+  it("outro cartão aberto continua valendo, e solo + outro aberto não deixa o player sem cartão", () => {
+    mem["prefs.cartoes"] = '{"ajustes":false,"solo":true,"vozes":false,"instrumentos":true}';
+    expect(lerCartoes(false)).toEqual({ ajustes: false, solo: false, vozes: false, instrumentos: true });
+  });
+
+  it("salvar sem o cartão mantém o solo que estava salvo (volta a valer num hino de várias vozes)", () => {
+    mem["prefs.cartoes"] = '{"ajustes":false,"solo":true,"vozes":false,"instrumentos":false}';
+    const c = lerCartoes(false);
+    salvarCartoes(c, false);
+    expect(JSON.parse(mem["prefs.cartoes"])).toEqual({ ajustes: false, solo: true, vozes: true, instrumentos: false });
+    // Em um hino de várias vozes, vozes e solo abertos: vale o primeiro por prioridade (vozes); o solo salvo não some do armazenamento só por ler.
+    expect(lerCartoes(true)).toEqual(SO_VOZES);
+  });
+
+  it("sem solo salvo, salvar sem o cartão não inventa um", () => {
+    salvarCartoes({ ajustes: true, solo: false, vozes: false, instrumentos: false }, false);
+    expect(JSON.parse(mem["prefs.cartoes"]).solo).toBe(false);
   });
 });
 

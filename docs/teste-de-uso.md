@@ -28,7 +28,7 @@ Para cada uma anote: **conseguiu?** (sim / com dificuldade / não), **tempo apro
 | 2 | "Ache um hino pelo título, sem saber o número." | A busca por título encontra? Ela erra por causa de acento? |
 | 3 | "Leia a letra do hino e me diga quantas estrofes ele tem." | Acha a aba **Letra**? Entende a divisão das estrofes? |
 | 4 | "Toque o hino." | Acha **Ouvir**? Estranha o som sintetizado? |
-| 5 | "Ouça só a voz do **tenor**, sem as outras." | Acha o card **Vozes** e o silenciar? Chama a voz de "Tenor" ou de outro nome? |
+| 5 | "Ouça só a voz do **tenor**, sem as outras." | Acha o card **Vozes** e o silenciar, ou o cartão **Só a minha voz** (botões Destacar | Tirar sempre à vista na linha do título; abre para escolher a voz)? Percebe que abrir um cartão fecha o outro? Chama a voz de "Tenor" ou de outro nome? |
 | 6 | "Deixe o hino mais devagar para estudar." | Acha o andamento? |
 | 7 | "Toque o hino mais agudo (ou mais grave)." | Entende **transposição**? Que nome ela usa? |
 | 8 | "No 457, ouça só a **terceira vez**, a que termina diferente." | Entende os botões **Intro, 1ª, 2ª, 3ª** e a bandeira do final? |
