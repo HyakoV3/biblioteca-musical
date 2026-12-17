@@ -4,7 +4,7 @@ name: release
 #  - Tag `vX.Y.Z` (ex.: v0.3.1): compila, confere, cria o GitHub Release com APK, AAB e SHA256SUMS
 #    (e, se a variável ENVIAR_PLAY_STORE for "true", envia o AAB das tags FINAIS à faixa interna da Play Store como rascunho; exige o segredo PLAY_SERVICE_ACCOUNT_JSON).
 #    Tag com sufixo (v0.3.1-rc1) vira pré-lançamento.
-#    O job `ios` (ios-aparelho.yml) gera o .ipa SEM assinatura, anexado ao release se ficar pronto (não segura o Android; ver docs/release-e-apk-no-github.md).
+#    Com a variável IOS_HOSPEDADO == "true", o job `ios` (ios-aparelho.yml) gera o .ipa SEM assinatura, anexado ao release se ficar pronto (sem a variável, o job fica pulado e o release sai só com APK e AAB; não segura o Android; ver docs/release-e-apk-no-github.md).
 #  - Sob demanda (Actions > release > Run workflow): compila um APK de TESTE, só como artefato do job (não cria release).
 # Segredos (Settings > Secrets and variables > Actions), todos fora do repositório:
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD   (chave de envio, obrigatórios na tag)
