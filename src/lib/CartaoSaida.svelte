@@ -43,7 +43,7 @@
   const ms = (v: number | null) => (v === null ? t("saida.nao_informa") : `${v} ms`);
   const textoDaMedida = $derived(
     medida
-      ? `${t("saida.medida_modo", { rota: t(`saida.rota_curta.${medida.rota}`), modo: t(`saida.${medida.modo}`) })} ${t("saida.medida", { taxa: medida.taxa, base: ms(medida.base), saida: ms(medida.saida) })}`
+      ? `${t("saida.medida_modo", { rota: t(`saida.rota_curta.${medida.rota}`), modo: t(`saida.${medida.modo}`) })} ${t("saida.medida", { taxa: medida.taxa, base: ms(medida.base), saida: ms(medida.saida) })}${medida.taxaPedida !== null && medida.taxaPedida !== medida.taxa ? ` ${t("saida.medida_pedida", { pedida: medida.taxaPedida })}` : ""}`
       : t("saida.sem_medida"),
   );
 </script>

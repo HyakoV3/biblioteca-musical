@@ -1,6 +1,7 @@
 // O "Versão e estado" de Ajustes (I-27): o que quem testa precisa dizer ao relatar um problema (qual APK, qual hinário, quantas partituras). A montagem do texto é PURA:
 // recebe os números já prontos e devolve as linhas, para o teste não depender dos estados do app. Nada aqui sai do aparelho: o texto só é copiado se a pessoa tocar em "Copiar".
 import type { Chave } from "./i18n/pt";
+import type { Nivel } from "./modoLeve";
 
 type Tr = (chave: Chave, params?: Record<string, string | number>) => string;
 type Plural = (base: "plural.hinos" | "plural.partituras", n: number) => string;
@@ -18,6 +19,8 @@ export type DadosDoEstado = {
   embutidas: boolean;
   /** Quantos pacotes de sons gravados estão instalados, de quantos. */
   sons: { instalados: number; total: number };
+  /** O nível de qualidade do som do hino que vale agora (a escolha da pessoa ou o padrão). */
+  nivel: Nivel;
   idioma: string;
   /** O carregamento do conteúdo falhou (o texto já traduzido) ou `null`. */
   erro: string | null;
@@ -65,6 +68,7 @@ export function linhasDoEstado(i: Textos, d: DadosDoEstado): LinhaDoEstado[] {
     linha(t("estado.hinario_apk"), oito(d.hinarioDoApk) ?? t("estado.nenhum")),
     linha(t("estado.partituras"), textoDosTons(i, d)),
     linha(t("estado.sons"), t("estado.sons_de", { n: d.sons.instalados, total: d.sons.total })),
+    linha(t("estado.qualidade_som"), t(`leve.nivel.${d.nivel}`)),
     linha(t("estado.idioma"), d.idioma),
     ...linhaDoErro(i, d.erro),
   ];

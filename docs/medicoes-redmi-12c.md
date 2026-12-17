@@ -12,7 +12,7 @@ O que medir, como e onde guardar os números do trabalho de "app leve em celular
 | LEVE-07a | #478 (mesclada) | `content-visibility: auto` nas linhas da lista | B |
 | LEVE-05a | #486 (mesclada, desde a rc33) | só o idioma escolhido carrega na abertura; os outros, sob demanda | A |
 | LEVE-05b | #493 (mesclada, desde a rc34) | smplr e fflate sob demanda (fora do pacote inicial) | A, C |
-| LEVE-08 | #615 (mesclada, desde a rc41) | **modo leve** (desligado por padrão; Ajustes o sugere com até 4 GB): o hino a 24 kHz e no máximo 2 vozes com instrumento gravado. Medir com ele **ligado e desligado** no mesmo APK | C, D, E |
+| LEVE-08 | #615 (mesclada, desde a rc41); virou 4 níveis na I-69 (em implementação, sem commit) | **qualidade do som** (antes, o "modo leve", desligado por padrão): Levíssimo 16 kHz sem gravados, **Leve 24 kHz e 2 vozes gravadas (novo padrão)**, Médio 32 kHz e 3 vozes, Alto na taxa do aparelho e sem limite. Ajustes sugere o Levíssimo com até 2 GB. **Medir os 4 níveis contra o Alto no mesmo APK antes de dar o Leve como padrão por validado** (hoje o padrão é palpite, sem medição); o limite de vozes é alavanca de memória/decodificação (cenário C), não de CPU | C, D, E |
 | LEVE-13 e 13b | #616 e #624 (mescladas, rc41 e rc42) | o Diagnóstico de som mede a memória (não muda o desempenho; ajuda a anotar) | — |
 | I-45 | #625 (mesclada, desde a rc42) | as partituras do exemplo vão comprimidas na biblioteca nativa (APK menor; cada abertura de partitura do exemplo descomprime um SVG) | — (anotar o tamanho do APK) |
 
@@ -68,7 +68,7 @@ await new Promise((ok) => { const t = db.transaction("meta", "readwrite"), l = t
 
 Sem o inspetor, dá para sentir o cenário (a lista abre sem travar, a busca acompanha a digitação) e medir só a memória por `adb` (`dumpsys meminfo`) com 1000 e 5000 registros semeados por esse mesmo script num build de depuração. Linha de base: **0.3.36**; as PRs da I-39 entram a partir do rc seguinte.
 
-O cenário D decide se vale agendar as vozes sintetizadas em janelas (LEVE-04): só se o tempo até o som passar de ~300 ms ou houver estalo. O cenário F decide o LEVE-06 (download das partituras no Rust).
+Para a qualidade do som (I-69), repita C, D e E em cada um dos 4 níveis e compare com o Alto; só então o Leve como padrão para todos passa a validado. O cenário D decide se vale agendar as vozes sintetizadas em janelas (LEVE-04): só se o tempo até o som passar de ~300 ms ou houver estalo. O cenário F decide o LEVE-06 (download das partituras no Rust).
 
 ## Resultados
 

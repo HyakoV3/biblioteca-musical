@@ -1,6 +1,6 @@
 // O contexto de áudio do sintetizador e o relógio dele (decorrido, audível, pausa). A classe `Sintetizador` (`sintetizador.ts`) herda daqui e fica só com tocar, parar e os volumes.
 import { Gravados, type InstrumentoGravado } from "./gravados";
-import { LIMITE_GRAVADOS_LEVE, modoLeveLigado } from "./modoLeve";
+import { NIVEIS, nivelAtual, type Nivel } from "./modoLeve";
 import { chaveAtual, criarContexto } from "./saidaAudio";
 import { retomarOuSuspender } from "./sintetizadorApoio";
 
@@ -12,15 +12,15 @@ export type Partida = {
   pausado?: boolean;
 };
 
-/** A chave do que vale agora: a saída e o modo de áudio, mais o modo leve (só quando ligado, para a chave de quem não o usa ficar igual à de sempre). */
-const chaveDoContexto = (leve: boolean): string => (leve ? `${chaveAtual()}:leve` : chaveAtual());
+/** A chave do que vale agora: a saída e o modo de áudio, mais o nível de qualidade do som, SEM sufixo no Alto (a chave de quem o usa fica igual à de sempre, e o contexto não se refaz à toa). */
+const chaveDoContexto = (nivel: Nivel): string => (nivel === "alto" ? chaveAtual() : `${chaveAtual()}:${nivel}`);
 
 export class ContextoDoSintetizador {
   protected ctx: AudioContext | null = null;
   /** A rota e o modo de áudio com que `ctx` nasceu: se a pessoa trocar de saída ou de modo, o contexto é refeito antes do próximo hino. */
   private chaveDoCtx = "";
-  /** O contexto atual nasceu no modo leve? */
-  private leveDoCtx = false;
+  /** O nível de qualidade do som com que o contexto atual nasceu. */
+  private nivelDoCtx: Nivel = "alto";
   protected ondas = new Map<string, PeriodicWave>();
   /** Instrumentos gravados já carregados, um por (instrumento, voz): as amostras demoram a decodificar e se reaproveitam. */
   protected reais = new Gravados();
@@ -39,27 +39,27 @@ export class ContextoDoSintetizador {
 
   /** O contexto em uso, refeito se a saída mudou e criado se ainda não há. */
   private contextoVigente(): AudioContext {
-    const leve = modoLeveLigado();
-    const chave = chaveDoContexto(leve); // ligar ou desligar o modo leve também refaz o contexto (a taxa não muda num contexto vivo)
+    const nivel = nivelAtual();
+    const chave = chaveDoContexto(nivel); // trocar entre QUAISQUER dois níveis refaz o contexto (a taxa não muda num contexto vivo): o velho é fechado e as ondas e os gravados, limpos
     if (this.ctx && chave !== this.chaveDoCtx) this.descartarContexto();
-    return this.ctx ?? this.abrirContexto({ chave, leve });
+    return this.ctx ?? this.abrirContexto({ chave, nivel });
   }
 
-  private abrirContexto({ chave, leve }: { chave: string; leve: boolean }): AudioContext {
-    this.ctx = criarContexto({ leve });
+  private abrirContexto({ chave, nivel }: { chave: string; nivel: Nivel }): AudioContext {
+    this.ctx = criarContexto({ nivel });
     this.chaveDoCtx = chave;
-    this.leveDoCtx = leve;
+    this.nivelDoCtx = nivel;
     return this.ctx;
   }
 
   /**
-   * O contexto de áudio pronto para agendar: refeito se a saída mudou, retomado (ou, com a partida pausada, suspenso). Devolve junto quantas vozes podem carregar instrumento gravado (no modo
-   * leve, `LIMITE_GRAVADOS_LEVE`; fora dele, sem limite), lido do modo com que ESTE contexto nasceu: outra chamada pode refazer o contexto durante a espera.
+   * O contexto de áudio pronto para agendar: refeito se a saída mudou, retomado (ou, com a partida pausada, suspenso). Devolve junto quantas vozes podem carregar instrumento gravado (o `limite` do nível; o Alto, sem limite),
+   * lido do nível com que ESTE contexto nasceu: outra chamada pode refazer o contexto durante a espera. O nível vale a partir do próximo agendamento (`tocar`, que também roda ao saltar na barra e ao trocar o andamento), não só no próximo hino.
    */
   protected async contextoPronto(partida: Partida): Promise<{ ctx: AudioContext; limite: number | undefined }> {
     // O contexto desta chamada fica numa constante: durante a espera (até o prazo) outra chamada pode trocar ou descartar `this.ctx`, e aqui só mexemos no que é nosso.
     const meu = this.contextoVigente();
-    const limite = this.leveDoCtx ? LIMITE_GRAVADOS_LEVE : undefined;
+    const limite = NIVEIS[this.nivelDoCtx].limite;
     const falha = await retomarOuSuspender(meu, partida);
     if (!falha) return { ctx: meu, limite };
     if (this.ctx === meu) this.descartarContexto(); // o contexto morto não serve a uma nova tentativa: o próximo "Tocar" cria outro

@@ -85,7 +85,7 @@ describe("criarContexto", () => {
     const cancelar = aoMedir(avisos);
     criarContexto();
     expect(opcoesRecebidas).toEqual([{ latencyHint: "playback" }]);
-    expect(ultimaMedida()).toEqual({ rota: "usb", modo: "estavel", taxa: 48000, base: 21, saida: 40 });
+    expect(ultimaMedida()).toEqual({ rota: "usb", modo: "estavel", taxa: 48000, base: 21, saida: 40, nivel: null, taxaPedida: null });
     expect(avisos).toHaveBeenCalledTimes(1);
     cancelar();
     criarContexto();

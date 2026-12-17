@@ -5,6 +5,7 @@ import type { Deps } from "./diagnosticoSomTeste";
 import { Gravador } from "./gravador";
 import { gravadorDoLaco } from "./diagnosticoSomGravadorDoLaco";
 import { entrarEmGravacao } from "./sessaoDeAudio";
+import { nivelAtual } from "./modoLeve";
 import { criarContexto, lerModo, rotaAtual } from "./saidaAudio";
 import { estadoDoAudio } from "./servico";
 import { iniciarMonitorDeTrims, lerMemoria } from "./servicoMemoria";
@@ -25,11 +26,15 @@ function captacaoDoApp(): Captacao {
   return { gravador: gravadorDoLaco(new Gravador()), decodificar: decodificarNoContexto, sessao };
 }
 
+const versaoDoApp = () => ({ versao: __APP_VERSAO__, commit: __APP_COMMIT__ });
+
+/** O contexto do teste do tom: o MESMO nível (e taxa) do hino, para o teste valer para o som que a pessoa ouve. */
+const contextoDoHino = () => criarContexto({ nivel: nivelAtual() });
+
 /** As dependências reais do executor (só podem ser criadas depois de um gesto da pessoa, por causa do `AudioContext`). */
 export function depsDoApp(): Deps {
-  const app = { versao: __APP_VERSAO__, commit: __APP_COMMIT__ };
   return {
-    criarContexto,
+    criarContexto: contextoDoHino,
     contextoPadrao: () => new AudioContext(),
     criarPlayer: () => new Sintetizador(), // uma instância PRÓPRIA: o player global do hino não se toca (pararia um hino pausado)
     captacao: captacaoDoApp,
@@ -40,8 +45,9 @@ export function depsDoApp(): Deps {
     memoria: lerMemoria,
     iniciarTrims: iniciarMonitorDeTrims,
     userAgent: navigator.userAgent,
-    app,
+    app: versaoDoApp(),
     modo: () => lerModo(rotaAtual()),
     rota: () => rotaAtual(),
+    nivel: nivelAtual,
   };
 }

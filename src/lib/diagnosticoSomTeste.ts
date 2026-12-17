@@ -17,6 +17,7 @@ import { abrirMicrofone, estadoDoMic, registrarAjustes } from "./diagnosticoSomM
 import { etapaDoLaco } from "./diagnosticoSomLaco";
 import { etapaDaMusica, repetirComPadrao, valeRepetir } from "./diagnosticoSomEtapas";
 import { lerLinhaDeBase } from "./diagnosticoSomMemoria";
+import { NIVEIS } from "./modoLeve";
 import { Cancelado, LEITURA_MS, TOM_MS, checar, type Controle, type Deps, type Execucao } from "./diagnosticoSomTipos";
 
 export * from "./diagnosticoSomTipos";
@@ -34,6 +35,7 @@ async function prepararContexto(x: Execucao): Promise<AudioContext> {
   const k = x.entrada.contexto;
   k.estado = estado;
   k.sampleRate = ctx.sampleRate;
+  k.taxaPedidaHz = NIVEIS[d.nivel()].taxa ?? null;
   k.baseLatencyMs = Number.isFinite(ctx.baseLatency) ? ctx.baseLatency * 1000 : null;
   k.outputLatencyMs = Number.isFinite(ctx.outputLatency) ? ctx.outputLatency * 1000 : null;
   if (estado === "running") {

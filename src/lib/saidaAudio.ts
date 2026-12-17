@@ -6,7 +6,7 @@
 //
 // Modos: "automatico" (o padrão do navegador, igual ao que o app sempre fez), "estavel" (`latencyHint: "playback"`, buffer alto), "medio"
 // (`latencyHint: "balanced"`, buffer médio) e "atraso" (`latencyHint: "interactive"`, buffer baixo). Os nomes guardados (`estavel`, `atraso`) são os de antes, para não perder a escolha de quem já tinha uma. O navegador pode tratar o `latencyHint` como um simples pedido; as medidas mostram o que valeu.
-import { TAXA_LEVE } from "./modoLeve";
+import { NIVEIS, type Nivel } from "./modoLeve";
 import { lerModo, type Modo, type Rota, rotaValida } from "./saidaAudioModos";
 import { rotaDeSaida as rotaDoAndroid } from "./servico";
 
@@ -17,11 +17,18 @@ export function opcoesDoModo(modo: Modo): AudioContextOptions {
   return modo === "estavel" ? { latencyHint: "playback" } : modo === "medio" ? { latencyHint: "balanced" } : modo === "atraso" ? { latencyHint: "interactive" } : {};
 }
 
-/** As opções do contexto do modo leve (LEVE-08): 24 kHz, e buffer alto no automático (uma escolha explícita da pessoa para a rota continua valendo). Fora do modo leve, só as do modo. */
-export function opcoesDoContexto({ modo, leve }: { modo: Modo; leve: boolean }): AudioContextOptions {
-  if (!leve) return opcoesDoModo(modo);
-  return { ...(modo === "automatico" ? { latencyHint: "playback" as const } : opcoesDoModo(modo)), sampleRate: TAXA_LEVE };
+/**
+ * As opções do contexto do hino para um nível de qualidade (I-69): a taxa do nível (o Alto não força nenhuma) e, no automático, o `latencyHint` dele; uma escolha explícita da pessoa para a rota
+ * continua valendo. Sem nível (o afinador, o metrônomo), só as do modo.
+ */
+export function opcoesDoContexto({ modo, nivel }: { modo: Modo; nivel?: Nivel }): AudioContextOptions {
+  const n = nivel ? NIVEIS[nivel] : undefined;
+  const base = modo === "automatico" && n?.hint ? { latencyHint: n.hint } : opcoesDoModo(modo);
+  return n?.taxa ? { ...base, sampleRate: n.taxa } : base;
 }
+
+/** A taxa que o nível pede, ou `null` (sem nível, ou o Alto: a do aparelho). */
+export const taxaPedida = (nivel?: Nivel): number | null => (nivel ? (NIVEIS[nivel].taxa ?? null) : null);
 
 /** A rota de saída agora. Fora do Android (ou sem a ponte), o alto-falante. */
 export function rotaAtual(): Rota {
@@ -30,7 +37,7 @@ export function rotaAtual(): Rota {
 }
 
 /** O que o último contexto criado mediu. `saida` é `null` nos aparelhos que não informam `outputLatency`. */
-export type Medida = { rota: Rota; modo: Modo; taxa: number; base: number | null; saida: number | null };
+export type Medida = { rota: Rota; modo: Modo; taxa: number; base: number | null; saida: number | null; nivel: Nivel | null; /** A taxa que o nível pediu (`null`: nenhuma). Diferente de `taxa` quando o navegador recusou ou ignorou a taxa. */ taxaPedida: number | null };
 let ultima: Medida | null = null;
 const ouvintes = new Set<() => void>();
 export const ultimaMedida = (): Medida | null => ultima;
@@ -58,9 +65,9 @@ function tentar(opcoes: AudioContextOptions): AudioContext | null {
   }
 }
 
-/** O `AudioContext` do modo; se o navegador recusar a opção (um valor que não conhece), tenta de novo sem a taxa do modo leve (mantém o modo de saída da pessoa) e só então cai no contexto padrão. */
-function contextoDoModo({ modo, leve }: { modo: Modo; leve: boolean }): AudioContext {
-  return tentar(opcoesDoContexto({ modo, leve })) ?? (leve ? tentar(opcoesDoModo(modo)) : null) ?? new AudioContext();
+/** O `AudioContext` do nível e do modo; se o navegador recusar a opção (um valor que não conhece), tenta de novo sem a taxa do nível (mantém o modo de saída da pessoa; vale para qualquer nível com taxa) e só então cai no contexto padrão. */
+function contextoDoModo({ modo, nivel }: { modo: Modo; nivel?: Nivel }): AudioContext {
+  return tentar(opcoesDoContexto({ modo, nivel })) ?? (taxaPedida(nivel) !== null ? tentar(opcoesDoModo(modo)) : null) ?? new AudioContext();
 }
 
 /** Chama um ouvinte das medidas; o erro dele fica de fora, para o contexto criado ser devolvido e o som tocar. */
@@ -74,13 +81,16 @@ function avisarOuvinte(fn: () => void): void {
 
 /**
  * Cria o AudioContext para a rota e o modo de agora e guarda as medidas dele. Um navegador que recuse a opção (um valor que não conhece) cai no
- * contexto padrão: o som nunca deixa de tocar por causa disto. `leve` (o modo leve, só o hino pede) usa 24 kHz.
+ * contexto padrão: o som nunca deixa de tocar por causa disto. `nivel` (a qualidade do som, só o hino pede) define a taxa; se a taxa que valeu (`ctx.sampleRate`) difere da pedida, a medida
+ * guarda as duas (Ajustes e o Diagnóstico as mostram) e o console avisa.
  */
-export function criarContexto({ leve = false }: { leve?: boolean } = {}): AudioContext {
+export function criarContexto({ nivel }: { nivel?: Nivel } = {}): AudioContext {
   const rota = rotaAtual();
   const modo = lerModo(rota);
-  const ctx = contextoDoModo({ modo, leve });
-  ultima = { rota, modo, taxa: ctx.sampleRate, base: ms(ctx.baseLatency), saida: ms(ctx.outputLatency) };
+  const ctx = contextoDoModo({ modo, nivel });
+  const pedida = taxaPedida(nivel);
+  if (pedida !== null && ctx.sampleRate !== pedida) console.warn(`saidaAudio: pedi ${pedida} Hz (nível ${nivel}) e o contexto veio a ${ctx.sampleRate} Hz`);
+  ultima = { rota, modo, taxa: ctx.sampleRate, base: ms(ctx.baseLatency), saida: ms(ctx.outputLatency), nivel: nivel ?? null, taxaPedida: pedida };
   ouvintes.forEach(avisarOuvinte); // quem escuta é só a tela de Ajustes
   return ctx;
 }

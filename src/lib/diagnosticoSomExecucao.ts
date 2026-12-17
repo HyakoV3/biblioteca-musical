@@ -4,7 +4,7 @@ import { veredito } from "./diagnosticoSom";
 import type { EntradaDoRelatorio } from "./diagnosticoRelatorio";
 import type { Controle, Deps, Execucao } from "./diagnosticoSomTipos";
 
-const contextoVazio = (d: Deps): EntradaDoRelatorio["contexto"] => ({ modo: d.modo(), rota: d.rota(), estado: "desconhecido", sampleRate: null, baseLatencyMs: null, outputLatencyMs: null, razaoRelogio: null, picoDoAppDb: null });
+const contextoVazio = (d: Deps): EntradaDoRelatorio["contexto"] => ({ modo: d.modo(), rota: d.rota(), nivel: d.nivel(), estado: "desconhecido", sampleRate: null, taxaPedidaHz: null, baseLatencyMs: null, outputLatencyMs: null, razaoRelogio: null, picoDoAppDb: null });
 
 const micVazio = (): EntradaDoRelatorio["mic"] => ({ estado: "pulado", permissao: null, muted: null, readyState: null, echoCancellation: null, noiseSuppression: null, autoGainControl: null, sampleRate: null, pisoRmsDb: null });
 
