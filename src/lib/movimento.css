@@ -85,6 +85,10 @@ li > a,
   .troca.arrastando {
     transition: opacity 180ms ease;
   }
+  /* Com a faixa "Gravando" à vista o botão a segue ao rolar: sem animar left e top, para a faixa não passar por cima dele durante a transição. */
+  .troca.seguindo {
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
   .troca.escondido {
     transform: translateY(1rem);
   }

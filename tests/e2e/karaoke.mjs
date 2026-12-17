@@ -2083,6 +2083,47 @@ async function principal() {
   await dormir(500);
   const gA = await av(`({ pressionado: document.getElementById('gravar').getAttribute('data-ativo'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, aviso: !!document.getElementById('gravando-aviso'), texto: document.getElementById('gravando-aviso')?.textContent.replace(/\\s+/g, ' ').trim() ?? null })`);
   confere(gA.pressionado === 'true' && gA.ativos === 1 && gA.aviso, `Gravador: trocar para outra aba NÃO para a gravação protegida pelo serviço, e o aviso "Gravando · Parar" aparece: ${JSON.stringify(gA)}`);
+  // I-49: o botão de troca rápida não pode cobrir a faixa "Gravando · Parar" (que rola com a página, no alto). Com a posição "alta" (a que cairia por baixo dela) e a gravação em curso, os
+  // retângulos do botão e da faixa não se sobrepõem em 320, 360 e 412 px de largura; a preferência guardada continua "alta" (o desvio é só da posição mostrada).
+  const posicaoAntes = await av(`localStorage.getItem('troca.posicao')`); // restaurada no fim do bloco
+  await av(`document.querySelector('a[href="/ajustes"]').click(); 1`);
+  await dormir(600);
+  await av(`document.querySelector('input[name="troca-altura"][value="alta"]').click(); 1`);
+  await dormir(200);
+  await av(`history.back(); 1`);
+  await dormir(700);
+  const retangulos = () => av(`(() => { const f = document.getElementById('gravando-aviso')?.getBoundingClientRect(); const t = document.querySelector('.troca'); const b = t?.getBoundingClientRect(); const s = t?.querySelector('button')?.getBoundingClientRect();
+    return { faixa: !!f, troca: !!b, escondido: !!t?.classList.contains('escondido'), alvo: s ? Math.round(Math.min(s.width, s.height)) : 0, guardado: localStorage.getItem('troca.posicao'),
+      desviado: !!f && !!b && b.top >= f.bottom, transicao: t ? getComputedStyle(t).transitionProperty : '',
+      sobrepoe: !!f && !!b && b.left < f.right && b.right > f.left && b.top < f.bottom && b.bottom > f.top, dentro: !!b && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth }; })()`);
+  for (const [largura, altura] of [[320, 640], [360, 800], [412, 915]]) {
+    await enviar("Emulation.setDeviceMetricsOverride", { width: largura, height: altura, deviceScaleFactor: 1, mobile: true });
+    await dormir(700);
+    const r = await retangulos();
+    confere(r.faixa && r.troca && !r.escondido && !r.sobrepoe && r.dentro && r.alvo >= 44 && /"altura":"alta"/.test(r.guardado), `I-49: com a faixa "Gravando" à vista em ${largura} px, o botão de troca rápida não a cobre, cabe na tela e mantém 44 px: ${JSON.stringify(r)}`);
+  }
+  // Celular deitado (915x412, ~57 rem): a faixa fica na coluna central e o botão na borda, então não se cruzam e o botão NÃO é empurrado para baixo da faixa.
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 915, height: 412, deviceScaleFactor: 1, mobile: true });
+  await dormir(700);
+  const trocaDeitada = await retangulos();
+  confere(trocaDeitada.faixa && trocaDeitada.troca && !trocaDeitada.sobrepoe && !trocaDeitada.desviado && trocaDeitada.dentro, `I-49: deitado (915 px) o botão não se cruza com a faixa e não é desviado à toa: ${JSON.stringify(trocaDeitada)}`);
+  // Ao rolar com a faixa à vista o botão a segue sem animar left e top (senão a faixa passaria por cima dele durante os 180 ms da transição).
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+  await dormir(700);
+  await av(`window.scrollTo(0, 20); 1`);
+  await dormir(80);
+  const rolado = await retangulos();
+  confere(rolado.troca && !rolado.sobrepoe && !/\b(top|left|all)\b/.test(rolado.transicao), `I-49: com a faixa à vista o botão não anima top e left ao rolar: ${JSON.stringify(rolado)}`);
+  await av(`window.scrollTo(0, 0); 1`);
+  await dormir(200);
+  await av(`document.querySelector('a[href="/ajustes"]').click(); 1`);
+  await dormir(600);
+  await av(`document.querySelector('input[name="troca-altura"][value="baixa"]').click(); 1`);
+  await dormir(200);
+  await av(`history.back(); 1`);
+  await dormir(700);
+  // O valor volta em base64 (nada do que foi lido entra como código na expressão).
+  await av(posicaoAntes === null ? `localStorage.removeItem('troca.posicao'); 1` : `localStorage.setItem('troca.posicao', atob('${Buffer.from(posicaoAntes, 'utf8').toString('base64')}')); 1`);
   await av(`document.getElementById('metronomo-iniciar').click(); 1`);
   await dormir(900);
   const gB = await av(`({ pressionado: document.getElementById('gravar').getAttribute('data-ativo'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, metro: document.getElementById('metronomo-iniciar').getAttribute('data-ativo') })`);
