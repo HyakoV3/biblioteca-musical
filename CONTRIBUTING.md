@@ -45,6 +45,7 @@ mudança entra por PR, sem *push* direto.
 
 - **Uma coisa por PR**, com título e descrição que digam o que mudou e **como conferir** (no aparelho, quando for o caso).
 - **Testes** para a lógica nova (Vitest em `tests/`, Rust ao lado do código). Um bug corrigido ganha o teste que o pegaria.
+- **Teste de componente** (montar um `.svelte`, clicar e conferir o DOM): `tests/componentes/Nome.svelte.test.ts`, com `// @vitest-environment jsdom` na primeira linha e `montar`/`clicar`/`desmontarTudo` de `tests/componentes/apoio.ts`; os outros testes seguem em Node.
 - **Textos da interface nos três idiomas** (português, inglês e espanhol, em `src/lib/i18n/`): o `npm run check` e o verificador de traduções
   acusam chave faltando. Ver [`docs/TRADUCOES.md`](docs/TRADUCOES.md).
 - **Acessibilidade e aparência:** alvos de toque de pelo menos 44 px (2.75rem), contraste conferido nos temas (inclusive Alto contraste), estado nunca só
