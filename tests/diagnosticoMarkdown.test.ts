@@ -43,9 +43,11 @@ describe("resultado do diagnóstico em Markdown", () => {
   });
 
   it("sem nenhum item, fica só o título e a explicação (sem lista vazia)", () => {
-    const md = resultadoEmMarkdown(t, relatorio({ nativo: null, musica: undefined }));
-    const itens = itensDoResultado(t, relatorio({ nativo: null, musica: undefined }));
-    if (!itens.length) expect(md.split("\n").some((l) => l.startsWith("- "))).toBe(false);
-    expect(md.startsWith("### ")).toBe(true);
+    // Um relatório sem nada para listar: sem dados do Android, sem música, sem laço, sem memória e sem repetição.
+    const vazio = { ...relatorio(), nativo: null, musica: null, laco: null, memoria: null, contexto: { ...relatorio().contexto, repeticaoPadrao: null } } as never;
+    expect(itensDoResultado(t, vazio)).toEqual([]);
+    const md = resultadoEmMarkdown(t, vazio);
+    expect(md.startsWith("### diag.veredito.tudo_ok")).toBe(true);
+    expect(md.split("\n").some((l) => l.startsWith("- "))).toBe(false);
   });
 });

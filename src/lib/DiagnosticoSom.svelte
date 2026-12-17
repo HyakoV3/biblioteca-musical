@@ -8,6 +8,7 @@
   import { rodarDiagnostico, type Controle, type Passo } from "./diagnosticoSomTeste";
   import type { Ouviu } from "./diagnosticoSom";
   import { resultadoEmMarkdown } from "./diagnosticoMarkdown";
+import { nomeDoVeredito } from "./diagnosticoSomTextos";
   import { emCurso } from "./gravacaoEmCurso.svelte";
   import { baixarArquivo, compartilharGravacao, podeCompartilhar } from "./compartilhar";
   import { escutaDoMicrofone } from "./escutaDoMicrofone.svelte";
@@ -170,6 +171,8 @@
 
 {#if ultimo && !rodando}
   <div class="resultado" id="diag-resultado" data-veredito={ultimo.veredito}>
+    <!-- O veredito segue sendo um título real para o leitor de tela (navegação por títulos), fora da vista: o texto visível dele é o `###` da caixa. -->
+    <h3 class="so-leitor">{nomeDoVeredito(t, ultimo.veredito)}</h3>
     <!-- O resultado em Markdown numa caixa de código, com o botão de copiar dentro dela (copia ESTE texto; o arquivo .json fica em "Ver o conteúdo do arquivo" e em Compartilhar). -->
     <div class="caixa">
       <button class="botao copiar" onclick={() => copiarTexto(markdown, t("diag.copiado"))}>{t("diag.copiar_resultado")}</button>
