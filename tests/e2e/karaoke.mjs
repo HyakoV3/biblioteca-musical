@@ -1178,7 +1178,7 @@ async function principal() {
 
   // ---- I-67: "Só a minha voz" é um cartão do acordeão do player. O modo (Destacar | Tirar) fica sempre à vista na linha do título (fora do <details>, para não pôr botão dentro do <summary>);
   // mexer nele não abre nem fecha o cartão; abrir o cartão fecha os outros (e vice-versa) e o aberto fica lembrado. Conferido a 412, 320 e 800 px. ----
-  await av("sessionStorage.removeItem('e2e-rolagem'); localStorage.removeItem('prefs.cartoes'); 1");
+  await av("sessionStorage.removeItem('e2e-rolagem'); localStorage.removeItem('prefs.cartoes'); localStorage.setItem('idioma', 'pt'); 1");
   await enviar("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   confere(await abrirHino(999), "hino 999 carregado para o cartão Só a minha voz");
   await av("document.getElementById('aba-ouvir').click(); 1");
@@ -1198,14 +1198,17 @@ async function principal() {
       semSobreposicao: !sobrepoe(g, titulo) && !sobrepoe(g, icone), mesmaLinha: g.top < titulo.bottom - 1 && g.bottom > titulo.top + 1, abaixoDoTitulo: g.top >= titulo.bottom - 1,
       alvoMin: Math.round(Math.min(...alvos.map((a) => a.height))), tituloUmaLinha: titulo.height < parseFloat(getComputedStyle(sum).fontSize) * 1.8,
       semRolagemLateral: document.documentElement.scrollWidth <= window.innerWidth, alturaDoResumo: Math.round(h.height),
-      vozes: d.querySelectorAll('.vozes button').length, estado: d.querySelector('[role=status]')?.textContent.trim() ?? null, fixadas: [...d.querySelectorAll('.vozes button[aria-pressed=true]')].length,
+      vozes: d.querySelectorAll('.vozes button').length, estado: d.querySelector('p.meta')?.textContent.trim() ?? null,
+      regiao: document.querySelector('p.so-leitor[role=status][data-solo-status]')?.textContent.trim() ?? null, regioesStatus: document.querySelectorAll('[role=status][data-solo-status]').length, statusNoCartao: d.querySelectorAll('[role=status]').length,
+      regiaoFora: !d.contains(document.querySelector('p.so-leitor[role=status][data-solo-status]')),
+      rotulosUmaLinha: [...grupo.querySelectorAll('label')].every((l) => { const t = l.querySelector('span'); const r = document.createRange(); r.selectNodeContents(t); return r.getClientRects().length === 1 && t.scrollWidth <= t.clientWidth + 1; }), fixadas: [...d.querySelectorAll('.vozes button[aria-pressed=true]')].length,
     };
   })()`);
   const abrirSolo = async (abrir) => { if ((await av(`document.querySelector('${SOLO}').open`)) !== abrir) { await av(`document.querySelector('${SOLO} summary').click(); 1`); await dormir(250); } };
   await abrirSolo(false);
   const solo412 = await estadoSolo();
   confere(!solo412.aberto && solo412.radios.join() === 'Destacar,Tirar' && solo412.nome === 'Ao tocar numa voz' && !solo412.dentroDoSummary && solo412.foraDoDetails && solo412.visivel && solo412.semSobreposicao
-    && solo412.mesmaLinha && solo412.alvoMin >= 44 && solo412.tituloUmaLinha && solo412.semRolagemLateral, `Só a minha voz fechado (412 px): uma linha com o título e os botões Destacar | Tirar, o grupo com nome, fora do summary, sem sobrepor o título nem o ícone: ${JSON.stringify(solo412)}`);
+    && solo412.abaixoDoTitulo && solo412.alvoMin >= 44 && solo412.tituloUmaLinha && solo412.semRolagemLateral, `Só a minha voz fechado (412 px): o título e, na segunda linha, os botões Destacar | Tirar, o grupo com nome, fora do summary, sem sobrepor o título nem o ícone: ${JSON.stringify(solo412)}`);
   // Mexer no modo com o cartão fechado NÃO o abre (nem fecha nenhum outro), e o modo fica marcado.
   const abertosAntes = await av(`[...document.querySelectorAll('#painel-ouvir details.cartao')].map((x) => x.open)`);
   await av(`document.querySelector('${SOLO}').parentElement.querySelector('input[value="sem"]').click(); 1`);
@@ -1225,6 +1228,14 @@ async function principal() {
   await dormir(250);
   const trocou = await estadoSolo();
   confere(trocou.aberto && trocou.marcado === 'frente' && /à frente/.test(trocou.estado ?? ''), `Só a minha voz: trocar o modo com uma voz escolhida vale na hora, sem fechar o cartão: ${JSON.stringify(trocou)}`);
+  // Com o cartão FECHADO e uma voz escolhida, trocar o modo muda o som na hora e a região role="status" (só para leitor de tela, fora do <details>) muda de texto.
+  const regiaoAntes = (await estadoSolo()).regiao;
+  await abrirSolo(false);
+  await av(`document.querySelector('${SOLO}').parentElement.querySelector('input[value="sem"]').click(); 1`);
+  await dormir(250);
+  const soloFechado = await estadoSolo();
+  confere(!soloFechado.aberto && soloFechado.regioesStatus === 1 && soloFechado.regiaoFora && soloFechado.statusNoCartao === 0 && /à frente/.test(regiaoAntes ?? '') && /sem|Sem/.test(soloFechado.regiao ?? '') && soloFechado.regiao !== regiaoAntes,
+    `Só a minha voz fechado: a região role="status" existe fora do cartão, não duplica a frase visível e muda de texto ao trocar o modo: ${JSON.stringify({ regiaoAntes, soloFechado })}`);
   // Abrir o cartão Vozes fecha este; reabrir este fecha o Vozes. A ordem de tabulação, com o cartão fechado: título (summary) e depois os botões do modo.
   await av(`document.querySelector('#painel-ouvir details.cartao:has(.vozes:not([aria-describedby])) summary')?.click(); 1`);
   await dormir(250);
@@ -1232,13 +1243,32 @@ async function principal() {
   confere(!vozesAbriu.solo && vozesAbriu.abertos === 1 && JSON.parse(vozesAbriu.salvo).solo === false && JSON.parse(vozesAbriu.salvo).vozes === true, `Só a minha voz: abrir o cartão Vozes fecha este, e o salvo acompanha: ${JSON.stringify(vozesAbriu)}`);
   const tab = await av(`(() => { const d = document.querySelector('${SOLO}'); const w = d.parentElement; const f = [...w.querySelectorAll('summary, input, button')].filter((e) => e.checkVisibility()); return f.map((e) => e.tagName === 'SUMMARY' ? 'titulo' : e.type === 'radio' ? 'modo:' + e.value : 'voz'); })()`);
   confere(tab.join() === 'titulo,modo:frente,modo:sem', `Só a minha voz fechado: a tabulação é o título e depois os botões do modo (as vozes ficam ocultas): ${tab.join()}`);
-  // Larguras: até 23.5rem (376 px) de cartão (320 e 360 px de tela) o modo desce para uma segunda linha, com o alvo de toque de 44 px; a partir de 412 px fica na linha do título.
-  for (const [largura, naLinha] of [[320, false], [360, false], [412, true], [800, true]]) {
+  // Aberto (WCAG 2.4.3): a ação passa para dentro do corpo, logo depois do título, e a ordem REAL de tabulação (Tab pressionada no Chrome) é a da tela:
+  // título, Destacar, Tirar, e só então os botões das vozes. Só uma cópia da ação existe, e ela tem nome acessível.
+  await abrirSolo(true);
+  const apertarTabSolo = async () => {
+    for (const type of ["rawKeyDown", "keyUp"]) await enviar("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 });
+    await dormir(80);
+  };
+  await av(`document.querySelector('${SOLO} summary').focus(); 1`);
+  const ordemSolo = [];
+  for (let k = 0; k < 7; k++) {
+    ordemSolo.push(await av(`(() => { const e = document.activeElement; const r = e.getBoundingClientRect(); const d = document.querySelector('${SOLO}');
+      if (!d.parentElement.contains(e)) return 'fora'; return (e.tagName === 'SUMMARY' ? 'titulo' : e.type === 'radio' ? 'modo:' + e.value : 'voz') + '@' + Math.round(r.top); })()`));
+    await apertarTabSolo();
+  }
+  const soloAbertaA11y = await av(`(() => { const d = document.querySelector('${SOLO}'); const g = d.parentElement.querySelectorAll('fieldset.modo'); return { copias: g.length, dentro: d.contains(g[0]), nome: g[0]?.getAttribute('aria-label'), rotulos: [...g[0].querySelectorAll('input')].map((i) => i.labels[0]?.textContent.trim()) }; })()`);
+  const topsSolo = ordemSolo.map((x) => Number(x.split('@')[1]));
+  confere(ordemSolo.slice(0, 2).map((x) => x.split('@')[0]).join() === 'titulo,modo:sem' && ordemSolo.slice(2, 6).every((x) => x.startsWith('voz')) && ordemSolo[6] === 'fora' && topsSolo[0] < topsSolo[1] && topsSolo[1] < topsSolo[2] && soloAbertaA11y.copias === 1 && soloAbertaA11y.dentro && soloAbertaA11y.nome === 'Ao tocar numa voz' && soloAbertaA11y.rotulos.join() === 'Destacar,Tirar',
+    `Só a minha voz aberto: a ordem real de tabulação (título, o modo marcado do grupo de rádio, depois as quatro vozes) é a da tela, com uma só cópia da ação e nome acessível: ${JSON.stringify({ ordemSolo, soloAbertaA11y })}`);
+  await abrirSolo(false);
+  // Larguras: até 26rem (416 px) de cartão (320 e 360 px de tela) o modo desce para uma segunda linha, com o alvo de toque de 44 px; a 800 px fica na linha do título.
+  for (const [largura, naLinha] of [[320, false], [360, false], [412, false], [800, true]]) {
     await enviar("Emulation.setDeviceMetricsOverride", { width: largura, height: 915, deviceScaleFactor: 1, mobile: true });
     await dormir(300);
     await abrirSolo(false);
     const e = await estadoSolo();
-    confere(e.visivel && e.semSobreposicao && e.alvoMin >= 44 && e.tituloUmaLinha && e.semRolagemLateral && e.mesmaLinha === naLinha && e.abaixoDoTitulo === !naLinha, `Só a minha voz a ${largura} px: o modo ${naLinha ? 'fica na linha do título' : 'desce para uma segunda linha'}, sem sobrepor e com alvos de 44 px: ${JSON.stringify(e)}`);
+    confere(e.visivel && e.semSobreposicao && e.alvoMin >= 44 && e.tituloUmaLinha && e.semRolagemLateral && e.rotulosUmaLinha && e.mesmaLinha === naLinha && e.abaixoDoTitulo === !naLinha, `Só a minha voz a ${largura} px: o modo ${naLinha ? 'fica na linha do título' : 'desce para uma segunda linha'}, sem sobrepor e com alvos de 44 px: ${JSON.stringify(e)}`);
     if (process.env.BM_E2E_CAPTURAS) {
       for (const aberto of [false, true]) {
         await abrirSolo(aberto);
@@ -1247,6 +1277,25 @@ async function principal() {
       }
     }
   }
+  // Os outros idiomas: "Highlight | Leave out" (en) e "Destacar | Quitar" (es) são mais longos; cada rótulo cabe numa linha, sem sobrepor, nas quatro larguras.
+  for (const idioma of ['en', 'es']) {
+    await av(`localStorage.setItem('idioma', '${idioma}'); 1`);
+    confere(await abrirHino(999), `hino 999 carregado em ${idioma} para o cartão Só a minha voz`);
+    await av("document.getElementById('aba-ouvir').click(); 1");
+    for (const largura of [320, 360, 412, 800]) {
+      await enviar("Emulation.setDeviceMetricsOverride", { width: largura, height: 915, deviceScaleFactor: 1, mobile: true });
+      await dormir(300);
+      await abrirSolo(false);
+      const e = await estadoSolo();
+      confere(e.radios.join() === (idioma === 'en' ? 'Highlight,Leave out' : 'Destacar,Quitar') && e.visivel && e.semSobreposicao && e.alvoMin >= 44 && e.tituloUmaLinha && e.semRolagemLateral && e.rotulosUmaLinha && e.mesmaLinha === (largura >= 800),
+        `Só a minha voz em ${idioma} a ${largura} px: rótulos do modo numa linha, sem sobrepor nem rolar para o lado: ${JSON.stringify(e)}`);
+      if (process.env.BM_E2E_CAPTURAS) {
+        const png = await enviar("Page.captureScreenshot", { format: "png" });
+        writeFileSync(`${process.env.BM_E2E_CAPTURAS}/solo-${idioma}-${largura}-fechado.png`, Buffer.from(png.result.data, "base64"));
+      }
+    }
+  }
+  await av("localStorage.removeItem('idioma'); 1");
   await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
   await av("localStorage.removeItem('prefs.cartoes'); 1");
 

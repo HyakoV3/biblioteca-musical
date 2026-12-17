@@ -47,6 +47,33 @@ describe("cards abertos do player", () => {
   });
 });
 
+describe("cartão \"Só a minha voz\" num hino de uma voz (I-67)", () => {
+  it("com solo salvo aberto e sem o cartão, vale o padrão dos demais (vozes aberta)", () => {
+    expect(com('{"ajustes":false,"solo":true,"vozes":false,"instrumentos":false}')).toEqual({ ajustes: false, solo: true, vozes: false, instrumentos: false }); // com o cartão: solo aberto
+    mem["prefs.cartoes"] = '{"ajustes":false,"solo":true,"vozes":false,"instrumentos":false}';
+    expect(lerCartoes(false)).toEqual(SO_VOZES);
+  });
+
+  it("outro cartão aberto continua valendo, e solo + outro aberto não deixa o player sem cartão", () => {
+    mem["prefs.cartoes"] = '{"ajustes":false,"solo":true,"vozes":false,"instrumentos":true}';
+    expect(lerCartoes(false)).toEqual({ ajustes: false, solo: false, vozes: false, instrumentos: true });
+  });
+
+  it("salvar sem o cartão mantém o solo que estava salvo (volta a valer num hino de várias vozes)", () => {
+    mem["prefs.cartoes"] = '{"ajustes":false,"solo":true,"vozes":false,"instrumentos":false}';
+    const c = lerCartoes(false);
+    salvarCartoes(c, false);
+    expect(JSON.parse(mem["prefs.cartoes"])).toEqual({ ajustes: false, solo: true, vozes: true, instrumentos: false });
+    // Em um hino de várias vozes, vozes e solo abertos: vale o primeiro por prioridade (vozes); o solo salvo não some do armazenamento só por ler.
+    expect(lerCartoes(true)).toEqual(SO_VOZES);
+  });
+
+  it("sem solo salvo, salvar sem o cartão não inventa um", () => {
+    salvarCartoes({ ajustes: true, solo: false, vozes: false, instrumentos: false }, false);
+    expect(JSON.parse(mem["prefs.cartoes"]).solo).toBe(false);
+  });
+});
+
 describe("aviso de app independente (Concordo)", () => {
   it("começa sem ciência e guarda o Concordo", () => {
     expect(lerCiente()).toBe(false);

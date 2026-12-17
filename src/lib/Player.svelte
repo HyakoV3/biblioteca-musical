@@ -124,9 +124,12 @@
 
   // Cards recolhíveis: só um fica aberto por vez (abrir um fecha os outros, para economizar tela) e o que está aberto fica
   // lembrado no aparelho. O card "Tocar" é fixo (sem ele, com a música tocando, não haveria como pausar daqui).
-  const cartoes = $state(lerCartoes());
+  // O cartão "Só a minha voz" só existe em hino de várias vozes: nos de uma voz, o `solo` salvo não conta (nem se perde).
+  // svelte-ignore state_referenced_locally
+  const comSolo = hino.vozes.length > 1;
+  const cartoes = $state(lerCartoes(comSolo));
   $effect(() => {
-    salvarCartoes({ ajustes: cartoes.ajustes, solo: cartoes.solo, vozes: cartoes.vozes, instrumentos: cartoes.instrumentos });
+    salvarCartoes({ ajustes: cartoes.ajustes, solo: cartoes.solo, vozes: cartoes.vozes, instrumentos: cartoes.instrumentos }, comSolo);
   });
 
   // Duração prevista do "hino todo" (introdução, vezes e pausas) no andamento escolhido.
@@ -267,7 +270,7 @@
   </Cartao>
 
   <!-- I-67: "Só a minha voz", um cartão do acordeão com o modo (Destacar | Tirar) sempre à vista na linha do título. Com uma voz só, não há o que destacar. -->
-  {#if hino.vozes.length > 1}
+  {#if comSolo}
     <SoMinhaVoz {hino} bind:aberto={cartoes.solo} />
   {/if}
 

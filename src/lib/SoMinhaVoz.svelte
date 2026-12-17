@@ -41,7 +41,7 @@
 
 <Cartao titulo={t("solo.titulo")} name="cartoes-ouvir" bind:aberto grade>
   {#snippet acao()}
-    <!-- O nome do grupo (que a tela não mostra) diz o sentido de Destacar e Tirar; o estado do solo é anunciado pela linha role="status" do cartão aberto. -->
+    <!-- O nome do grupo (que a tela não mostra) diz o sentido de Destacar e Tirar; o estado do solo é anunciado pela região role="status" só para leitor de tela, fora do cartão. -->
     <fieldset class="modo" aria-label={t("solo.modo")}>
       <Segmentado
         nome={id("modo-opcao")}
@@ -60,8 +60,11 @@
       <button type="button" class="botao voz" aria-pressed={cfg.solo?.voz === i} onclick={() => tocarNaVoz(i)}>{nomeVoz(v.nome)}</button>
     {/each}
   </div>
-  <p class="meta" id={id("estado")} role="status">{estado}</p>
+  <p class="meta" id={id("estado")}>{estado}</p>
 </Cartao>
+<!-- O anúncio do estado fica fora do <details>: com o cartão fechado, trocar Destacar | Tirar (com uma voz escolhida) muda o som e o leitor de tela precisa dizê-lo.
+     A frase visível do cartão aberto não é role="status", para não ser anunciada em dobro. -->
+<p class="so-leitor" role="status" data-solo-status>{estado}</p>
 
 <style>
   /* Uma fatia por voz (o `.botao` do app, com a altura de toque de 3rem); numa tela estreita (320 px) as quatro quebram em duas linhas. */
