@@ -269,7 +269,7 @@
       <button class="botao secundario" disabled={!editavel} onclick={restaurarPadrao}>{t("player.restaurar_padrao")}</button>
   </Cartao>
 
-  <!-- I-67: "Só a minha voz", um cartão do acordeão com o modo (Destacar | Tirar) sempre à vista na linha do título. Com uma voz só, não há o que destacar. -->
+  <!-- I-67: "Só a minha voz", um cartão do acordeão com o seletor (Destacar | Desligado | Omitir) sempre à vista na linha do título. Com uma voz só, não há o que destacar. -->
   {#if comSolo}
     <SoMinhaVoz {hino} bind:aberto={cartoes.solo} />
   {/if}

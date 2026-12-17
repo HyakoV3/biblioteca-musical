@@ -81,15 +81,15 @@
   .corpo.grade { display: grid; gap: 0.8rem; }
 
   /* Com ação: o envoltório é a referência da posição e do container query (só na largura). A ação fica sobre a linha do título, à esquerda do ícone
-     (0.9rem do respiro + 1.5rem (24 px) do ícone + 0.4rem do vão), com a largura de --acao-largura (padrão 12.5rem (200 px; com 11rem "Highlight | Leave out" quebrava em duas linhas)); o título reserva essa largura. */
-  .com-acao { position: relative; container-type: inline-size; --acao-largura: 12.5rem; --acao-altura: 3.4rem; }
+     (0.9rem do respiro + 1.5rem (24 px) do ícone + 0.4rem do vão), com a largura de --acao-largura (padrão 16.5rem (264 px): cabem os três botões de "Só a minha voz" nos três idiomas, o mais largo é "Desactivado"); o título reserva essa largura. */
+  .com-acao { position: relative; container-type: inline-size; --acao-largura: 16.5rem; --acao-altura: 3.4rem; }
   .acao { position: absolute; inset-block-start: 0; inset-inline-end: 2.8rem; display: flex; align-items: center; width: var(--acao-largura); height: calc(var(--acao-altura) + 0.5rem); }
   .acao > :global(*) { flex: 1; min-width: 0; }
   summary.reserva { min-height: calc(var(--acao-altura) + 0.5rem); }
   /* O espaço da ação é tirado do título (e não do padding do <summary>), para o ícone ficar na borda direita: o título termina 0.5rem antes da ação. */
   .reserva .titulo { margin-inline-end: calc(var(--acao-largura) + 0.9rem - var(--espaco)); }
   /* Estreito: a ação desce para uma segunda linha, na largura toda do cartão; o <summary> cresce para dar a altura (a primeira linha mantém os 3rem do alvo de toque). */
-  @container (max-width: 26rem) {
+  @container (max-width: 31rem) {
     .acao { inset-block-start: var(--toque); inset-inline: 0.9rem; width: auto; height: auto; }
     .reserva .titulo { margin-inline-end: 0; }
     summary.reserva { align-items: flex-start; padding-block: 0.75rem 0; min-height: calc(var(--toque) + var(--acao-altura) + 0.5rem); }
