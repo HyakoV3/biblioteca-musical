@@ -60,34 +60,68 @@ export function observarEspaco(aoMudar: (e: EspacoLivre) => void): () => void {
   };
 }
 
-/** Onde a faixa "Gravando" está agora (em rem), ou nulo se ela não está na tela. */
+/** Onde a faixa "Gravando" está agora (em rem), ou nulo se ela não existe ou está fora da tela (rolou para cima ou para baixo). */
 export function medirFaixaGravando(): FaixaGravando | null {
   const el = document.getElementById("gravando-aviso");
   if (!el) return null;
   const r = el.getBoundingClientRect();
+  if (r.height === 0 || r.bottom <= 0 || r.top >= window.innerHeight) return null;
   const rem = pxPorRem();
-  return { topo: r.top / rem, baixo: r.bottom / rem };
+  return { topo: r.top / rem, baixo: r.bottom / rem, esquerda: r.left / rem, direita: r.right / rem };
+}
+
+const mesmaFaixa = (a: FaixaGravando | null, b: FaixaGravando | null): boolean =>
+  a === b || (!!a && !!b && a.topo === b.topo && a.baixo === b.baixo && a.esquerda === b.esquerda && a.direita === b.direita);
+
+/** Um ResizeObserver que acompanha a faixa (e o `main`, que a leva de lugar): `religar` o aponta de novo para a faixa atual, que aparece e some com a gravação. */
+function observadorDeTamanho(aoMudar: () => void): { religar: () => void; parar: () => void } {
+  const ro = new ResizeObserver(aoMudar);
+  let observada: Element | null = null;
+  const religar = () => {
+    const el = document.getElementById("gravando-aviso");
+    if (el === observada) return;
+    ro.disconnect();
+    observada = el;
+    if (el) ro.observe(el);
+    const principal = document.querySelector("main");
+    if (principal) ro.observe(principal);
+  };
+  return { religar, parar: () => ro.disconnect() };
+}
+
+/** Mede a faixa (religando o observador de tamanho) e só chama `aoMudar` se o retângulo mudou desde a última vez. */
+function medidorSemRepeticao(aoMudar: (f: FaixaGravando | null) => void, religar: () => void): () => void {
+  let ultima: FaixaGravando | null = null;
+  return () => {
+    religar();
+    const f = medirFaixaGravando();
+    if (mesmaFaixa(f, ultima)) return;
+    ultima = f;
+    aoMudar(f);
+  };
 }
 
 /**
- * Chama `aoMudar` com a faixa "Gravando" já e a cada mudança: ela rola com a página, aparece e some com a gravação (mudança na árvore) e muda de altura ao quebrar o texto
- * (resize). No máximo uma vez por quadro. Devolve a função que para de observar.
+ * Chama `aoMudar` com a faixa "Gravando" já e a cada mudança de verdade (só se o retângulo mudou). Ela rola com a página (scroll), aparece e some com a gravação (mudança na árvore),
+ * e muda de tamanho ou de lugar sem rolar (o cronômetro quebrando linha, a coluna do `main` mudando de largura, a fonte): o ResizeObserver pega isso. No máximo uma medida por
+ * quadro. Devolve a função que para de observar.
  */
 export function observarFaixaGravando(aoMudar: (f: FaixaGravando | null) => void): () => void {
   let quadro = 0;
-  const agendar = () => {
+  const tamanho = observadorDeTamanho(() => agendar());
+  const medir = medidorSemRepeticao(aoMudar, tamanho.religar);
+  function agendar() {
     cancelAnimationFrame(quadro);
-    quadro = requestAnimationFrame(() => aoMudar(medirFaixaGravando()));
-  };
+    quadro = requestAnimationFrame(medir);
+  }
   const mutacoes = new MutationObserver(agendar);
   mutacoes.observe(document.body, { childList: true, subtree: true });
-  window.addEventListener("scroll", agendar, { passive: true });
-  window.addEventListener("resize", agendar);
-  aoMudar(medirFaixaGravando());
+  for (const ev of ["scroll", "resize"]) window.addEventListener(ev, agendar, { passive: true });
+  medir();
   return () => {
     cancelAnimationFrame(quadro);
     mutacoes.disconnect();
-    window.removeEventListener("scroll", agendar);
-    window.removeEventListener("resize", agendar);
+    tamanho.parar();
+    for (const ev of ["scroll", "resize"]) window.removeEventListener(ev, agendar);
   };
 }

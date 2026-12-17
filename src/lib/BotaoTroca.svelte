@@ -13,7 +13,7 @@
   import { lugarDoHino } from "./lugarDoHino.svelte";
   import { observarEspaco, observarFaixaGravando } from "./espacoLivre";
   import { maisProxima, pontoDa, posicoes, type EspacoLivre, type Ponto } from "./posicaoTroca";
-  import { pontoComFaixa, type FaixaGravando } from "./trocaFaixaGravando";
+  import { alvosComFaixa, pontoComFaixa, type FaixaGravando } from "./trocaFaixaGravando";
   import { posicaoTroca } from "./posicaoTroca.svelte";
   import { reabrirHino } from "./reabrirHino";
   import { avisoDepoisDeMudar, passoDoChip } from "./saidaDoGravador";
@@ -85,6 +85,8 @@
   // mostrada; a preferência guardada não muda e volta sozinha quando a faixa some).
   let faixa = $state<FaixaGravando | null>(null);
   $effect(() => observarFaixaGravando((f) => (faixa = f)));
+  // Os marcadores do arrasto mostram onde o botão de fato pousa (já desviado da faixa); a escolha da posição segue nas 6 posições de verdade (a preferência é {lado, altura}).
+  const alvosMostrados = $derived(espaco ? alvosComFaixa(alvos, { espaco, faixaGravando: faixa }) : alvos);
   const encaixada = $derived(espaco ? pontoComFaixa(posicaoTroca.atual, { espaco, faixaGravando: faixa }) : null);
   const ponto = $derived(arrasto ?? encaixada);
   const gesto = {
@@ -114,7 +116,7 @@
 </script>
 
 {#if destino && ponto}
-  {#if arrasto && alvo}<AlvosDaTroca {alvos} destaque={alvo} />{/if}
+  {#if arrasto && alvo}<AlvosDaTroca alvos={alvosMostrados} destaque={alvo} />{/if}
   <div
     class="troca"
     class:direita={posicaoTroca.atual.lado === "direita"}
@@ -122,6 +124,7 @@
     class:alta={posicaoTroca.atual.altura === "alta"}
     class:escondido
     class:chamando
+    class:seguindo={faixa !== null}
     class:arrastando={arrasto !== null}
     inert={escondido}
     style:left="{ponto.x}rem"
