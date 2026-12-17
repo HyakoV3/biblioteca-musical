@@ -37,6 +37,7 @@ CI (`.github/workflows/ci.yml`) has **4 required checks** to get into `main`: **
 
 - **One thing per PR**, with a title and description that say what changed and **how to check it** (on the device, when relevant).
 - **Tests** for new logic (Vitest in `tests/`, Rust next to the code). A fixed bug gets the test that would have caught it.
+- **Component test** (mount a `.svelte`, click, check the DOM): `tests/componentes/Name.svelte.test.ts`, with `// @vitest-environment jsdom` on the first line and `montar`/`clicar`/`desmontarTudo` from `tests/componentes/apoio.ts`; all other tests stay on Node.
 - **Interface texts in the three languages** (Portuguese, English and Spanish, in `src/lib/i18n/`): `npm run check` and the translation verifier flag a missing key. See [`docs/TRADUCOES.md`](docs/TRADUCOES.md).
 - **Accessibility and appearance:** touch targets of at least 44 px, contrast checked in the themes (including High contrast), state never by color alone and respect for "reduce motion". See [`docs/design-tokens.md`](docs/design-tokens.md).
 - **Up-to-date documentation:** if the change alters what the app does, adjust the `README.md` and the topic's doc in `docs/`. An implemented idea moves from [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) to [`docs/implementadas/ideias.md`](docs/implementadas/ideias.md) (index at [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md)), and whatever stayed pending goes to [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md).

@@ -37,6 +37,7 @@ El CI (`.github/workflows/ci.yml`) tiene **4 verificaciones obligatorias** para 
 
 - **Una cosa por PR**, con título y descripción que digan qué cambió y **cómo comprobarlo** (en el aparato, cuando corresponda).
 - **Pruebas** para la lógica nueva (Vitest en `tests/`, Rust junto al código). Un error corregido gana la prueba que lo habría detectado.
+- **Prueba de componente** (montar un `.svelte`, hacer clic y comprobar el DOM): `tests/componentes/Nombre.svelte.test.ts`, con `// @vitest-environment jsdom` en la primera línea y `montar`/`clicar`/`desmontarTudo` de `tests/componentes/apoio.ts`; las demás pruebas siguen en Node.
 - **Textos de la interfaz en los tres idiomas** (portugués, inglés y español, en `src/lib/i18n/`): `npm run check` y el verificador de traducciones señalan una clave faltante. Vea [`docs/TRADUCOES.md`](docs/TRADUCOES.md).
 - **Accesibilidad y apariencia:** áreas táctiles de al menos 44 px, contraste verificado en los temas (incluido Alto contraste), estado nunca solo por color y respeto por "reducir movimiento". Vea [`docs/design-tokens.md`](docs/design-tokens.md).
 - **Documentación al día:** si el cambio altera lo que hace la app, ajuste el `README.md` y el documento del tema en `docs/`. Una idea implementada sale de [`docs/roadmap-ideas.md`](docs/roadmap-ideas.md) a [`docs/implementadas/ideias.md`](docs/implementadas/ideias.md) (índice en [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md)), y lo que quedó pendiente va a [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md).
