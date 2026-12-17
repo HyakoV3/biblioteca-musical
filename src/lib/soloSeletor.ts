@@ -37,3 +37,6 @@ export function aposToqueNaVoz({ solo, memoria }: EstadoSolo, voz: number): Esta
   const novaMemoria: MemoriaSolo = { ultimo: depois?.modo ?? memoria.ultimo, preparado: null, ultimaVoz: voz };
   return { solo: depois, memoria: novaMemoria };
 }
+
+/** O atalho mudou de verdade (voz ou modo)? Sem mudança, não há o que gravar nem reaplicar no som: um toque que só atualiza a memória (Desligado sem voz, um modo só preparado) não chama `definirSolo`. */
+export const soloMudou = (antes: Solo | null | undefined, depois: Solo | null | undefined): boolean => antes?.voz !== depois?.voz || antes?.modo !== depois?.modo;

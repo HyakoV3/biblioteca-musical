@@ -5,7 +5,7 @@
   import { tipoDaVoz } from "./instrumentos";
   import { reproducao } from "./reproducao.svelte";
   import Segmentado from "./Segmentado.svelte";
-  import { aposOpcao, aposToqueNaVoz, memoriaInicial, opcaoMarcada, type EstadoSolo, type MemoriaSolo, type OpcaoSolo } from "./soloSeletor";
+  import { aposOpcao, aposToqueNaVoz, memoriaInicial, opcaoMarcada, soloMudou, type EstadoSolo, type MemoriaSolo, type OpcaoSolo } from "./soloSeletor";
 
   // I-67, "Só a minha voz": um toque numa voz a põe à frente (as outras ficam baixas) ou a tira, conforme o modo escolhido embaixo; outro toque na mesma voz
   // volta ao conjunto como estava (os mudos e volumes do cartão Vozes não mudam). Vale na hora, no sintetizado e no gravado, e fica lembrado para este hino.
@@ -26,7 +26,7 @@
   const marcado = $derived(opcaoMarcada(estadoAtual));
   const aplicar = (depois: EstadoSolo) => {
     memoria = depois.memoria;
-    reproducao.definirSolo(hino, depois.solo);
+    if (soloMudou(cfg.solo, depois.solo)) reproducao.definirSolo(hino, depois.solo); // só grava e reaplica o som quando o atalho mudou de fato
   };
 
   const nomeVoz = (nome: string) => {

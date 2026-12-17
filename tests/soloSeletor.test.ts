@@ -1,6 +1,6 @@
 // "Só a minha voz": as regras do seletor Destacar | Desligado | Omitir (o botão marcado é o estado, e Desligado lembra a voz para ser desfeito).
 import { describe, expect, it } from "vitest";
-import { aposOpcao, aposToqueNaVoz, memoriaInicial, opcaoMarcada, type EstadoSolo } from "../src/lib/soloSeletor";
+import { aposOpcao, aposToqueNaVoz, memoriaInicial, opcaoMarcada, soloMudou, type EstadoSolo } from "../src/lib/soloSeletor";
 import type { Solo } from "../src/lib/soloPorHino";
 
 /** O estado de um cartão recém-aberto, com a escolha salva `solo` (ou nenhuma). */
@@ -65,5 +65,22 @@ describe("o seletor Destacar | Desligado | Omitir lembra a voz", () => {
     const e = aposToqueNaVoz(estado(tenor), 0);
     expect(e.solo).toEqual({ voz: 0, modo: "frente" });
     expect(e.memoria.ultimaVoz).toBe(0);
+  });
+
+  it("soloMudou: só é verdadeiro quando a voz ou o modo mudam (nulo e indefinido contam como 'sem atalho')", () => {
+    expect(soloMudou(null, null)).toBe(false);
+    expect(soloMudou(undefined, null)).toBe(false);
+    expect(soloMudou(tenor, { voz: 2, modo: "frente" })).toBe(false);
+    expect(soloMudou(tenor, { voz: 2, modo: "sem" })).toBe(true);
+    expect(soloMudou(tenor, { voz: 0, modo: "frente" })).toBe(true);
+    expect(soloMudou(tenor, null)).toBe(true);
+    expect(soloMudou(null, tenor)).toBe(true);
+  });
+
+  it("os toques que só mexem na memória não mudam o atalho (Desligado sem voz, modo só preparado)", () => {
+    const e = estado(null);
+    expect(soloMudou(e.solo, aposOpcao(e, "desligado").solo)).toBe(false);
+    expect(soloMudou(e.solo, aposOpcao(e, "sem").solo)).toBe(false);
+    expect(soloMudou(tenor, aposOpcao(estado(tenor), "sem").solo)).toBe(true);
   });
 });
