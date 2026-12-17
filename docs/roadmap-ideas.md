@@ -553,7 +553,7 @@ Uma terceira etapa, **opcional**, que toca pela caixinha **sons sintetizados pel
 
 ## I-61 — Afinador: instrumentos em qualquer tonalidade, não só os quatro fixos
 
-- **Status:** anotada (sem código)
+- **Status:** feita (PR desta ideia; falta conferir no aparelho). Decisões do responsável: as 12 tonalidades; só a linha do instrumento fixado; a gaita só lê a nota. Ver "Como ficou".
 - **Origem:** sugestão recebida em 2026-12-04, repassada pelo responsável. Resumo (feito por IA, a pedido dele): a pessoa sugere que o sistema não fique limitado a quatro tipos fixos de instrumentos, como em dó ou em si bemol; que permita o cadastro ou uso de instrumentos em várias tonalidades, possivelmente nas doze. Cita a gaita como exemplo: normalmente há uma gaita específica para cada tonalidade. Na opinião dela, implementar não seria muito complexo, então seria melhor deixar a configuração mais aberta. É uma sugestão para ampliar as possibilidades, não uma exigência.
 - **Prioridade:** a definir
 
@@ -567,10 +567,16 @@ Escolher o instrumento por tonalidade (as 12) no cartão "Fixar o meu instrument
 - Parece pequeno: `notaEscrita` já só soma um número de semitons, então o tipo passa de 4 nomes para um valor de 0 a 11, mais a lista de opções e o que o cartão guarda.
 - O trabalho está no rótulo ("Si♭" sozinho engana: trombone em clave de fá, sax tenor etc.) e na gaita, que é "em Sol" porque a escala dela começa em Sol, o que **não** é transposição de partitura. A tabela de transposições e o rótulo por instrumento já estão em [`archive/ideia-detectar-nota-tocada.md`](archive/ideia-detectar-nota-tocada.md) (seção "Transposição").
 
-### Perguntas em aberto
+### Como ficou (decidido pelo responsável)
+- `Transposicao` é um número de 0 a 11 (semitons que a nota escrita fica acima da que soa, o complemento da tonalidade: Si♭ = 2, Mi♭ = 9, Fá = 7, Dó = 0); `notaEscrita` só soma, como antes, então os 4 casos antigos dão o mesmo resultado. `DESLOCAMENTO_ESCRITO` ficou como os 4 atalhos.
+- O que já estava guardado (`prefs.afinador.instrumento`) é lido e convertido (`concerto`, `si_bemol`, `mi_bemol`, `fa` ou o número); valor inválido volta a Dó. O novo valor é gravado como número.
+- Cartão "Fixar o meu instrumento": 12 botões de rádio em grade (Dó a Si, alvo de 44 px), uma linha com o Dó4 que soa e a nota (com oitava) que o instrumento lê, e a lista de exemplos só para Dó, Si♭, Mi♭ e Fá. Rótulo por tonalidade ("em Si♭"), sem prometer nomes de instrumento nas outras 8. Dó♯ e Fá♯ seguem a grafia fixa do app (não Ré♭ nem Sol♭).
+- Gaita: continua só lendo a nota; o app não diz em qual gaita tocar.
+
+### Perguntas em aberto (respondidas)
 1. O que se espera da gaita: dizer em qual gaita tocar cada hino, ou só ler a nota?
 2. As 12 tonalidades ou só as que a orquestra usa de fato?
-3. Mostrar a linha de todas ao mesmo tempo (modelo Band Toolbox) ou só a do instrumento fixado?
+3. Mostrar a linha de todas ao mesmo tempo (modelo Band Toolbox) ou só a do instrumento fixado? **Respostas:** (1) só ler a nota; (2) as 12; (3) só a do instrumento fixado.
 
 ### Impacto técnico (hipóteses)
 - `Transposicao` vira um número (semitons) em vez de quatro nomes; manter os nomes antigos como atalhos e converter o que já está guardado.

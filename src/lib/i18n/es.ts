@@ -286,6 +286,8 @@ export const es: Dicionario = {
   "afinador.lista_si_bemol": "trompeta|corneta|fliscorno|clarinete|saxo soprano|saxo tenor|clarinete bajo|bombardino/eufonio [sol]|tuba [sol]",
   "afinador.lista_mi_bemol": "saxo alto|saxo barítono|clarinete alto|genis",
   "afinador.lista_fa": "trompa|corno inglés",
+  "afinador.le": "Instrumento en {tom}: cuando suena {soa}, lee {le}. La octava de la partitura puede variar según el instrumento.",
+  "afinador.em_tom_aria": "en {tom}",
   "afinador.neste_tom": "Instrumentos en este tono",
   "afinador.clave_fa": "Clave de fa",
   "afinador.clave_sol": "Clave de sol",

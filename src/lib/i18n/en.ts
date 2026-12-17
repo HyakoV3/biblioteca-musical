@@ -286,6 +286,8 @@ export const en: Dicionario = {
   "afinador.lista_si_bemol": "trumpet|cornet|flugelhorn|clarinet|soprano sax|tenor sax|bass clarinet|euphonium/baritone horn [sol]|tuba [sol]",
   "afinador.lista_mi_bemol": "alto sax|baritone sax|alto clarinet|genis (alto horn)",
   "afinador.lista_fa": "French horn|English horn",
+  "afinador.le": "Instrument in {tom}: when {soa} sounds, it reads {le}. The octave on the part can vary by instrument.",
+  "afinador.em_tom_aria": "in {tom}",
   "afinador.neste_tom": "Instruments in this key",
   "afinador.clave_fa": "Bass clef",
   "afinador.clave_sol": "Treble clef",

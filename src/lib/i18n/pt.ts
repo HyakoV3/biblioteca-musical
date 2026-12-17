@@ -286,6 +286,8 @@ export const pt = {
   "afinador.lista_si_bemol": "trompete|cornet|fliscorne|clarinete|sax soprano|sax tenor|clarone|bombardino/eufônio [sol]|tuba [sol]",
   "afinador.lista_mi_bemol": "sax alto|sax barítono|clarinete alto|genis",
   "afinador.lista_fa": "trompa|corne inglês",
+  "afinador.le": "Instrumento em {tom}: quando soa {soa}, ele lê {le}. A oitava da partitura pode variar conforme o instrumento.",
+  "afinador.em_tom_aria": "em {tom}",
   "afinador.neste_tom": "Instrumentos neste tom",
   "afinador.clave_fa": "Clave de fá",
   "afinador.clave_sol": "Clave de sol",
