@@ -2627,7 +2627,7 @@ async function principal() {
     let arquivo = null;
     try { arquivo = JSON.parse(resultado.querySelector('.arquivo pre').textContent); } catch { /* fica null */ }
     const r = arquivo?.relatorios?.[0];
-    const apagar = resultado.querySelector(':scope > button');
+    const apagar = resultado.querySelector(':scope > button:last-of-type'); // o último botão direto é o Apagar (o Compartilhar vem antes)
     apagar.click(); await espera(50); apagar.click(); await espera(100);
     return { terminou: true, respondeu, formato: arquivo?.formato, musica: r?.musica?.resultado ?? null, laco: r?.laco?.resultado ?? null, veredito: r?.veredito ?? null, faixas: faixas.length, vivas: faixas.filter((t) => t.readyState === 'live').length, guardado: localStorage.getItem('diagnostico.relatorios') };
   })()`);
