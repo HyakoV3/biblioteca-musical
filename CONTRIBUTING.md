@@ -42,9 +42,9 @@ O CI (`.github/workflows/ci.yml`) tem **4 verificações obrigatórias** para en
 mudança entra por PR, sem *push* direto.
 
 Os jobs de **iOS** (`ios-pr`, `ios-sonda` e `ios-aparelho`) rodam num runner macOS **hospedado** pelo GitHub (consome minutos) e **não são obrigatórios**. Por isso ficam **desligados**
-(o check aparece `skipped`, neutro, e a PR não fica `UNSTABLE`), a menos que a variável do repositório `IOS_HOSPEDADO` valha `true` (ou a execução seja manual, por `workflow_dispatch`).
+(o check aparece `skipped`, neutro, e a PR não fica `UNSTABLE`), a menos que a variável do repositório `IOS_HOSPEDADO` valha `true` (ou a execução seja manual, por `workflow_dispatch`). Isso vale só para o iOS **das PRs**.
 Quem tem permissão de administrar o repositório liga com `gh variable set IOS_HOSPEDADO --body true` e desliga com `gh variable delete IOS_HOSPEDADO`. Em tag, o `.ipa` sem assinatura do release
-só sai com a variável ligada (ver [`docs/release-e-apk-no-github.md`](docs/release-e-apk-no-github.md)).
+sai sempre, com ou sem a variável (ver [`docs/release-e-apk-no-github.md`](docs/release-e-apk-no-github.md)).
 
 ## O que a PR precisa ter
 
