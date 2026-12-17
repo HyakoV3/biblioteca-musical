@@ -1084,6 +1084,47 @@ async function principal() {
   await dormir(500);
   const depoisDaCurva = await curva();
   confere(!depoisDaCurva.tem, `quando a 2ª nota começa a curva sai: ${JSON.stringify(depoisDaCurva)}`);
+  // Zoom com a curva da ligadura acesa (I-12 fase B / I-26): a folga do recorte e o raio do ponto são em unidades do desenho, então mudar a escala da tela os refaz
+  // (folga na tela = 0,3 rem + 2 px em qualquer zoom), e a curva e a nota acesa continuam inteiras dentro da folha.
+  const medidaDaCurva = () => av(`(() => {
+    const c = document.querySelector('#painel-partitura path.destaque-ligadura');
+    if (!c) return null;
+    const o = c.parentNode.querySelector('path:not([class])');
+    const r = document.querySelector('#painel-partitura clipPath rect');
+    const pt = document.querySelector('#painel-partitura circle.ponto-ligadura');
+    const escala = Math.abs(o.getScreenCTM().a);
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const b = o.getBBox();
+    const x = Number(r.getAttribute('x')), y = Number(r.getAttribute('y')), h = Number(r.getAttribute('height'));
+    const folha = document.querySelector('#painel-partitura .folha svg').getBoundingClientRect();
+    const cr = o.getBoundingClientRect();
+    const hl = document.querySelector('#painel-partitura ellipse.destaque-nota');
+    const hr = hl ? hl.getBoundingClientRect() : null;
+    return { escala, folgaNaTela: (b.x - x) * escala, esperada: rem * 0.3 + 2, raioNaTela: Number(pt.getAttribute('r')) * escala, raioEsperado: rem * 0.35,
+      cobreY: y <= b.y && y + h >= b.y + b.height,
+      curvaNaFolha: cr.left >= folha.left - 1 && cr.right <= folha.right + 1 && cr.top >= folha.top - 1 && cr.bottom <= folha.bottom + 1, haloNaFolha: !!hr && hr.width > 0 && hr.left >= folha.left - 1 && hr.right <= folha.right + 1 && hr.top >= folha.top - 1 && hr.bottom <= folha.bottom + 1 };
+  })()`);
+  const clicarZoom = async (acao) => { await av(`document.querySelector('#painel-partitura .controle-tamanho [data-acao=${acao}]').click(); 1`); await dormir(500); };
+  await clicarZoom("padrao");
+  await buscar(".mini .busca-entrada", 0);
+  await dormir(300);
+  await av("document.querySelector('.mini .acao').click(); 1"); // toca até a luz entrar na curva e pausa com ela acesa
+  for (let i = 0; i < 40 && !((await curva()).largura > 0); i++) await dormir(30);
+  await av("document.querySelector('.mini .acao').click(); 1"); // pausa
+  await dormir(300);
+  confere((await curva()).tem, "zoom com a ligadura acesa: a curva fica acesa na pausa, pronta para o zoom");
+  const zoomsCurva = [];
+  for (const acao of ["padrao", "mais", "mais", "menos", "menos", "menos", "menos", "padrao"]) {
+    if (acao !== "padrao" || zoomsCurva.length) await clicarZoom(acao);
+    zoomsCurva.push({ acao, ...(await medidaDaCurva()) });
+  }
+  const todasMedidas = zoomsCurva.every((z) => z.escala > 0 && Math.abs(z.folgaNaTela - z.esperada) < 0.5 && Math.abs(z.raioNaTela - z.raioEsperado) < 0.5);
+  confere(todasMedidas, `zoom com a ligadura acesa: a folga e o raio do ponto são refeitos e valem o mesmo na tela em todo zoom: ${JSON.stringify(zoomsCurva.map((z) => [z.acao, +z.escala.toFixed(2), +z.folgaNaTela.toFixed(2), +z.raioNaTela.toFixed(2)]))}`);
+  const escalas = new Set(zoomsCurva.map((z) => z.escala.toFixed(2)));
+  confere(escalas.size >= 4, `zoom com a ligadura acesa: o zoom mudou de fato a escala do desenho (${[...escalas].join(", ")})`);
+  confere(zoomsCurva.every((z) => z.cobreY && z.curvaNaFolha && z.haloNaFolha), `zoom com a ligadura acesa: o recorte cobre a curva na vertical e a curva e o halo da nota ficam dentro da folha: ${JSON.stringify(zoomsCurva.map((z) => [z.cobreY, z.curvaNaFolha, z.haloNaFolha]))}`);
+  const aindaAcesa = await halos();
+  confere(aindaAcesa.ids.length >= 1 && aindaAcesa.ids.includes("m0n0"), `zoom com a ligadura acesa: a nota acesa continua a mesma depois de mexer no zoom: ${JSON.stringify(aindaAcesa.ids)}`);
   // pausado, o halo não anda
   await buscar(".mini .busca-entrada", 2);
   await dormir(500);
