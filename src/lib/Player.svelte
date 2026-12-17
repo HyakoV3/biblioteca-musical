@@ -126,7 +126,7 @@
   // lembrado no aparelho. O card "Tocar" é fixo (sem ele, com a música tocando, não haveria como pausar daqui).
   const cartoes = $state(lerCartoes());
   $effect(() => {
-    salvarCartoes({ ajustes: cartoes.ajustes, vozes: cartoes.vozes, instrumentos: cartoes.instrumentos });
+    salvarCartoes({ ajustes: cartoes.ajustes, solo: cartoes.solo, vozes: cartoes.vozes, instrumentos: cartoes.instrumentos });
   });
 
   // Duração prevista do "hino todo" (introdução, vezes e pausas) no andamento escolhido.
@@ -266,9 +266,9 @@
       <button class="botao secundario" disabled={!editavel} onclick={restaurarPadrao}>{t("player.restaurar_padrao")}</button>
   </Cartao>
 
-  <!-- I-67: o atalho "Só a minha voz", à vista (sem abrir o cartão Vozes). Com uma voz só, não há o que destacar. -->
+  <!-- I-67: "Só a minha voz", um cartão do acordeão com o modo (Destacar | Tirar) sempre à vista na linha do título. Com uma voz só, não há o que destacar. -->
   {#if hino.vozes.length > 1}
-    <SoMinhaVoz {hino} />
+    <SoMinhaVoz {hino} bind:aberto={cartoes.solo} />
   {/if}
 
   <!-- Card 3: vozes. Mixer: cada voz tem dois controles distintos. Interruptor = liga/desliga a voz;

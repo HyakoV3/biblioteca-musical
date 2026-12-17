@@ -3,12 +3,12 @@
 import { gravarJson, lerJson } from "./armazenamento";
 
 /** Quais cards do player ficam abertos. O card "Tocar" é fixo e não entra aqui. */
-export type Cartoes = { ajustes: boolean; vozes: boolean; instrumentos: boolean };
+export type Cartoes = { ajustes: boolean; solo: boolean; vozes: boolean; instrumentos: boolean };
 
 const CHAVE_CARTOES = "prefs.cartoes";
 
 /** Padrão: só as vozes (volume e silenciar, que se usa tocando) ficam abertas. Só um card fica aberto por vez. */
-export const cartoesPadrao = (): Cartoes => ({ ajustes: false, vozes: true, instrumentos: false });
+export const cartoesPadrao = (): Cartoes => ({ ajustes: false, solo: false, vozes: true, instrumentos: false });
 
 /** Copia para `alvo` os campos booleanos que `salvo` traz com o mesmo nome; o resto (e um `salvo` que não é objeto) é ignorado. */
 function aplicarBooleanos<T extends Record<string, boolean>>(alvo: T, salvo: unknown): void {
@@ -22,10 +22,10 @@ function aplicarBooleanos<T extends Record<string, boolean>>(alvo: T, salvo: unk
 
 /**
  * Os cards são um grupo exclusivo: se o salvo tiver mais de um aberto (de uma versão anterior), vale o primeiro por
- * prioridade (vozes, andamento e tom, instrumentos). Nenhum aberto é permitido.
+ * prioridade (vozes, só a minha voz, andamento e tom, instrumentos). Nenhum aberto é permitido.
  */
 function deixarUmAberto(c: Cartoes): void {
-  const ordem: (keyof Cartoes)[] = ["vozes", "ajustes", "instrumentos"];
+  const ordem: (keyof Cartoes)[] = ["vozes", "solo", "ajustes", "instrumentos"];
   const primeiro = ordem.find((k) => c[k]);
   for (const k of ordem) c[k] = k === primeiro;
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Hino } from "./biblioteca.svelte";
+  import Cartao from "./Cartao.svelte";
   import { i18n } from "#lib/i18n/index.svelte";
   import { tipoDaVoz } from "./instrumentos";
   import { reproducao } from "./reproducao.svelte";
@@ -8,8 +9,10 @@
 
   // I-67, "Só a minha voz": um toque numa voz a põe à frente (as outras ficam baixas) ou a tira, conforme o modo escolhido embaixo; outro toque na mesma voz
   // volta ao conjunto como estava (os mudos e volumes do cartão Vozes não mudam). Vale na hora, no sintetizado e no gravado, e fica lembrado para este hino.
-  // À vista, sem abrir o cartão Vozes (que é recolhível). O miniplayer não tem o atalho.
-  let { hino }: { hino: Hino } = $props();
+  // É um cartão do acordeão do player (`name="cartoes-ouvir"`, como Ajustes, Vozes e Instrumentos: abrir um fecha os outros). Fechado, é uma linha: o título e,
+  // sempre à vista, o modo (Destacar | Tirar, o snippet `acao` do Cartao, fora do <details>); mexer no modo não abre nem fecha o cartão. Aberto, traz os botões das
+  // vozes e a frase de estado. O miniplayer não tem o atalho.
+  let { hino, aberto = $bindable(false) }: { hino: Hino; aberto?: boolean } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
   // O pai recria o Player (e este bloco) a cada hino com {#key}.
@@ -36,17 +39,10 @@
   const id = (parte: string) => `solo-${parte}-${hino.numero}`;
 </script>
 
-<section class="cartao" aria-labelledby={id("titulo")}>
-  <div class="corpo">
-    <h2 class="titulo" id={id("titulo")}>{t("solo.titulo")}</h2>
-    <!-- Botões de alternar (aria-pressed): o nome é o da voz, e o título do bloco dá o sentido. -->
-    <div class="vozes" role="group" aria-labelledby={id("titulo")} aria-describedby={id("estado")}>
-      {#each hino.vozes as v, i}
-        <button type="button" class="botao voz" aria-pressed={cfg.solo?.voz === i} onclick={() => tocarNaVoz(i)}>{nomeVoz(v.nome)}</button>
-      {/each}
-    </div>
-    <p class="rotulo-grupo" id={id("modo")}>{t("solo.modo")}</p>
-    <fieldset class="grupo-segmentado" aria-labelledby={id("modo")}>
+<Cartao titulo={t("solo.titulo")} name="cartoes-ouvir" bind:aberto grade>
+  {#snippet acao()}
+    <!-- O nome do grupo (que a tela não mostra) diz o sentido de Destacar e Tirar; o estado do solo é anunciado pela linha role="status" do cartão aberto. -->
+    <fieldset class="modo" aria-label={t("solo.modo")}>
       <Segmentado
         nome={id("modo-opcao")}
         valor={modo}
@@ -57,17 +53,23 @@
         aoEscolher={escolherModo}
       />
     </fieldset>
-    <p class="meta" id={id("estado")} role="status">{estado}</p>
+  {/snippet}
+  <!-- Botões de alternar (aria-pressed): o nome é o da voz, e o título do cartão dá o sentido. -->
+  <div class="vozes" role="group" aria-label={t("solo.titulo")} aria-describedby={id("estado")}>
+    {#each hino.vozes as v, i}
+      <button type="button" class="botao voz" aria-pressed={cfg.solo?.voz === i} onclick={() => tocarNaVoz(i)}>{nomeVoz(v.nome)}</button>
+    {/each}
   </div>
-</section>
+  <p class="meta" id={id("estado")} role="status">{estado}</p>
+</Cartao>
 
 <style>
-  .corpo { display: grid; gap: 0.6rem; padding: 0.9rem; }
-  .titulo { margin: 0; font-size: 1rem; font-weight: 600; }
   /* Uma fatia por voz (o `.botao` do app, com a altura de toque de 3rem); numa tela estreita (320 px) as quatro quebram em duas linhas. */
   .vozes { display: flex; flex-wrap: wrap; gap: var(--espaco-p); }
   .voz { flex: 1 1 5.5rem; padding: 0 0.5rem; overflow-wrap: anywhere; font-weight: 600; }
   /* A voz escolhida: preenchida e com anel (o contorno muda, não só a cor). 0.125rem (2 px). */
   .voz[aria-pressed="true"] { background: var(--acento); color: var(--acento-texto); box-shadow: 0 0 0 0.125rem var(--ouro-linha); }
-  .meta, .rotulo-grupo { margin: 0; }
+  .meta { margin: 0; }
+  /* O fieldset sem moldura nem respiro: só dá o nome ao grupo Destacar | Tirar. */
+  .modo { margin: 0; padding: 0; border: 0; min-width: 0; }
 </style>
