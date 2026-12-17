@@ -7,7 +7,8 @@
   import { depsDoApp } from "./diagnosticoSomDeps";
   import { rodarDiagnostico, type Controle, type Passo } from "./diagnosticoSomTeste";
   import type { Ouviu } from "./diagnosticoSom";
-  import { descDoVeredito, nomeDaSaida, nomeDoVeredito, textoDasNotas, textoDoLaco, textosDaMemoria } from "./diagnosticoSomTextos";
+  import { resultadoEmMarkdown } from "./diagnosticoMarkdown";
+import { nomeDoVeredito } from "./diagnosticoSomTextos";
   import { emCurso } from "./gravacaoEmCurso.svelte";
   import { baixarArquivo, compartilharGravacao, podeCompartilhar } from "./compartilhar";
   import { escutaDoMicrofone } from "./escutaDoMicrofone.svelte";
@@ -33,6 +34,7 @@
   let info = $state(false);
 
   const ultimo = $derived(relatorios[0] ?? null);
+  const markdown = $derived(ultimo ? resultadoEmMarkdown(t, ultimo) : "");
   const bloqueio = $derived<"gravando" | "escuta" | "hino" | "metronomo" | null>(
     emCurso.gravando ? "gravando" : escutaDoMicrofone.ouvindo ? "escuta" : est.estado === "tocando" ? "hino" : metronomo.ligado ? "metronomo" : null,
   );
@@ -115,11 +117,11 @@
     }
   }
 
-  async function copiar() {
+  async function copiarTexto(conteudo: string, ok: string) {
     aviso = null;
     try {
-      await navigator.clipboard.writeText(texto());
-      avisar("sucesso", t("diag.copiado"));
+      await navigator.clipboard.writeText(conteudo);
+      avisar("sucesso", ok);
     } catch {
       avisar("erro", t("diag.erro_copiar"));
     }
@@ -169,35 +171,23 @@
 
 {#if ultimo && !rodando}
   <div class="resultado" id="diag-resultado" data-veredito={ultimo.veredito}>
-    <h3 class="titulo-resultado">{nomeDoVeredito(t, ultimo.veredito)}</h3>
-    <p class="meta">{descDoVeredito(t, ultimo)}</p>
-    <ul class="detalhes">
-      {#if ultimo.nativo?.volumeMidia !== null && ultimo.nativo?.volumeMidia !== undefined && ultimo.nativo.volumeMaximo}
-        <li>{t("diag.det_volume", { v: ultimo.nativo.volumeMidia, max: ultimo.nativo.volumeMaximo })}</li>
-      {/if}
-      {#if ultimo.nativo?.mudo}<li>{t("diag.det_mudo")}</li>{/if}
-      {#if ultimo.nativo && ultimo.nativo.saidas.length}<li>{t("diag.det_saidas", { lista: ultimo.nativo.saidas.map((x) => nomeDaSaida(t, x)).join(", ") })}</li>{/if}
-      {#if ultimo.musica && (ultimo.musica.resultado === "detectada" || ultimo.musica.resultado === "parcial" || ultimo.musica.resultado === "nao")}
-        <li>{t("diag.det_musica", { x: ultimo.musica.detectadas ?? 0, y: ultimo.musica.validas ?? 0 })}</li>
-      {:else if ultimo.musica?.resultado === "erro"}
-        <li>{t("diag.det_musica_erro")}</li>
-      {:else if ultimo.musica?.resultado === "inconclusivo"}
-        <li>{t(ultimo.musica.erro === "interrompido" ? "diag.det_musica_interrompida" : "diag.det_musica_inconclusiva")}</li>
-      {/if}
-      {#if ultimo.laco && textoDoLaco(t, ultimo.laco)}<li>{textoDoLaco(t, ultimo.laco)}</li>{/if}
-      {#if ultimo.laco && textoDasNotas(t, ultimo.laco)}<li>{textoDasNotas(t, ultimo.laco)}</li>{/if}
-      {#if ultimo.laco?.formato}<li>{t("diag.det_laco_formato", { formato: ultimo.laco.formato })}</li>{/if}
-      {#each textosDaMemoria(t, ultimo) as linha (linha)}<li>{linha}</li>{/each}
-      {#if ultimo.contexto.repeticaoPadrao === "detectado"}<li>{t("diag.det_repeticao")}</li>{/if}
-    </ul>
-    <p class="meta">{t("diag.privacidade")} {t("diag.privacidade_memoria")}</p>
-    <div class="acoes">
-      <button class="botao primario" onclick={compartilhar}>{t("diag.compartilhar")}</button>
-      <button class="botao" onclick={copiar}>{t("diag.copiar")}</button>
+    <!-- O veredito segue sendo um título real para o leitor de tela (navegação por títulos), fora da vista: o texto visível dele é o `###` da caixa. -->
+    <h3 class="so-leitor">{nomeDoVeredito(t, ultimo.veredito)}</h3>
+    <!-- O resultado em Markdown numa caixa de código, com o botão de copiar dentro dela (copia ESTE texto; o arquivo .json fica em "Ver o conteúdo do arquivo" e em Compartilhar). -->
+    <div class="caixa">
+      <button class="botao copiar" onclick={() => copiarTexto(markdown, t("diag.copiado"))}>{t("diag.copiar_resultado")}</button>
+      <!-- Rola por dentro (altura limitada): precisa de foco por teclado para quem não usa toque ou mouse. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <pre class="md" id="diag-markdown" role="region" tabindex="0" aria-label={t("diag.resultado_aria")}>{markdown}</pre>
     </div>
+    <p class="meta">{t("diag.privacidade")} {t("diag.privacidade_memoria")}</p>
+    <button class="botao primario largo" onclick={compartilhar}>{t("diag.compartilhar")}</button>
     <details class="arquivo" bind:open={verArquivo}>
       <summary>{t("diag.ver")}</summary>
-      {#if verArquivo}<pre>{texto()}</pre>{/if}
+      {#if verArquivo}
+        <pre>{texto()}</pre>
+        <button class="botao largo" onclick={() => copiarTexto(texto(), t("diag.copiado"))}>{t("diag.copiar_arquivo")}</button>
+      {/if}
     </details>
     <button class="botao" class:perigo={apagando} onclick={apagar}>{apagando ? t("diag.apagar_confirma") : t("diag.apagar")}</button>
   </div>
@@ -215,10 +205,10 @@
   .resposta { display: flex; gap: var(--espaco); flex-wrap: wrap; }
   .resposta .botao { flex: 1; }
   .resultado { margin-top: var(--espaco-g); display: flex; flex-direction: column; gap: var(--espaco); }
-  .titulo-resultado { margin: 0; font-size: 1.05rem; }
-  .detalhes { margin: 0; padding-inline-start: 1.1rem; color: var(--suave); font-size: 0.9rem; }
-  .acoes { display: flex; gap: var(--espaco); flex-wrap: wrap; }
-  .acoes .botao { flex: 1; }
+  /* A caixa de código com o resultado em Markdown e o botão de copiar no topo, dentro dela. A altura é limitada (rola por dentro) e o texto quebra, como o arquivo .json. */
+  .caixa { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.5rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); }
+  .copiar { align-self: flex-end; }
+  .md { margin: 0; max-height: 16rem; overflow: auto; overscroll-behavior: contain; font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
   .arquivo summary { cursor: pointer; min-height: var(--toque-minimo); display: flex; align-items: center; color: var(--suave); }
   .arquivo pre { margin: 0; max-height: 14rem; overflow: auto; overscroll-behavior: contain; font-size: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.5rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); }
 </style>
