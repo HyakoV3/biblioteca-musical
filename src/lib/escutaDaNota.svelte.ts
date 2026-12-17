@@ -6,7 +6,10 @@ import type { Bruta, Estado } from "./detector";
 import { criarEscuta, type Escuta } from "./escuta";
 import { emCurso } from "./gravacaoEmCurso.svelte";
 import { gravacaoTocando } from "./gravacaoTocando.svelte";
+import { metronomo } from "./metronomo.svelte";
+import { devePararMetronomoAoOuvir } from "./metronomoAoOuvir";
 import { reproducao } from "./reproducao.svelte";
+import { foneConectado } from "./servico";
 import type { Suave } from "./suavizador";
 
 const SEM_SOM_MAX_MS = 120_000;
@@ -20,6 +23,8 @@ export class EscutaDaNota {
   /** A zona da faixa (I-50), com histerese, do valor CALMO (o da palavra), nunca do que move a bola. Nula sem leitura. */
   zona = $state<Zona | null>(null);
   erro = $state<"negada" | "sem_microfone" | "falhou" | "gravando" | null>(null);
+  /** O metrônomo parou porque a escuta ligou sem fone (a tela avisa; some ao parar de ouvir). */
+  metronomoParou = $state(false);
   private ultimoSom = 0;
   private tentativa = 0;
 
@@ -37,6 +42,7 @@ export class EscutaDaNota {
     this.estado = { tipo: "silencio" };
     this.suave = null;
     this.zona = null;
+    this.metronomoParou = false;
     this.dono.definirOuvindo(false);
   }
 
@@ -58,6 +64,9 @@ export class EscutaDaNota {
   private preparar(): void {
     reproducao.parar();
     gravacaoTocando.parar();
+    // Sem fone, o clique entraria no microfone: o metrônomo para (e não volta sozinho ao parar de ouvir). Com fone, segue.
+    this.metronomoParou = devePararMetronomoAoOuvir({ metronomoLigado: metronomo.ligado, temFone: foneConectado() });
+    if (this.metronomoParou) metronomo.parar();
     this.dono.aoComecar();
     this.calma.reiniciar();
     this.ultimoSom = performance.now();

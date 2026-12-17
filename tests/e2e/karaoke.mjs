@@ -1886,6 +1886,39 @@ async function principal() {
   // O gancho que conta os microfones abertos e permite atrasar ou mudar o microfone do teste; recarregar a página o perde, então é reinstalado a cada recarga.
   const instalarGanchoDoMicrofone = () => av(`window.__microfones = []; const pedir = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async (c) => { window.__pedido = c; await new Promise((r) => setTimeout(r, window.__atrasoMic ?? 0)); let f = await pedir(c); if (window.__micMudo) { f.getTracks().forEach((t) => t.stop()); const ctx = new AudioContext(); f = ctx.createMediaStreamDestination().stream; } f.getTracks().forEach((t) => window.__microfones.push(t)); return f; }; 1`);
   await instalarGanchoDoMicrofone();
+  // Afinador que ouve (I-32): "Ouvir" liga o microfone (o do teste é falso) e, sem fone (o teste não tem a ponte do Android), para o metrônomo; parar de ouvir não o religa.
+  await av(`document.getElementById('aba-metronomo').click(); 1`);
+  await dormir(300);
+  await av(`document.getElementById('metronomo-iniciar').click(); 1`);
+  await dormir(600);
+  const metroAntesDeOuvir = await av(`document.getElementById('metronomo-iniciar').getAttribute('data-ativo')`);
+  await av(`document.getElementById('aba-afinador').click(); 1`);
+  await dormir(400);
+  await av(`document.querySelector('#painel-afinador button.ouvir').click(); 1`);
+  await dormir(1200);
+  const ouvindoAgora = await av(`({ ouvindo: document.querySelector('#painel-afinador button.ouvir').getAttribute('data-ativo'), microfones: window.__microfones.filter((t) => t.readyState === 'live').length, aviso: document.querySelector('#painel-afinador .aviso:not(.erro)')?.textContent.trim() ?? null, erro: !!document.querySelector('#painel-afinador .aviso.erro') })`);
+  const cliquesAoOuvir = await av(`window.__cliques.length`);
+  await dormir(1000);
+  const cliquesDepois = await av(`window.__cliques.length`);
+  confere(metroAntesDeOuvir === 'true' && ouvindoAgora.ouvindo === 'true' && ouvindoAgora.microfones === 1 && !ouvindoAgora.erro && !!ouvindoAgora.aviso && cliquesDepois === cliquesAoOuvir, `Afinador: "Ouvir" sem fone liga a escuta, para o metrônomo e avisa; nenhum clique novo (${cliquesAoOuvir} → ${cliquesDepois}): ${JSON.stringify({ metroAntesDeOuvir, ...ouvindoAgora })}`);
+  await av(`document.getElementById('aba-metronomo').click(); 1`);
+  await dormir(300);
+  const metroParado = await av(`document.getElementById('metronomo-iniciar').getAttribute('data-ativo')`);
+  confere(metroParado === 'false', `Afinador: o metrônomo aparece parado na aba dele depois de ouvir sem fone: ${metroParado}`);
+  await av(`document.getElementById('aba-afinador').click(); 1`);
+  await dormir(300);
+  // Sair da aba já soltou o microfone; ouve de novo (agora sem metrônomo, então sem aviso) e desliga pelo botão.
+  await av(`document.querySelector('#painel-afinador button.ouvir').click(); 1`);
+  await dormir(800);
+  await av(`document.querySelector('#painel-afinador button.ouvir').click(); 1`); // desliga o "Ouvir"
+  await dormir(800);
+  const depoisDeOuvir = await av(`({ ouvindo: document.querySelector('#painel-afinador button.ouvir').getAttribute('data-ativo'), microfones: window.__microfones.filter((t) => t.readyState === 'live').length, aviso: !!document.querySelector('#painel-afinador .aviso:not(.erro)') })`);
+  await av(`document.getElementById('aba-metronomo').click(); 1`);
+  await dormir(300);
+  depoisDeOuvir.metro = await av(`document.getElementById('metronomo-iniciar').getAttribute('data-ativo')`);
+  confere(depoisDeOuvir.ouvindo === 'false' && depoisDeOuvir.microfones === 0 && !depoisDeOuvir.aviso && depoisDeOuvir.metro === 'false', `Afinador: parar de ouvir solta o microfone, some com o aviso e NÃO religa o metrônomo: ${JSON.stringify(depoisDeOuvir)}`);
+  await av(`document.getElementById('aba-gravador').click(); 1`); // volta à aba do Gravador, onde o bloco seguinte começa
+  await dormir(400);
   const g0 = await estadoGravador();
   confere(g0.pressionado === "false" && g0.audio === false && g0.erro === false, `Gravador: começa parado, sem gravação e sem erro: ${JSON.stringify(g0)}`);
   await av(`document.getElementById('gravar').click(); 1`);

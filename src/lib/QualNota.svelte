@@ -121,6 +121,7 @@
     {ouvindo ? t("audio.parar") : t("afinador.ouvir")}
   </button>
   {#if escuta.erro}<Aviso tipo="erro">{t(`afinador.erro_${escuta.erro}`)}</Aviso>{/if}
+  {#if escuta.metronomoParou}<Aviso>{t("afinador.metronomo_parou")}</Aviso>{/if}
 
   {#if ouvindo}
     <div class="leitura" class:esmaecida={escuta.estado.tipo !== "nota"}>
