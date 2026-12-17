@@ -2,6 +2,7 @@
 // direita conforme a primeira nota soa. Só mexe no DOM que recebe; quem guarda o que está aceso é o `Partitura.svelte`.
 import { alturaEm, progressoDaCurva, type NotaDoDesenho } from "./notas";
 import { elemento, medirCaixa } from "./partituraDestaque";
+import { medidasDaLuz } from "./partituraFolga";
 
 type Ponto = { x: number; y: number };
 type Bordas = [Ponto[], Ponto[]];
@@ -35,13 +36,12 @@ function escalaDaTela(original: SVGPathElement): number {
 function ajustarEscala(c: CurvaAcesa) {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const escala = escalaDaTela(c.original);
-  const folga = (rem * 0.3 + 2) / escala;
-  c.escala = escala;
-  c.largura = c.caixa.width + folga * 2;
-  c.recorte.setAttribute("x", String(c.caixa.x - folga));
-  c.recorte.setAttribute("y", String(c.caixa.y - folga * 2));
-  c.recorte.setAttribute("height", String(c.caixa.height + folga * 4));
-  c.ponto.setAttribute("r", String((rem * 0.35) / escala));
+  const m = medidasDaLuz(c.caixa, escala, rem);
+  [c.escala, c.largura] = [escala, m.largura];
+  c.recorte.setAttribute("x", String(m.x));
+  c.recorte.setAttribute("y", String(m.y));
+  c.recorte.setAttribute("height", String(m.altura));
+  c.ponto.setAttribute("r", String(m.raio));
 }
 
 /** O comprimento da 1ª curva de Bézier do traçado (a borda de ida da ligadura), ou nulo se o traçado não tem duas curvas. Mede um traçado de teste só com ela. */

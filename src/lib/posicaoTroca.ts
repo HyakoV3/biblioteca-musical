@@ -48,10 +48,15 @@ export function normalizarPosicao(valor: unknown): Posicao {
   };
 }
 
+/** Os limites de cima e de baixo (y, em rem) em que o botão cabe no espaço livre. */
+export const limitesDeY = (e: EspacoLivre): { minY: number; maxY: number } => {
+  const minY = e.topo + FOLGA_BORDA;
+  return { minY, maxY: Math.max(minY, e.altura - e.baixo - FOLGA_BORDA - TAMANHO_BOTAO) };
+};
+
 /** As 6 posições de encaixe para o espaço dado. As 3 alturas se distribuem entre o fim do cabeçalho e o começo das barras de baixo; se o espaço for pequeno demais, colapsam na mesma altura. */
 export function posicoes(e: EspacoLivre): Alvo[] {
-  const minY = e.topo + FOLGA_BORDA;
-  const maxY = Math.max(minY, e.altura - e.baixo - FOLGA_BORDA - TAMANHO_BOTAO);
+  const { minY, maxY } = limitesDeY(e);
   const esquerda = e.esquerda + FOLGA_BORDA;
   const direita = Math.max(esquerda, e.largura - e.direita - FOLGA_BORDA - TAMANHO_BOTAO);
   const ys: Record<Altura, number> = { alta: minY, media: (minY + maxY) / 2, baixa: maxY };

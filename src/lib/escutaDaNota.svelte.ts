@@ -6,7 +6,10 @@ import type { Bruta, Estado } from "./detector";
 import { criarEscuta, type Escuta } from "./escuta";
 import { emCurso } from "./gravacaoEmCurso.svelte";
 import { gravacaoTocando } from "./gravacaoTocando.svelte";
+import { metronomo } from "./metronomo.svelte";
+import { devePararMetronomoAoOuvir } from "./metronomoAoOuvir";
 import { reproducao } from "./reproducao.svelte";
+import { foneConectado } from "./servico";
 import type { Suave } from "./suavizador";
 
 const SEM_SOM_MAX_MS = 120_000;
@@ -20,6 +23,8 @@ export class EscutaDaNota {
   /** A zona da faixa (I-50), com histerese, do valor CALMO (o da palavra), nunca do que move a bola. Nula sem leitura. */
   zona = $state<Zona | null>(null);
   erro = $state<"negada" | "sem_microfone" | "falhou" | "gravando" | null>(null);
+  /** O metrônomo parou porque a escuta ligou sem fone (a tela avisa; some ao parar de ouvir). */
+  metronomoParou = $state(false);
   private ultimoSom = 0;
   private tentativa = 0;
 
@@ -37,6 +42,7 @@ export class EscutaDaNota {
     this.estado = { tipo: "silencio" };
     this.suave = null;
     this.zona = null;
+    this.metronomoParou = false;
     this.dono.definirOuvindo(false);
   }
 
@@ -64,6 +70,18 @@ export class EscutaDaNota {
     this.dono.definirOuvindo(true);
   }
 
+  /**
+   * O microfone abriu (e esta ainda é a escuta da vez): começa o relógio dos 2 min (que não conta o pedido de permissão) e, SEM fone, o metrônomo para (o clique entraria no microfone; não volta sozinho ao parar de
+   * ouvir; com fone, segue). Só roda DEPOIS de o microfone abrir: se a permissão for negada ou o microfone falhar, a escuta nunca começou e o metrônomo continua como estava (parar antes o deixaria parado, sem o
+   * aviso, que some junto com o `parar()` do erro).
+   */
+  private aoAbrirOMicrofone(minha: number): void {
+    if (minha !== this.tentativa) return;
+    this.ultimoSom = performance.now();
+    this.metronomoParou = devePararMetronomoAoOuvir({ metronomoLigado: metronomo.ligado, temFone: foneConectado() });
+    if (this.metronomoParou) metronomo.parar();
+  }
+
   /** O sistema tirou o microfone: não fica "ouvindo" sem ouvir. */
   private perdeuOMicrofone(minha: number): void {
     if (minha !== this.tentativa) return;
@@ -81,7 +99,7 @@ export class EscutaDaNota {
     this.preparar();
     try {
       await this.escuta.iniciar((b) => this.receber(b), () => this.perdeuOMicrofone(minha));
-      if (minha === this.tentativa) this.ultimoSom = performance.now(); // o relógio dos 2 min começa quando o microfone abre, e não no pedido de permissão
+      this.aoAbrirOMicrofone(minha);
     } catch (e) {
       console.warn("afinador: não foi possível ouvir", e);
       if (minha !== this.tentativa) return;
