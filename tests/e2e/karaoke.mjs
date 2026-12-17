@@ -6,12 +6,38 @@
 // fonte Leipzig e o aviso para Ajustes. Precisa de um Chrome ou Chromium instalado (variável CHROME para indicar o caminho).
 import { spawn, execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 
-const PORTA_VITE = 5199;
-const PORTA_CHROME = 9340;
+// Portas LIVRES, escolhidas pelo sistema a cada execução (antes eram fixas, 5199 e 9340): duas execuções ao mesmo tempo na mesma máquina (dois jobs do CI, ou o e2e local durante o CI) ou um Chrome órfão
+// de outro projeto numa porta fixa faziam o teste falar com o Vite ou o Chrome errado ("sem resposta do Chrome a Runtime.evaluate em 30 s"). BM_E2E_PORTA_VITE e BM_E2E_PORTA_CHROME fixam uma porta, se for preciso.
+// As portas são reservadas JUNTAS (dois servidores abertos ao mesmo tempo) e só depois liberadas, então nunca saem iguais. Entre liberar e o Vite/Chrome abrirem a porta ainda há uma janela
+// minúscula em que outro processo poderia pegá-la: o Vite usa --strictPort e o Chrome é conferido em `esperarUrl`, então, se isso acontecer, o teste falha alto em vez de falar com o processo errado.
+function reservarPortas(quantas) {
+  const abrir = () =>
+    new Promise((resolve, reject) => {
+      const servidor = createServer();
+      servidor.once("error", reject);
+      servidor.listen(0, "127.0.0.1", () => resolve(servidor));
+    });
+  return Promise.all(Array.from({ length: quantas }, abrir)).then((servidores) => {
+    const portas = servidores.map((x) => x.address().port);
+    return Promise.all(servidores.map((x) => new Promise((r) => x.close(r)))).then(() => portas);
+  });
+}
+// Uma porta fixada por variável de ambiente tem de ser um número de 1 a 65535; qualquer outra coisa é erro (e não um sorteio calado).
+function portaDaVariavel(nome) {
+  const v = process.env[nome];
+  if (v === undefined || v === "") return null;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 1 || n > 65535) throw new Error(`${nome}="${v}" não é uma porta válida (1 a 65535)`);
+  return n;
+}
+const [sorteadaVite, sorteadaChrome] = await reservarPortas(2);
+const PORTA_VITE = portaDaVariavel("BM_E2E_PORTA_VITE") ?? sorteadaVite;
+const PORTA_CHROME = portaDaVariavel("BM_E2E_PORTA_CHROME") ?? sorteadaChrome;
 const RAIZ = new URL("../../", import.meta.url).pathname;
 
 // Hino fictício: 2 estrofes, 5 sílabas por estrofe, cada uma em 2 batidas, a 120 bpm (1 s por sílaba).
@@ -178,7 +204,7 @@ function limpar() {
 }
 
 // Com `detached: true` o Ctrl-C do terminal não chega mais aos filhos: sem isto, interromper o teste (ou cancelar o job)
-// deixaria o Chrome e o Vite órfãos, e o Vite seguiria na porta 5199 e quebraria a próxima execução.
+// deixaria o Chrome e o Vite órfãos, e o Vite seguiria na porta dele (que é só deste processo).
 for (const [sinal, codigo] of [["SIGINT", 130], ["SIGTERM", 143]]) {
   process.on(sinal, async () => {
     await limpar();

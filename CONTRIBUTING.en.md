@@ -20,7 +20,7 @@ python3 tools/verificar-traducoes.py
 python3 tools/verificar-movimento.py
 python3 tools/contraste.py
 python3 -m pytest tools             # the Python tools' tests (the icon generator uses Pillow; use a virtual env)
-npm run test:e2e                    # karaoke in a real Chrome (needs Chrome or Chromium)
+npm run test:e2e                    # karaoke in a real Chrome (needs Chrome or Chromium); it picks free ports, so it can run next to another e2e
 npm run tezcat                      # Tezcat with the strict profile: fails only if the PR makes the code's shape worse (needs `tzt` installed)
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test    # in tools/mscx2json
 npm run build                       # Tauri requires the build/ folder to compile src-tauri
