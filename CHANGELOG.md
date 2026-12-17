@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.3.46] (2026-12-17)
+
+### Mudanças
+
+#### Novidades
+
+* botões de Qualidade do som só com a taxa e ajuda atrás do ⓘ (I-69) (#659)
+* resultado em Markdown numa caixa de código com botão de copiar (#660)
+* "Só a minha voz" com 3 botões (Destacar | Desligado | Omitir), e Desligado volta a todas as vozes sem abrir o cartão (I-67) (#661)
+
+<!-- tezcat: bibliotecamusical v0.3.46 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ⚠️ **OCP** (Open/Closed Principle) — 1 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 868/868 classe(s) aprovada(s).
+
 ## [0.3.45] (2026-12-17)
 
 ### Mudanças
