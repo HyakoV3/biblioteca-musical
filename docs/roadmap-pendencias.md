@@ -140,6 +140,8 @@ Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
 - [ ] **I-66 (laço progressivo), a conferir no aparelho:** o laço com "Subir aos poucos" e a **tela apagada por 5 min** (o bloco seguinte tem de chegar a tempo, com os degraus subindo e sem estalo na emenda); ouvir o **gravado em 50%** (a esticada dos gravados a metade da velocidade); pausar, continuar e buscar dentro do trecho mantendo o degrau; o TalkBack anunciando só a troca de degrau.
 - [ ] **I-61 (afinador nas 12 tonalidades), a conferir no aparelho:** escolher algumas das 12 (por exemplo Lá♭ e Si♭) e ver a nota escrita certa com a oitava; que a escolha continua depois de reabrir o app e que quem tinha Si♭, Mi♭ ou Fá continua com o mesmo; a 320 px, a grade de 4 por linha e o alvo de 44 px; o TalkBack lendo "em Si♭".
 - [ ] **Rolagem horizontal da página inteira a 320 px:** o e2e da I-66 mediu `scrollWidth - innerWidth = 55` a 320 px "em todo o app" (por isso o teste dele só confere que os ajustes cabem na tela). Investigar se é real (qual tela ou elemento estoura 55 px) ou artefato da emulação (`Emulation.setDeviceMetricsOverride` mobile). O e2e do cartão "Só a minha voz" conferiu `semRolagemLateral` a 320 px e passou.
+- [ ] **Flake no e2e "Ouvir sem fone" e metrônomo (bloco da #669):** dois testes desse bloco falharam uma vez no CI do Karaokê (na PR da I-61) e passaram num novo run. Investigar a temporização (esperas fixas) do bloco.
+- [ ] **Grade de 12 botões do afinador (I-61) a 320 px:** não conferida no navegador nem no aparelho (4 por linha, alvo de 44 px).
 - [ ] **Outras ideias soltas:** o estalo ao bloquear a tela e o hino 86 estão na seção 8.
 
 ## 8. Operação: servidor dos pacotes, entrega do APK e testes no aparelho
