@@ -768,6 +768,60 @@ async function principal() {
   await tocarLaco();
   await dormir(500);
   confere((await laco()).estado === "desligar", "I-16: laço ligado de novo (0:02 a 0:04)");
+  // I-66: "Subir aos poucos" no laço (0:02 a 0:04 a 120 bpm, voltas de 2 s a 100%). Com 1 volta por degrau (padrão: 10%), parte de 70% e sobe a cada volta
+  // (80%, 90%, 100%) e segue em 100%. A leitura "lap N · X%" muda a cada volta; o role=status anuncia só a TROCA de degrau (e nada em 100%).
+  const subida = () => av(`(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const alvo = (e) => { const r = e?.getBoundingClientRect(); return r ? Math.min(r.width, r.height) / rem : 0; };
+    const raiz = document.querySelector('#painel-ouvir .laco-do-trecho');
+    const chave = raiz?.querySelector('input[role="switch"]');
+    return { chave: !!chave, ligada: chave?.checked ?? null, alvoChave: alvo(chave?.closest('label')), leitura: raiz?.querySelector('.leitura-degrau')?.textContent ?? null,
+      selects: raiz ? [...raiz.querySelectorAll('select')].map((x) => ({ nome: x.closest('label')?.textContent.trim(), valor: x.value, alvo: alvo(x) })) : [],
+      barra: document.querySelector('#painel-ouvir .busca-entrada')?.getAttribute('aria-valuetext') ?? '', faixa: !!document.querySelector('#painel-ouvir .faixa-laco') };
+  })()`);
+  let sb = await subida();
+  confere(sb.chave && sb.ligada === false && sb.leitura === null && sb.selects.length === 0 && sb.alvoChave >= 2.75 - 0.01, `I-66: com o laço ligado aparece o interruptor "Subir aos poucos" (desligado, alvo >= 2.75rem), sem ajustes: ${JSON.stringify(sb)}`);
+  await av(`(() => { const el = document.querySelector('#painel-ouvir .laco-do-trecho .so-leitor'); window.__degraus = []; new MutationObserver(() => window.__degraus.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true }); return 1; })()`);
+  await av("document.querySelector('#painel-ouvir .laco-do-trecho input[role=\"switch\"]').click(); 1");
+  await dormir(500);
+  await av(`(() => { const x = document.querySelectorAll('#painel-ouvir .ajustes-subida select')[2]; x.value = '1'; x.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+  await dormir(600);
+  sb = await subida();
+  confere(sb.ligada === true && sb.leitura === "lap 1 · 70%" && sb.selects.length === 3 && sb.selects.every((x) => x.alvo >= 2.75 - 0.01) && sb.faixa, `I-66: ligado, lê "lap 1 · 70%" e mostra partida, degrau e voltas (alvos >= 2.75rem), com o laço marcado: ${JSON.stringify(sb)}`);
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 320, height: 800, deviceScaleFactor: 1, mobile: true });
+  await dormir(300);
+  const estreito = await av(`(() => { const r = document.querySelector('#painel-ouvir .ajustes-subida')?.getBoundingClientRect(); return { rolagem: document.documentElement.scrollWidth - document.documentElement.clientWidth, esq: r?.left ?? -1, dir: r ? window.innerWidth - r.right : -1 }; })()`);
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+  await dormir(300);
+  confere(estreito.esq >= 0 && estreito.dir >= 0, `I-66: a 320 px os ajustes cabem sem rolagem horizontal: ${JSON.stringify(estreito)}`);
+  await av("document.getElementById('aba-letra').click(); 1");
+  await dormir(400);
+  await av("document.querySelector('.mini .acao')?.click(); 1"); // toca
+  await av("document.getElementById('aba-ouvir').click(); 1");
+  const leituras = [];
+  const barras = [];
+  for (let fim = Date.now() + 12500; Date.now() < fim; ) {
+    const x = await subida();
+    leituras.push(x.leitura);
+    barras.push(x.barra);
+    await dormir(100);
+  }
+  const vistas = leituras.filter((v, i, todas) => v !== null && v !== todas[i - 1]);
+  const segundosSubida = barras.map((b) => { const m = /^(\d+):(\d\d)/.exec(b); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; });
+  confere(vistas.slice(0, 4).join(" > ") === "lap 1 · 70% > lap 2 · 80% > lap 3 · 90% > lap 4 · 100%" && /^lap [5-9] · 100%$/.test(vistas.at(-1) ?? ""), `I-66: a leitura sobe volta a volta e segue em 100%: ${JSON.stringify(vistas)}`);
+  confere(segundosSubida.every((x) => x >= 2 && x <= 4), `I-66: nas voltas lentas a barra fica entre 0:02 e 0:04 (sem salto): ${JSON.stringify([...new Set(segundosSubida)])}`);
+  const anuncios = (await av("window.__degraus")).filter((v) => v !== "");
+  confere(anuncios.join(" | ") === ["70%", "80%", "90%", "100%"].map((p) => `Repeating at ${p} of the chosen tempo.`).join(" | "), `I-66: o role=status anuncia só a troca de degrau, uma vez cada: ${JSON.stringify(anuncios)}`);
+  // Sair do modo não perde o laço marcado.
+  await av("document.querySelector('#painel-ouvir .laco-do-trecho input[role=\"switch\"]').click(); 1");
+  await dormir(600);
+  sb = await subida();
+  l = await laco();
+  confere(sb.ligada === false && sb.leitura === null && sb.selects.length === 0 && l.estado === "desligar" && sb.faixa, `I-66: desligar "Subir aos poucos" mantém o laço marcado, sem leitura nem ajustes: ${JSON.stringify({ sb, estado: l.estado })}`);
+  await av("document.getElementById('aba-letra').click(); 1");
+  await dormir(400);
+  await av("document.querySelector('.mini .acao')?.click(); 1"); // pausa, como o teste seguinte espera
+  await dormir(300);
   await av("document.getElementById('aba-letra').click(); 1");
   await dormir(300);
   confere(await buscar(".mini .busca-entrada", 8), "I-16: barra do miniplayer levada a 0:08, fora do trecho");
@@ -3077,27 +3131,27 @@ async function principal() {
   await dormir(600);
   const axAfinador = await titulosNaArvore();
   confere(axAfinador.titulos.some((t) => /^(Another note|Outra nota|Otra nota):2$/.test(t)) && axAfinador.botoes.some((b) => /Another note|Outra nota|Otra nota/.test(b)), `Afinador: "Outra nota" é um título de nível 2 e também o botão que abre o cartão (árvore de acessibilidade): ${JSON.stringify(axAfinador)}`);
-  // "Qual nota é essa?": 4 botões só com a nota (Dó, Si♭, Mi♭, Fá), e embaixo a lista dos instrumentos do tom escolhido, em até 3 colunas (2 no celular em pé, 3 deitado).
+  // "Qual nota é essa?": 12 botões de tonalidade só com a nota (Dó a Si), e embaixo a lista dos instrumentos do tom escolhido (só nos 4 tons que têm lista), em até 3 colunas (2 no celular em pé, 3 deitado).
   await av(`document.querySelector('#painel-afinador details:has(.instrumentos) summary')?.click(); 1`);
   await dormir(300);
-  const tons = await av(`[...document.querySelectorAll('.instrumentos .segmentado label')].map((l) => l.textContent.trim())`);
-  confere(JSON.stringify(tons) === JSON.stringify(["C", "B♭", "E♭", "F"]), `Afinador: os 4 botões de tom mostram só a nota (Dó, Si♭, Mi♭, Fá): ${JSON.stringify(tons)}`);
+  const tons = await av(`[...document.querySelectorAll('.instrumentos .tonalidades label')].map((l) => l.textContent.trim())`);
+  confere(JSON.stringify(tons) === JSON.stringify(["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"]), `Afinador: os 12 botões de tonalidade mostram só a nota (Dó a Si): ${JSON.stringify(tons)}`);
   const listaDoTom = async (nome) => {
     await av(`document.querySelector('.instrumentos input[value="${nome}"]').click(); 1`);
     await dormir(200); // a tela troca a lista depois do clique
     return av(`[...document.querySelectorAll('.lista-instrumentos li')].map((l) => l.textContent.trim())`);
   };
-  const emSi = await listaDoTom("si_bemol");
+  const emSi = await listaDoTom("2");
   confere(emSi.some((x) => /trumpet/i.test(x)) && emSi.some((x) => /clarinet/i.test(x)) && !emSi.some((x) => /^piano$/i.test(x)), `Afinador: escolher Si♭ lista os instrumentos em Si♭ (trompete, clarinete...): ${JSON.stringify(emSi)}`);
   // "Outra nota" é o som real (concerto): com um instrumento que transpõe, o cartão avisa (AFN-001); em Dó, não.
   const somReal = () => av(`(() => { const c = document.querySelector('#painel-afinador details'); const estava = c.open; if (!estava) c.querySelector('summary').click(); return new Promise((r) => setTimeout(() => { const v = !!document.getElementById('linha-som-real'); if (!estava) c.querySelector('summary').click(); r(v); }, 200)); })()`);
   const somRealEmSi = await somReal();
   // Com "Outra nota" ABERTO, trocar o instrumento em "Qual nota é essa?" atualiza o aviso na hora (sem fechar e abrir o cartão).
-  const aoVivo = await av(`(async () => { const c = document.querySelector('#painel-afinador details'); if (!c.open) c.querySelector('summary').click(); const espera = () => new Promise((r) => setTimeout(r, 250)); document.querySelector('.instrumentos input[value="concerto"]').click(); await espera(); const emDo = !!document.getElementById('linha-som-real'); document.querySelector('.instrumentos input[value="si_bemol"]').click(); await espera(); const emSi = !!document.getElementById('linha-som-real'); c.querySelector('summary').click(); return { emDo, emSi }; })()`);
+  const aoVivo = await av(`(async () => { const c = document.querySelector('#painel-afinador details'); if (!c.open) c.querySelector('summary').click(); const espera = () => new Promise((r) => setTimeout(r, 250)); document.querySelector('.instrumentos input[value="0"]').click(); await espera(); const emDo = !!document.getElementById('linha-som-real'); document.querySelector('.instrumentos input[value="2"]').click(); await espera(); const emSi = !!document.getElementById('linha-som-real'); c.querySelector('summary').click(); return { emDo, emSi }; })()`);
   confere(aoVivo.emDo === false && aoVivo.emSi === true, `Afinador: com "Outra nota" aberto, trocar o instrumento atualiza o aviso do som real na hora: ${JSON.stringify(aoVivo)}`);
-  const emFa = await listaDoTom("fa");
+  const emFa = await listaDoTom("7");
   confere(emFa.length === 2 && emFa.some((x) => /^(french )?horn$/i.test(x)), `Afinador: em Fá só a trompa e o corne inglês: ${JSON.stringify(emFa)}`);
-  const emDo = await listaDoTom("concerto");
+  const emDo = await listaDoTom("0");
   const somRealEmDo = await somReal();
   confere(somRealEmSi === true && somRealEmDo === false, `Afinador: com o instrumento em Si♭ o cartão "Outra nota" diz que é o som real (concerto); em Dó não diz: ${JSON.stringify({ somRealEmSi, somRealEmDo })}`);
   confere(emDo.some((x) => /^piano$/i.test(x)) && emDo.some((x) => /^voice$/i.test(x)), `Afinador: em Dó (concerto) a lista traz piano e voz: ${JSON.stringify(emDo)}`);
@@ -3111,7 +3165,18 @@ async function principal() {
   await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
   await dormir(300);
   confere(emPe === 2 && deitado === 3, `Afinador: a lista de instrumentos tem 2 colunas no celular em pé e 3 deitado: ${JSON.stringify({ emPe, deitado })}`);
-  await av(`document.querySelector('.instrumentos input[value="concerto"]').click(); 1`);
+  // I-61: uma tonalidade nova (Lá♭, deslocamento 4): sem lista de instrumentos, a linha diz que Dó que soa é Mi♭ que se lê, e a escolha volta depois de recarregar.
+  const emLaBemol = await av(`(async () => { document.querySelector('.instrumentos input[value="4"]').click(); await new Promise((r) => setTimeout(r, 250)); return { le: document.querySelector('.instrumentos .le').textContent.trim(), lista: document.querySelectorAll('.lista-instrumentos li').length, salvo: localStorage.getItem('prefs.afinador.instrumento'), altura: Math.round(document.querySelector('.instrumentos .tonalidades label').getBoundingClientRect().height) }; })()`);
+  confere(/A♭/.test(emLaBemol.le) && /C4/.test(emLaBemol.le) && /E4/.test(emLaBemol.le) && emLaBemol.lista === 0 && emLaBemol.salvo === "4" && emLaBemol.altura >= 44, `Afinador: em Lá♭ a linha mostra Dó4 que soa e Mi4 que se lê, sem lista de instrumentos, guarda "4", alvo de 44 px ou mais: ${JSON.stringify(emLaBemol)}`);
+  await av(`window.__antesDoReload = 1; location.reload(); 1`);
+  for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!window.__antesDoReload && !!document.getElementById('aba-afinador')`)); ) await dormir(250);
+  await av(`document.getElementById('aba-afinador').click(); 1`);
+  await dormir(600);
+  await av(`document.querySelector('#painel-afinador details:has(.instrumentos) summary')?.click(); 1`);
+  await dormir(300);
+  const instrumentoDepoisDoReload = await av(`({ marcado: document.querySelector('.instrumentos input[type="radio"]:checked')?.value ?? null, le: document.querySelector('.instrumentos .le')?.textContent.trim() ?? '' })`);
+  confere(instrumentoDepoisDoReload.marcado === "4" && /E4/.test(instrumentoDepoisDoReload.le), `Afinador: Lá♭ continua escolhido depois de recarregar: ${JSON.stringify(instrumentoDepoisDoReload)}`);
+  await av(`document.querySelector('.instrumentos input[value="0"]').click(); 1`);
   await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/ajustes` });
   for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!!document.getElementById('conteudo')`)); ) await dormir(250);
   await dormir(500);

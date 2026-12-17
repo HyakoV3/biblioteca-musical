@@ -9,7 +9,7 @@ em aberto. Ao implementar, mude o status e aponte para a etapa ou o commit.
 
 Status possíveis: **anotada** · **em análise** · **planejada** · **feita** · **descartada**.
 
-**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-23, I-59, I-60, I-61, I-66 (laço com velocidade progressiva) e I-68 (contagem e clique no player; o metrônomo da I-20 existe à parte) (I-66 e I-68 conferidas com o código em 2026-12-07); **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)) e I-44 (pesquisada em 2026-12-07, sem tradução provada: nenhum dos 5 hinos do exemplo fechou a prova de domínio público, e ele segue no idioma original). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela), a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor), a I-51 (intensidade interna dos filtros de ruído, o mecanismo) e a I-65 (Ajustes com um assunto por cartão) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md); a I-16, a I-18, a I-51 e a I-65 foram conferidas no aparelho em 2026-12-08. A I-52 (revisar o Python de `tools/` com o Tezcat) foi concluída em 2026-12-08 (0 FAIL e 0 WARN no perfil strict, PRs #615 a #635) e também está lá. A I-67 ("Só a minha voz": atalho no player para pôr uma voz à frente ou tirá-la, lembrado por hino) foi feita em 2026-12-08 e também está lá. A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
+**Conferido com o código e com as PRs em 2026-12-06** (auditoria de todas as ideias, repetida ideia por ideia: nenhuma das abertas está inteira feita): as ideias abaixo são as que seguem **abertas ou em parte**: **em parte** I-30 e I-62 (esta, "em andamento"); **só anotadas, sem código** I-23, I-59, I-60, I-61 e I-68 (contagem e clique no player; o metrônomo da I-20 existe à parte) (I-68 conferida com o código em 2026-12-07); a I-66 (laço com velocidade progressiva) foi **feita** em 2026-12-17 (ver o card); **em análise** I-63 e I-64 (levantamento de domínio público; card completo em [`ideia-dominio-publico.md`](ideia-dominio-publico.md)) e I-44 (pesquisada em 2026-12-07, sem tradução provada: nenhum dos 5 hinos do exemplo fechou a prova de domínio público, e ele segue no idioma original). As que estavam feitas (I-25, I-27, I-29, I-31, I-32, I-34, I-35, I-37, I-38, I-39, I-40, I-41, I-42, I-43, I-46, I-47, I-48, I-49, I-50, I-53, I-54, I-55, I-56, I-57 e I-58) estão em [`roadmap-implementadas.md`](roadmap-implementadas.md) (índice; as ideias em `implementadas/ideias.md`). A I-18 (pular uma parte inteira no miniplayer e no player), a I-16 (repetir um trecho em laço, motor e tela), a I-45 (partituras do exemplo comprimidas no binário, APK universal 1,3 MiB menor), a I-51 (intensidade interna dos filtros de ruído, o mecanismo) e a I-65 (Ajustes com um assunto por cartão) foram feitas em 2026-12-07 e também estão em [`implementadas/ideias.md`](implementadas/ideias.md); a I-16, a I-18, a I-51 e a I-65 foram conferidas no aparelho em 2026-12-08. A I-52 (revisar o Python de `tools/` com o Tezcat) foi concluída em 2026-12-08 (0 FAIL e 0 WARN no perfil strict, PRs #615 a #635) e também está lá. A I-67 ("Só a minha voz": atalho no player para pôr uma voz à frente ou tirá-la, lembrado por hino) foi feita em 2026-12-08 e também está lá. A I-36 nunca foi criada (aparece só como "futura" em `archive/ideia-detectar-nota-tocada.md`).
 
 **As ideias já implementadas saíram deste arquivo** (2026-11-16): o sumário, com onde está cada uma, é
 [`implementadas/ideias.md`](implementadas/ideias.md); os textos originais completos estão em
@@ -553,7 +553,7 @@ Uma terceira etapa, **opcional**, que toca pela caixinha **sons sintetizados pel
 
 ## I-61 — Afinador: instrumentos em qualquer tonalidade, não só os quatro fixos
 
-- **Status:** anotada (sem código)
+- **Status:** feita (PR desta ideia; falta conferir no aparelho). Decisões do responsável: as 12 tonalidades; só a linha do instrumento fixado; a gaita só lê a nota. Ver "Como ficou".
 - **Origem:** sugestão recebida em 2026-12-04, repassada pelo responsável. Resumo (feito por IA, a pedido dele): a pessoa sugere que o sistema não fique limitado a quatro tipos fixos de instrumentos, como em dó ou em si bemol; que permita o cadastro ou uso de instrumentos em várias tonalidades, possivelmente nas doze. Cita a gaita como exemplo: normalmente há uma gaita específica para cada tonalidade. Na opinião dela, implementar não seria muito complexo, então seria melhor deixar a configuração mais aberta. É uma sugestão para ampliar as possibilidades, não uma exigência.
 - **Prioridade:** a definir
 
@@ -567,10 +567,16 @@ Escolher o instrumento por tonalidade (as 12) no cartão "Fixar o meu instrument
 - Parece pequeno: `notaEscrita` já só soma um número de semitons, então o tipo passa de 4 nomes para um valor de 0 a 11, mais a lista de opções e o que o cartão guarda.
 - O trabalho está no rótulo ("Si♭" sozinho engana: trombone em clave de fá, sax tenor etc.) e na gaita, que é "em Sol" porque a escala dela começa em Sol, o que **não** é transposição de partitura. A tabela de transposições e o rótulo por instrumento já estão em [`archive/ideia-detectar-nota-tocada.md`](archive/ideia-detectar-nota-tocada.md) (seção "Transposição").
 
-### Perguntas em aberto
+### Como ficou (decidido pelo responsável)
+- `Transposicao` é um número de 0 a 11 (semitons que a nota escrita fica acima da que soa, o complemento da tonalidade: Si♭ = 2, Mi♭ = 9, Fá = 7, Dó = 0); `notaEscrita` só soma, como antes, então os 4 casos antigos dão o mesmo resultado. `DESLOCAMENTO_ESCRITO` ficou como os 4 atalhos.
+- O que já estava guardado (`prefs.afinador.instrumento`) é lido e convertido (`concerto`, `si_bemol`, `mi_bemol`, `fa` ou o número); valor inválido volta a Dó. O novo valor é gravado como número.
+- Cartão "Fixar o meu instrumento": 12 botões de rádio em grade (Dó a Si, alvo de 44 px), uma linha com o Dó4 que soa e a nota (com oitava) que o instrumento lê, e a lista de exemplos só para Dó, Si♭, Mi♭ e Fá. Rótulo por tonalidade ("em Si♭"), sem prometer nomes de instrumento nas outras 8. Dó♯ e Fá♯ seguem a grafia fixa do app (não Ré♭ nem Sol♭).
+- Gaita: continua só lendo a nota; o app não diz em qual gaita tocar.
+
+### Perguntas em aberto (respondidas)
 1. O que se espera da gaita: dizer em qual gaita tocar cada hino, ou só ler a nota?
 2. As 12 tonalidades ou só as que a orquestra usa de fato?
-3. Mostrar a linha de todas ao mesmo tempo (modelo Band Toolbox) ou só a do instrumento fixado?
+3. Mostrar a linha de todas ao mesmo tempo (modelo Band Toolbox) ou só a do instrumento fixado? **Respostas:** (1) só ler a nota; (2) as 12; (3) só a do instrumento fixado.
 
 ### Impacto técnico (hipóteses)
 - `Transposicao` vira um número (semitons) em vez de quatro nomes; manter os nomes antigos como atalhos e converter o que já está guardado.
@@ -732,9 +738,10 @@ Motivos:
 
 ## I-66 — Laço com velocidade progressiva (começar devagar e subir a cada volta)
 
-- **Status:** anotada; **conferida com o código em 2026-12-07: sem código.** O laço (I-16) e a troca de andamento por reagendamento existem; a subida volta a volta, não.
+- **Status:** **feita** (2026-12-17; PR da branch `feat/i-66-laco-progressivo`; falta conferir no aparelho a tela apagada por 5 min e ouvir o gravado em 50%). Antes: anotada, conferida com o código em 2026-12-07 sem código.
+- **O que foi decidido e feito:** (1) ao chegar a 100% o laço **segue** repetindo em 100%; (2) partida, degrau e voltas **não são lembrados** (valem enquanto a tela existe; o laço também não é lembrado); (3) a referência dos 100% é o andamento **escolhido** (`cfg.andamento`) e a primeira volta nunca fica abaixo de `ANDAMENTO_MIN` (40 bpm): 50% de 60 bpm parte de 40 bpm (67%). Valores: partida de 50% a 90% (padrão 70%), degrau de 5% ou 10% (padrão 10%), de 1 a 8 voltas por degrau (padrão 2). Cada volta lenta é esticada dentro do bloco (`reproducaoLacoSubida.ts`, a rampa em `reproducaoRampa.ts`), sem `playbackRate` nem reagendar por degrau; a dobra do tempo é por trechos; a volta absoluta vem do relógio do motor e é preservada em `reagendar`. Interruptor "Subir aos poucos" em `LacoDoTrecho.svelte`, com a leitura "volta N · X%" e um `role=status` só na troca de degrau.
 - **Origem:** proposta de Claude em 2026-12-07, aprovada pelo responsável para rascunho. Estende a I-16 (laço de trecho, já feita).
-- **Prioridade:** a definir
+- **Prioridade:** feita
 
 ### O problema
 Para ensaiar uma passagem difícil, a pessoa toca o laço da I-16 na velocidade do hino e erra. Baixar o andamento "à mão" hoje custa caro: o andamento **só muda com a música parada ou pausada** (`editavel` em `Player.svelte`; o `continuar` reagenda com o valor novo), então cada degrau é pausar, tocar −5 e continuar, e é fácil esquecer de subir de volta.
@@ -742,7 +749,7 @@ Para ensaiar uma passagem difícil, a pessoa toca o laço da I-16 na velocidade 
 ### O que se deseja
 No laço, um modo opcional em que o trecho começa mais devagar (por exemplo 70% do andamento) e sobe um degrau a cada N voltas, até chegar a 100%. Valores propostos para discussão: ponto de partida de 50% a 90%, degrau de 5% ou 10%, N de 1 a 8 voltas. Ao chegar a 100%, o laço segue nele (ou para, a decidir).
 
-### O que já existe (conferido no código, 2026-12-07)
+### O que já existia (conferido no código, 2026-12-07, ANTES da implementação)
 - **O andamento é aplicado reagendando as notas, não por `playbackRate`:** `Sintetizador.tocar` (`sintetizador.ts`) converte batidas em segundos com `seg = 60 / andamento`, para o sintetizado e para o gravado. Mudar o andamento **não muda o tom nem o timbre** dos gravados.
 - **Mudar o andamento hoje é `reagendar`** (`reproducaoAgenda.svelte.ts`): cala tudo e agenda de novo, com `ATRASO_INICIAL` de 0,1 s mais os `await` do áudio. É o vazio que o comentário de `reproducaoLaco.ts` recusa na emenda do laço.
 - **O laço agenda à frente, num andamento só:** `primeiroBloco` monta `n` voltas (`voltasPorBloco`: no mínimo 2 e pelo menos 120 s, `BLOCO_S`) e `seguirLaco` (`reproducaoEstado.svelte.ts`) acrescenta **o mesmo `l.bloco`** com `sint.acrescentar` quando falta menos de 60 s (`FOLGA_S`). Tudo vai na mesma `Cena`, com um `seg` só.
@@ -751,10 +758,10 @@ No laço, um modo opcional em que o trecho começa mais devagar (por exemplo 70%
 
 ### Perguntas em aberto
 1. ~~Degrau por voltas ou por tempo?~~ **Por voltas:** o motor já conta voltas; por tempo, o degrau cairia no meio de uma volta.
-2. Ao chegar a 100%, repete nele para sempre (como o laço de hoje, que nunca para sozinho) ou para? **Decisão do responsável.**
+2. ~~Ao chegar a 100%, repete nele para sempre (como o laço de hoje, que nunca para sozinho) ou para? Decisão do responsável.~~ **Segue repetindo em 100%.**
 3. ~~Muda sem estalo nem salto de tom?~~ **Tom: sim, não muda** (sem `playbackRate`). **Sem estalo: sim, desde que as voltas lentas sejam montadas já esticadas dentro do bloco** (ver abaixo). Reagendar a cada degrau deixaria o vazio de ~0,1 s.
-4. **Referência dos 100%:** o laço agenda com `cfg.andamento`, o andamento **escolhido** no controle, e não o do hino. É a referência natural: quem baixou para 80 bpm começa em 56 (70%). Falta decidir se o degrau inicial respeita o mínimo do controle (`ANDAMENTO_MIN` = 40 bpm; 50% de 60 bpm daria 30).
-5. **Nova:** os parâmetros (partida, degrau, N) ficam lembrados como preferência? O laço em si não é lembrado.
+4. ~~**Referência dos 100%:** o laço agenda com `cfg.andamento`, o andamento **escolhido** no controle, e não o do hino. É a referência natural: quem baixou para 80 bpm começa em 56 (70%). Falta decidir se o degrau inicial respeita o mínimo do controle (`ANDAMENTO_MIN` = 40 bpm; 50% de 60 bpm daria 30).~~ **O andamento escolhido; o degrau inicial nunca fica abaixo de 40 bpm.**
+5. ~~**Nova:** os parâmetros (partida, degrau, N) ficam lembrados como preferência? O laço em si não é lembrado.~~ **Não ficam lembrados na primeira versão.**
 
 ### Impacto técnico (conferido no código)
 - **Caminho viável:** esticar cada volta lenta dentro do próprio bloco. A volta `k`, com fator `f_k`, tem início e duração das notas multiplicados por `1/f_k`, na `Cena` do andamento de 100%. A emenda continua exata por construção, como hoje. Muda: `vozesEmLaco`/`primeiroBloco` (fator por volta); `seguirLaco`, que passa a montar cada bloco na hora enquanto sobe (não pode repetir `l.bloco`; ao chegar em 100% volta a repetir); e a dobra do tempo, que passa a ser **por trechos** (soma das larguras das voltas), para a barra e o karaokê seguirem certos.
