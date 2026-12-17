@@ -6,9 +6,9 @@
   import { linhasDoEstado, textoDoEstado, type DadosDoEstado } from "./estadoDoApp";
   import { MANIFESTO_HINARIO } from "./hinario/manifesto";
   import { i18n } from "./i18n/index.svelte";
-  import { nivelAtual } from "./modoLeve";
   import { partituras } from "./partituras/partituras.svelte";
   import { versoes } from "./partituras/versoes.svelte";
+  import { qualidadeSom, ressincronizar } from "./qualidadeSom.svelte";
   import { sons } from "./sons/pacotes.svelte";
 
   // O cartão "Versão e estado" de Ajustes (I-27): a versão e o commit do APK reunidos com o que o cartão Conteúdo mostra (hinário e partituras instalados), mais um botão
@@ -19,6 +19,7 @@
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const versaoECommit = `${__APP_VERSAO__} (${__APP_COMMIT__})`;
 
+  ressincronizar();
   let aberto = $state(false);
   let aviso = $state<{ tipo: "sucesso" | "erro"; texto: string } | null>(null);
 
@@ -40,7 +41,7 @@
     tons: tonsInstalados(),
     embutidas: biblioteca.pacote?.exemplo === true,
     sons: { instalados: sons.pacotes.filter((p) => sons.pacoteInstalado(p)).length, total: sons.pacotes.length },
-    nivel: nivelAtual(),
+    nivel: qualidadeSom.nivel,
     idioma: i18n.idioma,
     erro: biblioteca.erro ? traduzirErro(biblioteca.erro, t) : null,
   });

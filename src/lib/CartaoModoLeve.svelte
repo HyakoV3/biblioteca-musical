@@ -2,7 +2,8 @@
   import Aviso from "./Aviso.svelte";
   import Cartao from "./Cartao.svelte";
   import { i18n } from "./i18n/index.svelte";
-  import { NIVEIS_IDS, NIVEL_PADRAO, definirNivel, deveSugerir, dispensarSugestao, lerPref, memoriaDoAparelho, type Nivel } from "./modoLeve";
+  import { NIVEIS_IDS, NIVEL_PADRAO, deveSugerir, dispensarSugestao, lerPref, memoriaDoAparelho, type Nivel } from "./modoLeve";
+  import { escolherNivel, ressincronizar } from "./qualidadeSom.svelte";
   import Segmentado from "./Segmentado.svelte";
 
   // O cartão "Qualidade do som" de Ajustes (I-69, antes o "modo leve"): um seletor de 4 níveis (Levíssimo, Leve, Médio, Alto) e, em aparelho com RAM muito baixa, a SUGESTÃO "Usar Levíssimo?"
@@ -11,11 +12,12 @@
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
   let aberto = $state(false);
+  ressincronizar();
   let pref = $state(lerPref());
   const nivel = $derived<Nivel>(pref.nivel ?? NIVEL_PADRAO);
   const sugerir = $derived(deveSugerir({ memoria: memoriaDoAparelho(), pref }));
   const escolher = (n: Nivel) => {
-    definirNivel(n);
+    escolherNivel(n);
     pref = lerPref();
   };
   const dispensar = () => {
