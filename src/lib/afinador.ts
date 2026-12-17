@@ -109,15 +109,6 @@ export function zonaDeAfinacao(cents: number, anterior: Zona | null = null): Zon
 /** As vizinhas de uma nota: a de baixo e a de cima (um semitom). */
 export const vizinhas = (midi: number): { abaixo: number; acima: number } => ({ abaixo: midi - 1, acima: midi + 1 });
 
-/**
- * Instrumentos que transpõem: quantos semitons a nota ESCRITA fica acima da que SOA (em concerto). Trompete e clarinete em Si♭ soam um tom
- * abaixo do escrito (+2); sax alto em Mi♭ soa uma sexta maior abaixo (+9); trompa em Fá soa uma quinta abaixo (+7). Os de concerto (0) lêem o que soa.
- */
-export const DESLOCAMENTO_ESCRITO = { concerto: 0, si_bemol: 2, mi_bemol: 9, fa: 7 } as const;
-export type Transposicao = keyof typeof DESLOCAMENTO_ESCRITO;
-/** A nota (MIDI) que o músico lê na partitura dele, a partir da que soa. */
-export const notaEscrita = (midiQueSoa: number, instrumento: Transposicao): number => midiQueSoa + DESLOCAMENTO_ESCRITO[instrumento];
-
 /** Mediana (vibrato da voz, ruído): de uma janela de leituras recentes. Valores não finitos (NaN, infinito) são descartados; sem nenhum válido: nulo. */
 export function mediana(valores: readonly number[]): number | null {
   const o = valores.filter(Number.isFinite).sort((a, b) => a - b);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CONGELAR_MS, CONFIRMAR_SALTO, SALTO_DE_OITAVA_CENTS, Estabilizador, JANELA, Medidor, leituraValida, rms, type Bruta } from "../src/lib/detector";
-import { frequenciaDe, notaEscrita, notaMaisProxima } from "../src/lib/afinador";
+import { frequenciaDe, notaMaisProxima } from "../src/lib/afinador";
+import { notaEscrita } from "../src/lib/afinadorTransposicao";
 
 const TAXA = 48000;
 
@@ -130,10 +131,10 @@ describe("Estabilizador", () => {
 
 describe("transposição: o trompete em Si♭ lê um tom acima do que soa", () => {
   it("Si♭3 que soa é Dó4 escrito; Sol4 que soa é Lá4 escrito", () => {
-    expect(notaEscrita(58, "si_bemol")).toBe(60);
-    expect(notaEscrita(67, "si_bemol")).toBe(69);
-    expect(notaEscrita(60, "concerto")).toBe(60);
-    expect(notaEscrita(60, "fa")).toBe(67);
-    expect(notaEscrita(60, "mi_bemol")).toBe(69);
+    expect(notaEscrita(58, 2)).toBe(60);
+    expect(notaEscrita(67, 2)).toBe(69);
+    expect(notaEscrita(60, 0)).toBe(60);
+    expect(notaEscrita(60, 7)).toBe(67);
+    expect(notaEscrita(60, 9)).toBe(69);
   });
 });

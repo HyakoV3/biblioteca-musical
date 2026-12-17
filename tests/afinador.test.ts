@@ -1,10 +1,10 @@
+import { DESLOCAMENTO_ESCRITO, deslocamentoDaTonalidade, notaEscrita, tonalidadeDoDeslocamento } from "../src/lib/afinadorTransposicao";
 import { describe, expect, it } from "vitest";
 import { esperarSaidas } from "./apoio-testes";
 import {
   LA_PADRAO,
   leituraComHisterese,
   mediana,
-  notaEscrita,
   palavraDeAfinacao,
   posicaoNaTrilha,
   vizinhas,
@@ -207,13 +207,32 @@ describe("Qual nota é essa? (I-35): contas do medidor de vizinhas", () => {
     esperarSaidas(palavraDeAfinacao, [[0, "afinado"], [5, "afinado"], [-5, "afinado"], [5.1, "alto"], [-5.1, "baixo"]]);
   });
 
-  it("nota escrita dos instrumentos que transpõem (com a oitava)", () => {
+  it("nota escrita dos instrumentos que transpõem (com a oitava): os 4 atalhos de antes", () => {
     // trompete em Si♭ lê Ré quando soa Dó; sax alto em Mi♭ lê Lá quando soa Dó; trompa em Fá lê Sol quando soa Dó
-    expect(notaEscrita(60, "concerto")).toBe(60);
-    expect(notaEscrita(60, "si_bemol")).toBe(62);
-    expect(notaEscrita(60, "mi_bemol")).toBe(69);
-    expect(notaEscrita(60, "fa")).toBe(67);
-    expect(notaEscrita(70, "si_bemol")).toBe(72); // passa de oitava: Si♭4 que soa vira Dó5 escrito
+    expect(notaEscrita(60, DESLOCAMENTO_ESCRITO.concerto)).toBe(60);
+    expect(notaEscrita(60, DESLOCAMENTO_ESCRITO.si_bemol)).toBe(62);
+    expect(notaEscrita(60, DESLOCAMENTO_ESCRITO.mi_bemol)).toBe(69);
+    expect(notaEscrita(60, DESLOCAMENTO_ESCRITO.fa)).toBe(67);
+    expect(notaEscrita(70, 2)).toBe(72); // passa de oitava: Si♭4 que soa vira Dó5 escrito
+  });
+
+  it("as 12 tonalidades: o Dó que soa é lido como o complemento da tonalidade (Dó4 = 60)", () => {
+    // tonalidade (classe) -> nota escrita quando soa o Dó4
+    const esperado = [60, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61];
+    for (let classe = 0; classe < 12; classe++) {
+      expect(notaEscrita(60, deslocamentoDaTonalidade(classe))).toBe(esperado[classe]);
+    }
+    // e os 4 atalhos são as tonalidades Dó, Si♭, Mi♭ e Fá
+    expect([0, 10, 3, 5].map(deslocamentoDaTonalidade)).toEqual([0, 2, 9, 7]);
+  });
+
+  it("ida e volta: tonalidade -> deslocamento -> tonalidade, sempre de 0 a 11", () => {
+    for (let classe = 0; classe < 12; classe++) {
+      const d = deslocamentoDaTonalidade(classe);
+      expect(d).toBeGreaterThanOrEqual(0);
+      expect(d).toBeLessThanOrEqual(11);
+      expect(tonalidadeDoDeslocamento(d)).toBe(classe);
+    }
   });
 
   it("mediana da janela (vibrato e ruído)", () => {

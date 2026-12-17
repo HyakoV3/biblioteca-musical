@@ -1,8 +1,9 @@
 // Reagendar o som já tocando (arrastar a barra, retomar depois de mexer em tom ou andamento), continuar e ir para um ponto.
 // Separado de `reproducao.svelte.ts`.
-import { configs, esquecerLaco, est, noHino, iniciarRelogio, motor, parar, pararRelogio, sint } from "./reproducaoEstado.svelte";
+import { configs, esquecerLaco, est, noHino, iniciarRelogio, motor, parar, pararRelogio, sint, voltaAbsoluta } from "./reproducaoEstado.svelte";
 import { efetivo, mudou, type Agendado, type Config } from "./reproducaoPlano";
-import { dentroDoLaco, primeiroBloco, voltaNoLaco } from "./reproducaoLaco";
+import { dentroDoLaco } from "./reproducaoLaco";
+import { montarLaco } from "./reproducaoLacoSubida";
 
 /**
  * Reagenda o hino que está tocando ou pausado a partir de uma posição, com os ajustes de AGORA (instrumento, andamento, tom).
@@ -28,7 +29,8 @@ export async function reagendar(batida: number, pausado: boolean): Promise<boole
 /** O som reagendado de `batida`; se Parar foi tocado no meio, silencia o que acabou de ser agendado e sai sem erro (false). */
 async function reagendarSom(c: Config, vozes: Agendado["vozes"], de: { batida: number; pausado: boolean }, g: number): Promise<boolean> {
   const laco = est.laco;
-  const emLaco = laco ? primeiroBloco(vozes, { ...laco, andamento: c.andamento }) : null;
+  // A volta absoluta é lida ANTES de reagendar (o relógio e `motor.laco` ainda são os do som que toca): pausar, continuar e buscar dentro do trecho mantêm o degrau.
+  const emLaco = laco ? montarLaco(vozes, { laco, andamento: c.andamento, subida: est.subida, batida: de.batida, volta: voltaAbsoluta() }) : null;
   const duracao = await sint.tocar(
     emLaco ? emLaco.vozes : vozes,
     {
@@ -37,7 +39,7 @@ async function reagendarSom(c: Config, vozes: Agendado["vozes"], de: { batida: n
       instrumentos: [...c.instrumentos],
       volumes: vozes.map((_, i) => efetivo(c, i)),
     },
-    { aPartirDe: de.batida, pausado: de.pausado },
+    { aPartirDe: emLaco ? emLaco.aPartirDe : de.batida, pausado: de.pausado },
   );
   if (g !== motor.geracao || !est.atual || !motor.agendado) {
     // Parar foi tocado enquanto o áudio reagendava: silencia o que acabou de ser agendado e sai sem erro.
@@ -46,7 +48,8 @@ async function reagendarSom(c: Config, vozes: Agendado["vozes"], de: { batida: n
   }
   // Com laço o sintetizador devolve o fim do bloco, não o do hino: a duração do hino só muda com o andamento.
   est.duracao = emLaco ? (est.duracao * motor.agendado.andamento) / c.andamento : duracao;
-  motor.laco = emLaco && laco && est.laco === laco ? { ...emLaco.agendado, volta: voltaNoLaco(de.batida, laco) } : null;
+  motor.laco = emLaco && laco && est.laco === laco ? { ...emLaco.agendado, volta: emLaco.volta } : null;
+  est.lacoVolta = motor.laco?.subindo ? motor.laco.volta : 0;
   motor.agendado = { vozes: motor.agendado.vozes, andamento: c.andamento, transposicao: c.transposicao, instrumentos: [...c.instrumentos] };
   est.atual.andamento = c.andamento; // os marcos das partes estão em batidas; o andamento novo os converte
   est.decorrido = noHino(sint.decorrido());
