@@ -12,8 +12,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # num PR, um push novo cancela a verificação antiga; na main, cada push termina a sua
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # num PR, um push novo cancela a verificação antiga; na main cada commit tem o seu grupo, então nenhum push cancela
+  # o run de outro (com um grupo só, o 3º push cancelava o 2º ainda pendente e o commit ficava sem os 4 `success`)
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -23,16 +24,20 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false   # o `npm ci` roda scripts de dependências
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.4.1   # o gradle-wrapper.jar é o do Gradle oficial
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false   # sem cache do npm: restaurar ~1 GB pela internet levava 6 a 7 min por job, e o `npm ci` leva 2 s
       - run: npm ci
       - name: Tipos (svelte-check, inclui tests/)
         run: npm run check
       - name: Testes (Vitest)
         run: npm test
+      - name: Build de produção (vite build)
+        run: npm run build
       - name: Auditoria das dependências de produção (falha em alta ou crítica)
         run: npm audit --omit=dev --audit-level=high
       - name: Traduções, movimento, contraste e ferramentas de partitura e de ícone
@@ -52,6 +57,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false   # nenhum passo seguinte precisa do token do checkout
       - run: rustup toolchain install   # a versão exata de rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
         with:
@@ -69,10 +76,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false   # o `npm ci` roda scripts de dependências
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false   # sem cache do npm: restaurar ~1 GB pela internet levava 6 a 7 min por job, e o `npm ci` leva 2 s
       - name: Dependências do Tauri no Linux
         # O apt já travou sem fim nos runners do GitHub: cada tentativa tem limite de tempo e a rede tem retries.
         run: |
@@ -96,6 +105,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: rustup toolchain install   # a versão exata de rust-toolchain.toml
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check   # falha rápida, antes do cache e da compilação
       - uses: Swatinem/rust-cache@v2
         with:
           cache-bin: false   # runner local: sem isso a action apaga o rustup de ~/.cargo/bin
@@ -106,7 +116,6 @@ jobs:
           tool: cargo-audit@0.23.0
       - name: cargo audit (falha em vulnerabilidade; avisos de manutenção não derrubam)
         run: cargo audit --file src-tauri/Cargo.lock
-      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --lib --manifest-path src-tauri/Cargo.toml
 
@@ -117,10 +126,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false   # o `npm ci` roda scripts de dependências
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false   # sem cache do npm: restaurar ~1 GB pela internet levava 6 a 7 min por job, e o `npm ci` leva 2 s
       - run: npm ci
       - name: Teste de ponta a ponta (Chrome mudo, hino fictício)
         run: npm run test:e2e
