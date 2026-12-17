@@ -7,7 +7,8 @@
   import ListaRecentes from "./ListaRecentes.svelte";
   import Passo from "./Passo.svelte";
   import QualNota from "./QualNota.svelte";
-  import { LA_PADRAO, OITAVA_MAX, OITAVA_MIN, OITAVA_PADRAO, frequenciaDe, limitarOitava, midiDe, notaMaisProxima, type Transposicao } from "./afinador";
+  import { LA_PADRAO, OITAVA_MAX, OITAVA_MIN, OITAVA_PADRAO, frequenciaDe, limitarOitava, midiDe, notaMaisProxima } from "./afinador";
+  import type { Transposicao } from "./afinadorTransposicao";
   import { nomeDaNota, nomeDaNotaPorExtenso, numeroDaOitava } from "./notacao";
   import { notacao } from "./notacao.svelte";
   import { oitavas } from "./oitavas.svelte";
@@ -35,8 +36,8 @@
   /** O cartão "Outra nota" começa fechado e não é lembrado. */
   let outraAberta = $state(false);
   /** O tom do instrumento escolhido em "Qual nota é essa?" (ligado ao cartão dele). Se transpõe (Si♭, Mi♭ ou Fá), o tom de "Outra nota" é o som real (concerto), e não a nota escrita no instrumento. */
-  let instrumento = $state<Transposicao>("concerto");
-  const instrumentoTranspoe = $derived(instrumento !== "concerto");
+  let instrumento = $state<Transposicao>(0);
+  const instrumentoTranspoe = $derived(instrumento !== 0);
   /** O cartão "Temporizador" começa fechado e não é lembrado; o TEMPO escolhido (até parar, 10, 20 ou 30 s) é lembrado neste aparelho (`som.limite`). */
   let temporizadorAberto = $state(false);
   let infoTemporizador = $state(false);

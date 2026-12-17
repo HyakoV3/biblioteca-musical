@@ -5,7 +5,9 @@ import { lerVoz } from "./preferencias";
 import { chaveDoSolo, lerSolo } from "./soloPorHino";
 import { Sintetizador } from "./sintetizador";
 import { configInicial, type Agendado, type Config, type Estado, type Tocando } from "./reproducaoPlano";
-import { FOLGA_S, dobrarNoLaco, voltaNoLaco, type Laco, type LacoAgendado } from "./reproducaoLaco";
+import { FOLGA_S, dobrarNoLaco, type Laco, type LacoAgendado } from "./reproducaoLaco";
+import { avancarVolta, blocoSeguinte, dobrarSubindo } from "./reproducaoLacoSubida";
+import type { Subida } from "./reproducaoRampa";
 
 export const sint = new Sintetizador();
 export const configs = new Map<number, Config>();
@@ -30,7 +32,11 @@ export const est = $state<{
   laco: Laco | null;
   /** I-16: sobe cada vez que uma busca FORA do trecho desliga o laço (a tela avisa). */
   lacoDesligadoPelaBusca: number;
-}>({ atual: null, estado: "parado", decorrido: 0, revisaoDoPonto: 0, duracao: 0, erro: "", painelNumero: null, laco: null, lacoDesligadoPelaBusca: 0 });
+  /** I-66: a escolha do laço que sobe aos poucos, ou nula (o laço de sempre). Some junto com o laço. */
+  subida: Subida | null;
+  /** I-66: a volta absoluta do laço que sobe (0 é a primeira), a que a tela lê como "volta N · X%". */
+  lacoVolta: number;
+}>({ atual: null, estado: "parado", decorrido: 0, revisaoDoPonto: 0, duracao: 0, erro: "", painelNumero: null, laco: null, lacoDesligadoPelaBusca: 0, subida: null, lacoVolta: 0 });
 
 /** O que só o motor usa (não reativo). */
 export const motor: {
@@ -69,30 +75,40 @@ const segPorBatida = () => (motor.agendado ? 60 / motor.agendado.andamento : 1);
 export function noHino(t: number): number {
   if (!est.laco) return t;
   const seg = segPorBatida();
+  const subindo = motor.laco?.subindo;
+  if (subindo) return dobrarSubindo(t / seg, subindo).batida * seg; // I-66: voltas de larguras diferentes, dobra por trechos
   return dobrarNoLaco(t, { a: est.laco.a * seg, b: est.laco.b * seg });
 }
 
 /** O que se ouve agora, na régua do hino (com o laço, dobrado no trecho). */
 export const audivelNoHino = () => noHino(sint.audivel());
 
+/** A volta ABSOLUTA do laço que sobe no instante que o relógio do áudio marca (0 sem subida): o degrau vem do motor, não da batida dobrada. */
+export function voltaAbsoluta(): number {
+  const subindo = motor.laco?.subindo;
+  return subindo ? dobrarSubindo(sint.audivel() / segPorBatida(), subindo).volta : 0;
+}
+
 /** A cada tique, com laço: avisa cada volta (`revisaoDoPonto`, para quem só se ressincroniza num salto) e agenda o bloco seguinte antes de faltar `FOLGA_S`. */
 function seguirLaco(laco: Laco) {
   const l = motor.laco;
   if (!l) return;
   const seg = segPorBatida();
-  const volta = voltaNoLaco(sint.audivel() / seg, laco);
-  if (volta > l.volta) {
-    l.volta = volta;
+  if (avancarVolta(l, { laco, batidas: sint.audivel() / seg })) {
+    est.lacoVolta = l.volta; // só a subida a lê
     est.revisaoDoPonto++;
   }
   if (sint.decorrido() < l.ate * seg - FOLGA_S) return;
-  sint.acrescentar(l.bloco, l.ate);
-  l.ate += l.passo;
+  const proximo = blocoSeguinte(l);
+  sint.acrescentar(proximo.bloco, l.ate);
+  l.ate += proximo.passo;
 }
 
 /** Esquece o laço (sem reagendar: quem chama reagenda ou para). */
 export function esquecerLaco() {
   est.laco = null;
+  est.subida = null;
+  est.lacoVolta = 0;
   motor.laco = null;
 }
 
