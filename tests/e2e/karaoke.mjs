@@ -6,12 +6,25 @@
 // fonte Leipzig e o aviso para Ajustes. Precisa de um Chrome ou Chromium instalado (variável CHROME para indicar o caminho).
 import { spawn, execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 
-const PORTA_VITE = 5199;
-const PORTA_CHROME = 9340;
+// Portas LIVRES, escolhidas pelo sistema a cada execução (antes eram fixas, 5199 e 9340): duas execuções ao mesmo tempo na mesma máquina (dois jobs do CI, ou o e2e local durante o CI) ou um Chrome órfão
+// de outro projeto numa porta fixa faziam o teste falar com o Vite ou o Chrome errado ("sem resposta do Chrome a Runtime.evaluate em 30 s"). BM_E2E_PORTA_VITE e BM_E2E_PORTA_CHROME fixam uma porta, se for preciso.
+function portaLivre() {
+  return new Promise((resolve, reject) => {
+    const servidor = createServer();
+    servidor.once("error", reject);
+    servidor.listen(0, "127.0.0.1", () => {
+      const { port } = servidor.address();
+      servidor.close(() => resolve(port));
+    });
+  });
+}
+const PORTA_VITE = Number(process.env.BM_E2E_PORTA_VITE) || (await portaLivre());
+const PORTA_CHROME = Number(process.env.BM_E2E_PORTA_CHROME) || (await portaLivre());
 const RAIZ = new URL("../../", import.meta.url).pathname;
 
 // Hino fictício: 2 estrofes, 5 sílabas por estrofe, cada uma em 2 batidas, a 120 bpm (1 s por sílaba).
@@ -178,7 +191,7 @@ function limpar() {
 }
 
 // Com `detached: true` o Ctrl-C do terminal não chega mais aos filhos: sem isto, interromper o teste (ou cancelar o job)
-// deixaria o Chrome e o Vite órfãos, e o Vite seguiria na porta 5199 e quebraria a próxima execução.
+// deixaria o Chrome e o Vite órfãos, e o Vite seguiria na porta dele (que é só deste processo).
 for (const [sinal, codigo] of [["SIGINT", 130], ["SIGTERM", 143]]) {
   process.on(sinal, async () => {
     await limpar();
