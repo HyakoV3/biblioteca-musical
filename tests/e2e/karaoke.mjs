@@ -1304,6 +1304,16 @@ async function principal() {
   await dormir(250);
   const tocouDeNovo = await estadoSolo();
   confere(tocouDeNovo.marcado === 'desligado' && tocouDeNovo.fixadas === 0, `Só a minha voz: tocar de novo na mesma voz a desmarca e o seletor volta a "Desligado": ${JSON.stringify(tocouDeNovo)}`);
+  // Desligado LEMBRA a voz: Destacar (ou Omitir) depois volta a ela, no modo tocado, sem precisar escolher a voz de novo.
+  const clicarOpcao = async (valor) => { await av(`document.querySelector('${SOLO}').parentElement.querySelector('input[value="${valor}"]').click(); 1`); await dormir(250); };
+  await clicarOpcao('frente');
+  const voltouFrente = await estadoSolo();
+  confere(voltouFrente.marcado === 'frente' && voltouFrente.fixadas === 1 && /à frente/.test(voltouFrente.estado ?? ''), `Só a minha voz: depois de Desligado, Destacar volta à última voz escolhida: ${JSON.stringify(voltouFrente)}`);
+  await clicarOpcao('desligado');
+  await clicarOpcao('sem');
+  const voltouOmitir = await estadoSolo();
+  confere(voltouOmitir.marcado === 'sem' && voltouOmitir.fixadas === 1 && /Sem|sem/.test(voltouOmitir.estado ?? ''), `Só a minha voz: depois de Desligado, Omitir volta à última voz escolhida: ${JSON.stringify(voltouOmitir)}`);
+  await clicarOpcao('desligado');
   await abrirSolo(false);
   // Larguras: até 31rem (496 px) de cartão (320 e 360 px de tela) o modo desce para uma segunda linha, com o alvo de toque de 44 px; a 800 px fica na linha do título.
   for (const [largura, naLinha] of [[320, false], [360, false], [412, false], [800, true]]) {

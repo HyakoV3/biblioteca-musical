@@ -5,9 +5,7 @@
   import { tipoDaVoz } from "./instrumentos";
   import { reproducao } from "./reproducao.svelte";
   import Segmentado from "./Segmentado.svelte";
-  import { soloAposToque, type ModoSolo } from "./soloPorHino";
-
-  type Opcao = ModoSolo | "desligado";
+  import { aposOpcao, aposToqueNaVoz, memoriaInicial, opcaoMarcada, type EstadoSolo, type MemoriaSolo, type OpcaoSolo } from "./soloSeletor";
 
   // I-67, "Só a minha voz": um toque numa voz a põe à frente (as outras ficam baixas) ou a tira, conforme o modo escolhido embaixo; outro toque na mesma voz
   // volta ao conjunto como estava (os mudos e volumes do cartão Vozes não mudam). Vale na hora, no sintetizado e no gravado, e fica lembrado para este hino.
@@ -20,35 +18,24 @@
   // O pai recria o Player (e este bloco) a cada hino com {#key}.
   // svelte-ignore state_referenced_locally
   const cfg = reproducao.config(hino);
-  // O botão marcado é sempre o ESTADO: com uma voz escolhida, o modo dela; sem voz, "Desligado", ou o modo que a pessoa deixou preparado para a próxima voz (`preparado`).
-  // `ultimo` é o modo lembrado para quando se toca numa voz com tudo desligado (Destacar na primeira vez).
+  // O botão marcado é sempre o ESTADO (`opcaoMarcada`); o cartão também LEMBRA o que tinha (`memoria`: o último modo, o modo preparado ainda sem voz e a última voz), para "Desligado" poder ser desfeito
+  // tocando em Destacar ou Omitir. As regras estão em `soloPorHino.ts` (puras e testadas).
   // svelte-ignore state_referenced_locally
-  let ultimo = $state<ModoSolo>(cfg.solo?.modo ?? "frente");
-  let preparado = $state<ModoSolo | null>(null);
-  const marcado = $derived<Opcao>(cfg.solo?.modo ?? preparado ?? "desligado");
+  let memoria = $state<MemoriaSolo>(memoriaInicial(cfg.solo));
+  const estadoAtual = $derived<EstadoSolo>({ solo: cfg.solo ?? null, memoria });
+  const marcado = $derived(opcaoMarcada(estadoAtual));
+  const aplicar = (depois: EstadoSolo) => {
+    memoria = depois.memoria;
+    reproducao.definirSolo(hino, depois.solo);
+  };
 
   const nomeVoz = (nome: string) => {
     const tipo = tipoDaVoz(nome);
     return tipo ? t(`voz.${tipo}`) : nome;
   };
 
-  function tocarNaVoz(voz: number) {
-    const depois = soloAposToque(cfg.solo, { voz, modo: preparado ?? ultimo });
-    preparado = null; // o estado passa a ser o da voz (ou "Desligado", se o toque a desmarcou)
-    if (depois) ultimo = depois.modo;
-    reproducao.definirSolo(hino, depois);
-  }
-
-  function escolherOpcao(o: Opcao) {
-    if (o === "desligado") {
-      preparado = null;
-      if (cfg.solo) reproducao.definirSolo(hino, null); // volta a todas as vozes sem abrir o cartão (os mudos e volumes do cartão Vozes não mudam)
-      return;
-    }
-    ultimo = o;
-    if (cfg.solo) reproducao.definirSolo(hino, { voz: cfg.solo.voz, modo: o });
-    else preparado = o; // ainda sem voz: o modo fica marcado e vale na próxima voz tocada
-  }
+  const tocarNaVoz = (voz: number) => aplicar(aposToqueNaVoz(estadoAtual, voz));
+  const escolherOpcao = (o: OpcaoSolo) => aplicar(aposOpcao(estadoAtual, o));
 
   const escolhida = $derived(cfg.solo ? nomeVoz(hino.vozes[cfg.solo.voz]?.nome ?? "") : "");
   const estado = $derived(!cfg.solo ? t("solo.estado_conjunto") : t(cfg.solo.modo === "frente" ? "solo.estado_frente" : "solo.estado_sem", { voz: escolhida }));
