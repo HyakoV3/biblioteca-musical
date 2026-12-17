@@ -194,7 +194,7 @@
 
 <main class="coluna conteudo">
   <!-- A ordem dos cartões vai do que muda a experiência ao que é de suporte, um assunto por cartão (I-65): a interface (Idioma, Notas e oitavas, Aparência com a Troca rápida),
-       o Conteúdo que se baixa logo depois de instalar, o som (Saída de áudio e, junto dela, o Diagnóstico e o Modo leve), a Gravação, Versão e estado (o que se manda ao pedir ajuda)
+       o Conteúdo que se baixa logo depois de instalar, o som (Saída de áudio e, junto dela, o Diagnóstico e a Qualidade do som), a Gravação, Versão e estado (o que se manda ao pedir ajuda)
        e, no fim, Sobre e Créditos e licenças. -->
   <!-- Aviso: o app não tem ligação com a CCB. Vem antes de tudo, em destaque. -->
   <!-- Some depois do "Concordo" (a escolha fica guardada no aparelho). -->

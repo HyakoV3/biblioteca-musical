@@ -6,6 +6,7 @@
   import { linhasDoEstado, textoDoEstado, type DadosDoEstado } from "./estadoDoApp";
   import { MANIFESTO_HINARIO } from "./hinario/manifesto";
   import { i18n } from "./i18n/index.svelte";
+  import { nivelAtual } from "./modoLeve";
   import { partituras } from "./partituras/partituras.svelte";
   import { versoes } from "./partituras/versoes.svelte";
   import { sons } from "./sons/pacotes.svelte";
@@ -39,6 +40,7 @@
     tons: tonsInstalados(),
     embutidas: biblioteca.pacote?.exemplo === true,
     sons: { instalados: sons.pacotes.filter((p) => sons.pacoteInstalado(p)).length, total: sons.pacotes.length },
+    nivel: nivelAtual(),
     idioma: i18n.idioma,
     erro: biblioteca.erro ? traduzirErro(biblioteca.erro, t) : null,
   });

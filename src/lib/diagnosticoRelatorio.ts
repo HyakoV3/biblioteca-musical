@@ -39,7 +39,7 @@ export type EntradaDoRelatorio = {
   quando: string;
   app: { versao: string; commit: string };
   userAgent?: unknown;
-  contexto: { modo: string | null; rota: string | null; estado: EstadoDoContexto; sampleRate: number | null; baseLatencyMs: number | null; outputLatencyMs: number | null; razaoRelogio: number | null; picoDoAppDb: number | null; /** O resultado do tom se repetido com o contexto padrão (quando falhou no modo escolhido). */ repeticaoPadrao?: Acustico | null };
+  contexto: { modo: string | null; rota: string | null; /** O nível de qualidade do som (I-69) com que o contexto do teste nasceu. */ nivel?: string | null; estado: EstadoDoContexto; sampleRate: number | null; /** A taxa que o nível pediu (ausente/`null`: nenhuma); diferente de `sampleRate` se o navegador não a deu. */ taxaPedidaHz?: number | null; baseLatencyMs: number | null; outputLatencyMs: number | null; razaoRelogio: number | null; picoDoAppDb: number | null; /** O resultado do tom se repetido com o contexto padrão (quando falhou no modo escolhido). */ repeticaoPadrao?: Acustico | null };
   ouviu: Ouviu;
   mic: { estado: EstadoDoMic; permissao: string | null; muted: boolean | null; readyState: string | null; echoCancellation: boolean | null; noiseSuppression: boolean | null; autoGainControl: boolean | null; sampleRate: number | null; pisoRmsDb: number | null };
   tons: MedidaDoTom[];

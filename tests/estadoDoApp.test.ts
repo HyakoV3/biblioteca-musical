@@ -13,12 +13,17 @@ const base: DadosDoEstado = {
   tons: [{ nome: "Dó", partituras: 480, versao: "1234567890abcdef", desatualizado: true }],
   embutidas: false,
   sons: { instalados: 1, total: 2 },
+  nivel: "leve",
   idioma: "pt",
   erro: null,
 };
 const valor = (d: DadosDoEstado, rotulo: string) => linhasDoEstado({ t, plural: p }, d).find((l) => l.rotulo === rotulo)?.valor;
 
 describe("estado do app (I-27)", () => {
+  it("diz o nível de qualidade do som (I-69)", () => {
+    expect(valor(base, "estado.qualidade_som")).toBe("leve.nivel.leve");
+    expect(valor({ ...base, nivel: "alto" }, "estado.qualidade_som")).toBe("leve.nivel.alto");
+  });
   it("junta versão, commit, hinário e partituras", () => {
     expect(valor(base, "estado.versao")).toBe("0.3.36 (abc1234)");
     expect(valor(base, "estado.hinario")).toBe("Hinário 5 (24d768fa) · plural.hinos#480");

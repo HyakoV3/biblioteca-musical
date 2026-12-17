@@ -1,12 +1,15 @@
 // As partes da lista branca do relatório do diagnóstico (contexto, microfone, aparelho, tons, nativo e música): cada uma copia campo a campo, só números, booleanos e rótulos de listas fechadas.
 // A montagem do relatório inteiro fica em `diagnosticoRelatorio.ts`.
+import { NIVEIS_IDS } from "./modoLeve";
 import { ACUSTICOS, ESTADOS, MICS, MUSICAS, NOTAS_DA_MUSICA, RESULTADOS, SAIDAS, bool, contagem, doConjunto, faixaGb, mb, num, obj, rotulo, type Cru } from "./diagnosticoRelatorioCampos";
 
 export const contexto = (c: Cru) => ({
   modo: rotulo(c.modo),
   rota: rotulo(c.rota),
+  nivel: doConjunto(c.nivel, NIVEIS_IDS),
   estado: doConjunto(c.estado, ESTADOS) ?? "desconhecido",
   sampleRate: num(c.sampleRate, 0),
+  taxaPedidaHz: num(c.taxaPedidaHz, 0),
   baseLatencyMs: num(c.baseLatencyMs, 1),
   outputLatencyMs: num(c.outputLatencyMs, 1),
   razaoRelogio: num(c.razaoRelogio, 3),

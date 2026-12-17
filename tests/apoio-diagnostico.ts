@@ -168,6 +168,7 @@ export function mundo(cenarios: Partial<Cenario>[] = [{}], opcoes: { modo?: stri
     app: { versao: "0.3.26", commit: "abc1234" },
     modo: () => opcoes.modo ?? "automatico",
     rota: () => opcoes.rota ?? "alto-falante",
+    nivel: () => "leve",
   };
   const controle: Controle = {
     aoPasso: (p) => {

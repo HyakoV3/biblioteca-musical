@@ -824,6 +824,59 @@ Quem canta ou toca junto com o hino não tem tempo de entrar: o som começa 0,1 
 
 ---
 
+## I-69 — Qualidade do som em 4 níveis (levíssimo 16 kHz, leve 24 kHz, médio 32 kHz, alto na taxa do aparelho), com leve como padrão
+
+- **Status:** **implementada no código** (PR da branch `feat/i-69-niveis-de-som`, 2026-12-17); **falta conferir de ouvido e medir** no aparelho antes de dar o padrão por validado. Decisões do responsável e da revisão técnica incorporadas abaixo; **taxas, limites e o Leve como padrão para todos são palpites a conferir de ouvido e medidos** (ver `medicoes-redmi-12c.md`, cenários C, D e E).
+- **Origem:** o responsável, 2026-12-16: "transformar isso num levíssimo 16 kHz, leve 24 kHz, médio 36 kHz, alto 48 kHz... por padrão 24 kHz; se a pessoa quiser, muda para mais ou menos. Vai atender a maioria sem estalos."
+- **Prioridade:** a definir
+
+### O problema
+Hoje havia só um interruptor (modo leve, LEVE-08): desligado = taxa do aparelho e sem limite de vozes gravadas; ligado = 24 kHz, `latencyHint: "playback"` (**só no Automático**) e no máximo 2 vozes gravadas. Dois estados não cobrem aparelho muito fraco nem quem quer o melhor som, e o padrão (desligado) era o mais pesado, que é justamente o que pode estalar em aparelho modesto.
+
+### O que se faz
+Um seletor de **4 níveis** em Ajustes (substitui o interruptor), com **Leve como padrão** para quem nunca escolheu. Tabela única `NIVEIS` em `src/lib/modoLeve.ts`:
+
+| Nível | Taxa | Vozes com instrumento gravado | latencyHint (só no Automático) |
+|---|---|---|---|
+| Levíssimo | 16 kHz | 0 (tudo sintetizado; nem baixa instrumento gravado) | playback |
+| **Leve (padrão)** | 24 kHz | 2 | playback |
+| Médio | 32 kHz | 3 (4 já seria sem limite) | playback |
+| Alto | a do aparelho (**não** se força 48 kHz) | sem limite | nenhum (como o "desligado" de antes) |
+
+Só o som do **hino** (o `Sintetizador`) muda; gravador (48 kHz), afinador e metrônomo continuam como estão. O Diagnóstico não muda o som, mas o teste do tom passa a usar o mesmo nível do hino e o relatório e o "Copiar estado" dizem o nível. A constante do nível padrão (`NIVEL_PADRAO`) fica num lugar só, fácil de reverter.
+
+### Decisões
+1. **Níveis e números** como na tabela; **palpites a conferir de ouvido** e em aparelho fraco (Redmi 12C).
+2. **Preferência:** só ESCOLHAS EXPLÍCITAS (`{ nivel?, dispensado }`), chave nova `prefs.qualidade-som`; o padrão nunca é gravado na leitura. Ordem de leitura: sessão em memória, chave nova válida, chave antiga `prefs.modo-leve` (migrada, pura e idempotente; a antiga não é apagada), padrão. Migração: antigo ligado vira Leve; antigo desligado e dispensado (ambíguo: desligou o interruptor ou disse "Agora não") vira Alto **só** com RAM desconhecida ou acima de 4 GB, senão fica sem escolha; sem nada ou lixo, padrão. **Lixo na chave nova cai no padrão, mesmo com a chave antiga presente** (a antiga é de antes de uma escolha já feita). Se ler o armazenamento lança erro, vale o padrão (Leve): **mudança de comportamento** (antes o modo ficava desligado).
+3. **Sugestão:** com a RAM conhecida e até 2 GB, sem escolha e sem dispensar, Ajustes sugere o Levíssimo ("Agora não" dispensa). Acima disso, nenhuma sugestão (o padrão já é Leve).
+4. **Contexto:** a chave do contexto inclui o nível, sem sufixo no Alto. Trocar entre quaisquer dois níveis fecha o contexto antigo e limpa gravados e ondas. O nível vale a partir do **próximo agendamento** (`tocar`, que também roda no salto da barra e na troca de andamento), não "no próximo hino". Se o navegador recusar a taxa, refaz sem ela (qualquer nível com taxa); a taxa pedida e a que valeu (`ctx.sampleRate`) ficam na medida e aparecem em Ajustes e no relatório do Diagnóstico.
+5. **Limite de vozes:** conta só vozes **audíveis** (volume > 0; a muda e o "Só a minha voz" zeram o ganho). Reativar uma voz no meio do hino a deixa sintetizada até o próximo `tocar`.
+6. **UI:** `CartaoModoLeve.svelte` virou um seletor (componente `Segmentado`, num grupo rotulado), mantendo o id `cartao-leve`; rótulos com os kHz ("Leve · 24 kHz"; "Alto · taxa do aparelho"); ajuda curta (nível menor pesa menos e muda o timbre; 16 kHz corta o brilho acima de 8 kHz, rotulado "mais simples"; vale no próximo agendamento; gravador, afinador e metrônomo não mudam). Textos `leve.*` em pt, en e es.
+7. **Diagnóstico:** o nível e a taxa pedida entram no relatório (`contexto.nivel`, `contexto.taxaPedidaHz`, junto do `sampleRate`) e no "Copiar estado".
+
+### Correções da revisão técnica (registradas)
+- "Ligado = 24 kHz + playback" só vale no **Automático**: um modo escolhido para a rota prevalece sobre o hint.
+- **32 kHz não é divisor de 48 kHz**: o argumento para o Médio é a convenção, não o divisor limpo (a primeira versão do texto errava).
+- O limite de vozes é alavanca de **memória e decodificação**, não de CPU.
+- Leve como padrão para todos ainda **sem medição**: ver `medicoes-redmi-12c.md`, cenários D e E; medir os 4 níveis contra o Alto antes de dar o padrão por validado.
+- Médio com 3 vozes porque 4 = sem limite (os hinos têm 4 vozes).
+- A taxa também reduz a memória: `decodeAudioData` reamostra para a taxa do contexto.
+- 16 kHz corta acima de 8 kHz: corpo do som fica, brilho some.
+
+### Em aberto
+- Conferir de ouvido cada nível e os limites; medir no Redmi 12C (e em iOS, onde a taxa pedida pode ser ignorada: a diferença aparece na medida).
+- Médio em 32 ou 36 kHz? (feito com 32; a decidir com o responsável se quiser 36.)
+
+### Critérios de aceitação
+- Sem preferência salva, o hino nasce em 24 kHz com 2 vozes gravadas e `latencyHint: "playback"` no Automático.
+- Cada nível aplica taxa, limite de vozes e hint da tabela, no próximo agendamento; gravador, afinador e metrônomo não mudam.
+- Migração conforme a decisão 2, e preferência com lixo vira o padrão.
+- Se o navegador recusar a taxa, o contexto é refeito sem ela, e a diferença fica registrada.
+- Seletor com os 4 níveis e textos nos 3 idiomas; testes cobrindo a tabela, a migração, a validação e o limite só de vozes audíveis.
+- Nota de versão: **o padrão do som do hino passa a ser 24 kHz para todos** (o `CHANGELOG.md` é gerado a partir das PRs, então a nota vai no título e na descrição da PR).
+
+---
+
 ## Modelo para novas ideias
 
 ```markdown

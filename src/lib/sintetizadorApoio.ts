@@ -50,21 +50,22 @@ export function montarCadeia(ctx: AudioContext, { vozes, volumes }: { vozes: Voz
 }
 
 /**
- * As vozes que podem carregar instrumento gravado: todas sem `limite`; com ele (modo leve), só as `limite` primeiras que pedem um (as outras tocam sintetizadas). `comNotas` tira do páreo a voz
- * vazia, que não ocuparia vaga nenhuma de verdade.
+ * As vozes que podem carregar instrumento gravado: todas sem `limite`; com ele (níveis abaixo do Alto), só as `limite` primeiras que pedem um E SÃO AUDÍVEIS (as outras tocam sintetizadas).
+ * `comNotas` tira do páreo a voz vazia, que não ocuparia vaga nenhuma de verdade. `audivel` (volume > 0: a voz muda e o "Só a minha voz" zeram o ganho) não gasta vaga com quem não se ouve.
+ * Reativar uma voz no meio do hino a deixa sintetizada até o próximo `tocar`, que refaz a escolha. Sem `limite` (Alto) as mudas também carregam, para reativá-las soar gravado de imediato.
  */
-export function vozesComGravado({ instrumentos, quantas, limite, comNotas = () => true }: { instrumentos: readonly (string | undefined)[]; quantas: number; limite?: number; comNotas?: (voz: number) => boolean }): Set<number> {
+export function vozesComGravado({ instrumentos, quantas, limite, comNotas = () => true, audivel = () => true }: { instrumentos: readonly (string | undefined)[]; quantas: number; limite?: number; comNotas?: (voz: number) => boolean; audivel?: (voz: number) => boolean }): Set<number> {
   const pedem = Array.from({ length: quantas }, (_, i) => i).filter((i) => {
     const id = instrumentos[i];
     return !!id && ehRealista(id) && comNotas(i);
   });
-  return new Set(limite === undefined ? pedem : pedem.slice(0, limite));
+  return new Set(limite === undefined ? pedem : pedem.filter(audivel).slice(0, limite));
 }
 
 /** Instrumentos gravados: carrega antes de marcar o início (a primeira vez demora; depois ficam guardados). `null` na voz que toca sintetizada. */
 export function carregarGravados(reais: Gravados, ctx: AudioContext, pedido: { vozes: Voz[]; opcoes: Opcoes; ganhos: GainNode[]; limite?: number }): Promise<(InstrumentoGravado | null)[]> {
   const { vozes, opcoes, ganhos } = pedido;
-  const permitidas = vozesComGravado({ instrumentos: opcoes.instrumentos, quantas: vozes.length, limite: pedido.limite, comNotas: (i) => vozes[i]!.notas.length > 0 });
+  const permitidas = vozesComGravado({ instrumentos: opcoes.instrumentos, quantas: vozes.length, limite: pedido.limite, comNotas: (i) => vozes[i]!.notas.length > 0, audivel: (i) => (opcoes.volumes[i] ?? 1) > 0 });
   return Promise.all(
     vozes.map((_, i) => {
       const instrumento = opcoes.instrumentos[i];

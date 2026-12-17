@@ -2469,7 +2469,7 @@ async function principal() {
   await av(`document.querySelector('input[name="modo-saida"][value="automatico"]').click(); 1`);
   await dormir(200);
   // A ordem dos cartões de Ajustes (todos no acordeão `name="ajustes"`), um assunto por cartão (I-65): interface (idioma, notas e oitavas, aparência), conteúdo, som (saída, diagnóstico,
-  // modo leve), gravação, suporte e, no fim, Sobre e Créditos. A Troca rápida não é mais cartão: é uma seção da Aparência.
+  // qualidade do som), gravação, suporte e, no fim, Sobre e Créditos. A Troca rápida não é mais cartão: é uma seção da Aparência.
   const ordemCartoes = await av(`[...document.querySelectorAll('details[name="ajustes"]')].map((d) => d.id).join(' ')`);
   confere(ordemCartoes === 'cartao-idioma cartao-notas cartao-aparencia conteudo cartao-saida cartao-diagnostico cartao-leve cartao-gravacao estado cartao-sobre cartao-creditos', `Ajustes: os cartões na ordem combinada: ${ordemCartoes}`);
   const trocaNaAparencia = await av(`(() => { const s = document.getElementById('secao-troca'); return { naAparencia: !!s && s.closest('details')?.id === 'cartao-aparencia', subtitulo: s?.querySelector('h3')?.textContent.trim() ?? '', lado: !!s?.querySelector('input[name="troca-lado"]'), altura: !!s?.querySelector('input[name="troca-altura"]'), semCartao: !document.getElementById('cartao-troca') }; })()`);

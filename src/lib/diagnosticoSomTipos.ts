@@ -6,6 +6,7 @@ import type { EntradaDoRelatorio, EstadoNativo } from "./diagnosticoRelatorio";
 import type { Captacao } from "./diagnosticoLacoTipos";
 import type { EstadoDoMic, Ouviu } from "./diagnosticoSom";
 import type { LeituraDeMemoria } from "./diagnosticoMemoria";
+import type { Nivel } from "./modoLeve";
 import type { MonitorDeTrims } from "./servicoMemoria";
 
 /** Quanto o `resume()` pode demorar (ms) e quanto se observa o relógio do contexto (ms). */
@@ -46,7 +47,10 @@ export type PlayerDoDiagnostico = {
 };
 
 export type Deps = {
+  /** O contexto do teste do tom: no app, o do hino, no nível de qualidade do som de agora (`nivel`). */
   criarContexto: () => AudioContext;
+  /** O nível de qualidade do som com que `criarContexto` cria o contexto (vai ao relatório). */
+  nivel: () => Nivel;
   /** O contexto SEM opções (o padrão do navegador): se o tom falha no modo escolhido, repete-se com ele para achar a causa. */
   contextoPadrao: () => AudioContext;
   pedirMicrofone: () => Promise<MediaStream>;
