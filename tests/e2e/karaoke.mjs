@@ -1138,6 +1138,47 @@ async function principal() {
   await dormir(500);
   const depoisDaCurva = await curva();
   confere(!depoisDaCurva.tem, `quando a 2ª nota começa a curva sai: ${JSON.stringify(depoisDaCurva)}`);
+  // Zoom com a curva da ligadura acesa (I-12 fase B / I-26): a folga do recorte e o raio do ponto são em unidades do desenho, então mudar a escala da tela os refaz
+  // (folga na tela = 0,3 rem + 2 px em qualquer zoom), e a curva e a nota acesa continuam inteiras dentro da folha.
+  const medidaDaCurva = () => av(`(() => {
+    const c = document.querySelector('#painel-partitura path.destaque-ligadura');
+    if (!c) return null;
+    const o = c.parentNode.querySelector('path:not([class])');
+    const r = document.querySelector('#painel-partitura clipPath rect');
+    const pt = document.querySelector('#painel-partitura circle.ponto-ligadura');
+    const escala = Math.abs(o.getScreenCTM().a);
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const b = o.getBBox();
+    const x = Number(r.getAttribute('x')), y = Number(r.getAttribute('y')), h = Number(r.getAttribute('height'));
+    const folha = document.querySelector('#painel-partitura .folha svg').getBoundingClientRect();
+    const cr = o.getBoundingClientRect();
+    const hl = document.querySelector('#painel-partitura ellipse.destaque-nota');
+    const hr = hl ? hl.getBoundingClientRect() : null;
+    return { escala, folgaNaTela: (b.x - x) * escala, esperada: rem * 0.3 + 2, raioNaTela: Number(pt.getAttribute('r')) * escala, raioEsperado: rem * 0.35,
+      cobreY: y <= b.y && y + h >= b.y + b.height,
+      curvaNaFolha: cr.left >= folha.left - 1 && cr.right <= folha.right + 1 && cr.top >= folha.top - 1 && cr.bottom <= folha.bottom + 1, haloNaFolha: !!hr && hr.width > 0 && hr.left >= folha.left - 1 && hr.right <= folha.right + 1 && hr.top >= folha.top - 1 && hr.bottom <= folha.bottom + 1 };
+  })()`);
+  const clicarZoom = async (acao) => { await av(`document.querySelector('#painel-partitura .controle-tamanho [data-acao=${acao}]').click(); 1`); await dormir(500); };
+  await clicarZoom("padrao");
+  await buscar(".mini .busca-entrada", 0);
+  await dormir(300);
+  await av("document.querySelector('.mini .acao').click(); 1"); // toca até a luz entrar na curva e pausa com ela acesa
+  for (let i = 0; i < 40 && !((await curva()).largura > 0); i++) await dormir(30);
+  await av("document.querySelector('.mini .acao').click(); 1"); // pausa
+  await dormir(300);
+  confere((await curva()).tem, "zoom com a ligadura acesa: a curva fica acesa na pausa, pronta para o zoom");
+  const zoomsCurva = [];
+  for (const acao of ["padrao", "mais", "mais", "menos", "menos", "menos", "menos", "padrao"]) {
+    if (acao !== "padrao" || zoomsCurva.length) await clicarZoom(acao);
+    zoomsCurva.push({ acao, ...(await medidaDaCurva()) });
+  }
+  const todasMedidas = zoomsCurva.every((z) => z.escala > 0 && Math.abs(z.folgaNaTela - z.esperada) < 0.5 && Math.abs(z.raioNaTela - z.raioEsperado) < 0.5);
+  confere(todasMedidas, `zoom com a ligadura acesa: a folga e o raio do ponto são refeitos e valem o mesmo na tela em todo zoom: ${JSON.stringify(zoomsCurva.map((z) => [z.acao, +z.escala.toFixed(2), +z.folgaNaTela.toFixed(2), +z.raioNaTela.toFixed(2)]))}`);
+  const escalas = new Set(zoomsCurva.map((z) => z.escala.toFixed(2)));
+  confere(escalas.size >= 4, `zoom com a ligadura acesa: o zoom mudou de fato a escala do desenho (${[...escalas].join(", ")})`);
+  confere(zoomsCurva.every((z) => z.cobreY && z.curvaNaFolha && z.haloNaFolha), `zoom com a ligadura acesa: o recorte cobre a curva na vertical e a curva e o halo da nota ficam dentro da folha: ${JSON.stringify(zoomsCurva.map((z) => [z.cobreY, z.curvaNaFolha, z.haloNaFolha]))}`);
+  const aindaAcesa = await halos();
+  confere(aindaAcesa.ids.length >= 1 && aindaAcesa.ids.includes("m0n0"), `zoom com a ligadura acesa: a nota acesa continua a mesma depois de mexer no zoom: ${JSON.stringify(aindaAcesa.ids)}`);
   // pausado, o halo não anda
   await buscar(".mini .busca-entrada", 2);
   await dormir(500);
@@ -1940,6 +1981,39 @@ async function principal() {
   // O gancho que conta os microfones abertos e permite atrasar ou mudar o microfone do teste; recarregar a página o perde, então é reinstalado a cada recarga.
   const instalarGanchoDoMicrofone = () => av(`window.__microfones = []; const pedir = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async (c) => { window.__pedido = c; await new Promise((r) => setTimeout(r, window.__atrasoMic ?? 0)); let f = await pedir(c); if (window.__micMudo) { f.getTracks().forEach((t) => t.stop()); const ctx = new AudioContext(); f = ctx.createMediaStreamDestination().stream; } f.getTracks().forEach((t) => window.__microfones.push(t)); return f; }; 1`);
   await instalarGanchoDoMicrofone();
+  // Afinador que ouve (I-32): "Ouvir" liga o microfone (o do teste é falso) e, sem fone (o teste não tem a ponte do Android), para o metrônomo; parar de ouvir não o religa.
+  await av(`document.getElementById('aba-metronomo').click(); 1`);
+  await dormir(300);
+  await av(`document.getElementById('metronomo-iniciar').click(); 1`);
+  await dormir(600);
+  const metroAntesDeOuvir = await av(`document.getElementById('metronomo-iniciar').getAttribute('data-ativo')`);
+  await av(`document.getElementById('aba-afinador').click(); 1`);
+  await dormir(400);
+  await av(`document.querySelector('#painel-afinador button.ouvir').click(); 1`);
+  await dormir(1200);
+  const ouvindoAgora = await av(`({ ouvindo: document.querySelector('#painel-afinador button.ouvir').getAttribute('data-ativo'), microfones: window.__microfones.filter((t) => t.readyState === 'live').length, aviso: document.querySelector('#painel-afinador .aviso:not(.erro)')?.textContent.trim() ?? null, erro: !!document.querySelector('#painel-afinador .aviso.erro') })`);
+  const cliquesAoOuvir = await av(`window.__cliques.length`);
+  await dormir(1000);
+  const cliquesDepois = await av(`window.__cliques.length`);
+  confere(metroAntesDeOuvir === 'true' && ouvindoAgora.ouvindo === 'true' && ouvindoAgora.microfones === 1 && !ouvindoAgora.erro && !!ouvindoAgora.aviso && cliquesDepois === cliquesAoOuvir, `Afinador: "Ouvir" sem fone liga a escuta, para o metrônomo e avisa; nenhum clique novo (${cliquesAoOuvir} → ${cliquesDepois}): ${JSON.stringify({ metroAntesDeOuvir, ...ouvindoAgora })}`);
+  await av(`document.getElementById('aba-metronomo').click(); 1`);
+  await dormir(300);
+  const metroParado = await av(`document.getElementById('metronomo-iniciar').getAttribute('data-ativo')`);
+  confere(metroParado === 'false', `Afinador: o metrônomo aparece parado na aba dele depois de ouvir sem fone: ${metroParado}`);
+  await av(`document.getElementById('aba-afinador').click(); 1`);
+  await dormir(300);
+  // Sair da aba já soltou o microfone; ouve de novo (agora sem metrônomo, então sem aviso) e desliga pelo botão.
+  await av(`document.querySelector('#painel-afinador button.ouvir').click(); 1`);
+  await dormir(800);
+  await av(`document.querySelector('#painel-afinador button.ouvir').click(); 1`); // desliga o "Ouvir"
+  await dormir(800);
+  const depoisDeOuvir = await av(`({ ouvindo: document.querySelector('#painel-afinador button.ouvir').getAttribute('data-ativo'), microfones: window.__microfones.filter((t) => t.readyState === 'live').length, aviso: !!document.querySelector('#painel-afinador .aviso:not(.erro)') })`);
+  await av(`document.getElementById('aba-metronomo').click(); 1`);
+  await dormir(300);
+  depoisDeOuvir.metro = await av(`document.getElementById('metronomo-iniciar').getAttribute('data-ativo')`);
+  confere(depoisDeOuvir.ouvindo === 'false' && depoisDeOuvir.microfones === 0 && !depoisDeOuvir.aviso && depoisDeOuvir.metro === 'false', `Afinador: parar de ouvir solta o microfone, some com o aviso e NÃO religa o metrônomo: ${JSON.stringify(depoisDeOuvir)}`);
+  await av(`document.getElementById('aba-gravador').click(); 1`); // volta à aba do Gravador, onde o bloco seguinte começa
+  await dormir(400);
   const g0 = await estadoGravador();
   confere(g0.pressionado === "false" && g0.audio === false && g0.erro === false, `Gravador: começa parado, sem gravação e sem erro: ${JSON.stringify(g0)}`);
   await av(`document.getElementById('gravar').click(); 1`);
@@ -2063,6 +2137,47 @@ async function principal() {
   await dormir(500);
   const gA = await av(`({ pressionado: document.getElementById('gravar').getAttribute('data-ativo'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, aviso: !!document.getElementById('gravando-aviso'), texto: document.getElementById('gravando-aviso')?.textContent.replace(/\\s+/g, ' ').trim() ?? null })`);
   confere(gA.pressionado === 'true' && gA.ativos === 1 && gA.aviso, `Gravador: trocar para outra aba NÃO para a gravação protegida pelo serviço, e o aviso "Gravando · Parar" aparece: ${JSON.stringify(gA)}`);
+  // I-49: o botão de troca rápida não pode cobrir a faixa "Gravando · Parar" (que rola com a página, no alto). Com a posição "alta" (a que cairia por baixo dela) e a gravação em curso, os
+  // retângulos do botão e da faixa não se sobrepõem em 320, 360 e 412 px de largura; a preferência guardada continua "alta" (o desvio é só da posição mostrada).
+  const posicaoAntes = await av(`localStorage.getItem('troca.posicao')`); // restaurada no fim do bloco
+  await av(`document.querySelector('a[href="/ajustes"]').click(); 1`);
+  await dormir(600);
+  await av(`document.querySelector('input[name="troca-altura"][value="alta"]').click(); 1`);
+  await dormir(200);
+  await av(`history.back(); 1`);
+  await dormir(700);
+  const retangulos = () => av(`(() => { const f = document.getElementById('gravando-aviso')?.getBoundingClientRect(); const t = document.querySelector('.troca'); const b = t?.getBoundingClientRect(); const s = t?.querySelector('button')?.getBoundingClientRect();
+    return { faixa: !!f, troca: !!b, escondido: !!t?.classList.contains('escondido'), alvo: s ? Math.round(Math.min(s.width, s.height)) : 0, guardado: localStorage.getItem('troca.posicao'),
+      desviado: !!f && !!b && b.top >= f.bottom, transicao: t ? getComputedStyle(t).transitionProperty : '',
+      sobrepoe: !!f && !!b && b.left < f.right && b.right > f.left && b.top < f.bottom && b.bottom > f.top, dentro: !!b && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth }; })()`);
+  for (const [largura, altura] of [[320, 640], [360, 800], [412, 915]]) {
+    await enviar("Emulation.setDeviceMetricsOverride", { width: largura, height: altura, deviceScaleFactor: 1, mobile: true });
+    await dormir(700);
+    const r = await retangulos();
+    confere(r.faixa && r.troca && !r.escondido && !r.sobrepoe && r.dentro && r.alvo >= 44 && /"altura":"alta"/.test(r.guardado), `I-49: com a faixa "Gravando" à vista em ${largura} px, o botão de troca rápida não a cobre, cabe na tela e mantém 44 px: ${JSON.stringify(r)}`);
+  }
+  // Celular deitado (915x412, ~57 rem): a faixa fica na coluna central e o botão na borda, então não se cruzam e o botão NÃO é empurrado para baixo da faixa.
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 915, height: 412, deviceScaleFactor: 1, mobile: true });
+  await dormir(700);
+  const trocaDeitada = await retangulos();
+  confere(trocaDeitada.faixa && trocaDeitada.troca && !trocaDeitada.sobrepoe && !trocaDeitada.desviado && trocaDeitada.dentro, `I-49: deitado (915 px) o botão não se cruza com a faixa e não é desviado à toa: ${JSON.stringify(trocaDeitada)}`);
+  // Ao rolar com a faixa à vista o botão a segue sem animar left e top (senão a faixa passaria por cima dele durante os 180 ms da transição).
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
+  await dormir(700);
+  await av(`window.scrollTo(0, 20); 1`);
+  await dormir(80);
+  const rolado = await retangulos();
+  confere(rolado.troca && !rolado.sobrepoe && !/\b(top|left|all)\b/.test(rolado.transicao), `I-49: com a faixa à vista o botão não anima top e left ao rolar: ${JSON.stringify(rolado)}`);
+  await av(`window.scrollTo(0, 0); 1`);
+  await dormir(200);
+  await av(`document.querySelector('a[href="/ajustes"]').click(); 1`);
+  await dormir(600);
+  await av(`document.querySelector('input[name="troca-altura"][value="baixa"]').click(); 1`);
+  await dormir(200);
+  await av(`history.back(); 1`);
+  await dormir(700);
+  // O valor volta em base64 (nada do que foi lido entra como código na expressão).
+  await av(posicaoAntes === null ? `localStorage.removeItem('troca.posicao'); 1` : `localStorage.setItem('troca.posicao', atob('${Buffer.from(posicaoAntes, 'utf8').toString('base64')}')); 1`);
   await av(`document.getElementById('metronomo-iniciar').click(); 1`);
   await dormir(900);
   const gB = await av(`({ pressionado: document.getElementById('gravar').getAttribute('data-ativo'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length, metro: document.getElementById('metronomo-iniciar').getAttribute('data-ativo') })`);

@@ -293,6 +293,7 @@ export const pt = {
   "afinador.erro_sem_microfone": "Não foi encontrado nenhum microfone neste aparelho.",
   "afinador.erro_falhou": "Não foi possível ouvir. Tente de novo.",
   "afinador.erro_gravando": "O Gravador está gravando. Pare a gravação para ouvir a nota.",
+  "afinador.metronomo_parou": "O metrônomo parou: sem fone, o clique entraria no microfone. Toque nele de novo quando terminar de ouvir.",
   "afinador.referencia": "Referência",
   "afinador.sua_nota": "Sua nota",
   "afinador.outra_nota": "Outra nota",
