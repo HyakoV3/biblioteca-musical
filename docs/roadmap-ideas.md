@@ -877,6 +877,60 @@ Só o som do **hino** (o `Sintetizador`) muda; gravador (48 kHz), afinador e met
 
 ---
 
+## I-70 — CI/CD mais rápido e mais enxuto (cortar o `cache: npm`, desligar o iOS hospedado, não perder runs na `main`, pular o que o diff não toca)
+
+- **Status:** **revisada** (2026-12-17; revisão de um Opus 5 conferida contra o código e a API do GitHub, somente leitura) e **em implementação por PRs pequenas** (ver "Plano"). Os tempos são do CI da `main` (run `50155156374`).
+- **Origem:** o responsável, 2026-12-17: "poderíamos trabalhar um pouco no CI/CD... está com muitos [checks]; ver quais são realmente necessários, ajustar, paralelizar para ficar mais rápido, as melhores práticas".
+- **Prioridade:** alta (a máquina de CI está saturada e a fila atrasa toda PR).
+
+### O problema
+- **Tempo por job** (App 10,2 min, Leitor 10,8, Karaokê 12,3, Conversor 0,7): `actions/setup-node` com `cache: npm` leva **7,3 / 6,4 / 5,9 min**; o `rust-cache` do Leitor 3,9 min; o e2e em si 6,2 min; o Vitest, segundos.
+- **A causa do `setup-node` lento:** o Node 22 já está no cache de ferramentas do runner (0,1 s); o que demora é restaurar **965 MB de cache npm pela internet** (~2,7 MB/s, 4 jobs ao mesmo tempo), extraídos com `tar -P` **por cima do `~/.npm` do usuário** (2,1 GB, compartilhado com outros projetos). O `npm ci` com o cache local quente leva 2 s.
+- **O cache do GitHub está estourado** (11,1 GB em 34 entradas; o limite é 10 GB) e se apaga sozinho: a chave do `rust-cache` inclui o hash do `CARGO_HOME`, que é diferente em cada runner (uma entrada de 747 MB por runner), e grava cópias de 750 a 970 MB em `refs/pull/N/merge`.
+- **O gargalo real é a FILA, não o tempo de job:** só **6** runners levam o rótulo `biblioteca-musical` (o `-7` é só `claude-review`), e os 7 aceitam `claude-review`, então o review e o resolve-threads também ocupam o CI. Jobs esperam 10 a 15 min por runner. Os runners **não** são compartilhados com nicska, infra-aesir e signworkhub (cada um tem os seus); o que se compartilha é a **máquina** (16 núcleos para ~29 runners): carga 13 a 14 nos picos, e o Karaokê estourou o `timeout-minutes: 15` (cancelado aos 387 de ~448 `ok`). **Dividir jobs piora a vazão.**
+- **Bug na concorrência da `main`:** `ci.yml:14-17` usa `group: ci-${{ github.ref }}` com `cancel-in-progress: false` no push; o GitHub guarda só **um** run pendente por grupo, então o 3º push cancela o 2º, e esse commit fica sem os 4 `success` e **não pode receber tag**. Nos últimos 60 pushes na `main` houve 6 `cancelled`.
+- **iOS hospedado:** `ios-pr`, `ios-sonda` e `ios-aparelho` (`macos-26`) falham ou ficam 15 min na fila sem minutos (até janeiro de 2027) e deixam toda PR que toca `src-tauri/**` em `UNSTABLE`. Nenhum é check obrigatório (obrigatórios: só os 4 do `ci`, `strict: false`, conversas resolvidas).
+- **O teste mais lento das ferramentas:** `pytest tools` leva 124 s, dos quais **118 s num só arquivo**, `tools/test_analisar_timbres.py` (abre um Python com numpy por nota, pelo ffmpeg falso). O `pip install` do venv leva só ~18 s.
+
+### O que se deseja (ordem do plano)
+1. **`setup-node` sem cache do npm** (`cache` removido e `package-manager-cache: false` explícito, porque a v7 liga o cache sozinha se alguém puser `packageManager` no `package.json`), mantendo a **mesma versão de Node em todo o CI**. Meta: ~5 a 6 min a menos por job. Junto: grupo de concorrência da `main` por commit (`ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}`), `persist-credentials: false` nos checkouts do `ci.yml`, `cargo fmt --check` logo no começo do Leitor (falha rápida) e **`npm run build` no job App** (hoje só o Leitor roda `vite build`).
+2. **iOS hospedado só com a variável `IOS_HOSPEDADO == 'true'`** (ou `workflow_dispatch`), por `if:` **no job**: o check fica `skipped` (neutro) e a PR deixa de ficar `UNSTABLE`. No `ios-sonda.yml` só o job `sonda`; o `sem-sonda` (runner local) continua. O `ios-aparelho` do release também fica desligado (hoje é desejável: o `publicar` já trata o pulado). Documentar em `CONTRIBUTING.md` e `docs/release-e-apk-no-github.md`.
+3. **Acelerar `tools/test_analisar_timbres.py`** (118 s → menos de 20 s): guardar o sinal por nota ou usar menos notas, sem perder a cobertura.
+4. **Pular Rust e Karaokê em PR só de documentação, sem pular o JOB.** O release exige a conclusão `success` nos 4 checks do commit da tag (`release.yml:67`, `tools/release_versao.py:13`); um job pulado por `if:` fica `skipped` e **reprova a tag**. Por isso o job roda sempre, e só os passos caros levam `if: steps.mudancas.outputs.rodar == 'true'` (o check fica `success`, com uma linha "pulado: só documentação" no log; ~10 s de runner). **Push na `main`, `workflow_dispatch` e qualquer erro no cálculo: rodar tudo.** O cálculo fica **dentro de cada job** (sem job `mudancas` e sem `needs`: se o job de cálculo falhasse, os dependentes ficariam `skipped`, que conta como verde, e uma PR entraria sem teste). Em PR, `fetch-depth: 2` e `git diff --name-only --no-renames HEAD^1 HEAD` (o checkout de PR é o commit de merge; `--no-renames` lista o caminho antigo e o novo). Desenho seguro: **só pula se TODOS os arquivos casarem com a lista do que pode pular**: `docs/**`, os `.md` da raiz (`README*`, `CONTRIBUTING*`, `SECURITY*`, `CHANGELOG.md`), `LICENSE`, `.github/ISSUE_TEMPLATE/**`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/FUNDING.yml`, `.github/CODEOWNERS` (nunca `**/*.md`, que pegaria `.md` dentro de `src/` e `tools/`). O App **nunca** pula (o Vitest lê `docs/licencas-de-terceiros.md`: `tests/licencas.test.ts`, `tests/autorizacao.test.ts`). O script do cálculo é testável (`tools/ci_mudancas.py` com teste no `pytest tools`).
+5. **Depois, e só se medir:** `CARGO_TARGET_DIR` persistente por runner e por job, definido **só no `ci.yml`** (nunca no `.env` do runner: vazaria para o `release.yml` e o `android-pr`, que evitam cache de propósito), com o `rust-cache` só no hospedado e gravando só na `main`, e faxina por tamanho. O `actions/checkout` roda `git clean -ffdx` (o `target/` some a cada run), e os 3,9 min do `rust-cache` são o download de 748 MB. Num repositório **público** com runner próprio, um `target` persistente é um vetor de persistência: hoje a aprovação de fork está em `all_external_contributors`, o que reduz o risco.
+6. **Higiene (pequena):** fixar por SHA as actions ainda soltas (`ci.yml`, `claude-code-review.yml`, `claude-resolve-threads.yml`; o `anthropics/claude-code-action@v1` mexe com segredo e escrita), rodar `actionlint` local antes de cada PR de workflow, e (ação do responsável) apagar as entradas `node-cache-*` e `v0-rust-leitor-*` velhas do cache depois do merge.
+
+### O que NÃO vale a pena (e por quê)
+- **Dividir o App em dois jobs:** sem o `setup-node` lento ele cai para ~3 min, abaixo do Karaokê; o custo é um runner a mais numa máquina saturada.
+- **Fatiar o Karaokê em 2 ou 3 jobs:** o `karaoke.mjs` tem ~3.000 linhas sequenciais com estado acumulado (preferências, zoom, um `location.reload()`), e os ~6 min são, na maior parte, **espera em tempo real** (o hino toca a 120 bpm; temporizadores de 10 a 14 s). A preparação fixa (Vite + Chrome + sonda) é só ~10 s. Antes disso: marcas de tempo por bloco e esperas configuráveis em modo e2e. Só fatiar se, **sem fila**, ainda passar de ~6 min.
+- **`actions/cache` para pip/venv:** repete o download pela internet; o `~/.cache/pip` já está quente.
+- **`npm ci --prefer-offline`** (o `npm ci` já leva 2 s), **action composta** (uma action local exige checkout antes: tiraria 3 linhas), **workflow reutilizável** (complexidade demais para 4 jobs), **`permissions` por job** (o `contents: read` global já é o mínimo) e **reduzir `timeout-minutes`** (o build frio do Leitor precisa dos 30 min).
+
+### Perguntas (respondidas pela revisão)
+1. **Node:** o `package.json` não tem `engines`, nem há `.nvmrc`; os pisos vêm do lockfile (`@sveltejs/kit` 3.5.2 ≥22.17; `jsdom` 31.3 ^22.22.2 || ^24.15 || ≥26; `vitest` 5.1.2 ^22.12 || ^24; `vite` 8.4.2 ≥22.12). O 24 (dos runners) é aceito por todos. **Remover o `setup-node` é ruim:** o CI hospedado usaria o Node da imagem (pode ficar abaixo de 22.17), e `release.yml:82-84` e `android-pr` continuam no 22. **Manter o `setup-node`, só sem cache**, com a mesma versão em todos os workflows (de preferência `node-version-file` e um `engines.node` registrado).
+2. **Job pulado em check obrigatório:** conta como verde na proteção da `main`, mas **reprova a tag** (item 4). Um job com `needs` de outro pulado também fica pulado.
+3. **PR só de documentação sem o CI inteiro:** aceito, pelo desenho do item 4 (o App sempre roda, o check fica `success`).
+4. **`CARGO_TARGET_DIR` persistente:** só depois de medir (item 5), definido no `ci.yml`.
+5. **Quanto paralelismo os runners aguentam:** pouco. A máquina tem 16 núcleos para ~29 runners; o ganho vem de cortar tempo, não de multiplicar jobs.
+
+### Critérios de aceitação
+- Uma PR típica leva **≤ 7 min de execução** (o Karaokê é o caminho crítico: ~6,2 min do e2e mais ~20 s de preparação), **medida à parte da fila**: duração de cada passo e de cada job, e fila (`created_at` até `started_at`, pela API) em 3 PRs antes e 3 depois.
+- Nenhuma PR fica `UNSTABLE` por causa do iOS enquanto não houver minutos hospedados; `IOS_HOSPEDADO=true` religa tudo sem editar workflow.
+- Nenhum push na `main` perde a rodada por concorrência (zero `cancelled` por substituição); o `tools/release.py tag` (simulação) acha os 4 `success` em todo commit da `main`.
+- PR só de documentação passa nos 4 checks obrigatórios com "pulado" no log; PR que mexe em `src/`, em `.github/workflows/**` ou em renomeação de `src/` para `docs/` roda tudo.
+- Os nomes dos 4 checks obrigatórios **não mudam** (estão fixos em `release.yml:67`, `tools/release_versao.py:13` e na proteção da `main`).
+- O `release.yml` continua passando por `workflow_dispatch` num branch e, depois, numa tag (o `ios-aparelho` do release só roda em tag: validar por leitura e `actionlint`).
+
+### Plano (PRs pequenas; cada PR roda o próprio `ci.yml` alterado)
+1. `ci: Node sem cache do npm e grupo de concorrência por commit na main` (+ `persist-credentials`, `cargo fmt` cedo, `npm run build` no App).
+2. `ci: iOS hospedado só com IOS_HOSPEDADO`.
+3. `test(tools): teste de caracterização de timbres mais rápido`.
+4. `ci: pular Rust e Karaokê em PR só de documentação` (passos com `if`, `tools/ci_mudancas.py` com teste).
+5. (Se medir) `ci: target do Rust persistente nos runners locais`.
+6. (Se, sem fila, o Karaokê passar de ~6 min) marcas de tempo por bloco e esperas configuráveis no `karaoke.mjs`.
+
+---
+
 ## Modelo para novas ideias
 
 ```markdown
