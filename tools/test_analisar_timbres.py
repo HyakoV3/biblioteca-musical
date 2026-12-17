@@ -3,6 +3,7 @@ sintéticas e compara a saída (stdout, stderr, timbres.json, realista.ts) com a
 O ffmpeg é trocado por um falso (devolve um sinal determinístico a partir do número da nota), então o teste não
 depende de sons-fonte/ nem do ffmpeg. Precisa de numpy: sem ele, é pulado."""
 import base64
+import functools
 import hashlib
 import itertools
 import os
@@ -15,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("numpy")
+np = pytest.importorskip("numpy")
 
 RAIZ = Path(__file__).resolve().parent.parent
 FERRAMENTAS = RAIZ / "tools"
@@ -25,26 +26,32 @@ from apoio_testes import arvore  # noqa: E402
 FAIXA_VOZ = {"soprano": (60, 81), "contralto": (55, 74), "tenor": (48, 67), "baixo": (40, 60)}
 NOMES_DAS_NOTAS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
-FFMPEG_FALSO = """#!{python}
-import sys
-import numpy as np
 SR = 44100
-midi = int(sys.stdin.buffer.read().decode())
-rng = np.random.default_rng(midi)
-f0 = 440.0 * 2 ** ((midi - 69) / 12)
-t = np.arange(int(SR * 1.8)) / SR
-x = np.zeros_like(t)
-for k in range(1, 20):
-    if f0 * k > SR * 0.45:
-        break
-    x += (1.0 / k ** (1.1 + (midi % 5) * 0.1)) * np.minimum(1.0, t / (0.02 + 0.015 * k)) * np.sin(2 * np.pi * f0 * k * t + k)
-x *= np.minimum(1.0, t / 0.06) * np.exp(-0.2 * t) * 0.3
-x += 0.004 * rng.standard_normal(len(t))
-x = np.concatenate([np.zeros(int(0.03 * SR)), x])
-if midi % 13 == 0:
-    x = x * 1e-7
-sys.stdout.buffer.write(x.astype("<f4").tobytes())
+# O ffmpeg falso é um script de shell que só devolve o sinal já calculado (sinais/<nota>.f32): abrir um Python com numpy
+# por nota (centenas de vezes por cenário) era o que deixava este teste em ~2 minutos. O sinal é o mesmo, byte a byte.
+FFMPEG_FALSO = """#!/bin/sh
+IFS= read -r midi || true
+exec cat "${0%/*}/sinais/$midi.f32"
 """
+
+
+@functools.lru_cache(maxsize=None)
+def _sinal_sintetico(midi):
+    """O sinal determinístico (f32 little-endian) que o ffmpeg falso devolve para a nota `midi`."""
+    rng = np.random.default_rng(midi)
+    f0 = 440.0 * 2 ** ((midi - 69) / 12)
+    t = np.arange(int(SR * 1.8)) / SR
+    x = np.zeros_like(t)
+    for k in range(1, 20):
+        if f0 * k > SR * 0.45:
+            break
+        x += (1.0 / k ** (1.1 + (midi % 5) * 0.1)) * np.minimum(1.0, t / (0.02 + 0.015 * k)) * np.sin(2 * np.pi * f0 * k * t + k)
+    x *= np.minimum(1.0, t / 0.06) * np.exp(-0.2 * t) * 0.3
+    x += 0.004 * rng.standard_normal(len(t))
+    x = np.concatenate([np.zeros(int(0.03 * SR)), x])
+    if midi % 13 == 0:
+        x = x * 1e-7
+    return x.astype("<f4").tobytes()
 
 
 def _alturas_de_nivel():
@@ -88,15 +95,19 @@ def _montar_arvore(destino):
     arquivos = set(re.findall(r'arquivo:\s*"(\w+)"', realista)) | set(faixas) | {"drawbar_organ", "church_organ", "reed_organ"}
     fonte = destino / "sons-fonte" / "FluidR3_GM"
     fonte.mkdir(parents=True)
+    todas = set()
     for arquivo in sorted(arquivos):
         notas = _alturas_de_nivel()
         if arquivo in faixas:
             notas |= set(range(faixas[arquivo], faixas[arquivo] + 8))
         _escrever_amostras((fonte, arquivo), notas)
+        todas |= notas
     bin_falso = destino / "bin"
-    bin_falso.mkdir()
+    (bin_falso / "sinais").mkdir(parents=True)
+    for midi in todas:
+        (bin_falso / "sinais" / f"{midi}.f32").write_bytes(_sinal_sintetico(midi))
     ffmpeg = bin_falso / "ffmpeg"
-    ffmpeg.write_text(FFMPEG_FALSO.format(python=sys.executable), encoding="utf-8")
+    ffmpeg.write_text(FFMPEG_FALSO, encoding="utf-8")
     ffmpeg.chmod(ffmpeg.stat().st_mode | stat.S_IEXEC)
     return bin_falso
 
