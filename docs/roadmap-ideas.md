@@ -732,7 +732,8 @@ Motivos:
 
 ## I-66 — Laço com velocidade progressiva (começar devagar e subir a cada volta)
 
-- **Status:** anotada; **conferida com o código em 2026-12-07: sem código.** O laço (I-16) e a troca de andamento por reagendamento existem; a subida volta a volta, não.
+- **Status:** **feita** (2026-12-17; PR da branch `feat/i-66-laco-progressivo`; falta conferir no aparelho a tela apagada por 5 min e ouvir o gravado em 50%). Antes: anotada, conferida com o código em 2026-12-07 sem código.
+- **O que foi decidido e feito:** (1) ao chegar a 100% o laço **segue** repetindo em 100%; (2) partida, degrau e voltas **não são lembrados** (valem enquanto a tela existe; o laço também não é lembrado); (3) a referência dos 100% é o andamento **escolhido** (`cfg.andamento`) e a primeira volta nunca fica abaixo de `ANDAMENTO_MIN` (40 bpm): 50% de 60 bpm parte de 40 bpm (67%). Valores: partida de 50% a 90% (padrão 70%), degrau de 5% ou 10% (padrão 10%), de 1 a 8 voltas por degrau (padrão 2). Cada volta lenta é esticada dentro do bloco (`reproducaoLacoSubida.ts`, a rampa em `reproducaoRampa.ts`), sem `playbackRate` nem reagendar por degrau; a dobra do tempo é por trechos; a volta absoluta vem do relógio do motor e é preservada em `reagendar`. Interruptor "Subir aos poucos" em `LacoDoTrecho.svelte`, com a leitura "volta N · X%" e um `role=status` só na troca de degrau.
 - **Origem:** proposta de Claude em 2026-12-07, aprovada pelo responsável para rascunho. Estende a I-16 (laço de trecho, já feita).
 - **Prioridade:** a definir
 

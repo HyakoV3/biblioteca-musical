@@ -2,14 +2,18 @@
   // I-16, parte 2: o botão de 3 estados do Player, logo abaixo dos tempos: "Marcar início" → "Marcar fim" → "Desligar repetição". Marca no instante
   // que se ouve e, com compassos na partitura, ajusta o trecho ao compasso (`lacoMarcar.ts`); o estado do botão está em `lacoMarcacao.svelte.ts`.
   // Só existe com este hino tocando ou pausado e sem gravação em curso (o laço não é oferecido ao gravar com o hino). Os avisos vão num `role=status`.
+  // I-66: com o laço ligado, o interruptor "Subir aos poucos" faz cada volta tocar mais depressa que a anterior, até 100%. Os ajustes (partida, degrau, voltas por
+  // degrau) não são lembrados. A leitura "volta 3 · 80%" fica à vista, mas só a TROCA de degrau é anunciada (um `role=status` à parte, para não falar por cima da música).
   import { tick } from "svelte";
   import type { Hino } from "./biblioteca.svelte";
   import { i18n } from "#lib/i18n/index.svelte";
   import Icone from "./Icone.svelte";
+  import Interruptor from "./Interruptor.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
   import { MarcacaoDoLaco, vigiarDesligamento } from "./lacoMarcacao.svelte";
   import { ajustarTrecho, batidaNoHino, divisasDoHino } from "./lacoMarcar";
   import { reproducao } from "./reproducao.svelte";
+  import { DEGRAUS, PARTIDAS, SUBIDA_PADRAO, VOLTAS_POR_DEGRAU, type Subida } from "./reproducaoRampa";
   import { formatarTempo } from "./tempo";
 
   let { hino }: { hino: Hino } = $props();
@@ -77,6 +81,24 @@
     return t(`audio.laco_aviso_${marcacao.aviso}`, { inicio: tempo(marcacao.inicio ?? trecho?.a ?? 0), fim: tempo(trecho?.b ?? 0) });
   });
 
+  // I-66: os ajustes do que se vai ligar; valem enquanto o componente existe (não são lembrados) e seguem a escolha ligada no motor.
+  let escolha = $state<Subida>({ ...SUBIDA_PADRAO });
+  const subida = $derived(atual ? reproducao.laco.subida : null);
+  const degrau = $derived(atual ? reproducao.laco.degrau : null);
+  const leitura = $derived(degrau ? t("audio.subida_leitura", { volta: degrau.volta, percentual: degrau.percentual }) : "");
+  // Só muda quando o degrau muda (não a cada volta): é o que o leitor de tela anuncia.
+  const avisoDegrau = $derived(degrau ? t("audio.subida_aviso", { percentual: degrau.percentual }) : "");
+  const porcento = (v: number) => `${Math.round(v * 100)}%`;
+
+  /** Liga, desliga ou refaz a subida com os ajustes de agora; se o motor recusa (som sendo reagendado), os controles voltam ao que está ligado. */
+  async function aplicar(ligar: boolean) {
+    if (!(await reproducao.laco.subir(ligar ? { ...escolha } : null)) && reproducao.laco.subida) escolha = { ...reproducao.laco.subida };
+  }
+  function mudar(campo: keyof Subida, valor: string) {
+    escolha[campo] = Number(valor);
+    if (subida) void aplicar(true);
+  }
+
   function apertar() {
     desligado = false;
     void marcacao.apertar();
@@ -89,9 +111,43 @@
       <Icone nome="repetir" tamanho={20} />
       <span>{rotulo}</span>
     </button>
+    {#if trecho}
+      <div class="subida">
+        <label class="subir">
+          <span>{t("audio.subida_interruptor")}</span>
+          <Interruptor ligado={subida !== null} aoMudar={(ligar) => void aplicar(ligar)} />
+        </label>
+        {#if subida}
+          <div class="ajustes-subida" role="group" aria-label={t("audio.subida_grupo")}>
+            <label>
+              <span>{t("audio.subida_partida")}</span>
+              <select value={escolha.partida} onchange={(e) => mudar("partida", e.currentTarget.value)}>
+                {#each PARTIDAS as p}<option value={p}>{porcento(p)}</option>{/each}
+              </select>
+            </label>
+            <label>
+              <span>{t("audio.subida_degrau")}</span>
+              <select value={escolha.degrau} onchange={(e) => mudar("degrau", e.currentTarget.value)}>
+                {#each DEGRAUS as d}<option value={d}>{porcento(d)}</option>{/each}
+              </select>
+            </label>
+            <label>
+              <span>{t("audio.subida_voltas")}</span>
+              <select value={escolha.voltas} onchange={(e) => mudar("voltas", e.currentTarget.value)}>
+                {#each VOLTAS_POR_DEGRAU as n}<option value={n}>{n}</option>{/each}
+              </select>
+            </label>
+          </div>
+          <p class="leitura-degrau">{leitura}</p>
+          <p class="ajuda-subida">{t("audio.subida_ajuda")}</p>
+        {/if}
+      </div>
+    {/if}
   {/if}
   <!-- Fica no DOM mesmo sem o botão: um `role=status` só anuncia o que muda dentro dele depois de existir. -->
   <p class="aviso-laco" role="status">{aviso}</p>
+  <!-- I-66: o anúncio da troca de degrau, à parte do aviso do laço (que não deve ser interrompido nem repetido a cada volta). -->
+  <p class="so-leitor" role="status">{avisoDegrau}</p>
 </div>
 
 <style>
@@ -104,4 +160,14 @@
   /* Vazio, não ocupa altura (e continua no DOM, para o leitor de tela anunciar o próximo aviso). */
   .aviso-laco { margin: 0; font-size: 0.85rem; color: var(--suave); text-align: center; }
   .aviso-laco:not(:empty) { margin-top: 0.25rem; }
+  .subida { display: grid; justify-items: center; gap: 0.25rem; width: 100%; margin-top: 0.25rem; }
+  .subir { display: flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: var(--toque-minimo); font-size: 0.95rem; }
+  .ajustes-subida { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.5rem; width: 100%; max-width: 24rem; }
+  .ajustes-subida label { display: grid; gap: 0.125rem; font-size: 0.85rem; color: var(--suave); }
+  .ajustes-subida select {
+    box-sizing: border-box; width: 100%; min-height: var(--toque-minimo); font-size: 1rem; padding: 0 0.5rem;
+    border-radius: var(--raio); border: var(--borda-padrao); background: var(--superficie); color: var(--texto);
+  }
+  .leitura-degrau { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ajuda-subida { margin: 0; font-size: 0.85rem; color: var(--suave); text-align: center; }
 </style>

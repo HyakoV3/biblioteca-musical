@@ -2,6 +2,7 @@
 // O sintetizador agenda todas as notas de uma vez no relógio do áudio; reagendar ao chegar em B deixaria um vazio (o atraso inicial,
 // os `await` e até um tique do relógio). Por isso as repetições vão À FRENTE, no mesmo agendamento: cada bloco junta várias voltas
 // já deslocadas no tempo, e a emenda é exata por construção. A e B vão em batidas da escala do hino (sobrevivem a uma troca de andamento).
+import type { Subindo } from "./reproducaoLacoSubida";
 import type { Nota, Voz } from "./sintetizador";
 
 /** O trecho que repete, em batidas do hino: começa em `a` e volta a `a` ao chegar em `b`. */
@@ -17,7 +18,7 @@ export const LACO_MIN_BATIDAS = 0.5;
 const EPS = 1e-9;
 
 /** As notas de UMA volta: as de [a, b), recontadas a partir de `a`; a que atravessa `a` começa em 0, a que passa de `b` é recortada. */
-function notasDaVolta(notas: Nota[], { a, b }: Laco): Nota[] {
+export function notasDaVolta(notas: Nota[], { a, b }: Laco): Nota[] {
   const saida: Nota[] = [];
   for (const [inicio, dur, midi] of notas) {
     const ini = Math.max(inicio, a);
@@ -69,8 +70,8 @@ export function lacoValido({ a, b }: Laco, fim: number): Laco | null {
   return ate - ini >= LACO_MIN_BATIDAS ? { a: ini, b: ate } : null;
 }
 
-/** O laço já agendado: o bloco de voltas (em batidas, a partir de 0), até que batida do hino ele já está agendado, quanto anda cada bloco e a última volta vista. */
-export type LacoAgendado = { bloco: Voz[]; ate: number; passo: number; volta: number };
+/** O laço já agendado: o bloco de voltas (em batidas, a partir de 0), até que batida do hino ele já está agendado, quanto anda cada bloco e a última volta vista. Com a subida (I-66), `subindo` traz o que monta cada bloco novo (as voltas lentas são esticadas). */
+export type LacoAgendado = { bloco: Voz[]; ate: number; passo: number; volta: number; subindo?: Subindo };
 
 /**
  * O primeiro bloco do laço: as voltas que cobrem `BLOCO_S` no `andamento` dado, postas no lugar do trecho no hino (`vozes`, para o `tocar`), e o que o

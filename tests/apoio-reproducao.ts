@@ -12,6 +12,8 @@ export const falso = {
   tocar: [] as TocarFalso[],
   /** O `deslocamento` (batida do hino) de cada `acrescentar` (I-16, os blocos seguintes do laço). */
   acrescentados: [] as number[],
+  /** As vozes de cada `acrescentar` (I-66: os blocos seguintes com voltas lentas esticadas). */
+  blocos: [] as unknown[],
   relogio: 0,
   automatico: true,
   volumes: [] as string[],
@@ -25,6 +27,7 @@ export function zerarFalso(): void {
   falso.chamadas.length = 0;
   falso.tocar.length = 0;
   falso.acrescentados.length = 0;
+  falso.blocos.length = 0;
   falso.relogio = 0;
   falso.automatico = true;
   falso.volumes.length = 0;
@@ -50,8 +53,9 @@ export class SintetizadorFalso {
   parar() {
     falso.chamadas.push("parar");
   }
-  acrescentar(_vozes: unknown, deslocamento: number) {
+  acrescentar(vozes: unknown, deslocamento: number) {
     falso.chamadas.push("acrescentar");
+    falso.blocos.push(vozes);
     falso.acrescentados.push(deslocamento);
   }
   volume(voz: number, valor: number) {
