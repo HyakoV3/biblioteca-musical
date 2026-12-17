@@ -64,13 +64,19 @@ export class EscutaDaNota {
   private preparar(): void {
     reproducao.parar();
     gravacaoTocando.parar();
-    // Sem fone, o clique entraria no microfone: o metrônomo para (e não volta sozinho ao parar de ouvir). Com fone, segue.
-    this.metronomoParou = devePararMetronomoAoOuvir({ metronomoLigado: metronomo.ligado, temFone: foneConectado() });
-    if (this.metronomoParou) metronomo.parar();
     this.dono.aoComecar();
     this.calma.reiniciar();
     this.ultimoSom = performance.now();
     this.dono.definirOuvindo(true);
+  }
+
+  /**
+   * Sem fone, o clique entraria no microfone: o metrônomo para (e não volta sozinho ao parar de ouvir). Com fone, segue. Só roda DEPOIS de o microfone abrir: se a permissão for negada ou o microfone falhar,
+   * a escuta nunca começou e o metrônomo continua como estava (parar antes deixaria o metrônomo parado sem o aviso, que some junto com o `parar()` do erro).
+   */
+  private pararMetronomoSeSemFone(): void {
+    this.metronomoParou = devePararMetronomoAoOuvir({ metronomoLigado: metronomo.ligado, temFone: foneConectado() });
+    if (this.metronomoParou) metronomo.parar();
   }
 
   /** O sistema tirou o microfone: não fica "ouvindo" sem ouvir. */
@@ -90,7 +96,10 @@ export class EscutaDaNota {
     this.preparar();
     try {
       await this.escuta.iniciar((b) => this.receber(b), () => this.perdeuOMicrofone(minha));
-      if (minha === this.tentativa) this.ultimoSom = performance.now(); // o relógio dos 2 min começa quando o microfone abre, e não no pedido de permissão
+      if (minha === this.tentativa) {
+        this.ultimoSom = performance.now(); // o relógio dos 2 min começa quando o microfone abre, e não no pedido de permissão
+        this.pararMetronomoSeSemFone();
+      }
     } catch (e) {
       console.warn("afinador: não foi possível ouvir", e);
       if (minha !== this.tentativa) return;
