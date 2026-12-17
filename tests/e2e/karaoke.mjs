@@ -13,18 +13,31 @@ import process from "node:process";
 
 // Portas LIVRES, escolhidas pelo sistema a cada execução (antes eram fixas, 5199 e 9340): duas execuções ao mesmo tempo na mesma máquina (dois jobs do CI, ou o e2e local durante o CI) ou um Chrome órfão
 // de outro projeto numa porta fixa faziam o teste falar com o Vite ou o Chrome errado ("sem resposta do Chrome a Runtime.evaluate em 30 s"). BM_E2E_PORTA_VITE e BM_E2E_PORTA_CHROME fixam uma porta, se for preciso.
-function portaLivre() {
-  return new Promise((resolve, reject) => {
-    const servidor = createServer();
-    servidor.once("error", reject);
-    servidor.listen(0, "127.0.0.1", () => {
-      const { port } = servidor.address();
-      servidor.close(() => resolve(port));
+// As portas são reservadas JUNTAS (dois servidores abertos ao mesmo tempo) e só depois liberadas, então nunca saem iguais. Entre liberar e o Vite/Chrome abrirem a porta ainda há uma janela
+// minúscula em que outro processo poderia pegá-la: o Vite usa --strictPort e o Chrome é conferido em `esperarUrl`, então, se isso acontecer, o teste falha alto em vez de falar com o processo errado.
+function reservarPortas(quantas) {
+  const abrir = () =>
+    new Promise((resolve, reject) => {
+      const servidor = createServer();
+      servidor.once("error", reject);
+      servidor.listen(0, "127.0.0.1", () => resolve(servidor));
     });
+  return Promise.all(Array.from({ length: quantas }, abrir)).then((servidores) => {
+    const portas = servidores.map((x) => x.address().port);
+    return Promise.all(servidores.map((x) => new Promise((r) => x.close(r)))).then(() => portas);
   });
 }
-const PORTA_VITE = Number(process.env.BM_E2E_PORTA_VITE) || (await portaLivre());
-const PORTA_CHROME = Number(process.env.BM_E2E_PORTA_CHROME) || (await portaLivre());
+// Uma porta fixada por variável de ambiente tem de ser um número de 1 a 65535; qualquer outra coisa é erro (e não um sorteio calado).
+function portaDaVariavel(nome) {
+  const v = process.env[nome];
+  if (v === undefined || v === "") return null;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 1 || n > 65535) throw new Error(`${nome}="${v}" não é uma porta válida (1 a 65535)`);
+  return n;
+}
+const [sorteadaVite, sorteadaChrome] = await reservarPortas(2);
+const PORTA_VITE = portaDaVariavel("BM_E2E_PORTA_VITE") ?? sorteadaVite;
+const PORTA_CHROME = portaDaVariavel("BM_E2E_PORTA_CHROME") ?? sorteadaChrome;
 const RAIZ = new URL("../../", import.meta.url).pathname;
 
 // Hino fictício: 2 estrofes, 5 sílabas por estrofe, cada uma em 2 batidas, a 120 bpm (1 s por sílaba).
