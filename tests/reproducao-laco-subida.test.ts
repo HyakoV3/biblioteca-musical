@@ -204,13 +204,14 @@ describe("o laço que sobe no motor (I-66)", () => {
     await tique(2 + 4 / 0.9 + 4 * 5 + 1); // 1 volta a 90% e depois 5 a 100%
     expect(reproducao.laco.degrau).toEqual({ volta: 7, percentual: 100 });
     expect(reproducao.estado).toBe("tocando");
-    for (let t = 2; t < 70; t += 5) await tique(t + 6);
-    await tique(66);
+    expect(falso.acrescentados).toEqual([]);
+    for (let t = 30; t < 62; t += 8) await tique(t); // sempre para a frente: ainda falta mais de 1 min do que está agendado
+    expect(falso.acrescentados).toEqual([]);
+    await tique(2 + 4 / 0.9 + 4 * 28 + 5); // perto do fim do 1º bloco (≈ 2 + 120): falta menos de 1 min
     expect(falso.acrescentados.length).toBe(1);
     expect(falso.acrescentados[0]).toBeGreaterThan(2 + 100);
-    await tique(130);
-    await tique(190);
-    expect(falso.acrescentados.length).toBeGreaterThanOrEqual(2);
+    await tique(2 + 4 / 0.9 + 4 * 28 + 5 + 100);
+    expect(falso.acrescentados.length).toBe(2);
     const [a, b] = falso.acrescentados;
     expect((b - a) % 4).toBeCloseTo(0, 6); // o bloco a 100% anda em múltiplos do trecho
     const bloco = falso.blocos[1] as { notas: number[][] }[];

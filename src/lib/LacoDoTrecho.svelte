@@ -82,7 +82,7 @@
   });
 
   // I-66: os ajustes do que se vai ligar; valem enquanto o componente existe (não são lembrados) e seguem a escolha ligada no motor.
-  let escolha = $state<Subida>({ ...SUBIDA_PADRAO });
+  let escolha = $state<Subida>({ ...(reproducao.laco.subida ?? SUBIDA_PADRAO) }); // remontado com a subida ligada (o motor a guarda), os ajustes partem dela
   const subida = $derived(atual ? reproducao.laco.subida : null);
   const degrau = $derived(atual ? reproducao.laco.degrau : null);
   const leitura = $derived(degrau ? t("audio.subida_leitura", { volta: degrau.volta, percentual: degrau.percentual }) : "");
@@ -91,8 +91,15 @@
   const porcento = (v: number) => `${Math.round(v * 100)}%`;
 
   /** Liga, desliga ou refaz a subida com os ajustes de agora; se o motor recusa (som sendo reagendado), os controles voltam ao que está ligado. */
-  async function aplicar(ligar: boolean) {
-    if (!(await reproducao.laco.subir(ligar ? { ...escolha } : null)) && reproducao.laco.subida) escolha = { ...reproducao.laco.subida };
+  async function aplicar(ligar: boolean): Promise<boolean> {
+    const ok = await reproducao.laco.subir(ligar ? { ...escolha } : null);
+    if (!ok && reproducao.laco.subida) escolha = { ...reproducao.laco.subida };
+    return ok;
+  }
+  // O interruptor só lê `ligado` (o navegador já inverteu o checkbox ao clicar): se o motor recusou, recria-o com o estado real.
+  let reinicioDaChave = $state(0);
+  async function alternar(ligar: boolean) {
+    if (!(await aplicar(ligar))) reinicioDaChave++;
   }
   function mudar(campo: keyof Subida, valor: string) {
     escolha[campo] = Number(valor);
@@ -115,7 +122,7 @@
       <div class="subida">
         <label class="subir">
           <span>{t("audio.subida_interruptor")}</span>
-          <Interruptor ligado={subida !== null} aoMudar={(ligar) => void aplicar(ligar)} />
+          {#key reinicioDaChave}<Interruptor ligado={subida !== null} aoMudar={(ligar) => void alternar(ligar)} />{/key}
         </label>
         {#if subida}
           <div class="ajustes-subida" role="group" aria-label={t("audio.subida_grupo")}>
