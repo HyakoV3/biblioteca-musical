@@ -23,6 +23,7 @@ concurrency:
 jobs:
   ios:
     name: iOS (simulador, sem assinatura)
+    if: ${{ vars.IOS_HOSPEDADO == 'true' || github.event_name == 'workflow_dispatch' }}   # sem minutos hospedados: pulado (neutro) a menos que a variável IOS_HOSPEDADO seja 'true'; ver CONTRIBUTING.md
     runs-on: macos-26
     timeout-minutes: 60
     steps:
