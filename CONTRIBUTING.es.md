@@ -33,7 +33,7 @@ La prueba de extremo a extremo del Grabador falló de vez en cuando en el CI sin
 
 El CI (`.github/workflows/ci.yml`) tiene **4 verificaciones obligatorias** para entrar en `main`: **App** (tipos, pruebas y verificadores), **Conversor de partituras (Rust)**, **Leitor do hinário (Rust, src-tauri)** y **Karaokê num Chrome de verdade**. `main` está protegida: todo cambio entra por PR, sin *push* directo.
 
-Los jobs de **iOS** (`ios-pr`, `ios-sonda` e `ios-aparelho`) usan un runner macOS **alojado** por GitHub (consume minutos) y **no son obligatorios**. Por eso están **apagados** (la verificación aparece `skipped`, neutra, y la PR no queda `UNSTABLE`), salvo que la variable del repositorio `IOS_HOSPEDADO` valga `true` (o la ejecución sea manual, por `workflow_dispatch`). Quien administre el repositorio lo enciende con `gh variable set IOS_HOSPEDADO --body true` y se apaga con `gh variable delete IOS_HOSPEDADO`. En una etiqueta, el `.ipa` sin firma del release solo sale con la variable encendida.
+Los jobs de **iOS** (`ios-pr`, `ios-sonda` e `ios-aparelho`) usan un runner macOS **alojado** por GitHub (consume minutos) y **no son obligatorios**. Por eso están **apagados** (la verificación aparece `skipped`, neutra, y la PR no queda `UNSTABLE`), salvo que la variable del repositorio `IOS_HOSPEDADO` valga `true` (o la ejecución sea manual, por `workflow_dispatch`). Quien administre el repositorio lo enciende con `gh variable set IOS_HOSPEDADO --body true` y se apaga con `gh variable delete IOS_HOSPEDADO`. Esto vale solo para el iOS **de las PR**: en una etiqueta, el `.ipa` sin firma del release sale siempre, con o sin la variable.
 
 ## Qué necesita la PR
 
