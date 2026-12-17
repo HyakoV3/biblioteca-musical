@@ -58,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          persist-credentials: false   # o `npm ci` roda scripts de dependências
+          persist-credentials: false   # nenhum passo seguinte precisa do token do checkout
       - run: rustup toolchain install   # a versão exata de rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
         with:
