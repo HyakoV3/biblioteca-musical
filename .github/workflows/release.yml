@@ -98,15 +98,6 @@ jobs:
           echo "$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS" >> "$GITHUB_PATH"
 
       - run: npm ci
-      - name: Árvore limpa antes de compilar (o commit do build não pode sair com "+")
-        # O vite.config.js grava no app o `git rev-parse --short HEAD` e acrescenta "+" se `git status --porcelain` não for vazio (Ajustes, Versão e estado). Nada antes da compilação deve mexer em arquivo
-        # versionado; se mexer, o APK diria "commit+" sem que o código do commit tenha mudado. Falhar aqui mostra qual arquivo mudou.
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "::error::a árvore de trabalho não está limpa antes de compilar; o commit do app sairia com '+':"
-            git status --porcelain
-            exit 1
-          fi
       - name: Portão antes de compilar (tipos e testes)
         run: |
           npm run check
@@ -144,6 +135,8 @@ jobs:
             echo "assinado=teste" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Árvore limpa antes de compilar o APK (o commit do build não pode sair com "+")
+        run: tools/conferir-arvore-limpa.sh
       - name: Compilar o APK (arm64 e armv7)
         env:
           BM_KEYSTORE: ${{ runner.temp }}/assinatura.jks
@@ -151,6 +144,9 @@ jobs:
           BM_KEY_ALIAS: ${{ steps.chave.outputs.assinado == 'sim' && secrets.ANDROID_KEY_ALIAS || 'teste' }}
           BM_KEY_PASSWORD: ${{ steps.chave.outputs.assinado == 'sim' && (secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD) || 'teste-descartavel' }}
         run: npm run tauri -- android build --apk --target aarch64 armv7 --ci
+      - name: Árvore limpa antes de compilar o AAB (o APK acima não pode ter sujado nada versionado)
+        if: (github.event_name == 'push' && github.ref_type == 'tag')
+        run: tools/conferir-arvore-limpa.sh
       - name: Compilar o AAB (arm64 e armv7)
         if: (github.event_name == 'push' && github.ref_type == 'tag')
         env:
