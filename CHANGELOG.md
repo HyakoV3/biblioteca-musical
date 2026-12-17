@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.3.45] (2026-12-17)
+
+### Mudanças
+
+#### Novidades
+
+* "Só a minha voz" vira acordeão, com Destacar e Tirar sempre à vista (I-67) (#657)
+* qualidade do som em 4 níveis, com leve como padrão (I-69) (#656)
+
+#### Automação
+
+* runners locais e code review em runner dedicado (#655)
+
+<!-- tezcat: bibliotecamusical v0.3.45 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ⚠️ **OCP** (Open/Closed Principle) — 1 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 866/866 classe(s) aprovada(s).
+
 ## [0.3.44] (2026-12-15)
 
 ### Mudanças
