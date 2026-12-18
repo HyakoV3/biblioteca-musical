@@ -107,6 +107,12 @@
   }
   let modal = $state(false);
   let dialogo = $state<HTMLDialogElement | null>(null);
+  let botaoResumo = $state<HTMLButtonElement | null>(null);
+  // Ao fechar, o foco volta ao botão de resumo (o navegador só o faz se o botão tinha o foco ao abrir; no iOS o toque não o dá).
+  function aoFechar() {
+    modal = false;
+    void tick().then(() => botaoResumo?.focus());
+  }
   // A modal só existe com o interruptor ligado: se ele desliga (ou o laço some) com ela aberta, fecha.
   $effect(() => {
     if (!subida) modal = false;
@@ -156,6 +162,7 @@
             <button
               type="button"
               class="botao resumo-subida"
+              bind:this={botaoResumo}
               aria-haspopup="dialog"
               aria-label={t("audio.subida_resumo_nome", { partida: porcento(escolha.partida), degrau: porcento(escolha.degrau), voltas: escolha.voltas })}
               onclick={() => (modal = true)}
@@ -165,7 +172,7 @@
           {/if}
         </div>
         {#if subida && modal}
-          <dialog bind:this={dialogo} use:abrirModal onclose={() => (modal = false)} class="subida-modal caixa-modal" aria-labelledby="{ids}-titulo">
+          <dialog bind:this={dialogo} use:abrirModal onclose={aoFechar} class="subida-modal caixa-modal" aria-labelledby="{ids}-titulo">
             <h2 id="{ids}-titulo">{t("audio.subida_interruptor")}</h2>
             <p class="leitura-degrau">{leitura}</p>
             <div class="ajustes-subida" role="group" aria-label={t("audio.subida_grupo")}>
