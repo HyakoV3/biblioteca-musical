@@ -1492,6 +1492,9 @@ async function principal() {
   };
   const rolarAMao = (y) => av(`(() => { window.dispatchEvent(new WheelEvent('wheel', { deltaY: 40 })); window.scrollTo({ top: ${y}, behavior: 'instant' }); return 1; })()`);
   // Alinhada: a linha no topo (a 0,5 rem). A última linha só rola se não couber (a linha atual e a seguinte cabem inteiras: não rola).
+  const ateAnimacoes = async (limiteMs = 10000) => {
+    for (const fim = Date.now() + limiteMs; Date.now() < fim; await dormir(100)) if ((await av(`document.getAnimations().length`)) === 0) return;
+  };
   const alinhada = (a, linha) => a.linha === linha && (Math.abs(a.topo) <= 2 || (linha === LINHAS_ROLAGEM - 1 && a.cabe));
   const tocarOuPausar = async () => {
     await av("document.querySelector('.mini .acao').click(); 1");
@@ -1586,11 +1589,17 @@ async function principal() {
 
   // Sem "reduzir movimento" a rolagem é a suave do CSS (o código não passa `behavior`): chega ao mesmo alvo.
   await enviar("Emulation.setEmulatedMedia", { features: [] });
+  // Ligar as transições de volta põe animações em curso (cabeçalho, miniplayer): o app mede a faixa útil quando decide para onde rolar, e uma medida no meio de uma transição deixa a tela 5 a 6 px fora do alvo,
+  // estável (visto só sob carga). Espera as animações acabarem antes de pedir o salto.
+  await ateAnimacoes();
   await buscar(".mini .busca-entrada", 4.25);
+  // Espera a rolagem ASSENTAR (duas leituras iguais seguidas de `y` e de `topo`, com limite de 10 s), em vez de parar na primeira leitura alinhada ou depois de um tempo fixo: sob carga a rolagem suave chega depois.
   let rSuave = await alinhamento();
-  for (let fim = Date.now() + 3000; Date.now() < fim && !alinhada(rSuave, 4); ) {
+  for (let fim = Date.now() + 10000, iguais = 0; Date.now() < fim && iguais < 2; ) {
     await dormir(150);
+    const anterior = rSuave;
     rSuave = await alinhamento();
+    iguais = rSuave.y === anterior.y && rSuave.topo === anterior.topo ? iguais + 1 : 0;
   }
   confere(alinhada(rSuave, 4), `rolagem: sem "reduzir movimento" a rolagem suave chega à linha de agora: ${JSON.stringify(rSuave)}`);
   await av("sessionStorage.removeItem('e2e-rolagem'); 1");
@@ -1985,12 +1994,18 @@ async function principal() {
   await av(`document.getElementById('aba-metronomo').click(); 1`);
   await dormir(300);
   await av(`document.getElementById('metronomo-iniciar').click(); 1`);
-  await dormir(600);
+  // Espera por condição (nunca por tempo fixo): o microfone abre de forma assíncrona e, sob carga, demora mais que qualquer pausa escolhida a olho.
+  const ate = async (expressao, limiteMs = 20000) => {
+    for (const fim = Date.now() + limiteMs; Date.now() < fim; await dormir(100)) if (await av(expressao)) return true;
+    return false;
+  };
+  await ate(`document.getElementById('metronomo-iniciar').getAttribute('data-ativo') === 'true'`);
   const metroAntesDeOuvir = await av(`document.getElementById('metronomo-iniciar').getAttribute('data-ativo')`);
   await av(`document.getElementById('aba-afinador').click(); 1`);
   await dormir(400);
   await av(`document.querySelector('#painel-afinador button.ouvir').click(); 1`);
-  await dormir(1200);
+  // O aviso "o metrônomo parou" só aparece DEPOIS de o microfone abrir (é quando o app para o metrônomo): ele marca o fim da abertura.
+  await ate(`!!document.querySelector('#painel-afinador .aviso')`);
   const ouvindoAgora = await av(`({ ouvindo: document.querySelector('#painel-afinador button.ouvir').getAttribute('data-ativo'), microfones: window.__microfones.filter((t) => t.readyState === 'live').length, aviso: document.querySelector('#painel-afinador .aviso:not(.erro)')?.textContent.trim() ?? null, erro: !!document.querySelector('#painel-afinador .aviso.erro') })`);
   const cliquesAoOuvir = await av(`window.__cliques.length`);
   await dormir(1000);
@@ -2004,9 +2019,9 @@ async function principal() {
   await dormir(300);
   // Sair da aba já soltou o microfone; ouve de novo (agora sem metrônomo, então sem aviso) e desliga pelo botão.
   await av(`document.querySelector('#painel-afinador button.ouvir').click(); 1`);
-  await dormir(800);
+  await ate(`window.__microfones.filter((t) => t.readyState === 'live').length === 1`);
   await av(`document.querySelector('#painel-afinador button.ouvir').click(); 1`); // desliga o "Ouvir"
-  await dormir(800);
+  await ate(`window.__microfones.every((t) => t.readyState !== 'live') && document.querySelector('#painel-afinador button.ouvir').getAttribute('data-ativo') === 'false'`);
   const depoisDeOuvir = await av(`({ ouvindo: document.querySelector('#painel-afinador button.ouvir').getAttribute('data-ativo'), microfones: window.__microfones.filter((t) => t.readyState === 'live').length, aviso: !!document.querySelector('#painel-afinador .aviso:not(.erro)') })`);
   await av(`document.getElementById('aba-metronomo').click(); 1`);
   await dormir(300);
