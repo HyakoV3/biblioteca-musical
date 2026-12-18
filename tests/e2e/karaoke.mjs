@@ -768,7 +768,7 @@ async function principal() {
   await tocarLaco();
   await dormir(500);
   confere((await laco()).estado === "desligar", "I-16: laço ligado de novo (0:02 a 0:04)");
-  // I-66: "Subir aos poucos" no laço (0:02 a 0:04 a 120 bpm, voltas de 2 s a 100%). Com 1 volta por degrau (padrão: 10%), parte de 70% e sobe a cada volta
+  // I-66: "Acelerar" no laço (0:02 a 0:04 a 120 bpm, voltas de 2 s a 100%). Com 1 volta por degrau (padrão: 10%), parte de 70% e sobe a cada volta
   // (80%, 90%, 100%) e segue em 100%. A leitura "lap N · X%" muda a cada volta; o role=status anuncia só a TROCA de degrau (e nada em 100%).
   const subida = () => av(`(() => {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -783,7 +783,7 @@ async function principal() {
       barra: document.querySelector('#painel-ouvir .busca-entrada')?.getAttribute('aria-valuetext') ?? '', faixa: !!document.querySelector('#painel-ouvir .faixa-laco') };
   })()`);
   let sb = await subida();
-  confere(sb.chave && sb.ligada === false && sb.leitura === null && sb.selects === 0 && sb.grupos.length === 0 && sb.alvoChave >= 2.75 - 0.01, `I-66: com o laço ligado aparece o interruptor "Subir aos poucos" (desligado, alvo >= 2.75rem), sem ajustes: ${JSON.stringify(sb)}`);
+  confere(sb.chave && sb.ligada === false && sb.leitura === null && sb.selects === 0 && sb.grupos.length === 0 && sb.alvoChave >= 2.75 - 0.01, `I-66: com o laço ligado aparece o interruptor "Acelerar" (desligado, alvo >= 2.75rem), sem ajustes: ${JSON.stringify(sb)}`);
   await av(`(() => { const el = document.querySelector('#painel-ouvir .laco-do-trecho .so-leitor'); window.__degraus = []; new MutationObserver(() => window.__degraus.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true }); return 1; })()`);
   await av("document.querySelector('#painel-ouvir .laco-do-trecho input[role=\"switch\"]').click(); 1");
   await dormir(500);
@@ -833,7 +833,7 @@ async function principal() {
   await dormir(600);
   sb = await subida();
   l = await laco();
-  confere(sb.ligada === false && sb.leitura === null && sb.grupos.length === 0 && l.estado === "desligar" && sb.faixa, `I-66: desligar "Subir aos poucos" mantém o laço marcado, sem leitura nem ajustes: ${JSON.stringify({ sb, estado: l.estado })}`);
+  confere(sb.ligada === false && sb.leitura === null && sb.grupos.length === 0 && l.estado === "desligar" && sb.faixa, `I-66: desligar "Acelerar" mantém o laço marcado, sem leitura nem ajustes: ${JSON.stringify({ sb, estado: l.estado })}`);
   await av("document.getElementById('aba-letra').click(); 1");
   await dormir(400);
   await av("document.querySelector('.mini .acao')?.click(); 1"); // pausa, como o teste seguinte espera
