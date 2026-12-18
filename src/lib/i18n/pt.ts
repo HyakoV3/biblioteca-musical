@@ -661,6 +661,8 @@ export const pt = {
   "audio.subida_partida": "Começar em",
   "audio.subida_degrau": "Subir de",
   "audio.subida_voltas": "Voltas por degrau",
+  "audio.subida_resumo_nome": "Ajustes de subir aos poucos: começa em {partida}, sobe de {degrau}, {voltas} voltas por degrau",
+  "audio.subida_fechar": "Fechar",
   "audio.subida_leitura": "volta {volta} · {percentual}%",
   "audio.subida_aviso": "Repetição a {percentual}% do andamento escolhido.",
   "player.andamento_rotulo": "Andamento",

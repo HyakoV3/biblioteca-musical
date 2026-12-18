@@ -9,6 +9,7 @@
   import { i18n } from "#lib/i18n/index.svelte";
   import Icone from "./Icone.svelte";
   import Interruptor from "./Interruptor.svelte";
+  import { abrirModal } from "./itemGravacaoEnvio.svelte";
   import Passo from "./Passo.svelte";
   import Segmentado from "./Segmentado.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
@@ -104,6 +105,12 @@
   async function alternar(ligar: boolean) {
     if (!(await aplicar(ligar))) reinicioDaChave++;
   }
+  let modal = $state(false);
+  let dialogo = $state<HTMLDialogElement | null>(null);
+  // A modal só existe com o interruptor ligado: se ele desliga (ou o laço some) com ela aberta, fecha.
+  $effect(() => {
+    if (!subida) modal = false;
+  });
   const ids = $derived(`subida-${hino.numero}`); // os `name` dos rádios e os ids dos rótulos, próprios deste painel
   const VOLTAS_MIN = Math.min(...VOLTAS_POR_DEGRAU);
   const VOLTAS_MAX = Math.max(...VOLTAS_POR_DEGRAU);
@@ -139,12 +146,29 @@
   {#if existe}
     {#if trecho}
       <div class="subida">
-        <label class="subir">
-          <span>{t("audio.subida_interruptor")}</span>
-          {#key reinicioDaChave}<Interruptor ligado={subida !== null} aoMudar={(ligar) => void alternar(ligar)} />{/key}
-        </label>
-        {#if subida}
-          <div class="ajustes-subida" role="group" aria-label={t("audio.subida_grupo")}>
+        <!-- Uma linha só: o interruptor e, com ele ligado, o botão de resumo (partida · degrau · voltas) que abre a modal com os ajustes. -->
+        <div class="linha-subida">
+          <label class="subir">
+            <span>{t("audio.subida_interruptor")}</span>
+            {#key reinicioDaChave}<Interruptor ligado={subida !== null} aoMudar={(ligar) => void alternar(ligar)} />{/key}
+          </label>
+          {#if subida}
+            <button
+              type="button"
+              class="botao resumo-subida"
+              aria-haspopup="dialog"
+              aria-label={t("audio.subida_resumo_nome", { partida: porcento(escolha.partida), degrau: porcento(escolha.degrau), voltas: escolha.voltas })}
+              onclick={() => (modal = true)}
+            >
+              <span>{porcento(escolha.partida)} · {porcento(escolha.degrau)} · {escolha.voltas}×</span><span class="seta" aria-hidden="true">›</span>
+            </button>
+          {/if}
+        </div>
+        {#if subida && modal}
+          <dialog bind:this={dialogo} use:abrirModal onclose={() => (modal = false)} class="subida-modal caixa-modal" aria-labelledby="{ids}-titulo">
+            <h2 id="{ids}-titulo">{t("audio.subida_interruptor")}</h2>
+            <p class="leitura-degrau">{leitura}</p>
+            <div class="ajustes-subida" role="group" aria-label={t("audio.subida_grupo")}>
             <div class="ajuste">
               <span class="rotulo-ajuste" id="{ids}-partida">{t("audio.subida_partida")}</span>
               <div role="group" aria-labelledby="{ids}-partida">
@@ -166,9 +190,10 @@
                 valor={String(escolha.voltas)}
               />
             </div>
-          </div>
-          <p class="leitura-degrau">{leitura}</p>
-          <p class="ajuda-subida">{t("audio.subida_ajuda")}</p>
+            </div>
+            <p class="ajuda-subida">{t("audio.subida_ajuda")}</p>
+            <button type="button" class="botao fechar" onclick={() => dialogo?.close()}>{t("audio.subida_fechar")}</button>
+          </dialog>
         {/if}
       </div>
     {/if}
@@ -192,11 +217,17 @@
   .aviso-laco { margin: 0; font-size: 0.85rem; color: var(--suave); text-align: center; }
   .aviso-laco:not(:empty) { margin-top: 0.25rem; }
   .subida { display: grid; justify-items: center; gap: 0.25rem; width: 100%; margin-top: 0.25rem; }
+  /* Uma linha: o interruptor e o botão de resumo; a 320 px, se apertar, o botão passa para a linha de baixo. */
+  .linha-subida { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.75rem; }
   .subir { display: flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: var(--toque-minimo); font-size: 0.95rem; }
+  .resumo-subida { display: inline-flex; align-items: center; gap: 0.35rem; min-height: var(--toque-minimo); padding: 0 0.6rem; width: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .seta { font-size: 1.4rem; line-height: 1; }
+  .subida-modal h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+  .fechar { min-height: var(--toque-minimo); width: 100%; margin-top: 0.8rem; }
   /* Cada ajuste: o rótulo em cima e o controle numa linha inteira embaixo (como Andamento e Transposição no Player). Cabem a 320 px: 5 opções de "50%" em ~3.5rem cada. */
   .ajustes-subida { display: grid; gap: 0.5rem; width: 100%; max-width: 24rem; }
   .ajuste { display: grid; gap: 0.25rem; min-width: 0; }
   .rotulo-ajuste { font-size: 0.95rem; }
-  .leitura-degrau { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .ajuda-subida { margin: 0; font-size: 0.85rem; color: var(--suave); text-align: center; }
+  .leitura-degrau { margin: 0 0 0.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ajuda-subida { margin: 0.8rem 0 0; color: var(--suave); }
 </style>
