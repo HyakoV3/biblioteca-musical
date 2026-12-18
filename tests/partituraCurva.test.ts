@@ -74,10 +74,14 @@ describe("andarCurva ao mudar o zoom com a curva acesa", () => {
     vi.stubGlobal("document", { documentElement: {} });
     vi.stubGlobal("getComputedStyle", () => ({ fontSize: "16px" }));
   };
+  /** Com 1 rem = 16 px, devolve a curva falsa (`curvaFalsa`) já na escala `escalaInicial` (o zoom da tela). */
+  const comCurva = (escalaInicial: number) => {
+    rem();
+    return curvaFalsa(escalaInicial);
+  };
 
   it("refaz a folga quando a escala muda mais de 1% e mantém quando não muda", () => {
-    rem();
-    const { c, tela, recorte, ponto } = curvaFalsa(1);
+    const { c, tela, recorte, ponto } = comCurva(1);
     c.escala = 1;
     andarCurva(c, { local: 1, reduzirMovimento: false });
     expect(recorte.atributos.x).toBeUndefined(); // escala igual: nada refeito
@@ -99,8 +103,7 @@ describe("andarCurva ao mudar o zoom com a curva acesa", () => {
   });
 
   it("nas pontas (começo e fim da nota) o recorte vai de 0 à largura inteira e o ponto fica nas pontas do meio", () => {
-    rem();
-    const { c, tela, recorte, ponto } = curvaFalsa(0.5);
+    const { c, tela, recorte, ponto } = comCurva(0.5);
     tela.a = 0.5;
     andarCurva(c, { local: 0, reduzirMovimento: false });
     expect(recorte.atributos.width).toBe("0");
@@ -111,8 +114,7 @@ describe("andarCurva ao mudar o zoom com a curva acesa", () => {
   });
 
   it("com pouco movimento a curva aparece inteira, mesmo depois de trocar o zoom", () => {
-    rem();
-    const { c, tela, recorte } = curvaFalsa(1);
+    const { c, tela, recorte } = comCurva(1);
     c.escala = 1;
     tela.a = 4;
     andarCurva(c, { local: 0, reduzirMovimento: true });

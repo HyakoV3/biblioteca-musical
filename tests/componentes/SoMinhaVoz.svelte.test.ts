@@ -30,6 +30,17 @@ const tocar = (el: Element) => {
   el.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
   flushSync();
 };
+/** Monta o componente e já toca em `modo` (Destacar, Omitir ou Desligado). */
+const montarEscolhendo = (modo: string) => {
+  const raiz = montar(SoMinhaVoz, { hino });
+  clicar(opcao(raiz, modo));
+  return raiz;
+};
+/** A modal fechou e o solo do hino ficou assim. */
+const esperarSolo = (solo: { voz: number; modo: string } | null) => {
+  expect(dialogo()).toBeNull();
+  expect(reproducao.config(hino).solo).toEqual(solo);
+};
 const estado = (raiz: HTMLElement) => raiz.querySelector("[data-solo-status]")!.textContent;
 /** O jsdom não implementa `showModal`/`close`: simulam o estado e o evento `close`. */
 beforeEach(() => {
@@ -90,19 +101,16 @@ describe("SoMinhaVoz", () => {
   });
 
   it("escolher na modal a voz que já era a escolhida a mantém e fecha", () => {
-    const raiz = montar(SoMinhaVoz, { hino });
-    clicar(opcao(raiz, "Omitir"));
+    const raiz = montarEscolhendo("Omitir");
     tocar(vozNaModal("Soprano"));
     clicar(botaoVoz(raiz));
     expect(vozNaModal("Soprano").checked).toBe(true);
     tocar(vozNaModal("Soprano"));
-    expect(dialogo()).toBeNull();
-    expect(reproducao.config(hino).solo).toEqual({ voz: 0, modo: "sem" });
+    esperarSolo({ voz: 0, modo: "sem" });
   });
 
   it("fechar o app e abrir de novo (remontar, com a Config nova): Desligado segue lembrando a voz no botão e Destacar volta a ela", () => {
-    const raiz = montar(SoMinhaVoz, { hino });
-    clicar(opcao(raiz, "Destacar"));
+    const raiz = montarEscolhendo("Destacar");
     tocar(vozNaModal("Baixo"));
     clicar(opcao(raiz, "Desligado"));
     desmontarTudo();
@@ -111,20 +119,17 @@ describe("SoMinhaVoz", () => {
     expect(marcado(reaberto)).toBe("Desligado");
     expect(botaoVoz(reaberto).textContent).toContain("B");
     clicar(opcao(reaberto, "Omitir"));
-    expect(dialogo()).toBeNull();
-    expect(reproducao.config(hino).solo).toEqual({ voz: 1, modo: "sem" });
+    esperarSolo({ voz: 1, modo: "sem" });
   });
 
   it("as setas só movem a seleção (clique sem ponteiro): a modal segue aberta e nada muda; Espaço aplica e fecha", () => {
-    const raiz = montar(SoMinhaVoz, { hino });
-    clicar(opcao(raiz, "Destacar"));
+    montarEscolhendo("Destacar");
     clicar(vozNaModal("Baixo")); // seta: `click` com detail 0
     expect(dialogo()).not.toBeNull();
     expect(reproducao.config(hino).solo).toBeNull();
     vozNaModal("Baixo").dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }));
     flushSync();
-    expect(dialogo()).toBeNull();
-    expect(reproducao.config(hino).solo).toEqual({ voz: 1, modo: "frente" });
+    esperarSolo({ voz: 1, modo: "frente" });
   });
 
   it("fechar a modal sem escolher voz desfaz o modo preparado: o seletor volta a Desligado", () => {
