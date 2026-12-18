@@ -2,7 +2,7 @@
   // I-16, parte 2: o botão de 3 estados do Player, logo abaixo dos tempos: "Marcar início" → "Marcar fim" → "Desligar repetição". Marca no instante
   // que se ouve e, com compassos na partitura, ajusta o trecho ao compasso (`lacoMarcar.ts`); o estado do botão está em `lacoMarcacao.svelte.ts`.
   // Só existe com este hino tocando ou pausado e sem gravação em curso (o laço não é oferecido ao gravar com o hino). Os avisos vão num `role=status`.
-  // I-66: com o laço ligado, o interruptor "Subir aos poucos" faz cada volta tocar mais depressa que a anterior, até 100%. Os ajustes (partida, degrau, voltas por
+  // I-66: com o laço ligado, o interruptor "Acelerar" faz cada volta tocar mais depressa que a anterior, até 100%. Os ajustes (partida, degrau, voltas por
   // degrau) não são lembrados. A leitura "volta 3 · 80%" fica à vista, mas só a TROCA de degrau é anunciada (um `role=status` à parte, para não falar por cima da música).
   import { tick, type Snippet } from "svelte";
   import type { Hino } from "./biblioteca.svelte";
