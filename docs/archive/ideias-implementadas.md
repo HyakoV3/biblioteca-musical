@@ -786,3 +786,227 @@ Um atalho no player: tocar numa voz para destacá-la (as outras ficam baixas) ou
 - **Decisões:** os dois modos da pergunta 1, com os nomes **Destacar** (a voz no volume dela e as outras a **25%**, `GANHO_DAS_OUTRAS`) e **Tirar** (só a voz escolhida muda); a memória é **por hino** (pergunta 2), na chave `prefs.solo-por-hino`, com no máximo **200 hinos** (`LIMITE_DE_HINOS`; os mais antigos saem) e a chave do hino feita do id do hinário e do número; o atalho (pergunta 3) ficou num bloco próprio do player, à vista, entre "Andamento e Tom" e o cartão Vozes, e não nas letras S C T B (o resumo fica dentro do `<summary>` do cartão, onde um botão não pode entrar); o miniplayer ficou de fora.
 - O estado à parte é `Config.solo`, aplicado só em `efetivo()`; ele não vai para `prefs.vozes`, e voltar ao conjunto devolve os mudos e volumes de antes. A pergunta 4 (I-23) segue em aberto, mas o atalho já multiplica o volume de cada voz.
 - O sumário está em [`../implementadas/ideias.md`](../implementadas/ideias.md) (I-67).
+
+---
+
+## I-69 — Qualidade do som em 4 níveis (levíssimo 16 kHz, leve 24 kHz, médio 32 kHz, alto na taxa do aparelho), com leve como padrão
+
+- **Status:** **implementada no código** (PR da branch `feat/i-69-niveis-de-som`, 2026-12-17); **falta conferir de ouvido e medir** no aparelho antes de dar o padrão por validado. Decisões do responsável e da revisão técnica incorporadas abaixo; **taxas, limites e o Leve como padrão para todos são palpites a conferir de ouvido e medidos** (ver `medicoes-redmi-12c.md`, cenários C, D e E).
+- **Origem:** o responsável, 2026-12-16: "transformar isso num levíssimo 16 kHz, leve 24 kHz, médio 36 kHz, alto 48 kHz... por padrão 24 kHz; se a pessoa quiser, muda para mais ou menos. Vai atender a maioria sem estalos."
+- **Prioridade:** a definir
+
+### O problema
+Hoje havia só um interruptor (modo leve, LEVE-08): desligado = taxa do aparelho e sem limite de vozes gravadas; ligado = 24 kHz, `latencyHint: "playback"` (**só no Automático**) e no máximo 2 vozes gravadas. Dois estados não cobrem aparelho muito fraco nem quem quer o melhor som, e o padrão (desligado) era o mais pesado, que é justamente o que pode estalar em aparelho modesto.
+
+### O que se faz
+Um seletor de **4 níveis** em Ajustes (substitui o interruptor), com **Leve como padrão** para quem nunca escolheu. Tabela única `NIVEIS` em `src/lib/modoLeve.ts`:
+
+| Nível | Taxa | Vozes com instrumento gravado | latencyHint (só no Automático) |
+|---|---|---|---|
+| Levíssimo | 16 kHz | 0 (tudo sintetizado; nem baixa instrumento gravado) | playback |
+| **Leve (padrão)** | 24 kHz | 2 | playback |
+| Médio | 32 kHz | 3 (4 já seria sem limite) | playback |
+| Alto | a do aparelho (**não** se força 48 kHz) | sem limite | nenhum (como o "desligado" de antes) |
+
+Só o som do **hino** (o `Sintetizador`) muda; gravador (48 kHz), afinador e metrônomo continuam como estão. O Diagnóstico não muda o som, mas o teste do tom passa a usar o mesmo nível do hino e o relatório e o "Copiar estado" dizem o nível. A constante do nível padrão (`NIVEL_PADRAO`) fica num lugar só, fácil de reverter.
+
+### Decisões
+1. **Níveis e números** como na tabela; **palpites a conferir de ouvido** e em aparelho fraco (Redmi 12C).
+2. **Preferência:** só ESCOLHAS EXPLÍCITAS (`{ nivel?, dispensado }`), chave nova `prefs.qualidade-som`; o padrão nunca é gravado na leitura. Ordem de leitura: sessão em memória, chave nova válida, chave antiga `prefs.modo-leve` (migrada, pura e idempotente; a antiga não é apagada), padrão. Migração: antigo ligado vira Leve; antigo desligado e dispensado (ambíguo: desligou o interruptor ou disse "Agora não") vira Alto **só** com RAM desconhecida ou acima de 4 GB, senão fica sem escolha; sem nada ou lixo, padrão. **Lixo na chave nova cai no padrão, mesmo com a chave antiga presente** (a antiga é de antes de uma escolha já feita). Se ler o armazenamento lança erro, vale o padrão (Leve): **mudança de comportamento** (antes o modo ficava desligado).
+3. **Sugestão:** com a RAM conhecida e até 2 GB, sem escolha e sem dispensar, Ajustes sugere o Levíssimo ("Agora não" dispensa). Acima disso, nenhuma sugestão (o padrão já é Leve).
+4. **Contexto:** a chave do contexto inclui o nível, sem sufixo no Alto. Trocar entre quaisquer dois níveis fecha o contexto antigo e limpa gravados e ondas. O nível vale a partir do **próximo agendamento** (`tocar`, que também roda no salto da barra e na troca de andamento), não "no próximo hino". Se o navegador recusar a taxa, refaz sem ela (qualquer nível com taxa); a taxa pedida e a que valeu (`ctx.sampleRate`) ficam na medida e aparecem em Ajustes e no relatório do Diagnóstico.
+5. **Limite de vozes:** conta só vozes **audíveis** (volume > 0; a muda e o "Só a minha voz" zeram o ganho). Reativar uma voz no meio do hino a deixa sintetizada até o próximo `tocar`.
+6. **UI:** `CartaoModoLeve.svelte` virou um seletor (componente `Segmentado`, num grupo rotulado), mantendo o id `cartao-leve`; rótulos com os kHz ("Leve · 24 kHz"; "Alto · taxa do aparelho"); ajuda curta (nível menor pesa menos e muda o timbre; 16 kHz corta o brilho acima de 8 kHz, rotulado "mais simples"; vale no próximo agendamento; gravador, afinador e metrônomo não mudam). Textos `leve.*` em pt, en e es.
+7. **Diagnóstico:** o nível e a taxa pedida entram no relatório (`contexto.nivel`, `contexto.taxaPedidaHz`, junto do `sampleRate`) e no "Copiar estado".
+
+### Correções da revisão técnica (registradas)
+- "Ligado = 24 kHz + playback" só vale no **Automático**: um modo escolhido para a rota prevalece sobre o hint.
+- **32 kHz não é divisor de 48 kHz**: o argumento para o Médio é a convenção, não o divisor limpo (a primeira versão do texto errava).
+- O limite de vozes é alavanca de **memória e decodificação**, não de CPU.
+- Leve como padrão para todos ainda **sem medição**: ver `medicoes-redmi-12c.md`, cenários D e E; medir os 4 níveis contra o Alto antes de dar o padrão por validado.
+- Médio com 3 vozes porque 4 = sem limite (os hinos têm 4 vozes).
+- A taxa também reduz a memória: `decodeAudioData` reamostra para a taxa do contexto.
+- 16 kHz corta acima de 8 kHz: corpo do som fica, brilho some.
+
+### Em aberto
+- Conferir de ouvido cada nível e os limites; medir no Redmi 12C (e em iOS, onde a taxa pedida pode ser ignorada: a diferença aparece na medida).
+- Médio em 32 ou 36 kHz? (feito com 32; a decidir com o responsável se quiser 36.)
+
+### Critérios de aceitação
+- Sem preferência salva, o hino nasce em 24 kHz com 2 vozes gravadas e `latencyHint: "playback"` no Automático.
+- Cada nível aplica taxa, limite de vozes e hint da tabela, no próximo agendamento; gravador, afinador e metrônomo não mudam.
+- Migração conforme a decisão 2, e preferência com lixo vira o padrão.
+- Se o navegador recusar a taxa, o contexto é refeito sem ela, e a diferença fica registrada.
+- Seletor com os 4 níveis e textos nos 3 idiomas; testes cobrindo a tabela, a migração, a validação e o limite só de vozes audíveis.
+- Nota de versão: **o padrão do som do hino passa a ser 24 kHz para todos** (o `CHANGELOG.md` é gerado a partir das PRs, então a nota vai no título e na descrição da PR).
+
+### Implementada (2026-12-17)
+
+- **Primeira PR (#656):** o interruptor virou o seletor de 4 níveis com a tabela `NIVEIS` e `NIVEL_PADRAO = "leve"` em `src/lib/modoLeve.ts`, a preferência `prefs.qualidade-som` (com a migração de `prefs.modo-leve`), o limite de vozes só das audíveis, a sugestão do Levíssimo com até 2 GB de RAM, o nível e a taxa pedida no relatório do Diagnóstico e no "Copiar estado", e os textos nos 3 idiomas.
+- **Ajuste final da interface (#659):** os 4 botões mostram só a taxa (16 kHz, 24 kHz, 32 kHz, Aparelho); o nome do nível (Levíssimo, Leve, Médio, Alto) vai para a linha de cima e muda com a escolha; a descrição e a ajuda ficam atrás do ⓘ (`BotaoInfo`), como no cartão Saída de áudio. O nome acessível de cada botão segue o completo ("Leve · 24 kHz"). O Diagnóstico, na PR #660, passou a mostrar o resultado em Markdown numa caixa com "Copiar resultado" (o `.json` com o nível e a taxa segue em Compartilhar).
+- **Onde:** `src/lib/modoLeve.ts`, `src/lib/nivelDeSom.ts`, `src/lib/qualidadeSom.svelte.ts`, `src/lib/CartaoModoLeve.svelte`, `tests/modoLeve.test.ts`, `tests/qualidadeSom.svelte.test.ts`, `tests/componentes/CartaoModoLeve.svelte.test.ts`. **PRs #656 e #659.**
+- **Pendente:** o padrão Leve (24 kHz para todos) **ainda não foi medido** no Redmi 12C nem no iOS, nem ouvido de ouvido (seção 7 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md); cenários C, D e E de [`../medicoes-redmi-12c.md`](../medicoes-redmi-12c.md)). Para reverter o padrão: `NIVEL_PADRAO`.
+- O sumário está em [`../implementadas/ideias.md`](../implementadas/ideias.md) (I-69).
+
+---
+
+## I-66 — Laço com velocidade progressiva (começar devagar e subir a cada volta)
+
+- **Status:** anotada; **conferida com o código em 2026-12-07: sem código.** O laço (I-16) e a troca de andamento por reagendamento existem; a subida volta a volta, não.
+- **Origem:** proposta de Claude em 2026-12-07, aprovada pelo responsável para rascunho. Estende a I-16 (laço de trecho, já feita).
+- **Prioridade:** a definir
+
+### O problema
+Para ensaiar uma passagem difícil, a pessoa toca o laço da I-16 na velocidade do hino e erra. Baixar o andamento "à mão" hoje custa caro: o andamento **só muda com a música parada ou pausada** (`editavel` em `Player.svelte`; o `continuar` reagenda com o valor novo), então cada degrau é pausar, tocar −5 e continuar, e é fácil esquecer de subir de volta.
+
+### O que se deseja
+No laço, um modo opcional em que o trecho começa mais devagar (por exemplo 70% do andamento) e sobe um degrau a cada N voltas, até chegar a 100%. Valores propostos para discussão: ponto de partida de 50% a 90%, degrau de 5% ou 10%, N de 1 a 8 voltas. Ao chegar a 100%, o laço segue nele (ou para, a decidir).
+
+### O que já existe (conferido no código, 2026-12-07)
+- **O andamento é aplicado reagendando as notas, não por `playbackRate`:** `Sintetizador.tocar` (`sintetizador.ts`) converte batidas em segundos com `seg = 60 / andamento`, para o sintetizado e para o gravado. Mudar o andamento **não muda o tom nem o timbre** dos gravados.
+- **Mudar o andamento hoje é `reagendar`** (`reproducaoAgenda.svelte.ts`): cala tudo e agenda de novo, com `ATRASO_INICIAL` de 0,1 s mais os `await` do áudio. É o vazio que o comentário de `reproducaoLaco.ts` recusa na emenda do laço.
+- **O laço agenda à frente, num andamento só:** `primeiroBloco` monta `n` voltas (`voltasPorBloco`: no mínimo 2 e pelo menos 120 s, `BLOCO_S`) e `seguirLaco` (`reproducaoEstado.svelte.ts`) acrescenta **o mesmo `l.bloco`** com `sint.acrescentar` quando falta menos de 60 s (`FOLGA_S`). Tudo vai na mesma `Cena`, com um `seg` só.
+- **A dobra do tempo supõe voltas iguais:** `noHino`, `dobrarNoLaco` e `voltaNoLaco` usam uma largura fixa `L = b − a`. A barra, o karaokê, a partitura, a pausa e o reagendar leem a posição por `noHino`.
+- **As voltas já são contadas** (`motor.laco.volta`, a cada tique). Mas, ao pausar e continuar com algo mudado, ou ao buscar dentro do trecho, `reagendar` recalcula a volta por `voltaNoLaco(batida)` com a batida já dobrada, e ela volta a 0. Hoje isso não importa. No modo progressivo, voltaria ao degrau inicial.
+
+### Perguntas em aberto
+1. ~~Degrau por voltas ou por tempo?~~ **Por voltas:** o motor já conta voltas; por tempo, o degrau cairia no meio de uma volta.
+2. Ao chegar a 100%, repete nele para sempre (como o laço de hoje, que nunca para sozinho) ou para? **Decisão do responsável.**
+3. ~~Muda sem estalo nem salto de tom?~~ **Tom: sim, não muda** (sem `playbackRate`). **Sem estalo: sim, desde que as voltas lentas sejam montadas já esticadas dentro do bloco** (ver abaixo). Reagendar a cada degrau deixaria o vazio de ~0,1 s.
+4. **Referência dos 100%:** o laço agenda com `cfg.andamento`, o andamento **escolhido** no controle, e não o do hino. É a referência natural: quem baixou para 80 bpm começa em 56 (70%). Falta decidir se o degrau inicial respeita o mínimo do controle (`ANDAMENTO_MIN` = 40 bpm; 50% de 60 bpm daria 30).
+5. **Nova:** os parâmetros (partida, degrau, N) ficam lembrados como preferência? O laço em si não é lembrado.
+
+### Impacto técnico (conferido no código)
+- **Caminho viável:** esticar cada volta lenta dentro do próprio bloco. A volta `k`, com fator `f_k`, tem início e duração das notas multiplicados por `1/f_k`, na `Cena` do andamento de 100%. A emenda continua exata por construção, como hoje. Muda: `vozesEmLaco`/`primeiroBloco` (fator por volta); `seguirLaco`, que passa a montar cada bloco na hora enquanto sobe (não pode repetir `l.bloco`; ao chegar em 100% volta a repetir); e a dobra do tempo, que passa a ser **por trechos** (soma das larguras das voltas), para a barra e o karaokê seguirem certos.
+- **O degrau vem do motor, não da batida:** guardar a volta absoluta (ou o degrau) e preservá-la em `reagendar` (pausa, busca dentro do trecho), senão o degrau volta ao início.
+- **Gravados nas voltas lentas:** as notas ficam mais longas. As amostras do pacote têm 2,6 s segurada mais 0,5 s de cauda (ver I-23): uma nota longa a 50% pode acabar antes da hora. Isso já acontece hoje em andamento baixo; conferir de ouvido.
+- **Tela apagada:** sem risco novo. Os blocos continuam agendados à frente, e a emenda não depende de temporizador. Com voltas lentas, um bloco de 120 s cobre menos voltas, mas a folga de 60 s continua valendo.
+- **Modo leve (LEVE-08):** sem custo novo relevante (blocos diferentes em vez do mesmo, de poucos KB).
+- **Tela:** um interruptor "subir aos poucos" junto do botão de 3 estados (`LacoDoTrecho.svelte`) e a leitura do degrau ("volta 3 · 80%"). O leitor de tela é avisado só na troca de degrau, num `role=status`, para não falar por cima da música. No miniplayer e na notificação, nada além do indicador do laço que já existe.
+- **Testes:** os puros em `tests/reproducao-laco.test.ts` (o bloco com fator por volta e a dobra por trechos).
+- **Sem duplicação:** nenhuma ideia aberta trata disso; estende só a I-16.
+
+### Critérios de aceitação (propostos)
+- Com o modo ligado, cada volta toca no andamento do seu degrau, sem estalo nem silêncio na emenda, no gravado e no sintetizado, e sem mudar o tom.
+- A barra, o karaokê e a partitura acompanham as voltas lentas sem salto.
+- Pausar e continuar, ou buscar dentro do trecho, mantém o degrau em que estava.
+- A pessoa vê em que degrau está e consegue sair do modo sem perder o laço marcado; o leitor de tela anuncia só a troca de degrau.
+- Com a tela apagada por 5 min, os degraus continuam subindo (o mesmo teste da I-16 na seção 7 de `roadmap-pendencias.md`).
+- Desligado, o laço se comporta exatamente como hoje.
+
+### Implementada (2026-12-17)
+
+- **Decisões:** (1) ao chegar a 100% o laço **segue** repetindo nele; (2) partida, degrau e voltas **não são lembrados** (valem enquanto a tela existe; o laço também não é lembrado); (3) a referência dos 100% é o andamento **escolhido** (`cfg.andamento`) e a primeira volta nunca fica abaixo de `ANDAMENTO_MIN` (40 bpm): 50% de 60 bpm parte de 40 bpm (67%). Valores: partida de 50% a 90% (padrão 70%), degrau de 5% ou 10% (padrão 10%), de 1 a 8 voltas por degrau (padrão 2).
+- Cada volta lenta é esticada dentro do próprio bloco (`reproducaoLacoSubida.ts`, com a rampa em `reproducaoRampa.ts`): sem `playbackRate` (o tom não muda), sem reagendar por degrau e com a emenda exata. A dobra do tempo passou a ser por trechos (larguras diferentes) em `reproducaoLaco.ts`, e a volta absoluta vem do relógio do motor, preservada em `reagendar` (pausar, continuar e buscar dentro do trecho mantêm o degrau). Desligado, o laço é o de sempre (coberto por teste).
+- Tela: o interruptor "Subir aos poucos" em `LacoDoTrecho.svelte`, com a leitura "volta N · X%" e um `role="status"` só na troca de degrau; textos em pt, en e es. Testes: `tests/reproducao-laco-subida.test.ts` e o e2e. **PR #673.**
+- **Pendente:** só no aparelho, a tela apagada por 5 min com os degraus subindo e ouvir o gravado em 50% (seção 7 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md)).
+- O sumário está em [`../implementadas/ideias.md`](../implementadas/ideias.md) (I-66).
+
+---
+
+## I-61 — Afinador: instrumentos em qualquer tonalidade, não só os quatro fixos
+
+- **Status:** anotada (sem código)
+- **Origem:** sugestão recebida em 2026-12-04, repassada pelo responsável. Resumo (feito por IA, a pedido dele): a pessoa sugere que o sistema não fique limitado a quatro tipos fixos de instrumentos, como em dó ou em si bemol; que permita o cadastro ou uso de instrumentos em várias tonalidades, possivelmente nas doze. Cita a gaita como exemplo: normalmente há uma gaita específica para cada tonalidade. Na opinião dela, implementar não seria muito complexo, então seria melhor deixar a configuração mais aberta. É uma sugestão para ampliar as possibilidades, não uma exigência.
+- **Prioridade:** a definir
+
+### O problema
+Hoje `DESLOCAMENTO_ESCRITO` em `src/lib/afinador.ts` tem só `concerto`, `si_bemol`, `mi_bemol` e `fa`. Quem toca um instrumento em outra tonalidade não consegue fixar o dele.
+
+### O que se deseja
+Escolher o instrumento por tonalidade (as 12) no cartão "Fixar o meu instrumento", e ver a nota que ele lê.
+
+### Leitura
+- Parece pequeno: `notaEscrita` já só soma um número de semitons, então o tipo passa de 4 nomes para um valor de 0 a 11, mais a lista de opções e o que o cartão guarda.
+- O trabalho está no rótulo ("Si♭" sozinho engana: trombone em clave de fá, sax tenor etc.) e na gaita, que é "em Sol" porque a escala dela começa em Sol, o que **não** é transposição de partitura. A tabela de transposições e o rótulo por instrumento já estão em [`archive/ideia-detectar-nota-tocada.md`](archive/ideia-detectar-nota-tocada.md) (seção "Transposição").
+
+### Perguntas em aberto
+1. O que se espera da gaita: dizer em qual gaita tocar cada hino, ou só ler a nota?
+2. As 12 tonalidades ou só as que a orquestra usa de fato?
+3. Mostrar a linha de todas ao mesmo tempo (modelo Band Toolbox) ou só a do instrumento fixado?
+
+### Impacto técnico (hipóteses)
+- `Transposicao` vira um número (semitons) em vez de quatro nomes; manter os nomes antigos como atalhos e converter o que já está guardado.
+- Testes de `notaEscrita` para as 12 e para a conversão do valor antigo.
+
+### Critérios de aceitação (propostos)
+- Escolher uma das 12 tonalidades mostra a nota escrita certa, com a oitava.
+- Quem já tinha Si♭, Mi♭ ou Fá fixado continua com o mesmo instrumento depois da mudança.
+
+### Implementada (2026-12-17)
+
+- **Decisões do responsável** (as três perguntas): só ler a nota na gaita (o app não diz em qual gaita tocar); as 12 tonalidades; só a linha do instrumento fixado.
+- `Transposicao` passou a ser o deslocamento em semitons (0 a 11, o complemento da tonalidade: Dó = 0, Si♭ = 2, Fá = 7, Mi♭ = 9); `notaEscrita` soma como antes, então os 4 casos antigos dão o mesmo resultado (`DESLOCAMENTO_ESCRITO` ficou como os 4 atalhos). As contas estão em `afinadorTransposicao.ts` e a preferência em `afinadorInstrumento.ts` (módulos pequenos para o Tezcat não piorar).
+- O que já estava guardado (`concerto`, `si_bemol`, `mi_bemol`, `fa`) é convertido ao ler; valor inválido volta a Dó; o valor novo é gravado como número.
+- O cartão "Meu instrumento" ganhou `TonalidadeDoInstrumento.svelte`: 12 botões de rádio em grade (4 por linha a 320 px, alvo de 44 px), rótulo por tonalidade ("em Si♭" para o leitor de tela) e a linha "quando soa Dó4, ele lê …", com a oitava. A lista de instrumentos de exemplo existe só para Dó, Si♭, Mi♭ e Fá (a tabela não sustenta nomes nas outras 8). Dó♯ e Fá♯ seguem a grafia fixa do app.
+- Testes: unidade (as 12 tonalidades, a conversão do valor antigo, valor inválido, ida e volta) e um bloco no e2e. **PR #674.** Não foi conferida no aparelho (seção 7 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md)).
+- O sumário está em [`../implementadas/ideias.md`](../implementadas/ideias.md) (I-61).
+
+---
+
+## I-70 — CI/CD mais rápido e mais enxuto (cortar o `cache: npm`, desligar o iOS hospedado, não perder runs na `main`, pular o que o diff não toca)
+
+- **Status:** **revisada** (2026-12-17; revisão de um Opus 5 conferida contra o código e a API do GitHub, somente leitura) e **em implementação por PRs pequenas** (ver "Plano"). Os tempos são do CI da `main` (run `50155156374`).
+- **Origem:** o responsável, 2026-12-17: "poderíamos trabalhar um pouco no CI/CD... está com muitos [checks]; ver quais são realmente necessários, ajustar, paralelizar para ficar mais rápido, as melhores práticas".
+- **Prioridade:** alta (a máquina de CI está saturada e a fila atrasa toda PR).
+
+### O problema
+- **Tempo por job** (App 10,2 min, Leitor 10,8, Karaokê 12,3, Conversor 0,7): `actions/setup-node` com `cache: npm` leva **7,3 / 6,4 / 5,9 min**; o `rust-cache` do Leitor 3,9 min; o e2e em si 6,2 min; o Vitest, segundos.
+- **A causa do `setup-node` lento:** o Node 22 já está no cache de ferramentas do runner (0,1 s); o que demora é restaurar **965 MB de cache npm pela internet** (~2,7 MB/s, 4 jobs ao mesmo tempo), extraídos com `tar -P` **por cima do `~/.npm` do usuário** (2,1 GB, compartilhado com outros projetos). O `npm ci` com o cache local quente leva 2 s.
+- **O cache do GitHub está estourado** (11,1 GB em 34 entradas; o limite é 10 GB) e se apaga sozinho: a chave do `rust-cache` inclui o hash do `CARGO_HOME`, que é diferente em cada runner (uma entrada de 747 MB por runner), e grava cópias de 750 a 970 MB em `refs/pull/N/merge`.
+- **O gargalo real é a FILA, não o tempo de job:** só **6** runners levam o rótulo `biblioteca-musical` (o `-7` é só `claude-review`), e os 7 aceitam `claude-review`, então o review e o resolve-threads também ocupam o CI. Jobs esperam 10 a 15 min por runner. Os runners **não** são compartilhados com nicska, infra-aesir e signworkhub (cada um tem os seus); o que se compartilha é a **máquina** (16 núcleos para ~29 runners): carga 13 a 14 nos picos, e o Karaokê estourou o `timeout-minutes: 15` (cancelado aos 387 de ~448 `ok`). **Dividir jobs piora a vazão.**
+- **Bug na concorrência da `main`:** `ci.yml:14-17` usa `group: ci-${{ github.ref }}` com `cancel-in-progress: false` no push; o GitHub guarda só **um** run pendente por grupo, então o 3º push cancela o 2º, e esse commit fica sem os 4 `success` e **não pode receber tag**. Nos últimos 60 pushes na `main` houve 6 `cancelled`.
+- **iOS hospedado:** `ios-pr`, `ios-sonda` e `ios-aparelho` (`macos-26`) falham ou ficam 15 min na fila sem minutos (até janeiro de 2027) e deixam toda PR que toca `src-tauri/**` em `UNSTABLE`. Nenhum é check obrigatório (obrigatórios: só os 4 do `ci`, `strict: false`, conversas resolvidas).
+- **O teste mais lento das ferramentas:** `pytest tools` leva 124 s, dos quais **118 s num só arquivo**, `tools/test_analisar_timbres.py` (abre um Python com numpy por nota, pelo ffmpeg falso). O `pip install` do venv leva só ~18 s.
+
+### O que se deseja (ordem do plano)
+1. **`setup-node` sem cache do npm** (`cache` removido e `package-manager-cache: false` explícito, porque a v7 liga o cache sozinha se alguém puser `packageManager` no `package.json`), mantendo a **mesma versão de Node em todo o CI**. Meta: ~5 a 6 min a menos por job. Junto: grupo de concorrência da `main` por commit (`ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}`), `persist-credentials: false` nos checkouts do `ci.yml`, `cargo fmt --check` logo no começo do Leitor (falha rápida) e **`npm run build` no job App** (hoje só o Leitor roda `vite build`).
+2. **iOS hospedado só com a variável `IOS_HOSPEDADO == 'true'`** (ou `workflow_dispatch`), por `if:` **no job**: o check fica `skipped` (neutro) e a PR deixa de ficar `UNSTABLE`. No `ios-sonda.yml` só o job `sonda`; o `sem-sonda` (runner local) continua. O `ios-aparelho` do release também fica desligado (hoje é desejável: o `publicar` já trata o pulado). Documentar em `CONTRIBUTING.md` e `docs/release-e-apk-no-github.md`.
+3. **Acelerar `tools/test_analisar_timbres.py`** (118 s → menos de 20 s): guardar o sinal por nota ou usar menos notas, sem perder a cobertura.
+4. **Pular Rust e Karaokê em PR só de documentação, sem pular o JOB.** O release exige a conclusão `success` nos 4 checks do commit da tag (`release.yml:67`, `tools/release_versao.py:13`); um job pulado por `if:` fica `skipped` e **reprova a tag**. Por isso o job roda sempre, e só os passos caros levam `if: steps.mudancas.outputs.rodar == 'true'` (o check fica `success`, com uma linha "pulado: só documentação" no log; ~10 s de runner). **Push na `main`, `workflow_dispatch` e qualquer erro no cálculo: rodar tudo.** O cálculo fica **dentro de cada job** (sem job `mudancas` e sem `needs`: se o job de cálculo falhasse, os dependentes ficariam `skipped`, que conta como verde, e uma PR entraria sem teste). Em PR, `fetch-depth: 2` e `git diff --name-only --no-renames HEAD^1 HEAD` (o checkout de PR é o commit de merge; `--no-renames` lista o caminho antigo e o novo). Desenho seguro: **só pula se TODOS os arquivos casarem com a lista do que pode pular**: `docs/**`, os `.md` da raiz (`README*`, `CONTRIBUTING*`, `SECURITY*`, `CHANGELOG.md`), `LICENSE`, `.github/ISSUE_TEMPLATE/**`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/FUNDING.yml`, `.github/CODEOWNERS` (nunca `**/*.md`, que pegaria `.md` dentro de `src/` e `tools/`). O App **nunca** pula (o Vitest lê `docs/licencas-de-terceiros.md`: `tests/licencas.test.ts`, `tests/autorizacao.test.ts`). O script do cálculo é testável (`tools/ci_mudancas.py` com teste no `pytest tools`).
+5. **Depois, e só se medir:** `CARGO_TARGET_DIR` persistente por runner e por job, definido **só no `ci.yml`** (nunca no `.env` do runner: vazaria para o `release.yml` e o `android-pr`, que evitam cache de propósito), com o `rust-cache` só no hospedado e gravando só na `main`, e faxina por tamanho. O `actions/checkout` roda `git clean -ffdx` (o `target/` some a cada run), e os 3,9 min do `rust-cache` são o download de 748 MB. Num repositório **público** com runner próprio, um `target` persistente é um vetor de persistência: hoje a aprovação de fork está em `all_external_contributors`, o que reduz o risco.
+6. **Higiene (pequena):** fixar por SHA as actions ainda soltas (`ci.yml`, `claude-code-review.yml`, `claude-resolve-threads.yml`; o `anthropics/claude-code-action@v1` mexe com segredo e escrita), rodar `actionlint` local antes de cada PR de workflow, e (ação do responsável) apagar as entradas `node-cache-*` e `v0-rust-leitor-*` velhas do cache depois do merge.
+
+### O que NÃO vale a pena (e por quê)
+- **Dividir o App em dois jobs:** sem o `setup-node` lento ele cai para ~3 min, abaixo do Karaokê; o custo é um runner a mais numa máquina saturada.
+- **Fatiar o Karaokê em 2 ou 3 jobs:** o `karaoke.mjs` tem ~3.000 linhas sequenciais com estado acumulado (preferências, zoom, um `location.reload()`), e os ~6 min são, na maior parte, **espera em tempo real** (o hino toca a 120 bpm; temporizadores de 10 a 14 s). A preparação fixa (Vite + Chrome + sonda) é só ~10 s. Antes disso: marcas de tempo por bloco e esperas configuráveis em modo e2e. Só fatiar se, **sem fila**, ainda passar de ~6 min.
+- **`actions/cache` para pip/venv:** repete o download pela internet; o `~/.cache/pip` já está quente.
+- **`npm ci --prefer-offline`** (o `npm ci` já leva 2 s), **action composta** (uma action local exige checkout antes: tiraria 3 linhas), **workflow reutilizável** (complexidade demais para 4 jobs), **`permissions` por job** (o `contents: read` global já é o mínimo) e **reduzir `timeout-minutes`** (o build frio do Leitor precisa dos 30 min).
+
+### Perguntas (respondidas pela revisão)
+1. **Node:** o `package.json` não tem `engines`, nem há `.nvmrc`; os pisos vêm do lockfile (`@sveltejs/kit` 3.5.2 ≥22.17; `jsdom` 31.3 ^22.22.2 || ^24.15 || ≥26; `vitest` 5.1.2 ^22.12 || ^24; `vite` 8.4.2 ≥22.12). O 24 (dos runners) é aceito por todos. **Remover o `setup-node` é ruim:** o CI hospedado usaria o Node da imagem (pode ficar abaixo de 22.17), e `release.yml:82-84` e `android-pr` continuam no 22. **Manter o `setup-node`, só sem cache**, com a mesma versão em todos os workflows (de preferência `node-version-file` e um `engines.node` registrado).
+2. **Job pulado em check obrigatório:** conta como verde na proteção da `main`, mas **reprova a tag** (item 4). Um job com `needs` de outro pulado também fica pulado.
+3. **PR só de documentação sem o CI inteiro:** aceito, pelo desenho do item 4 (o App sempre roda, o check fica `success`).
+4. **`CARGO_TARGET_DIR` persistente:** só depois de medir (item 5), definido no `ci.yml`.
+5. **Quanto paralelismo os runners aguentam:** pouco. A máquina tem 16 núcleos para ~29 runners; o ganho vem de cortar tempo, não de multiplicar jobs.
+
+### Critérios de aceitação
+- Uma PR típica leva **≤ 7 min de execução** (o Karaokê é o caminho crítico: ~6,2 min do e2e mais ~20 s de preparação), **medida à parte da fila**: duração de cada passo e de cada job, e fila (`created_at` até `started_at`, pela API) em 3 PRs antes e 3 depois.
+- Nenhuma PR fica `UNSTABLE` por causa do iOS enquanto não houver minutos hospedados; `IOS_HOSPEDADO=true` religa tudo sem editar workflow.
+- Nenhum push na `main` perde a rodada por concorrência (zero `cancelled` por substituição); o `tools/release.py tag` (simulação) acha os 4 `success` em todo commit da `main`.
+- PR só de documentação passa nos 4 checks obrigatórios com "pulado" no log; PR que mexe em `src/`, em `.github/workflows/**` ou em renomeação de `src/` para `docs/` roda tudo.
+- Os nomes dos 4 checks obrigatórios **não mudam** (estão fixos em `release.yml:67`, `tools/release_versao.py:13` e na proteção da `main`).
+- O `release.yml` continua passando por `workflow_dispatch` num branch e, depois, numa tag (o `ios-aparelho` do release só roda em tag: validar por leitura e `actionlint`).
+
+### Plano (PRs pequenas; cada PR roda o próprio `ci.yml` alterado)
+1. `ci: Node sem cache do npm e grupo de concorrência por commit na main` (+ `persist-credentials`, `cargo fmt` cedo, `npm run build` no App).
+2. `ci: iOS hospedado só com IOS_HOSPEDADO`.
+3. `test(tools): teste de caracterização de timbres mais rápido`.
+4. `ci: pular Rust e Karaokê em PR só de documentação` (passos com `if`, `tools/ci_mudancas.py` com teste).
+5. (Se medir) `ci: target do Rust persistente nos runners locais`.
+6. (Se, sem fila, o Karaokê passar de ~6 min) marcas de tempo por bloco e esperas configuráveis no `karaoke.mjs`.
+
+### Implementada (2026-12-17, em parte)
+
+- **O que entrou:** `setup-node` sem cache do npm, com `package-manager-cache: false`, o grupo de concorrência da `main` por commit (nenhum push cancela o run de outro), `persist-credentials: false` nos checkouts, `cargo fmt --check` cedo no Leitor e `npm run build` no job App (#671); o iOS hospedado só com `IOS_HOSPEDADO` nas PRs, sem a PR ficar `UNSTABLE` (#672 e uma correção em seguida: a variável desliga só o iOS das PRs; a tag e a execução manual sempre geram o `.ipa`); o karaokê com portas livres em vez das fixas 5199 e 9340 (#663, a causa das falhas intermitentes de "sem resposta do Chrome"); a conferência da árvore limpa antes de compilar o APK do release (#665, para o commit do app não sair com `+`); e o registro e a revisão da ideia (#670).
+- **Medido no run da PR #671** (duração do job, sem a fila):
+
+| Job | Antes | Depois |
+|---|---|---|
+| App | 10,2 min | 3,4 min |
+| Leitor | 10,8 min | 5,5 min |
+| Karaokê | 12,4 min | 6,9 min |
+| `setup-node` | ~6 min (5,9 a 7,3) | 0 (0 a 1 s) |
+
+- **O que não foi feito, e por quê:** está na seção 2 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md): pular Rust e Karaokê em PR só de documentação (só por passo, sem pular o job), o teste de timbres mais rápido, o `CARGO_TARGET_DIR` persistente (só se medir), a fixação por SHA das actions soltas, o Karaokê abaixo de 6 min e a fila de CI.
+- O sumário está em [`../implementadas/ideias.md`](../implementadas/ideias.md) (I-70).

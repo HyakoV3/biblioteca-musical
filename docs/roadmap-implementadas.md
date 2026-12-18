@@ -82,6 +82,10 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | 2026-12-07 | I-65: Ajustes com um assunto por cartão (11 cartões; conferida no aparelho em 2026-12-08) | [I-65](implementadas/ideias.md), PR #627 |
 | 2026-12-08 | I-52: Python de `tools/` revisado com o Tezcat (0 FAIL e 0 WARN no strict, duplicação de ~425 para ~197 linhas) | [I-52](implementadas/ideias.md), PRs #615 a #635 |
 | 2026-12-08 | I-67: "Só a minha voz", atalho no player para destacar uma voz (as outras a 25%) ou tirá-la, lembrado por hino (até 200) | [I-67](implementadas/ideias.md), PR #637 |
+| 2026-12-17 | I-69: qualidade do som em 4 níveis (16, 24, 32 kHz e a taxa do aparelho), com Leve como padrão; botões só com a taxa e ajuda atrás do ⓘ (o padrão ainda sem medição no aparelho) | [I-69](implementadas/ideias.md), PRs #656 e #659 |
+| 2026-12-17 | I-70: CI/CD mais rápido (`setup-node` sem cache do npm: App 10,2 para 3,4 min, Leitor 10,8 para 5,5, Karaokê 12,4 para 6,9), iOS hospedado só com `IOS_HOSPEDADO` nas PRs, portas livres no e2e (em parte; o resto em `roadmap-pendencias.md`) | [I-70](implementadas/ideias.md), PRs #663, #665, #670, #671 e #672 |
+| 2026-12-17 | I-66: laço com velocidade progressiva ("Subir aos poucos") | [I-66](implementadas/ideias.md), PR #673 |
+| 2026-12-17 | I-61: afinador com o instrumento em qualquer das 12 tonalidades | [I-61](implementadas/ideias.md), PR #674 |
 
 ### Operação e infraestrutura ([`implementadas/operacao.md`](implementadas/operacao.md))
 
