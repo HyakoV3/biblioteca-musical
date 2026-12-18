@@ -257,9 +257,9 @@
   /* Na mesma altura dos botões principais das outras telas (--toque-grande): uma linha só, com o play (ou o stop) como marca no FUNDO, apagada e centralizada atrás do texto, em vez de um ícone empilhado sobre o texto.
      O `isolation` faz o `z-index: -1` do ícone ficar atrás do texto e acima do fundo do botão. O estado continua dito pelo texto ("Parar · 14 s"), não só pelo desenho. */
   .duas-notas .grande { isolation: isolate; flex-direction: row; justify-content: center; gap: 0.25rem; padding: 0 0.5rem; text-align: center; font-size: 1.05rem; line-height: 1.2; overflow-wrap: anywhere; }
-  .fundo { position: absolute; inset: 0; z-index: -1; display: flex; align-items: center; justify-content: center; opacity: 0.2; pointer-events: none; } /* centralizado atrás do texto; o SVG do Icone já é aria-hidden */
-  /* Atrás do texto, o ícone tira contraste dele: no botão CHEIO (o Lá) a 20% o texto cairia a 3,9:1 no tema claro (mínimo 4,5:1); a 12% fica em 4,5:1 ou mais em todos os temas. No de contorno, a 20% sobram mais de 6:1. */
-  .tocar-la .fundo { opacity: 0.12; }
+  /* Atrás do texto, o ícone NÃO pode ter a cor do texto (somaria com ele e o apagaria). Cada botão usa a cor que AUMENTA o contraste do texto: no cheio (o Lá), a cor do texto da tela (escura sobre o acento claro, clara sobre o acento escuro); no de contorno, a cor de acento. Contas nos 4 temas (claro, escuro, sépia, sépia escuro): o texto fica em 5,2:1 ou mais (mínimo 4,5:1) e o ícone aparece de 1,3 a 2,2 vezes mais claro/escuro que o fundo, contra 1,2 a 1,9 antes. Acima disso (0,4 no de contorno do sépia escuro) o texto cai abaixo de 4,5:1. */
+  .fundo { position: absolute; inset: 0; z-index: -1; display: flex; align-items: center; justify-content: center; color: var(--acento); opacity: 0.35; pointer-events: none; } /* centralizado atrás do texto; o SVG do Icone já é aria-hidden */
+  .tocar-la .fundo { color: var(--texto); opacity: 0.55; }
   .tocar-nota { border: var(--borda-destaque); }
   /* O botão da nota escolhida é de contorno (fundo da superfície): o fio de progresso leva a cor de acento, e não a do texto de um botão cheio. */
   .tocar-nota :global(.barra) { background: var(--acento); }
