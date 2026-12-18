@@ -171,7 +171,18 @@
       </div>
     {/if}
     {#if marca}<span class="marca">{t(marca === "nova" ? "gravador.marca_nova" : "gravador.marca_tocando")}</span>{/if}
-    <span class="info meta">{formatarTempo(meta.segundos)} · {formatarTamanho(meta.bytes, i18n.idioma)} · {nomeDoFormato(meta.tipo)}</span>
+    <div class="linha-info">
+      <span class="info meta">{formatarTempo(meta.segundos)} · {formatarTamanho(meta.bytes, i18n.idioma)} · {nomeDoFormato(meta.tipo)}</span>
+      {#if resumo}
+      <details class="contexto">
+        <summary class="meta">{resumo}</summary>
+        <ul class="linhas-contexto">
+          {#each linhasContexto as l, i (i)}<li>{l.texto}{#if l.nota} ({l.nota}){/if}</li>{/each}
+        </ul>
+        {#if contexto?.mudouDurante}<p class="meta">{t("ctx.mudou")}</p>{/if}
+      </details>
+      {/if}
+    </div>
   </div>
   {#if ativa}
     <div class="posicao">
@@ -189,15 +200,6 @@
   {#if envio.falhou}<p class="meta erro-item" role="alert">{t("gravador.erro_enviar")}</p>{/if}
   {#if envio.contextoCopiado}<p class="meta" role="status">{t("gravador.contexto_copiado")}</p>{/if}
   {#if erroAtualizar}<p class="meta erro-item" role="alert">{t("gravador.erro_atualizar")}</p>{/if}
-  {#if resumo}
-    <details class="contexto">
-      <summary class="meta">{t("gravador.tem_contexto", { resumo })}</summary>
-      <ul class="linhas-contexto">
-        {#each linhasContexto as l, i (i)}<li>{l.texto}{#if l.nota} ({l.nota}){/if}</li>{/each}
-      </ul>
-      {#if contexto?.mudouDurante}<p class="meta">{t("ctx.mudou")}</p>{/if}
-    </details>
-  {/if}
   <div class="acoes" hidden={selecionando}>
     <button class="botao acao ouvir" onclick={ouvir} disabled={carregando} aria-label={`${t(tocando ? "audio.pausar" : "gravador.ouvir")}: ${nome}`} title={t(tocando ? "audio.pausar" : "gravador.ouvir")}><Icone nome={tocando ? "pause" : "play"} tamanho={24} /></button>
     <button class="botao acao renomear-botao" bind:this={botaoRenomear} disabled={editando} onclick={comecarRenomear} aria-label={`${t("gravador.renomear")}: ${nome}`} title={t("gravador.renomear")}><Icone nome="editar" tamanho={24} /></button>
@@ -247,7 +249,11 @@
   .renomear label { display: grid; gap: var(--espaco-p); }
   .botoes-nome { display: flex; flex-wrap: wrap; gap: var(--espaco); }
   .botoes-nome .botao { flex: 1 1 5.5rem; min-height: var(--toque-minimo); }
-  .contexto summary { cursor: pointer; min-height: var(--toque-minimo); display: flex; align-items: center; }
+  .linha-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--espaco); }
+  .contexto { flex: 0 1 auto; margin-left: auto; text-align: right; }
+  .contexto[open] { flex-basis: 100%; }
+  .contexto[open] .linhas-contexto { text-align: left; }
+  .contexto summary { cursor: pointer; min-height: var(--toque-minimo); display: flex; align-items: center; justify-content: flex-end; }
   .linhas-contexto { margin: 0 0 0.25rem; padding-left: 1.25rem; }
   .envio-contexto h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
   .previa { margin: 0.5rem 0 0.8rem; padding: 0.6rem 0.7rem; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 0.95rem; border: var(--borda-padrao); border-radius: 0.5rem; }

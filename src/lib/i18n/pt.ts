@@ -375,7 +375,6 @@ export const pt = {
   "gravador.enviar_com": "Enviar com contexto",
   "gravador.enviar_sem": "Enviar sem contexto",
   "gravador.cancelar": "Cancelar",
-  "gravador.tem_contexto": "Contexto: {resumo}",
   "gravador.resumo_metronomo": "metrônomo, {bpm} bpm",
   "gravador.resumo_hino": "hino {numero}",
   "gravador.erro_enviar": "Não foi possível enviar esta gravação.",
