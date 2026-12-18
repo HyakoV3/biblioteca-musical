@@ -81,19 +81,21 @@ IDIOMAS = {
 }
 
 
+Grupos, Nomes = dict[str, list[str]], dict[str, str]  # as mudanças por seção; o nome de cada seção num idioma
+
+
+def secoes_do_idioma(nomes: Nomes, grupos: Grupos) -> str:
+    """Uma seção `####` por tipo de mudança, com o nome da seção naquele idioma."""
+    return "\n\n".join(f"#### {nomes.get(nome, nome)}\n\n" + "\n".join(map("* {}".format, grupos[nome])) for nome in ORDEM if nome in grupos)
+
+
 def notas_do_release(assuntos: list[str]) -> str:
     """As mudanças do release agrupadas pelo tipo do commit, com o nome da seção em português, inglês e espanhol. Vazio se não há o que listar."""
-    itens = sorted(map(secao_e_texto, assuntos), key=lambda x: ORDEM.index(x[0]))
-    grupos: dict[str, list[str]] = {}
-    for secao, texto in itens:
+    grupos: Grupos = {}
+    for secao, texto in sorted(map(secao_e_texto, assuntos), key=lambda x: ORDEM.index(x[0])):
         grupos.setdefault(secao, []).append(texto)
-    if not grupos:
-        return ""
-    blocos = []
-    for idioma, nomes in IDIOMAS.items():
-        secoes_do_idioma = [f"#### {nomes.get(nome, nome)}\n\n" + "\n".join(map("* {}".format, grupos[nome])) for nome in ORDEM if nome in grupos]
-        blocos.append(f"## {idioma}\n\n" + "\n\n".join(secoes_do_idioma))
-    return "\n\n".join(blocos) + "\n"
+    blocos = [f"## {idioma}\n\n{secoes_do_idioma(nomes, grupos)}" for idioma, nomes in IDIOMAS.items()]
+    return "\n\n".join(blocos) + "\n" if grupos else ""
 
 
 def titulo_da_versao(texto: str, versao: str):
