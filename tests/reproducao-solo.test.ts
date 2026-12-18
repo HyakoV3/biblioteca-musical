@@ -57,6 +57,6 @@ describe("atalho no store de reprodução", () => {
     reproducao.definirSolo(hino, null);
     reproducao.limpar();
     expect(reproducao.config(hino).solo).toBeNull();
-    expect(armazenamento.mem["prefs.solo-por-hino"]).toBe("[]");
+    expect(JSON.parse(armazenamento.mem["prefs.solo-por-hino"])).toEqual([expect.objectContaining({ v: 1, a: false })]); // a voz segue lembrada, só o atalho está desligado
   });
 });
