@@ -21,11 +21,11 @@
     background: transparent; border: 0; border-radius: var(--raio); color: var(--suave); cursor: pointer;
   }
   .info[aria-expanded="true"] { color: var(--ouro-linha); }
-  /* A abinha: 1.5rem de altura visível, o "i" sem o círculo, só os cantos de CIMA arredondados, colada (sobrepõe a borda de cima) na pílula que vem logo abaixo; a área de toque de 2.75rem vem do ::before, para cima. */
+  /* A abinha: 1.5rem de altura visível, o "i" sem o círculo, só os cantos de CIMA arredondados, colada (sobrepõe a borda de cima) na pílula que vem logo abaixo; 1.75rem de largura (quase quadrada, não achatada); a área de toque de 2.75rem vem do ::before, para cima e para os lados. */
   .info.abinha {
-    position: relative; min-width: 2.75rem; min-height: 1.5rem; height: 1.5rem; margin: 0 0.75rem -0.125rem auto;
+    position: relative; min-width: 0; width: 1.75rem; min-height: 1.5rem; height: 1.5rem; margin: 0 0.75rem -0.125rem auto;
     background: var(--superficie); border: var(--borda-padrao); border-bottom-color: var(--superficie); border-radius: var(--raio) var(--raio) 0 0;
   }
-  .info.abinha::before { content: ""; position: absolute; inset: -1.25rem 0 0 0; }
+  .info.abinha::before { content: ""; position: absolute; inset: -1.25rem -0.5rem 0 -0.5rem; }
   .info.abinha[aria-expanded="true"] { border-color: var(--ouro-linha); border-bottom-color: var(--superficie); }
 </style>
