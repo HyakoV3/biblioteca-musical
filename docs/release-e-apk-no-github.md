@@ -4,9 +4,11 @@ O workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml) c
 
 | Gatilho | O que gera | Para quê |
 |---|---|---|
-| **Tag `vX.Y.Z`** (ex.: `v0.3.1`) | APK **e AAB assinados** com a chave de envio, o **`.ipa` do iPhone sem assinatura** (sideload; ver abaixo), `SHA256SUMS` e o **GitHub Release** com tudo anexado | Distribuir uma versão |
-| **Tag com sufixo** (`v0.3.1-rc1`) | O mesmo, mas o release sai como **pré-lançamento** | **Entregar um APK de teste aos testadores** (substitui o zip numerado do Nextcloud, que deixou de ser usado) |
+| **Tag `vX.Y.Z`** (ex.: `v0.3.1`) | APK **e AAB assinados** com a chave de envio, o **`.ipa` do iPhone sem assinatura** (sideload; ver abaixo), `SHA256SUMS` e o **GitHub Release** com tudo anexado | Distribuir uma versão: **toda versão que vai para a Play Store** (faixa fechada e produção) sai já com a tag final |
+| **Tag com sufixo** (`v0.3.1-rc1`) | O mesmo, mas o release sai como **pré-lançamento** | **Só para versões que NÃO vão para produção:** um APK de teste aos testadores (substitui o zip numerado do Nextcloud, que deixou de ser usado) |
 | **Sob demanda** (Actions → release → Run workflow) | APK de **teste** com chave descartável de 3 dias, só como artefato do job (baixar exige entrar no GitHub). **Mesmo com os segredos cadastrados, esta execução nunca vê a chave de envio**: só as tags usam os segredos | Conferir o que está na `main` ou numa branch |
+
+**Convenção (a partir da 1.0.0, decidida em 2026-12-18):** o sufixo `-rcN` é só para versões de teste que **não** vão para a Play Store. A versão que vai para a faixa fechada e depois para produção sai **já final** (`tools/release.py tag --final --aplicar`, ex.: `v1.0.0`), e é **esse mesmo `.aab`** que se testa e se promove: a tag do GitHub corresponde exatamente ao que está na loja. Motivos: (1) não há um segundo build "final" diferente do testado; (2) a `-rc` tem o mesmo `versionCode` da final, e subir as duas à Play travaria a segunda (o código só pode crescer). Se o teste achar um bug, a correção sai como a versão seguinte (1.0.1). O contador do `-rcN` segue global (maior das tags `-rc` + 1).
 
 A cada PR ou push o `ci.yml` roda (tipos, testes, e2e, Rust). O release **não** roda a cada push (leva uns 15 minutos).
 
