@@ -1,5 +1,52 @@
 # Changelog
 
+## [0.3.47] (2026-12-17)
+
+### Mudanças
+
+#### Novidades
+
+* instrumento em qualquer das 12 tonalidades (I-61) (#674)
+* subir o andamento aos poucos a cada volta do laço (I-66) (#673)
+
+#### Correções
+
+* o botão de troca rápida desvia da faixa "Gravando" em vez de cobri-la (I-49) (#668)
+* "Ouvir" para o metrônomo quando não há fone (I-32, I-35) (#669)
+* "Só a minha voz" lembra a voz ao marcar Desligado (I-67) (#664)
+
+#### Documentação
+
+* fecha as ideias I-61, I-66, I-69 e I-70 e atualiza as pendências (#676)
+* I-70, CI/CD mais rápido e mais enxuto (ideia revisada por um Opus 5) (#670)
+
+#### Testes
+
+* teste de caracterização de timbres mais rápido (#677)
+* cobre o zoom com a curva da ligadura acesa (I-12, I-26) (#667)
+* testes de componentes Svelte com mount e jsdom (#666)
+* o karaokê escolhe portas livres em vez das fixas 5199 e 9340 (#663)
+
+#### Automação
+
+* a variável IOS_HOSPEDADO só desliga o iOS das PRs; a tag continua gerando o .ipa (#675)
+* iOS hospedado só com IOS_HOSPEDADO (#672)
+* Node sem cache do npm e grupo de concorrência por commit na main (#671)
+* conferir a árvore limpa antes de compilar (commit do app sem +) (#665)
+
+<!-- tezcat: bibliotecamusical v0.3.47 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ⚠️ **OCP** (Open/Closed Principle) — 1 aviso(s).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 888/888 classe(s) aprovada(s).
+
 ## [0.3.46] (2026-12-17)
 
 ### Mudanças
