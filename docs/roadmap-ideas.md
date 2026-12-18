@@ -801,6 +801,87 @@ Hoje quem instala o app cai na lista de hinos e precisa descobrir sozinho, em Aj
 - O app continua funcionando sem nenhuma resposta (quem pula).
 - Nada de nome nem outro dado pessoal sai do aparelho.
 
+### Revisão (Opus 5, 2026-12-18, lendo o código)
+**Veredito: VALE A PENA, e é mais barata do que parece.** Quase tudo já existe: download conferido, escolha do tom guardada, tonalidade do instrumento no Afinador e até um modal de primeiro acesso. O trabalho de verdade é **costurar** essas peças num fluxo só e **decidir a tabela instrumento → pacote com um músico**. Estimativa: 5 PRs pequenas (mais uma opcional), umas 4 a 6 sessões; a tabela de instrumentos é o que pode atrasar, porque depende de gente e não de código.
+
+**Correções ao rascunho (conferidas no código):**
+1. **Já existe uma tela de primeiro uso.** `AvisoHinario.svelte` (montado em `src/routes/+page.svelte`) é um `<dialog class="caixa-modal">` aberto com `showModal()`. Ele aparece quando o app só tem o pacote de exemplo, há hinário publicado e a pessoa não o dispensou (`deveAvisar` em `src/lib/hinario/aviso.ts`, chave `prefs.hinario_aviso = "dispensado"`). Oferece "Baixar (4,1 MB)" e "Agora não", e o e2e já o testa (`tests/e2e/karaoke.mjs`, bloco "O aviso do primeiro acesso", ~linha 2716). Existem outros dois avisos do mesmo tipo, mas em Ajustes: "app independente" (`prefs.aviso-independente`) e a sugestão do modo Levíssimo (`deveSugerir` em `modoLeve.ts`, com `dispensado`). **A I-71 deve absorver o `AvisoHinario`, não aparecer junto com ele.** Dois modais seguidos seriam piores que nenhum.
+2. **O idioma não tem "Automático".** `CartaoIdioma.svelte` é um `<select>` com pt, es e en. Em `i18n/index.svelte.ts` (`inicial()`), o app segue `navigator.language` só **até a pessoa escolher**; a escolha vai para `localStorage["idioma"]` e não há como voltar a seguir o aparelho. "Automático" só existe em "Notas e oitavas" (`notacao.auto`) e no tema (`tema.sistema`).
+3. **"Baixar só o pacote do tom" não é possível sozinho: as partituras exigem o hinário instalado.** `baixarPacote` (`partituras/loja.svelte.ts`) sai sem fazer nada se `biblioteca.pacote.exemplo` for verdadeiro, e o Rust recusa com `partituras_sem_hinario`. O fluxo é sempre **hinário (4,1 MB) e depois o tom (~19 a 21 MB)**, um de cada vez (trava única `instalando.ocupado`).
+4. **"Meu instrumento" não está em Ajustes.** Fica no cartão "Qual nota é essa?" da aba Afinador (`QualNota.svelte` → `TonalidadeDoInstrumento.svelte`).
+5. **Transpositores não são só Si♭, Mi♭ e Fá:** há pacotes de Ré, Sol e Lá também (`TONS` em `partituras/tipos.ts`).
+6. **O tamanho não está "a medir":** está no manifesto (abaixo).
+7. **O projeto não tem teste de componente que monte o Svelte.** Os testes de "componente" leem o código-fonte (ex.: `tests/botaoInfo.test.ts`). Para a tela, valem Vitest na lógica pura, teste de leitura do fonte e o e2e.
+
+**O que já existe (conferido):**
+- **Pacotes por tom:** `src/lib/partituras/manifesto.json` (versão 2), um pacote por tom: `do` 19.594.346 bytes, `re` 20.379.090, `mib-2s` 19.456.045, `fa` 19.285.786, `sol` 19.611.678, `la` 20.965.268, `sib` 19.377.572. Todos estão no `HyakoV3/biblioteca-musical-pacotes` (Releases), com 486 hinos (480 e os coros 1 a 6) em retrato e paisagem. O texto `partituras.explica` avisa "uns 19 MB para baixar e uns 130 MB no aparelho" **por tom**. Hinário: 4.147.052 bytes (`hinario/manifesto.json`). Sons: 26.554.338 bytes (`sons/manifesto.json`). O índice remoto (I-25, `indice/indice.ts`) pode trocar qualquer um sem APK novo (`tomQueVale`).
+- **Download e escolha:** `partituras.svelte.ts` tem `marcar(tom)` e `baixarPendentes()` (baixa os marcados um por vez e para no primeiro erro). `loja.svelte.ts` confere tamanho e SHA-256 (`baixar.ts`, `zipConferido`). `versoes.svelte.ts` guarda o SHA-256 instalado por tom (`partituras.versoes`), para o aviso de atualização.
+- **Tom preferido já é guardado:** `escolha.svelte.ts`, chaves `partituras.tom` e `partituras.tom.anterior`, num `$state` reativo. `tomAtivo` (`src/lib/partitura.ts`) usa o escolhido **se estiver instalado**, senão o primeiro instalado. **Então dá para gravar o tom na configuração inicial, antes do download:** ele passa a valer sozinho quando o pacote entra.
+- **Tonalidade escrita:** `tonalidade.ts` (`tonalidadeNoTom`) usa `armaduras.json` (486 hinos por tom). Conferi a diferença de armadura em relação ao Dó: Si♭ +2, Mi♭ +3, Fá +1, Sol −1, Ré −2, Lá −3, constante em todos os hinos e coerente com a transposição de cada um.
+- **Afinador:** `afinadorInstrumento.ts` guarda o deslocamento em semitons (0 a 11) em `prefs.afinador.instrumento` (lê ainda os nomes antigos `concerto`, `si_bemol`, `mi_bemol` e `fa`). `afinadorTransposicao.ts` é puro e testável (`deslocamentoDaTonalidade`, `tonalidadeDoDeslocamento`). **Não é reativo:** `QualNota.svelte` o lê só no `onMount`. Como o painel do Afinador fica sempre montado em `+page.svelte`, uma tela de primeiro uso que grave a chave não muda o Afinador até reabrir o app.
+- **De 12 tonalidades para 7 pacotes:** com o deslocamento d, o pacote é: 0 → `do`, 2 → `sib`, 9 → `mib-2s`, 7 → `fa`, 10 → `re`, 5 → `sol`, 3 → `la`. Os outros 5 (Dó♯, Mi, Fá♯, Lá♭ e Si) não têm pacote: ficam no Dó, com um aviso.
+- **Ajustes → Conteúdo:** `src/routes/ajustes/+page.svelte`. O cartão `#conteudo` tem hinário, partituras (resumo, "Gerenciar instrumentos…" e "Mostrar partitura em") e sons. Os links `?abrir=hinario` e `?abrir=partituras` abrem o cartão e rolam até a seção; a aba Partitura e o "+" de `TonsDaPartitura.svelte` já os usam.
+
+**Respostas às perguntas em aberto:**
+1. **Nome: não pedir.** Não tem uso no app, que não tem conta nem saudação. Pedir passa a impressão de coleta e complica a "Segurança dos dados" da Play sem ganho nenhum. Se a pessoa que sugeriu insistir, a resposta é que o app não guarda nada pessoal.
+2. **Tabela: o app já tem duas, e elas não batem.** `partituras.instr.*` (do README do Enéias) e `afinador.lista_*` (I-61) divergem:
+   - o **sax tenor** está no Si♭ do Afinador e em nenhum pacote;
+   - o **clarone** está no Si♭ do Afinador e no **Lá** das partituras;
+   - a **tuba** está no Dó (clave de fá) e no Si♭ (clave de sol) do Afinador, mas no Dó e no **Fá** das partituras;
+   - "trompete" e "clarinete" aparecem no Dó **e** no Si♭;
+   - a **requinta**, que no Brasil costuma ser a clarineta em Mi♭, está no **Ré** das partituras (o rascunho a pôs no Mi♭).
+
+   **Também conferi a clave da 2ª pauta nos `.mscx` do Enéias** (`transposingClefType`): **Dó, Ré, Lá e Si♭ têm a pauta de baixo em clave de fá; Mi♭, Fá e Sol, em clave de sol oitava abaixo** (daí o nome "Mi♭ 2ª clave de sol"). Consequências:
+   - **trombone, tuba e bombardino em clave de fá → Dó** (a pauta de baixo é a deles);
+   - **bombardino ou barítono em Si♭ lido em clave de sol, e o sax tenor:** o pacote Si♭ põe tenor e baixo em clave de fá, e nenhum pacote os dá em Si♭ com clave de sol.
+
+   **Decisão de músico:** uma tabela única (instrumento → tom → clave), que substitua as duas listas de i18n, e o que dizer a quem não tem pacote certo.
+3. **Dó ou transposta: perguntar, mas guardar uma coisa só.** O que importa é **"em que tom você lê"**, e não o instrumento. Um trompetista que lê em Dó deve ver o Afinador em concerto **e** a partitura em Dó. Proposta: a pergunta grava o deslocamento (`prefs.afinador.instrumento`) e o pacote correspondente (`partituras.tom`) juntos. O nome do instrumento não precisa ser guardado; se for, só como rótulo. Troca-se em Ajustes (ver plano) e na própria aba Partitura (os botões de `TonsDaPartitura` já trocam o tom mostrado).
+4. **Baixar perguntando, com o total somado:** "Hinário 4,1 MB + Si♭ 19,4 MB = 23,5 MB para baixar; ocupa ~135 MB". Um botão só, que encadeia `hinario.baixar()` e `partituras.baixarPendentes()`. O app **não detecta dados móveis** (nenhum uso de `navigator.connection` em `src/`), e no iOS isso nem existe. Basta o texto "de preferência no Wi-Fi", sem detecção na primeira versão. Sem rede, o erro já é traduzido (`traduzirErroDoDownload`) e o fluxo pode terminar com "baixe depois em Ajustes".
+5. **Mais de um instrumento:** na primeira tela, **um só** (a pergunta fica curta). A escolha múltipla continua em Ajustes → Conteúdo → "Gerenciar instrumentos…", que já existe.
+6. **O que o usuário da Play recebe hoje** (`release-e-apk-no-github.md`, `pacote-do-hinario.md`, `pacote-de-exemplo.md`): o AAB traz **só o pacote de exemplo** (5 hinos de domínio público, com as partituras **em Dó** embutidas, `src-tauri/exemplo/`). Na primeira abertura, o `AvisoHinario` oferece o hinário de 480 hinos e 6 coros (4,1 MB, Release `hinario-7cfb32af` no repositório de pacotes). Partituras (por tom) e sons (26,6 MB) só por Ajustes → Conteúdo. Tudo vem do GitHub (`capabilities/default.json` só permite `biblioteca-musical-pacotes/releases/download/*`). **Resposta:** sim, o primeiro uso deve oferecer **o hinário e o tom juntos** (um não serve sem o outro). Os **sons não**: são opcionais, a síntese já toca, e 26 MB a mais assustam no primeiro contato. **Atenção:** os direitos do hinário da CCB seguem sem registro (`licencas-de-terceiros.md`), e uma tela que empurra o download logo de cara reforça a ligação do app com esse conteúdo na ficha da Play. A decisão é do responsável.
+7. **Idioma por hino: fora do escopo, concordo.** A letra não muda com a interface: `FORMATO.md` tem um único `letra` por hino, e `sincronia` aponta posições **dentro dessas linhas**. Existe `titulos` por idioma (só o título) e `hinario.idioma` (marca o idioma do texto para o leitor de tela). Letras em outro idioma pediriam `letras` e `sincronia` por idioma no FORMATO, o conversor `mscx2json` lendo mais de uma linha de letra, a escolha no app e, sobretudo, **tradução com direito confirmado** (I-44 e I-64 mostram o quanto isso custa). Na I-71 cabe só confirmar o idioma da interface. Recomendo um PR pequeno que **adicione "Automático"** ao `CartaoIdioma` (apagar a chave `idioma` volta ao `navigator.language`), para a tela inicial não "congelar" o idioma de quem só aceitou o sugerido. A tela também não deve gravar o idioma se a pessoa não mexer nele.
+8. **Pode pular: sim.** **Quem atualiza não vê:** o gatilho deve ser o mesmo do `deveAvisar` (só o exemplo instalado e `prefs.hinario_aviso` não dispensado). Quem já tem o hinário, ou já disse "Agora não", segue como hoje. Ajustes ganha um "Rever configuração inicial".
+9. **Acessibilidade:** o `<dialog>` nativo com `showModal()` já prende o foco e fecha com Esc. O `AvisoHinario` trata o `oncancel` como dispensar, e o mesmo serve aqui. As opções devem ser `fieldset`/`legend` com rádios, como em `TonalidadeDoInstrumento.svelte` (o leitor de tela anuncia "1 de 12"). O progresso vai num `role="status"`, como no aviso atual. **Fonte grande:** a `.caixa-modal` tem largura `min(32rem, calc(100% - 2rem))` e altura livre. Com uma lista de instrumentos ela passa da tela: precisa de `max-height: calc(100dvh - 2rem)` e `overflow-y: auto`, ou de passos curtos (um assunto por vez).
+
+**Impacto técnico revisado (arquivos):**
+- `src/lib/afinadorInstrumento.ts` → um estado reativo (`$state`, no molde de `partituras/escolha.svelte.ts`) com a mesma chave `prefs.afinador.instrumento`, para não migrar nada. `QualNota.svelte` e `TonalidadeDoInstrumento.svelte` passam a usá-lo.
+- `src/lib/afinadorTransposicao.ts` (ou um arquivo novo puro, por exemplo `instrumentoParaTom.ts`): `tomDoDeslocamento(d): Tom | null` e a tabela de instrumentos decidida, com testes.
+- `src/lib/AvisoHinario.svelte` → vira `PrimeiroUso.svelte`, ou cresce em passos. `src/lib/hinario/aviso.ts`: o mesmo `deveAvisar`, com cuidado: ele fica falso **assim que o hinário instala**, e hoje isso fecha o diálogo. O modal novo precisa de um estado "em fluxo" que o mantenha aberto até as partituras terminarem.
+- `src/lib/partituras/partituras.svelte.ts` (`marcar` e `baixarPendentes`), `escolha.svelte.ts` (`escolhaDoTom.atual = tom` antes do download) e `hinario/hinario.svelte.ts` (`baixar`), reaproveitados sem lógica nova de download.
+- `src/routes/ajustes/+page.svelte`: um cartão "Meu instrumento" (ou um bloco no Conteúdo) que edita o mesmo estado do Afinador, e "Rever configuração inicial".
+- `src/lib/CartaoIdioma.svelte` e `i18n/index.svelte.ts`: a opção "Automático" (apagar `idioma`).
+- `src/lib/i18n/{pt,en,es}.ts`: textos novos e, depois da decisão, a lista única de instrumentos (substitui `afinador.lista_*` e `partituras.instr.*`). `tools/verificar-traducoes.py` confere no CI.
+- Testes: `tests/` (Vitest) e `tests/e2e/karaoke.mjs` (o bloco do aviso do primeiro acesso).
+- Nada no Rust, no FORMATO, nos manifestos nem no áudio.
+
+**Riscos:**
+- **Dois modais ao mesmo tempo** (`AvisoHinario` e o novo), ou o diálogo fechando no meio do fluxo porque `deveAvisar` virou falso.
+- **Afinador desatualizado** depois da configuração, se o estado não ficar reativo (o painel não remonta).
+- **Espaço:** ~130 MB por tom num Redmi 12C (I-62) é o maior custo da tela. Mostrar o total e deixar claro que dá para remover depois.
+- **Dados móveis:** 23 MB ou mais sem aviso de rede. O texto basta na primeira versão; se houver reclamação, ler `navigator.connection` no Android.
+- **Tabela errada** gera a pior impressão possível ("o app me deu a partitura errada"). Sem a decisão do músico, é melhor oferecer só os tons (Dó, Si♭, Mi♭…), com os instrumentos como exemplo, do que afirmar "trompete = Si♭".
+- **Privacidade:** sem nome, nada sai do aparelho. O instrumento fica só no `localStorage`, como as outras preferências. Não incluí-lo nos relatórios de diagnóstico nem no contexto das gravações.
+- **e2e:** o aviso só aparece com `sessionStorage['e2e-exemplo']`, e o resto do e2e roda com o hinário real. Mantendo o mesmo gatilho, os outros blocos não são afetados.
+- **iOS:** o mesmo fluxo; nada nativo.
+
+**Plano (cada passo uma PR):**
+1. **Estado único do instrumento:** `afinadorInstrumento` reativo (mesma chave), `tomDoDeslocamento` com Vitest (as 12 tonalidades → 7 pacotes ou nenhum) e `QualNota` lendo o estado. Sem mudança visível.
+2. **Idioma "Automático"** no `CartaoIdioma` (apaga `idioma`; o resumo mostra "Automático (Português)"), com Vitest em `i18n` e o e2e do idioma. Independente dos outros.
+3. **Tabela de instrumentos decidida** (depois da conversa com o músico): uma lista única instrumento → tom → clave em i18n, usada pelo Afinador e por Ajustes no lugar de `afinador.lista_*` e `partituras.instr.*`, com o teste de traduções.
+4. **Tela de primeiro uso** no lugar do `AvisoHinario`: passo 1, "Em que tom você lê?" (instrumento ou tom, e Dó/transposta quando couber); passo 2, "Baixar hinário + partituras de X (total, espaço, Wi-Fi)" ou "Agora não"; um passo final com o resultado ou o erro. Grava o deslocamento e o `partituras.tom` e encadeia os downloads. O bloco do e2e passa a cobrir: abre só com o exemplo, pular é lembrado, a escolha grava as duas chaves, não abre com o hinário instalado.
+5. **"Meu instrumento" em Ajustes** (o mesmo componente do Afinador, ligado ao mesmo estado) e "Rever configuração inicial". Opcional, no mesmo passo: quando o tom escolhido não está instalado, a aba Partitura troca "Abrir Ajustes" por "Baixar Si♭ (19 MB)".
+
+**Critérios de aceitação (ajustados):**
+- Com só o exemplo e sem `prefs.hinario_aviso`, abre **uma** janela (a nova, nunca junto do aviso antigo). Pular grava `dispensado`, e ela não volta. Com o hinário instalado, ela nunca aparece.
+- Escolher "Si♭, transposto" grava `prefs.afinador.instrumento = "2"` e `partituras.tom = "sib"`. "Si♭, em Dó" grava `"0"` e `"do"`. O Afinador mostra a nota escrita certa **sem reabrir o app**.
+- Uma tonalidade sem pacote (ex.: Mi) avisa que a partitura fica em Dó.
+- O botão mostra o total (hinário + tom) e o espaço, baixa o hinário e depois o tom com uma barra só, e a janela não fecha no meio. Sem rede, explica e oferece "baixar depois em Ajustes", sem travar.
+- O idioma só é gravado se a pessoa o trocar. Em Ajustes, "Automático" volta a seguir o aparelho.
+- O que foi escolhido se muda em Ajustes ("Meu instrumento"), e o Afinador e a Partitura refletem na hora.
+- Funciona com TalkBack (título anunciado, rádios em grupo, progresso anunciado), teclado (Tab e Esc) e fonte grande (rola dentro da janela, sem cortar botões).
+- Nenhum nome é pedido, e nada sai do aparelho além dos downloads de pacote que já existem.
+
 ---
 
 ## Modelo para novas ideias
