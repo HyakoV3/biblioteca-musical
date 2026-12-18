@@ -14,14 +14,15 @@ export const GANHO_DAS_OUTRAS = 0.25;
 export const LIMITE_DE_HINOS = 200;
 export const CHAVE_SOLO = "prefs.solo-por-hino";
 
-/** Uma escolha guardada: o hino (`h`, ver `chaveDoSolo`), a voz (`v`, índice) e o nome dela (`n`, para não valer se as vozes do hino mudarem) e o modo (`m`). */
-type Guardado = { h: string; v: number; n: string; m: ModoSolo };
+/** Uma escolha guardada: o hino (`h`, ver `chaveDoSolo`), a voz (`v`, índice) e o nome dela (`n`, para não valer se as vozes do hino mudarem) e o modo (`m`).
+ * `a` diz se o atalho está LIGADO; com `a` falso (Desligado) a voz e o modo ficam só lembrados, para Destacar ou Omitir voltarem a eles depois de fechar o app. Sem `a` (versão antiga), vale como ligado. */
+type Guardado = { h: string; v: number; n: string; m: ModoSolo; a?: boolean };
 
 export const ehModoSolo = (x: unknown): x is ModoSolo => x === "frente" || x === "sem";
 
 const ehGuardado = (x: unknown): x is Guardado => {
   const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
-  return typeof o.h === "string" && typeof o.n === "string" && Number.isInteger(o.v) && (o.v as number) >= 0 && ehModoSolo(o.m);
+  return typeof o.h === "string" && typeof o.n === "string" && Number.isInteger(o.v) && (o.v as number) >= 0 && ehModoSolo(o.m) && (o.a === undefined || typeof o.a === "boolean");
 };
 
 /** A lista guardada, só com o que vale, sem hino repetido (fica a escolha mais nova) e com no máximo `LIMITE_DE_HINOS`, da mais antiga para a mais nova. */
@@ -36,18 +37,30 @@ export const chaveDoSolo = (idDoHinario: string | undefined, numero: number) => 
 
 const lerTodos = () => lerJsonOu(CHAVE_SOLO, normalizarSolos, () => []);
 
-/** A escolha lembrada do hino `chave`, ou nula. Não vale (e sai da lista na próxima gravação deste hino) se a voz não existe mais ou mudou de nome. */
-export function lerSolo(chave: string, nomes: readonly string[]): Solo | null {
+const guardadoValido = (chave: string, nomes: readonly string[]) => {
   const g = lerTodos().find((x) => x.h === chave);
-  return g && nomes[g.v] === g.n ? { voz: g.v, modo: g.m } : null;
+  return g && nomes[g.v] === g.n ? g : null;
+};
+
+/** O atalho LIGADO do hino `chave`, ou nulo. Não vale (e sai da lista na próxima gravação deste hino) se a voz não existe mais ou mudou de nome. */
+export function lerSolo(chave: string, nomes: readonly string[]): Solo | null {
+  const g = guardadoValido(chave, nomes);
+  return g && g.a !== false ? { voz: g.v, modo: g.m } : null;
 }
 
-/** Lembra (ou, com `solo` nulo, esquece) a escolha do hino `chave`; o hino vai para o fim da lista, e o excesso mais antigo sai. */
+/** A voz e o modo lembrados do hino, ligado o atalho ou não (em "Desligado" ela segue lembrada), ou nulo. */
+export function lerLembrada(chave: string, nomes: readonly string[]): Solo | null {
+  const g = guardadoValido(chave, nomes);
+  return g ? { voz: g.v, modo: g.m } : null;
+}
+
+/** Lembra a escolha do hino `chave` e o hino vai para o fim da lista (o excesso mais antigo sai). Com `solo` nulo (Desligado) o atalho é desligado, mas a voz e o modo que já estavam lembrados continuam guardados. */
 export function gravarSolo(chave: string, { nomes, solo }: { nomes: readonly string[]; solo: Solo | null }): void {
+  const antes = guardadoValido(chave, nomes);
   const outros = lerTodos().filter((x) => x.h !== chave);
   const nome = solo ? nomes[solo.voz] : undefined;
-  const novos = solo && nome !== undefined ? [...outros, { h: chave, v: solo.voz, n: nome, m: solo.modo }] : outros;
-  gravarJson(CHAVE_SOLO, novos.slice(-LIMITE_DE_HINOS));
+  const novo: Guardado | null = solo && nome !== undefined ? { h: chave, v: solo.voz, n: nome, m: solo.modo } : antes && { ...antes, a: false };
+  gravarJson(CHAVE_SOLO, (novo ? [...outros, novo] : outros).slice(-LIMITE_DE_HINOS));
 }
 
 /** A voz `i` fica calada com o atalho? A voz tirada ("sem") sim; a voz à frente toca mesmo desligada no cartão Vozes; as outras ficam como estão (`muda`). */

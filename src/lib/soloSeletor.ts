@@ -9,7 +9,11 @@ export type MemoriaSolo = { ultimo: ModoSolo; preparado: ModoSolo | null; ultima
 /** O atalho (o `solo` que vale no som) e o que o cartão lembra. */
 export type EstadoSolo = { solo: Solo | null; memoria: MemoriaSolo };
 
-export const memoriaInicial = (solo: Solo | null | undefined): MemoriaSolo => ({ ultimo: solo?.modo ?? "frente", preparado: null, ultimaVoz: solo?.voz ?? null });
+/** A memória ao abrir o hino: do atalho ligado ou, em "Desligado", da voz e do modo que ficaram guardados no aparelho (`lembrada`). */
+export const memoriaInicial = (solo: Solo | null | undefined, lembrada?: Solo | null): MemoriaSolo => {
+  const base = solo ?? lembrada;
+  return { ultimo: base?.modo ?? "frente", preparado: null, ultimaVoz: base?.voz ?? null };
+};
 
 /** O botão marcado: o modo da voz escolhida; sem voz, o modo preparado; senão, "Desligado". */
 export const opcaoMarcada = ({ solo, memoria }: EstadoSolo): OpcaoSolo => solo?.modo ?? memoria.preparado ?? "desligado";

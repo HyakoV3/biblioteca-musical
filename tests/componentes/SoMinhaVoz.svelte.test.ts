@@ -93,4 +93,19 @@ describe("SoMinhaVoz", () => {
     expect(dialogo()).toBeNull();
     expect(reproducao.config(hino).solo).toEqual({ voz: 0, modo: "sem" });
   });
+
+  it("fechar o app e abrir de novo (remontar, com a Config nova): Desligado segue lembrando a voz no botão e Destacar volta a ela", () => {
+    const raiz = montar(SoMinhaVoz, { hino });
+    clicar(opcao(raiz, "Destacar"));
+    clicar(vozNaModal("Baixo"));
+    clicar(opcao(raiz, "Desligado"));
+    desmontarTudo();
+    reproducao.limpar(); // a memória da sessão some; só o armazenamento fica
+    const reaberto = montar(SoMinhaVoz, { hino });
+    expect(marcado(reaberto)).toBe("Desligado");
+    expect(botaoVoz(reaberto).textContent).toContain("B");
+    clicar(opcao(reaberto, "Omitir"));
+    expect(dialogo()).toBeNull();
+    expect(reproducao.config(hino).solo).toEqual({ voz: 1, modo: "sem" });
+  });
 });

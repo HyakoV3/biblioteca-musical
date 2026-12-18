@@ -9,10 +9,12 @@ import {
   LIMITE_DE_HINOS,
   chaveDoSolo,
   gravarSolo,
+  lerLembrada,
   lerSolo,
   normalizarSolos,
   type Solo,
 } from "../src/lib/soloPorHino";
+import { aposOpcao, memoriaInicial } from "../src/lib/soloSeletor";
 
 const NOMES = ["Soprano", "Contralto", "Tenor", "Baixo"];
 
@@ -60,11 +62,33 @@ describe("memória por hino", () => {
     expect(lerSolo(chaveDoSolo("exemplo", 10), NOMES)).toBeNull();
   });
 
-  it("voltar ao conjunto apaga a escolha do hino", () => {
+  it("voltar ao conjunto (Desligado) desliga o atalho, mas LEMBRA a voz e o modo: ida e volta pelo armazenamento", () => {
     lembrar(chave, { voz: 2, modo: "sem" });
     lembrar(chave, null);
     expect(lerSolo(chave, NOMES)).toBeNull();
+    // "reabrir o app" = reler do armazenamento
+    expect(lerLembrada(chave, NOMES)).toEqual({ voz: 2, modo: "sem" });
+    expect(memoriaInicial(lerSolo(chave, NOMES), lerLembrada(chave, NOMES))).toEqual({ ultimo: "sem", preparado: null, ultimaVoz: 2 });
+    // Destacar depois volta à voz lembrada
+    const e = { solo: null, memoria: memoriaInicial(null, lerLembrada(chave, NOMES)) };
+    expect(aposOpcao(e, "frente").solo).toEqual({ voz: 2, modo: "frente" });
+    // ligado, o atalho sobrevive a reler; sem nada lembrado, nada a ler
+    lembrar(chave, { voz: 1, modo: "frente" });
+    expect(lerSolo(chave, NOMES)).toEqual({ voz: 1, modo: "frente" });
+    expect(lerLembrada(chaveDoSolo("ccb", 77), NOMES)).toBeNull();
+  });
+
+  it("Desligado sem nenhuma voz lembrada não guarda nada, e a voz lembrada some se o nome dela mudou", () => {
+    lembrar(chave, null);
     expect(JSON.parse(armazenamento.mem[CHAVE_SOLO])).toEqual([]);
+    lembrar(chave, { voz: 2, modo: "sem" });
+    lembrar(chave, null);
+    expect(lerLembrada(chave, ["Soprano", "Contralto", "Parte IV", "Baixo"])).toBeNull();
+  });
+
+  it("uma entrada de versão antiga (sem `a`) vale como ligada", () => {
+    armazenamento.mem[CHAVE_SOLO] = JSON.stringify([{ h: chave, v: 1, n: "Contralto", m: "frente" }]);
+    expect(lerSolo(chave, NOMES)).toEqual({ voz: 1, modo: "frente" });
   });
 
   it("não vale se a voz mudou de nome ou não existe mais (hinário atualizado)", () => {

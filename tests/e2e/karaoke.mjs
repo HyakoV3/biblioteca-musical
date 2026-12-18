@@ -1362,6 +1362,22 @@ async function principal() {
   await clicarOpcao('desligado');
   const soloDesligou = await estadoSolo();
   confere(soloDesligou.marcado === 'desligado' && soloDesligou.botao.replace(/\s/g, '') === 'T›' && /Todas as vozes/.test(soloDesligou.regiao ?? '') && JSON.parse(soloDesligou.salvo ?? '[]').length === 0, `Só a minha voz: "Desligado" volta a todas as vozes e lembra a voz (T): ${JSON.stringify(soloDesligou)}`);
+  // Fechar o app e abrir de novo (a página nova zera tudo o que está só na memória): "Desligado" segue lembrando a voz, e Destacar volta a ela sem modal.
+  confere(await abrirHino(999), "hino 999 recarregado (Desligado, com a voz lembrada)");
+  await av("document.getElementById('aba-ouvir').click(); 1");
+  await dormir(400);
+  const soloReaberto = await estadoSolo();
+  confere(soloReaberto.marcado === 'desligado' && soloReaberto.botao.replace(/\s/g, '') === 'T›' && !soloReaberto.realcado && soloReaberto.modal === null && /Todas as vozes/.test(soloReaberto.regiao ?? ''),
+    `Só a minha voz: depois de recarregar, Desligado segue marcado e o botão mostra a voz lembrada (T›): ${JSON.stringify(soloReaberto)}`);
+  await clicarOpcao('frente');
+  const soloReaberto2 = await estadoSolo();
+  confere(soloReaberto2.modal === null && soloReaberto2.marcado === 'frente' && /Tenor à frente/.test(soloReaberto2.regiao ?? ''), `Só a minha voz: depois de recarregar, Destacar volta ao Tenor sem abrir a modal: ${JSON.stringify(soloReaberto2)}`);
+  // E o atalho LIGADO também sobrevive a recarregar (a voz, o modo e o som).
+  confere(await abrirHino(999), "hino 999 recarregado (Destacar ligado)");
+  await av("document.getElementById('aba-ouvir').click(); 1");
+  await dormir(400);
+  const soloReaberto3 = await estadoSolo();
+  confere(soloReaberto3.marcado === 'frente' && soloReaberto3.botao.replace(/\s/g, '') === 'T›' && /Tenor à frente/.test(soloReaberto3.regiao ?? ''), `Só a minha voz: depois de recarregar, Destacar ligado continua com o Tenor: ${JSON.stringify(soloReaberto3)}`);
   await clicarOpcao('frente');
   const soloVoltou = await estadoSolo();
   confere(soloVoltou.modal === null && soloVoltou.marcado === 'frente' && /Tenor à frente/.test(soloVoltou.regiao ?? ''), `Só a minha voz: soloDepois de Desligado, Destacar volta ao Tenor sem abrir a modal: ${JSON.stringify(soloVoltou)}`);
