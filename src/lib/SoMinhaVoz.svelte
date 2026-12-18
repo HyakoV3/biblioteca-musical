@@ -124,6 +124,11 @@
   .modo :global(label) { flex: 1 1 auto; min-width: 0; }
   .modo :global(label > span) { padding: 0 0.15rem; font-size: 0.85rem; overflow-wrap: normal; }
   .escolher { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; width: auto; min-width: var(--toque-minimo); padding: 0 0.6rem; font-weight: 700; }
+  /* A inicial da voz na mesma caixinha das letras S C T B do título do cartão Vozes (VozesLetras.svelte): 1.5rem, cantos de 0.375rem, cheia na cor de acento. */
+  .inicial {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; box-sizing: border-box;
+    font-size: 0.9rem; font-weight: 700; line-height: 1; border-radius: 0.375rem; background: var(--acento); color: var(--acento-texto);
+  }
   .seta { font-size: 1.4rem; line-height: 1; }
 
   .solo-modal h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
