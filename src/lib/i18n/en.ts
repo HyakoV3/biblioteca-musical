@@ -375,7 +375,6 @@ export const en: Dicionario = {
   "gravador.enviar_com": "Send with context",
   "gravador.enviar_sem": "Send without context",
   "gravador.cancelar": "Cancel",
-  "gravador.tem_contexto": "Context: {resumo}",
   "gravador.resumo_metronomo": "metronome, {bpm} bpm",
   "gravador.resumo_hino": "hymn {numero}",
   "gravador.erro_enviar": "Could not share this recording.",
