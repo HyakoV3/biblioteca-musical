@@ -35,6 +35,6 @@ Lista completa do que o app faz. O [`README.md`](../README.md) traz só um resum
 - **Aparência:** modo automático, claro, escuro ou alto contraste, combinado com três estilos de cor (Normal, Pergaminho e Marinho e
   ouro), com contraste conferido ([`docs/design-tokens.md`](design-tokens.md)). No mesmo cartão, a seção **Botão de troca rápida** escolhe o lado e a altura do botão que leva do hino ao Gravador. Com a faixa "Gravando · Parar" à vista, o botão desvia dela (sobe ou desce) em vez de cobri-la, sem mudar a posição escolhida.
 - **Notas e oitavas:** em Ajustes, os nomes das notas (Dó, Ré, Mi… ou C, D, E…; o Automático segue o idioma) e a numeração das oitavas (Lá4 ou Lá3 = 440 Hz), usados no Afinador e na tonalidade dos hinos. O cartão fechado mostra a escolha em uso ("Dó, Ré, Mi · Dó4").
-- **Ajustes, um assunto por cartão:** Idioma, Notas e oitavas, Aparência, Conteúdo, Saída de áudio, Diagnóstico de som, Modo leve, Gravação, Versão e estado, Sobre e Créditos e licenças; um aberto por vez.
+- **Ajustes, um assunto por cartão:** Idioma, Notas e oitavas, Aparência, Conteúdo, Saída de áudio, Diagnóstico de som, Qualidade do som, Gravação, Versão e estado, Sobre e Créditos e licenças; um aberto por vez.
 - Interface em português, espanhol e inglês, pronta para novos idiomas ([`docs/TRADUCOES.md`](TRADUCOES.md)).
 - Acessibilidade: alvos de toque de pelo menos 44 px, contraste conferido, respeito a "reduzir movimento".
