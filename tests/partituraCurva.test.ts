@@ -74,10 +74,10 @@ describe("andarCurva ao mudar o zoom com a curva acesa", () => {
     vi.stubGlobal("document", { documentElement: {} });
     vi.stubGlobal("getComputedStyle", () => ({ fontSize: "16px" }));
   };
-  /** Com 1 rem = 16 px e a curva falsa  */
-  const comCurva = (proporcao: number) => {
+  /** Com 1 rem = 16 px, devolve a curva falsa (`curvaFalsa`) já na escala `escalaInicial` (o zoom da tela). */
+  const comCurva = (escalaInicial: number) => {
     rem();
-    return curvaFalsa(proporcao);
+    return curvaFalsa(escalaInicial);
   };
 
   it("refaz a folga quando a escala muda mais de 1% e mantém quando não muda", () => {
