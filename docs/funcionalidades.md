@@ -11,7 +11,8 @@ Lista completa do que o app faz. O [`README.md`](../README.md) traz só um resum
   **Subir aos poucos (I-66):** com o laço ligado, o interruptor "Subir aos poucos" começa o trecho mais devagar (de 50% a 90% do andamento escolhido,
   padrão 70%, nunca abaixo de 40 bpm) e sobe um degrau (5% ou 10%) a cada 1 a 8 voltas (padrão 2), até 100%, onde segue repetindo. Sem mudar o tom
   e sem estalo na emenda; pausar, continuar e buscar dentro do trecho mantêm o degrau. A tela lê "volta 3 · 80%" e o leitor de tela é avisado só na troca de
-  degrau. Desligar o interruptor mantém o laço marcado. Os ajustes não são lembrados.
+  degrau. Desligar o interruptor mantém o laço marcado. Os ajustes não são lembrados e usam os controles do app: a partida e o degrau num
+  controle segmentado (5 e 2 opções) e as voltas por degrau no − [n] + (de 1 a 8), cada um com o rótulo em cima e o controle numa linha inteira.
 - **Vozes:** volume próprio, silenciar e escolher o instrumento de cada voz (órgãos, flauta, clarinete, trompete,
   sax, trombone, tuba, cordas e outros). Com o card fechado, as letras S, C, T, B (em inglês S, A, T, B) mostram quais
   vozes estão ligadas (cheias) e quais não (só contorno, tracejadas e riscadas).

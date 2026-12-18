@@ -434,7 +434,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 - **Pendente:** ver no aparelho (seção 7 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md)).
 
 ## I-66 — Laço com velocidade progressiva
-- **O que virou:** no laço (I-16), o interruptor "Subir aos poucos" começa o trecho mais devagar (50% a 90% do andamento escolhido, padrão 70%, nunca abaixo de 40 bpm) e sobe um degrau (5% ou 10%) a cada 1 a 8 voltas (padrão 2) até 100%, onde segue repetindo. Cada volta lenta é esticada dentro do bloco: o tom não muda, não há reagendamento por degrau e a emenda é exata. Os ajustes não são lembrados.
+- **O que virou:** no laço (I-16), o interruptor "Subir aos poucos" começa o trecho mais devagar (50% a 90% do andamento escolhido, padrão 70%, nunca abaixo de 40 bpm) e sobe um degrau (5% ou 10%) a cada 1 a 8 voltas (padrão 2) até 100%, onde segue repetindo. Cada volta lenta é esticada dentro do bloco: o tom não muda, não há reagendamento por degrau e a emenda é exata. Os ajustes não são lembrados. Na PR seguinte, os três seletores nativos viraram os controles do app: `Segmentado` (partida e degrau) e `Passo` (− [n] + nas voltas), com o rótulo em cima.
 - **Onde:** `src/lib/reproducaoLacoSubida.ts`, `src/lib/reproducaoRampa.ts`, `src/lib/reproducaoLaco.ts`, `src/lib/reproducaoLacoComandos.svelte.ts`, `src/lib/reproducaoEstado.svelte.ts`, `src/lib/reproducaoAgenda.svelte.ts`, `src/lib/LacoDoTrecho.svelte`, `tests/reproducao-laco-subida.test.ts`, `tests/e2e/karaoke.mjs`. **PR #673.**
 - **Pendente:** no aparelho, a tela apagada por 5 min com os degraus subindo e ouvir o gravado em 50% (seção 7 de [`../roadmap-pendencias.md`](../roadmap-pendencias.md)).
 
