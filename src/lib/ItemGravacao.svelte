@@ -175,7 +175,7 @@
       <span class="info meta">{formatarTempo(meta.segundos)} · {formatarTamanho(meta.bytes, i18n.idioma)} · {nomeDoFormato(meta.tipo)}</span>
       {#if resumo}
       <details class="contexto">
-        <summary class="meta">{resumo}</summary>
+        <summary class="meta" aria-label={`${t("ctx.titulo")}: ${resumo}`}>{resumo}</summary>
         <ul class="linhas-contexto">
           {#each linhasContexto as l, i (i)}<li>{l.texto}{#if l.nota} ({l.nota}){/if}</li>{/each}
         </ul>
