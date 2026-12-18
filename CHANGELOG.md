@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.3.48] (2026-12-18)
+
+### Mudanças
+
+#### Novidades
+
+* ajustes do "Subir aos poucos" com os controles do app (I-66) (#685)
+* "Só a minha voz" vira uma linha com modal para escolher a voz (I-67) (#686)
+* ⓘ do Reduzir ruído vira abinha colada na pílula (#683)
+* botão do laço só com o ícone, entre os dois tempos (#684)
+
+#### Correções
+
+* resumo do contexto na linha de tempo, tamanho e codec (#682)
+
+#### Código
+
+* zera os 2 avisos (OCP e duplicação nos testes) (#688)
+
+#### Documentação
+
+* fecha a rodada de ajustes de interface e registra Tezcat e pendências (#687)
+* fecha as pendências de e2e resolvidas (rolagem a 320 px, grade do afinador e os dois flakes) (#681)
+
+#### Testes
+
+* confere a 320 px que as abas não rolam para o lado e a grade das 12 tonalidades do afinador (#680)
+* espera por condição no "Ouvir" do Afinador e na rolagem suave (flakes) (#679)
+
+<!-- tezcat: bibliotecamusical v0.3.48 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 888/888 classe(s) aprovada(s).
+
 ## [0.3.47] (2026-12-17)
 
 ### Mudanças
