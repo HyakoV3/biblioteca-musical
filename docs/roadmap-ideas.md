@@ -747,6 +747,62 @@ Quem canta ou toca junto com o hino não tem tempo de entrar: o som começa 0,1 
 
 ---
 
+## I-71 — Configuração inicial: instrumento, tom das partituras e idioma, com o conteúdo certo já baixado
+
+- **Status:** anotada (rascunho)
+- **Origem:** sugestão de uma pessoa que usa o app, trazida pelo responsável em 2026-12-18 (texto original: uma tela inicial de configuração pedindo nome, instrumento e idioma, para o app já se adaptar).
+- **Prioridade:** a definir
+
+### O problema
+Hoje quem instala o app cai na lista de hinos e precisa descobrir sozinho, em Ajustes, que existem partituras por instrumento, que elas são baixadas à parte (um pacote por tom) e que o tom do seu instrumento é diferente do Dó. Um trompetista (Si♭) ou um saxofonista alto (Mi♭) que não faz esse caminho vê a partitura em Dó ou não vê partitura nenhuma, e acha que o app não serve. Quem toca instrumento transpositor também tem uma dúvida real: tocar pela versão em Dó (como o hinário original) ou pela já transposta.
+
+### O que se deseja
+1. Uma **tela de primeiro uso**, curta e que se pode pular, que pergunta:
+   - **o instrumento** que a pessoa toca (e se toca mais de um);
+   - para instrumento **transpositor** (Si♭, Mi♭, Fá), **qual versão prefere**: a do instrumento, já transposta, ou a original em Dó;
+   - o **idioma** (já vem do celular; só confirma).
+2. Com a resposta, o app **escolhe o tom das partituras** (Dó, Ré, Mi♭, Fá, Sol, Lá ou Si♭) e **baixa só esse pacote** (com aviso do tamanho, e só com a pessoa concordando), em vez de pedir que ela procure em Ajustes.
+3. **Continuar possível baixar os outros tons** quando precisar (o que já existe em Ajustes → Conteúdo).
+4. Tudo **revisável depois** em Ajustes (um único lugar, "Meu instrumento").
+5. **Idioma:** o do celular como padrão (já existe o "Automático"). No futuro, quando houver hinos com letra em mais de um idioma, cada hino poderia aparecer no idioma escolhido (isso depende de conteúdo novo, ver "Perguntas em aberto").
+
+### O que já existe (a conferir com o código na revisão)
+- **Partituras por tom (I-53, I-54, feitas):** um pacote por tom (Dó, Ré, Mi♭, Fá, Sol, Lá e Si♭), escolha múltipla com interruptores em Ajustes → Conteúdo e um botão único que baixa e atualiza; botões na aba Partitura trocam o tom sem sair do hino (`src/lib/partituras/`).
+- **Afinador, "Meu instrumento":** tonalidade do instrumento entre as 12, para mostrar a nota que se lê em instrumentos transpositores.
+- **Idioma:** pt, es e en, com "Automático" que segue o aparelho; "Notas e oitavas" também segue o idioma.
+- **Hinário e sons:** pacotes baixados de Ajustes → Conteúdo; atualização pelo índice remoto (I-25).
+- **Não existe** nenhuma tela de primeiro uso nem preferência "meu instrumento" que o app inteiro use (a do Afinador é só dele).
+
+### Perguntas em aberto
+1. **Nome:** para quê? O app não tem conta e não coleta dados; um nome só serviria para uma saudação, e pedir nome pode passar a impressão errada. Proposta: **não pedir nome** (ou deixar totalmente opcional e só local).
+2. **Instrumento para tom:** qual a tabela? Proposta inicial: Si♭ (trompete, clarinete, sax tenor e soprano, bombardino/barítono em Si♭ lido em clave de sol), Mi♭ (sax alto, sax barítono, requinta), Fá (trompa), Dó (flauta, violino, viola, violoncelo, teclado, violão, voz, trombone, tuba, outros). **A confirmar com músicos** (trombone e tuba em Dó ou em clave de fá?).
+3. **Instrumento transpositor: pergunta ou padrão?** A pessoa escolhe "tocar pela versão em Dó" ou "pela transposta" (o texto original diz que alguns preferem Dó). Onde fica guardado e como se troca depois?
+4. **Baixar sozinho ou perguntar?** Um tom são 480 hinos (tamanho a medir; ver `pacote-de-partituras.md`). Proposta: mostrar o tamanho e baixar só com um toque, e sugerir Wi-Fi (o app não avisa de dados móveis hoje).
+5. **Quem toca mais de um instrumento** (a escolha múltipla já existe em Ajustes): a primeira tela aceita vários?
+6. **E o conteúdo do hinário e dos sons?** O primeiro uso também deveria oferecer baixá-los? Hoje o app público tem só o pacote de exemplo; o que o usuário da loja recebe e baixa precisa ser conferido antes de desenhar o fluxo.
+7. **Idioma por hino:** o texto original fala em exibir cada hino no idioma escolhido. Isso exige **letras em mais de um idioma no pacote**, que hoje não existem (o idioma da interface não traduz a letra). Fica **fora do escopo** desta ideia, como gancho para uma ideia futura de conteúdo.
+8. **Pode pular?** Sim, e quem pular vê o app como hoje; a tela pode ser reaberta em Ajustes. Quem já usa o app (atualização) vê a tela uma vez, ou nunca?
+9. **Acessibilidade:** a tela precisa funcionar com TalkBack, teclado físico e fonte grande, como as modais do app.
+
+### Impacto técnico (hipóteses)
+- Uma **rota ou modal de primeiro uso**, mostrada uma vez (preferência `prefs.primeiro-uso`), reaproveitando os componentes do app (Segmentado, caixa-modal, interruptores).
+- Uma **preferência de instrumento** guardada em um lugar só e lida pelo Afinador, pela Partitura e por Ajustes → Conteúdo (hoje o Afinador tem a sua).
+- Uma **tabela instrumento para tom**, testada, com a versão em Dó como opção.
+- **Reuso do que baixa partituras** (`partituras/escolha.svelte.ts`, `loja.svelte.ts`), sem lógica nova de download.
+- **i18n** nos 3 idiomas, com `verificar-traducoes`.
+- **Testes:** lógica da tabela e das preferências em Vitest, a tela em teste de componente, o fluxo em e2e (tela aparece uma vez, pular, baixar o tom).
+- Não toca em áudio, nem no FORMATO do hinário; **não pede dado pessoal**.
+
+### Critérios de aceitação (propostos)
+- Na primeira abertura aparece a tela, que se pode pular; nas seguintes, não.
+- Ao escolher um instrumento transpositor, o app pergunta Dó ou transposto, e o tom resultante bate com a tabela.
+- O pacote do tom escolhido baixa com o tamanho informado e só com confirmação; sem internet, o fluxo explica e não trava.
+- Tudo o que foi escolhido pode ser mudado depois em um único lugar de Ajustes.
+- O app continua funcionando sem nenhuma resposta (quem pula).
+- Nada de nome nem outro dado pessoal sai do aparelho.
+
+---
+
 ## Modelo para novas ideias
 
 ```markdown
