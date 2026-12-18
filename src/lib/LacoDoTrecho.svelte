@@ -4,7 +4,7 @@
   // Só existe com este hino tocando ou pausado e sem gravação em curso (o laço não é oferecido ao gravar com o hino). Os avisos vão num `role=status`.
   // I-66: com o laço ligado, o interruptor "Subir aos poucos" faz cada volta tocar mais depressa que a anterior, até 100%. Os ajustes (partida, degrau, voltas por
   // degrau) não são lembrados. A leitura "volta 3 · 80%" fica à vista, mas só a TROCA de degrau é anunciada (um `role=status` à parte, para não falar por cima da música).
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import type { Hino } from "./biblioteca.svelte";
   import { i18n } from "#lib/i18n/index.svelte";
   import Icone from "./Icone.svelte";
@@ -16,7 +16,8 @@
   import { DEGRAUS, PARTIDAS, SUBIDA_PADRAO, VOLTAS_POR_DEGRAU, type Subida } from "./reproducaoRampa";
   import { formatarTempo } from "./tempo";
 
-  let { hino }: { hino: Hino } = $props();
+  // `linha`: a linha dos tempos do Player ([⏮] 0:12 [botão] 1:40 [⏭]); o botão do laço fica entre os dois tempos, só com o ícone (a altura do Player é curta).
+  let { hino, linha }: { hino: Hino; linha?: Snippet<[Snippet]> } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
   const atual = $derived(reproducao.atual?.numero === hino.numero ? reproducao.atual : null);
@@ -112,12 +113,23 @@
   }
 </script>
 
-<div class="laco-do-trecho">
+{#snippet botao()}
   {#if existe}
-    <button type="button" class="botao laco" data-estado={estado} aria-label={nome} onclick={apertar}>
-      <Icone nome="repetir" tamanho={20} />
-      <span>{rotulo}</span>
+    <button type="button" class="botao laco" data-estado={estado} aria-label={nome} title={rotulo} onclick={apertar}>
+      {#if estado === "inicio"}
+        <svg class="marca" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4H5v16h4v-3H8V7h1z" fill="currentColor" /><path d="M11 9l6 3-6 3z" fill="currentColor" /></svg>
+      {:else if estado === "fim"}
+        <svg class="marca" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4h4v16h-4v-3h1V7h-1z" fill="currentColor" /><path d="M13 9l-6 3 6 3z" fill="currentColor" /></svg>
+      {:else}
+        <Icone nome="repetir" tamanho={20} />
+      {/if}
     </button>
+  {/if}
+{/snippet}
+
+<div class="laco-do-trecho">
+  {@render linha?.(botao)}
+  {#if existe}
     {#if trecho}
       <div class="subida">
         <label class="subir">
@@ -159,9 +171,11 @@
 
 <style>
   .laco-do-trecho { display: grid; justify-items: center; }
-  /* Alvo de 3rem (48 px), como os de pular parte ao lado dos tempos. O estado não depende só da cor: o texto muda, "Marcar fim" tem a borda
+  /* Alvo de 3rem (48 px), como os de pular parte ao lado dos tempos. O estado não depende só da cor: o ícone muda ([ início, ] fim), "Marcar fim" tem a borda
      tracejada (à espera do fim) e "Desligar repetição" a borda dupla do laço ligado, em negrito. */
-  .laco { min-height: var(--toque); gap: var(--espaco); padding-inline: 1rem; font-size: 0.95rem; }
+  .laco { min-height: var(--toque-minimo); min-width: var(--toque-minimo); padding-inline: 0.5rem; display: inline-flex; align-items: center; justify-content: center; }
+  .marca { width: 1.5rem; height: 1.5rem; flex: none; }
+  .laco-do-trecho > :global(.linha-tempos) { justify-self: stretch; }
   .laco[data-estado="fim"] { border-style: dashed; }
   .laco[data-estado="desligar"] { border: 0.1875rem double var(--ouro-linha); font-weight: 700; }
   /* Vazio, não ocupa altura (e continua no DOM, para o leitor de tela anunciar o próximo aviso). */
