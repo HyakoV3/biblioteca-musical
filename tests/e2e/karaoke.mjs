@@ -1593,9 +1593,9 @@ async function principal() {
   // estável (visto só sob carga). Espera as animações acabarem antes de pedir o salto.
   await ateAnimacoes();
   await buscar(".mini .busca-entrada", 4.25);
-  // Espera a rolagem ASSENTAR (duas leituras iguais seguidas de `y` e de `topo`, com limite de 10 s), em vez de parar na primeira leitura alinhada ou depois de um tempo fixo: sob carga a rolagem suave chega depois.
+  // Espera a rolagem ASSENTAR (duas leituras iguais seguidas de `y` e de `topo` E alinhada à linha 4, com limite de 10 s: duas leituras iguais na posição de partida não bastam), em vez de parar na primeira leitura alinhada ou depois de um tempo fixo: sob carga a rolagem suave chega depois.
   let rSuave = await alinhamento();
-  for (let fim = Date.now() + 10000, iguais = 0; Date.now() < fim && iguais < 2; ) {
+  for (let fim = Date.now() + 10000, iguais = 0; Date.now() < fim && (iguais < 2 || !alinhada(rSuave, 4)); ) {
     await dormir(150);
     const anterior = rSuave;
     rSuave = await alinhamento();
