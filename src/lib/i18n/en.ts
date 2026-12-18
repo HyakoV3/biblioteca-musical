@@ -664,6 +664,8 @@ export const en: Dicionario = {
   "audio.subida_partida": "Start at",
   "audio.subida_degrau": "Step",
   "audio.subida_voltas": "Laps per step",
+  "audio.subida_resumo_nome": "Build-up settings: start at {partida}, step {degrau}, {voltas} laps per step",
+  "audio.subida_fechar": "Close",
   "audio.subida_leitura": "lap {volta} · {percentual}%",
   "audio.subida_aviso": "Repeating at {percentual}% of the chosen tempo.",
   "player.andamento_rotulo": "Tempo",

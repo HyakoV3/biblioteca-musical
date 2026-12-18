@@ -9,6 +9,9 @@
   import { i18n } from "#lib/i18n/index.svelte";
   import Icone from "./Icone.svelte";
   import Interruptor from "./Interruptor.svelte";
+  import { abrirModal } from "./itemGravacaoEnvio.svelte";
+  import Passo from "./Passo.svelte";
+  import Segmentado from "./Segmentado.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
   import { MarcacaoDoLaco, vigiarDesligamento } from "./lacoMarcacao.svelte";
   import { ajustarTrecho, batidaNoHino, divisasDoHino } from "./lacoMarcar";
@@ -102,8 +105,25 @@
   async function alternar(ligar: boolean) {
     if (!(await aplicar(ligar))) reinicioDaChave++;
   }
-  function mudar(campo: keyof Subida, valor: string) {
-    escolha[campo] = Number(valor);
+  let modal = $state(false);
+  let dialogo = $state<HTMLDialogElement | null>(null);
+  let botaoResumo = $state<HTMLButtonElement | null>(null);
+  // Ao fechar, o foco volta ao botão de resumo (o navegador só o faz se o botão tinha o foco ao abrir; no iOS o toque não o dá).
+  function aoFechar() {
+    modal = false;
+    void tick().then(() => botaoResumo?.focus());
+  }
+  // A modal só existe com o interruptor ligado: se ele desliga (ou o laço some) com ela aberta, fecha.
+  $effect(() => {
+    if (!subida) modal = false;
+  });
+  const ids = $derived(`subida-${hino.numero}`); // os `name` dos rádios e os ids dos rótulos, próprios deste painel
+  const VOLTAS_MIN = Math.min(...VOLTAS_POR_DEGRAU);
+  const VOLTAS_MAX = Math.max(...VOLTAS_POR_DEGRAU);
+  const voltasNome = $derived(t("audio.subida_voltas").toLowerCase());
+  function mudar(campo: keyof Subida, valor: number) {
+    if (campo === "voltas" && (valor < VOLTAS_MIN || valor > VOLTAS_MAX)) return;
+    escolha[campo] = valor;
     if (subida) void aplicar(true);
   }
 
@@ -132,33 +152,55 @@
   {#if existe}
     {#if trecho}
       <div class="subida">
-        <label class="subir">
-          <span>{t("audio.subida_interruptor")}</span>
-          {#key reinicioDaChave}<Interruptor ligado={subida !== null} aoMudar={(ligar) => void alternar(ligar)} />{/key}
-        </label>
-        {#if subida}
-          <div class="ajustes-subida" role="group" aria-label={t("audio.subida_grupo")}>
-            <label>
-              <span>{t("audio.subida_partida")}</span>
-              <select value={escolha.partida} onchange={(e) => mudar("partida", e.currentTarget.value)}>
-                {#each PARTIDAS as p}<option value={p}>{porcento(p)}</option>{/each}
-              </select>
-            </label>
-            <label>
-              <span>{t("audio.subida_degrau")}</span>
-              <select value={escolha.degrau} onchange={(e) => mudar("degrau", e.currentTarget.value)}>
-                {#each DEGRAUS as d}<option value={d}>{porcento(d)}</option>{/each}
-              </select>
-            </label>
-            <label>
-              <span>{t("audio.subida_voltas")}</span>
-              <select value={escolha.voltas} onchange={(e) => mudar("voltas", e.currentTarget.value)}>
-                {#each VOLTAS_POR_DEGRAU as n}<option value={n}>{n}</option>{/each}
-              </select>
-            </label>
-          </div>
-          <p class="leitura-degrau">{leitura}</p>
-          <p class="ajuda-subida">{t("audio.subida_ajuda")}</p>
+        <!-- Uma linha só: o interruptor e, com ele ligado, o botão de resumo (partida · degrau · voltas) que abre a modal com os ajustes. -->
+        <div class="linha-subida">
+          <label class="subir">
+            <span>{t("audio.subida_interruptor")}</span>
+            {#key reinicioDaChave}<Interruptor ligado={subida !== null} aoMudar={(ligar) => void alternar(ligar)} />{/key}
+          </label>
+          {#if subida}
+            <button
+              type="button"
+              class="botao resumo-subida"
+              bind:this={botaoResumo}
+              aria-haspopup="dialog"
+              aria-label={t("audio.subida_resumo_nome", { partida: porcento(escolha.partida), degrau: porcento(escolha.degrau), voltas: escolha.voltas })}
+              onclick={() => (modal = true)}
+            >
+              <span>{porcento(escolha.partida)} · {porcento(escolha.degrau)} · {escolha.voltas}×</span><span class="seta" aria-hidden="true">›</span>
+            </button>
+          {/if}
+        </div>
+        {#if subida && modal}
+          <dialog bind:this={dialogo} use:abrirModal onclose={aoFechar} class="subida-modal caixa-modal" aria-labelledby="{ids}-titulo">
+            <h2 id="{ids}-titulo">{t("audio.subida_interruptor")}</h2>
+            <p class="leitura-degrau">{leitura}</p>
+            <div class="ajustes-subida" role="group" aria-label={t("audio.subida_grupo")}>
+            <div class="ajuste">
+              <span class="rotulo-ajuste" id="{ids}-partida">{t("audio.subida_partida")}</span>
+              <div role="group" aria-labelledby="{ids}-partida">
+                <Segmentado nome="{ids}-partida" valor={escolha.partida} opcoes={PARTIDAS.map((p) => ({ valor: p, rotulo: porcento(p) }))} aoEscolher={(v) => mudar("partida", v)} />
+              </div>
+            </div>
+            <div class="ajuste">
+              <span class="rotulo-ajuste" id="{ids}-degrau">{t("audio.subida_degrau")}</span>
+              <div role="group" aria-labelledby="{ids}-degrau">
+                <Segmentado nome="{ids}-degrau" valor={escolha.degrau} opcoes={DEGRAUS.map((d) => ({ valor: d, rotulo: porcento(d) }))} aoEscolher={(v) => mudar("degrau", v)} />
+              </div>
+            </div>
+            <div class="ajuste">
+              <span class="rotulo-ajuste">{t("audio.subida_voltas")}</span>
+              <Passo
+                rotulo={t("audio.subida_voltas")}
+                esquerda={[{ icone: "menos", aria: t("player.diminuir", { item: voltasNome }), desabilitado: escolha.voltas <= VOLTAS_MIN, aoClicar: () => mudar("voltas", escolha.voltas - 1) }]}
+                direita={[{ icone: "mais", aria: t("player.aumentar", { item: voltasNome }), desabilitado: escolha.voltas >= VOLTAS_MAX, aoClicar: () => mudar("voltas", escolha.voltas + 1) }]}
+                valor={String(escolha.voltas)}
+              />
+            </div>
+            </div>
+            <p class="ajuda-subida">{t("audio.subida_ajuda")}</p>
+            <button type="button" class="botao fechar" onclick={() => dialogo?.close()}>{t("audio.subida_fechar")}</button>
+          </dialog>
         {/if}
       </div>
     {/if}
@@ -182,13 +224,17 @@
   .aviso-laco { margin: 0; font-size: 0.85rem; color: var(--suave); text-align: center; }
   .aviso-laco:not(:empty) { margin-top: 0.25rem; }
   .subida { display: grid; justify-items: center; gap: 0.25rem; width: 100%; margin-top: 0.25rem; }
+  /* Uma linha: o interruptor e o botão de resumo; a 320 px, se apertar, o botão passa para a linha de baixo. */
+  .linha-subida { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.75rem; }
   .subir { display: flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: var(--toque-minimo); font-size: 0.95rem; }
-  .ajustes-subida { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.5rem; width: 100%; max-width: 24rem; }
-  .ajustes-subida label { display: grid; gap: 0.125rem; font-size: 0.85rem; color: var(--suave); }
-  .ajustes-subida select {
-    box-sizing: border-box; width: 100%; min-height: var(--toque-minimo); font-size: 1rem; padding: 0 0.5rem;
-    border-radius: var(--raio); border: var(--borda-padrao); background: var(--superficie); color: var(--texto);
-  }
-  .leitura-degrau { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .ajuda-subida { margin: 0; font-size: 0.85rem; color: var(--suave); text-align: center; }
+  .resumo-subida { display: inline-flex; align-items: center; gap: 0.35rem; min-height: var(--toque-minimo); padding: 0 0.6rem; width: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .seta { font-size: 1.4rem; line-height: 1; }
+  .subida-modal h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+  .fechar { min-height: var(--toque-minimo); width: 100%; margin-top: 0.8rem; }
+  /* Cada ajuste: o rótulo em cima e o controle numa linha inteira embaixo (como Andamento e Transposição no Player). As 9 opções da partida quebram em linhas (flex-wrap do Segmentado), cada uma com alvo >= 2.75rem, sem rolagem lateral a 320 px. */
+  .ajustes-subida { display: grid; gap: 0.5rem; width: 100%; max-width: 24rem; }
+  .ajuste { display: grid; gap: 0.25rem; min-width: 0; }
+  .rotulo-ajuste { font-size: 0.95rem; }
+  .leitura-degrau { margin: 0 0 0.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ajuda-subida { margin: 0.8rem 0 0; color: var(--suave); }
 </style>

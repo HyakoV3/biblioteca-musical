@@ -664,6 +664,8 @@ export const es: Dicionario = {
   "audio.subida_partida": "Empezar en",
   "audio.subida_degrau": "Subir de",
   "audio.subida_voltas": "Vueltas por escalón",
+  "audio.subida_resumo_nome": "Ajustes de subir poco a poco: empieza en {partida}, sube de {degrau}, {voltas} vueltas por escalón",
+  "audio.subida_fechar": "Cerrar",
   "audio.subida_leitura": "vuelta {volta} · {percentual}%",
   "audio.subida_aviso": "Repetición al {percentual}% del tempo elegido.",
   "player.andamento_rotulo": "Tempo",

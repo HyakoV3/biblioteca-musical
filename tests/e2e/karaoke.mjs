@@ -776,28 +776,42 @@ async function principal() {
     const raiz = document.querySelector('#painel-ouvir .laco-do-trecho');
     const chave = raiz?.querySelector('input[role="switch"]');
     return { chave: !!chave, ligada: chave?.checked ?? null, alvoChave: alvo(chave?.closest('label')), leitura: raiz?.querySelector('.leitura-degrau')?.textContent ?? null,
-      selects: raiz ? [...raiz.querySelectorAll('select')].map((x) => ({ nome: x.closest('label')?.textContent.trim(), valor: x.value, alvo: alvo(x) })) : [],
+      selects: raiz ? [...raiz.querySelectorAll('select')].length : 0, modal: !!raiz?.querySelector('dialog[open]'), resumo: raiz?.querySelector('.resumo-subida')?.textContent.replace(/[\s›]+$/, '').trim() ?? null,
+      linha: (() => { const l = raiz?.querySelector('.linha-subida'); const b = raiz?.querySelector('.resumo-subida'); const c = raiz?.querySelector('.subir'); return l ? { alvoResumo: alvo(b), mesmaLinha: b && c ? Math.abs(b.getBoundingClientRect().top - c.getBoundingClientRect().top) < 8 : null, altura: l.getBoundingClientRect().height / rem, ajudaFora: !!raiz.querySelector('.subida > .ajuda-subida, .linha-subida ~ .ajuda-subida') } : null; })(),
+      grupos: raiz ? [...raiz.querySelectorAll('.ajustes-subida .ajuste')].map((g) => ({ nome: g.querySelector('.rotulo-ajuste')?.textContent.trim(), opcoes: [...g.querySelectorAll('input[type=radio], button')].length,
+        alvos: [...g.querySelectorAll('.segmentado label, .passo button')].map(alvo), pontas: [...g.querySelectorAll('.passo button')].map((b) => b.getAttribute('aria-disabled')), marcada: g.querySelector('input:checked')?.value ?? g.querySelector('output')?.textContent })) : [],
       barra: document.querySelector('#painel-ouvir .busca-entrada')?.getAttribute('aria-valuetext') ?? '', faixa: !!document.querySelector('#painel-ouvir .faixa-laco') };
   })()`);
   let sb = await subida();
-  confere(sb.chave && sb.ligada === false && sb.leitura === null && sb.selects.length === 0 && sb.alvoChave >= 2.75 - 0.01, `I-66: com o laço ligado aparece o interruptor "Subir aos poucos" (desligado, alvo >= 2.75rem), sem ajustes: ${JSON.stringify(sb)}`);
+  confere(sb.chave && sb.ligada === false && sb.leitura === null && sb.selects === 0 && sb.grupos.length === 0 && sb.alvoChave >= 2.75 - 0.01, `I-66: com o laço ligado aparece o interruptor "Subir aos poucos" (desligado, alvo >= 2.75rem), sem ajustes: ${JSON.stringify(sb)}`);
   await av(`(() => { const el = document.querySelector('#painel-ouvir .laco-do-trecho .so-leitor'); window.__degraus = []; new MutationObserver(() => window.__degraus.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true }); return 1; })()`);
   await av("document.querySelector('#painel-ouvir .laco-do-trecho input[role=\"switch\"]').click(); 1");
   await dormir(500);
-  await av(`(() => { const x = document.querySelectorAll('#painel-ouvir .ajustes-subida select')[2]; x.value = '1'; x.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+  sb = await subida();
+  confere(sb.resumo === "70% · 10% · 2×" && !sb.modal && sb.grupos.length === 0 && sb.linha?.alvoResumo >= 2.75 - 0.01 && sb.linha.mesmaLinha && !sb.linha.ajudaFora, `I-66: ligado, o card tem só a linha com o interruptor e o resumo "70% · 10% · 2×" (sem ajustes nem ajuda): ${JSON.stringify(sb)}`);
+  await av("document.querySelector('#painel-ouvir .resumo-subida').click(); 1");
+  await dormir(300);
+  await av(`(() => { document.querySelector('#painel-ouvir .ajustes-subida .passo button[aria-label^="Decrease"], #painel-ouvir .ajustes-subida .passo button[aria-label^="Diminuir"]').click(); return 1; })()`); // 2 voltas, o padrão, para 1
   await dormir(600);
   sb = await subida();
-  confere(sb.ligada === true && sb.leitura === "lap 1 · 70%" && sb.selects.length === 3 && sb.selects.every((x) => x.alvo >= 2.75 - 0.01) && sb.faixa, `I-66: ligado, lê "lap 1 · 70%" e mostra partida, degrau e voltas (alvos >= 2.75rem), com o laço marcado: ${JSON.stringify(sb)}`);
+  confere(sb.ligada === true && sb.modal && sb.resumo === "70% · 10% · 1×" && sb.leitura === "lap 1 · 70%" && sb.selects === 0 && sb.grupos.length === 3 && sb.grupos.map((g) => g.opcoes).join() === "9,2,2" && sb.grupos.every((g) => g.alvos.every((x) => x >= 2.75 - 0.01)) && sb.grupos[0].marcada === "0.7" && sb.grupos[2].marcada === "1" && sb.grupos[2].pontas.join() === "true," && sb.faixa, `I-66: ligado, lê "lap 1 · 70%" e mostra partida (9 opções, de 50% a 90%), degrau (2) e voltas (− [n] +), tudo com alvos >= 2.75rem, com o laço marcado: ${JSON.stringify(sb)}`);
   await enviar("Emulation.setDeviceMetricsOverride", { width: 320, height: 800, deviceScaleFactor: 1, mobile: true });
   await dormir(300);
-  const estreito = await av(`(() => { const r = document.querySelector('#painel-ouvir .ajustes-subida')?.getBoundingClientRect(); return { rolagem: document.documentElement.scrollWidth - document.documentElement.clientWidth, esq: r?.left ?? -1, dir: r ? window.innerWidth - r.right : -1 }; })()`);
+  const estreitoModal = await av(`(() => { const r = document.querySelector('#painel-ouvir .ajustes-subida')?.getBoundingClientRect(); return { rolagem: document.documentElement.scrollWidth - document.documentElement.clientWidth, esq: r?.left ?? -1, dir: r ? window.innerWidth - r.right : -1, interna: (() => { const d = document.querySelector('#painel-ouvir dialog[open]'); return d ? d.scrollWidth - d.clientWidth : -1; })() }; })()`);
+  await av("document.querySelector('#painel-ouvir dialog .fechar').click(); 1");
+  await dormir(300);
+  const focoResumo = await av("document.activeElement?.classList.contains('resumo-subida') ?? false");
+  const estreito = await av(`(() => { const r = document.querySelector('#painel-ouvir .linha-subida')?.getBoundingClientRect(); return { rolagem: document.documentElement.scrollWidth - document.documentElement.clientWidth, esq: r?.left ?? -1, dir: r ? window.innerWidth - r.right : -1, modalAberta: !!document.querySelector('#painel-ouvir dialog[open]'), modal: estreitoModal }; })()`.replace("modal: estreitoModal", "modal: " + JSON.stringify(estreitoModal)));
+  confere(focoResumo === true && estreito.modalAberta === false, `I-66: Fechar fecha a modal e o foco volta ao botão de resumo: ${JSON.stringify({ focoResumo, estreito })}`);
   await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
   await dormir(300);
-  confere(estreito.esq >= 0 && estreito.dir >= 0, `I-66: a 320 px os ajustes cabem sem rolagem horizontal: ${JSON.stringify(estreito)}`);
+  confere(estreito.esq >= 0 && estreito.dir >= 0 && estreito.rolagem <= 0 && estreito.modal.interna <= 0 && estreito.modal.esq >= 0 && estreito.modal.dir >= 0, `I-66: a 320 px a linha do card e a modal com os ajustes cabem sem rolagem horizontal: ${JSON.stringify(estreito)}`);
   await av("document.getElementById('aba-letra').click(); 1");
   await dormir(400);
   await av("document.querySelector('.mini .acao')?.click(); 1"); // toca
   await av("document.getElementById('aba-ouvir').click(); 1");
+  await av("document.querySelector('#painel-ouvir .resumo-subida').click(); 1"); // a leitura "volta N" está dentro da modal; ela não pausa o som
+  await dormir(200);
   const leituras = [];
   const barras = [];
   for (let fim = Date.now() + 12500; Date.now() < fim; ) {
@@ -812,12 +826,14 @@ async function principal() {
   confere(segundosSubida.every((x) => x >= 2 && x <= 4), `I-66: nas voltas lentas a barra fica entre 0:02 e 0:04 (sem salto): ${JSON.stringify([...new Set(segundosSubida)])}`);
   const anuncios = (await av("window.__degraus")).filter((v) => v !== "");
   confere(anuncios.join(" | ") === ["70%", "80%", "90%", "100%"].map((p) => `Repeating at ${p} of the chosen tempo.`).join(" | "), `I-66: o role=status anuncia só a troca de degrau, uma vez cada: ${JSON.stringify(anuncios)}`);
+  await av("document.querySelector('#painel-ouvir dialog .fechar').click(); 1");
+  await dormir(200);
   // Sair do modo não perde o laço marcado.
   await av("document.querySelector('#painel-ouvir .laco-do-trecho input[role=\"switch\"]').click(); 1");
   await dormir(600);
   sb = await subida();
   l = await laco();
-  confere(sb.ligada === false && sb.leitura === null && sb.selects.length === 0 && l.estado === "desligar" && sb.faixa, `I-66: desligar "Subir aos poucos" mantém o laço marcado, sem leitura nem ajustes: ${JSON.stringify({ sb, estado: l.estado })}`);
+  confere(sb.ligada === false && sb.leitura === null && sb.grupos.length === 0 && l.estado === "desligar" && sb.faixa, `I-66: desligar "Subir aos poucos" mantém o laço marcado, sem leitura nem ajustes: ${JSON.stringify({ sb, estado: l.estado })}`);
   await av("document.getElementById('aba-letra').click(); 1");
   await dormir(400);
   await av("document.querySelector('.mini .acao')?.click(); 1"); // pausa, como o teste seguinte espera
