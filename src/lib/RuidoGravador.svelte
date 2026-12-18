@@ -30,9 +30,9 @@
   .envolve { position: relative; margin: 0 0 0.75rem; }
   /* A pílula do filtro de ruído: 4 opções de escolha única, que quebram de linha em tela estreita. */
   .ruido { margin: 0; padding: 0; border: 0; min-width: 0; }
-  .ruido legend { padding: 0; margin-bottom: 0.25rem; }
-  /* A abinha do ⓘ, logo abaixo da pílula, à direita: não ocupa linha própria além dos 1.5rem dela. */
-  .aba { display: flex; }
+  .ruido legend { padding: 0; min-height: 1.5rem; display: flex; align-items: center; } /* 1.5rem: a altura da abinha, que fica na linha da legenda */
+  /* A abinha do ⓘ na linha da legenda, à direita, colada na borda de cima da pílula (desce 0.125rem para cobrir a borda). */
+  .aba { position: absolute; top: 0.125rem; right: 0; display: flex; }
   .ruido-info { margin-top: 0.35rem; }
   .ruido-tecnico { margin: 0 0 0.35rem; font-size: 0.8rem; }
 </style>
