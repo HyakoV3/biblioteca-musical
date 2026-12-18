@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.0.0] (2026-12-18)
+
+### Mudanças
+
+#### Correções
+
+* ícones do Afinador mais visíveis e inicial da voz do solo na caixinha de Vozes (#694)
+* a abinha do ⓘ do Reduzir ruído fica mais estreita (1.75rem em vez de 2.75rem) (#693)
+* o interruptor do laço se chama Acelerar (Speed up) (#692)
+
+#### Documentação
+
+* registra o flake do e2e do Metrônomo a 240 bpm (9 cliques em vez de 10) (#691)
+* o cartão de Ajustes se chama Qualidade do som (não Modo leve) e um link do arquivo morto aponta para o lugar certo (#690)
+
+<!-- tezcat: bibliotecamusical v1.0.0 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 888/888 classe(s) aprovada(s).
+
 ## [0.3.48] (2026-12-18)
 
 ### Mudanças
