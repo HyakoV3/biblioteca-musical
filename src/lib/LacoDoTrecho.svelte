@@ -171,13 +171,13 @@
 
 <style>
   .laco-do-trecho { display: grid; justify-items: center; }
-  /* Alvo de 3rem (48 px), como os de pular parte ao lado dos tempos. O estado não depende só da cor: o ícone muda ([ início, ] fim), "Marcar fim" tem a borda
-     tracejada (à espera do fim) e "Desligar repetição" a borda dupla do laço ligado, em negrito. */
+  /* Alvo de 2.75rem (44 px), o mínimo de toque. O estado não depende só da cor: o ícone muda ([ início, ] fim), "Marcar fim" tem a borda
+     tracejada (à espera do fim) e "Desligar repetição" a borda dupla do laço ligado. */
   .laco { min-height: var(--toque-minimo); min-width: var(--toque-minimo); padding-inline: 0.5rem; display: inline-flex; align-items: center; justify-content: center; }
   .marca { width: 1.5rem; height: 1.5rem; flex: none; }
   .laco-do-trecho > :global(.linha-tempos) { justify-self: stretch; }
   .laco[data-estado="fim"] { border-style: dashed; }
-  .laco[data-estado="desligar"] { border: 0.1875rem double var(--ouro-linha); font-weight: 700; }
+  .laco[data-estado="desligar"] { border: 0.1875rem double var(--ouro-linha); }
   /* Vazio, não ocupa altura (e continua no DOM, para o leitor de tela anunciar o próximo aviso). */
   .aviso-laco { margin: 0; font-size: 0.85rem; color: var(--suave); text-align: center; }
   .aviso-laco:not(:empty) { margin-top: 0.25rem; }
