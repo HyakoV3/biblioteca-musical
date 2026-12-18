@@ -231,7 +231,7 @@
   .seta { font-size: 1.4rem; line-height: 1; }
   .subida-modal h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
   .fechar { min-height: var(--toque-minimo); width: 100%; margin-top: 0.8rem; }
-  /* Cada ajuste: o rótulo em cima e o controle numa linha inteira embaixo (como Andamento e Transposição no Player). Cabem a 320 px: 5 opções de "50%" em ~3.5rem cada. */
+  /* Cada ajuste: o rótulo em cima e o controle numa linha inteira embaixo (como Andamento e Transposição no Player). As 9 opções da partida quebram em linhas (flex-wrap do Segmentado), cada uma com alvo >= 2.75rem, sem rolagem lateral a 320 px. */
   .ajustes-subida { display: grid; gap: 0.5rem; width: 100%; max-width: 24rem; }
   .ajuste { display: grid; gap: 0.25rem; min-width: 0; }
   .rotulo-ajuste { font-size: 0.95rem; }
