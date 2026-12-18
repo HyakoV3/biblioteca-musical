@@ -1339,7 +1339,7 @@ async function principal() {
     };
   })()`);
   const clicarOpcao = async (valor) => { await av(`document.querySelector('${LINHA} input[value="${valor}"]').click(); 1`); await dormir(250); };
-  const clicarVozNaModal = async (i) => { await av(`document.querySelectorAll('dialog.solo-modal input[type=radio]')[${i}].click(); 1`); await dormir(250); };
+  const clicarVozNaModal = async (i) => { await av(`document.querySelectorAll('dialog.solo-modal input[type=radio]')[${i}].dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); 1`); await dormir(250); };
   const tecla = async (key, code, vk) => { for (const type of ["rawKeyDown", "keyUp"]) await enviar("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); await dormir(150); };
   const solo412 = await estadoSolo();
   confere(solo412.nome === 'Só a minha voz' && solo412.radios.join() === 'Destacar,Desligado,Omitir' && solo412.marcado === 'desligado' && !solo412.rotuloVisivel && !solo412.h2 && !solo412.noCartao

@@ -48,6 +48,20 @@
     aplicar(aposEscolherVoz(estadoAtual, voz));
     fechar();
   };
+  /** Setas só movem a seleção entre os rádios (e disparam `click` sem ponteiro, `detail` 0): aplicar e fechar é só do toque (`detail` > 0) e de Espaço ou Enter. */
+  const aoClicarNaVoz = (e: MouseEvent, voz: number) => {
+    if (e.detail > 0) escolherVoz(voz);
+  };
+  const aoTecladaNaVoz = (e: KeyboardEvent, voz: number) => {
+    if (e.key !== " " && e.key !== "Enter") return;
+    e.preventDefault();
+    escolherVoz(voz);
+  };
+  /** Fechou sem escolher voz: o modo que ficou só "preparado" (Destacar ou Omitir marcado, com o som ainda no conjunto) é desfeito, para o seletor não mentir. */
+  const aoFecharModal = () => {
+    modal = false;
+    if (cfg.solo === null && memoria.preparado !== null) aplicar(aposOpcao(estadoAtual, "desligado"));
+  };
 
   const lembrada = $derived(vozLembrada(estadoAtual));
   const nomeLembrada = $derived(lembrada === null ? "" : nomeVoz(hino.vozes[lembrada]?.nome ?? ""));
@@ -85,14 +99,14 @@
 <p class="so-leitor" role="status" data-solo-status>{estado}</p>
 
 {#if modal}
-  <dialog bind:this={dialogo} use:abrirModal onclose={() => (modal = false)} class="solo-modal caixa-modal" aria-labelledby={id("titulo")}>
+  <dialog bind:this={dialogo} use:abrirModal onclose={aoFecharModal} class="solo-modal caixa-modal" aria-labelledby={id("titulo")}>
     <h2 id={id("titulo")}>{t("solo.titulo")}</h2>
     <p class="ajuda">{t("solo.ajuda")}</p>
-    <!-- Botões de rádio de verdade (setas, Tab e leitor de tela); o toque (clique) aplica e fecha, também na voz que já era a escolhida. -->
+    <!-- Botões de rádio de verdade (setas, Tab e leitor de tela): as setas movem a seleção; o toque, o Espaço e o Enter aplicam e fecham, também na voz que já era a escolhida. -->
     <fieldset class="vozes" aria-label={t("player.vozes")}>
       {#each hino.vozes as v, i}
         <label class:ativo={lembrada === i}>
-          <input class="radio-oculto" type="radio" name={id("voz")} value={i} checked={lembrada === i} onclick={() => escolherVoz(i)} />
+          <input class="radio-oculto" type="radio" name={id("voz")} value={i} checked={lembrada === i} onclick={(e) => aoClicarNaVoz(e, i)} onkeydown={(e) => aoTecladaNaVoz(e, i)} />
           <span>{nomeVoz(v.nome)}</span>
         </label>
       {/each}

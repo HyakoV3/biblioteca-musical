@@ -2,6 +2,7 @@
 // SoMinhaVoz (I-67, a linha Destacar | Desligado | Omitir e o botão da voz, que abre uma modal): protege, no componente de verdade, o que as regras puras (`soloSeletor`) só garantem de lado. O botão
 // MARCADO acompanha o estado do store `reproducao`; escolher a voz na modal liga o solo no modo marcado; "Desligado" volta ao conjunto e LEMBRA a voz, de modo que Omitir
 // depois a retoma (o bug da I-67); e a frase de estado muda junto. Hino fictício, sem som (nada toca: só a configuração é gravada).
+import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SoMinhaVoz from "../../src/lib/SoMinhaVoz.svelte";
 import { reproducao } from "../../src/lib/reproducao.svelte";
@@ -24,6 +25,11 @@ const opcao = (raiz: HTMLElement, texto: string) => [...raiz.querySelectorAll<HT
 const botaoVoz = (raiz: HTMLElement) => raiz.querySelector<HTMLButtonElement>("button.escolher")!;
 const dialogo = () => document.querySelector<HTMLDialogElement>("dialog.solo-modal");
 const vozNaModal = (nome: string) => [...dialogo()!.querySelectorAll<HTMLInputElement>("input[type=radio]")].find((r) => r.closest("label")!.textContent!.trim() === nome)!;
+/** Um toque de verdade (com ponteiro: `detail` 1), que é o que aplica a voz e fecha. */
+const tocar = (el: Element) => {
+  el.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+  flushSync();
+};
 const estado = (raiz: HTMLElement) => raiz.querySelector("[data-solo-status]")!.textContent;
 /** O jsdom não implementa `showModal`/`close`: simulam o estado e o evento `close`. */
 beforeEach(() => {
@@ -49,7 +55,7 @@ describe("SoMinhaVoz", () => {
     expect(dialogo()!.querySelector("h2")!.textContent).toBe("Só a minha voz");
     expect(dialogo()!.querySelectorAll("input[type=radio]")).toHaveLength(hino.vozes.length);
     expect(dialogo()!.querySelector("button.fechar")!.textContent).toBe("Fechar");
-    clicar(vozNaModal("Soprano"));
+    tocar(vozNaModal("Soprano"));
     expect(dialogo()).toBeNull();
     expect(marcado(raiz)).toBe("Destacar");
     expect(reproducao.config(hino).solo).toEqual({ voz: 0, modo: "frente" });
@@ -70,7 +76,7 @@ describe("SoMinhaVoz", () => {
   it("Desligado volta ao conjunto e lembra a voz (a inicial segue no botão): Omitir depois a retoma, sem abrir a modal", () => {
     const raiz = montar(SoMinhaVoz, { hino });
     clicar(opcao(raiz, "Destacar"));
-    clicar(vozNaModal("Baixo"));
+    tocar(vozNaModal("Baixo"));
     const comSolo = estado(raiz);
     clicar(opcao(raiz, "Desligado"));
     expect(marcado(raiz)).toBe("Desligado");
@@ -86,10 +92,10 @@ describe("SoMinhaVoz", () => {
   it("escolher na modal a voz que já era a escolhida a mantém e fecha", () => {
     const raiz = montar(SoMinhaVoz, { hino });
     clicar(opcao(raiz, "Omitir"));
-    clicar(vozNaModal("Soprano"));
+    tocar(vozNaModal("Soprano"));
     clicar(botaoVoz(raiz));
     expect(vozNaModal("Soprano").checked).toBe(true);
-    clicar(vozNaModal("Soprano"));
+    tocar(vozNaModal("Soprano"));
     expect(dialogo()).toBeNull();
     expect(reproducao.config(hino).solo).toEqual({ voz: 0, modo: "sem" });
   });
@@ -97,7 +103,7 @@ describe("SoMinhaVoz", () => {
   it("fechar o app e abrir de novo (remontar, com a Config nova): Desligado segue lembrando a voz no botão e Destacar volta a ela", () => {
     const raiz = montar(SoMinhaVoz, { hino });
     clicar(opcao(raiz, "Destacar"));
-    clicar(vozNaModal("Baixo"));
+    tocar(vozNaModal("Baixo"));
     clicar(opcao(raiz, "Desligado"));
     desmontarTudo();
     reproducao.limpar(); // a memória da sessão some; só o armazenamento fica
@@ -107,5 +113,28 @@ describe("SoMinhaVoz", () => {
     clicar(opcao(reaberto, "Omitir"));
     expect(dialogo()).toBeNull();
     expect(reproducao.config(hino).solo).toEqual({ voz: 1, modo: "sem" });
+  });
+
+  it("as setas só movem a seleção (clique sem ponteiro): a modal segue aberta e nada muda; Espaço aplica e fecha", () => {
+    const raiz = montar(SoMinhaVoz, { hino });
+    clicar(opcao(raiz, "Destacar"));
+    clicar(vozNaModal("Baixo")); // seta: `click` com detail 0
+    expect(dialogo()).not.toBeNull();
+    expect(reproducao.config(hino).solo).toBeNull();
+    vozNaModal("Baixo").dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }));
+    flushSync();
+    expect(dialogo()).toBeNull();
+    expect(reproducao.config(hino).solo).toEqual({ voz: 1, modo: "frente" });
+  });
+
+  it("fechar a modal sem escolher voz desfaz o modo preparado: o seletor volta a Desligado", () => {
+    const raiz = montar(SoMinhaVoz, { hino });
+    clicar(opcao(raiz, "Omitir"));
+    expect(marcado(raiz)).toBe("Omitir");
+    clicar(dialogo()!.querySelector("button.fechar")!);
+    expect(marcado(raiz)).toBe("Desligado");
+    expect(reproducao.config(hino).solo).toBeNull();
+    clicar(opcao(raiz, "Omitir")); // e dá para tocar de novo, a modal reabre
+    expect(dialogo()).not.toBeNull();
   });
 });
