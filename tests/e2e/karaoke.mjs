@@ -1312,153 +1312,120 @@ async function principal() {
   }
   await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
 
-  // ---- I-67: "Só a minha voz" é um cartão do acordeão do player. O modo (Destacar | Desligado | Omitir) fica sempre à vista na linha do título (fora do <details>, para não pôr botão dentro do <summary>);
-  // mexer nele não abre nem fecha o cartão; abrir o cartão fecha os outros (e vice-versa) e o aberto fica lembrado. Conferido a 412, 320 e 800 px. ----
-  await av("sessionStorage.removeItem('e2e-rolagem'); localStorage.removeItem('prefs.cartoes'); localStorage.setItem('idioma', 'pt'); 1");
+  // ---- I-67: "Só a minha voz" é UMA linha, sem rótulo visível e sem cartão do acordeão: [ Destacar | Desligado | Omitir ] e [ S › ]. O botão da direita abre uma modal (<dialog>) com as vozes como
+  // botões de rádio: tocar numa aplica e fecha; sem voz, Destacar e Omitir abrem a mesma modal; a modal não pausa o som. Conferido a 320, 360, 412 e 800 px, em pt, en e es. ----
+  await av("sessionStorage.removeItem('e2e-rolagem'); localStorage.removeItem('prefs.cartoes'); localStorage.removeItem('prefs.solo-por-hino'); localStorage.setItem('idioma', 'pt'); 1");
   await enviar("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-  confere(await abrirHino(999), "hino 999 carregado para o cartão Só a minha voz");
+  confere(await abrirHino(999), "hino 999 carregado para a linha Só a minha voz");
   await av("document.getElementById('aba-ouvir').click(); 1");
   await dormir(400);
-  const SOLO = `#painel-ouvir details.cartao:has(.vozes[aria-describedby^="solo-estado"])`;
+  const LINHA = '#painel-ouvir fieldset.modo';
   const estadoSolo = () => av(`(() => {
-    const d = document.querySelector('${SOLO}'); const w = d.parentElement; const sum = d.querySelector('summary'); const h = sum.getBoundingClientRect();
-    const grupo = w.querySelector('fieldset.modo'); const g = grupo.getBoundingClientRect(); const radios = [...grupo.querySelectorAll('input[type=radio]')];
-    const titulo = sum.querySelector('h2').getBoundingClientRect(); const icone = sum.querySelector('svg').getBoundingClientRect();
-    const sobrepoe = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-    const alvos = [...grupo.querySelectorAll('label')].map((l) => l.getBoundingClientRect());
+    const g = document.querySelector('${LINHA}'); const linha = g.parentElement; const gr = g.getBoundingClientRect();
+    const radios = [...g.querySelectorAll('input[type=radio]')]; const b = linha.querySelector('button.escolher'); const br = b.getBoundingClientRect();
+    const alvos = [...g.querySelectorAll('label'), b].map((e) => e.getBoundingClientRect()); const dlg = document.querySelector('dialog.solo-modal');
+    const regiao = document.querySelector('p.so-leitor[role=status][data-solo-status]');
     return {
-      aberto: d.open, abertos: [...document.querySelectorAll('#painel-ouvir details.cartao')].filter((x) => x.open).length, salvo: localStorage.getItem('prefs.cartoes'),
-      nome: grupo.getAttribute('aria-label'), dentroDoSummary: !!sum.querySelector('input, button, fieldset'), foraDoDetails: !d.contains(grupo),
-      radios: radios.map((r) => r.parentElement.textContent.trim()), marcado: radios.find((r) => r.checked)?.value,
-      visivel: g.width > 0 && g.height > 0 && g.right <= window.innerWidth + 1 && g.left >= 0,
-      semSobreposicao: !sobrepoe(g, titulo) && !sobrepoe(g, icone), mesmaLinha: g.top < titulo.bottom - 1 && g.bottom > titulo.top + 1, abaixoDoTitulo: g.top >= titulo.bottom - 1,
-      alvoMin: Math.round(Math.min(...alvos.map((a) => a.height))), tituloUmaLinha: titulo.height < parseFloat(getComputedStyle(sum).fontSize) * 1.8,
-      semRolagemLateral: document.documentElement.scrollWidth <= window.innerWidth, alturaDoResumo: Math.round(h.height),
-      vozes: d.querySelectorAll('.vozes button').length, estado: d.querySelector('p.meta')?.textContent.trim() ?? null,
-      regiao: document.querySelector('p.so-leitor[role=status][data-solo-status]')?.textContent.trim() ?? null, regioesStatus: document.querySelectorAll('[role=status][data-solo-status]').length, statusNoCartao: d.querySelectorAll('[role=status]').length,
-      regiaoFora: !d.contains(document.querySelector('p.so-leitor[role=status][data-solo-status]')),
-      rotulosUmaLinha: [...grupo.querySelectorAll('label')].every((l) => { const t = l.querySelector('span'); const r = document.createRange(); r.selectNodeContents(t); return r.getClientRects().length === 1 && t.scrollWidth <= t.clientWidth + 1; }), fixadas: [...d.querySelectorAll('.vozes button[aria-pressed=true]')].length,
+      nome: g.getAttribute('aria-label'), radios: radios.map((r) => r.parentElement.textContent.trim()), marcado: radios.find((r) => r.checked)?.value,
+      botao: b.textContent.trim(), botaoNome: b.getAttribute('aria-label'), realcado: b.classList.contains('primario'), noCartao: !!document.querySelector('#painel-ouvir details.cartao:has(fieldset.modo)'),
+      rotuloVisivel: /Só a minha voz|Just my voice|Solo mi voz/.test(linha.innerText), h2: !!linha.querySelector('h2'),
+      mesmaLinha: Math.abs(gr.top - br.top) < 2 && Math.abs(gr.bottom - br.bottom) < 2, semSobreposicao: gr.right <= br.left + 1,
+      dentro: gr.left >= 0 && br.right <= window.innerWidth + 1, alvoMin: Math.round(Math.min(...alvos.map((a) => a.height))), larguraBotao: Math.round(br.width),
+      semRolagemLateral: document.documentElement.scrollWidth <= window.innerWidth,
+      rotulosUmaLinha: [...g.querySelectorAll('label')].every((l) => { const t = l.querySelector('span'); const r = document.createRange(); r.selectNodeContents(t); return r.getClientRects().length === 1 && t.scrollWidth <= t.clientWidth + 1; }),
+      regiao: regiao?.textContent.trim() ?? null, regioesStatus: document.querySelectorAll('[role=status][data-solo-status]').length,
+      modal: dlg ? { soloAberta: dlg.open, titulo: dlg.querySelector('h2')?.textContent, ajuda: dlg.querySelector('p.ajuda')?.textContent, vozes: [...dlg.querySelectorAll('input[type=radio]')].map((r) => r.parentElement.textContent.trim()), marcada: [...dlg.querySelectorAll('input[type=radio]')].findIndex((r) => r.checked), fechar: dlg.querySelector('button.fechar')?.textContent, dentro: dlg.getBoundingClientRect().left >= 0 && dlg.getBoundingClientRect().right <= window.innerWidth + 1 } : null,
+      salvo: localStorage.getItem('prefs.solo-por-hino'),
     };
   })()`);
-  const abrirSolo = async (abrir) => { if ((await av(`document.querySelector('${SOLO}').open`)) !== abrir) { await av(`document.querySelector('${SOLO} summary').click(); 1`); await dormir(250); } };
-  await abrirSolo(false);
+  const clicarOpcao = async (valor) => { await av(`document.querySelector('${LINHA} input[value="${valor}"]').click(); 1`); await dormir(250); };
+  const clicarVozNaModal = async (i) => { await av(`document.querySelectorAll('dialog.solo-modal input[type=radio]')[${i}].click(); 1`); await dormir(250); };
+  const tecla = async (key, code, vk) => { for (const type of ["rawKeyDown", "keyUp"]) await enviar("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }); await dormir(150); };
   const solo412 = await estadoSolo();
-  confere(!solo412.aberto && solo412.radios.join() === 'Destacar,Desligado,Omitir' && solo412.marcado === 'desligado' && solo412.nome === 'Ao tocar numa voz' && !solo412.dentroDoSummary && solo412.foraDoDetails && solo412.visivel && solo412.semSobreposicao
-    && solo412.abaixoDoTitulo && solo412.alvoMin >= 44 && solo412.tituloUmaLinha && solo412.semRolagemLateral, `Só a minha voz fechado (412 px): o título e, na segunda linha, os botões Destacar | Desligado | Omitir, o grupo com nome, fora do summary, sem sobrepor o título nem o ícone: ${JSON.stringify(solo412)}`);
-  // Mexer no modo com o cartão fechado NÃO o abre (nem fecha nenhum outro), e o modo fica marcado.
-  const abertosAntes = await av(`[...document.querySelectorAll('#painel-ouvir details.cartao')].map((x) => x.open)`);
-  await av(`document.querySelector('${SOLO}').parentElement.querySelector('input[value="sem"]').click(); 1`);
-  await dormir(250);
-  const aposModo = await estadoSolo();
-  const abertosDepois = await av(`[...document.querySelectorAll('#painel-ouvir details.cartao')].map((x) => x.open)`);
-  confere(!aposModo.aberto && aposModo.marcado === 'sem' && JSON.stringify(abertosAntes) === JSON.stringify(abertosDepois), `Só a minha voz: trocar o modo com o cartão fechado não abre nem fecha cartão nenhum: ${JSON.stringify({ aposModo, abertosAntes, abertosDepois })}`);
-  // Abrir o cartão fecha os outros (acordeão), mostra as vozes e a frase de estado; tocar numa voz vale na hora; o estado de aberto fica lembrado.
-  await abrirSolo(true);
-  const soloAberto = await estadoSolo();
-  confere(soloAberto.aberto && soloAberto.abertos === 1 && soloAberto.vozes === 4 && soloAberto.estado === 'Todas as vozes tocam como no cartão Vozes.' && JSON.parse(soloAberto.salvo).solo === true && JSON.parse(soloAberto.salvo).vozes === false, `Só a minha voz: abrir fecha os outros cartões e fica lembrado (chave solo): ${JSON.stringify(soloAberto)}`);
-  await av(`document.querySelector('${SOLO} .vozes button:nth-child(3)').click(); 1`);
-  await dormir(250);
-  const comVoz = await estadoSolo();
-  confere(comVoz.fixadas === 1 && /sem|Sem/.test(comVoz.estado ?? '') && comVoz.aberto, `Só a minha voz: tocar numa voz com o modo Omitir vale na hora e a frase de estado diz o que vale: ${JSON.stringify(comVoz)}`);
-  await av(`document.querySelector('${SOLO}').parentElement.querySelector('input[value="frente"]').click(); 1`);
-  await dormir(250);
-  const trocou = await estadoSolo();
-  confere(trocou.aberto && trocou.marcado === 'frente' && /à frente/.test(trocou.estado ?? ''), `Só a minha voz: trocar o modo com uma voz escolhida vale na hora, sem fechar o cartão: ${JSON.stringify(trocou)}`);
-  // Com o cartão FECHADO e uma voz escolhida, trocar o modo muda o som na hora e a região role="status" (só para leitor de tela, fora do <details>) muda de texto.
-  const regiaoAntes = (await estadoSolo()).regiao;
-  await abrirSolo(false);
-  await av(`document.querySelector('${SOLO}').parentElement.querySelector('input[value="sem"]').click(); 1`);
-  await dormir(250);
-  const soloFechado = await estadoSolo();
-  confere(!soloFechado.aberto && soloFechado.regioesStatus === 1 && soloFechado.regiaoFora && soloFechado.statusNoCartao === 0 && /à frente/.test(regiaoAntes ?? '') && /sem|Sem/.test(soloFechado.regiao ?? '') && soloFechado.regiao !== regiaoAntes,
-    `Só a minha voz fechado: a região role="status" existe fora do cartão, não duplica a frase visível e muda de texto ao trocar o modo: ${JSON.stringify({ regiaoAntes, soloFechado })}`);
-  // Abrir o cartão Vozes fecha este; reabrir este fecha o Vozes. A ordem de tabulação, com o cartão fechado: título (summary) e depois os botões do modo.
-  await av(`document.querySelector('#painel-ouvir details.cartao:has(.vozes:not([aria-describedby])) summary')?.click(); 1`);
-  await dormir(250);
-  const vozesAbriu = await av(`({ solo: document.querySelector('${SOLO}').open, abertos: [...document.querySelectorAll('#painel-ouvir details.cartao')].filter((x) => x.open).length, salvo: localStorage.getItem('prefs.cartoes') })`);
-  confere(!vozesAbriu.solo && vozesAbriu.abertos === 1 && JSON.parse(vozesAbriu.salvo).solo === false && JSON.parse(vozesAbriu.salvo).vozes === true, `Só a minha voz: abrir o cartão Vozes fecha este, e o salvo acompanha: ${JSON.stringify(vozesAbriu)}`);
-  const tab = await av(`(() => { const d = document.querySelector('${SOLO}'); const w = d.parentElement; const f = [...w.querySelectorAll('summary, input, button')].filter((e) => e.checkVisibility()); return f.map((e) => e.tagName === 'SUMMARY' ? 'titulo' : e.type === 'radio' ? 'modo:' + e.value : 'voz'); })()`);
-  confere(tab.join() === 'titulo,modo:frente,modo:desligado,modo:sem', `Só a minha voz fechado: a tabulação é o título e depois os botões do modo (as vozes ficam ocultas): ${tab.join()}`);
-  // Aberto (WCAG 2.4.3): a ação passa para dentro do corpo, logo depois do título, e a ordem REAL de tabulação (Tab pressionada no Chrome) é a da tela:
-  // título, o botão marcado do seletor (Destacar, Desligado ou Omitir), e só então os botões das vozes. Só uma cópia da ação existe, e ela tem nome acessível.
-  await abrirSolo(true);
-  const apertarTabSolo = async () => {
-    for (const type of ["rawKeyDown", "keyUp"]) await enviar("Input.dispatchKeyEvent", { type, key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 });
-    await dormir(80);
-  };
-  await av(`document.querySelector('${SOLO} summary').focus(); 1`);
-  const ordemSolo = [];
-  for (let k = 0; k < 7; k++) {
-    ordemSolo.push(await av(`(() => { const e = document.activeElement; const r = e.getBoundingClientRect(); const d = document.querySelector('${SOLO}');
-      if (!d.parentElement.contains(e)) return 'fora'; return (e.tagName === 'SUMMARY' ? 'titulo' : e.type === 'radio' ? 'modo:' + e.value : 'voz') + '@' + Math.round(r.top); })()`));
-    await apertarTabSolo();
-  }
-  const soloAbertaA11y = await av(`(() => { const d = document.querySelector('${SOLO}'); const g = d.parentElement.querySelectorAll('fieldset.modo'); return { copias: g.length, dentro: d.contains(g[0]), nome: g[0]?.getAttribute('aria-label'), rotulos: [...g[0].querySelectorAll('input')].map((i) => i.labels[0]?.textContent.trim()) }; })()`);
-  const topsSolo = ordemSolo.map((x) => Number(x.split('@')[1]));
-  confere(ordemSolo.slice(0, 2).map((x) => x.split('@')[0]).join() === 'titulo,modo:sem' && ordemSolo.slice(2, 6).every((x) => x.startsWith('voz')) && ordemSolo[6] === 'fora' && topsSolo[0] < topsSolo[1] && topsSolo[1] < topsSolo[2] && soloAbertaA11y.copias === 1 && soloAbertaA11y.dentro && soloAbertaA11y.nome === 'Ao tocar numa voz' && soloAbertaA11y.rotulos.join() === 'Destacar,Desligado,Omitir',
-    `Só a minha voz aberto: a ordem real de tabulação (título, o modo marcado do grupo de rádio, depois as quatro vozes) é a da tela, com uma só cópia da ação e nome acessível: ${JSON.stringify({ ordemSolo, soloAbertaA11y })}`);
-  // "Desligado" volta a todas as vozes SEM abrir o cartão (os mudos do cartão Vozes não mudam); com o cartão fechado, o botão marcado passa a ser "Desligado", a frase de estado volta
-  // a "todas as vozes" e a região role="status" acompanha. Tocar numa voz de novo usa o último modo (Omitir, aqui).
-  await abrirSolo(false);
-  await av(`document.querySelector('${SOLO}').parentElement.querySelector('input[value="desligado"]').click(); 1`);
-  await dormir(250);
-  const desligou = await estadoSolo();
-  confere(!desligou.aberto && desligou.marcado === 'desligado' && desligou.regiao === 'Todas as vozes tocam como no cartão Vozes.' && desligou.regioesStatus === 1,
-    `Só a minha voz: "Desligado" volta a todas as vozes com o cartão fechado, sem abri-lo: ${JSON.stringify(desligou)}`);
-  await abrirSolo(true);
-  await av(`document.querySelector('${SOLO} .vozes button:nth-child(2)').click(); 1`);
-  await dormir(250);
-  const retomou = await estadoSolo();
-  confere(retomou.marcado === 'sem' && retomou.fixadas === 1, `Só a minha voz: tocar numa voz com tudo desligado usa o último modo (Omitir) e o botão marcado acompanha: ${JSON.stringify(retomou)}`);
-  await av(`document.querySelector('${SOLO} .vozes button:nth-child(2)').click(); 1`);
-  await dormir(250);
-  const tocouDeNovo = await estadoSolo();
-  confere(tocouDeNovo.marcado === 'desligado' && tocouDeNovo.fixadas === 0, `Só a minha voz: tocar de novo na mesma voz a desmarca e o seletor volta a "Desligado": ${JSON.stringify(tocouDeNovo)}`);
-  // Desligado LEMBRA a voz: Destacar (ou Omitir) depois volta a ela, no modo tocado, sem precisar escolher a voz de novo.
-  const clicarOpcao = async (valor) => { await av(`document.querySelector('${SOLO}').parentElement.querySelector('input[value="${valor}"]').click(); 1`); await dormir(250); };
+  confere(solo412.nome === 'Só a minha voz' && solo412.radios.join() === 'Destacar,Desligado,Omitir' && solo412.marcado === 'desligado' && !solo412.rotuloVisivel && !solo412.h2 && !solo412.noCartao
+    && solo412.botao.replace(/\s/g, '') === '›' && solo412.realcado && solo412.mesmaLinha && solo412.semSobreposicao && solo412.dentro && solo412.alvoMin >= 44 && solo412.larguraBotao >= 44 && solo412.semRolagemLateral && solo412.rotulosUmaLinha && solo412.modal === null && solo412.regioesStatus === 1,
+    `Só a minha voz (412 px): uma linha só, sem rótulo visível nem cartão, o grupo com nome acessível, Desligado marcado e o botão da voz só com a seta, realçado: ${JSON.stringify(solo412)}`);
+  // Sem voz escolhida, Destacar abre a modal (em vez de não fazer nada); ela não aparece por si só em Desligado.
   await clicarOpcao('frente');
-  const voltouFrente = await estadoSolo();
-  confere(voltouFrente.marcado === 'frente' && voltouFrente.fixadas === 1 && /à frente/.test(voltouFrente.estado ?? ''), `Só a minha voz: depois de Desligado, Destacar volta à última voz escolhida: ${JSON.stringify(voltouFrente)}`);
-  await clicarOpcao('desligado');
+  const pedeVoz = await estadoSolo();
+  confere(pedeVoz.marcado === 'frente' && pedeVoz.modal?.soloAberta && pedeVoz.modal.titulo === 'Só a minha voz' && /mais alta/.test(pedeVoz.modal.ajuda ?? '') && pedeVoz.modal.vozes.join() === 'Soprano,Contralto,Tenor,Baixo' && pedeVoz.modal.marcada === -1 && pedeVoz.modal.fechar === 'Fechar' && pedeVoz.modal.dentro,
+    `Só a minha voz: Destacar sem voz abre a modal com título, ajuda, as quatro vozes (nenhuma marcada) e Fechar: ${JSON.stringify(pedeVoz)}`);
+  // Tocar numa voz aplica e fecha, e o botão da voz passa a mostrar a inicial, sem realce.
+  await clicarVozNaModal(2);
+  const comTenor = await estadoSolo();
+  confere(comTenor.modal === null && comTenor.marcado === 'frente' && comTenor.botao.replace(/\s/g, '') === 'T›' && !comTenor.realcado && /Tenor à frente/.test(comTenor.regiao ?? '') && JSON.parse(comTenor.salvo ?? '[]').length === 1,
+    `Só a minha voz: tocar em Tenor na modal aplica, fecha e o botão mostra T›: ${JSON.stringify(comTenor)}`);
   await clicarOpcao('sem');
-  const voltouOmitir = await estadoSolo();
-  confere(voltouOmitir.marcado === 'sem' && voltouOmitir.fixadas === 1 && /Sem|sem/.test(voltouOmitir.estado ?? ''), `Só a minha voz: depois de Desligado, Omitir volta à última voz escolhida: ${JSON.stringify(voltouOmitir)}`);
+  const omitindo = await estadoSolo();
+  confere(omitindo.modal === null && omitindo.marcado === 'sem' && /Sem Tenor/.test(omitindo.regiao ?? ''), `Só a minha voz: trocar para Omitir com uma voz escolhida vale na hora, sem modal: ${JSON.stringify(omitindo)}`);
+  // Desligado lembra a voz: o botão segue com o T, e Destacar volta a ela sem abrir a modal.
   await clicarOpcao('desligado');
-  await abrirSolo(false);
-  // Larguras: até 31rem (496 px) de cartão (320 e 360 px de tela) o modo desce para uma segunda linha, com o alvo de toque de 44 px; a 800 px fica na linha do título.
-  for (const [largura, naLinha] of [[320, false], [360, false], [412, false], [800, true]]) {
-    await enviar("Emulation.setDeviceMetricsOverride", { width: largura, height: 915, deviceScaleFactor: 1, mobile: true });
-    await dormir(300);
-    await abrirSolo(false);
-    const e = await estadoSolo();
-    confere(e.visivel && e.semSobreposicao && e.alvoMin >= 44 && e.tituloUmaLinha && e.semRolagemLateral && e.rotulosUmaLinha && e.mesmaLinha === naLinha && e.abaixoDoTitulo === !naLinha, `Só a minha voz a ${largura} px: o modo ${naLinha ? 'fica na linha do título' : 'desce para uma segunda linha'}, sem sobrepor e com alvos de 44 px: ${JSON.stringify(e)}`);
-    if (process.env.BM_E2E_CAPTURAS) {
-      for (const aberto of [false, true]) {
-        await abrirSolo(aberto);
-        const png = await enviar("Page.captureScreenshot", { format: "png" });
-        writeFileSync(`${process.env.BM_E2E_CAPTURAS}/solo-${largura}-${aberto ? 'aberto' : 'fechado'}.png`, Buffer.from(png.result.data, "base64"));
-      }
-    }
-  }
-  // Os outros idiomas: "Highlight | Off | Omit" (en) e "Destacar | Desactivado | Omitir" (es); cada rótulo cabe numa linha, sem sobrepor, nas quatro larguras.
-  for (const idioma of ['en', 'es']) {
+  const soloDesligou = await estadoSolo();
+  confere(soloDesligou.marcado === 'desligado' && soloDesligou.botao.replace(/\s/g, '') === 'T›' && /Todas as vozes/.test(soloDesligou.regiao ?? '') && JSON.parse(soloDesligou.salvo ?? '[]').length === 0, `Só a minha voz: "Desligado" volta a todas as vozes e lembra a voz (T): ${JSON.stringify(soloDesligou)}`);
+  await clicarOpcao('frente');
+  const soloVoltou = await estadoSolo();
+  confere(soloVoltou.modal === null && soloVoltou.marcado === 'frente' && /Tenor à frente/.test(soloVoltou.regiao ?? ''), `Só a minha voz: soloDepois de Desligado, Destacar volta ao Tenor sem abrir a modal: ${JSON.stringify(soloVoltou)}`);
+  // A modal pelo botão: abre com a voz atual marcada; Esc fecha e o foco volta ao botão; "Fechar" também; nada muda.
+  await av(`{ const b = document.querySelector('${LINHA}').parentElement.querySelector('button.escolher'); b.focus(); b.click(); } 1`);
+  await dormir(250);
+  const soloAberta = await estadoSolo();
+  await tecla('Escape', 'Escape', 27);
+  const aposEsc = await av(`({ soloAberta: !!document.querySelector('dialog.solo-modal'), foco: document.activeElement?.classList.contains('escolher') })`);
+  confere(soloAberta.modal?.soloAberta && soloAberta.modal.marcada === 2 && !aposEsc.soloAberta && aposEsc.foco, `Só a minha voz: o botão abre a modal com o Tenor marcado; Esc fecha e o foco volta ao botão: ${JSON.stringify({ soloAberta: soloAberta.modal, aposEsc })}`);
+  await av(`document.querySelector('${LINHA}').parentElement.querySelector('button.escolher').click(); 1`);
+  await dormir(250);
+  await av(`document.querySelector('dialog.solo-modal button.fechar').click(); 1`);
+  await dormir(250);
+  const soloAposFechar = await estadoSolo();
+  confere(soloAposFechar.modal === null && soloAposFechar.marcado === 'frente' && soloAposFechar.botao.replace(/\s/g, '') === 'T›', `Só a minha voz: "Fechar" fecha a modal sem mudar nada: ${JSON.stringify(soloAposFechar)}`);
+  // A modal não pausa o som: com o hino tocando, abrir, trocar de voz e fechar mantém "Pausar" no botão principal e a música andando.
+  const nomeTocar = () => av(`(() => { const b = document.querySelector('#painel-ouvir .botao.tocar'); return b ? b.textContent.replace(/\\s+/g, ' ').trim() : null; })()`);
+  await av("document.querySelector('#painel-ouvir .botao.tocar').click(); 1");
+  await dormir(600);
+  const antesDeAbrir = await nomeTocar();
+  await av(`document.querySelector('${LINHA}').parentElement.querySelector('button.escolher').click(); 1`);
+  await dormir(300);
+  const soloDurante = await nomeTocar();
+  await clicarVozNaModal(0);
+  await dormir(300);
+  const soloDepois = await nomeTocar();
+  const aposSoprano = await estadoSolo();
+  confere(/pausar|pause/i.test(antesDeAbrir ?? '') && /pausar|pause/i.test(soloDurante ?? '') && /pausar|pause/i.test(soloDepois ?? '') && aposSoprano.botao.replace(/\s/g, '') === 'S›' && /Soprano à frente/.test(aposSoprano.regiao ?? ''),
+    `Só a minha voz: a modal não pausa o som (o botão principal segue em "Pausar" ao abrir, ao trocar para Soprano e ao fechar): ${JSON.stringify({ antesDeAbrir, soloDurante, soloDepois, aposSoprano })}`);
+  await av("document.querySelector('#painel-ouvir .botao.tocar').click(); 1");
+  await dormir(400);
+  await clicarOpcao('desligado');
+  // Larguras: a linha cabe numa linha só, sem rolar para o lado, a 320, 360, 412 e 800 px, nos três idiomas.
+  for (const idioma of ['pt', 'en', 'es']) {
     await av(`localStorage.setItem('idioma', '${idioma}'); 1`);
-    confere(await abrirHino(999), `hino 999 carregado em ${idioma} para o cartão Só a minha voz`);
+    confere(await abrirHino(999), `hino 999 carregado em ${idioma} para a linha Só a minha voz`);
     await av("document.getElementById('aba-ouvir').click(); 1");
     for (const largura of [320, 360, 412, 800]) {
       await enviar("Emulation.setDeviceMetricsOverride", { width: largura, height: 915, deviceScaleFactor: 1, mobile: true });
       await dormir(300);
-      await abrirSolo(false);
       const e = await estadoSolo();
-      confere(e.radios.join() === (idioma === 'en' ? 'Highlight,Off,Omit' : 'Destacar,Desactivado,Omitir') && e.visivel && e.semSobreposicao && e.alvoMin >= 44 && e.tituloUmaLinha && e.semRolagemLateral && e.rotulosUmaLinha && e.mesmaLinha === (largura >= 800),
-        `Só a minha voz em ${idioma} a ${largura} px: rótulos do modo numa linha, sem sobrepor nem rolar para o lado: ${JSON.stringify(e)}`);
+      const rotulos = { pt: 'Destacar,Desligado,Omitir', en: 'Highlight,Off,Omit', es: 'Destacar,Desactivado,Omitir' }[idioma];
+      confere(e.radios.join() === rotulos && !e.rotuloVisivel && e.mesmaLinha && e.semSobreposicao && e.dentro && e.alvoMin >= 44 && e.larguraBotao >= 44 && e.semRolagemLateral && e.rotulosUmaLinha,
+        `Só a minha voz em ${idioma} a ${largura} px: os três botões e o botão da voz numa linha, rótulos numa linha só, alvos de 44 px, sem rolar para o lado: ${JSON.stringify(e)}`);
+      if (largura === 320) {
+        await av(`document.querySelector('${LINHA}').parentElement.querySelector('button.escolher').click(); 1`);
+        await dormir(250);
+        const m = await estadoSolo();
+        confere(m.modal?.soloAberta && m.modal.dentro && m.modal.vozes.length === 4 && m.semRolagemLateral, `Só a minha voz em ${idioma} a 320 px: a modal cabe na tela, com as quatro vozes e sem rolar para o lado: ${JSON.stringify(m)}`);
+        if (process.env.BM_E2E_CAPTURAS) {
+          const png = await enviar("Page.captureScreenshot", { format: "png" });
+          writeFileSync(`${process.env.BM_E2E_CAPTURAS}/solo-modal-${idioma}-320.png`, Buffer.from(png.result.data, "base64"));
+        }
+        await av(`document.querySelector('dialog.solo-modal button.fechar').click(); 1`);
+        await dormir(200);
+      }
       if (process.env.BM_E2E_CAPTURAS) {
         const png = await enviar("Page.captureScreenshot", { format: "png" });
-        writeFileSync(`${process.env.BM_E2E_CAPTURAS}/solo-${idioma}-${largura}-fechado.png`, Buffer.from(png.result.data, "base64"));
+        writeFileSync(`${process.env.BM_E2E_CAPTURAS}/solo-${idioma}-${largura}.png`, Buffer.from(png.result.data, "base64"));
       }
     }
   }
-  await av("localStorage.removeItem('idioma'); 1");
+  await av("localStorage.removeItem('idioma'); localStorage.removeItem('prefs.solo-por-hino'); 1");
   await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
   await av("localStorage.removeItem('prefs.cartoes'); 1");
 

@@ -11,7 +11,6 @@ import {
   gravarSolo,
   lerSolo,
   normalizarSolos,
-  soloAposToque,
   type Solo,
 } from "../src/lib/soloPorHino";
 
@@ -42,15 +41,6 @@ describe("efetivo com o atalho", () => {
     const c = cfg({ voz: 0, modo: "sem" });
     expect(ganhos(c)).toEqual([0, 0.8, 0.6, 0]);
     expect(NOMES.map((_, i) => mudaOuvida(c, i))).toEqual([true, false, false, true]);
-  });
-});
-
-describe("toque numa voz", () => {
-  it("escolhe a voz, troca para outra e volta ao conjunto com outro toque na mesma", () => {
-    const a = soloAposToque(null, { voz: 1, modo: "frente" });
-    expect(a).toEqual({ voz: 1, modo: "frente" });
-    expect(soloAposToque(a, { voz: 2, modo: "sem" })).toEqual({ voz: 2, modo: "sem" });
-    expect(soloAposToque(a, { voz: 1, modo: "frente" })).toBeNull();
   });
 });
 

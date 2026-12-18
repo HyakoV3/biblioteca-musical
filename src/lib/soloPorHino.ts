@@ -60,6 +60,3 @@ export function ganhoComSolo(solo: Solo | null | undefined, voz: { i: number; mu
   if (mudaComSolo(solo, voz)) return 0;
   return solo?.modo === "frente" && solo.voz !== voz.i ? voz.volume * GANHO_DAS_OUTRAS : voz.volume;
 }
-
-/** O que um toque na voz `voz` faz: se ela já é a escolhida, volta ao conjunto (nulo); senão, passa a ser ela, no modo `modo`. */
-export const soloAposToque = (atual: Solo | null | undefined, { voz, modo }: Solo): Solo | null => (atual?.voz === voz ? null : { voz, modo });

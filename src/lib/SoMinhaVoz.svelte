@@ -1,27 +1,28 @@
 <script lang="ts">
   import type { Hino } from "./biblioteca.svelte";
-  import Cartao from "./Cartao.svelte";
   import { i18n } from "#lib/i18n/index.svelte";
   import { tipoDaVoz } from "./instrumentos";
+  import { abrirModal } from "./itemGravacaoEnvio.svelte";
   import { reproducao } from "./reproducao.svelte";
   import Segmentado from "./Segmentado.svelte";
-  import { aposOpcao, aposToqueNaVoz, memoriaInicial, opcaoMarcada, soloMudou, type EstadoSolo, type MemoriaSolo, type OpcaoSolo } from "./soloSeletor";
+  import { aposEscolherVoz, aposOpcao, inicialDaVoz, memoriaInicial, opcaoMarcada, pedeVoz, soloMudou, vozLembrada, type EstadoSolo, type MemoriaSolo, type OpcaoSolo } from "./soloSeletor";
 
-  // I-67, "Só a minha voz": um toque numa voz a põe à frente (as outras ficam baixas) ou a tira, conforme o modo escolhido embaixo; outro toque na mesma voz
-  // volta ao conjunto como estava (os mudos e volumes do cartão Vozes não mudam). Vale na hora, no sintetizado e no gravado, e fica lembrado para este hino.
-  // É um cartão do acordeão do player (`name="cartoes-ouvir"`, como Ajustes, Vozes e Instrumentos: abrir um fecha os outros). Fechado, é uma linha: o título e,
-  // sempre à vista, o seletor de 3 botões (Destacar | Desligado | Omitir: o botão marcado é o ESTADO, e "Desligado" volta a todas as vozes sem abrir o cartão; o snippet `acao` do Cartao, fora do <details>); mexer no modo não abre nem fecha o cartão. Aberto, traz os botões das
-  // vozes e a frase de estado. O miniplayer não tem o atalho.
-  let { hino, aberto = $bindable(false) }: { hino: Hino; aberto?: boolean } = $props();
+  // I-67, "Só a minha voz": uma linha só, com a altura de um botão: [ Destacar | Desligado | Omitir ] e [ S › ]. O seletor liga o modo (Destacar põe a voz à frente e as outras baixas; Omitir a tira,
+  // para a pessoa cantá-la; Desligado volta ao conjunto) e vale na hora, no sintetizado e no gravado, lembrado para este hino. O botão da direita mostra a INICIAL da voz lembrada (sem voz, só a seta, realçado)
+  // e abre uma modal (<dialog>) com as vozes como botões de rádio: tocar numa aplica e fecha. Sem voz escolhida, Destacar e Omitir abrem a mesma modal. A modal não pausa o som. Os mudos e volumes do cartão Vozes não mudam.
+  // O nome "Só a minha voz" não aparece na linha: é o nome acessível do grupo e o título da modal. O miniplayer não tem o atalho.
+  let { hino }: { hino: Hino } = $props();
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
 
   // O pai recria o Player (e este bloco) a cada hino com {#key}.
   // svelte-ignore state_referenced_locally
   const cfg = reproducao.config(hino);
-  // O botão marcado é sempre o ESTADO (`opcaoMarcada`); o cartão também LEMBRA o que tinha (`memoria`: o último modo, o modo preparado ainda sem voz e a última voz), para "Desligado" poder ser desfeito
-  // tocando em Destacar ou Omitir. As regras estão em `soloPorHino.ts` (puras e testadas).
+  // O botão marcado é sempre o ESTADO (`opcaoMarcada`); a linha também LEMBRA o que tinha (`memoria`: o último modo, o modo preparado ainda sem voz e a última voz), para "Desligado" poder ser desfeito
+  // tocando em Destacar ou Omitir. As regras estão em `soloSeletor.ts` (puras e testadas).
   // svelte-ignore state_referenced_locally
   let memoria = $state<MemoriaSolo>(memoriaInicial(cfg.solo));
+  let modal = $state(false);
+  let dialogo = $state<HTMLDialogElement | null>(null);
   const estadoAtual = $derived<EstadoSolo>({ solo: cfg.solo ?? null, memoria });
   const marcado = $derived(opcaoMarcada(estadoAtual));
   const aplicar = (depois: EstadoSolo) => {
@@ -34,49 +35,88 @@
     return tipo ? t(`voz.${tipo}`) : nome;
   };
 
-  const tocarNaVoz = (voz: number) => aplicar(aposToqueNaVoz(estadoAtual, voz));
-  const escolherOpcao = (o: OpcaoSolo) => aplicar(aposOpcao(estadoAtual, o));
+  const escolherOpcao = (o: OpcaoSolo) => {
+    const semVoz = pedeVoz(estadoAtual, o);
+    aplicar(aposOpcao(estadoAtual, o));
+    if (semVoz) modal = true; // sem voz, não há o que destacar ou omitir: a pessoa escolhe uma
+  };
+  /** Fecha com `close()` (e não tirando o diálogo do DOM): só assim o navegador devolve o foco a quem abriu. O `onclose` tira o diálogo. */
+  const fechar = () => dialogo?.close();
+  const escolherVoz = (voz: number) => {
+    aplicar(aposEscolherVoz(estadoAtual, voz));
+    fechar();
+  };
 
+  const lembrada = $derived(vozLembrada(estadoAtual));
+  const nomeLembrada = $derived(lembrada === null ? "" : nomeVoz(hino.vozes[lembrada]?.nome ?? ""));
   const escolhida = $derived(cfg.solo ? nomeVoz(hino.vozes[cfg.solo.voz]?.nome ?? "") : "");
   const estado = $derived(!cfg.solo ? t("solo.estado_conjunto") : t(cfg.solo.modo === "frente" ? "solo.estado_frente" : "solo.estado_sem", { voz: escolhida }));
   const id = (parte: string) => `solo-${parte}-${hino.numero}`;
 </script>
 
-<Cartao titulo={t("solo.titulo")} name="cartoes-ouvir" bind:aberto grade>
-  {#snippet acao()}
-    <!-- O nome do grupo (que a tela não mostra) diz o sentido de Destacar, Desligado e Omitir; o estado do solo é anunciado pela região role="status" só para leitor de tela, fora do cartão. -->
-    <fieldset class="modo" aria-label={t("solo.modo")}>
-      <Segmentado
-        nome={id("modo-opcao")}
-        valor={marcado}
-        opcoes={[
-          { valor: "frente", rotulo: t("solo.frente") },
-          { valor: "desligado", rotulo: t("solo.desligado") },
-          { valor: "sem", rotulo: t("solo.sem") },
-        ]}
-        aoEscolher={escolherOpcao}
-      />
-    </fieldset>
-  {/snippet}
-  <!-- Botões de alternar (aria-pressed): o nome é o da voz, e o título do cartão dá o sentido. -->
-  <div class="vozes" role="group" aria-label={t("solo.titulo")} aria-describedby={id("estado")}>
-    {#each hino.vozes as v, i}
-      <button type="button" class="botao voz" aria-pressed={cfg.solo?.voz === i} onclick={() => tocarNaVoz(i)}>{nomeVoz(v.nome)}</button>
-    {/each}
-  </div>
-  <p class="meta" id={id("estado")}>{estado}</p>
-</Cartao>
-<!-- O anúncio do estado fica fora do <details>: com o cartão fechado, trocar o modo (com uma voz escolhida) muda o som e o leitor de tela precisa dizê-lo.
-     A frase visível do cartão aberto não é role="status", para não ser anunciada em dobro. -->
+<div class="linha">
+  <!-- O nome do grupo (que a tela não mostra) é "Só a minha voz"; o estado do solo é anunciado pela região role="status", só para leitor de tela. -->
+  <fieldset class="modo" aria-label={t("solo.titulo")}>
+    <Segmentado
+      nome={id("modo-opcao")}
+      valor={marcado}
+      opcoes={[
+        { valor: "frente", rotulo: t("solo.frente") },
+        { valor: "desligado", rotulo: t("solo.desligado") },
+        { valor: "sem", rotulo: t("solo.sem") },
+      ]}
+      aoEscolher={escolherOpcao}
+    />
+  </fieldset>
+  <button
+    type="button"
+    class="botao escolher"
+    class:primario={lembrada === null}
+    aria-haspopup="dialog"
+    aria-label={lembrada === null ? t("solo.escolher") : t("solo.escolher_atual", { voz: nomeLembrada })}
+    title={t("solo.titulo")}
+    onclick={() => (modal = true)}
+  >
+    {#if lembrada !== null}<span class="inicial">{inicialDaVoz(nomeLembrada)}</span>{/if}<span class="seta" aria-hidden="true">›</span>
+  </button>
+</div>
 <p class="so-leitor" role="status" data-solo-status>{estado}</p>
 
+{#if modal}
+  <dialog bind:this={dialogo} use:abrirModal onclose={() => (modal = false)} class="solo-modal caixa-modal" aria-labelledby={id("titulo")}>
+    <h2 id={id("titulo")}>{t("solo.titulo")}</h2>
+    <p class="ajuda">{t("solo.ajuda")}</p>
+    <!-- Botões de rádio de verdade (setas, Tab e leitor de tela); o toque (clique) aplica e fecha, também na voz que já era a escolhida. -->
+    <fieldset class="vozes" aria-label={t("player.vozes")}>
+      {#each hino.vozes as v, i}
+        <label class:ativo={lembrada === i}>
+          <input class="radio-oculto" type="radio" name={id("voz")} value={i} checked={lembrada === i} onclick={() => escolherVoz(i)} />
+          <span>{nomeVoz(v.nome)}</span>
+        </label>
+      {/each}
+    </fieldset>
+    <button type="button" class="botao fechar" onclick={fechar}>{t("solo.fechar")}</button>
+  </dialog>
+{/if}
+
 <style>
-  /* Uma fatia por voz (o `.botao` do app, com a altura de toque de 3rem); numa tela estreita (320 px) as quatro quebram em duas linhas. */
-  .vozes { display: flex; flex-wrap: wrap; gap: var(--espaco-p); }
-  .voz { flex: 1 1 5.5rem; padding: 0 0.5rem; overflow-wrap: anywhere; font-weight: 600; }
+  /* Uma linha só: os três botões ocupam o que sobra e o botão da voz fica do lado, com a mesma altura. Em 320 px os três encolhem um pouco (letra e respiro menores), sem rolar para o lado. */
+  .linha { display: flex; align-items: stretch; gap: var(--espaco-p); }
+  .modo { flex: 1 1 0; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .modo :global(.segmentado) { flex-wrap: nowrap; gap: 0.0625rem; padding: 0.125rem; }
+  /* Cada botão cresce pelo tamanho do próprio rótulo ("Desactivado" é o mais largo), e não em partes iguais. */
+  .modo :global(label) { flex: 1 1 auto; min-width: 0; }
+  .modo :global(label > span) { padding: 0 0.15rem; font-size: 0.85rem; overflow-wrap: normal; }
+  .escolher { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; width: auto; min-width: var(--toque-minimo); padding: 0 0.6rem; font-weight: 700; }
+  .seta { font-size: 1.4rem; line-height: 1; }
+
+  .solo-modal h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+  .ajuda { margin: 0 0 0.8rem; color: var(--suave); }
+  .vozes { display: grid; gap: var(--espaco-p); margin: 0 0 0.8rem; padding: 0; border: 0; min-width: 0; }
+  .vozes label { position: relative; }
+  .vozes span { display: flex; align-items: center; justify-content: center; min-height: var(--toque-minimo); box-sizing: border-box; padding: 0 0.6rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); font-weight: 600; }
   /* A voz escolhida: preenchida e com anel (o contorno muda, não só a cor). 0.125rem (2 px). */
-  .voz[aria-pressed="true"] { background: var(--acento); color: var(--acento-texto); box-shadow: 0 0 0 0.125rem var(--ouro-linha); }
-  .meta { margin: 0; }
-  /* O fieldset sem moldura nem respiro: só dá o nome ao grupo Destacar | Desligado | Omitir. */
-  .modo { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .vozes .ativo span { background: var(--acento); color: var(--acento-texto); box-shadow: 0 0 0 0.125rem var(--ouro-linha); }
+  .vozes input:focus-visible + span { outline: var(--anel-foco); outline-offset: 0.0625rem; }
+  .fechar { min-height: var(--toque-minimo); }
 </style>
