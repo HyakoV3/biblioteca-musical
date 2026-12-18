@@ -2,11 +2,16 @@
   import Icone from "./Icone.svelte";
 
   // O botão ⓘ que mostra ou esconde uma explicação: aria-expanded sempre, aria-controls só enquanto o texto existe (quem usa renderiza o texto com o mesmo id).
-  let { aberto = $bindable(false), controla, rotulo }: { aberto?: boolean; controla: string; rotulo: string } = $props();
+  // `abinha`: em vez do círculo solto, uma aba pequena colada na borda de cima do controle que vem logo abaixo (quem usa a põe logo antes dele, alinhada à direita).
+  let { aberto = $bindable(false), controla, rotulo, abinha = false }: { aberto?: boolean; controla: string; rotulo: string; abinha?: boolean } = $props();
 </script>
 
-<button type="button" class="info" aria-expanded={aberto} aria-controls={aberto ? controla : undefined} aria-label={rotulo} onclick={() => (aberto = !aberto)}>
-  <Icone nome="info" tamanho={20} />
+<button type="button" class="info" class:abinha aria-expanded={aberto} aria-controls={aberto ? controla : undefined} aria-label={rotulo} onclick={() => (aberto = !aberto)}>
+  {#if abinha}
+    <svg width="16" height="16" viewBox="6 6 12 12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11 7h2v2h-2zm0 4h2v6h-2z" /></svg>
+  {:else}
+    <Icone nome="info" tamanho={20} />
+  {/if}
 </button>
 
 <style>
@@ -16,4 +21,11 @@
     background: transparent; border: 0; border-radius: var(--raio); color: var(--suave); cursor: pointer;
   }
   .info[aria-expanded="true"] { color: var(--ouro-linha); }
+  /* A abinha: 1.5rem de altura visível, o "i" sem o círculo, só os cantos de CIMA arredondados, colada (sobrepõe a borda de cima) na pílula que vem logo abaixo; a área de toque de 2.75rem vem do ::before, para cima. */
+  .info.abinha {
+    position: relative; min-width: 2.75rem; min-height: 1.5rem; height: 1.5rem; margin: 0 0.75rem -0.125rem auto;
+    background: var(--superficie); border: var(--borda-padrao); border-bottom-color: var(--superficie); border-radius: var(--raio) var(--raio) 0 0;
+  }
+  .info.abinha::before { content: ""; position: absolute; inset: -1.25rem 0 0 0; }
+  .info.abinha[aria-expanded="true"] { border-color: var(--ouro-linha); border-bottom-color: var(--superficie); }
 </style>
