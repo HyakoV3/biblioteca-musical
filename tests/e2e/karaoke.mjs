@@ -1295,6 +1295,21 @@ async function principal() {
     return { n: bs.length, cabem: bs.every((b) => b.scrollWidth <= b.clientWidth + 1), umaLinha: bs.every(umaLinha), semRolagemLateral: document.documentElement.scrollWidth <= window.innerWidth, rotulos: bs.map((b) => b.textContent.trim()) };
   })()`);
   confere(abas320.n === 4 && abas320.cabem && abas320.umaLinha && abas320.semRolagemLateral, `a 320 px as quatro abas da tela inicial cabem, cada rótulo numa linha: ${JSON.stringify(abas320)}`);
+
+  // ---- Rolagem lateral a 320 px (a menor largura aceita): a página não rola para o lado nas telas principais, e a grade das 12 tonalidades do afinador (I-61) cabe, com alvos de 44 px e rótulos inteiros.
+  const medirLargura = `(() => { const W = window.innerWidth; return { excesso: document.documentElement.scrollWidth - W, fora: [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > W + 0.5 && !e.closest('[hidden]'); }).slice(0, 5).map((e) => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\\s+/).join('.') : '')) }; })()`;
+  for (const aba of ["afinador", "gravador", "metronomo", "hinos"]) {
+    await av(`document.getElementById('aba-${aba}').click(); document.querySelectorAll('#painel-${aba} details').forEach((d) => { d.open = true; }); 1`);
+    await dormir(400);
+    const larg = await av(medirLargura);
+    confere(larg.excesso <= 0 && larg.fora.length === 0, `a 320 px a aba ${aba} não rola para o lado (todos os cartões abertos): ${JSON.stringify(larg)}`);
+    if (aba === "afinador") {
+      const grade = await av(`(() => { const f = document.querySelector('#painel-afinador fieldset.instrumentos'); const bs = [...f.querySelectorAll('.tonalidades label')].map((l) => l.querySelector('span')); const area = f.getBoundingClientRect();
+        return { n: bs.length, radios: f.querySelectorAll('input[type="radio"]').length, alturaMin: Math.round(Math.min(...bs.map((b) => b.getBoundingClientRect().height))), larguraMin: Math.round(Math.min(...bs.map((b) => b.getBoundingClientRect().width))),
+          cortado: bs.some((b) => b.scrollWidth > b.clientWidth + 1), dentro: bs.every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; }), colunas: new Set(bs.map((b) => Math.round(b.getBoundingClientRect().left))).size, rotulos: bs.map((b) => b.textContent.trim()).join() }; })()`);
+      confere(grade.n === 12 && grade.radios === 12 && grade.alturaMin >= 44 && grade.larguraMin >= 44 && !grade.cortado && grade.dentro && grade.colunas === 3, `a 320 px as 12 tonalidades do afinador cabem em 3 colunas, com alvos de 44 px e nada cortado: ${JSON.stringify(grade)}`);
+    }
+  }
   await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
 
   // ---- I-67: "Só a minha voz" é um cartão do acordeão do player. O modo (Destacar | Desligado | Omitir) fica sempre à vista na linha do título (fora do <details>, para não pôr botão dentro do <summary>);
