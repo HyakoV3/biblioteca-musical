@@ -800,9 +800,9 @@ async function principal() {
   const estreitoModal = await av(`(() => { const r = document.querySelector('#painel-ouvir .ajustes-subida')?.getBoundingClientRect(); return { rolagem: document.documentElement.scrollWidth - document.documentElement.clientWidth, esq: r?.left ?? -1, dir: r ? window.innerWidth - r.right : -1, interna: (() => { const d = document.querySelector('#painel-ouvir dialog[open]'); return d ? d.scrollWidth - d.clientWidth : -1; })() }; })()`);
   await av("document.querySelector('#painel-ouvir dialog .fechar').click(); 1");
   await dormir(300);
-  const foco = await av("document.activeElement?.classList.contains('resumo-subida') ?? false");
+  const focoResumo = await av("document.activeElement?.classList.contains('resumo-subida') ?? false");
   const estreito = await av(`(() => { const r = document.querySelector('#painel-ouvir .linha-subida')?.getBoundingClientRect(); return { rolagem: document.documentElement.scrollWidth - document.documentElement.clientWidth, esq: r?.left ?? -1, dir: r ? window.innerWidth - r.right : -1, modalAberta: !!document.querySelector('#painel-ouvir dialog[open]'), modal: estreitoModal }; })()`.replace("modal: estreitoModal", "modal: " + JSON.stringify(estreitoModal)));
-  confere(foco === true && estreito.modalAberta === false, `I-66: Fechar fecha a modal e o foco volta ao botão de resumo: ${JSON.stringify({ foco, estreito })}`);
+  confere(focoResumo === true && estreito.modalAberta === false, `I-66: Fechar fecha a modal e o foco volta ao botão de resumo: ${JSON.stringify({ focoResumo, estreito })}`);
   await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
   await dormir(300);
   confere(estreito.esq >= 0 && estreito.dir >= 0 && estreito.rolagem <= 0 && estreito.modal.interna <= 0 && estreito.modal.esq >= 0 && estreito.modal.dir >= 0, `I-66: a 320 px a linha do card e a modal com os ajustes cabem sem rolagem horizontal: ${JSON.stringify(estreito)}`);
