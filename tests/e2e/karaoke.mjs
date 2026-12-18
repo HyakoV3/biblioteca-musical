@@ -1361,7 +1361,7 @@ async function principal() {
   // Desligado lembra a voz: o botão segue com o T, e Destacar volta a ela sem abrir a modal.
   await clicarOpcao('desligado');
   const soloDesligou = await estadoSolo();
-  confere(soloDesligou.marcado === 'desligado' && soloDesligou.botao.replace(/\s/g, '') === 'T›' && /Todas as vozes/.test(soloDesligou.regiao ?? '') && JSON.parse(soloDesligou.salvo ?? '[]').length === 0, `Só a minha voz: "Desligado" volta a todas as vozes e lembra a voz (T): ${JSON.stringify(soloDesligou)}`);
+  confere(soloDesligou.marcado === 'desligado' && soloDesligou.botao.replace(/\s/g, '') === 'T›' && /Todas as vozes/.test(soloDesligou.regiao ?? '') && JSON.parse(soloDesligou.salvo ?? '[]')[0]?.a === false, `Só a minha voz: "Desligado" volta a todas as vozes e lembra a voz (T): ${JSON.stringify(soloDesligou)}`);
   // Fechar o app e abrir de novo (a página nova zera tudo o que está só na memória): "Desligado" segue lembrando a voz, e Destacar volta a ela sem modal.
   confere(await abrirHino(999), "hino 999 recarregado (Desligado, com a voz lembrada)");
   await av("document.getElementById('aba-ouvir').click(); 1");
