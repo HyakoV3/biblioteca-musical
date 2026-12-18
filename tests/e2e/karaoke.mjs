@@ -668,19 +668,19 @@ async function principal() {
     const b = document.querySelector('#painel-ouvir .laco');
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const r = b?.getBoundingClientRect();
-    return { existe: !!b, estado: b?.dataset.estado ?? null, nome: b?.getAttribute('aria-label') ?? null, texto: b?.textContent.trim() ?? null,
+    return { existe: !!b, estado: b?.dataset.estado ?? null, nome: b?.getAttribute('aria-label') ?? null, texto: b?.textContent.trim() ?? null, titulo: b?.getAttribute("title") ?? null,
       alvo: r ? Math.min(r.width, r.height) / rem : 0, aviso: document.querySelector('#painel-ouvir .aviso-laco')?.textContent ?? null,
       barra: document.querySelector('#painel-ouvir .busca-entrada')?.getAttribute('aria-valuetext') ?? null, faixa: !!document.querySelector('#painel-ouvir .faixa-laco') };
   })()`);
   const tocarLaco = () => av("document.querySelector('#painel-ouvir .laco')?.click(); 1");
   let l = await laco();
-  confere(l.existe && l.estado === "inicio" && l.texto === "Mark start" && l.alvo >= 2.75 - 0.01 && !l.faixa, `I-16: o botão do laço aparece no player como "Mark start", com alvo >= 2.75rem: ${JSON.stringify(l)}`);
+  confere(l.existe && l.estado === "inicio" && l.texto === "" && l.titulo === "Mark start" && l.alvo >= 2.75 - 0.01 && !l.faixa, `I-16: o botão do laço aparece no player como "Mark start", com alvo >= 2.75rem: ${JSON.stringify(l)}`);
   confere(await buscar("#painel-ouvir .busca-entrada", 2), "I-16: barra levada a 0:02 (pausado)");
   await dormir(500);
   await tocarLaco();
   await dormir(300);
   l = await laco();
-  confere(l.estado === "fim" && l.texto === "Mark end" && /0:02/.test(l.nome ?? "") && /0:02/.test(l.aviso ?? ""), `I-16: marcado o início, o botão passa a "Mark end" e avisa o início: ${JSON.stringify(l)}`);
+  confere(l.estado === "fim" && l.texto === "" && l.titulo === "Mark end" && /0:02/.test(l.nome ?? "") && /0:02/.test(l.aviso ?? ""), `I-16: marcado o início, o botão passa a "Mark end" e avisa o início: ${JSON.stringify(l)}`);
   // Fim antes do início: não liga, avisa e fica em "Mark end".
   confere(await buscar("#painel-ouvir .busca-entrada", 1), "I-16: barra levada a 0:01 (antes do início)");
   await dormir(500);
@@ -694,7 +694,7 @@ async function principal() {
   await tocarLaco();
   await dormir(500);
   l = await laco();
-  confere(l.estado === "desligar" && l.texto === "Turn off repeat" && /0:02 to 0:04/.test(l.nome ?? "") && /0:02 to 0:04/.test(l.aviso ?? ""), `I-16: marcado o fim, liga de 0:02 a 0:04 (ajustado ao compasso) e o botão passa a "Turn off repeat": ${JSON.stringify(l)}`);
+  confere(l.estado === "desligar" && l.texto === "" && l.titulo === "Turn off repeat" && /0:02 to 0:04/.test(l.nome ?? "") && /0:02 to 0:04/.test(l.aviso ?? ""), `I-16: marcado o fim, liga de 0:02 a 0:04 (ajustado ao compasso) e o botão passa a "Turn off repeat": ${JSON.stringify(l)}`);
   confere(l.faixa && /repeating from 0:02 to 0:04/.test(l.barra ?? ""), `I-16: a barra do player desenha a faixa e diz "repeating from 0:02 to 0:04": ${JSON.stringify(l)}`);
   // Tocando, na aba Letra: a sílaba acesa vai "mi" → "fa" → "mi" → "fa" (estrofe 1) e a barra nunca passa de 0:04.
   await av("document.getElementById('aba-letra').click(); 1");
