@@ -478,6 +478,8 @@ export const pt = {
   "hino.final": "Final",
   "ajustes.titulo": "Ajustes",
   "ajustes.idioma": "Idioma da interface",
+  "ajustes.idioma_automatico": "Automático (segue o aparelho)",
+  "ajustes.idioma_resumo_auto": "Automático · {idioma}",
   "ajustes.notas_oitavas": "Notas e oitavas",
   "ajustes.notas": "Nomes das notas",
   "ajustes.notas_auto": "O Automático segue o idioma da interface: sílabas em português e espanhol, letras em inglês.",

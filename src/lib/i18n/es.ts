@@ -478,6 +478,8 @@ export const es: Dicionario = {
   "hino.final": "Final",
   "ajustes.titulo": "Ajustes",
   "ajustes.idioma": "Idioma de la interfaz",
+  "ajustes.idioma_automatico": "Automático (sigue el dispositivo)",
+  "ajustes.idioma_resumo_auto": "Automático · {idioma}",
   "ajustes.notas_oitavas": "Notas y octavas",
   "ajustes.notas": "Nombres de las notas",
   "ajustes.notas_auto": "El Automático sigue el idioma de la interfaz: sílabas en portugués y español, letras en inglés.",

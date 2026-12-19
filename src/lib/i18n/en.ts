@@ -478,6 +478,8 @@ export const en: Dicionario = {
   "hino.final": "Ending",
   "ajustes.titulo": "Settings",
   "ajustes.idioma": "Interface language",
+  "ajustes.idioma_automatico": "Automatic (follows the device)",
+  "ajustes.idioma_resumo_auto": "Automatic · {idioma}",
   "ajustes.notas_oitavas": "Notes and octaves",
   "ajustes.notas": "Note names",
   "ajustes.notas_auto": "Automatic follows the interface language: syllables in Portuguese and Spanish, letters in English.",
