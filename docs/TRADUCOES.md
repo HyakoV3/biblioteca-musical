@@ -1,7 +1,8 @@
 # Traduções (idiomas da interface)
 
 A interface está em **português** (referência), **espanhol** e **inglês**. O idioma inicial segue o
-idioma do aparelho (se for um dos disponíveis) e a escolha do usuário fica salva no aparelho.
+idioma do aparelho (se for um dos disponíveis; **se não for, o app abre em inglês**) e a escolha do usuário fica salva no aparelho.
+Em Ajustes, **"Automático"** apaga a escolha salva e volta a seguir o aparelho.
 
 ## Adicionar um idioma
 

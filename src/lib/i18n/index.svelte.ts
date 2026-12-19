@@ -35,15 +35,25 @@ const SUFIXOS: Record<Intl.LDMLPluralRule, string> = {
 
 const ehIdioma = (x: unknown): x is Idioma => typeof x === "string" && Object.hasOwn(IDIOMAS, x);
 
-function inicial(): Idioma {
+/** O idioma que a pessoa escolheu em Ajustes (guardado no aparelho), ou `null` se nunca escolheu (ou apagou a escolha: "Automático"). */
+function salvo(): Idioma | null {
   try {
-    const salvo = localStorage.getItem(CHAVE);
-    if (ehIdioma(salvo)) return salvo;
+    const v = localStorage.getItem(CHAVE);
+    if (ehIdioma(v)) return v;
   } catch {
-    /* sem armazenamento: usa o idioma do sistema */
+    /* sem armazenamento: vale o idioma do sistema */
   }
-  const sistema = (typeof navigator !== "undefined" ? navigator.language : "pt").slice(0, 2).toLowerCase();
-  return ehIdioma(sistema) ? sistema : "pt";
+  return null;
+}
+
+/** O idioma do aparelho, se for um dos disponíveis; senão o inglês (decidido em 2026-12-18: quem não vem em pt, es nem en recebe inglês). */
+function doSistema(): Idioma {
+  const sistema = (typeof navigator !== "undefined" ? navigator.language : "en").slice(0, 2).toLowerCase();
+  return ehIdioma(sistema) ? sistema : "en";
+}
+
+function inicial(): Idioma {
+  return salvo() ?? doSistema();
 }
 
 /** Os valores que entram nos `{nome}` de um texto. */
@@ -56,11 +66,15 @@ function preencher(texto: string, params?: Parametros): string {
 }
 
 let atual = $state<Idioma>(inicial());
+/** `true` enquanto o idioma segue o do aparelho (nada foi escolhido em Ajustes, ou a pessoa voltou a "Automático"). */
+let automatico = $state<boolean>(salvo() === null);
 // Os dicionários já carregados. `$state.raw`: trocado inteiro a cada carga, e `t()` relê ao carregar (o texto passa do português ao idioma certo).
 let carregados = $state.raw<Partial<Record<Idioma, Dicionario>>>({ pt });
 const emCarga = new Map<Idioma, Promise<boolean>>();
+/** Um pedido de troca de idioma (`auto`: seguir o aparelho). */
+type Pedido = { id: Idioma; auto: boolean };
 /** A última troca de idioma pedida em Ajustes: uma carga lenta de uma escolha antiga não pode sobrescrever a escolha mais nova. */
-let ultimaEscolha: Idioma | null = null;
+let ultimaEscolha: Pedido | null = null;
 
 /** Registra o dicionário que chegou. */
 function guardarDicionario(id: Idioma, dic: Dicionario): true {
@@ -73,15 +87,23 @@ function avisarFalhaDeCarga(id: Idioma, e: unknown): false {
   return false;
 }
 
-/** Depois da carga: vale a escolha se o dicionário veio e ninguém escolheu outro idioma no meio; a preferência é salva (se o armazenamento deixar). */
-function aplicarIdioma(v: Idioma, ok: boolean): void {
-  if (!ok || ultimaEscolha !== v) return;
-  atual = v;
+/** Depois da carga: vale o pedido se o dicionário veio e ninguém pediu outra coisa no meio; a escolha é salva (ou apagada, em "Automático") se o armazenamento deixar. */
+function aplicarIdioma(pedido: Pedido, ok: boolean): void {
+  if (!ok || ultimaEscolha !== pedido) return;
+  atual = pedido.id;
+  automatico = pedido.auto;
   try {
-    localStorage.setItem(CHAVE, v);
+    if (pedido.auto) localStorage.removeItem(CHAVE);
+    else localStorage.setItem(CHAVE, pedido.id);
   } catch {
     /* preferência não salva */
   }
+}
+
+/** Pede a troca e a aplica quando o dicionário chegar. */
+function pedir(pedido: Pedido): void {
+  ultimaEscolha = pedido;
+  void carregarIdioma(pedido.id).then((ok) => aplicarIdioma(pedido, ok));
 }
 
 /**
@@ -117,8 +139,15 @@ export const i18n = {
    * se ele não vier, o idioma não muda nem é salvo; e só vale a ÚLTIMA escolha (uma carga lenta de uma escolha antiga é descartada).
    */
   set idioma(v: Idioma) {
-    ultimaEscolha = v;
-    void carregarIdioma(v).then((ok) => aplicarIdioma(v, ok));
+    pedir({ id: v, auto: false });
+  },
+  /** `true` se o idioma segue o do aparelho (nada escolhido em Ajustes). */
+  get automatico(): boolean {
+    return automatico;
+  },
+  /** Volta a seguir o idioma do aparelho ("Automático"): apaga a escolha salva. Vale as mesmas regras de carga de uma troca comum. */
+  seguirAparelho(): void {
+    pedir({ id: doSistema(), auto: true });
   },
   /** Texto na língua atual; `{nome}` é substituído pelos parâmetros. Falta de chave cai no português. */
   t(chave: Chave, params?: Parametros): string {
