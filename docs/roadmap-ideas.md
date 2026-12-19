@@ -902,7 +902,7 @@ Hoje quem instala o app cai na lista de hinos e precisa descobrir sozinho, em Aj
 - **Status:** anotada, **pesquisa feita em 2026-12-18** (12 agentes de pesquisa na web, só leitura, nada baixado nem copiado). Sem decisão e sem código.
 - **Origem:** o responsável, 2026-12-18: depois da triagem das melodias da Harpa (adendo da [I-64](ideia-dominio-publico.md)), "procurar e categorizar músicas antigas que já estão em domínio público" e ver o que há na internet. Complementa a **I-64** (Harpa e CCB) e a **I-63** (biblioteca de várias obras).
 - **Prioridade:** a definir.
-- **Relatórios de apoio** (fora do repositório, na máquina do responsável): `auxiliar/dominio-publico/01` a `12-*.md`, um por tema. **Cada fato abaixo é do relatório do tema; o que o agente não conseguiu abrir ou veio de memória está marcado "a conferir".** Não é parecer jurídico.
+- **Relatórios de apoio:** [`dominio-publico/`](dominio-publico/README.md) (`01` a `12-*.md`, um por tema, mais a triagem da Harpa), com o índice e **todas as perguntas em aberto** dos agentes reunidas. **Cada fato abaixo é do relatório do tema; o que o agente não conseguiu abrir ou veio de memória está marcado "a conferir".** Não é parecer jurídico.
 
 ### O problema
 O app só pode distribuir obra com **letra, tradução, melodia, arranjo e edição digital** livres. Hoje só o pacote de exemplo tem essa prova completa. Para crescer (e para a I-63) é preciso saber **onde há música realmente livre, em que formato e em que língua**, e separar o que serve do que é armadilha.

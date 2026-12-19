@@ -138,7 +138,7 @@
 
 ### Adendo (2026-12-18): triagem das melodias da Harpa (30 hinos), cruzada com o pacote-piloto
 
-Um subagente fez, em 2026-12-18 e **só lendo a web** (nada baixado, nenhuma letra ou partitura copiada), uma triagem das **melodias** da Harpa, o outro lado do levantamento acima, que olhou as **letras**. Os arquivos de apoio (`LEIAME.md` e `triagem.csv`, 30 hinos) ficam **fora do repositório**, em `auxiliar/harpa-triagem/` na máquina do responsável.
+Um subagente fez, em 2026-12-18 e **só lendo a web** (nada baixado, nenhuma letra ou partitura copiada), uma triagem das **melodias** da Harpa, o outro lado do levantamento acima, que olhou as **letras**. Os arquivos de apoio (`LEIAME.md` e `triagem.csv`, 30 hinos) estão em [`dominio-publico/harpa-triagem/`](dominio-publico/harpa-triagem/LEIAME.md).
 
 **Resultado em números**
 - **640 hinos** numerados na edição atual (lista do blog brasilevangelico, conferida com o Hymnary.org HC1999 e a Wikipédia). A loja da CPAD fala em **636 "com música"**: hipótese, não confirmada, de que os **637 a 640 são cívicos** (Bandeira, Nacional, Independência, Proclamação). Perguntar à CPAD.
