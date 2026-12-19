@@ -29,7 +29,7 @@ export class FakeCtx {
     return { connect: (x: unknown) => x, disconnect() {} };
   }
   private param() {
-    return { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, setTargetAtTime() {} };
+    return { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} };
   }
   createDynamicsCompressor() {
     return this.no();

@@ -144,3 +144,22 @@ export function salvarFiltroDeRuido(filtro: FiltroDeRuido) {
   }
 }
 
+
+const CHAVE_CONTAGEM = "prefs.contagem-de-entrada";
+
+/** Contar "1, 2, 3, 4" (cliques) antes de o hino começar? Padrão: desligado. */
+export function lerContagem(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_CONTAGEM) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function salvarContagem(ligada: boolean) {
+  try {
+    localStorage.setItem(CHAVE_CONTAGEM, ligada ? "1" : "0");
+  } catch {
+    /* sem armazenamento: vale só nesta sessão */
+  }
+}

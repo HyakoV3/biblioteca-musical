@@ -6,7 +6,8 @@
   import { i18n } from "#lib/i18n/index.svelte";
   import VozesLetras from "#lib/VozesLetras.svelte";
   import { ORGAOS, PADRAO, instrumentosDaVoz, tipoDaVoz } from "./instrumentos";
-  import { lerCartoes, salvarCartoes, salvarVozes } from "./preferencias";
+  import { lerCartoes, lerContagem, salvarCartoes, salvarContagem, salvarVozes } from "./preferencias";
+  import Interruptor from "./Interruptor.svelte";
   import Cartao from "./Cartao.svelte";
   import ControleAndamento from "./ControleAndamento.svelte";
   import { ehRealista, sinteticoEquivalente } from "./realista";
@@ -128,6 +129,8 @@
   // svelte-ignore state_referenced_locally
   const comSolo = hino.vozes.length > 1;
   const cartoes = $state(lerCartoes());
+  // I-68: a contagem de entrada (cliques antes de o hino começar). Vale para todos os hinos e é lida ao dar Play.
+  let contagem = $state(lerContagem());
   $effect(() => {
     salvarCartoes({ ajustes: cartoes.ajustes, vozes: cartoes.vozes, instrumentos: cartoes.instrumentos });
   });
@@ -269,6 +272,12 @@
         />
       </div>
 
+      <label class="passo-linha linha-entre contagem">
+        <span class="rotulo">{t("player.contagem")}</span>
+        <Interruptor ligado={contagem} aoMudar={(v) => { contagem = v; salvarContagem(v); }} />
+      </label>
+      <p class="ajuda-contagem">{t("player.contagem_ajuda")}</p>
+
       <button class="botao secundario" disabled={!editavel} onclick={restaurarPadrao}>{t("player.restaurar_padrao")}</button>
   </Cartao>
 
@@ -395,6 +404,8 @@
   .tempos { flex: 1; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; color: var(--suave); font-variant-numeric: tabular-nums; }
 
   .rotulo { font-size: 0.95rem; }
+  .contagem { min-height: 2.75rem; cursor: pointer; }
+  .ajuda-contagem { margin: 0; font-size: 0.85rem; color: var(--suave); }
   /* Andamento: rótulo em cima e os cinco itens (−5 −1 valor +1 +5) repartindo a largura toda. Botões de texto. */
   .passo-linha.empilhado { flex-wrap: wrap; }
   /* Botões compactos ("▶ Intro", "▶ 1ª", "▶ 3ª ⚑") que dividem a linha inteira. O que toca fica em destaque. */

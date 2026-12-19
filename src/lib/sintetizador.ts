@@ -3,6 +3,7 @@
 // Pausar suspende o relógio do AudioContext: as notas já agendadas retomam do ponto certo.
 // Para mudar instrumento, andamento ou tom no meio do hino, `tocar` reagenda tudo a partir de uma posição em batidas.
 import { agendarVozes, calarFontes, carregarGravados, montarCadeia } from "./sintetizadorApoio";
+import { soarClique } from "./metronomoClique";
 import { RelogioDoSintetizador, type Partida } from "./sintetizadorContexto";
 import type { Cena, Nota, Opcoes, Voz } from "./agendamento";
 import type { InstrumentoGravado } from "./gravados";
@@ -43,13 +44,21 @@ export class Sintetizador extends RelogioDoSintetizador {
     this.base = aPartirDe * seg;
     const reais = await carregarGravados(this.reais, ctx, { vozes, opcoes, ganhos, limite });
     this.origensAtuais = reais.map((r) => (r ? "gravado" : "sintetizado"));
-    this.inicio = ctx.currentTime + ATRASO_INICIAL;
+    const contagem = Math.max(0, Math.floor(partida.contagem ?? 0));
+    const comeco = ctx.currentTime + ATRASO_INICIAL;
+    this.contar(ctx, { comeco, seg, n: contagem });
+    this.inicio = comeco + contagem * seg; // `decorrido()` fica em 0 durante a contagem: a barra e o karaokê esperam
     const cena: Cena = { ctx, opcoes, aPartirDe, seg, inicio: this.inicio, ondas: this.ondas };
     this.cena = cena;
     this.reaisDaCena = reais;
 
     const fim = agendarVozes({ cena, vozes, reais, ganhos, registro: { fontes: this.fontes, reaisAtivos: this.reaisAtivos } });
     return this.base + fim;
+  }
+
+  /** I-68: `n` cliques, um por batida, antes do hino, no mesmo relógio dele. Entram em `fontes`: Parar os cala junto. */
+  private contar(ctx: AudioContext, { comeco, seg, n }: { comeco: number; seg: number; n: number }): void {
+    for (let i = 0; i < n; i++) this.fontes.push(soarClique({ ctx, c: { tempo: comeco + i * seg, indice: i, n: i + 1 }, compasso: n }).osc);
   }
 
   /**

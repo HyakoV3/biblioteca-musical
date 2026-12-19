@@ -698,6 +698,8 @@ export const pt = {
   "audio.subida_fechar": "Fechar",
   "audio.subida_leitura": "volta {volta} · {percentual}%",
   "audio.subida_aviso": "Repetição a {percentual}% do andamento escolhido.",
+  "player.contagem": "Contagem antes de tocar",
+  "player.contagem_ajuda": "Alguns cliques no andamento do hino, um compasso, antes de o som entrar. Só ao dar Play do começo: não vale ao continuar de uma pausa nem no laço.",
   "player.andamento_rotulo": "Andamento",
   "player.bpm": "{n} bpm",
   "player.diminuir": "Diminuir {item}",

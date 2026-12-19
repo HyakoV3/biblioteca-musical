@@ -698,6 +698,8 @@ export const en: Dicionario = {
   "audio.subida_fechar": "Close",
   "audio.subida_leitura": "lap {volta} · {percentual}%",
   "audio.subida_aviso": "Repeating at {percentual}% of the chosen tempo.",
+  "player.contagem": "Count-in before playing",
+  "player.contagem_ajuda": "A few clicks at the hymn's tempo, one bar, before the sound starts. Only when you press Play from the start: not when resuming from a pause or in a loop.",
   "player.andamento_rotulo": "Tempo",
   "player.bpm": "{n} bpm",
   "player.diminuir": "Decrease {item}",

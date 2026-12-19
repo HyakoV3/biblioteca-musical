@@ -10,6 +10,8 @@ export type Partida = {
   aPartirDe?: number;
   /** O relógio está suspenso (pausa): agenda sem retomar; quem chamou retoma depois com `continuar()`. */
   pausado?: boolean;
+  /** I-68: quantos cliques contar antes de o hino entrar (0 ou ausente: nenhum). Valem só em `tocar` do começo de uma parte, não ao reagendar. */
+  contagem?: number;
 };
 
 /** A chave do que vale agora: a saída e o modo de áudio, mais o nível de qualidade do som, SEM sufixo no Alto (a chave de quem o usa fica igual à de sempre, e o contexto não se refaz à toa). */
