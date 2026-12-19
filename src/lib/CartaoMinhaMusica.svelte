@@ -3,6 +3,7 @@
   import Segmentado from "./Segmentado.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { escolherMeuTom, limparMeuTom } from "./meuTom";
+  import { reproducao } from "./reproducao.svelte";
   import { escolhaDoTom } from "./partituras/escolha.svelte";
   import { TONS, ehTom } from "./partituras/tipos";
   import { TIPOS_DE_VOZ, ehModoPadrao, ehTipoDeVoz, gravarPadrao, lerPadrao, type ModoPadrao, type SoloPadrao } from "./soloPadrao";
@@ -29,11 +30,13 @@
   function mudarVoz(v: string) {
     padrao = ehTipoDeVoz(v) ? { voz: v, modo: padrao?.modo ?? "desligado" } : null;
     gravarPadrao(padrao);
+    reproducao.reaplicarPadraoDeVoz();
   }
   function mudarModo(modo: ModoPadrao) {
     if (!padrao || !ehModoPadrao(modo)) return;
     padrao = { ...padrao, modo };
     gravarPadrao(padrao);
+    reproducao.reaplicarPadraoDeVoz();
   }
 </script>
 

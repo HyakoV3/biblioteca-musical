@@ -8,11 +8,13 @@
   import { i18n } from "./i18n/index.svelte";
   import { traduzirErroDoDownload } from "./erros";
   import { formatarMB } from "./sons/formato";
-  import { escolherMeuTom } from "./meuTom";
+  import { escolherMeuTom, limparMeuTom } from "./meuTom";
   import { escolhaDoTom } from "./partituras/escolha.svelte";
   import { partituras } from "./partituras/partituras.svelte";
   import { TONS, type Tom } from "./partituras/tipos";
   import { TIPOS_DE_VOZ, gravarPadrao, lerPadrao, type SoloPadrao } from "./soloPadrao";
+  import { reproducao } from "./reproducao.svelte";
+  import { tick } from "svelte";
   import type { TipoVoz } from "./instrumentos";
 
   // I-71, a tela de primeiro uso: com só o pacote de exemplo e um hinário para baixar, três passos curtos (todos podem ser pulados com "Agora não"):
@@ -33,7 +35,8 @@
   const aberto = $derived(rodando || passo === "fim" || deveAvisar(biblioteca.pacote, hinario.disponivel, dispensado));
   const lojaDoTom = $derived(tomEscolhido ? partituras.de(tomEscolhido) : undefined);
   const baixandoHinario = $derived(["baixando", "conferindo", "instalando"].includes(hinario.andamento.fase));
-  const andamento = $derived(baixandoHinario || !lojaDoTom ? hinario.andamento : lojaDoTom.andamento);
+  // O erro do hinário aparece mesmo com tom escolhido: só passa a valer o andamento das partituras quando o hinário não está baixando nem deu erro.
+  const andamento = $derived(baixandoHinario || hinario.andamento.fase === "erro" || !lojaDoTom ? hinario.andamento : lojaDoTom.andamento);
   const ocupado = $derived(rodando || baixandoHinario || instalando.ocupado);
   const tamanho = (bytes: number) => formatarMB(bytes, i18n.idioma);
 
@@ -53,16 +56,28 @@
     passo = "tom";
   }
 
+  /** O título do passo de agora: recebe o foco a cada troca de passo (o botão que tinha o foco some com o passo, e o leitor de tela precisa ouvir a pergunta nova). */
+  let titulo = $state<HTMLElement | null>(null);
+  async function irPara(novo: Passo) {
+    passo = novo;
+    await tick();
+    titulo?.focus();
+  }
+
   function irParaVoz() {
     if (tomEscolhido) escolherMeuTom(tomEscolhido);
-    passo = "voz";
+    else limparMeuTom(); // "Ainda não sei" também desfaz um tom que já tinha sido gravado (voltou e mudou de ideia)
+    void irPara("voz");
   }
 
   function irParaBaixar() {
     const atual = lerPadrao();
     const novo: SoloPadrao | null = vozEscolhida ? { voz: vozEscolhida, modo: atual?.modo ?? "desligado" } : null;
-    if (novo || atual) gravarPadrao(novo);
-    passo = "baixar";
+    if (novo || atual) {
+      gravarPadrao(novo);
+      reproducao.reaplicarPadraoDeVoz(); // hinos já abertos nesta sessão e sem memória própria passam a valer o novo padrão
+    }
+    void irPara("baixar");
   }
 
   /** Baixa o hinário e, se deu certo e há tom escolhido, as partituras desse tom; no fim, mostra o resultado (a janela fica aberta até lá). */
@@ -80,7 +95,7 @@
       }
       dispensarAviso();
       dispensado = true;
-      passo = "fim";
+      void irPara("fim");
     } finally {
       rodando = false;
     }
@@ -100,7 +115,7 @@
   {#if passo !== "fim"}<p class="meta passo">{t("primeirouso.passo", { n: passoNumero, total: 3 })}</p>{/if}
 
   {#if passo === "tom"}
-    <h2 id="primeiro-uso-titulo">{t("primeirouso.tom_titulo")}</h2>
+    <h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t("primeirouso.tom_titulo")}</h2>
     <p>{t("primeirouso.tom_ajuda")}</p>
     <fieldset class="opcoes">
       <legend class="so-leitor">{t("primeirouso.tom_titulo")}</legend>
@@ -121,7 +136,7 @@
       <button class="botao primario" id="primeiro-uso-continuar" onclick={irParaVoz}>{t("primeirouso.continuar")}</button>
     </div>
   {:else if passo === "voz"}
-    <h2 id="primeiro-uso-titulo">{t("primeirouso.voz_titulo")}</h2>
+    <h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t("primeirouso.voz_titulo")}</h2>
     <p>{t("primeirouso.voz_ajuda")}</p>
     <fieldset class="opcoes">
       <legend class="so-leitor">{t("primeirouso.voz_titulo")}</legend>
@@ -137,11 +152,11 @@
       </label>
     </fieldset>
     <div class="acoes">
-      <button class="botao" onclick={() => (passo = "tom")}>{t("primeirouso.voltar")}</button>
+      <button class="botao" onclick={() => void irPara("tom")}>{t("primeirouso.voltar")}</button>
       <button class="botao primario" id="primeiro-uso-continuar" onclick={irParaBaixar}>{t("primeirouso.continuar")}</button>
     </div>
   {:else if passo === "baixar"}
-    <h2 id="primeiro-uso-titulo">{t("hinario.aviso_titulo")}</h2>
+    <h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t("hinario.aviso_titulo")}</h2>
     {#if tomEscolhido && lojaDoTom}
       <p>{t("primeirouso.baixar_com_tom", { hinario: tamanho(hinario.bytes), tom: nomeDoTom(tomEscolhido), partituras: tamanho(lojaDoTom.bytes), total: tamanho(hinario.bytes + lojaDoTom.bytes) })}</p>
     {:else}
@@ -166,7 +181,7 @@
       </button>
     </div>
   {:else}
-    <h2 id="primeiro-uso-titulo">{t("primeirouso.pronto_titulo")}</h2>
+    <h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t("primeirouso.pronto_titulo")}</h2>
     <p role="status">{partiturasFalharam || !tomEscolhido ? (tomEscolhido ? t("primeirouso.pronto_so_hinario") : t("primeirouso.pronto_sem_tom")) : t("primeirouso.pronto_texto", { tom: nomeDoTom(tomEscolhido) })}</p>
     <div class="acoes">
       <button class="botao primario" id="primeiro-uso-fechar" onclick={fechar}>{t("primeirouso.fechar")}</button>
@@ -176,6 +191,7 @@
 
 <style>
   h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
+  h2:focus { outline: none; }
   p { margin: 0 0 0.75rem; }
   .passo { margin-bottom: 0.25rem; }
   progress { width: 100%; height: 0.625rem; accent-color: var(--acento); margin-bottom: 0.5rem; }
