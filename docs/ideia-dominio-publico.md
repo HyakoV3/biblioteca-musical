@@ -160,7 +160,7 @@ Um subagente fez, em 2026-12-18 e **só lendo a web** (nada baixado, nenhuma let
 4. **Hinos cívicos (638 e 640):** melodia e letra originais brasileiras, de autores mortos até 1934; verificar também a Lei 5.700/1971 (símbolos nacionais).
 5. **Partitura livre em formato editável é bem menos que a melodia livre.** A maioria dos acervos tem só MIDI ou PDF; LilyPond, ABC e MusicXML existem para hinos clássicos no Mutopia, no Open Hymnal (espelho em github.com/mzealey/openhymnal) e no CPDL. Em geral será **transcrição própria** a partir de edição PD (o conversor lê MuseScore).
 
-**Limitações:** nenhuma fonte pública traz a melodia (tune) de cada hino da Harpa (o Hymnary.org deixa a coluna vazia); a correspondência "melodia da Harpa = melodia do original" é **suposta** na maioria dos casos; não se viu o livro impresso; não se pesquisou o óbito de Macalão-mais-tradutores além do que a I-64 já tem; as URLs de partitura no CSV são **buscas**, não links verificados.
+**Limitações:** nenhuma fonte pública traz a melodia (tune) de cada hino da Harpa (o Hymnary.org deixa a coluna vazia); a correspondência "melodia da Harpa = melodia do original" é **suposta** na maioria dos casos; não se viu o livro impresso; a triagem não pesquisou o óbito dos tradutores (Macalão, Nyström, Rocha e outros) além do que a I-64 já tem; as URLs de partitura no CSV são **buscas**, não links verificados.
 
 **Próximos passos (propostos, o responsável decide)**
 1. **Conferir no livro impresso** a melodia, a tonalidade e o compasso dos 6 candidatos do piloto (15, 19, 27, 33, 41, 55).
