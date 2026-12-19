@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.2.0] (2026-12-19)
+
+### Mudanças
+
+#### Novidades
+
+* tela de primeiro uso, Meu tom e minha voz e voz padrão do Só a minha voz (I-71) (#708)
+* opção Automático em Ajustes e inglês como reserva (I-71) (#707)
+
+#### Correções
+
+* a busca fixa sobe 1 px por baixo da barra, sem a fresta por onde os hinos apareciam (#706)
+
+#### Documentação
+
+* relatórios da pesquisa de domínio público (12 temas e a triagem da Harpa), com as perguntas em aberto reunidas (#705)
+* I-72, acervo de domínio público (síntese de 12 pesquisas) (#704)
+* I-64, adendo com a triagem das melodias da Harpa (#703)
+
+<!-- tezcat: bibliotecamusical v1.2.0 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ⚠️ **SRP** (Single Responsibility Principle) — 2 aviso(s).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ⚠️ **Clean Code** (tamanho, nesting, parâmetros) — 2 aviso(s).
+
+* 🟢 Score médio **99.8/100** — 893/893 classe(s) aprovada(s).
+
 ## [1.1.0] (2026-12-18)
 
 ### Mudanças
