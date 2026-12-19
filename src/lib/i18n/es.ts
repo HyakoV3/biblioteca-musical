@@ -698,6 +698,8 @@ export const es: Dicionario = {
   "audio.subida_fechar": "Cerrar",
   "audio.subida_leitura": "vuelta {volta} · {percentual}%",
   "audio.subida_aviso": "Repetición al {percentual}% del tempo elegido.",
+  "player.contagem": "Cuenta previa antes de tocar",
+  "player.contagem_ajuda": "Unos clics al tempo del himno, un compás, antes de que entre el sonido. Solo al dar Play desde el principio: no al continuar tras una pausa ni en el bucle.",
   "player.andamento_rotulo": "Tempo",
   "player.bpm": "{n} bpm",
   "player.diminuir": "Disminuir {item}",
