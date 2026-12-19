@@ -109,7 +109,8 @@
     const barra = document.querySelector("header.barra");
     const alvo = buscaEl;
     if (!barra || !alvo) return;
-    const medir = () => alvo.style.setProperty("top", `${(barra as HTMLElement).offsetHeight}px`);
+    // A altura vem fracionada (`getBoundingClientRect`, não o `offsetHeight` arredondado) e a busca sobe 1 px por baixo da barra (que tem `z-index` maior): sem isso sobrava uma fresta de 1 px entre as duas, por onde o texto dos hinos aparecia.
+    const medir = () => alvo.style.setProperty("top", `${Math.max(0, barra.getBoundingClientRect().height - 1)}px`);
     medir();
     if (typeof ResizeObserver === "undefined") return;
     const olho = new ResizeObserver(medir);
