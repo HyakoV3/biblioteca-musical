@@ -98,10 +98,24 @@
     }
     const css = getComputedStyle(document.documentElement);
     const embaixo = (parseFloat(css.getPropertyValue("--altura-navegacao")) || 0) + (parseFloat(css.getPropertyValue("--altura-miniplayer")) || 0);
-    const topo = document.querySelector("header.barra")?.getBoundingClientRect().bottom ?? 0;
+    // A busca fixa fica logo abaixo da barra: o que passa por baixo dela também conta como fora da tela.
+    const topo = (buscaEl ?? document.querySelector("header.barra"))?.getBoundingClientRect().bottom ?? 0;
     const r = linha.getBoundingClientRect();
     mostrarContinuar = r.top < topo || r.bottom > window.innerHeight - embaixo;
   }
+  // A busca fica fixa no topo da lista (os hinos passam por baixo dela): `top` = altura da barra, que também é fixa e muda com a fonte do sistema e com a área do recorte da tela.
+  let buscaEl: HTMLElement | undefined = $state();
+  $effect(() => {
+    const barra = document.querySelector("header.barra");
+    const alvo = buscaEl;
+    if (!barra || !alvo) return;
+    const medir = () => alvo.style.setProperty("top", `${(barra as HTMLElement).offsetHeight}px`);
+    medir();
+    if (typeof ResizeObserver === "undefined") return;
+    const olho = new ResizeObserver(medir);
+    olho.observe(barra);
+    return () => olho.disconnect();
+  });
   $effect(() => {
     void resultados;
     void ultimo;
@@ -147,7 +161,7 @@
   {:else if !biblioteca.pacote}
     <Estado tipo="carregando" texto={t("carregando")} />
   {:else}
-    <div class="busca">
+    <div class="busca" bind:this={buscaEl}>
       <input
         type="search"
         inputmode="search"
@@ -241,7 +255,8 @@
 />
 
 <style>
-  .busca { position: relative; margin-bottom: 0.8rem; }
+  /* Fixa abaixo da barra (o `top` vem do script, que mede a barra): a lista rola por baixo. Fundo opaco e um respiro de 0.4rem em cima e embaixo; o z-index fica abaixo da barra (10). */
+  .busca { position: sticky; top: 0; z-index: 5; background: var(--fundo); padding: 0.4rem 0; margin-bottom: 0.4rem; }
   input[type="search"] {
     width: 100%; box-sizing: border-box; min-height: var(--toque); padding: 0.7rem 3rem 0.7rem 0.9rem;
     font-size: 1rem; color: var(--texto); background: var(--superficie);
