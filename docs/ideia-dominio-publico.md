@@ -136,6 +136,38 @@
 
 - Também candidatos, mas sem melodia levantada: **79 e 478** (versões de Gunnar Vingren, hinologia.org)\[28\] e os hinos de Frida Vingren (ex.: 85, 196).
 
+### Adendo (2026-12-18): triagem das melodias da Harpa (30 hinos), cruzada com o pacote-piloto
+
+Um subagente fez, em 2026-12-18 e **só lendo a web** (nada baixado, nenhuma letra ou partitura copiada), uma triagem das **melodias** da Harpa, o outro lado do levantamento acima, que olhou as **letras**. Os arquivos de apoio (`LEIAME.md` e `triagem.csv`, 30 hinos) ficam **fora do repositório**, em `auxiliar/harpa-triagem/` na máquina do responsável.
+
+**Resultado em números**
+- **640 hinos** numerados na edição atual (lista do blog brasilevangelico, conferida com o Hymnary.org HC1999 e a Wikipédia). A loja da CPAD fala em **636 "com música"**: hipótese, não confirmada, de que os **637 a 640 são cívicos** (Bandeira, Nacional, Independência, Proclamação). Perguntar à CPAD.
+- **30 hinos triados:** 19 com confiança **alta** e 11 **média** (nenhum baixa), todos com melodia em domínio público (sim ou provável), pelo critério de compositor morto até 1955 (Lei 9.610/98, art. 41). Foram conferidos na Wikipédia os anos de morte de 18 compositores; os outros vieram de memória e estão marcados "NÃO conferido" no CSV.
+- **Alta confiança (19):** 1, 4, 15, 16, 20, 21, 27, 36, 40, 107, 120, 185, 212, 308, 388, 564, 581, 638 e 640. **Média (11):** 5, 8, 19, 28, 33, 41, 55, 135, 187, 205 e 491.
+- **Cobertura (baixa confiança):** amostra de 64 hinos (a cada 10) classificados só pelo título: ~4 "sim", ~11 "provável", ~49 "incerto". Piso de 100 a 160 hinos fáceis de rastrear; teto de 320 a 420; **valor de trabalho de 200 a 250** com chance razoável de fonte livre. É estimativa, não contagem.
+- **Fora, por serem protegidos:** 291 "A Mensagem da Cruz" (Bennard m. 1958, protegido até 2028), 545 "Porque Ele Vive" (Gaither vivo), 526 "Grandioso és Tu" (arranjo de Hine, m. 1989) e 7 "Cristo Cura, Sim" (Harkness m. 1961). Esses mapeamentos vêm de site não confiável; conferir.
+
+**Cruzamento com o pacote-piloto (letra de H. M. Wright, m. 1931)**
+- **Coincidem** (letra de Wright e melodia livre): **15** (Conversão), **19**, **27** (Amor que Vence), **33**. O 27 e o 15 saem com confiança **alta** na melodia (Peace m. 1912; Hudson m. 1901); o 19 e o 33 ficam com melodia **média**, e a letra segue "a confirmar" na tabela do piloto.
+- **Novos candidatos, achados só nesta triagem:** o Hymnary.org atribui a **H. M. Wright** a tradução do **41** (A Cristo Coroai, "Crown Him with Many Crowns", melodia DIADEMATA, Elvey, que a triagem dá como m. 1893, a conferir) e do **55** (Mais Perto da Tua Cruz, melodia de W. H. Doane, m. 1915, a conferir). A triagem os marcou como "protegida" por cautela, porque não conferiu o óbito do tradutor; **a I-64 já estabeleceu que Wright morreu em 1931**, então a conferência cabe aqui (continua valendo: usar o texto de **edição antiga datada**, nunca o da CPAD de 1979 a 1981).
+- **Fora da letra livre:** **135** (letra de Macalão, m. 1982) e **187** (letra de J. G. Rocha, óbito não conferido). A melodia é livre, a letra não.
+- **Divergência a tirar a limpo:** para o **33**, a I-64 deu "provável *Hold Thou my hand*" (F. Crosby) e a triagem deu *With Thy Hand* (Crosby, melodia de H. P. Main). Só o livro impresso resolve.
+
+**O que a triagem acrescenta**
+1. **Dois níveis de prova, melodia e letra.** Um hino só entra num pacote quando os dois estão provados. A triagem cobre a melodia; a I-64 cobre a letra por tradutor. O pacote-piloto passa a ter **candidatos nos dois**: 15, 27 (mais firmes), 19, 33, 41 e 55.
+2. **O número da Harpa nem sempre bate com o hino original.** O 252 "Santo, Santo és Tu" **não** é "Holy, Holy, Holy" (NICAEA); o 28 aparece como "Deus Vai Te Guiar" numa lista e "Jesus Understands" em outra. **Cada número precisa ser conferido no livro impresso** (tonalidade e compasso inclusive) antes de entrar.
+3. **A Harpa adaptou letras novas a melodias existentes e transpôs ou reharmonizou até 1981.** A melodia de origem ser livre **não** prova que a harmonização da CPAD seja: usar a harmonização original de edição antiga.
+4. **Hinos cívicos (638 e 640):** melodia e letra originais brasileiras, de autores mortos até 1934; verificar também a Lei 5.700/1971 (símbolos nacionais).
+5. **Partitura livre em formato editável é bem menos que a melodia livre.** A maioria dos acervos tem só MIDI ou PDF; LilyPond, ABC e MusicXML existem para hinos clássicos no Mutopia, no Open Hymnal (espelho em github.com/mzealey/openhymnal) e no CPDL. Em geral será **transcrição própria** a partir de edição PD (o conversor lê MuseScore).
+
+**Limitações:** nenhuma fonte pública traz a melodia (tune) de cada hino da Harpa (o Hymnary.org deixa a coluna vazia); a correspondência "melodia da Harpa = melodia do original" é **suposta** na maioria dos casos; não se viu o livro impresso; não se pesquisou o óbito de Macalão-mais-tradutores além do que a I-64 já tem; as URLs de partitura no CSV são **buscas**, não links verificados.
+
+**Próximos passos (propostos, o responsável decide)**
+1. **Conferir no livro impresso** a melodia, a tonalidade e o compasso dos 6 candidatos do piloto (15, 19, 27, 33, 41, 55).
+2. **Perguntar à CPAD** (ou a advogado de direito autoral) o que está protegido: letras traduzidas, revisões de 1979 a 1981, a seleção e a numeração; e a diferença 636 contra 640. **Não escrito ainda:** o responsável não respondeu se quer que o rascunho da mensagem seja feito.
+3. **Registrar, para cada partitura** antes de publicar: fonte, licença declarada e data de morte do compositor e do tradutor.
+4. **Ampliar a triagem** para os 200 a 250 prováveis, começando pelos de Kirkpatrick, Crosby, Sankey, Bradbury e Lowry e pelas canções folclóricas.
+
 ## Levantamento: Hinários 1 a 4 da CCB
 
 ### Edições (conferido na pt.wikipedia, que cita relatórios e prefácios da CCB)
