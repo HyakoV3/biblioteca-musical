@@ -179,9 +179,9 @@
   p { margin: 0 0 0.75rem; }
   .passo { margin-bottom: 0.25rem; }
   progress { width: 100%; height: 0.625rem; accent-color: var(--acento); margin-bottom: 0.5rem; }
-  .opcoes { border: 0; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; max-height: 50vh; overflow-y: auto; }
+  .opcoes { border: 0; margin: 0 0 0.75rem; padding: 0; display: grid; grid-auto-rows: max-content; align-content: start; gap: 0.5rem; max-height: 50vh; overflow-y: auto; }
   .opcao {
-    position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.6rem; min-height: var(--toque); padding: 0.5rem 0.75rem; box-sizing: border-box;
+    position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0.1rem 0.6rem; min-height: var(--toque); padding: 0.5rem 0.75rem; box-sizing: border-box;
     border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); cursor: pointer;
   }
   .opcao.marcada { background: color-mix(in srgb, var(--acento) 18%, var(--superficie)); border-color: var(--acento); box-shadow: inset 0 0 0 0.125rem var(--acento); }
