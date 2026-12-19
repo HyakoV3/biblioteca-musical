@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.1.0] (2026-12-18)
+
+### Mudanças
+
+#### Novidades
+
+* a busca da lista de hinos fica fixa abaixo da barra, e os hinos passam por baixo dela (#699)
+
+#### Correções
+
+* a abinha do ⓘ encaixa na pílula sem as pontas passando (#701)
+
+#### Documentação
+
+* I-71, a voz da tela inicial preenche o "Só a minha voz" (#700)
+* I-71, configuração inicial (instrumento, tom e idioma), com a revisão do Opus (#698)
+* símbolos de depuração do AAB (tentativas e próximo passo) (#697)
+
+<!-- tezcat: bibliotecamusical v1.1.0 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 888/888 classe(s) aprovada(s).
+
 ## [1.0.0] (2026-12-18)
 
 ### Mudanças
