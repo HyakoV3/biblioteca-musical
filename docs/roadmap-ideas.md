@@ -764,7 +764,7 @@ Hoje quem instala o app cai na lista de hinos e precisa descobrir sozinho, em Aj
 2. Com a resposta, o app **escolhe o tom das partituras** (Dó, Ré, Mi♭, Fá, Sol, Lá ou Si♭) e **baixa só esse pacote** (com aviso do tamanho, e só com a pessoa concordando), em vez de pedir que ela procure em Ajustes.
 3. **Continuar possível baixar os outros tons** quando precisar (o que já existe em Ajustes → Conteúdo).
 4. Tudo **revisável depois** em Ajustes (um único lugar, "Meu instrumento").
-5. **Idioma:** o do celular como padrão (já existe o "Automático"). No futuro, quando houver hinos com letra em mais de um idioma, cada hino poderia aparecer no idioma escolhido (isso depende de conteúdo novo, ver "Perguntas em aberto").
+5. **Idioma (decidido pelo responsável em 2026-12-18):** a tela inicial já vem no idioma do celular (português, espanhol ou inglês). **Se o celular não trouxer nenhum desses, assume inglês.** Hoje o app cai em português nesse caso (`inicial()` em `i18n/index.svelte.ts`); a mudança para inglês entra na PR 2 do plano. (A primeira versão do rascunho dizia que "Automático" já existia, o que não é verdade, ver a correção 2.) No futuro, quando houver hinos com letra em mais de um idioma, cada hino poderia aparecer no idioma escolhido (isso depende de conteúdo novo, ver "Perguntas em aberto").
 
 ### O que já existe (a conferir com o código na revisão)
 - **Partituras por tom (I-53, I-54, feitas):** um pacote por tom (Dó, Ré, Mi♭, Fá, Sol, Lá e Si♭), escolha múltipla com interruptores em Ajustes → Conteúdo e um botão único que baixa e atualiza; botões na aba Partitura trocam o tom sem sair do hino (`src/lib/partituras/`).
@@ -867,7 +867,7 @@ Hoje quem instala o app cai na lista de hinos e precisa descobrir sozinho, em Aj
 
 **Plano (cada passo uma PR):**
 1. **Estado único do instrumento:** `afinadorInstrumento` reativo (mesma chave), `tomDoDeslocamento` com Vitest (as 12 tonalidades → 7 pacotes ou nenhum) e `QualNota` lendo o estado. Sem mudança visível.
-2. **Idioma "Automático"** no `CartaoIdioma` (apaga `idioma`; o resumo mostra "Automático (Português)"), com Vitest em `i18n` e o e2e do idioma. Independente dos outros.
+2. **Idioma "Automático"** no `CartaoIdioma` e **inglês como reserva** quando o idioma do aparelho não é pt, es nem en (hoje cai em português; ajustar `inicial()` e o teste) (apaga `idioma`; o resumo mostra "Automático (Português)"), com Vitest em `i18n` e o e2e do idioma. Independente dos outros.
 3. **Tabela de instrumentos decidida** (depois da conversa com o músico): uma lista única instrumento → tom → clave em i18n, usada pelo Afinador e por Ajustes no lugar de `afinador.lista_*` e `partituras.instr.*`, com o teste de traduções.
 4. **Tela de primeiro uso** no lugar do `AvisoHinario`: passo 1, "Em que tom você lê?" (instrumento ou tom, e Dó/transposta quando couber); passo 2, "Baixar hinário + partituras de X (total, espaço, Wi-Fi)" ou "Agora não"; um passo final com o resultado ou o erro. Grava o deslocamento e o `partituras.tom` e encadeia os downloads. O bloco do e2e passa a cobrir: abre só com o exemplo, pular é lembrado, a escolha grava as duas chaves, não abre com o hinário instalado.
 5. **"Meu instrumento" em Ajustes** (o mesmo componente do Afinador, ligado ao mesmo estado) e "Rever configuração inicial". Opcional, no mesmo passo: quando o tom escolhido não está instalado, a aba Partitura troca "Abrir Ajustes" por "Baixar Si♭ (19 MB)".
