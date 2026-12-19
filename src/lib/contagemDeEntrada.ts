@@ -32,12 +32,17 @@ function compassoTipico(lista: readonly InicioDeCompasso[]): number | null {
  * Sem compassos no hinário, 4. As batidas do hinário são semínimas: num 6/8 contam-se 3, não 6.
  */
 export function temposDaContagem(compassos: Compassos | null | undefined): number {
+  return planoDaContagem(compassos).cliques;
+}
+
+/** Como `temposDaContagem`, e diz se a contagem é parcial (anacruse): nela nenhum clique é o 1º tempo do compasso, então nenhum recebe o acento forte. */
+export function planoDaContagem(compassos: Compassos | null | undefined): { cliques: number; parcial: boolean } {
   const lista = compassos?.normal ?? compassos?.introducao;
-  if (!lista || lista.length < 3) return CONTAGEM_PADRAO;
+  if (!lista || lista.length < 3) return { cliques: CONTAGEM_PADRAO, parcial: false };
   const tipico = compassoTipico(lista);
-  if (tipico === null) return CONTAGEM_PADRAO;
+  if (tipico === null) return { cliques: CONTAGEM_PADRAO, parcial: false };
   const compasso = limitar(tipico);
   const primeiro = lista[1][0] - lista[0][0];
   const anacruse = primeiro > EPS && primeiro < tipico - EPS ? primeiro : 0;
-  return limitar(anacruse ? compasso - anacruse : compasso);
+  return anacruse ? { cliques: limitar(compasso - anacruse), parcial: true } : { cliques: compasso, parcial: false };
 }

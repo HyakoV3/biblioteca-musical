@@ -45,4 +45,19 @@ describe("Sintetizador: contagem de entrada (I-68)", () => {
     await s.tocar(vozes, op(120), { contagem: -2 });
     expect(interno(s).inicio).toBeCloseTo(0.1, 9);
   });
+
+  it("o timbre não depende de quantos cliques há: só o 1º de uma contagem inteira é forte (6 cliques não viram compasso composto)", async () => {
+    const s = new Sintetizador();
+    await s.tocar(vozes, op(120), { contagem: 6 });
+    const hz = reg.osc.slice(0, 6).map((o) => (o as unknown as { frequency: { value: number } }).frequency.value);
+    expect(hz[0]).toBe(1600);
+    expect(hz.slice(1)).toEqual([1000, 1000, 1000, 1000, 1000]);
+  });
+
+  it("na contagem parcial (anacruse) nenhum clique soa forte", async () => {
+    const s = new Sintetizador();
+    await s.tocar(vozes, op(120), { contagem: 3, contagemParcial: true });
+    const hz = reg.osc.slice(0, 3).map((o) => (o as unknown as { frequency: { value: number } }).frequency.value);
+    expect(hz).toEqual([1000, 1000, 1000]);
+  });
 });

@@ -274,9 +274,9 @@
 
       <label class="passo-linha linha-entre contagem">
         <span class="rotulo">{t("player.contagem")}</span>
-        <Interruptor ligado={contagem} aoMudar={(v) => { contagem = v; salvarContagem(v); }} />
+        <Interruptor ligado={contagem} descritoPor="ajuda-contagem" aoMudar={(v) => { contagem = v; salvarContagem(v); }} />
       </label>
-      <p class="ajuda-contagem">{t("player.contagem_ajuda")}</p>
+      <p class="ajuda-contagem" id="ajuda-contagem">{t("player.contagem_ajuda")}</p>
 
       <button class="botao secundario" disabled={!editavel} onclick={restaurarPadrao}>{t("player.restaurar_padrao")}</button>
   </Cartao>

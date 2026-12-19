@@ -1,6 +1,6 @@
 // Tocar e pausar o hino da reprodução global (separado de `reproducao.svelte.ts`, que guarda a API pública e junta tudo).
 import type { Hino } from "./biblioteca.svelte";
-import { temposDaContagem } from "./contagemDeEntrada";
+import { planoDaContagem } from "./contagemDeEntrada";
 import { lerContagem } from "./preferencias";
 import { i18n } from "./i18n/index.svelte";
 import { reagendar } from "./reproducaoAgenda.svelte";
@@ -30,8 +30,8 @@ async function iniciarSom(hino: Hino, parte: Parte) {
   pararRelogio();
   // Os ajustes de quando o som foi agendado, em cópia: a configuração é viva e a pessoa pode mexer nela enquanto o áudio carrega.
   const copia = { andamento: c.andamento, transposicao: c.transposicao, instrumentos: [...c.instrumentos] };
-  const contagem = lerContagem() ? temposDaContagem(hino.compassos) : 0; // I-68: só ao tocar do começo (aqui), nunca ao reagendar, continuar ou voltar no laço
-  est.duracao = await sint.tocar(plano.vozes, { ...copia, instrumentos: [...copia.instrumentos], volumes: hino.vozes.map((_, i) => efetivo(c, i)) }, { contagem });
+  const daContagem = lerContagem() ? planoDaContagem(hino.compassos) : null; // I-68: só ao tocar do começo (aqui), nunca ao reagendar, continuar ou voltar no laço
+  est.duracao = await sint.tocar(plano.vozes, { ...copia, instrumentos: [...copia.instrumentos], volumes: hino.vozes.map((_, i) => efetivo(c, i)) }, { contagem: daContagem?.cliques ?? 0, contagemParcial: daContagem?.parcial });
   if (g !== motor.geracao) {
     sint.parar(); // Parar foi tocado enquanto o áudio iniciava: não deixa o som começar
     return;

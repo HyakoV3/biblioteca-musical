@@ -46,7 +46,7 @@ export class Sintetizador extends RelogioDoSintetizador {
     this.origensAtuais = reais.map((r) => (r ? "gravado" : "sintetizado"));
     const contagem = Math.max(0, Math.floor(partida.contagem ?? 0));
     const comeco = ctx.currentTime + ATRASO_INICIAL;
-    this.contar(ctx, { comeco, seg, n: contagem });
+    this.contar(ctx, { comeco, seg, n: contagem, parcial: partida.contagemParcial === true });
     this.inicio = comeco + contagem * seg; // `decorrido()` fica em 0 durante a contagem: a barra e o karaokê esperam
     const cena: Cena = { ctx, opcoes, aPartirDe, seg, inicio: this.inicio, ondas: this.ondas };
     this.cena = cena;
@@ -57,8 +57,9 @@ export class Sintetizador extends RelogioDoSintetizador {
   }
 
   /** I-68: `n` cliques, um por batida, antes do hino, no mesmo relógio dele. Entram em `fontes`: Parar os cala junto. */
-  private contar(ctx: AudioContext, { comeco, seg, n }: { comeco: number; seg: number; n: number }): void {
-    for (let i = 0; i < n; i++) this.fontes.push(soarClique({ ctx, c: { tempo: comeco + i * seg, indice: i, n: i + 1 }, compasso: n }).osc);
+  private contar(ctx: AudioContext, { comeco, seg, n, parcial }: { comeco: number; seg: number; n: number; parcial: boolean }): void {
+    // O compasso do clique é sempre 4 (simples): o timbre não depende de quantos cliques a contagem tem. Só o 1º clique de uma contagem inteira é o forte; na parcial, todos são fracos (`indice` a partir de 1).
+    for (let i = 0; i < n; i++) this.fontes.push(soarClique({ ctx, c: { tempo: comeco + i * seg, indice: parcial ? i + 1 : i, n: i + 1 }, compasso: 4 }).osc);
   }
 
   /**

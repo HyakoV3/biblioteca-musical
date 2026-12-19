@@ -12,6 +12,8 @@ export type Partida = {
   pausado?: boolean;
   /** I-68: quantos cliques contar antes de o hino entrar (0 ou ausente: nenhum). Valem só em `tocar` do começo de uma parte, não ao reagendar. */
   contagem?: number;
+  /** I-68: a contagem é parcial (anacruse): nenhum clique é o 1º tempo do compasso, então nenhum soa forte. */
+  contagemParcial?: boolean;
 };
 
 /** A chave do que vale agora: a saída e o modo de áudio, mais o nível de qualidade do som, SEM sufixo no Alto (a chave de quem o usa fica igual à de sempre, e o contexto não se refaz à toa). */

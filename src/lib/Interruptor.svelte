@@ -1,11 +1,11 @@
 <script lang="ts">
   // O interruptor (toggle) no desenho do PrimeVue 4 (ToggleSwitch, tema Aura): trilho de 2,5 x 1,5 rem e miolo de 1 rem com 0,25 rem de folga, que desliza 1 rem ao ligar.
   // É um <input type="checkbox" role="switch"> de verdade; o nome acessível vem do <label> que o envolve. As transições estão em movimento.css.
-  let { ligado, desabilitado = false, aoMudar }: { ligado: boolean; desabilitado?: boolean; aoMudar?: (ligado: boolean) => void } = $props();
+  let { ligado, desabilitado = false, descritoPor, aoMudar }: { ligado: boolean; desabilitado?: boolean; descritoPor?: string; aoMudar?: (ligado: boolean) => void } = $props();
 </script>
 
 <span class="alternar">
-  <input class="radio-oculto" type="checkbox" role="switch" checked={ligado} disabled={desabilitado} onchange={(e) => aoMudar?.(e.currentTarget.checked)} />
+  <input class="radio-oculto" type="checkbox" role="switch" checked={ligado} disabled={desabilitado} aria-describedby={descritoPor} onchange={(e) => aoMudar?.(e.currentTarget.checked)} />
   <span class="interruptor-trilho" aria-hidden="true"><span class="interruptor-miolo"></span></span>
 </span>
 
