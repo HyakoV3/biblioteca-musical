@@ -1,7 +1,8 @@
 // Tocar e pausar o hino da reprodução global (separado de `reproducao.svelte.ts`, que guarda a API pública e junta tudo).
 import type { Hino } from "./biblioteca.svelte";
 import { planoDaContagem } from "./contagemDeEntrada";
-import { lerContagem } from "./preferencias";
+import { lerContagem, lerCliqueNoHino } from "./preferencias";
+import { vozDeCliques } from "./cliqueDoHino";
 import { i18n } from "./i18n/index.svelte";
 import { reagendar } from "./reproducaoAgenda.svelte";
 import { audivelNoHino, config, esquecerLaco, est, iniciarRelogio, motor, pararRelogio, sint } from "./reproducaoEstado.svelte";
@@ -31,13 +32,15 @@ async function iniciarSom(hino: Hino, parte: Parte) {
   // Os ajustes de quando o som foi agendado, em cópia: a configuração é viva e a pessoa pode mexer nela enquanto o áudio carrega.
   const copia = { andamento: c.andamento, transposicao: c.transposicao, instrumentos: [...c.instrumentos] };
   const daContagem = lerContagem() ? planoDaContagem(hino.compassos) : null; // I-68: só ao tocar do começo (aqui), nunca ao reagendar, continuar ou voltar no laço
-  est.duracao = await sint.tocar(plano.vozes, { ...copia, instrumentos: [...copia.instrumentos], volumes: hino.vozes.map((_, i) => efetivo(c, i)) }, { contagem: daContagem?.cliques ?? 0, contagemParcial: daContagem?.parcial });
+  const clique = lerCliqueNoHino() ? vozDeCliques(hino, { plano, parte }) : null; // I-68: a voz de cliques vai por último, depois das vozes do hino
+  const vozes = clique ? [...plano.vozes, clique] : plano.vozes;
+  est.duracao = await sint.tocar(vozes, { ...copia, instrumentos: [...copia.instrumentos], volumes: hino.vozes.map((_, i) => efetivo(c, i)) }, { contagem: daContagem?.cliques ?? 0, contagemParcial: daContagem?.parcial });
   if (g !== motor.geracao) {
     sint.parar(); // Parar foi tocado enquanto o áudio iniciava: não deixa o som começar
     return;
   }
   est.atual = descreverTocando({ hino, parte, c, plano }, i18n.idioma);
-  motor.agendado = { vozes: plano.vozes, ...copia };
+  motor.agendado = { vozes, ...copia };
   est.decorrido = 0;
   est.estado = "tocando";
   iniciarRelogio();

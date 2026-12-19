@@ -700,6 +700,8 @@ export const es: Dicionario = {
   "audio.subida_aviso": "Repetición al {percentual}% del tempo elegido.",
   "player.contagem": "Cuenta previa antes de tocar",
   "player.contagem_ajuda": "Unos clics al tempo del himno, un compás, antes de que entre el sonido. Solo al dar Play desde el principio: no al continuar tras una pausa ni en el bucle.",
+  "player.clique": "Clic durante el himno",
+  "player.clique_ajuda": "Un clic en cada tiempo, el primero de cada compás más fuerte, al tempo del himno. Vale al dar Play (no cambia lo que ya suena) y necesita los compases del himno. En compases compuestos (6/8, 9/8, 12/8) aún marca negras.",
   "player.andamento_rotulo": "Tempo",
   "player.bpm": "{n} bpm",
   "player.diminuir": "Disminuir {item}",

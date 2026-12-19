@@ -61,3 +61,31 @@ describe("Sintetizador: contagem de entrada (I-68)", () => {
     expect(hz).toEqual([1000, 1000, 1000]);
   });
 });
+
+describe("Sintetizador: voz de cliques durante o hino (I-68, etapa 2)", () => {
+  const cliqueVoz = { nome: "clique", clique: true as const, notas: [[0, 0.01, 1], [1, 0.01, 0], [2, 0.01, 0]] as [number, number, number][] };
+
+  it("agenda um clique por nota, no relógio do hino: o forte mais agudo, cada batida a 0,5 s a 120 bpm", async () => {
+    const s = new Sintetizador();
+    await s.tocar([...vozes, cliqueVoz], op(120));
+    const osc = reg.osc as unknown as { t0: number; frequency: { value: number } }[];
+    const cliques = osc.filter((o) => o.frequency.value === 1600 || o.frequency.value === 1000);
+    expect(cliques.map((o) => o.frequency.value)).toEqual([1600, 1000, 1000]);
+    expect(cliques.map((o) => o.t0)).toEqual([expect.closeTo(0.1, 9), expect.closeTo(0.6, 9), expect.closeTo(1.1, 9)]);
+  });
+
+  it("buscar no meio (a partir da batida 1) só agenda os cliques dali em diante", async () => {
+    const s = new Sintetizador();
+    await s.tocar([...vozes, cliqueVoz], op(120), { aPartirDe: 1 });
+    const osc = reg.osc as unknown as { frequency: { value: number } }[];
+    expect(osc.filter((o) => o.frequency.value === 1000)).toHaveLength(2);
+    expect(osc.filter((o) => o.frequency.value === 1600)).toHaveLength(0);
+  });
+
+  it("Parar cala os cliques junto", async () => {
+    const s = new Sintetizador();
+    await s.tocar([...vozes, cliqueVoz], op(120));
+    s.parar();
+    expect(interno(s).fontes).toEqual([]);
+  });
+});

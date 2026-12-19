@@ -61,7 +61,7 @@ export const mudou = (c: Config, a: Agendado) =>
   c.andamento !== a.andamento || c.transposicao !== a.transposicao || c.instrumentos.length !== a.instrumentos.length || c.instrumentos.some((id, i) => id !== a.instrumentos[i]);
 
 /** O ganho que a voz `i` toca: o volume dela (0 se muda) e, por cima, o atalho "Só a minha voz" do hino, se houver. */
-export const efetivo = (c: Config, i: number) => ganhoComSolo(c.solo, { i, muda: c.mudas[i], volume: c.volumes[i] });
+export const efetivo = (c: Config, i: number) => (i >= c.volumes.length ? 1 : ganhoComSolo(c.solo, { i, muda: c.mudas[i], volume: c.volumes[i] })); // além das vozes do hino fica a voz de cliques (I-68): volume cheio, fora do "Só a minha voz"
 
 /** Se a voz `i` está calada como se ouve (com o atalho do hino): o resumo S C T B e o contexto da gravação (I-38) mostram isto. */
 export const mudaOuvida = (c: Pick<Config, "mudas" | "solo">, i: number) => mudaComSolo(c.solo, { i, muda: c.mudas[i] ?? false });

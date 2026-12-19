@@ -26,7 +26,7 @@ export function atrasoDeSaida(ctx: Pick<AudioContext, "state" | "outputLatency">
 
 export type Agendado = { osc: OscillatorNode; ganho: GainNode; tempo: number };
 
-export function soarClique({ ctx, c, compasso }: { ctx: AudioContext; c: Clique; compasso: number }): Agendado {
+export function soarClique({ ctx, c, compasso, destino }: { ctx: AudioContext; c: Clique; compasso: number; destino?: AudioNode }): Agendado {
   const perfil = perfilDoClique(c.indice, compasso);
   const osc = ctx.createOscillator();
   osc.frequency.value = perfil.hz;
@@ -34,7 +34,7 @@ export function soarClique({ ctx, c, compasso }: { ctx: AudioContext; c: Clique;
   ganho.gain.setValueAtTime(0, c.tempo);
   ganho.gain.linearRampToValueAtTime(perfil.ganho, c.tempo + ATAQUE);
   ganho.gain.exponentialRampToValueAtTime(0.0001, c.tempo + DURACAO);
-  osc.connect(ganho).connect(ctx.destination);
+  osc.connect(ganho).connect(destino ?? ctx.destination);
   osc.start(c.tempo);
   osc.stop(c.tempo + DURACAO + 0.01);
   return { osc, ganho, tempo: c.tempo };
