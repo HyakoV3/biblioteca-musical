@@ -1,0 +1,46 @@
+// I-68, etapa 2: a voz extra de cliques que soa junto com o hino, montada a partir dos `compassos` do hinário (o 1º tempo de cada compasso forte, os outros fracos).
+// Vale para compassos simples: as batidas do hinário são semínimas, então num 6/8 (3 batidas por compasso) o clique marcaria semínimas, não as colcheias pontuadas.
+import type { Hino, InicioDeCompasso } from "./biblioteca.svelte";
+import { listaDoPonto } from "./compassos";
+import { compassoTipico } from "./contagemDeEntrada";
+import type { Plano } from "./reproducaoPlano";
+import type { Nota, Voz } from "./sintetizador";
+import { ehFinal } from "./vezes";
+
+const EPS = 1e-6;
+/** Duração de cada clique na régua das notas (batidas): curta, o som real dura só alguns milissegundos. */
+const DURACAO = 0.01;
+
+/**
+ * Os cliques de UMA parte: um por batida dentro de cada compasso, a partir do início dele. O 1º do compasso é o forte (`midi` 1), os outros fracos (0).
+ * Se o hino abre com anacruse (o 1º compasso mais curto que o típico), os cliques dela são todos fracos. `duracao`: o fim da parte, em batidas (fecha o último compasso).
+ */
+export function cliquesDaParte(lista: readonly InicioDeCompasso[], duracao: number): Nota[] {
+  if (lista.length < 2) return [];
+  const tipico = compassoTipico(lista) ?? Infinity;
+  const notas: Nota[] = [];
+  lista.forEach(([inicio], i) => {
+    const fim = i + 1 < lista.length ? lista[i + 1][0] : duracao;
+    const anacruse = i === 0 && lista.length >= 3 && fim - inicio < tipico - EPS;
+    for (let k = 0; inicio + k < fim - EPS; k++) notas.push([inicio + k, DURACAO, k === 0 && !anacruse ? 1 : 0]);
+  });
+  return notas;
+}
+
+/** A voz de cliques de tudo o que vai tocar (o "hino todo" com as pausas, ou uma parte), ou nulo se o hinário não traz os compassos. */
+export function vozDeCliques(hino: Hino, { plano, parte }: { plano: Plano; parte: "tudo" | "intro" | number }): Voz | null {
+  const compassos = hino.compassos;
+  if (!compassos) return null;
+  const notas: Nota[] = [];
+  const partes = parte === "tudo" ? plano.partes : plano.partes.filter((p) => p.parte === parte).map((p) => ({ ...p, fim: p.fim - p.inicio, inicio: 0 }));
+  // Uma parte pedida sozinha que o plano não tem como tal (a introdução de um hino sem ela toca a 1ª vez): usa o que de fato tocou.
+  const alvos = partes.length > 0 ? partes : plano.partes.slice(0, 1).map((p) => ({ ...p, fim: p.fim - p.inicio, inicio: 0 }));
+  for (const p of alvos) {
+    const final = typeof p.parte === "number" && ehFinal(hino, { vez: p.parte, total: plano.total });
+    const lista = listaDoPonto(compassos, { parte: p.parte, batida: 0, final });
+    if (!lista) continue;
+    const duracao = p.fim - p.inicio;
+    for (const [ini, dur, midi] of cliquesDaParte(lista, duracao)) notas.push([p.inicio + ini, dur, midi]);
+  }
+  return notas.length > 0 ? { nome: "clique", notas, clique: true } : null;
+}

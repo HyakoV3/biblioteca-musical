@@ -1,6 +1,7 @@
 // O apoio do `Sintetizador`: o que não depende do estado dele (o prazo do `resume()`, a cadeia de ganhos e a carga dos sons gravados).
 
-import { agendarGravada, agendarSintetizada, type Cena, type Opcoes, type Voz } from "./agendamento";
+import { agendarGravada, agendarSintetizada, notasAPartirDe, type Cena, type Opcoes, type Voz } from "./agendamento";
+import { soarClique } from "./metronomoClique";
 import { notasDistintas, type Gravados, type InstrumentoGravado } from "./gravados";
 import { INSTRUMENTOS, PADRAO, type SinteticoId } from "./instrumentos";
 import { ehRealista, sinteticoEquivalente } from "./realista";
@@ -86,6 +87,17 @@ export function sinteticoParaTocar(pedido: string | undefined): SinteticoId {
   return PADRAO;
 }
 
+/** I-68: agenda os cliques da voz `clique` (o 1º tempo do compasso forte, os outros fracos), no mesmo relógio das notas, e os registra em `fontes` para Parar os calar. Devolve o fim do último, em segundos desde o início. */
+function agendarCliques(cena: Cena, { voz, destino, fontes }: { voz: Voz; destino: AudioNode; fontes: AudioScheduledSourceNode[] }): number {
+  let fim = 0;
+  for (const [ini, , forte] of notasAPartirDe(voz.notas, cena.aPartirDe)) {
+    const tempo = cena.inicio + ini * cena.seg;
+    fontes.push(soarClique({ ctx: cena.ctx, c: { tempo, indice: forte ? 0 : 1, n: 1 }, compasso: 4, destino }).osc);
+    fim = Math.max(fim, tempo - cena.inicio);
+  }
+  return fim;
+}
+
 /** Onde `agendarVozes` registra, voz a voz, o que for preciso para parar depois. */
 export type Registro = { fontes: AudioScheduledSourceNode[]; reaisAtivos: InstrumentoGravado[] };
 
@@ -97,6 +109,10 @@ export function agendarVozes(pedido: { cena: Cena; vozes: Voz[]; reais: (Instrum
   const { cena, vozes, reais, ganhos, registro } = pedido;
   let fim = 0;
   vozes.forEach((voz, i) => {
+    if (voz.clique) {
+      fim = Math.max(fim, agendarCliques(cena, { voz, destino: ganhos[i]!, fontes: registro.fontes }));
+      return;
+    }
     const real = reais[i];
     if (real) {
       fim = Math.max(fim, agendarGravada(cena, { voz, real }));

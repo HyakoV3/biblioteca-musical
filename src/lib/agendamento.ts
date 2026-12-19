@@ -4,7 +4,8 @@ import type { InstrumentoGravado } from "./gravados";
 import { agendarNota } from "./sintese-nota";
 
 export type Nota = [inicio: number, duracao: number, midi: number];
-export type Voz = { nome: string; notas: Nota[] };
+/** `clique`: a voz extra de cliques do hino (I-68), sempre a última. Cada nota é um clique: a altura (midi) 1 é o forte (1º tempo do compasso) e 0 o fraco; não usa instrumento nem volume de voz. */
+export type Voz = { nome: string; notas: Nota[]; clique?: true };
 
 export type Opcoes = {
   andamento: number; // batidas por minuto

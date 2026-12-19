@@ -39,7 +39,10 @@ export function blocoSubindo(s: Subindo): { bloco: Voz[]; passo: number; n: numb
   const { n, batidas } = voltasDoBloco(s);
   const fatores = Array.from({ length: n }, (_, i) => fatorDaVolta(s.proxima + i, s.rampa));
   const largura = s.laco.b - s.laco.a;
-  const bloco = s.vozes.map((voz) => ({ nome: voz.nome, notas: notasEsticadas(notasDaVolta(voz.notas, s.laco), { fatores, largura }) }));
+  const bloco = s.vozes.map((voz): Voz => {
+    const notas = notasEsticadas(notasDaVolta(voz.notas, s.laco), { fatores, largura });
+    return voz.clique ? { nome: voz.nome, notas, clique: true } : { nome: voz.nome, notas };
+  });
   return { bloco, passo: batidas, n };
 }
 

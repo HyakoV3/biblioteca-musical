@@ -703,7 +703,7 @@ Motivos:
 
 ## I-68 — Contagem antes de tocar ("1, 2, 3, 4") e clique opcional durante o hino
 
-- **Status:** **primeira etapa feita em 2026-12-19 (só a contagem de entrada, desligada por padrão; interruptor em "Andamento e Tom" do Ouvir).** Falta o clique durante o hino e a fórmula de compasso no conversor (6/8, 9/8, 12/8). Antes disso: anotada; **conferida com o código em 2026-12-07: sem código no player.** O metrônomo (I-20, feito) existe, mas à parte, com o seu próprio áudio, e **hoje não pode tocar junto do hino, de propósito** (regra "um som de cada vez"). Não há contagem de entrada em lugar nenhum: o `contagem.ts` é outra coisa.
+- **Status:** **primeira etapa feita em 2026-12-19 (só a contagem de entrada, desligada por padrão; interruptor em "Andamento e Tom" do Ouvir).** **Etapa 2 (2026-12-19): o clique durante o hino, só para compassos simples** (voz extra de cliques montada de `compassos`; herda andamento, busca e laço; interruptor "Clique durante o hino"). **Falta a fórmula de compasso no conversor (6/8, 9/8, 12/8), que corrige os compostos no clique e na contagem.** Antes disso: anotada; **conferida com o código em 2026-12-07: sem código no player.** O metrônomo (I-20, feito) existe, mas à parte, com o seu próprio áudio, e **hoje não pode tocar junto do hino, de propósito** (regra "um som de cada vez"). Não há contagem de entrada em lugar nenhum: o `contagem.ts` é outra coisa.
 - **Origem:** proposta de Claude em 2026-12-07, aprovada pelo responsável para rascunho.
 - **Prioridade:** a definir
 

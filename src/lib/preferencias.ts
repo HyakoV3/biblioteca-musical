@@ -163,3 +163,22 @@ export function salvarContagem(ligada: boolean) {
     /* sem armazenamento: vale só nesta sessão */
   }
 }
+
+const CHAVE_CLIQUE = "prefs.clique-no-hino";
+
+/** Clique durante o hino, no 1º tempo de cada compasso mais forte? Padrão: desligado. */
+export function lerCliqueNoHino(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_CLIQUE) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function salvarCliqueNoHino(ligado: boolean) {
+  try {
+    localStorage.setItem(CHAVE_CLIQUE, ligado ? "1" : "0");
+  } catch {
+    /* sem armazenamento: vale só nesta sessão */
+  }
+}

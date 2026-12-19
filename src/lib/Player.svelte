@@ -6,7 +6,7 @@
   import { i18n } from "#lib/i18n/index.svelte";
   import VozesLetras from "#lib/VozesLetras.svelte";
   import { ORGAOS, PADRAO, instrumentosDaVoz, tipoDaVoz } from "./instrumentos";
-  import { lerCartoes, lerContagem, salvarCartoes, salvarContagem, salvarVozes } from "./preferencias";
+  import { lerCartoes, lerCliqueNoHino, lerContagem, salvarCartoes, salvarCliqueNoHino, salvarContagem, salvarVozes } from "./preferencias";
   import Interruptor from "./Interruptor.svelte";
   import Cartao from "./Cartao.svelte";
   import ControleAndamento from "./ControleAndamento.svelte";
@@ -131,6 +131,8 @@
   const cartoes = $state(lerCartoes());
   // I-68: a contagem de entrada (cliques antes de o hino começar). Vale para todos os hinos e é lida ao dar Play.
   let contagem = $state(lerContagem());
+  // I-68, etapa 2: o clique durante o hino (1º tempo de cada compasso mais forte). Lido ao dar Play, como a contagem.
+  let cliqueNoHino = $state(lerCliqueNoHino());
   $effect(() => {
     salvarCartoes({ ajustes: cartoes.ajustes, vozes: cartoes.vozes, instrumentos: cartoes.instrumentos });
   });
@@ -277,6 +279,12 @@
         <Interruptor ligado={contagem} descritoPor="ajuda-contagem" aoMudar={(v) => { contagem = v; salvarContagem(v); }} />
       </label>
       <p class="ajuda-contagem" id="ajuda-contagem">{t("player.contagem_ajuda")}</p>
+
+      <label class="passo-linha linha-entre contagem">
+        <span class="rotulo">{t("player.clique")}</span>
+        <Interruptor ligado={cliqueNoHino} descritoPor="ajuda-clique" aoMudar={(v) => { cliqueNoHino = v; salvarCliqueNoHino(v); }} />
+      </label>
+      <p class="ajuda-contagem" id="ajuda-clique">{t("player.clique_ajuda")}</p>
 
       <button class="botao secundario" disabled={!editavel} onclick={restaurarPadrao}>{t("player.restaurar_padrao")}</button>
   </Cartao>

@@ -73,3 +73,19 @@ describe("blocos e validação", () => {
     expect(lacoValido({ a: NaN, b: 4 }, 10)).toBeNull();
   });
 });
+
+describe("a voz de cliques (I-68) atravessa o laço", () => {
+  const vozes = [
+    { nome: "S", notas: [[0, 4, 60]] as [number, number, number][] },
+    { nome: "clique", clique: true as const, notas: [[0, 0.01, 1], [1, 0.01, 0], [2, 0.01, 0], [3, 0.01, 0]] as [number, number, number][] },
+  ];
+  it("vozesEmLaco e deslocarVozes mantêm a marca `clique` e só as notas das voltas", () => {
+    const emLaco = vozesEmLaco(vozes, { a: 0, b: 2, n: 2 });
+    expect(emLaco[0].clique).toBeUndefined();
+    expect(emLaco[1].clique).toBe(true);
+    expect(emLaco[1].notas.map(([b]) => b)).toEqual([0, 1, 2, 3]); // 2 voltas de 2 batidas
+    const adiante = deslocarVozes(emLaco, 10);
+    expect(adiante[1].clique).toBe(true);
+    expect(adiante[1].notas.map(([b]) => b)).toEqual([10, 11, 12, 13]);
+  });
+});

@@ -10,7 +10,7 @@ const EPS = 1e-6;
 const limitar = (n: number): number => Math.min(MAX, Math.max(MIN, Math.round(n)));
 
 /** O tamanho do compasso, em batidas: a duração que mais se repete entre dois inícios seguidos (a do 1º compasso pode ser uma anacruse, mais curta). */
-function compassoTipico(lista: readonly InicioDeCompasso[]): number | null {
+export function compassoTipico(lista: readonly InicioDeCompasso[]): number | null {
   const contagem = new Map<number, number>();
   for (let i = 1; i < lista.length; i++) {
     const d = Math.round((lista[i][0] - lista[i - 1][0]) * 1000) / 1000;
