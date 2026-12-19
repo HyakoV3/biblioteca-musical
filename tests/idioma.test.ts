@@ -1,4 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+// Os globais falsos não podem vazar para os outros testes do arquivo, mesmo que uma asserção falhe.
+afterEach(() => vi.unstubAllGlobals());
 
 // O idioma salvo vem do localStorage, que qualquer coisa pode ter escrito: um nome que existe em `Object.prototype` ("toString", "constructor")
 // não é um idioma, e o app tem de abrir no do sistema em vez de quebrar na primeira tradução.
@@ -64,6 +67,5 @@ describe("idioma do aparelho e Automático (I-71)", () => {
     await Promise.resolve();
     expect(guardado.get("idioma")).toBe("en");
     expect(i18n.automatico).toBe(false);
-    vi.unstubAllGlobals();
   });
 });
