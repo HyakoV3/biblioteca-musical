@@ -42,6 +42,9 @@ const guardadoValido = (chave: string, nomes: readonly string[]) => {
   return g && nomes[g.v] === g.n ? g : null;
 };
 
+/** O hino tem alguma escolha guardada (ligada ou desligada)? Sem memória, vale o padrão de "Minha voz" (`soloPadrao.ts`); com memória, só ela. */
+export const temMemoria = (chave: string, nomes: readonly string[]): boolean => guardadoValido(chave, nomes) !== null;
+
 /** O atalho LIGADO do hino `chave`, ou nulo. Não vale (e sai da lista na próxima gravação deste hino) se a voz não existe mais ou mudou de nome. */
 export function lerSolo(chave: string, nomes: readonly string[]): Solo | null {
   const g = guardadoValido(chave, nomes);
@@ -55,11 +58,13 @@ export function lerLembrada(chave: string, nomes: readonly string[]): Solo | nul
 }
 
 /** Lembra a escolha do hino `chave` e o hino vai para o fim da lista (o excesso mais antigo sai). Com `solo` nulo (Desligado) o atalho é desligado, mas a voz e o modo que já estavam lembrados continuam guardados. */
-export function gravarSolo(chave: string, { nomes, solo }: { nomes: readonly string[]; solo: Solo | null }): void {
+export function gravarSolo(chave: string, { nomes, solo, lembrar }: { nomes: readonly string[]; solo: Solo | null; lembrar?: Solo | null }): void {
   const antes = guardadoValido(chave, nomes);
   const outros = lerTodos().filter((x) => x.h !== chave);
   const nome = solo ? nomes[solo.voz] : undefined;
-  const novo: Guardado | null = solo && nome !== undefined ? { h: chave, v: solo.voz, n: nome, m: solo.modo } : antes && { ...antes, a: false };
+  // Desligar um atalho que veio do PADRÃO (o hino ainda não tinha memória): `lembrar` é a voz que estava ligada, e o registro "desligado" impede o padrão de ligá-la de novo.
+  const aDesligar: Guardado | null = antes ? { ...antes, a: false } : lembrar && nomes[lembrar.voz] !== undefined ? { h: chave, v: lembrar.voz, n: nomes[lembrar.voz], m: lembrar.modo, a: false } : null;
+  const novo: Guardado | null = solo && nome !== undefined ? { h: chave, v: solo.voz, n: nome, m: solo.modo } : aDesligar;
   gravarJson(CHAVE_SOLO, (novo ? [...outros, novo] : outros).slice(-LIMITE_DE_HINOS));
 }
 

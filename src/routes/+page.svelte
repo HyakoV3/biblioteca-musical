@@ -6,7 +6,7 @@
   import Metronomo from "#lib/PainelMetronomo.svelte";
   import Aviso from "#lib/Aviso.svelte";
   import AvisoGravando from "#lib/AvisoGravando.svelte";
-  import AvisoHinario from "#lib/AvisoHinario.svelte";
+  import PrimeiroUso from "#lib/PrimeiroUso.svelte";
   import Barra from "#lib/Barra.svelte";
   import { biblioteca } from "#lib/biblioteca.svelte";
   import { reproducao } from "#lib/reproducao.svelte";
@@ -143,7 +143,7 @@
   {/snippet}
 </Barra>
 
-<AvisoHinario />
+<PrimeiroUso />
 
 <main class="coluna conteudo">
   <!-- A gravação segue em outra aba (gravar com o metrônomo no fone): o aviso fica à vista fora da aba Gravador, com o Parar. O tempo é só visual; o leitor de tela

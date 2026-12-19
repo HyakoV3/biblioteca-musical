@@ -7,7 +7,7 @@ import { audivelNoHino, config, configs, est, parar, sint } from "./reproducaoEs
 import { laco } from "./reproducaoLacoComandos.svelte";
 import { efetivo, parteTocandoDe, pontoDoHino, type Parte, type Ponto } from "./reproducaoPlano";
 import { destinoDoPulo, pularParte, pulaPartes } from "./reproducaoPulo.svelte";
-import { definirSolo } from "./reproducaoSolo";
+import { definirSolo, reaplicarPadraoDeVoz } from "./reproducaoSolo";
 
 // A API pública continua aqui: os componentes e os testes importam tudo de `reproducao.svelte`.
 export { ANDAMENTO_MAX, ANDAMENTO_MIN, TRANSPOSICAO_MAX, vezesDoHino, type Config, type Estado, type Parte, type Ponto } from "./reproducaoPlano";
@@ -104,5 +104,6 @@ export const reproducao = {
   alternarAtual,
   volumeAoVivo,
   definirSolo,
+  reaplicarPadraoDeVoz,
   limpar,
 };
