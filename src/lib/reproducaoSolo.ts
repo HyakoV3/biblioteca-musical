@@ -10,7 +10,8 @@ import { gravarSolo, type Solo } from "./soloPorHino";
  */
 export function definirSolo(hino: Hino, solo: Solo | null): void {
   const c = config(hino);
+  const antes = c.solo ?? null;
   c.solo = solo;
-  gravarSolo(chaveDoSoloDe(hino), { nomes: hino.vozes.map((v) => v.nome), solo });
+  gravarSolo(chaveDoSoloDe(hino), { nomes: hino.vozes.map((v) => v.nome), solo, lembrar: antes });
   if (est.atual?.numero === hino.numero) hino.vozes.forEach((_, i) => sint.volume(i, efetivo(c, i)));
 }

@@ -5,7 +5,7 @@
   import { abrirModal } from "./itemGravacaoEnvio.svelte";
   import { reproducao } from "./reproducao.svelte";
   import { chaveDoSoloDe } from "./reproducaoEstado.svelte";
-  import { lerLembrada } from "./soloPorHino";
+  import { lembradaInicial } from "./soloPadrao";
   import Segmentado from "./Segmentado.svelte";
   import { aposEscolherVoz, aposOpcao, inicialDaVoz, memoriaInicial, opcaoMarcada, pedeVoz, soloMudou, vozLembrada, type EstadoSolo, type MemoriaSolo, type OpcaoSolo } from "./soloSeletor";
 
@@ -22,7 +22,7 @@
   // O botão marcado é sempre o ESTADO (`opcaoMarcada`); a linha também LEMBRA o que tinha (`memoria`: o último modo, o modo preparado ainda sem voz e a última voz), para "Desligado" poder ser desfeito
   // tocando em Destacar ou Omitir. As regras estão em `soloSeletor.ts` (puras e testadas).
   // svelte-ignore state_referenced_locally
-  let memoria = $state<MemoriaSolo>(memoriaInicial(cfg.solo, lerLembrada(chaveDoSoloDe(hino), hino.vozes.map((v) => v.nome))));
+  let memoria = $state<MemoriaSolo>(memoriaInicial(cfg.solo, lembradaInicial(chaveDoSoloDe(hino), hino.vozes.map((v) => v.nome))));
   let modal = $state(false);
   let dialogo = $state<HTMLDialogElement | null>(null);
   const estadoAtual = $derived<EstadoSolo>({ solo: cfg.solo ?? null, memoria });

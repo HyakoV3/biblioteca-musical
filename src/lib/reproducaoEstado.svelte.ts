@@ -2,7 +2,8 @@
 // Separado de `reproducao.svelte.ts` para que o tocar/pausar e o reagendar/irPara dividam o mesmo estado sem se importarem em círculo.
 import { biblioteca, type Hino } from "./biblioteca.svelte";
 import { lerVoz } from "./preferencias";
-import { chaveDoSolo, lerSolo } from "./soloPorHino";
+import { chaveDoSolo } from "./soloPorHino";
+import { soloInicial } from "./soloPadrao";
 import { Sintetizador } from "./sintetizador";
 import { configInicial, type Agendado, type Config, type Estado, type Tocando } from "./reproducaoPlano";
 import { FOLGA_S, dobrarNoLaco, type Laco, type LacoAgendado } from "./reproducaoLaco";
@@ -124,7 +125,7 @@ export function config(hino: Hino): Config {
     configInicial(
       hino,
       nomes.map((nome) => lerVoz(nome)),
-      lerSolo(chaveDoSoloDe(hino), nomes),
+      soloInicial(chaveDoSoloDe(hino), nomes),
     ),
   );
   configs.set(hino.numero, nova);

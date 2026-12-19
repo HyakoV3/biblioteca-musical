@@ -2716,8 +2716,17 @@ async function principal() {
   const estadoAviso = () => av(`({ aberto: !!document.querySelector('dialog.aviso-hinario[open]'), titulo: document.querySelector('dialog.aviso-hinario h2')?.textContent ?? null, baixar: document.getElementById('hinario-baixar')?.textContent.replace(/\\s+/g, ' ').trim() ?? null, agoraNao: !!document.getElementById('hinario-agora-nao'), lembrado: localStorage.getItem('prefs.hinario_aviso') })`);
   await av(`localStorage.removeItem('prefs.hinario_aviso'); sessionStorage.setItem('e2e-exemplo', '1'); 1`);
   await irParaInicio();
+  const av0p = await estadoAviso();
+  confere(av0p.aberto && av0p.agoraNao && av0p.baixar === null && av0p.lembrado === null, `Primeiro uso (I-71): com só o pacote de exemplo, a janela abre no passo do tom, com Agora não: ${JSON.stringify(av0p)}`);
+  // Passo 1 (tom): escolher Si♭ e continuar; passo 2 (voz): escolher Tenor e continuar; passo 3: Baixar com o total.
+  await av(`document.querySelector('input[name="primeiro-uso-tom"][value="sib"]').click(); document.getElementById('primeiro-uso-continuar').click(); 1`);
+  await dormir(300);
+  await av(`document.querySelector('input[name="primeiro-uso-voz"][value="tenor"]').click(); document.getElementById('primeiro-uso-continuar').click(); 1`);
+  await dormir(300);
+  const escolhas = await av(`({ tom: localStorage.getItem('partituras.tom'), instrumento: localStorage.getItem('prefs.afinador.instrumento'), padrao: localStorage.getItem('prefs.solo-padrao') })`);
+  confere(escolhas.tom === 'sib' && escolhas.instrumento === '2' && escolhas.padrao === '{"voz":"tenor","modo":"desligado"}', `Primeiro uso: Si♭ grava o tom das partituras e o do Afinador, e Tenor vira o padrão do Só a minha voz: ${JSON.stringify(escolhas)}`);
   const av0 = await estadoAviso();
-  confere(av0.aberto && av0.agoraNao && /\d/.test(av0.baixar ?? "") && av0.lembrado === null, `Primeiro acesso: com só o pacote de exemplo, o aviso para baixar o hinário abre, com Baixar (e o tamanho) e Agora não: ${JSON.stringify(av0)}`);
+  confere(av0.aberto && av0.agoraNao && /\d/.test(av0.baixar ?? "") && av0.lembrado === null, `Primeiro acesso: no último passo, o aviso para baixar o hinário tem Baixar (e o tamanho) e Agora não: ${JSON.stringify(av0)}`);
   // A janela tem margem nas laterais (em retrato, numa tela estreita): sobra pelo menos 1 rem de margem de cada lado.
   const folga = await av(`(() => { const r = document.querySelector('dialog.aviso-hinario[open]').getBoundingClientRect(); return { esq: Math.round(r.left), dir: Math.round(innerWidth - r.right), largura: innerWidth }; })()`);
   confere(folga.esq >= 16 && folga.dir >= 16, `o aviso do hinário tem margem nas laterais: ${JSON.stringify(folga)}`);
@@ -2728,6 +2737,7 @@ async function principal() {
   await irParaInicio();
   const av2 = await estadoAviso();
   confere(!av2.aberto, `depois de dispensar, o aviso não volta ao reabrir o app: ${JSON.stringify(av2)}`);
+  await av(`localStorage.removeItem('partituras.tom'); localStorage.removeItem('prefs.afinador.instrumento'); localStorage.removeItem('prefs.solo-padrao'); 1`);
   await av(`sessionStorage.removeItem('e2e-exemplo'); localStorage.removeItem('prefs.hinario_aviso'); 1`);
   await irParaInicio();
   const av3 = await estadoAviso();

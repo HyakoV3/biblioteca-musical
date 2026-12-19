@@ -11,6 +11,7 @@
   import Cartao from "#lib/Cartao.svelte";
   import LinhaPacote from "#lib/LinhaPacote.svelte";
   import CartaoIdioma from "#lib/CartaoIdioma.svelte";
+  import CartaoMinhaMusica from "#lib/CartaoMinhaMusica.svelte";
   import CartaoNotas from "#lib/CartaoNotas.svelte";
   import ListaDePartituras from "#lib/ListaDePartituras.svelte";
   import Barra from "#lib/Barra.svelte";
@@ -213,6 +214,10 @@
 
   <section>
     <CartaoNotas aoAlternar={esquecerOsLembrados} />
+  </section>
+
+  <section>
+    <CartaoMinhaMusica aoAlternar={esquecerOsLembrados} />
   </section>
 
   <section>
