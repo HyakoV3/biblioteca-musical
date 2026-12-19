@@ -897,6 +897,75 @@ Hoje quem instala o app cai na lista de hinos e precisa descobrir sozinho, em Aj
 
 ---
 
+## I-72 — Acervo de domínio público: onde achar, como categorizar e o que já serve ao app
+
+- **Status:** anotada, **pesquisa feita em 2026-12-18** (12 agentes de pesquisa na web, só leitura, nada baixado nem copiado). Sem decisão e sem código.
+- **Origem:** o responsável, 2026-12-18: depois da triagem das melodias da Harpa (adendo da [I-64](ideia-dominio-publico.md)), "procurar e categorizar músicas antigas que já estão em domínio público" e ver o que há na internet. Complementa a **I-64** (Harpa e CCB) e a **I-63** (biblioteca de várias obras).
+- **Prioridade:** a definir.
+- **Relatórios de apoio** (fora do repositório, na máquina do responsável): `auxiliar/dominio-publico/01` a `12-*.md`, um por tema. **Cada fato abaixo é do relatório do tema; o que o agente não conseguiu abrir ou veio de memória está marcado "a conferir".** Não é parecer jurídico.
+
+### O problema
+O app só pode distribuir obra com **letra, tradução, melodia, arranjo e edição digital** livres. Hoje só o pacote de exemplo tem essa prova completa. Para crescer (e para a I-63) é preciso saber **onde há música realmente livre, em que formato e em que língua**, e separar o que serve do que é armadilha.
+
+### O que a pesquisa mostrou (síntese dos 12 temas)
+1. **A melodia livre é fácil; a letra em português livre é o gargalo.** Em quase todo tema sobra melodia e letra original livres, e falta tradução em português com tradutor morto até 1955. Traduções livres **confirmadas** (uma fonte, em geral o Hymnary.org; óbito a conferir): *Noite Feliz* (Sinzig m. 1952; Entzminger m. 1930), *Adeste Fideles* (Houston m. 1929; em espanhol Cabrera m. 1916), *Hark! The Herald* (Moreton m. 1917), *Joy to the World* (Nelson m. 1937), *Castelo Forte* (von Hafe, 1886) e as de **H. M. Wright** do piloto da I-64. Para outras 26 obras de Natal e Páscoa não se achou tradução livre.
+2. **Fontes com licença declarada e conferida (as únicas que servem sem cautela):** **Mutopia** (PD, CC BY e CC BY-SA; 2.124 peças; LilyPond editável), **OpenScore** (CC0; Lieder e quartetos, **não** corais SATB), **DCML `bach_chorales`** (CC0, MuseScore, ~361 a 370 corais; o README avisa de acidentes errados, conferir com a edição do IMSLP), **GregoBase** (CC0, mas só a **transcrição**, não a edição de origem; o Liber Usualis e o Graduale de Solesmes são de 1952/1961), **The Public Domain Song Anthology** (CC0, 348 canções, PDF e XML por canção; links de download não testados) e o **Open Hymnal** (ABC, licença **por hino**: "a maioria é PD, alguns não").
+3. **Fontes com licença por edição (conferir peça a peça):** **IMSLP** (a marca "domínio público" costuma valer **só nos EUA**; aceita CC0, CC BY e CC BY-SA em envios novos, NC "deprecated") e **CPDL** (licença padrão tipo GPL, mais PD, CC e "personal"; **"personal" não serve**). **Hymnary.org** libera PDFs marcados PD "para qualquer fim", mas o `robots.txt` limita a raspagem; MusicXML e dumps não foram achados.
+4. **Excluir ou evitar:** Kern/Humdrum (370 corais de Bach, **CC BY-NC-SA**), edições Biebricher dos Salmos de Genebra (CC BY-NC-SA), partituras **Funarte 2008**, Musica Brasilis e Presto (têm dono), o *English Hymnal* (Vaughan Williams m. 1958: livre no Brasil só em 2029) e qualquer fonte que só **afirma** "domínio público" sem prova. CC BY-SA e CPDL exigem decisão do responsável (ver "Perguntas").
+5. **Quase nada vem em formato editável.** Os acervos antigos (Gospel Hymns 1 a 6, *Hymns A&M*, hinários de Kalley, música brasileira no IMSLP) são **scans em PDF**: exigem **transcrição própria** (a mão ou OMR). O caminho mais barato, que o app já tem, é **LilyPond/Mutopia** (`tools/gerar-exemplo.py`).
+6. **Hino Nacional:** a **Lei 5.700/1971** (arts. 24, 34, 35, 36) pede canto em uníssono e proíbe arranjo vocal que não seja o de Nepomuceno; **uma harmonização em 4 vozes entra em conflito**. Só a melodia em uníssono parece viável (confirmar com advogado). Isso responde, em parte, à pergunta dos hinos 637 a 640 da Harpa: não harmonizar os cívicos.
+7. **Música brasileira de domínio público existe, mas em scan:** Gomes, Nepomuceno, Chiquinha, Nazareth, Sinhô, Gallet (m. 1931), Catulo (m. 1946). O mais aproveitável: as canções populares **harmonizadas por Luciano Gallet para coro misto** (ex.: *Tutú Marambá*), os hinos cívicos (com a ressalva acima) e *Luar do Sertão* (autoria da melodia disputada). **Armadilha:** Noel Rosa com Vadico (m. 1962) fica protegido até 2032.
+8. **Hinos de avivamento (1850 a 1930):** foram conferidos no Wikipédia os óbitos de Sankey, Crosby, Bliss, Bradbury, Lowry, Doane, Kirkpatrick, Excell, Gabriel, Hoffman, Sweney, Tindley e Seward, **todos livres no Brasil**. **Armadilhas:** Bennard (m. 1958, livre só em 2029), Lillenas (1959), Brumley (1977), Hine (1989), Gaither (vivo); Rodeheaver morreu em 1955-12-18, no limite.
+9. **Folclore brasileiro quase não tem música editável livre.** Há letras (Sílvio Romero, 1883) e melodias isoladas (Mário de Andrade); **cantigas de roda** precisam de **melodia e harmonização próprias** do projeto, ou de arranjador morto até 1955. Armadilhas: *Parabéns a Você* (letra de 1942), *Meu limão meu limoeiro* (Burle), *Cielito Lindo* (Mendoza, m. 1957).
+10. **Hinários em português:** o **Internet Archive tem Kalley** (1855 Londres, 1861 e Lisboa 1880), que a I-64 dava como "não localizado"; o **HathiTrust** lista *Psalmos e Hymnos com músicas sacras* (J. G. da Rocha, m. 1947), o melhor indício de **hinário antigo com música**. **Nenhum foi aberto**; ano, edição e vozes estão **a conferir**. O *Cantor Cristão* só tinha música a partir de **1924** (Pitrowsky, m. 1965, protegido); antes, **só letra** (Ginsburg, Entzminger, Bagby e Taylor, livres). Hinários de **Portugal** e católicos antigos: nada achado.
+11. **Cantochão** é monofônico e de ritmo livre: serviria a um pacote de **uma voz só**; não se achou tradução livre em português de hino latino, e não se conferiu harmonização SATB livre.
+12. **Cálculo realista de custo (estimativa do agente, sem fonte publicada):** ~10 a 20 min por hino a partir de LilyPond com o gerador próprio; 15 a 30 min de MusicXML SATB; 40 a 90 min de OMR ou transcrição manual. **Um pacote de 10 hinos:** 3 a 5 h com fonte digital SATB, 8 a 12 h vindo de OMR. O gargalo real é **a letra (sílabas por nota) e a prova de direitos**, não a música.
+
+### Categorias propostas (para organizar o acervo)
+Cada obra recebe uma classe, conforme o que está provado:
+- **A. Tudo livre e já pronto:** melodia, harmonização, letra (na língua do pacote) e edição digital livres. Ex.: o pacote de exemplo.
+- **B. Melodia e letra original livres, tradução em português livre a localizar** (Natal e Páscoa: 26 obras; corais de Bach com letra alemã).
+- **C. Só a melodia livre:** letra nova ou tradução própria do projeto (obra derivada **nossa**, a validar com advogado).
+- **D. Letra livre em português, melodia a achar** (as letras antigas do *Cantor Cristão* e de Kalley).
+- **E. Não serve:** qualquer componente protegido ou sem prova.
+Fontes por **tema:** hino de igreja (clássicos em inglês, avivamento, Bach e luteranos, salmos), calendário cristão (Natal, Páscoa), canto coletivo (folclore, tradicionais, spirituals), cívicos, música brasileira, cantochão.
+
+### Regras de prova (da pesquisa legal, tema 11)
+- **Lei 9.610/98:** arts. 41 (70 anos), 43 (anônimas), 45, 46; **tradução, arranjo e coletânea geram direito próprio**; direitos conexos duram 70 anos, então **uma gravação de terceiros pode estar protegida mesmo com a obra livre**.
+- **EUA:** o que foi publicado em **1931 entra em 2027-01-01**, 1932 em 2028 (composição e gravação têm prazos separados). **Berne, art. 7(8):** vale a lei do país da proteção, limitada ao prazo do país de origem; para distribuição global usar **o critério mais restritivo** ou **geobloquear por obra**.
+- **"Uso livre" declarado por um site é pista, nunca prova.** Creative Commons não se aplica a obra já em domínio público (usar Public Domain Mark ou CC0). **Evitar NC, ND e SA.**
+- **Google Play e Apple** exigem conteúdo original ou licenciado e podem pedir prova; **nenhuma lista um documento aceito como prova de domínio público.**
+- **Ficha de prova por obra (modelo enxuto, no relatório 11):** campos por componente (letra, tradução, música, harmonização, edição digital), **data de morte com duas fontes**, edição datada usada, licença da edição, data em que cada país libera e data de reavaliação. Vale registrar **antes** de publicar.
+
+### Perguntas em aberto
+1. **Licenças aceitas:** só PD e CC0, ou também CC BY (exige crédito na ficha do hino) e CC BY-SA (exige o mesmo para derivados)? Recomendação: **PD e CC0** no começo; CC BY com crédito automático na tela de créditos; **SA fora**.
+2. **Regra dos EUA:** vale só a do Brasil (vida + 70) ou também a dos EUA, com **geobloqueio** de obras que ainda estão protegidas lá?
+3. **Pacote monofônico e ritmo livre** (cantochão) é aceito pelo app?
+4. **Harmonização própria em 4 vozes de melodia livre** (obra derivada nossa) é aceitável, e como registrar a autoria?
+5. **Hino Nacional:** só a melodia em uníssono?
+6. Vale uma **rodada aberta** de conferência dos itens mais firmes (abrir Kalley/Rocha no Archive e no HathiTrust; IMSLP e BNDigital para as 8 primeiras músicas brasileiras; o ABC do Open Hymnal contra a lista de Natal)?
+7. Quando consultar um **advogado de direito autoral** (limiar de originalidade de transcrição e edição crítica; prazo de letra e música de autores diferentes; hinário coletivo; SA e NC num app com anúncios)?
+
+### Ordem sugerida de ataque (a validar)
+1. **Os que já têm quase tudo:** *Noite Feliz*, *Adeste Fideles*, *Hark!*, *Joy to the World*, *Castelo Forte* e os 6 do piloto de Wright (15, 19, 27, 33, 41, 55; ver I-64). Conferir a edição datada e o óbito de cada tradutor.
+2. **Corais de Bach do DCML (CC0)**, com letra alemã livre; depois procurar tradução livre.
+3. **Public Domain Song Anthology (CC0)** e **Mutopia com selo PD**, para canto coletivo.
+4. **Gallet e os hinos cívicos** (só uníssono no Nacional), com transcrição própria.
+5. Só depois, a **produção em escala** (fluxo do tema 12) e a ajuda de voluntários (a página "Apoie o projeto" da landing já prevê isso).
+
+### Impacto técnico (hipóteses)
+- **Nenhum no app agora.** É trabalho de conteúdo e de prova. Se houver pacotes monofônicos, o leitor precisa aceitar **uma voz só** (o player já trata hinos de uma voz; conferir).
+- **Ferramentas:** `tools/gerar-exemplo.py` (LilyPond para mscx, JSON e SVG) já existe; falta um **hifenizador em português** para pré-preencher as sílabas e **checagens em music21** (âmbito por voz, duração dos compassos, armadura contra a nota final). Todas as medidas e tempos do fluxo estão no relatório 12 e **não foram testadas**.
+- **Ficha de prova** guardada junto de cada pacote (por exemplo em `pacotes/<nome>/prova.json`), sem entrar no app, para a conferência de lojas e de advogado.
+
+### Critérios de aceitação (propostos)
+- Cada obra do acervo tem classe (A a E) e ficha de prova preenchida **antes** de entrar num pacote.
+- Nada de fonte sem licença declarada conferida (ou "PD" provado por óbito de cada autor, tradutor e arranjador).
+- Os itens "a conferir" desta ideia (Kalley/Rocha, ABC do Open Hymnal, DCML, Public Domain Song Anthology, IMSLP) são abertos e confirmados antes de qualquer pacote.
+- O responsável decide as perguntas 1 a 5.
+
+---
+
 ## Modelo para novas ideias
 
 ```markdown
