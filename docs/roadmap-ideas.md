@@ -693,6 +693,8 @@ Motivos:
 
 **Recomendação:** pacote-piloto de 5 a 11 hinos com letra de H. M. Wright e melodia de compositor morto antes de 1955, com o texto de edição antiga datada; em paralelo, completar a **I-44** com "Castelo Forte" e "Noite Feliz".
 
+**Adendo de 2026-12-18 (triagem das melodias da Harpa):** 30 hinos triados (19 com confiança alta na melodia), estimativa de 200 a 250 hinos com fonte livre provável. Cruzada com o piloto, a melodia livre e a letra de Wright coincidem em **15, 19, 27 e 33**, e a triagem achou dois candidatos novos, **41 e 55** (tradução de Wright). Detalhes e limites no card completo.
+
 **Relação com outras ideias:** **I-30** (os Hinários 1 a 4 seguem sem fonte editável), **I-44** (traz a data de morte de von Hafe e a autoria de "Noite Feliz") e **I-63** (entrega o "primeiro passo" da revisão: a lista de hinos da Harpa com tradutor identificado).
 
 **Este levantamento não é parecer jurídico.** As regras de direitos e as linhas "a confirmar" ou "não verificado" estão no card completo.
