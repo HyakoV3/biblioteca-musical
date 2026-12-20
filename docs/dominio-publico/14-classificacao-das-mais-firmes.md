@@ -75,12 +75,12 @@ Contagem do que está nos relatórios 13 e 14. Os tamanhos dos acervos (361, 305
 | Categoria | Já classificado | Observação |
 |---|---|---|
 | Hinos cívicos do Brasil | 4 em A | A mais pronta; primeiro pacote natural |
-| Músicas militares | 7 itens em E (inclui Angola e Moçambique, que são hinos nacionais) | Nada utilizável hoje; as duas mais conhecidas só ficam livres em 2040 e 2042 |
-| Hinos nacionais de outros países | 0 (2 em E: Angola e Moçambique) | Maioria livre por óbito, a conferir; o México restringe o uso comercial |
+| Músicas militares | **4 itens em E** (Canção do Exército, Canção do Expedicionário, Cisne Branco, Hino dos Aviadores) | Nada utilizável hoje; as duas mais conhecidas só ficam livres em 2040 e 2042 |
+| Hinos nacionais de outros países | **2 em E** (Angola e Moçambique) | Maioria livre por óbito, a conferir; o México restringe o uso comercial |
 | Natal e Páscoa | 2 em B | Faltam as edições datadas das traduções |
 | Corais de Bach | 1 acervo em B (361 arquivos) | Letra alemã livre; a tradução em português é o gargalo |
 | Hinários antigos em português | 2 em D | Só letra; falta a melodia |
-| Canto coletivo em inglês (Open Hymnal, PDSA) | 0 | Os maiores volumes; conferência hino a hino |
+| Canto coletivo em inglês (Open Hymnal, PDSA) | **1 em E** (*Christ My King on High*) | Os maiores volumes; os demais ainda sem classe, conferência hino a hino |
 | Música brasileira (Gallet, Gomes etc.) | 0 | Direitos das edições não declarados |
 
 **Passo seguinte sugerido:** classificar uma amostra de 20 a 30 hinos do Open Hymnal, conferindo o óbito de cada autor, para ver quantos dos 305 chegam a A.
