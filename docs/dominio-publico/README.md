@@ -16,9 +16,10 @@ Relatórios de apoio da [I-72](../roadmap-ideas.md) (acervo de domínio público
 | 10 | Música brasileira de compositores mortos até 1955 | [10-musica-brasileira.md](10-musica-brasileira.md) |
 | 11 | Regras legais e ficha de prova por obra | [11-regras-legais-e-ficha-de-prova.md](11-regras-legais-e-ficha-de-prova.md) |
 | 12 | Fluxo e custo de produção de pacotes | [12-fluxo-de-producao-de-pacotes.md](12-fluxo-de-producao-de-pacotes.md) |
+| 13 | Rodada de conferência (2026-12-20) | [13-rodada-de-conferencia.md](13-rodada-de-conferencia.md) |
 | — | Triagem das melodias da Harpa Cristã (30 hinos) | [harpa-triagem/LEIAME.md](harpa-triagem/LEIAME.md) e [triagem.csv](harpa-triagem/triagem.csv) |
 
-## Perguntas em aberto (as dos 12 relatórios, reunidas)
+## Perguntas em aberto (as dos 13 relatórios, reunidas)
 
 **Decisões do responsável** (as cinco primeiras estão também na I-72):
 1. **Licenças aceitas:** só domínio público e CC0, ou também CC BY (crédito) e CC BY-SA (compartilhar igual)? Isso decide se o Mutopia e o CPDL entram. *(03, 09)*
@@ -41,5 +42,6 @@ Relatórios de apoio da [I-72](../roadmap-ideas.md) (acervo de domínio público
 - **10:** licença e edição de cada página do IMSLP; Mutopia, Commons e BNDigital não alcançados; itens 13, 14 e 30 sem partitura localizada; autoria de *Luar do Sertão* (disputada).
 - **11:** página do Reino Unido (404); contranotificação do Google e da Apple; catálogo do Copyright Office; art. 42 da lei brasileira; Diretivas 2011/77 e 2019/790 (de memória).
 - **12:** importação do MuseScore 4 e modo sem tela no Linux; letra no abc2xml e no ly-to-musicxml; music21 lendo ABC e MIDI; **os tempos por hino são estimativas do agente, sem fonte**.
+- **13:** registro do HathiTrust de J. G. da Rocha (abrir no navegador); óbitos de Braga, Bilac, Miguez, Medeiros e Albuquerque e Nepomuceno (duas fontes); autoria e óbito dos hinos das Forças (Canção do Exército, Cisne Branco, Aeronáutica); links de download do Public Domain Song Anthology; IMSLP e BNDigital para as músicas brasileiras; o rótulo CC BY-NC-ND do uploader no item Boyle 1888 do Internet Archive.
 
 **Para um advogado de direito autoral** (relatório 11): limiar de originalidade de transcrição e edição crítica; prazo de letra e música de autores diferentes; regra para obra estrangeira; hinário coletivo (Harpa, CCB) e marcas; licenças SA e NC num app com anúncios; que prova as lojas aceitam na prática; e se uma harmonização do Hino Nacional em 4 vozes viola a Lei 5.700/1971.
