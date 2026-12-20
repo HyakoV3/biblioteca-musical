@@ -66,7 +66,7 @@ Contagem do que está nos relatórios 13 e 14. Os tamanhos dos acervos (361, 305
 ### Ainda sem classe (o grosso do volume)
 | Acervo | Tamanho | Por que ainda não tem classe |
 |---|---|---|
-| Open Hymnal | 305 arquivos ABC, **304** com "public domain" | Classe por hino: óbito de cada autor e tradutor a conferir |
+| Open Hymnal | 305 arquivos ABC; **304** com a linha "public domain" do projeto, **mas a amostra do [relatório 15](15-amostra-open-hymnal.md) mostrou que a marca vale só para a partitura**: 21 arquivos têm aviso de direitos reservados e, em 25 hinos, 4 caíram em E | Classe por hino: óbito de cada autor e tradutor a conferir |
 | Public Domain Song Anthology | 348 canções, CC0 | O mesmo, e os links de download não foram testados |
 | Hinos nacionais de outros países | 16 estudados | Óbitos de fonte única; nenhuma lei de uso lida |
 | Hark!, Adeste, Castelo Forte | 3 | Tradutor com óbito em fonte única ou sem datas; tratar como E |
@@ -80,7 +80,7 @@ Contagem do que está nos relatórios 13 e 14. Os tamanhos dos acervos (361, 305
 | Natal e Páscoa | 2 em B | Faltam as edições datadas das traduções |
 | Corais de Bach | 1 acervo em B (361 arquivos) | Letra alemã livre; a tradução em português é o gargalo |
 | Hinários antigos em português | 2 em D | Só letra; falta a melodia |
-| Canto coletivo em inglês (Open Hymnal, PDSA) | **1 em E** (*Christ My King on High*) | Os maiores volumes; os demais ainda sem classe, conferência hino a hino |
+| Canto coletivo em inglês (Open Hymnal, PDSA) | **1 em E** nesta tabela (*Christ My King on High*); a amostra do [relatório 15](15-amostra-open-hymnal.md) achou **mais 3** em 25 hinos (letra de 2005 e 2007, autor sem prova e um arquivo com música de 2013) | Os maiores volumes; os demais ainda sem classe, conferência hino a hino |
 | Música brasileira (Gallet, Gomes etc.) | 0 | Direitos das edições não declarados |
 
 **Passo seguinte sugerido:** classificar uma amostra de 20 a 30 hinos do Open Hymnal, conferindo o óbito de cada autor, para ver quantos dos 305 chegam a A.

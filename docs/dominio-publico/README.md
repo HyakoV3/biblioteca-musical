@@ -18,6 +18,7 @@ Relatórios de apoio da [I-72](../roadmap-ideas.md) (acervo de domínio público
 | 12 | Fluxo e custo de produção de pacotes | [12-fluxo-de-producao-de-pacotes.md](12-fluxo-de-producao-de-pacotes.md) |
 | 13 | Rodada de conferência (2026-12-20) | [13-rodada-de-conferencia.md](13-rodada-de-conferencia.md) |
 | 14 | Classificação A a E das obras mais firmes | [14-classificacao-das-mais-firmes.md](14-classificacao-das-mais-firmes.md) |
+| 15 | Amostra do Open Hymnal (25 hinos classificados) | [15-amostra-open-hymnal.md](15-amostra-open-hymnal.md) |
 | — | Triagem das melodias da Harpa Cristã (30 hinos) | [harpa-triagem/LEIAME.md](harpa-triagem/LEIAME.md) e [triagem.csv](harpa-triagem/triagem.csv) |
 
 ## Perguntas em aberto (as dos 14 relatórios, reunidas)

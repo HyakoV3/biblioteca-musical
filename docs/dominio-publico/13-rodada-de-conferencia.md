@@ -13,7 +13,8 @@ Conferência dos itens "a conferir" da [I-72](../roadmap-ideas.md). Só leitura:
 - **Não achei** o registro do HathiTrust de *Psalmos e hymnos com músicas sacras*: a busca direta do catálogo caiu numa verificação de navegador (Cloudflare), que não contornei, e a busca na web não o listou. Fica **a conferir** (abrir o catálogo no navegador).
 
 ## Open Hymnal (espelho `mzealey/openhymnal`, 305 arquivos ABC)
-- **304 de 305** arquivos trazem a linha `copyright: public domain`; o mantenedor avisa que "não dá garantia nenhuma" e que tentou evitar erros de direitos.
+- **Correção (relatório 15):** a marca "public domain" é do projeto e vale **só para a partitura**; **21 arquivos** trazem aviso de direitos reservados ou de "uso livre em culto" (letras e músicas de 2001 a 2013) e 37 têm ano a partir de 1926. A contagem abaixo, de 304 de 305, só olhava a linha do projeto.
+- 304 de 305 arquivos trazem a linha `copyright: public domain` (do projeto); o mantenedor avisa que "não dá garantia nenhuma" e que tentou evitar erros de direitos.
 - **1 exceção:** `Christ_My_King_On_High` (Jay C. Wingard, 2011): "pode ser reproduzido ou usado para culto cristão ou uso pessoal; todos os outros direitos reservados". **Não é PD nem CC0: excluir.**
 - Presentes: *Silent Night* (Stille Nacht), *O Come All Ye Faithful* (Adeste Fideles, "Portuguese Hymn"), *Joy to the World* (Antioch), *Hark! The Herald* (Mendelssohn), *A Mighty Fortress* (Ein Feste Burg) e *Come Thou Fount*.
 - **Cuidado:** a marca "public domain" vale para o arquivo ABC e a partitura; a **prova de óbito de cada autor e tradutor** continua sendo nossa (regra do tema 11).
