@@ -31,21 +31,21 @@ def svg(*caminhos, extra=""):
 
 class SepararCamadas(unittest.TestCase):
     def test_os_dois_primeiros_sao_a_placa_e_o_resto_e_o_simbolo(self):
-        cabecalho, placa, simbolo = g.separar_camadas(svg("#fdaf00", "#012250", "#fcf5ea", "#012250", "#fcf5ea"))
-        self.assertEqual([c for c, _ in placa], ["#fdaf00", "#012250"])
-        self.assertEqual([c for c, _ in simbolo], ["#fcf5ea", "#012250", "#fcf5ea"])
+        cabecalho, placa, simbolo = g.separar_camadas(svg("#fdaf00", "#011f48", "#fcf6ed", "#011f48", "#fcf6ed"))
+        self.assertEqual([c for c, _ in placa], ["#fdaf00", "#011f48"])
+        self.assertEqual([c for c, _ in simbolo], ["#fcf6ed", "#011f48", "#fcf6ed"])
         self.assertTrue(cabecalho.rstrip().endswith('viewBox="0 0 100 100">'))
         self.assertNotIn("stroke", cabecalho, "o grupo de traços finos não vai junto")
 
     def test_o_cabecalho_xml_com_standalone_nao_e_confundido_com_um_manipulador_de_evento(self):
         # `standalone="no"` termina em "one=": um filtro frouxo de on...= o recusaria
         self.assertIn('standalone="no"', CABECA)
-        g.separar_camadas(svg("#fdaf00", "#012250", "#fcf5ea"))
+        g.separar_camadas(svg("#fdaf00", "#011f48", "#fcf6ed"))
 
     def test_recusa_conteudo_ativo(self):
         for extra in ("<script>alert(1)</script>", '<image href="x.png"/>', '<a href="http://x"/>', "<foreignObject/>", '<path onclick="x()" d="M0 0"/>'):
             with self.assertRaises(g.ErroIcone, msg=extra):
-                g.separar_camadas(svg("#fdaf00", "#012250", "#fcf5ea", extra=extra))
+                g.separar_camadas(svg("#fdaf00", "#011f48", "#fcf6ed", extra=extra))
 
     def test_recusa_referencias_a_arquivos_ou_rede_em_todas_as_formas(self):
         # o filtro antigo só via ` href=` e deixava passar tudo isto (comentário do vandame na PR #47)
@@ -62,16 +62,16 @@ class SepararCamadas(unittest.TestCase):
         }
         for rotulo, extra in casos.items():
             with self.assertRaises(g.ErroIcone, msg=rotulo):
-                g.separar_camadas(svg("#fdaf00", "#012250", "#fcf5ea", extra=extra))
+                g.separar_camadas(svg("#fdaf00", "#011f48", "#fcf6ed", extra=extra))
 
     def test_aceita_referencia_interna_por_fragmento(self):
         # `url(#id)` (gradiente do próprio desenho) não lê nada de fora
-        g.separar_camadas(svg("#fdaf00", "#012250", "#fcf5ea", extra='<path fill="url(#g1)" d="M0 0"/>'))
+        g.separar_camadas(svg("#fdaf00", "#011f48", "#fcf6ed", extra='<path fill="url(#g1)" d="M0 0"/>'))
 
     def test_grupo_de_tracos_sem_fecho_ou_autofechado_e_erro_do_script_e_nao_excecao(self):
         # `<g/>` e arquivo truncado davam ValueError (str.index) e um traceback no lugar da mensagem. A mensagem tem de dizer O QUE está
         # errado (e não só levantar algum erro: com três caminhos a mais, outra checagem levantaria o mesmo tipo por outro motivo).
-        tres = '<path fill="#fdaf00" d="M0 0"/><path fill="#012250" d="M0 0"/><path fill="#fcf5ea" d="M0 0"/>'
+        tres = '<path fill="#fdaf00" d="M0 0"/><path fill="#011f48" d="M0 0"/><path fill="#fcf6ed" d="M0 0"/>'
         casos = {
             "autofechado": (CABECA + "<g/>" + tres + "</svg>", "autofechado"),
             "autofechado com atributos": (CABECA + '<g fill="none" />' + tres + "</svg>", "autofechado"),
@@ -84,9 +84,9 @@ class SepararCamadas(unittest.TestCase):
 
     def test_recusa_menos_de_tres_caminhos_e_placa_de_uma_cor_so(self):
         with self.assertRaises(g.ErroIcone):
-            g.separar_camadas(svg("#fdaf00", "#012250"))
+            g.separar_camadas(svg("#fdaf00", "#011f48"))
         with self.assertRaises(g.ErroIcone):
-            g.separar_camadas(svg("#012250", "#012250", "#fcf5ea"))
+            g.separar_camadas(svg("#011f48", "#011f48", "#fcf6ed"))
 
     def test_recusa_arquivo_sem_o_grupo_de_tracos(self):
         with self.assertRaises(g.ErroIcone):
@@ -97,11 +97,11 @@ class SepararCamadas(unittest.TestCase):
         if not fonte.exists():
             self.skipTest("sem o SVG-fonte")
         _, placa, simbolo = g.separar_camadas(fonte.read_text(encoding="utf-8"))
-        self.assertEqual((placa[0][0], placa[1][0]), ("#fdaf00", "#012250"))
-        self.assertEqual(len(simbolo), 13)
+        self.assertEqual((placa[0][0], placa[1][0]), ("#fdaf00", "#011f48"))
+        self.assertEqual(len(simbolo), 11)
 
     def test_montar_svg_recompoe_o_arquivo(self):
-        cabecalho, placa, simbolo = g.separar_camadas(svg("#fdaf00", "#012250", "#fcf5ea"))
+        cabecalho, placa, simbolo = g.separar_camadas(svg("#fdaf00", "#011f48", "#fcf6ed"))
         saida = g.montar_svg(cabecalho, placa + simbolo)
         self.assertEqual(saida.count("<path"), 3)
         self.assertTrue(saida.endswith("</svg>\n"))
@@ -266,12 +266,12 @@ class Imagens(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             pasta = Path(t)
             with self.assertRaisesRegex(g.ErroIcone, "não achei PNG"):
-                g.sem_alfa(pasta / "nao-existe", "#012250")
+                g.sem_alfa(pasta / "nao-existe", "#011f48")
             with self.assertRaisesRegex(g.ErroIcone, "não achei PNG"):
-                g.sem_alfa(pasta, "#012250")  # existe, mas vazia
+                g.sem_alfa(pasta, "#011f48")  # existe, mas vazia
             (pasta / "so-texto.txt").write_text("x")
             with self.assertRaises(g.ErroIcone):
-                g.sem_alfa(pasta, "#012250")
+                g.sem_alfa(pasta, "#011f48")
 
     def test_sem_alfa_regrava_em_rgb_compondo_sobre_a_cor(self):
         with tempfile.TemporaryDirectory() as t:
@@ -280,10 +280,10 @@ class Imagens(unittest.TestCase):
             im.putpixel((4, 4), (255, 255, 255, 255))
             im.save(pasta / "a.png")
             (pasta / "nao-e-png.txt").write_text("x")
-            self.assertEqual(g.sem_alfa(pasta, "#012250"), 1)
+            self.assertEqual(g.sem_alfa(pasta, "#011f48"), 1)
             r = Image.open(pasta / "a.png")
             self.assertEqual(r.mode, "RGB")
-            self.assertEqual(r.getpixel((0, 0)), (1, 34, 80), "o transparente virou a cor da placa")
+            self.assertEqual(r.getpixel((0, 0)), (1, 31, 72), "o transparente virou a cor da placa")
             self.assertEqual(r.getpixel((4, 4)), (255, 255, 255))
 
 

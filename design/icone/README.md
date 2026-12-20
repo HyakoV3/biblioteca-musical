@@ -1,6 +1,6 @@
 # Ícone do app
 
-Livro aberto com uma nota musical sobre o teclado de um piano, em azul-marinho (`#012250`) e dourado.
+Livro aberto com uma nota musical sobre o teclado de um piano, em azul-marinho (`#011f48`) e dourado, sem faixa dourada embaixo do livro.
 
 ## Arquivos
 

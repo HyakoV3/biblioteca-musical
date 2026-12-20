@@ -64,6 +64,9 @@ def gerar_na_pasta(pasta: Path, partes: tuple) -> int:
         sys.stderr.write(r.stderr)
         return r.returncode
     print(f"iOS sem canal alfa: {sem_alfa(RAIZ / 'src-tauri' / 'icons' / 'ios', cor_placa)} arquivos")
+    xcassets = RAIZ / "src-tauri" / "gen" / "apple" / "Assets.xcassets" / "AppIcon.appiconset"
+    if xcassets.is_dir():  # o tauri 2.13 grava os ícones do iOS aqui também, em RGBA
+        print(f"iOS (projeto Xcode) sem canal alfa: {sem_alfa(xcassets, cor_placa)} arquivos")
     favicon = RAIZ / "static" / "favicon.png"
     padrao.resize((FAVICON, FAVICON), Image.LANCZOS).save(favicon, optimize=True)
     print(f"{favicon.relative_to(RAIZ)}: {FAVICON}x{FAVICON}")
