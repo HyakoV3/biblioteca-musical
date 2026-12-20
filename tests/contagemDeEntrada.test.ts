@@ -29,7 +29,7 @@ describe("temposDaContagem (I-68)", () => {
 
   it("6/8 com anacruse: a contagem é parcial e só traz o que falta", () => {
     const p = planoDaContagem(normal([0, 0.5, 3.5, 6.5, 9.5]), [6, 8]);
-    expect(p).toEqual({ cliques: 2, parcial: true });
+    expect(p).toMatchObject({ cliques: 2, parcial: true });
     expect(planoDaContagem(normal([0, 1.5, 4.5, 7.5]), [6, 8]).parcial).toBe(true);
   });
 
@@ -39,9 +39,20 @@ describe("temposDaContagem (I-68)", () => {
     expect(temposDaContagem(normal([0, 3, 6, 9]), null)).toBe(3);
   });
 
+  it("sem fórmula composta, o caminho antigo com anacruse fica igual", () => {
+    expect(temposDaContagem(normal([0, 1, 9, 17]))).toBe(5); // 4/2, anacruse 1
+    expect(temposDaContagem(normal([0, 1, 8, 15]), [7, 4])).toBe(5); // 7/4 (limitado a 6), anacruse 1
+    expect(temposDaContagem(normal([0, 0.5, 3, 5.5]), [5, 8])).toBe(3); // 5/8
+  });
+
+  it("o passo é 1 nos simples e 1,5 nos compostos", () => {
+    expect(planoDaContagem(normal([0, 3, 6, 9]), [6, 8]).passo).toBe(1.5);
+    expect(planoDaContagem(normal([0, 3, 6, 9])).passo).toBe(1);
+  });
+
   it("ehComposto: só denominador >= 8 e numerador múltiplo de 3 e >= 6", () => {
-    expect([[6, 8], [9, 8], [12, 8], [6, 16]].every(([n, d]) => ehComposto([n, d]))).toBe(true);
-    expect([[3, 8], [3, 4], [6, 4], [4, 4], [5, 8], [7, 8]].some(([n, d]) => ehComposto([n, d]))).toBe(false);
+    expect([[6, 8], [9, 8], [12, 8]].every(([n, d]) => ehComposto([n, d]))).toBe(true);
+    expect([[3, 8], [3, 4], [6, 4], [4, 4], [5, 8], [7, 8], [12, 16], [6, 16]].some(([n, d]) => ehComposto([n, d]))).toBe(false);
     expect(ehComposto(null)).toBe(false);
   });
 
@@ -62,8 +73,8 @@ describe("temposDaContagem (I-68)", () => {
   });
 
   it("a contagem é parcial só com anacruse (sem acento forte)", () => {
-    expect(planoDaContagem(normal([0, 1, 5, 9, 13]))).toEqual({ cliques: 3, parcial: true });
-    expect(planoDaContagem(normal([0, 4, 8, 12]))).toEqual({ cliques: 4, parcial: false });
-    expect(planoDaContagem(null)).toEqual({ cliques: 4, parcial: false });
+    expect(planoDaContagem(normal([0, 1, 5, 9, 13]))).toMatchObject({ cliques: 3, parcial: true });
+    expect(planoDaContagem(normal([0, 4, 8, 12]))).toMatchObject({ cliques: 4, parcial: false, passo: 1 });
+    expect(planoDaContagem(null)).toMatchObject({ cliques: 4, parcial: false, passo: 1 });
   });
 });

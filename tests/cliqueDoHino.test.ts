@@ -53,6 +53,12 @@ describe("cliquesDaParte, compassos compostos (I-68, etapa 3)", () => {
     expect(batidas(n)).toEqual([0, 1.5, 3, 4.5, 6, 7.5, 9]);
     expect(fortes(n)).toEqual([1.5, 4.5, 7.5]);
   });
+  it("6/8 com anacruse de 0,5 e de 2 batidas: os pulsos caem para trás a partir do compasso 1", () => {
+    expect(batidas(cliquesDaParte(lista([0, 0.5, 3.5, 6.5]), 9.5, true))).toEqual([0.5, 2, 3.5, 5, 6.5, 8]);
+    expect(fortes(cliquesDaParte(lista([0, 0.5, 3.5, 6.5]), 9.5, true))).toEqual([0.5, 3.5, 6.5]);
+    const n = cliquesDaParte(lista([0, 2, 5, 8]), 11, true);
+    expect(batidas(n).slice(0, 2)).toEqual([0.5, 2]);
+  });
   it("9/8 e 12/8: três e quatro cliques por compasso", () => {
     expect(batidas(cliquesDaParte(lista([0, 4.5]), 9, true))).toEqual([0, 1.5, 3, 4.5, 6, 7.5]);
     expect(batidas(cliquesDaParte(lista([0, 6]), 12, true))).toEqual([0, 1.5, 3, 4.5, 6, 7.5, 9, 10.5]);

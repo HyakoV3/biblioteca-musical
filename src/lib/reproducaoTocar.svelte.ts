@@ -34,7 +34,7 @@ async function iniciarSom(hino: Hino, parte: Parte) {
   const daContagem = lerContagem() ? planoDaContagem(hino.compassos, hino.formula) : null; // I-68: só ao tocar do começo (aqui), nunca ao reagendar, continuar ou voltar no laço
   const clique = lerCliqueNoHino() ? vozDeCliques(hino, { plano, parte }) : null; // I-68: a voz de cliques vai por último, depois das vozes do hino
   const vozes = clique ? [...plano.vozes, clique] : plano.vozes;
-  est.duracao = await sint.tocar(vozes, { ...copia, instrumentos: [...copia.instrumentos], volumes: hino.vozes.map((_, i) => efetivo(c, i)) }, { contagem: daContagem?.cliques ?? 0, contagemParcial: daContagem?.parcial });
+  est.duracao = await sint.tocar(vozes, { ...copia, instrumentos: [...copia.instrumentos], volumes: hino.vozes.map((_, i) => efetivo(c, i)) }, { contagem: daContagem?.cliques ?? 0, contagemParcial: daContagem?.parcial, contagemPasso: daContagem?.passo });
   if (g !== motor.geracao) {
     sint.parar(); // Parar foi tocado enquanto o áudio iniciava: não deixa o som começar
     return;

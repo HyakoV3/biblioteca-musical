@@ -23,6 +23,13 @@ export function cliquesDaParte(lista: readonly InicioDeCompasso[], duracao: numb
   lista.forEach(([inicio], i) => {
     const fim = i + 1 < lista.length ? lista[i + 1][0] : duracao;
     const anacruse = i === 0 && lista.length >= 3 && fim - inicio < tipico - EPS;
+    if (anacruse && composto) {
+      // Os pulsos da anacruse caem antes do fim dela: conta-se para trás a partir do início do compasso 1 (fim - k * passo), todos fracos.
+      const pulsos: number[] = [];
+      for (let t = fim - passo; t >= inicio - EPS; t -= passo) pulsos.unshift(Math.max(t, inicio));
+      for (const t of pulsos) notas.push([t, DURACAO, 0]);
+      return;
+    }
     for (let k = 0; inicio + k * passo < fim - EPS; k++) notas.push([inicio + k * passo, DURACAO, k === 0 && !anacruse ? 1 : 0]);
   });
   return notas;

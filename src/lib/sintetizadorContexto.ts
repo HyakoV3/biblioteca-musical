@@ -14,6 +14,8 @@ export type Partida = {
   contagem?: number;
   /** I-68: a contagem é parcial (anacruse): nenhum clique é o 1º tempo do compasso, então nenhum soa forte. */
   contagemParcial?: boolean;
+  /** I-68: batidas entre os cliques da contagem (1 por padrão; 1,5 nos compassos compostos). */
+  contagemPasso?: number;
 };
 
 /** A chave do que vale agora: a saída e o modo de áudio, mais o nível de qualidade do som, SEM sufixo no Alto (a chave de quem o usa fica igual à de sempre, e o contexto não se refaz à toa). */
