@@ -80,6 +80,13 @@
     void irPara("baixar");
   }
 
+  /** Marca e baixa as partituras do tom escolhido; `partiturasFalharam` diz se não ficaram instaladas. */
+  async function baixarPartiturasDoTom(tom: Tom) {
+    partituras.marcar(tom, true);
+    await partituras.baixarPendentes();
+    partiturasFalharam = !partituras.de(tom)?.instalado;
+  }
+
   /** Baixa o hinário e, se deu certo e há tom escolhido, as partituras desse tom; no fim, mostra o resultado (a janela fica aberta até lá). */
   async function baixarTudo() {
     if (ocupado) return;
@@ -88,11 +95,7 @@
     try {
       await hinario.baixar();
       if (biblioteca.pacote?.exemplo !== false) return; // o hinário não instalou: o erro aparece na janela e a pessoa tenta de novo
-      if (tomEscolhido) {
-        partituras.marcar(tomEscolhido, true);
-        await partituras.baixarPendentes();
-        partiturasFalharam = !partituras.de(tomEscolhido)?.instalado;
-      }
+      if (tomEscolhido) await baixarPartiturasDoTom(tomEscolhido);
       dispensarAviso();
       dispensado = true;
       void irPara("fim");
@@ -111,6 +114,15 @@
   const passoNumero = $derived(passo === "tom" ? 1 : passo === "voz" ? 2 : 3);
 </script>
 
+<!-- Uma opção de escolha única (rádio escondido dentro de um rótulo grande): o tom e a voz usam o mesmo desenho. -->
+{#snippet opcao(o: { grupo: string; valor: string; marcada: boolean; escolher: () => void; nome: string; dica?: string })}
+  <label class="opcao" class:marcada={o.marcada}>
+    <input class="radio-oculto" type="radio" name={`primeiro-uso-${o.grupo}`} value={o.valor} checked={o.marcada} onchange={o.escolher} />
+    <span class="nome">{o.nome}</span>
+    {#if o.dica}<span class="dica">{o.dica}</span>{/if}
+  </label>
+{/snippet}
+
 <dialog bind:this={janela} class="aviso-hinario primeiro-uso caixa-modal" aria-labelledby="primeiro-uso-titulo" oncancel={(e) => (e.preventDefault(), passo === "fim" ? fechar() : dispensar())}>
   {#if passo !== "fim"}<p class="meta passo">{t("primeirouso.passo", { n: passoNumero, total: 3 })}</p>{/if}
 
@@ -120,16 +132,9 @@
     <fieldset class="opcoes">
       <legend class="so-leitor">{t("primeirouso.tom_titulo")}</legend>
       {#each TONS as tom}
-        <label class="opcao" class:marcada={tomEscolhido === tom}>
-          <input class="radio-oculto" type="radio" name="primeiro-uso-tom" value={tom} checked={tomEscolhido === tom} onchange={() => (tomEscolhido = tom)} />
-          <span class="nome">{nomeDoTom(tom)}</span>
-          <span class="dica">{dica(tom)}</span>
-        </label>
+        {@render opcao({ grupo: "tom", valor: tom, marcada: tomEscolhido === tom, escolher: () => (tomEscolhido = tom), nome: nomeDoTom(tom), dica: dica(tom) })}
       {/each}
-      <label class="opcao" class:marcada={tomEscolhido === null}>
-        <input class="radio-oculto" type="radio" name="primeiro-uso-tom" value="" checked={tomEscolhido === null} onchange={() => (tomEscolhido = null)} />
-        <span class="nome">{t("primeirouso.tom_nenhum")}</span>
-      </label>
+      {@render opcao({ grupo: "tom", valor: "", marcada: tomEscolhido === null, escolher: () => (tomEscolhido = null), nome: t("primeirouso.tom_nenhum") })}
     </fieldset>
     <div class="acoes">
       <button class="botao" id="hinario-agora-nao" onclick={dispensar}>{t("hinario.aviso_agora_nao")}</button>
@@ -141,15 +146,9 @@
     <fieldset class="opcoes">
       <legend class="so-leitor">{t("primeirouso.voz_titulo")}</legend>
       {#each TIPOS_DE_VOZ as voz}
-        <label class="opcao" class:marcada={vozEscolhida === voz}>
-          <input class="radio-oculto" type="radio" name="primeiro-uso-voz" value={voz} checked={vozEscolhida === voz} onchange={() => (vozEscolhida = voz)} />
-          <span class="nome">{t(`voz.${voz}`)}</span>
-        </label>
+        {@render opcao({ grupo: "voz", valor: voz, marcada: vozEscolhida === voz, escolher: () => (vozEscolhida = voz), nome: t(`voz.${voz}`) })}
       {/each}
-      <label class="opcao" class:marcada={vozEscolhida === null}>
-        <input class="radio-oculto" type="radio" name="primeiro-uso-voz" value="" checked={vozEscolhida === null} onchange={() => (vozEscolhida = null)} />
-        <span class="nome">{t("primeirouso.voz_nenhuma")}</span>
-      </label>
+      {@render opcao({ grupo: "voz", valor: "", marcada: vozEscolhida === null, escolher: () => (vozEscolhida = null), nome: t("primeirouso.voz_nenhuma") })}
     </fieldset>
     <div class="acoes">
       <button class="botao" onclick={() => void irPara("tom")}>{t("primeirouso.voltar")}</button>
