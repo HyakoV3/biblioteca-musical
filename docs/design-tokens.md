@@ -59,7 +59,7 @@ O azul (`--acento`, no estilo normal) continua nas **ações**. O dourado (o mes
 
 Em **todos** os estilos o dourado do ícone (`--ouro`, `#f8b000`) continua marcando só **onde se está na música**, e as
 ações usam a cor do estilo. A paleta do Pergaminho parte da paleta terrosa lembrada na I-02 e a do Marinho, do
-azul-marinho (`#012352`) e do dourado do ícone. As bordas e linhas ganharam versões mais escuras que as da fonte
+azul-marinho (`#011f48`) e do dourado do ícone. As bordas e linhas ganharam versões mais escuras que as da fonte
 original (`--borda-controle`, `--ouro-linha`), porque o sand e as bordas claras não chegavam a 3:1.
 
 Prévias lado a lado (hino fictício, claro em cima e escuro embaixo, na ordem Normal, Pergaminho e Marinho e ouro):

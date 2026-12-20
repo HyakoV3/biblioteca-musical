@@ -1,6 +1,6 @@
 # Ícone do app
 
-Livro aberto com uma nota musical sobre o teclado de um piano, em azul-marinho (`#012250`) e dourado.
+Livro aberto com uma nota musical sobre o teclado de um piano, em azul-marinho (`#011f48`) e dourado, sem faixa dourada embaixo do livro.
 
 ## Arquivos
 
@@ -23,7 +23,7 @@ python3 tools/gerar-icone-do-app.py      # requer o Inkscape, o Pillow e o `taur
 
 Um comando só: ele desenha as camadas do SVG, monta um manifesto e chama o `npx tauri icon`. **Não rode o `tauri icon` à mão
 depois**, porque ele sobrescreveria o que o script acerta. O que sai (tudo versionado, em `src-tauri/icons/`, no
-`src-tauri/gen/android/.../res/` e em `static/favicon.png`):
+`src-tauri/gen/android/.../res/`, no `src-tauri/gen/apple/.../AppIcon.appiconset/` e em `static/favicon.png`):
 
 1. **Padrão** (desktop, iOS, tiles do Windows, loja): o ícone completo, com a moldura dourada, recortado rente a ela.
 2. **Android 8+ (adaptativo):** o lançador recorta o ícone com uma máscara (círculo, quadrado arredondado...) e cortaria a moldura.
@@ -31,7 +31,9 @@ depois**, porque ele sobrescreveria o que o script acerta. O que sai (tudo versi
    (`ic_launcher_foreground.png`), reduzido para caber no **círculo seguro de 66 dp** de uma tela de 108 dp, com folga.
 3. **Android 13+ (ícone temático):** a silhueta do símbolo (`ic_launcher_monochrome.png`): só o alfa importa, e a nota e os vãos do
    teclado viram recortes.
-4. **iOS:** os PNGs saem do `tauri icon` em RGBA e são regravados em **RGB**, sem canal alfa, que a App Store exige.
+4. **iOS:** os PNGs saem do `tauri icon` em RGBA direto no projeto Xcode versionado, `src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/`
+   (é essa pasta que vale no build), e são regravados em **RGB**, sem canal alfa, que a App Store exige. A antiga `src-tauri/icons/ios/` não é
+   mais gerada nem versionada (nada a referenciava).
 5. **Favicon** de 256 px, que também é a logo da barra da tela inicial.
 
 O gerador **recusa** um SVG com script, imagem, `<use>`, `<style>`, link (`href`, inclusive `xlink:href`), entidade externa ou
