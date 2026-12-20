@@ -6,7 +6,7 @@ import { vozDeCliques } from "./cliqueDoHino";
 import { i18n } from "./i18n/index.svelte";
 import { reagendar } from "./reproducaoAgenda.svelte";
 import { audivelNoHino, config, esquecerLaco, est, iniciarRelogio, motor, pararRelogio, sint } from "./reproducaoEstado.svelte";
-import { descreverTocando, efetivo, mudou, planejar, type Config, type Parte } from "./reproducaoPlano";
+import { descreverTocando, efetivo, mudou, planejar, type Config, type Parte, type Plano } from "./reproducaoPlano";
 
 export async function tocar(hino: Hino, parte: Parte = "tudo") {
   if (motor.trocando) return;
@@ -23,18 +23,25 @@ export async function tocar(hino: Hino, parte: Parte = "tudo") {
   }
 }
 
+/** Monta o que o sintetizador toca: as vozes (com a de cliques por último), a cópia dos ajustes, os volumes e a contagem de entrada. */
+function montarSom(hino: Hino, { parte, c, plano }: { parte: Parte; c: Config; plano: Plano }) {
+  // Os ajustes de quando o som foi agendado, em cópia: a configuração é viva e a pessoa pode mexer nela enquanto o áudio carrega.
+  const copia = { andamento: c.andamento, transposicao: c.transposicao, instrumentos: [...c.instrumentos] };
+  const daContagem = lerContagem() ? planoDaContagem(hino.compassos, hino.formula) : null; // I-68: só ao tocar do começo (aqui), nunca ao reagendar, continuar ou voltar no laço
+  const clique = lerCliqueNoHino() ? vozDeCliques(hino, { plano, parte }) : null; // I-68: a voz de cliques vai por último, depois das vozes do hino
+  const vozes = clique ? [...plano.vozes, clique] : plano.vozes;
+  const contagem = { contagem: daContagem?.cliques ?? 0, contagemParcial: daContagem?.parcial, contagemPasso: daContagem?.passo };
+  return { vozes, copia, volumes: hino.vozes.map((_, i) => efetivo(c, i)), contagem };
+}
+
 /** O som do hino: agenda, e só então (se Parar não foi tocado no meio) passa a "tocando". */
 async function iniciarSom(hino: Hino, parte: Parte) {
   const g = motor.geracao; // chamada logo no começo de `tocar`: é a mesma geração que ele guardou
   const c = config(hino);
   const plano = planejar(hino, { parte, andamento: c.andamento });
   pararRelogio();
-  // Os ajustes de quando o som foi agendado, em cópia: a configuração é viva e a pessoa pode mexer nela enquanto o áudio carrega.
-  const copia = { andamento: c.andamento, transposicao: c.transposicao, instrumentos: [...c.instrumentos] };
-  const daContagem = lerContagem() ? planoDaContagem(hino.compassos, hino.formula) : null; // I-68: só ao tocar do começo (aqui), nunca ao reagendar, continuar ou voltar no laço
-  const clique = lerCliqueNoHino() ? vozDeCliques(hino, { plano, parte }) : null; // I-68: a voz de cliques vai por último, depois das vozes do hino
-  const vozes = clique ? [...plano.vozes, clique] : plano.vozes;
-  est.duracao = await sint.tocar(vozes, { ...copia, instrumentos: [...copia.instrumentos], volumes: hino.vozes.map((_, i) => efetivo(c, i)) }, { contagem: daContagem?.cliques ?? 0, contagemParcial: daContagem?.parcial, contagemPasso: daContagem?.passo });
+  const { vozes, copia, volumes, contagem } = montarSom(hino, { parte, c, plano });
+  est.duracao = await sint.tocar(vozes, { ...copia, instrumentos: [...copia.instrumentos], volumes }, contagem);
   if (g !== motor.geracao) {
     sint.parar(); // Parar foi tocado enquanto o áudio iniciava: não deixa o som começar
     return;
