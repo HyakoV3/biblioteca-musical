@@ -8,6 +8,9 @@ export function instalarArmazenamentoEmMemoria(): Record<string, string> {
     setItem: (k: string, v: string) => {
       mem[k] = String(v);
     },
+    removeItem: (k: string) => {
+      delete mem[k];
+    },
   });
   return mem;
 }
