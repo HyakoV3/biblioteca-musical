@@ -7,6 +7,7 @@
   import VozesLetras from "#lib/VozesLetras.svelte";
   import { ORGAOS, PADRAO, instrumentosDaVoz, tipoDaVoz } from "./instrumentos";
   import { lerCartoes, lerCliqueNoHino, lerContagem, salvarCartoes, salvarCliqueNoHino, salvarContagem, salvarVozes } from "./preferencias";
+  import BotaoInfo from "./BotaoInfo.svelte";
   import Interruptor from "./Interruptor.svelte";
   import Cartao from "./Cartao.svelte";
   import ControleAndamento from "./ControleAndamento.svelte";
@@ -131,6 +132,9 @@
   const cartoes = $state(lerCartoes());
   // I-68: a contagem de entrada (cliques antes de o hino começar). Vale para todos os hinos e é lida ao dar Play.
   let contagem = $state(lerContagem());
+  // As explicações dos dois interruptores ficam atrás do ⓘ (fechadas ao abrir o cartão).
+  let infoContagem = $state(false);
+  let infoClique = $state(false);
   // I-68, etapa 2: o clique durante o hino (1º tempo de cada compasso mais forte). Lido ao dar Play, como a contagem.
   let cliqueNoHino = $state(lerCliqueNoHino());
   $effect(() => {
@@ -274,17 +278,23 @@
         />
       </div>
 
-      <label class="passo-linha linha-entre contagem">
-        <span class="rotulo">{t("player.contagem")}</span>
-        <Interruptor ligado={contagem} descritoPor="ajuda-contagem" aoMudar={(v) => { contagem = v; salvarContagem(v); }} />
-      </label>
-      <p class="ajuda-contagem" id="ajuda-contagem">{t("player.contagem_ajuda")}</p>
+      <div class="passo-linha linha-entre contagem">
+        <label class="contagem-rotulo">
+          <span class="rotulo">{t("player.contagem")}</span>
+          <Interruptor ligado={contagem} descritoPor={infoContagem ? "ajuda-contagem" : undefined} aoMudar={(v) => { contagem = v; salvarContagem(v); }} />
+        </label>
+        <BotaoInfo bind:aberto={infoContagem} controla="ajuda-contagem" rotulo={t("ajustes.explicacao", { secao: t("player.contagem") })} />
+      </div>
+      {#if infoContagem}<p class="ajuda-contagem" id="ajuda-contagem">{t("player.contagem_ajuda")}</p>{/if}
 
-      <label class="passo-linha linha-entre contagem">
-        <span class="rotulo">{t("player.clique")}</span>
-        <Interruptor ligado={cliqueNoHino} descritoPor="ajuda-clique" aoMudar={(v) => { cliqueNoHino = v; salvarCliqueNoHino(v); }} />
-      </label>
-      <p class="ajuda-contagem" id="ajuda-clique">{t("player.clique_ajuda")}</p>
+      <div class="passo-linha linha-entre contagem">
+        <label class="contagem-rotulo">
+          <span class="rotulo">{t("player.clique")}</span>
+          <Interruptor ligado={cliqueNoHino} descritoPor={infoClique ? "ajuda-clique" : undefined} aoMudar={(v) => { cliqueNoHino = v; salvarCliqueNoHino(v); }} />
+        </label>
+        <BotaoInfo bind:aberto={infoClique} controla="ajuda-clique" rotulo={t("ajustes.explicacao", { secao: t("player.clique") })} />
+      </div>
+      {#if infoClique}<p class="ajuda-contagem" id="ajuda-clique">{t("player.clique_ajuda")}</p>{/if}
 
       <button class="botao secundario" disabled={!editavel} onclick={restaurarPadrao}>{t("player.restaurar_padrao")}</button>
   </Cartao>
@@ -412,7 +422,8 @@
   .tempos { flex: 1; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; color: var(--suave); font-variant-numeric: tabular-nums; }
 
   .rotulo { font-size: 0.95rem; }
-  .contagem { min-height: 2.75rem; cursor: pointer; }
+  .contagem { min-height: 2.75rem; }
+  .contagem-rotulo { flex: 1; min-height: 2.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; cursor: pointer; }
   .ajuda-contagem { margin: 0; font-size: 0.85rem; color: var(--suave); }
   /* Andamento: rótulo em cima e os cinco itens (−5 −1 valor +1 +5) repartindo a largura toda. Botões de texto. */
   .passo-linha.empilhado { flex-wrap: wrap; }
