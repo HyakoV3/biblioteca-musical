@@ -3,12 +3,12 @@
 Aplica as classes da [I-72](../roadmap-ideas.md) e as decisões do responsável de 2026-12-20: só **PD e CC0**; vale o **prazo mais restritivo entre Brasil e EUA**; Hino Nacional só em uníssono. Base: relatório [13](13-rodada-de-conferencia.md). **Não é parecer jurídico.**
 
 Regras desta tabela:
-- Só entram obras cujos **autores têm óbito confirmado em duas fontes** (ou licença declarada de CC0) **e** em que o que falta é uma pendência concreta. O que depende de fonte única fica na lista "ainda sem classe".
+- Só entram obras cujos **autores têm óbito confirmado em duas fontes** (ou licença declarada de CC0) **e** em que o que falta é uma pendência concreta. **Exceção declarada:** compositor morto antes de 1900 com óbito em **uma fonte só** (Silva, m. 1865; Miguez, m. 1902) fica na classe A **com a segunda fonte como pendência**, porque mesmo um erro de alguns anos não muda nada (mais de 120 anos de folga); a ficha de prova só fecha com a segunda fonte. O que depende de fonte única fica na lista "ainda sem classe".
 - **A** = letra, música, harmonização e edição livres. **B** = melodia e letra originais livres, tradução em português a localizar ou a provar. **C** = só a melodia livre. **D** = letra livre em português, melodia a achar. **E** = não serve (protegido, sem prova ou com restrição).
 - Prazo nos EUA: o que foi publicado **até 1930** já está livre lá; 1931 entra em 2027-01-01. Todas as obras abaixo de A foram publicadas bem antes.
 - **"Pendência"** é o que ainda precisa ser fechado **antes** de a obra entrar num pacote. Nenhuma obra entra sem a ficha de prova (relatório 11).
 
-## Classe A (livres; falta só fechar a edição)
+## Classe A (livres por óbito; falta fechar a edição e, em dois casos, a segunda fonte)
 
 | Obra | Letra | Música / arranjo | Pendência antes de entrar |
 |---|---|---|---|
