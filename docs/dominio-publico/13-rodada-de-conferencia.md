@@ -27,8 +27,11 @@ Conferência dos itens "a conferir" da [I-72](../roadmap-ideas.md). Só leitura:
 - **CC0 1.0** declarado no PDF e no registro DOI; 348 canções, com PDF por canção e XML (Sibelius). Hospedado em unglue.it e no Dataverse da UVA. **Não testei os links de download** (o site `pdsong.org` não respondeu daqui).
 
 ## Hinos nacionais e militares
-- **Hino Nacional:** música de **Francisco Manuel da Silva (m. 1865)**; letra de **Osório Duque-Estrada (m. 5/2/1927)**; o IMSLP tem a edição. Música e letra livres por óbito. **Arranjo vocal de Nepomuceno** (m. 1920, minha informação, **não conferida aqui**): a conferir. Lei 5.700/1971 (uníssono) segue valendo.
-- **Hino à Bandeira (Francisco Braga / Olavo Bilac) e Hino da República (Leopoldo Miguez / Medeiros e Albuquerque):** **nada confirmado** nesta rodada; datas de óbito são da minha memória e **a conferir**.
+- **Hino Nacional:** música de **Francisco Manuel da Silva (m. 1865)**; letra de **Osório Duque-Estrada (m. 5/2/1927)**; o IMSLP tem a edição. Música e letra livres por óbito. O arranjo vocal oficial é de Nepomuceno (ver abaixo). Lei 5.700/1971 (uníssono) segue valendo.
+- **Hino à Bandeira:** música de **Francisco Braga** (15/4/1868 a **14/3/1945**; Wikipédia e IMSLP), letra de **Olavo Bilac**, estreia em 9/11/1906 (a data de composição varia: 1905 numa biografia em espanhol, 1906 nas demais). Livre pelo óbito de Braga (desde 2016). **Óbito de Bilac não apareceu nas fontes desta busca** (minha memória diz 1918): a conferir com duas fontes. O IMSLP tem a partitura (*Hymno à Bandeira*); a edição da **Funarte (Série Hinos do Brasil) tem dono**, não usar.
+- **Hino da Proclamação da República:** música de **Leopoldo Miguez** (1850 a **1902**; musicabrasilis, Rádio MEC), letra de **Medeiros e Albuquerque** (1867 a **1934**; Todamateria e IMSLP), adotado pelo **Decreto 171 de 20/1/1890** (Planalto). Livre pelos dois óbitos (1934 + 70 = 2004), mas o ano de 1934 vem de **fonte única por autor**; o dia e o local não foram achados. Há outra versão no IMSLP, de Nepomuceno (SN14.2).
+- **Hino da Independência:** letra de **Evaristo da Veiga** (poema de 16/8/1822, *Hino Constitucional Brasiliense*); música atribuída a **Dom Pedro I**, mas as fontes **divergem** (Marcos Portugal, que morreu antes de 1830, aparece como autor de uma melodia anterior). Uma fonte cita **Villa-Lobos (m. 1959)** numa comissão que fixou a versão: **uma edição ou revisão dele estaria protegida até 2030**. Só serve a **versão datada anterior a 1956**; óbito de Veiga não conferido aqui.
+- **Alberto Nepomuceno:** nasceu em 6/7/1864 (Fortaleza) e morreu em **16/10/1920 (Rio de Janeiro)**; as fontes concordam. Livre no Brasil desde 1991 (1920 + 70). A **Lei 5.443/1968 e a Lei 5.700/1971** mandam manter a **adaptação vocal em fá maior** de Nepomuceno como oficial. Isso fecha a decisão 5: o Hino Nacional vai **no arranjo oficial dele, em uníssono**, sem harmonização própria. Os anexos da Lei 5.700 trazem as partituras oficiais; se são livres como texto de lei fica a conferir.
 - **Canção do Exército:** letra creditada a Alberto Augusto Martins e música a Teófilo de Magalhães, mas a **autoria é disputada** (há versão ligada a Ismael Euclides da Costa Maranhão). **Sem data de óbito achada** → classe E por enquanto.
 - **Hino da Marinha (Cisne Branco):** fontes divergem (letra de Francisco Dias Ribeiro ou, numa fonte, de Benedito Xavier de Macedo; música de Antonio Manoel do Espírito Santo). **Sem óbitos conferidos.**
 - **Hino da Aeronáutica:** autores **não identificados**.
@@ -37,7 +40,7 @@ Conferência dos itens "a conferir" da [I-72](../roadmap-ideas.md). Só leitura:
 ## O que ficou aberto
 1. Registro do HathiTrust de Rocha (abrir no navegador) e o número de vozes do hinário.
 2. IMSLP e BNDigital para as 8 primeiras músicas brasileiras (não feito).
-3. Óbitos de Braga, Bilac, Miguez, Medeiros e Albuquerque e Nepomuceno, com duas fontes.
+3. Óbitos de Bilac, Miguez, Medeiros e Albuquerque e Evaristo da Veiga com segunda fonte (Braga e Nepomuceno já têm duas); edição datada do Hino da Independência (Villa-Lobos).
 4. Autoria e óbito dos hinos das Forças.
 5. Links de download do Public Domain Song Anthology.
 6. Tradutores das 5 obras de Natal e Páscoa já listadas na I-72: **não refeito** nesta rodada.
