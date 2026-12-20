@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Compassos } from "../src/lib/biblioteca.svelte";
-import { CONTAGEM_PADRAO, planoDaContagem, temposDaContagem } from "../src/lib/contagemDeEntrada";
+import { CONTAGEM_PADRAO, ehComposto, planoDaContagem, temposDaContagem } from "../src/lib/contagemDeEntrada";
 
 const normal = (inicios: number[]): Compassos => ({ normal: inicios.map((b, i) => [b, i]) });
 
@@ -19,6 +19,30 @@ describe("temposDaContagem (I-68)", () => {
 
   it("6/8 vale 3 batidas (semínimas do hinário)", () => {
     expect(temposDaContagem(normal([0, 3, 6, 9]))).toBe(3);
+  });
+
+  it("com a fórmula composta, conta tempos de semínima pontuada: 6/8 → 2, 9/8 → 3, 12/8 → 4", () => {
+    expect(temposDaContagem(normal([0, 3, 6, 9]), [6, 8])).toBe(2);
+    expect(temposDaContagem(normal([0, 4.5, 9, 13.5]), [9, 8])).toBe(3);
+    expect(temposDaContagem(normal([0, 6, 12, 18]), [12, 8])).toBe(4);
+  });
+
+  it("6/8 com anacruse: a contagem é parcial e só traz o que falta", () => {
+    const p = planoDaContagem(normal([0, 0.5, 3.5, 6.5, 9.5]), [6, 8]);
+    expect(p).toEqual({ cliques: 2, parcial: true });
+    expect(planoDaContagem(normal([0, 1.5, 4.5, 7.5]), [6, 8]).parcial).toBe(true);
+  });
+
+  it("3/4 e 4/4 não mudam com a fórmula simples, e 6/8 sem fórmula segue 3", () => {
+    expect(temposDaContagem(normal([0, 3, 6, 9]), [3, 4])).toBe(3);
+    expect(temposDaContagem(normal([0, 4, 8, 12]), [4, 4])).toBe(4);
+    expect(temposDaContagem(normal([0, 3, 6, 9]), null)).toBe(3);
+  });
+
+  it("ehComposto: só denominador >= 8 e numerador múltiplo de 3 e >= 6", () => {
+    expect([[6, 8], [9, 8], [12, 8], [6, 16]].every(([n, d]) => ehComposto([n, d]))).toBe(true);
+    expect([[3, 8], [3, 4], [6, 4], [4, 4], [5, 8], [7, 8]].some(([n, d]) => ehComposto([n, d]))).toBe(false);
+    expect(ehComposto(null)).toBe(false);
   });
 
   it("com anacruse, conta só o que falta até ela", () => {

@@ -27,6 +27,8 @@ export type Hino = {
   sincronia?: Sincronia | null;
   /** Em que instante cada compasso da partitura começa, em cada fluxo de notas, para destacá-lo na partitura (opcional). */
   compassos?: Compassos | null;
+  /** Fórmula de compasso `[numerador, denominador]` (a 1ª escrita), só para o clique e a contagem tratarem os compostos 6/8, 9/8 e 12/8 (opcional). */
+  formula?: [number, number] | null;
 };
 
 /** `[inicio_em_batidas, indice_do_compasso]`: o índice conta os compassos escritos da partitura, a partir de 0 (a ordem dos `g.measure` do SVG). */

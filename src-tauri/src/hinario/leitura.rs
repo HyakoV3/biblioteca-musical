@@ -99,6 +99,12 @@ fn limpar_extras(hino: &mut Hino) {
     if hino.compassos.as_ref().is_some_and(|c| !c.valida()) {
         hino.compassos = None;
     }
+    if hino
+        .formula
+        .is_some_and(|f| !super::tipos::formula_valida(f))
+    {
+        hino.formula = None;
+    }
 }
 
 /// O final e a introdução, quando existem, têm os mesmos nomes de voz, na mesma ordem, que a passada normal.
