@@ -922,6 +922,13 @@ O app só pode distribuir obra com **letra, tradução, melodia, arranjo e ediç
 11. **Cantochão** é monofônico e de ritmo livre: serviria a um pacote de **uma voz só**; não se achou tradução livre em português de hino latino, e não se conferiu harmonização SATB livre.
 12. **Cálculo realista de custo (estimativa do agente, sem fonte publicada):** ~10 a 20 min por hino a partir de LilyPond com o gerador próprio; 15 a 30 min de MusicXML SATB; 40 a 90 min de OMR ou transcrição manual. **Um pacote de 10 hinos:** 3 a 5 h com fonte digital SATB, 8 a 12 h vindo de OMR. O gargalo real é **a letra (sílabas por nota) e a prova de direitos**, não a música.
 
+### Tema acrescentado: músicas militares (pedido do responsável, 2026-12-20)
+- **Ideia:** um pacote de músicas militares (hinos e canções das Forças, marchas, toques), por serem em geral de uso corrente e gratuito.
+- **Cuidado:** "gratuito" ou "de uso institucional" **não prova domínio público**. Cada obra tem autor de letra e de música, e a regra é a mesma do resto da I-72: óbito de cada autor (com duas fontes), arranjo, edição e prazo mais restritivo entre Brasil e EUA. Hinos mais novos (século XX avançado) podem estar protegidos; os antigos podem estar livres. **Tudo a conferir**, nada foi pesquisado ainda.
+- **Hinos oficiais (Nacional, da Bandeira, da Independência, da República):** seguem a **Lei 5.700/1971** (símbolos nacionais): **só uníssono**, sem harmonização própria (decisão 5 acima). A conferir se o mesmo vale para os hinos e canções das Forças Armadas e das polícias (provavelmente não, mas é regulamento próprio de cada uma).
+- **Formato:** marchas e canções militares costumam ter melodia simples e coro em uníssono, o que combina com o pacote de uma voz (decisão 3), ou com harmonização própria (decisão 4).
+- **Próximo passo:** na rodada de conferência, listar as 10 a 15 músicas militares mais conhecidas e ver, uma a uma, autor, óbito, ano e onde há partitura livre. Entra como classe A a E, como as demais.
+
 ### Categorias propostas (para organizar o acervo)
 Cada obra recebe uma classe, conforme o que está provado:
 - **A. Tudo livre e já pronto:** melodia, harmonização, letra (na língua do pacote) e edição digital livres. Ex.: o pacote de exemplo.
