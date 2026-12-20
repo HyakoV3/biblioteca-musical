@@ -50,6 +50,41 @@ Regras desta tabela:
 - ***Tutú Marambá* (Gallet) e outras canções brasileiras:** óbitos do IMSLP em fonte única; direitos da edição não declarados.
 - **Hinário de Rocha "com músicas sacras":** o registro não foi achado.
 
+## Quantitativos (2026-12-20)
+
+Contagem do que está nos relatórios 13 e 14. Os tamanhos dos acervos (361, 305, 348) vêm dos arquivos e relatórios lidos. **Pronto para entrar num pacote hoje: nenhuma obra**, porque todas as da classe A ainda têm pendências.
+
+### Por classe (obras já classificadas)
+| Classe | Obras | Quais |
+|---|---|---|
+| **A** | **4** | Hino Nacional, Hino à Bandeira, Hino da República, Hino da Independência |
+| **B** | **2 obras + 1 acervo** | Noite Feliz, Joy to the World; corais de Bach do DCML (**361 arquivos**) |
+| **C** | **0** | Nenhuma ainda (a Marcha Real da Espanha seria C, mas ficou sem classe) |
+| **D** | **2 livros** | Kalley 1861, Boyle 1888 (os hinos de dentro não foram contados) |
+| **E** | **7 itens** | Canção do Exército, Canção do Expedicionário, Cisne Branco, Hino dos Aviadores, Angola, Moçambique, *Christ My King on High*. Fuzileiro, armas, PMs e Hino do Soldado ficaram fora da conta, por falta até de autoria. |
+
+### Ainda sem classe (o grosso do volume)
+| Acervo | Tamanho | Por que ainda não tem classe |
+|---|---|---|
+| Open Hymnal | 305 arquivos ABC, **304** com "public domain" | Classe por hino: óbito de cada autor e tradutor a conferir |
+| Public Domain Song Anthology | 348 canções, CC0 | O mesmo, e os links de download não foram testados |
+| Hinos nacionais de outros países | 16 estudados | Óbitos de fonte única; nenhuma lei de uso lida |
+| Hark!, Adeste, Castelo Forte | 3 | Tradutor com óbito em fonte única ou sem datas; tratar como E |
+
+### Por categoria de pacote
+| Categoria | Já classificado | Observação |
+|---|---|---|
+| Hinos cívicos do Brasil | 4 em A | A mais pronta; primeiro pacote natural |
+| Músicas militares | **4 itens em E** (Canção do Exército, Canção do Expedicionário, Cisne Branco, Hino dos Aviadores) | Nada utilizável hoje; as duas mais conhecidas só ficam livres em 2040 e 2042 |
+| Hinos nacionais de outros países | **2 em E** (Angola e Moçambique) | Maioria livre por óbito, a conferir; o México restringe o uso comercial |
+| Natal e Páscoa | 2 em B | Faltam as edições datadas das traduções |
+| Corais de Bach | 1 acervo em B (361 arquivos) | Letra alemã livre; a tradução em português é o gargalo |
+| Hinários antigos em português | 2 em D | Só letra; falta a melodia |
+| Canto coletivo em inglês (Open Hymnal, PDSA) | **1 em E** (*Christ My King on High*) | Os maiores volumes; os demais ainda sem classe, conferência hino a hino |
+| Música brasileira (Gallet, Gomes etc.) | 0 | Direitos das edições não declarados |
+
+**Passo seguinte sugerido:** classificar uma amostra de 20 a 30 hinos do Open Hymnal, conferindo o óbito de cada autor, para ver quantos dos 305 chegam a A.
+
 ## Próximos passos sugeridos
 1. Fechar as pendências da classe A (edição datada de cada hino cívico; segunda fonte para Silva e Miguez) e preencher a **ficha de prova** de cada um.
 2. Achar a edição datada de **Noite Feliz** (Sinzig, 1912) para subir de B para A.
