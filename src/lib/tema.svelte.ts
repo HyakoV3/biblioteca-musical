@@ -39,18 +39,26 @@ export function aplicarEstilo(e: Estilo) {
 }
 
 /** Um valor reativo cuja troca já é gravada em `chave`. */
-function criarEscolha<T extends string>(chave: string, inicial: T) {
-  let valor = $state<T>(inicial);
-  return {
-    get atual(): T {
-      return valor;
-    },
-    set atual(v: T) {
-      valor = v;
-      gravarTexto(chave, v);
-    },
-  };
+class Escolha<T extends string> {
+  #valor = $state<T>() as T;
+  readonly #chave: string;
+
+  constructor(chave: string, inicial: T) {
+    this.#chave = chave;
+    this.#valor = inicial;
+  }
+
+  get atual(): T {
+    return this.#valor;
+  }
+
+  set atual(v: T) {
+    this.#valor = v;
+    gravarTexto(this.#chave, v);
+  }
 }
+
+const criarEscolha = <T extends string>(chave: string, inicial: T) => new Escolha<T>(chave, inicial);
 
 export const estilo = criarEscolha<Estilo>(CHAVE_ESTILO, estiloInicial());
 

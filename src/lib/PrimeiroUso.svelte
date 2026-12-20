@@ -14,14 +14,15 @@
   import { TONS, type Tom } from "./partituras/tipos";
   import { TIPOS_DE_VOZ, gravarPadrao, lerPadrao, type SoloPadrao } from "./soloPadrao";
   import { reproducao } from "./reproducao.svelte";
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import type { TipoVoz } from "./instrumentos";
 
   // I-71, a tela de primeiro uso: com só o pacote de exemplo e um hinário para baixar, três passos curtos (todos podem ser pulados com "Agora não"):
   // 1) em que TOM a pessoa lê (grava as partituras e o Afinador), 2) qual VOZ ela canta (vira o padrão do "Só a minha voz"), 3) baixar o hinário e as partituras desse tom, com o total.
   // Substitui o antigo aviso do hinário (a mesma chave `prefs.hinario_aviso`, o mesmo gatilho) para não haver duas janelas. Tudo se muda depois em Ajustes (Conteúdo e "Meu tom e minha voz").
   // É um <dialog> modal nativo: o foco fica nele e o Esc o dispensa (menos durante o download).
-  const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
+  type ChaveI18n = Parameters<typeof i18n.t>[0];
+  const t = (c: ChaveI18n, p?: Record<string, string | number>) => i18n.t(c, p);
   type Passo = "tom" | "voz" | "baixar" | "fim";
   let passo = $state<Passo>("tom");
   let dispensado = $state(avisoDispensado());
@@ -123,33 +124,41 @@
   </label>
 {/snippet}
 
+<!-- Título, ajuda e grupo de opções de um passo de escolha. -->
+{#snippet escolha(chaveTitulo: ChaveI18n, ajuda: ChaveI18n, opcoes: Snippet)}
+  <h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t(chaveTitulo)}</h2>
+  <p>{t(ajuda)}</p>
+  <fieldset class="opcoes">
+    <legend class="so-leitor">{t(chaveTitulo)}</legend>
+    {@render opcoes()}
+  </fieldset>
+{/snippet}
+
+{#snippet opcoesDoTom()}
+  {#each TONS as tom}
+    {@render opcao({ grupo: "tom", valor: tom, marcada: tomEscolhido === tom, escolher: () => (tomEscolhido = tom), nome: nomeDoTom(tom), dica: dica(tom) })}
+  {/each}
+  {@render opcao({ grupo: "tom", valor: "", marcada: tomEscolhido === null, escolher: () => (tomEscolhido = null), nome: t("primeirouso.tom_nenhum") })}
+{/snippet}
+
+{#snippet opcoesDaVoz()}
+  {#each TIPOS_DE_VOZ as voz}
+    {@render opcao({ grupo: "voz", valor: voz, marcada: vozEscolhida === voz, escolher: () => (vozEscolhida = voz), nome: t(`voz.${voz}`) })}
+  {/each}
+  {@render opcao({ grupo: "voz", valor: "", marcada: vozEscolhida === null, escolher: () => (vozEscolhida = null), nome: t("primeirouso.voz_nenhuma") })}
+{/snippet}
+
 <dialog bind:this={janela} class="aviso-hinario primeiro-uso caixa-modal" aria-labelledby="primeiro-uso-titulo" oncancel={(e) => (e.preventDefault(), passo === "fim" ? fechar() : dispensar())}>
   {#if passo !== "fim"}<p class="meta passo">{t("primeirouso.passo", { n: passoNumero, total: 3 })}</p>{/if}
 
   {#if passo === "tom"}
-    <h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t("primeirouso.tom_titulo")}</h2>
-    <p>{t("primeirouso.tom_ajuda")}</p>
-    <fieldset class="opcoes">
-      <legend class="so-leitor">{t("primeirouso.tom_titulo")}</legend>
-      {#each TONS as tom}
-        {@render opcao({ grupo: "tom", valor: tom, marcada: tomEscolhido === tom, escolher: () => (tomEscolhido = tom), nome: nomeDoTom(tom), dica: dica(tom) })}
-      {/each}
-      {@render opcao({ grupo: "tom", valor: "", marcada: tomEscolhido === null, escolher: () => (tomEscolhido = null), nome: t("primeirouso.tom_nenhum") })}
-    </fieldset>
+    {@render escolha("primeirouso.tom_titulo", "primeirouso.tom_ajuda", opcoesDoTom)}
     <div class="acoes">
       <button class="botao" id="hinario-agora-nao" onclick={dispensar}>{t("hinario.aviso_agora_nao")}</button>
       <button class="botao primario" id="primeiro-uso-continuar" onclick={irParaVoz}>{t("primeirouso.continuar")}</button>
     </div>
   {:else if passo === "voz"}
-    <h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t("primeirouso.voz_titulo")}</h2>
-    <p>{t("primeirouso.voz_ajuda")}</p>
-    <fieldset class="opcoes">
-      <legend class="so-leitor">{t("primeirouso.voz_titulo")}</legend>
-      {#each TIPOS_DE_VOZ as voz}
-        {@render opcao({ grupo: "voz", valor: voz, marcada: vozEscolhida === voz, escolher: () => (vozEscolhida = voz), nome: t(`voz.${voz}`) })}
-      {/each}
-      {@render opcao({ grupo: "voz", valor: "", marcada: vozEscolhida === null, escolher: () => (vozEscolhida = null), nome: t("primeirouso.voz_nenhuma") })}
-    </fieldset>
+    {@render escolha("primeirouso.voz_titulo", "primeirouso.voz_ajuda", opcoesDaVoz)}
     <div class="acoes">
       <button class="botao" onclick={() => void irPara("tom")}>{t("primeirouso.voltar")}</button>
       <button class="botao primario" id="primeiro-uso-continuar" onclick={irParaBaixar}>{t("primeirouso.continuar")}</button>
