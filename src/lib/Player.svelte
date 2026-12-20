@@ -7,8 +7,7 @@
   import VozesLetras from "#lib/VozesLetras.svelte";
   import { ORGAOS, PADRAO, instrumentosDaVoz, tipoDaVoz } from "./instrumentos";
   import { lerCartoes, lerCliqueNoHino, lerContagem, salvarCartoes, salvarCliqueNoHino, salvarContagem, salvarVozes } from "./preferencias";
-  import BotaoInfo from "./BotaoInfo.svelte";
-  import Interruptor from "./Interruptor.svelte";
+  import InterruptorComAjuda from "./InterruptorComAjuda.svelte";
   import Cartao from "./Cartao.svelte";
   import ControleAndamento from "./ControleAndamento.svelte";
   import { ehRealista, sinteticoEquivalente } from "./realista";
@@ -40,8 +39,7 @@
   // svelte-ignore state_referenced_locally
   const { gravadosDaVoz, aoMudarVoz, mudarModo, redefinirVozes, redefinirInstrumentos, restaurarPadrao, mudarTom } = controlesDoPlayer({ hino, cfg, padraoAndamento });
 
-  // O Parar do hino para a música e também a gravação em curso (gravada junto com o hino): `emCurso.pararPorFora` guarda a gravação uma vez e solta o microfone e o serviço do Android, e cancela o pedido de microfone que ainda esperava.
-  // O botão de gravar, esse, para só a gravação.
+  // O Parar do hino para a música e também a gravação em curso (gravada junto com o hino): `emCurso.pararPorFora` guarda a gravação uma vez e solta o microfone e o serviço do Android, e cancela o pedido de microfone que ainda esperava. O botão de gravar, esse, para só a gravação.
   const pararTudo = () => {
     reproducao.parar();
     void emCurso.pararPorFora();
@@ -103,7 +101,6 @@
       ? ativa("tudo") ? (estado === "tocando" ? "vez.tudo_pausar" : "vez.tudo_continuar") : "vez.tudo"
       : ativa("tudo") ? (estado === "tocando" ? "audio.pausar" : "audio.continuar") : "audio.tocar",
   );
-  const rotuloTudo = $derived(t(chaveTudo));
   // Texto completo para leitor de tela (o botão mostra só "1ª", "Intro"...).
   const dicaDaParte = (parte: "intro" | number) => {
     const nome = rotuloDaParte(parte, typeof parte === "number" && parte === totalVezes && comFinalDisponivel);
@@ -132,9 +129,6 @@
   const cartoes = $state(lerCartoes());
   // I-68: a contagem de entrada (cliques antes de o hino começar). Vale para todos os hinos e é lida ao dar Play.
   let contagem = $state(lerContagem());
-  // As explicações dos dois interruptores ficam atrás do ⓘ (fechadas ao abrir o cartão).
-  let infoContagem = $state(false);
-  let infoClique = $state(false);
   // I-68, etapa 2: o clique durante o hino (1º tempo de cada compasso mais forte). Lido ao dar Play, como a contagem.
   let cliqueNoHino = $state(lerCliqueNoHino());
   $effect(() => {
@@ -170,7 +164,7 @@
           onclick={() => reproducao.alternar(hino, "tudo")}
         >
           <Icone nome={icone("tudo")} tamanho={24} />
-          <span class="texto-tocar">{rotuloTudo}</span>
+          <span class="texto-tocar">{t(chaveTudo)}</span>
           <span class="duracao">{formatarTempo(duracaoPrevista)}</span>
         </button>
         {@render extra?.()}
@@ -278,23 +272,8 @@
         />
       </div>
 
-      <div class="passo-linha linha-entre contagem">
-        <label class="contagem-rotulo">
-          <span class="rotulo">{t("player.contagem")}</span>
-          <Interruptor ligado={contagem} descritoPor={infoContagem ? "ajuda-contagem" : undefined} aoMudar={(v) => { contagem = v; salvarContagem(v); }} />
-        </label>
-        <BotaoInfo bind:aberto={infoContagem} controla="ajuda-contagem" rotulo={t("ajustes.explicacao", { secao: t("player.contagem") })} />
-      </div>
-      {#if infoContagem}<p class="ajuda-contagem" id="ajuda-contagem">{t("player.contagem_ajuda")}</p>{/if}
-
-      <div class="passo-linha linha-entre contagem">
-        <label class="contagem-rotulo">
-          <span class="rotulo">{t("player.clique")}</span>
-          <Interruptor ligado={cliqueNoHino} descritoPor={infoClique ? "ajuda-clique" : undefined} aoMudar={(v) => { cliqueNoHino = v; salvarCliqueNoHino(v); }} />
-        </label>
-        <BotaoInfo bind:aberto={infoClique} controla="ajuda-clique" rotulo={t("ajustes.explicacao", { secao: t("player.clique") })} />
-      </div>
-      {#if infoClique}<p class="ajuda-contagem" id="ajuda-clique">{t("player.clique_ajuda")}</p>{/if}
+      <InterruptorComAjuda id="ajuda-contagem" rotulo={t("player.contagem")} ajuda={t("player.contagem_ajuda")} ligado={contagem} aoMudar={(v) => { contagem = v; salvarContagem(v); }} />
+      <InterruptorComAjuda id="ajuda-clique" rotulo={t("player.clique")} ajuda={t("player.clique_ajuda")} ligado={cliqueNoHino} aoMudar={(v) => { cliqueNoHino = v; salvarCliqueNoHino(v); }} />
 
       <button class="botao secundario" disabled={!editavel} onclick={restaurarPadrao}>{t("player.restaurar_padrao")}</button>
   </Cartao>
@@ -422,9 +401,6 @@
   .tempos { flex: 1; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; color: var(--suave); font-variant-numeric: tabular-nums; }
 
   .rotulo { font-size: 0.95rem; }
-  .contagem { min-height: 2.75rem; }
-  .contagem-rotulo { flex: 1; min-height: 2.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; cursor: pointer; }
-  .ajuda-contagem { margin: 0; font-size: 0.85rem; color: var(--suave); }
   /* Andamento: rótulo em cima e os cinco itens (−5 −1 valor +1 +5) repartindo a largura toda. Botões de texto. */
   .passo-linha.empilhado { flex-wrap: wrap; }
   /* Botões compactos ("▶ Intro", "▶ 1ª", "▶ 3ª ⚑") que dividem a linha inteira. O que toca fica em destaque. */

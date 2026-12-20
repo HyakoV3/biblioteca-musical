@@ -41,10 +41,12 @@ export function vozesEmLaco(vozes: Voz[], { a, b, n }: Laco & { n: number }): Vo
 
 /** As vozes andadas `d` batidas para a frente (o bloco, que começa em 0, posto no lugar do trecho no hino). */
 export function deslocarVozes(vozes: Voz[], d: number): Voz[] {
-  return vozes.map((voz) => {
-    const notas = voz.notas.map(([ini, dur, midi]): Nota => [ini + d, dur, midi]);
-    return voz.clique ? { nome: voz.nome, notas, clique: true } : { nome: voz.nome, notas };
-  });
+  return vozes.map((voz) => deslocarVoz(voz, d));
+}
+
+function deslocarVoz(voz: Voz, d: number): Voz {
+  const notas = voz.notas.map(([ini, dur, midi]): Nota => [ini + d, dur, midi]);
+  return voz.clique ? { nome: voz.nome, notas, clique: true } : { nome: voz.nome, notas };
 }
 
 /** O tempo corrido do agendamento (que só anda para a frente) dobrado no trecho: antes de `a` vale ele mesmo; dali em diante, a + ((t − a) mod L). Na mesma unidade de `a` e `b`. */
