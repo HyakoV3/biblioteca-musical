@@ -40,7 +40,7 @@ Varredura dos 301 arquivos (as linhas `C:` de letra, música, tradução e arran
 | 20 | Jesus Christ Who Came to Save | **A** | Lutero, Bacon (m. 1907), melodia de 1533, arranjo de Bach (m. 1750). |
 | 21 | Immortal, Invisible | **A-cond** | W. C. Smith (m. 1908), melodia galesa de 1839 (Roberts m. 1876); arranjo de 1878 do *Caniadau y Cyssegr a'r Teulu*: editor não achado (IMSLP: "vários músicos", fonte única). |
 | 22 | Happy the Man Who Feareth God | **A-cond** | Lutero, Massie; arranjo "1931" sem hinário achado. |
-| 23 | The First Noel | **sem classe** | Tradicional, mas o arranjo vem de um hinário infantil metodista sem ano nem autor lidos. |
+| 23 | The First Noel | **A-cond** | Tradicional; o arranjo vem do *Methodist Sunday School Hymnal* (1911, editores J. R. Van Pelt e P. C. Lutkin): o hinário traz "English Traditional" **sem harmonizador creditado**. |
 | 24 | Blessed Assurance | **A** | Crosby (m. 1915) e Phoebe Knapp (m. 1908), ambos em duas fontes. |
 | 25 | Jesus Came, the Heavens Adoring | **A-cond** | Thring (m. 1903), melodia de 1698; arranjo "1931" sem hinário achado. |
 
@@ -48,15 +48,15 @@ Varredura dos 301 arquivos (as linhas `C:` de letra, música, tradução e arran
 | Classe | Hinos | % da amostra |
 |---|---|---|
 | **A** (tudo provado, inclusive o arranjo) | **5** (1, 15, 16, 20, 24) | 20% |
-| **A-cond** (letra e melodia livres; arranjo do hinário em aberto) | **11** (2, 4, 7, 10, 11, 12, 13, 14, 21, 22, 25) | 44% |
-| **sem classe** (tradução composta ou arranjo sem autor) | **5** (5, 6, 8, 19, 23) | 20% |
+| **A-cond** (letra e melodia livres; arranjo do hinário em aberto) | **12** (2, 4, 7, 10, 11, 12, 13, 14, 21, 22, 23, 25) | 48% |
+| **sem classe** (tradução composta, sem autor) | **4** (5, 6, 8, 19) | 16% |
 | **E** (letra moderna, aviso de direitos ou autor sem prova) | **4** (3, 9, 17, 18) | 16% |
 
 **Projeção grosseira para os 301:** **A** em torno de 60 hinos; **A + A-cond** em torno de 190 (se a harmonização própria for aceita, decisão 4); cerca de 60 sem classe; cerca de 50 em E. Isso é uma **estimativa de ordem de grandeza**, não uma contagem.
 
 ## O que a amostra ensinou
 1. **A marca "public domain" do cabeçalho não basta.** Em 25 hinos, 4 (16%) caem em E por aviso, autor sem prova ou arquivo com música de 2013, e a varredura mostra até 19% de arquivos com sinal de problema.
-2. **O gargalo é o arranjo, não a letra nem a melodia.** 11 dos 25 (44%) só ficam pendentes porque o **hinário de origem do arranjo** (1869, 1878, 1906, 1908, 1916, 1917, 1931, 1933) não tem harmonizador identificado, ou o harmonizador é Vaughan Williams (protegido até 2029). A saída barata é **harmonização própria**, já aceita pela decisão 4.
+2. **O gargalo é o arranjo, não a letra nem a melodia.** 12 dos 25 (48%) só ficam pendentes porque o **hinário de origem do arranjo** (1869, 1878, 1906, 1908, 1916, 1917, 1931, 1933) não tem harmonizador identificado, ou o harmonizador é Vaughan Williams (protegido até 2029). A saída barata é **harmonização própria**, já aceita pela decisão 4.
 3. **O "Evangelical Lutheran Hymn-Book 1931" não foi achado.** A pesquisa só achou edições de 1905, 1909 e 1912; o título pode estar errado no cabeçalho. Cerca de 20 arquivos usam esse arranjo e dependem disso.
 4. **"Tradução composta"** (sem autor nem ano) é recorrente nos hinos de Lutero: não dá para provar o prazo, então fica sem classe.
 5. **Lemke:** a Hymnary lista "Lemke, August (1820 a 1913)" com a melodia MILWAUKEE, mas nada liga essa pessoa a "Macht hoch die Tür" nem a 1849.
@@ -73,3 +73,30 @@ Varredura dos 301 arquivos (as linhas `C:` de letra, música, tradução e arran
 2. Decidir se o pacote usa **harmonização própria** nos casos A-cond (decisão 4) e, nesse caso, registrar a autoria na ficha de prova.
 3. Segunda fonte para Holst, Vaughan Williams, Lowry e Lemke.
 4. Se a proporção se mantiver, **classificar o resto** em lotes, começando pelos hinos de autor único antigo (Watts, Wesley, Luther com tradutor conhecido).
+
+---
+
+# Páginas de rosto dos hinários dos arranjos (2026-12-20)
+
+Três pesquisas de leitura no Archive.org (página de rosto, prefácio e texto OCR; HathiTrust bloqueou com 403 e Google Books não foi consultado). **Resultado: nenhum hino subiu de A-cond para A**, porque **os hinários quase nunca creditam o harmonizador de cada melodia no texto**: o nome só estaria na pauta, que o OCR não lê. Os óbitos dos editores vieram de memória dos agentes, **sem fonte lida**, salvo onde indicado.
+
+| Hinário (hino da amostra) | O que a página de rosto mostrou | Harmonizador |
+|---|---|---|
+| ***Evangelical Lutheran Hymn-Book*** (hinos 2, 10, 22, 25 e os "1931") | As edições de Pittsburg de **1905 e 1909** são do **Sínodo de Missouri** (ramo inglês), **só texto, sem música**. A edição com música é a de **Concordia (St. Louis)**, sem ano no rosto (catalogada em 1928, texto de 1912), com créditos só de **origem da melodia** (Cruger, Schumann 1539, Stobäus 1634, Nicolai 1599). **As edições "1907" e "1931 (ULCA/Pittsburgh)" citadas pelo Open Hymnal não foram achadas.** A provável origem do "1931" é o *American Lutheran Hymnal* (1930, comissão intersinodal presidida por E. Poppen), **não confirmado**. | **Não achado** (os corais não têm "harm. by"; só um outro hino traz "Harm. by Ch. Heinroth, 1910") |
+| ***Common Service Book*** (ULCA, 1917 sem música e 1918 com música; hino 2) | Prefácio assinado por "a Comissão" **sem nomes**; J. F. Ohl compilou as melodias da liturgia. Corais "na maioria em forma rítmica". **As melodias compostas para o livro levam cruz e não podem ser reimpressas sem permissão.** | **Não achado** para os corais (Ohl, Gauntlett, Dykes, Monk, Sullivan e Vincent só nos outros hinos) |
+| ***Concordia Kinderchöre*** (1908; hino 4) | **Nenhuma digitalização no Archive.org**; HathiTrust bloqueou. | **Não achado** |
+| ***The English Hymnal*** (1906; hinos 7 e 11) | Editor musical: **R. Vaughan Williams**; comissão no prefácio (Birkbeck, Lacey, Dearmer e outros). HELMSLEY (nº 7): "English Melody of the 18th century". LASST UNS ERFREUEN (nº 519): "Melody from Geistliche Kirchengesäng (Cöln, 1623)". **O índice de compositores só atribui a Vaughan Williams os nº 152, 524, 624 e 641**, e o prefácio só diz que W. Phillips harmonizou quase metade dos cantos-chãos. | **Não achado** no texto. Hymnary e CCEH creditam Helmsley a Vaughan Williams (mesma base, fonte única), e o próprio cabeçalho do Open Hymnal credita Vaughan Williams em "All Creatures". **Conflito não resolvido:** só vendo a imagem da página. |
+| ***The Methodist Hymn-Book*** (1933; hino 12) | Itens do Archive com acesso restrito (empréstimo), sem OCR aberto. | **Não achado**; e a edição de 1933 só é livre nos EUA em 2029 |
+| ***The Hymnal*** (Igreja Episcopal, 1916; hino 14) | Prefácio de comissão (Whitehead, Damrosch, Douglas e outros), sem "editor musical" no rosto. **TALLIS' CANON: só "Thomas Tallis, c 1567", sem crédito de harmonização.** Douglas só é creditado nos cantos-chãos. | **Não achado** (provavelmente a harmonização tradicional; sem prova) |
+| ***Hymns Ancient and Modern*** (hino 13) | 1861: editor musical **W. H. Monk**. ST. CROSS é o nº 100 em 1861 e o **nº 114 em 1875 e 1889**. **"'Twas on That Dark, That Doleful Night" não foi achado em nenhuma das edições lidas**; a edição de 1869 citada pelo Open Hymnal não foi identificada. | Monk (editor); **o pareamento do Open Hymnal parece vir de outro hino** |
+| ***The Methodist Sunday School Hymnal*** (1911; hino 23) | Editores **John R. Van Pelt e Peter C. Lutkin**; "The First Nowell" como "English Traditional". | Sem crédito |
+| ***The Finest of the Wheat No. 3*** (1904; hino 9) | Editores Elderkin, McCabe, Kirkpatrick, Gilmour, G. W. Elderkin e Hardin (Chicago). DUKE STREET só com "John Hatton". | **Não achado** |
+| ***Caniadau y Cyssegr a'r Teulu*** (1878; hino 21) | Prefácio de abril de 1878 assinado só por "Y Detholwyr" (os compiladores, **sem nomes**). A melodia aparece como **JOANNA** (nº 442 e 443), o nome galês de ST. DENIO. É **outro livro** que o *Caniadau y Cyssegr* de 1839 de John Roberts (Henllan), do qual extraíram "cryn nifer o alawon, a rhai trefniadau" (várias melodias e alguns arranjos). Roberts já era falecido em 1878 (o prefácio o lista entre os mortos). | **Não achado** (arranjo anônimo ou herdado de Roberts, já falecido, e de J. Ambrose Lloyd, também falecido) |
+| **August Lemke** (hino 4) | **Sem verbete no *Dictionary of Hymnology* de Julian.** Hymnary: "Lemke, August, 1820 a 1913", organista em Milwaukee, com a melodia MILWAUKEE; **nada liga a pessoa a MACHT HOCH DIE TÜR nem a 1849**. | Identidade **não confirmada** |
+
+## O que isso muda
+1. **A-cond continua A-cond em todos os 12 hinos.** Nenhum hinário credita o harmonizador de forma legível; só a imagem da pauta resolveria, e mesmo assim muitas vezes só dá o nome do hinário.
+2. **O "protegido até 2029" dos arranjos de Vaughan Williams fica em dúvida**, não afastado: o próprio Open Hymnal o credita em "All Creatures", mas o índice do *English Hymnal* só lhe dá quatro hinos. Tratar como protegido até conferir a imagem da página (hinos 7 e 11).
+3. **Há dois pareamentos suspeitos do Open Hymnal:** o "Hymns A&M 1869" do hino 13 e o "ELHB 1931" (provavelmente outro hinário). A citação do arranjo no cabeçalho **não é fonte confiável**.
+4. **Conclusão prática:** o caminho que funciona para os A-cond é **harmonização própria sobre melodia e letra livres** (decisão 4), ou usar arranjos de autor conhecido já morto (Bach, Hassler, Dykes na própria melodia). Pedir ao Open Hymnal "quem harmonizou" não resolve.
+5. **Não achei** o *Concordia Kinderchöre* (1908) nem o *Methodist Hymn-Book* (1933) abertos; ficam para o HathiTrust (bloqueado) ou para a imagem das páginas.
