@@ -902,6 +902,7 @@ Hoje quem instala o app cai na lista de hinos e precisa descobrir sozinho, em Aj
 - **Status:** anotada, **pesquisa feita em 2026-12-18** (12 agentes de pesquisa na web, só leitura, nada baixado nem copiado). Sem decisão e sem código.
 - **Origem:** o responsável, 2026-12-18: depois da triagem das melodias da Harpa (adendo da [I-64](ideia-dominio-publico.md)), "procurar e categorizar músicas antigas que já estão em domínio público" e ver o que há na internet. Complementa a **I-64** (Harpa e CCB) e a **I-63** (biblioteca de várias obras).
 - **Prioridade:** a definir.
+- **Decisões do responsável (2026-12-20):** (1) aceitar só **PD e CC0**; CC BY pode entrar depois e SA fica fora. (2) Valer **o prazo mais restritivo entre Brasil e EUA**: só entra o que está livre nos dois. (3) **Pacote de uma voz** (cantochão) é aceito, **sujeito a conferir** o player e o leitor. (4) **Harmonização própria em 4 vozes** de melodia livre é aceita, como obra derivada do projeto, registrada na ficha de prova (validar com advogado). (5) **Hino Nacional só em uníssono**. (6) Fazer a **rodada de conferência** antes de qualquer pacote. Pergunta 7 (advogado) segue aberta.
 - **Relatórios de apoio:** [`dominio-publico/`](dominio-publico/README.md) (`01` a `12-*.md`, um por tema, mais a triagem da Harpa), com o índice e **todas as perguntas em aberto** dos agentes reunidas. **Cada fato abaixo é do relatório do tema; o que o agente não conseguiu abrir ou veio de memória está marcado "a conferir".** Não é parecer jurídico.
 
 ### O problema
