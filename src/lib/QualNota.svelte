@@ -5,7 +5,7 @@
   import Icone from "./Icone.svelte";
   import TonalidadeDoInstrumento from "./TonalidadeDoInstrumento.svelte";
   import { classeDe, palavraDeAfinacao, posicaoNaTrilha } from "./afinador";
-  import { lerInstrumento } from "./afinadorInstrumento";
+  import { aoSalvarInstrumento, lerInstrumento } from "./afinadorInstrumento";
   import { notaEscrita, type Transposicao } from "./afinadorTransposicao";
   import { EscutaDaNota } from "./escutaDaNota.svelte";
   import { emCurso } from "./gravacaoEmCurso.svelte";
@@ -35,6 +35,8 @@
   let aberto = $state(false);
   onMount(() => {
     instrumento = lerInstrumento();
+    // O tom mudou em outro lugar (Ajustes → "Meu tom e minha voz") com esta aba já montada: acompanha na hora, sem reabrir.
+    return aoSalvarInstrumento((v) => (instrumento = v));
   });
 
   // Avisa o resto do app (o botão "Gravar com este hino") enquanto o microfone está aberto aqui.

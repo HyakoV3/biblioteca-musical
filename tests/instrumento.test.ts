@@ -50,3 +50,16 @@ describe("instrumento do 'Qual nota é essa?'", () => {
     for (const v of [12, -1, 2.5, "2", "si_bemol", null, undefined, NaN]) expect(ehInstrumento(v), String(v)).toBe(false);
   });
 });
+
+describe("aoSalvarInstrumento (o Afinador aberto acompanha Ajustes)", () => {
+  it("avisa a cada instrumento válido salvo, e deixa de avisar ao cancelar", async () => {
+    const { aoSalvarInstrumento } = await import("../src/lib/afinadorInstrumento");
+    const visto: number[] = [];
+    const cancelar = aoSalvarInstrumento((v) => visto.push(v));
+    salvarInstrumento(2);
+    salvarInstrumento(12); // inválido: não grava nem avisa
+    cancelar();
+    salvarInstrumento(9);
+    expect(visto).toEqual([2]);
+  });
+});

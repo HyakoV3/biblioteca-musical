@@ -17,6 +17,16 @@ const guardadoValido = (v: unknown): v is string => lerDeslocamento(v) !== null;
 /** O instrumento lembrado; sem nada guardado (ou com lixo), 0 ("concerto"): mostra a nota que soa. */
 export const lerInstrumento = (): Transposicao => lerDeslocamento(lerTexto(CHAVE_INSTRUMENTO, guardadoValido, "")) ?? 0;
 
+const ouvintes = new Set<(v: Transposicao) => void>();
+
+/** Avisa `fn` a cada instrumento salvo (de qualquer tela, ex.: "Meu tom e minha voz" em Ajustes), para o Afinador já aberto acompanhar sem reabrir a aba. Devolve a função que cancela. */
+export function aoSalvarInstrumento(fn: (v: Transposicao) => void): () => void {
+  ouvintes.add(fn);
+  return () => ouvintes.delete(fn);
+}
+
 export const salvarInstrumento = (v: Transposicao): void => {
-  if (ehInstrumento(v)) gravarTexto(CHAVE_INSTRUMENTO, String(v));
+  if (!ehInstrumento(v)) return;
+  gravarTexto(CHAVE_INSTRUMENTO, String(v));
+  for (const fn of ouvintes) fn(v);
 };
