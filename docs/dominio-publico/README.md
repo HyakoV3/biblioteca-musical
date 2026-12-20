@@ -17,9 +17,10 @@ Relatórios de apoio da [I-72](../roadmap-ideas.md) (acervo de domínio público
 | 11 | Regras legais e ficha de prova por obra | [11-regras-legais-e-ficha-de-prova.md](11-regras-legais-e-ficha-de-prova.md) |
 | 12 | Fluxo e custo de produção de pacotes | [12-fluxo-de-producao-de-pacotes.md](12-fluxo-de-producao-de-pacotes.md) |
 | 13 | Rodada de conferência (2026-12-20) | [13-rodada-de-conferencia.md](13-rodada-de-conferencia.md) |
+| 14 | Classificação A a E das obras mais firmes | [14-classificacao-das-mais-firmes.md](14-classificacao-das-mais-firmes.md) |
 | — | Triagem das melodias da Harpa Cristã (30 hinos) | [harpa-triagem/LEIAME.md](harpa-triagem/LEIAME.md) e [triagem.csv](harpa-triagem/triagem.csv) |
 
-## Perguntas em aberto (as dos 13 relatórios, reunidas)
+## Perguntas em aberto (as dos 14 relatórios, reunidas)
 
 **Decisões do responsável** (as cinco primeiras estão também na I-72):
 1. **Licenças aceitas:** só domínio público e CC0, ou também CC BY (crédito) e CC BY-SA (compartilhar igual)? Isso decide se o Mutopia e o CPDL entram. *(03, 09)*
