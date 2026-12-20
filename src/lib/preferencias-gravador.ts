@@ -1,7 +1,7 @@
 // Preferências do último hino aberto e do filtro de ruído do Gravador, guardadas no aparelho (localStorage).
 
 import { gravarTexto, lerTexto } from "./armazenamento";
-import { FILTRO_PADRAO, lerFiltro, type FiltroDeRuido } from "./filtroDeRuido";
+import { lerFiltro, type FiltroDeRuido } from "./filtroDeRuido";
 
 const ehTexto = (x: unknown): x is string => typeof x === "string";
 
