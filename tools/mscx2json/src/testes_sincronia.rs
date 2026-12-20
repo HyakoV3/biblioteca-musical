@@ -130,6 +130,7 @@ fn renomeia_partes_para_vozes_do_coro() {
         letra: vec![],
         sincronia: None,
         compassos: None,
+        formula: None,
         avisos: vec![],
     };
     nomes_satb(&mut h);

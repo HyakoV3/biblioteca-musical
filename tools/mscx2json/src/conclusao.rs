@@ -147,6 +147,7 @@ impl Leitura<'_> {
             letra: self.letra,
             sincronia: fluxos.sincronia,
             compassos: fluxos.compassos,
+            formula: self.formula,
             avisos: self.avisos,
         }
     }

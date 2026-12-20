@@ -34,6 +34,8 @@ pub struct Hino {
     pub sincronia: Option<Sincronia>,
     /// Em que instante cada compasso começa, em cada fluxo de notas, para destacar o compasso na partitura (I-12, fase B).
     pub compassos: Option<Compassos>,
+    /// Fórmula de compasso do começo da partitura `(numerador, denominador)`, só quando o arquivo a escreve (I-68, etapa 3): o app a usa para marcar a batida certa nos compostos (6/8, 9/8, 12/8).
+    pub formula: Option<(u32, u32)>,
     pub avisos: Vec<String>,
 }
 

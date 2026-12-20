@@ -159,6 +159,7 @@ fn renomear_vozes_vale_tambem_para_a_passada_do_final() {
         letra: vec![],
         sincronia: None,
         compassos: None,
+        formula: None,
         avisos: vec![],
     };
     nomes_satb(&mut h);

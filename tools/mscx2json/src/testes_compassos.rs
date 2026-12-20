@@ -232,3 +232,31 @@ fn final_descartado_avisa_e_omite_os_compassos_do_final_no_json() {
     );
     assert!(para_json(&h)["compassos"].get("final").is_none());
 }
+
+// ---- Fórmula de compasso (I-68, etapa 3) ----
+
+#[test]
+fn a_formula_de_compasso_do_arquivo_sai_no_json() {
+    use crate::saida::para_json;
+    let seis_oito = "<TimeSig><sigN>6</sigN><sigD>8</sigD></TimeSig>";
+    let h = hino_de(&format!("{seis_oito}{}", acorde("half", 60)));
+    assert_eq!(h.formula, Some((6, 8)));
+    assert_eq!(para_json(&h)["formula"], serde_json::json!([6, 8]));
+}
+
+#[test]
+fn sem_fórmula_escrita_o_campo_nao_sai() {
+    use crate::saida::para_json;
+    let h = hino_de(&acorde("whole", 60));
+    assert_eq!(h.formula, None);
+    assert!(para_json(&h).get("formula").is_none());
+}
+
+#[test]
+fn vale_a_primeira_formula_mesmo_que_ela_mude_depois() {
+    let tres_quatro = "<TimeSig><sigN>3</sigN><sigD>4</sigD></TimeSig>";
+    let m1 = compasso(&format!("{C44}{}", acorde("whole", 60)));
+    let m2 = compasso(&format!("{tres_quatro}{}", acorde("half", 62)));
+    let h = converter_pauta_s(&format!("{m1}{m2}"));
+    assert_eq!(h.formula, Some((4, 4)));
+}
