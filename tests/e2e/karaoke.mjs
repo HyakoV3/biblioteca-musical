@@ -356,6 +356,12 @@ async function principal() {
   await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/hino/999` });
   await esperarUrl(`http://127.0.0.1:${PORTA_VITE}/hino/999`, 30000);
   await dormir(7000); // primeira compilação das telas pelo Vite
+  // Aquece também /ajustes (a compilação a frio da rota passava de 20 s no runner lento e estourava o `?abrir=hinario` mais adiante) e volta ao hino.
+  await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/ajustes` });
+  for (let fim = Date.now() + 60000; Date.now() < fim && !(await av(`!!document.getElementById('cartao-aparencia')`).catch(() => false)); ) await dormir(250);
+  await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/hino/999` });
+  await esperarUrl(`http://127.0.0.1:${PORTA_VITE}/hino/999`, 30000);
+  await dormir(4000); // a tela do hino remonta depois do aquecimento
 
   const falhas = [];
   const confere = (ok, msg) => {
@@ -1664,7 +1670,13 @@ async function principal() {
   const avisoExemplo = await av(`(() => { const a = document.querySelector('#painel-partitura .sem-pacote a'); const p = document.querySelector('#painel-partitura .sem-pacote p'); return { href: a?.getAttribute('href') ?? null, texto: p?.textContent ?? '' }; })()`);
   confere(avisoExemplo.href === "/ajustes?abrir=hinario" && /hymnal first|primeiro o hinário|primero el himnario/i.test(avisoExemplo.texto), `só com o pacote de exemplo: o aviso da aba Partitura manda baixar o hinário antes e leva a ?abrir=hinario: ${JSON.stringify(avisoExemplo)}`);
   await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/ajustes?abrir=hinario` });
-  for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!!document.getElementById('hinario')`)); ) await dormir(250);
+  // A primeira visita a /ajustes compila a rota a frio no Vite (aquecida junto das outras no começo); espera o hinário existir e o Conteúdo abrir, até 40 s.
+  const hinarioPronto = () => av(`!!document.getElementById('hinario') && document.getElementById('conteudo')?.open === true`);
+  for (let fim = Date.now() + 40000; Date.now() < fim && !(await hinarioPronto()); ) await dormir(250);
+  if (!(await hinarioPronto())) {
+    const pag = await av(`({ readyState: document.readyState, url: location.href, corpo: (document.body?.innerText ?? '').replace(/\\s+/g, ' ').slice(0, 200) })`);
+    confere(false, `?abrir=hinario: o hinário não apareceu com o Conteúdo aberto em até 40 s: ${JSON.stringify(pag)}`);
+  }
   // A rolagem até o hinário é suave (`scroll-behavior: smooth`): espera a posição assentar antes de medir. O título pode ficar alguns pixels acima do topo (o conteúdo acima ainda se acomoda depois da rolagem): o que importa é estar à vista.
   await av(`new Promise((r) => { let antes = -1, iguais = 0; const t = setInterval(() => { iguais = window.scrollY === antes ? iguais + 1 : 0; antes = window.scrollY; if (iguais >= 4) { clearInterval(t); r(1); } }, 100); setTimeout(() => { clearInterval(t); r(1); }, 5000); })`);
   const aoHinario = await av(`(() => { const h = document.getElementById('hinario'); const r = h?.getBoundingClientRect(); return { aberto: document.getElementById('conteudo')?.open === true, visivel: !!r && r.top >= -24 && r.top < window.innerHeight, topo: Math.round(r?.top ?? -9999), rolagem: Math.round(window.scrollY), altura: window.innerHeight }; })()`);
@@ -1819,7 +1831,8 @@ async function principal() {
   await av(`document.getElementById('aba-metronomo').click(); 1`);
   await dormir(300);
   await av(`document.getElementById('metronomo-iniciar').click(); 1`);
-  await dormir(3000);
+  // Espera por estado, não por tempo: com o runner carregado o primeiro clique atrasa e 3 s fixos davam só 9 cliques.
+  for (let fim = Date.now() + 15000; Date.now() < fim && (await av(`window.__cliques.length`)) < 12; ) await dormir(100);
   const m1 = await av(`window.__cliques.map((c) => ({ w: c.when, a: c.agora, hz: c.hz }))`);
   const dif = m1.slice(1).map((c, i) => c.w - m1[i].w);
   confere(m1.length >= 10 && m1.every((c) => c.w - c.a > 0) && dif.every((d) => Math.abs(d - 0.25) < 0.001) && new Set(m1.map((c) => c.w)).size === m1.length, `Metrônomo: a 240 bpm os cliques são agendados à frente, a cada 0,25 s (±1 ms) e sem repetição: ${m1.length} cliques, desvio máx ${Math.max(...dif.map((d) => Math.abs(d - 0.25))).toFixed(6)}`);
@@ -1973,6 +1986,20 @@ async function principal() {
   const estadoGravador = () => av(`({ pressionado: document.getElementById('gravar').getAttribute('data-ativo'), audio: document.querySelectorAll('.gravacao-item').length > 0, itens: document.querySelectorAll('.gravacao-item').length, info: document.querySelector('.gravacao-item .info')?.textContent.replace(/\\s+/g, ' ').trim() ?? null, erro: !!document.querySelector('#painel-gravador .aviso.erro'), ativos: window.__microfones.filter((t) => t.readyState === 'live').length })`);
   // Depois de parar, a gravação leva um tempo para chegar à lista (o áudio é fechado, guardado no IndexedDB e a lista relida). Esperar um tempo fixo (900 ms)
   // falhava no runner lento do GitHub; aqui se espera ela APARECER (até 10 s), conferindo a cada 200 ms.
+  // Depois do clique em Gravar, o estado só vira "gravando" quando o microfone abriu e o caminho do som (WASM/worklet do filtro) ligou; no runner lento isso leva segundos.
+  // Contar o tempo mínimo da gravação a partir do clique deixava a gravação com menos de 1 s (0:00); aqui se espera o `data-ativo` do botão (posto depois do `recorder.start`).
+  const esperarGravando = async (rotulo) => {
+    let gravando = false;
+    for (let fim = Date.now() + 20000; Date.now() < fim; ) {
+      if ((await av(`document.getElementById('gravar').getAttribute('data-ativo')`)) === "true") {
+        gravando = true;
+        break;
+      }
+      await dormir(100);
+    }
+    const tela = gravando ? null : await av(`(document.getElementById('painel-gravador')?.innerText ?? '').replace(/\\s+/g, ' ').slice(0, 300)`);
+    confere(gravando, `Gravador: a gravação começou em até 20 s (${rotulo})${tela ? ` — a tela mostrava: ${JSON.stringify(tela)}` : ""}`);
+  };
   const esperarGravacao = async (quantas = 1) => {
     let apareceu = false;
     for (let fim = Date.now() + 10000; Date.now() < fim; ) {
@@ -2363,6 +2390,7 @@ async function principal() {
   // Ouvir uma gravação de verdade: o primeiro "Ouvir" toca e NÃO se pausa sozinho (o aviso à lista vem antes do play); tocar um item com uma gravação em andamento a
   // PARA (o alto-falante entraria nela); gravar para o item que tocava.
   await av(`document.getElementById('gravar').click(); 1`);
+  await esperarGravando("Ouvir");
   await dormir(1800);
   const antesDeParar = await av(`document.querySelectorAll('.gravacao-item').length`);
   await av(`document.getElementById('gravar').click(); 1`);
@@ -2544,6 +2572,7 @@ async function principal() {
     confere(avisoRuido !== null && /speech|spoken/i.test(avisoRuido), `Gravador: com ${f} a linha miúda avisa que Médio e Alto são para voz falada e podem abafar instrumento: ${avisoRuido}`);
     const n0 = await av(`document.querySelectorAll('.gravacao-item').length`);
     await av(`document.getElementById('gravar').click(); 1`);
+    await esperarGravando(`filtro ${f}`);
     await dormir(2500);
     const durante = await av(`({ gravando: document.getElementById('gravar').getAttribute('data-ativo'), noiseSuppression: window.__pedido?.audio?.noiseSuppression, fieldsetTravado: document.getElementById('filtro-de-ruido').disabled })`);
     await av(`document.getElementById('gravar').click(); 1`);
