@@ -5,39 +5,50 @@ import { gravarTexto, lerTexto } from "./armazenamento";
 
 const ehTexto = (x: unknown): x is string => typeof x === "string";
 
-/** O par ler/salvar de um interruptor; `ligado` diz como o texto guardado vira verdadeiro (por padrão, só "1"). */
-function criarInterruptor(chave: string, padrao: boolean, ligado: (texto: string) => boolean = (t) => t === "1") {
+const ligadoSeUm = (texto: string): boolean => texto === "1";
+
+type OpcoesInterruptor = {
+  chave: string;
+  padrao: boolean;
+  /** Como o texto guardado vira verdadeiro (por padrão, só "1"). */
+  ligado?: (texto: string) => boolean;
+};
+
+function lerInterruptor({ chave, padrao, ligado = ligadoSeUm }: OpcoesInterruptor): boolean {
+  const texto = lerTexto(chave, ehTexto, null);
+  return texto === null ? padrao : ligado(texto);
+}
+
+/** O par ler/salvar de um interruptor. */
+function criarInterruptor(opcoes: OpcoesInterruptor) {
   return {
-    ler: (): boolean => {
-      const texto = lerTexto(chave, ehTexto, null);
-      return texto === null ? padrao : ligado(texto);
-    },
-    salvar: (valor: boolean): void => gravarTexto(chave, valor ? "1" : "0"),
+    ler: (): boolean => lerInterruptor(opcoes),
+    salvar: (valor: boolean): void => gravarTexto(opcoes.chave, valor ? "1" : "0"),
   };
 }
 
 /** Karaokê da letra ligado? Padrão: ligado (só tem efeito nos hinos que trazem a sincronia). */
-const karaoke = criarInterruptor("prefs.karaoke", true);
+const karaoke = criarInterruptor({ chave: "prefs.karaoke", padrao: true });
 export const lerKaraoke = karaoke.ler;
 export const salvarKaraoke = karaoke.salvar;
 
 /** Manter a tela ligada enquanto o hino toca? Padrão: desligado (gasta bateria). */
-const manterTela = criarInterruptor("prefs.manter-tela", false);
+const manterTela = criarInterruptor({ chave: "prefs.manter-tela", padrao: false });
 export const lerManterTela = manterTela.ler;
 export const salvarManterTela = manterTela.salvar;
 
 /** Mostrar o aviso "Gravação guardada" quando a gravação para fora do Gravador (tela do hino)? Padrão: ligado. */
-const avisoGuardada = criarInterruptor("prefs.aviso-guardada", true, (t) => t !== "0");
+const avisoGuardada = criarInterruptor({ chave: "prefs.aviso-guardada", padrao: true, ligado: (t) => t !== "0" });
 export const lerAvisoGuardada = avisoGuardada.ler;
 export const salvarAvisoGuardada = avisoGuardada.salvar;
 
 /** Contar "1, 2, 3, 4" (cliques) antes de o hino começar? Padrão: desligado. */
-const contagem = criarInterruptor("prefs.contagem-de-entrada", false);
+const contagem = criarInterruptor({ chave: "prefs.contagem-de-entrada", padrao: false });
 export const lerContagem = contagem.ler;
 export const salvarContagem = contagem.salvar;
 
 /** Clique durante o hino, no 1º tempo de cada compasso mais forte? Padrão: desligado. */
-const cliqueNoHino = criarInterruptor("prefs.clique-no-hino", false);
+const cliqueNoHino = criarInterruptor({ chave: "prefs.clique-no-hino", padrao: false });
 export const lerCliqueNoHino = cliqueNoHino.ler;
 export const salvarCliqueNoHino = cliqueNoHino.salvar;
 
