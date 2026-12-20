@@ -9,27 +9,27 @@ const fortes = (n: ReturnType<typeof cliquesDaParte>) => n.filter(([, , f]) => f
 
 describe("cliquesDaParte (I-68, etapa 2)", () => {
   it("um clique por batida, o 1º de cada compasso forte (4/4)", () => {
-    const n = cliquesDaParte(lista([0, 4, 8]), 12);
+    const n = cliquesDaParte(lista([0, 4, 8]), { duracao: 12 });
     expect(batidas(n)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     expect(fortes(n)).toEqual([0, 4, 8]);
   });
   it("3/4: três cliques por compasso", () => {
-    const n = cliquesDaParte(lista([0, 3, 6]), 9);
+    const n = cliquesDaParte(lista([0, 3, 6]), { duracao: 9 });
     expect(batidas(n)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
     expect(fortes(n)).toEqual([0, 3, 6]);
   });
   it("com anacruse, os cliques dela são fracos e o 1º compasso inteiro é forte", () => {
-    const n = cliquesDaParte(lista([0, 1, 5, 9]), 13);
+    const n = cliquesDaParte(lista([0, 1, 5, 9]), { duracao: 13 });
     expect(fortes(n)).toEqual([1, 5, 9]);
     expect(batidas(n)[0]).toBe(0);
     expect(n[0][2]).toBe(0);
   });
   it("o último compasso termina na duração da parte", () => {
-    expect(batidas(cliquesDaParte(lista([0, 4, 8]), 10))).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(batidas(cliquesDaParte(lista([0, 4, 8]), { duracao: 10 }))).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
   it("sem compassos suficientes, nada", () => {
-    expect(cliquesDaParte([], 4)).toEqual([]);
-    expect(cliquesDaParte(lista([0]), 4)).toEqual([]);
+    expect(cliquesDaParte([], { duracao: 4 })).toEqual([]);
+    expect(cliquesDaParte(lista([0]), { duracao: 4 })).toEqual([]);
   });
 });
 
@@ -44,27 +44,27 @@ const hino = (extra: Partial<Hino> = {}): Hino =>
 
 describe("cliquesDaParte, compassos compostos (I-68, etapa 3)", () => {
   it("6/8: um clique a cada 1,5 batida, o 1º forte", () => {
-    const n = cliquesDaParte(lista([0, 3, 6]), 9, true);
+    const n = cliquesDaParte(lista([0, 3, 6]), { duracao: 9, composto: true });
     expect(batidas(n)).toEqual([0, 1.5, 3, 4.5, 6, 7.5]);
     expect(fortes(n)).toEqual([0, 3, 6]);
   });
   it("6/8 com anacruse: os cliques dela são fracos", () => {
-    const n = cliquesDaParte(lista([0, 1.5, 4.5, 7.5]), 10.5, true);
+    const n = cliquesDaParte(lista([0, 1.5, 4.5, 7.5]), { duracao: 10.5, composto: true });
     expect(batidas(n)).toEqual([0, 1.5, 3, 4.5, 6, 7.5, 9]);
     expect(fortes(n)).toEqual([1.5, 4.5, 7.5]);
   });
   it("6/8 com anacruse de 0,5 e de 2 batidas: os pulsos caem para trás a partir do compasso 1", () => {
-    expect(batidas(cliquesDaParte(lista([0, 0.5, 3.5, 6.5]), 9.5, true))).toEqual([0.5, 2, 3.5, 5, 6.5, 8]);
-    expect(fortes(cliquesDaParte(lista([0, 0.5, 3.5, 6.5]), 9.5, true))).toEqual([0.5, 3.5, 6.5]);
-    const n = cliquesDaParte(lista([0, 2, 5, 8]), 11, true);
+    expect(batidas(cliquesDaParte(lista([0, 0.5, 3.5, 6.5]), { duracao: 9.5, composto: true }))).toEqual([0.5, 2, 3.5, 5, 6.5, 8]);
+    expect(fortes(cliquesDaParte(lista([0, 0.5, 3.5, 6.5]), { duracao: 9.5, composto: true }))).toEqual([0.5, 3.5, 6.5]);
+    const n = cliquesDaParte(lista([0, 2, 5, 8]), { duracao: 11, composto: true });
     expect(batidas(n).slice(0, 2)).toEqual([0.5, 2]);
   });
   it("9/8 e 12/8: três e quatro cliques por compasso", () => {
-    expect(batidas(cliquesDaParte(lista([0, 4.5]), 9, true))).toEqual([0, 1.5, 3, 4.5, 6, 7.5]);
-    expect(batidas(cliquesDaParte(lista([0, 6]), 12, true))).toEqual([0, 1.5, 3, 4.5, 6, 7.5, 9, 10.5]);
+    expect(batidas(cliquesDaParte(lista([0, 4.5]), { duracao: 9, composto: true }))).toEqual([0, 1.5, 3, 4.5, 6, 7.5]);
+    expect(batidas(cliquesDaParte(lista([0, 6]), { duracao: 12, composto: true }))).toEqual([0, 1.5, 3, 4.5, 6, 7.5, 9, 10.5]);
   });
   it("3/4 (composto falso) e sem fórmula seguem por batida", () => {
-    expect(batidas(cliquesDaParte(lista([0, 3]), 6))).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(batidas(cliquesDaParte(lista([0, 3]), { duracao: 6 }))).toEqual([0, 1, 2, 3, 4, 5]);
   });
   it("vozDeCliques usa a fórmula do hino", () => {
     const h = { numero: 1, vozes: [{ nome: "S", notas: [[0, 6, 60]] }], letra: ["1. a"], compassos: { normal: lista([0, 3]) }, formula: [6, 8] } as unknown as Hino;
