@@ -63,10 +63,9 @@ def gerar_na_pasta(pasta: Path, partes: tuple) -> int:
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
         return r.returncode
-    print(f"iOS sem canal alfa: {sem_alfa(RAIZ / 'src-tauri' / 'icons' / 'ios', cor_placa)} arquivos")
+    # O tauri 2.13 grava os ícones do iOS no projeto Xcode versionado (src-tauri/gen/apple), em RGBA; é esta pasta que vale no build.
     xcassets = RAIZ / "src-tauri" / "gen" / "apple" / "Assets.xcassets" / "AppIcon.appiconset"
-    if xcassets.is_dir():  # o tauri 2.13 grava os ícones do iOS aqui também, em RGBA
-        print(f"iOS (projeto Xcode) sem canal alfa: {sem_alfa(xcassets, cor_placa)} arquivos")
+    print(f"iOS sem canal alfa: {sem_alfa(xcassets, cor_placa)} arquivos")
     favicon = RAIZ / "static" / "favicon.png"
     padrao.resize((FAVICON, FAVICON), Image.LANCZOS).save(favicon, optimize=True)
     print(f"{favicon.relative_to(RAIZ)}: {FAVICON}x{FAVICON}")
