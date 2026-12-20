@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.3.0] (2026-12-20)
+
+### Mudanças
+
+#### Novidades
+
+* ícone novo do app (fase 2 sem a faixa dourada) (#724)
+* compassos compostos no clique e na contagem (etapa 3) (#722)
+* o tom do instrumento acompanha Ajustes sem reabrir a aba e teste de reaplicarPadraoDeVoz (I-71) (#721)
+* explicação da contagem e do clique atrás do ⓘ (I-68) (#712)
+* clique durante o hino nos compassos simples (I-68, etapa 2) (#711)
+* contagem de entrada antes de tocar (I-68, etapa 1) (#710)
+
+#### Código
+
+* fábrica de interruptores e módulos por assunto (#726)
+* extrai InterruptorComAjuda e enxuga PrimeiroUso e reproducaoLaco (#729)
+* extras e limpeza do hinário e simulação do ícone em módulos próprios (#728)
+* separa idiomas e textos do estado reativo; ganho do solo em módulo próprio (#727)
+* opções nomeadas em cliquesDaParte, helpers e teste com it.each (Tezcat) (#725)
+
+#### Documentação
+
+* I-72, páginas de rosto dos hinários dos arranjos da amostra (#720)
+* I-72, amostra de 25 hinos do Open Hymnal e correção da contagem (#719)
+* I-72, quantitativos por classe e por categoria no relatório 14 (#718)
+* I-72, classificação A a E das obras mais firmes (#717)
+* I-72, segunda rodada de conferência (tradutores, cívicos, militares, hinos nacionais) (#716)
+* I-72, óbitos dos hinos cívicos (Braga, Miguez, Nepomuceno e outros) (#715)
+* I-72, relatório da rodada de conferência (2026-12-20) (#714)
+* I-72, decisões de 2026-12-20 (licenças, prazo, monofônico, harmonização, Hino Nacional) (#713)
+
+#### Testes
+
+* espera por estado em vez de tempo fixo em 3 testes instáveis (#723)
+
+<!-- tezcat: bibliotecamusical v1.3.0 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ⚠️ **Clean Code** (tamanho, nesting, parâmetros) — 3 aviso(s).
+
+* 🟢 Score médio **99.8/100** — 907/907 classe(s) aprovada(s).
+
 ## [1.2.0] (2026-12-19)
 
 ### Mudanças
