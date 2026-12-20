@@ -4,12 +4,12 @@
 // (sem armazenamento, a escolha vale só nesta abertura, porque a `Config` do hino fica na memória até fechar o app).
 import { gravarJson, lerJsonOu } from "./armazenamento";
 
+export { GANHO_DAS_OUTRAS, ganhoComSolo, mudaComSolo } from "./soloGanho";
+
 /** `frente`: a voz no volume dela e as outras baixas; `sem`: a voz calada e as outras como estão (para cantar no lugar dela). */
 export type ModoSolo = "frente" | "sem";
 export type Solo = { voz: number; modo: ModoSolo };
 
-/** O quanto as outras vozes ficam no modo "à frente" (25% do volume delas). Acertar de ouvido: o compressor do fim da cadeia sobe um pouco o que ficou baixo. */
-export const GANHO_DAS_OUTRAS = 0.25;
 /** Quantos hinos, no máximo, guardam a escolha (os mais antigos saem primeiro). Com ~60 bytes cada, 200 hinos são uns 12 KB. */
 export const LIMITE_DE_HINOS = 200;
 export const CHAVE_SOLO = "prefs.solo-por-hino";
@@ -66,15 +66,4 @@ export function gravarSolo(chave: string, { nomes, solo, lembrar }: { nomes: rea
   const aDesligar: Guardado | null = antes ? { ...antes, a: false } : lembrar && nomes[lembrar.voz] !== undefined ? { h: chave, v: lembrar.voz, n: nomes[lembrar.voz], m: lembrar.modo, a: false } : null;
   const novo: Guardado | null = solo && nome !== undefined ? { h: chave, v: solo.voz, n: nome, m: solo.modo } : aDesligar;
   gravarJson(CHAVE_SOLO, (novo ? [...outros, novo] : outros).slice(-LIMITE_DE_HINOS));
-}
-
-/** A voz `i` fica calada com o atalho? A voz tirada ("sem") sim; a voz à frente toca mesmo desligada no cartão Vozes; as outras ficam como estão (`muda`). */
-export function mudaComSolo(solo: Solo | null | undefined, { i, muda }: { i: number; muda: boolean }): boolean {
-  return solo?.voz === i ? solo.modo === "sem" : muda;
-}
-
-/** O ganho da voz `i` com o atalho, a partir do volume e do silenciar dela no cartão Vozes: no modo "à frente", as outras vozes ficam em `GANHO_DAS_OUTRAS`. */
-export function ganhoComSolo(solo: Solo | null | undefined, voz: { i: number; muda: boolean; volume: number }): number {
-  if (mudaComSolo(solo, voz)) return 0;
-  return solo?.modo === "frente" && solo.voz !== voz.i ? voz.volume * GANHO_DAS_OUTRAS : voz.volume;
 }

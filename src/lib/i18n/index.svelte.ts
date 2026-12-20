@@ -4,66 +4,17 @@
 // Só o português vem junto do código (é a reserva de `t()`: chave que falta em outro idioma cai nele). Os outros dicionários (~45 KB cada,
 // minificados) são baixados sob demanda, só o do idioma escolhido: ver `carregarIdioma`.
 import { pt, type Chave, type Dicionario } from "./pt";
+import { IDIOMAS, doSistema, guardarEscolha, inicial, salvo, type Idioma } from "./idiomas";
+import { preencher, textoPlural, type BasePlural, type Parametros } from "./textos";
 
-export const IDIOMAS = {
-  pt: { nome: "Português" },
-  es: { nome: "Español" },
-  en: { nome: "English" },
-} satisfies Record<string, { nome: string }>;
+export { IDIOMAS, type Idioma };
+export type { BasePlural };
 
 /** Como baixar o dicionário de cada idioma (o `pt` já está carregado). */
 const CARGAS: Record<Exclude<Idioma, "pt">, () => Promise<Dicionario>> = {
   es: () => import("./es").then((m) => m.es),
   en: () => import("./en").then((m) => m.en),
 };
-
-export type Idioma = keyof typeof IDIOMAS;
-const CHAVE = "idioma";
-
-/** Base de uma chave plural: "plural.hinos" para as chaves "plural.hinos.um" e "plural.hinos.outros". */
-export type BasePlural = Chave extends infer K ? (K extends `${infer B}.outros` ? B : never) : never;
-
-// Categorias de plural do CLDR -> sufixo da chave. "outros" é a forma de reserva e é obrigatória.
-const SUFIXOS: Record<Intl.LDMLPluralRule, string> = {
-  zero: "zero",
-  one: "um",
-  two: "dois",
-  few: "poucos",
-  many: "muitos",
-  other: "outros",
-};
-
-const ehIdioma = (x: unknown): x is Idioma => typeof x === "string" && Object.hasOwn(IDIOMAS, x);
-
-/** O idioma que a pessoa escolheu em Ajustes (guardado no aparelho), ou `null` se nunca escolheu (ou apagou a escolha: "Automático"). */
-function salvo(): Idioma | null {
-  try {
-    const v = localStorage.getItem(CHAVE);
-    if (ehIdioma(v)) return v;
-  } catch {
-    /* sem armazenamento: vale o idioma do sistema */
-  }
-  return null;
-}
-
-/** O idioma do aparelho, se for um dos disponíveis; senão o inglês (decidido em 2026-12-18: quem não vem em pt, es nem en recebe inglês). */
-function doSistema(): Idioma {
-  const sistema = (typeof navigator !== "undefined" ? navigator.language : "en").slice(0, 2).toLowerCase();
-  return ehIdioma(sistema) ? sistema : "en";
-}
-
-function inicial(): Idioma {
-  return salvo() ?? doSistema();
-}
-
-/** Os valores que entram nos `{nome}` de um texto. */
-type Parametros = Record<string, string | number>;
-
-function preencher(texto: string, params?: Parametros): string {
-  let s = texto;
-  if (params) for (const [k, v] of Object.entries(params)) s = s.replaceAll(`{${k}}`, String(v));
-  return s;
-}
 
 let atual = $state<Idioma>(inicial());
 /** `true` enquanto o idioma segue o do aparelho (nada foi escolhido em Ajustes, ou a pessoa voltou a "Automático"). */
@@ -92,12 +43,7 @@ function aplicarIdioma(pedido: Pedido, ok: boolean): void {
   if (!ok || ultimaEscolha !== pedido) return;
   atual = pedido.id;
   automatico = pedido.auto;
-  try {
-    if (pedido.auto) localStorage.removeItem(CHAVE);
-    else localStorage.setItem(CHAVE, pedido.id);
-  } catch {
-    /* preferência não salva */
-  }
+  guardarEscolha(pedido.id, pedido.auto);
 }
 
 /** Pede a troca e a aplica quando o dicionário chegar. */
@@ -161,10 +107,6 @@ export const i18n = {
    */
   tn(base: BasePlural, quanto: number | { n: number; params: Parametros }): string {
     const { n, params } = typeof quanto === "number" ? { n: quanto, params: undefined } : quanto;
-    const dic = (carregados[atual] ?? pt) as Record<string, string>;
-    const categoria = n === 0 && `${base}.zero` in dic ? "zero" : SUFIXOS[new Intl.PluralRules(atual).select(n)];
-    const texto =
-      dic[`${base}.${categoria}`] ?? dic[`${base}.outros`] ?? (pt as Record<string, string>)[`${base}.outros`];
-    return preencher(texto, { n, ...params });
+    return textoPlural((carregados[atual] ?? pt) as Record<string, string>, { idioma: atual, base, n, params });
   },
 };
