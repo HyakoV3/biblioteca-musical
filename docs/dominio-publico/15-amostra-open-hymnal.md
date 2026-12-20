@@ -56,7 +56,7 @@ Varredura dos 301 arquivos (as linhas `C:` de letra, música, tradução e arran
 
 ## O que a amostra ensinou
 1. **A marca "public domain" do cabeçalho não basta.** Em 25 hinos, 4 (16%) caem em E por aviso, autor sem prova ou arquivo com música de 2013, e a varredura mostra até 19% de arquivos com sinal de problema.
-2. **O gargalo é o arranjo, não a letra nem a melodia.** 12 dos 25 (48%) só ficam pendentes porque o **hinário de origem do arranjo** (1869, 1878, 1906, 1908, 1916, 1917, 1931, 1933) não tem harmonizador identificado, ou o harmonizador é Vaughan Williams (protegido até 2029). A saída barata é **harmonização própria**, já aceita pela decisão 4.
+2. **O gargalo é o arranjo, não a letra nem a melodia.** 12 dos 25 (48%) só ficam pendentes porque o **hinário de origem do arranjo** (1869, 1878, 1906, 1908, 1911, 1916, 1917, 1931, 1933) não tem harmonizador identificado, ou o harmonizador pode ser Vaughan Williams (protegido até 2029, se confirmado). A saída barata é **harmonização própria**, já aceita pela decisão 4.
 3. **O "Evangelical Lutheran Hymn-Book 1931" não foi achado.** A pesquisa só achou edições de 1905, 1909 e 1912; o título pode estar errado no cabeçalho. Cerca de 20 arquivos usam esse arranjo e dependem disso.
 4. **"Tradução composta"** (sem autor nem ano) é recorrente nos hinos de Lutero: não dá para provar o prazo, então fica sem classe.
 5. **Lemke:** a Hymnary lista "Lemke, August (1820 a 1913)" com a melodia MILWAUKEE, mas nada liga essa pessoa a "Macht hoch die Tür" nem a 1849.
