@@ -50,6 +50,16 @@ pub struct Hino {
     /// estiverem malformados, é descartado na leitura: o hino continua importando, só sem o destaque. Um erro de TIPO recusa o hinário inteiro.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compassos: Option<Compassos>,
+    /// Fórmula de compasso `[numerador, denominador]` (a 1ª escrita na partitura), só para o clique e a contagem tratarem 6/8, 9/8 e 12/8 como
+    /// compostos (I-68). Se for inválida (zero, denominador que não é potência de 2 ou maior que 16, numerador maior que 32), é descartada na leitura,
+    /// sem recusar o hino. Um erro de TIPO recusa o hinário inteiro.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub formula: Option<[u32; 2]>,
+}
+
+/// Fórmula utilizável: numerador de 1 a 32 e denominador potência de 2 de 1 a 16.
+pub(super) fn formula_valida([n, d]: [u32; 2]) -> bool {
+    (1..=32).contains(&n) && (1..=16).contains(&d) && d.is_power_of_two()
 }
 
 /// Instante em que um compasso começa a tocar: `[inicio_em_batidas, indice_do_compasso]`. O índice conta os compassos ESCRITOS da

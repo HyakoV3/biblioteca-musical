@@ -100,6 +100,8 @@ pub(crate) struct Leitura<'a> {
     pub(crate) letra: Vec<String>,
     pub(crate) marcas: Vec<Marca>,
     pub(crate) andamento: Option<u32>,
+    /// A 1ª fórmula de compasso escrita na primeira pauta.
+    pub(crate) formula: Option<(u32, u32)>,
     pub(crate) estrutura: Estrutura,
     pub(crate) plano: Option<Plano>,
     pub(crate) asteriscos: Vec<f64>,
@@ -159,6 +161,12 @@ impl<'a> Leitura<'a> {
             self.estrutura.registrar_marcas(compasso, ci);
         }
         pauta.tamanho = pauta.tamanho_do_compasso(compasso);
+        if idx_pauta == 0
+            && self.formula.is_none()
+            && compasso.descendants().any(|n| n.has_tag_name("TimeSig"))
+        {
+            self.formula = Some((pauta.sig.0 as u32, pauta.sig.1 as u32));
+        }
         for fonte in fontes_do_compasso(compasso) {
             self.percorrer_fonte(pauta, fonte)?;
         }

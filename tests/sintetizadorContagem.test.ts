@@ -22,6 +22,14 @@ describe("Sintetizador: contagem de entrada (I-68)", () => {
     expect(reg.osc[4].t0 as number).toBeCloseTo(2.1, 9); // a primeira nota, logo depois do último clique + 1 batida
   });
 
+  it("6/8: 2 cliques a 1,5 batida um do outro e o hino entra 3 batidas depois", async () => {
+    const s = new Sintetizador();
+    await s.tocar(vozes, op(120), { contagem: 2, contagemPasso: 1.5 });
+    const cliques = reg.osc.slice(0, 2).map((o) => o.t0 as number);
+    expect(cliques[1] - cliques[0]).toBeCloseTo(0.75, 9);
+    expect(interno(s).inicio).toBeCloseTo(0.1 + 3 * 0.5, 9);
+  });
+
   it("durante a contagem o tempo decorrido fica em 0 e depois anda", async () => {
     const s = new Sintetizador();
     await s.tocar(vozes, op(120), { contagem: 4 });

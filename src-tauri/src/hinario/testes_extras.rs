@@ -67,6 +67,39 @@ fn sincronia_malformada_e_descartada_sem_recusar_o_hino() {
     }
 }
 
+fn json_com_formula(formula: &str) -> String {
+    format!(
+        r#"{{"versao":1,"hinario":{{"id":"a","nome":"A"}},"hinos":[{{"numero":1,"titulo":"T",
+        "vozes":[{{"nome":"Soprano","notas":[[0,1,60],[1,1,62]]}}],"formula":{formula}}}]}}"#
+    )
+}
+
+#[test]
+fn formula_e_lida_volta_na_saida_e_some_quando_nao_ha() {
+    let h = ler(&json_com_formula("[6,8]")).unwrap();
+    assert_eq!(h.hinos[0].formula, Some([6, 8]));
+    let saida = serde_json::to_string(&h).unwrap();
+    assert!(saida.contains(r#""formula":[6,8]"#), "saída: {saida}");
+    sem_o_extra(|h| h.formula.is_none(), "formula");
+}
+
+#[test]
+fn formula_invalida_e_descartada_sem_recusar_o_hino() {
+    for ruim in ["[0,4]", "[4,0]", "[4,3]", "[4,32]", "[33,4]", "[4,6]"] {
+        let h = ler(&json_com_formula(ruim)).unwrap_or_else(|e| panic!("não devia recusar: {e}"));
+        assert_eq!(h.hinos[0].titulo, "T");
+        assert!(h.hinos[0].formula.is_none(), "devia descartar: {ruim}");
+    }
+    for boa in ["[1,1]", "[32,16]", "[2,2]", "[12,8]"] {
+        assert!(
+            ler(&json_com_formula(boa)).unwrap().hinos[0]
+                .formula
+                .is_some(),
+            "{boa}"
+        );
+    }
+}
+
 fn json_com_compassos(compassos: &str) -> String {
     format!(
         r#"{{"versao":1,"hinario":{{"id":"a","nome":"A"}},"hinos":[{{"numero":1,"titulo":"T",

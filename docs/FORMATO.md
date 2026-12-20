@@ -25,7 +25,7 @@ dados **fictícios**, só para mostrar a estrutura (o pacote de exemplo embutido
 }
 ```
 
-O app **lê**: `numero`, `titulo`, `tonalidade`, `andamento`, `letra`, `partitura`, `vozes` e os opcionais `final`, `introducao`, `sincronia` e `compassos`
+O app **lê**: `numero`, `titulo`, `tonalidade`, `andamento`, `letra`, `partitura`, `vozes` e os opcionais `final`, `introducao`, `sincronia`, `compassos` e `formula`
 (descritos abaixo). O conversor `mscx2json` também **gera** `armadura` e `modo`, que o app **não lê**: não precisam estar num pacote escrito à mão.
 
 ## Passadas e final
@@ -206,6 +206,14 @@ que soa (I-12, fase B). O conversor `mscx2json` gera o campo sozinho.
   `final` ou `introducao`, que são opcionais), o campo `compassos` **inteiro** é descartado na leitura, **sem recusar o hino**: uma lista ruim derruba também a
   `normal` válida, e as notas e a letra seguem como sempre. O conversor não gera esse caso; só um JSON editado à mão. Sem `compassos`, o hino e a partitura
   funcionam como sempre, só sem o destaque.
+
+### Fórmula de compasso (`formula`, opcional)
+
+O hino pode trazer `"formula": [numerador, denominador]`, por exemplo `[6, 8]`: a **1ª fórmula de compasso escrita** na partitura (o conversor a lê do `TimeSig`).
+O app só a usa para o **clique durante o hino** e a **contagem de entrada** (I-68): se é composta (denominador `>= 8`, numerador
+múltiplo de 3 e `>= 6`: 6/8, 9/8, 12/8), o tempo é a semínima pontuada (1,5 batida, já que as batidas do hinário são semínimas) e a contagem tem n/3 cliques
+(6/8 → 2, 9/8 → 3, 12/8 → 4). **Sem `formula`**, o tempo é a semínima (1 batida) e tudo funciona como antes. Valores inválidos (zero, denominador que não é
+potência de 2 ou maior que 16, numerador maior que 32) descartam só o campo, **sem recusar o hino**; um erro de tipo recusa o hinário, como nos demais campos.
 
 ### Notas na partitura (karaokê por nota)
 

@@ -46,8 +46,9 @@ export class Sintetizador extends RelogioDoSintetizador {
     this.origensAtuais = reais.map((r) => (r ? "gravado" : "sintetizado"));
     const contagem = Math.max(0, Math.floor(partida.contagem ?? 0));
     const comeco = ctx.currentTime + ATRASO_INICIAL;
-    this.contar(ctx, { comeco, seg, n: contagem, parcial: partida.contagemParcial === true });
-    this.inicio = comeco + contagem * seg; // `decorrido()` fica em 0 durante a contagem: a barra e o karaokê esperam
+    const passo = partida.contagemPasso && partida.contagemPasso > 0 ? partida.contagemPasso : 1; // batidas entre cliques (1,5 nos compostos)
+    this.contar(ctx, { comeco, seg: seg * passo, n: contagem, parcial: partida.contagemParcial === true });
+    this.inicio = comeco + contagem * passo * seg; // `decorrido()` fica em 0 durante a contagem: a barra e o karaokê esperam
     const cena: Cena = { ctx, opcoes, aPartirDe, seg, inicio: this.inicio, ondas: this.ondas };
     this.cena = cena;
     this.reaisDaCena = reais;

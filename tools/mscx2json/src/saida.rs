@@ -40,6 +40,7 @@ fn identificacao(h: &Hino) -> Map<String, Value> {
     m.insert("titulo".into(), json!(h.titulo));
     m.extend(h.autoria.as_ref().map(|a| campo("autoria", json!(a))));
     m.extend(h.andamento.map(|a| campo("andamento", json!(a))));
+    m.extend(h.formula.map(|(n, d)| campo("formula", json!([n, d]))));
     m.insert("armadura".into(), json!(h.armadura));
     m.insert("modo".into(), json!(h.modo));
     m.insert(

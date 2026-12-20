@@ -112,6 +112,8 @@ fn saida_do_conversor_mscx2json_e_aceita() {
         .expect("o leitor descartou os compassos gerados pelo conversor");
     assert_eq!(compassos.normal.len(), 3);
     assert!(compassos.passada_final.is_some() && compassos.introducao.is_some());
+    // A fórmula de compasso que o conversor escreve (I-68, etapa 3) é mantida.
+    assert!(h.hinos.iter().all(|x| x.formula == Some([4, 4])));
 }
 
 /// Valida um arquivo real (não versionado): BM_AMOSTRA=caminho cargo test -- --ignored

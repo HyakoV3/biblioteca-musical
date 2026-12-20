@@ -42,6 +42,37 @@ const hino = (extra: Partial<Hino> = {}): Hino =>
     ...extra,
   }) as unknown as Hino;
 
+describe("cliquesDaParte, compassos compostos (I-68, etapa 3)", () => {
+  it("6/8: um clique a cada 1,5 batida, o 1º forte", () => {
+    const n = cliquesDaParte(lista([0, 3, 6]), 9, true);
+    expect(batidas(n)).toEqual([0, 1.5, 3, 4.5, 6, 7.5]);
+    expect(fortes(n)).toEqual([0, 3, 6]);
+  });
+  it("6/8 com anacruse: os cliques dela são fracos", () => {
+    const n = cliquesDaParte(lista([0, 1.5, 4.5, 7.5]), 10.5, true);
+    expect(batidas(n)).toEqual([0, 1.5, 3, 4.5, 6, 7.5, 9]);
+    expect(fortes(n)).toEqual([1.5, 4.5, 7.5]);
+  });
+  it("6/8 com anacruse de 0,5 e de 2 batidas: os pulsos caem para trás a partir do compasso 1", () => {
+    expect(batidas(cliquesDaParte(lista([0, 0.5, 3.5, 6.5]), 9.5, true))).toEqual([0.5, 2, 3.5, 5, 6.5, 8]);
+    expect(fortes(cliquesDaParte(lista([0, 0.5, 3.5, 6.5]), 9.5, true))).toEqual([0.5, 3.5, 6.5]);
+    const n = cliquesDaParte(lista([0, 2, 5, 8]), 11, true);
+    expect(batidas(n).slice(0, 2)).toEqual([0.5, 2]);
+  });
+  it("9/8 e 12/8: três e quatro cliques por compasso", () => {
+    expect(batidas(cliquesDaParte(lista([0, 4.5]), 9, true))).toEqual([0, 1.5, 3, 4.5, 6, 7.5]);
+    expect(batidas(cliquesDaParte(lista([0, 6]), 12, true))).toEqual([0, 1.5, 3, 4.5, 6, 7.5, 9, 10.5]);
+  });
+  it("3/4 (composto falso) e sem fórmula seguem por batida", () => {
+    expect(batidas(cliquesDaParte(lista([0, 3]), 6))).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+  it("vozDeCliques usa a fórmula do hino", () => {
+    const h = { numero: 1, vozes: [{ nome: "S", notas: [[0, 6, 60]] }], letra: ["1. a"], compassos: { normal: lista([0, 3]) }, formula: [6, 8] } as unknown as Hino;
+    const v = vozDeCliques(h, { plano: planejar(h, { parte: 1, andamento: 90 }), parte: 1 })!;
+    expect(v.notas.map(([b]) => b)).toEqual([0, 1.5, 3, 4.5]);
+  });
+});
+
 describe("vozDeCliques", () => {
   it("é nula sem compassos no hinário", () => {
     const h = hino({ compassos: null });
