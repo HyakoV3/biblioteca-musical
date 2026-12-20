@@ -1,11 +1,15 @@
 //! Leitura do pacote de conteúdo (ver docs/FORMATO.md).
 //! O repositório só traz um pacote de exemplo, com 5 hinos de domínio público (procedência em docs/licencas-de-terceiros.md).
 
+mod extras;
 mod incluso;
 mod leitura;
+mod limpeza;
 mod tipos;
 mod tranca;
 
+#[cfg(test)]
+pub use extras::*;
 use incluso::dir_instalado;
 #[cfg(test)]
 use incluso::semear;

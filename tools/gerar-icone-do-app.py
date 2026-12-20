@@ -38,6 +38,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aplicar import aplicar_ou_simular, flag_aplicar  # noqa: E402
 from icone_imagem import LIMIAR_CLARO, TAMANHO, MARGEM_SEGURA, ZONA_SEGURA, desenhar, gravar_fontes, primeiro_plano, raio_maximo, recortar_quadrado, sem_alfa, silhueta  # noqa: E402,F401
+from icone_simulacao import descrever_simulacao  # noqa: E402
 from icone_svg import CAMINHO, PROIBIDO, ErroIcone, achar_grupo, montar_svg, separar_camadas  # noqa: E402,F401
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -93,20 +94,6 @@ def argumentos() -> argparse.Namespace:
     return ap.parse_args()
 
 
-def arquivos_de_icone() -> list[str]:
-    """O que o `tauri icon` e o favicon gravam: `src-tauri/icons/**` e `static/favicon.png`, mais o que já existir em `src-tauri/gen/**`."""
-    existentes = sorted((RAIZ / "src-tauri" / "icons").rglob("*"))  # rglob de pasta inexistente devolve vazio
-    return [str(p.relative_to(RAIZ)) for p in existentes if p.is_file()] + ["static/favicon.png"]
-
-
-def descrever_simulacao() -> str:
-    """O texto da simulação: os arquivos de ícone que seriam sobrescritos (sem chamar o Inkscape nem o `npx tauri icon`)."""
-    arquivos = arquivos_de_icone()
-    lista = "\n".join(f"  {a}" for a in arquivos)
-    return (f"gravaria os ícones do app (o `tauri icon` pode acrescentar os que ainda não existem): {len(arquivos)} arquivos conhecidos, "
-            f"sobrescritos, além do que houver em src-tauri/gen/\n{lista}")
-
-
 def simular(fonte: Path) -> int:
     """Sem --aplicar: confere o SVG e diz o que seria gravado (não chama o Inkscape nem o `tauri icon`, não grava nada)."""
     try:
@@ -114,7 +101,7 @@ def simular(fonte: Path) -> int:
     except ErroIcone as e:
         print(f"erro: {e}", file=sys.stderr)
         return 2
-    aplicar_ou_simular(False, descrever_simulacao())
+    aplicar_ou_simular(False, descrever_simulacao(RAIZ))
     return 0
 
 
