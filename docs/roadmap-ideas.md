@@ -929,6 +929,13 @@ O app só pode distribuir obra com **letra, tradução, melodia, arranjo e ediç
 - **Formato:** marchas e canções militares costumam ter melodia simples e coro em uníssono, o que combina com o pacote de uma voz (decisão 3), ou com harmonização própria (decisão 4).
 - **Próximo passo:** na rodada de conferência, listar as 10 a 15 músicas militares mais conhecidas e ver, uma a uma, autor, óbito, ano e onde há partitura livre. Entra como classe A a E, como as demais.
 
+### Tema acrescentado: hinos nacionais (pedido do responsável, 2026-12-20)
+- **Ideia:** um pacote de hinos nacionais (o do Brasil e de outros países).
+- **Brasil:** só a melodia em **uníssono**, como na decisão 5 (Lei 5.700/1971, que pede canto em uníssono e proíbe arranjo vocal diferente do de Nepomuceno). Os outros símbolos (Bandeira, Independência, República) seguem a mesma lei: **a conferir**.
+- **Outros países:** cada um tem lei e prazo próprios. Muitos hinos antigos têm música e letra livres pelo óbito dos autores, mas **letra ou música de autor morto depois de 1955 pode estar protegida** (vários hinos do século XX), e há países que **regulam o uso do hino por lei**. A tradução da letra para português é obra derivada: só serve se o tradutor estiver livre ou se for **tradução própria** (obra nossa, a validar com advogado). Pode ser mais simples manter a letra no idioma original.
+- **Regra de entrada:** a mesma da I-72: óbito de cada autor com duas fontes, prazo mais restritivo entre Brasil e EUA, edição datada e licença da edição (PD ou CC0). Nada foi pesquisado ainda; a lista de países fica para a rodada de conferência, começando pelos mais conhecidos.
+- **Formato:** hino nacional costuma ser melodia única com coro, o que combina com o pacote de uma voz (decisão 3) e, quando livre e permitido por lei, com harmonização própria (decisão 4). Para o Brasil, uníssono.
+
 ### Categorias propostas (para organizar o acervo)
 Cada obra recebe uma classe, conforme o que está provado:
 - **A. Tudo livre e já pronto:** melodia, harmonização, letra (na língua do pacote) e edição digital livres. Ex.: o pacote de exemplo.
