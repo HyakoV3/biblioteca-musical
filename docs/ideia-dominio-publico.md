@@ -256,6 +256,7 @@ Um subagente fez, em 2026-12-18 e **só lendo a web** (nada baixado, nenhuma let
 ## Proposta de categorias para os pacotes
 
 - **Por coleção:** "Hinos clássicos em português" (Wright, Kalley, Rocha, Ginsburg); "Corais de Bach"; "Hinos ingleses e americanos"; "CCB Hinário 5" (já existe). Harpa e CCB 1 a 4 ficam **só como metadado de correspondência** ("também cantado como HC nº X"), se o jurídico permitir.
+- **Por tema (pedido do responsável, 2026-12-20; a lista continua aberta):** **Hinos nacionais** (Brasil só em uníssono, Lei 5.700/1971; outros países a conferir um a um); **Músicas militares** (hinos e canções das Forças, marchas; "gratuita" não prova domínio público, conferir cada obra); e outras categorias que o responsável for lembrando (cívicas, folclore, cantigas de roda, canto coletivo, cantochão). Cada pacote de tema segue as mesmas regras de prova. Detalhes e cuidados na [I-72](roadmap-ideas.md).
 - **Por ocasião:** adoração; oração; Palavra; abertura e encerramento; Santa Ceia; batismo; casamento; apresentação de crianças; culto fúnebre; Natal; Páscoa; segunda vinda; jovens e menores; coros. Essa lista junta as liturgias citadas pela Harpa (culto público, Santa Ceia, batismo, casamento, apresentação de crianças, funeral) e as classes do Hinário CCB nº 3 e nº 4 (abertura, oração, Palavra, encerramento, Santa Ceia, batismo, funeral).\[8\]\[55\]
 - **Por idioma:** pt, en, de, la, es.
 - **Por formação:** SATB completo; melodia + acompanhamento; só melodia.

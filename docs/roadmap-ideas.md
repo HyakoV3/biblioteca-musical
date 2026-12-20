@@ -902,6 +902,7 @@ Hoje quem instala o app cai na lista de hinos e precisa descobrir sozinho, em Aj
 - **Status:** anotada, **pesquisa feita em 2026-12-18** (12 agentes de pesquisa na web, só leitura, nada baixado nem copiado). Sem decisão e sem código.
 - **Origem:** o responsável, 2026-12-18: depois da triagem das melodias da Harpa (adendo da [I-64](ideia-dominio-publico.md)), "procurar e categorizar músicas antigas que já estão em domínio público" e ver o que há na internet. Complementa a **I-64** (Harpa e CCB) e a **I-63** (biblioteca de várias obras).
 - **Prioridade:** a definir.
+- **Decisões do responsável (2026-12-20):** (1) aceitar só **PD e CC0**; CC BY pode entrar depois e SA fica fora. (2) Valer **o prazo mais restritivo entre Brasil e EUA**: só entra o que está livre nos dois. (3) **Pacote de uma voz** (cantochão) é aceito, **sujeito a conferir** o player e o leitor. (4) **Harmonização própria em 4 vozes** de melodia livre é aceita, como obra derivada do projeto, registrada na ficha de prova (validar com advogado). (5) **Hino Nacional só em uníssono**. (6) Fazer a **rodada de conferência** antes de qualquer pacote. Pergunta 7 (advogado) segue aberta.
 - **Relatórios de apoio:** [`dominio-publico/`](dominio-publico/README.md) (`01` a `12-*.md`, um por tema, mais a triagem da Harpa), com o índice e **todas as perguntas em aberto** dos agentes reunidas. **Cada fato abaixo é do relatório do tema; o que o agente não conseguiu abrir ou veio de memória está marcado "a conferir".** Não é parecer jurídico.
 
 ### O problema
@@ -920,6 +921,20 @@ O app só pode distribuir obra com **letra, tradução, melodia, arranjo e ediç
 10. **Hinários em português:** o **Internet Archive tem Kalley** (1855 Londres, 1861 e Lisboa 1880), que a I-64 dava como "não localizado"; o **HathiTrust** lista *Psalmos e Hymnos com músicas sacras* (J. G. da Rocha, m. 1947), o melhor indício de **hinário antigo com música**. **Nenhum foi aberto**; ano, edição e vozes estão **a conferir**. O *Cantor Cristão* só tinha música a partir de **1924** (Pitrowsky, m. 1965, protegido); antes, **só letra** (Ginsburg, Entzminger, Bagby e Taylor, livres). Hinários de **Portugal** e católicos antigos: nada achado.
 11. **Cantochão** é monofônico e de ritmo livre: serviria a um pacote de **uma voz só**; não se achou tradução livre em português de hino latino, e não se conferiu harmonização SATB livre.
 12. **Cálculo realista de custo (estimativa do agente, sem fonte publicada):** ~10 a 20 min por hino a partir de LilyPond com o gerador próprio; 15 a 30 min de MusicXML SATB; 40 a 90 min de OMR ou transcrição manual. **Um pacote de 10 hinos:** 3 a 5 h com fonte digital SATB, 8 a 12 h vindo de OMR. O gargalo real é **a letra (sílabas por nota) e a prova de direitos**, não a música.
+
+### Tema acrescentado: músicas militares (pedido do responsável, 2026-12-20)
+- **Ideia:** um pacote de músicas militares (hinos e canções das Forças, marchas, toques), por serem em geral de uso corrente e gratuito.
+- **Cuidado:** "gratuito" ou "de uso institucional" **não prova domínio público**. Cada obra tem autor de letra e de música, e a regra é a mesma do resto da I-72: óbito de cada autor (com duas fontes), arranjo, edição e prazo mais restritivo entre Brasil e EUA. Hinos mais novos (século XX avançado) podem estar protegidos; os antigos podem estar livres. **Tudo a conferir**, nada foi pesquisado ainda.
+- **Hinos oficiais (Nacional, da Bandeira, da Independência, da República):** seguem a **Lei 5.700/1971** (símbolos nacionais): **só uníssono**, sem harmonização própria (decisão 5 acima). A conferir se o mesmo vale para os hinos e canções das Forças Armadas e das polícias (provavelmente não, mas é regulamento próprio de cada uma).
+- **Formato:** marchas e canções militares costumam ter melodia simples e coro em uníssono, o que combina com o pacote de uma voz (decisão 3), ou com harmonização própria (decisão 4).
+- **Próximo passo:** na rodada de conferência, listar as 10 a 15 músicas militares mais conhecidas e ver, uma a uma, autor, óbito, ano e onde há partitura livre. Entra como classe A a E, como as demais.
+
+### Tema acrescentado: hinos nacionais (pedido do responsável, 2026-12-20)
+- **Ideia:** um pacote de hinos nacionais (o do Brasil e de outros países).
+- **Brasil:** só a melodia em **uníssono**, como na decisão 5 (Lei 5.700/1971, que pede canto em uníssono e proíbe arranjo vocal diferente do de Nepomuceno). Os outros símbolos (Bandeira, Independência, República) seguem a mesma lei: **a conferir**.
+- **Outros países:** cada um tem lei e prazo próprios. Muitos hinos antigos têm música e letra livres pelo óbito dos autores, mas **letra ou música de autor morto depois de 1955 pode estar protegida** (vários hinos do século XX), e há países que **regulam o uso do hino por lei**. A tradução da letra para português é obra derivada: só serve se o tradutor estiver livre ou se for **tradução própria** (obra nossa, a validar com advogado). Pode ser mais simples manter a letra no idioma original.
+- **Regra de entrada:** a mesma da I-72: óbito de cada autor com duas fontes, prazo mais restritivo entre Brasil e EUA, edição datada e licença da edição (PD ou CC0). Nada foi pesquisado ainda; a lista de países fica para a rodada de conferência, começando pelos mais conhecidos.
+- **Formato:** hino nacional costuma ser melodia única com coro, o que combina com o pacote de uma voz (decisão 3) e, quando livre e permitido por lei, com harmonização própria (decisão 4). Para o Brasil, uníssono.
 
 ### Categorias propostas (para organizar o acervo)
 Cada obra recebe uma classe, conforme o que está provado:
