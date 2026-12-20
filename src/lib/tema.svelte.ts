@@ -38,26 +38,20 @@ export function aplicarEstilo(e: Estilo) {
   aplicarAtributo("estilo", e);
 }
 
-let estiloAtual = $state<Estilo>(estiloInicial());
+/** Um valor reativo cuja troca já é gravada em `chave`. */
+function criarEscolha<T extends string>(chave: string, inicial: T) {
+  let valor = $state<T>(inicial);
+  return {
+    get atual(): T {
+      return valor;
+    },
+    set atual(v: T) {
+      valor = v;
+      gravarTexto(chave, v);
+    },
+  };
+}
 
-export const estilo = {
-  get atual(): Estilo {
-    return estiloAtual;
-  },
-  set atual(v: Estilo) {
-    estiloAtual = v;
-    gravarTexto(CHAVE_ESTILO, v);
-  },
-};
+export const estilo = criarEscolha<Estilo>(CHAVE_ESTILO, estiloInicial());
 
-let atual = $state<Tema>(inicial());
-
-export const tema = {
-  get atual(): Tema {
-    return atual;
-  },
-  set atual(v: Tema) {
-    atual = v;
-    gravarTexto(CHAVE, v);
-  },
-};
+export const tema = criarEscolha<Tema>(CHAVE, inicial());
