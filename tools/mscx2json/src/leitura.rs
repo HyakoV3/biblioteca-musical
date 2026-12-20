@@ -161,7 +161,10 @@ impl<'a> Leitura<'a> {
             self.estrutura.registrar_marcas(compasso, ci);
         }
         pauta.tamanho = pauta.tamanho_do_compasso(compasso);
-        if idx_pauta == 0 && self.formula.is_none() && compasso.descendants().any(|n| n.has_tag_name("TimeSig")) {
+        if idx_pauta == 0
+            && self.formula.is_none()
+            && compasso.descendants().any(|n| n.has_tag_name("TimeSig"))
+        {
             self.formula = Some((pauta.sig.0 as u32, pauta.sig.1 as u32));
         }
         for fonte in fontes_do_compasso(compasso) {
