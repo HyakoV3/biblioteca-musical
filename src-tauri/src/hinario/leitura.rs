@@ -1,5 +1,6 @@
 //! A leitura do `hinario.json` (ver `hinario.rs` e docs/FORMATO.md): confere a versão, as notas, o andamento e as vozes, e descarta os extras malformados.
 
+use super::limpeza::limpar_extras;
 use super::{Hinario, Hino, Voz, erro};
 
 const VERSAO_SUPORTADA: u32 = 1;
@@ -90,23 +91,6 @@ fn conferir_notas(hino: &Hino) -> Result<(), String> {
     }
 }
 
-/// Os extras do hino (sincronia, títulos por idioma, compassos): o que vem malformado é descartado.
-fn limpar_extras(hino: &mut Hino) {
-    if hino.sincronia.as_ref().is_some_and(|s| !s.valida()) {
-        hino.sincronia = None;
-    }
-    limpar_titulos(hino);
-    if hino.compassos.as_ref().is_some_and(|c| !c.valida()) {
-        hino.compassos = None;
-    }
-    if hino
-        .formula
-        .is_some_and(|f| !super::tipos::formula_valida(f))
-    {
-        hino.formula = None;
-    }
-}
-
 /// O final e a introdução, quando existem, têm os mesmos nomes de voz, na mesma ordem, que a passada normal.
 fn conferir_vozes(hino: &Hino) -> Result<(), String> {
     let finais = (hino.passada_final.iter())
@@ -134,17 +118,4 @@ fn vozes_diferentes(hino: &Hino, outras: &[Voz]) -> Option<[String; 3]> {
 
 fn nomes_das_vozes(vozes: &[Voz]) -> Vec<&str> {
     vozes.iter().map(|v| v.nome.as_str()).collect()
-}
-
-/// Os idiomas da interface que podem ter título próprio (`titulos`).
-const IDIOMAS_DO_TITULO: [&str; 3] = ["pt", "en", "es"];
-
-/// `titulos` é um extra: fica só o que serve (idioma conhecido, texto não vazio) e some se nada sobrar; o hino nunca é recusado por causa dele.
-fn limpar_titulos(hino: &mut Hino) {
-    if let Some(t) = hino.titulos.as_mut() {
-        t.retain(|k, v| IDIOMAS_DO_TITULO.contains(&k.as_str()) && !v.trim().is_empty());
-    }
-    if hino.titulos.as_ref().is_some_and(|t| t.is_empty()) {
-        hino.titulos = None;
-    }
 }
