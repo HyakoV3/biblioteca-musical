@@ -1057,6 +1057,95 @@ Verovio 6.5.0 (Python), com as opções do gerador (`opcoes_verovio`) mais `tran
 
 ---
 
+## I-74 — Divulgação e distribuição do app (onde e como, com as regras conferidas em 2026-12-21)
+
+- **Status:** **anotada** (pesquisa de 2026-12-21 em 2 rodadas, só leitura; nada foi postado, nenhuma conta foi criada).
+- **Origem:** pedido do responsável em 2026-12-21 ("achar fóruns, Reddit, Twitter e outros locais para uma publicidade de leve", "divulgar como está ou trazer mais hinos de domínio público?", "algum lugar da CCB"). Análise de Claude com subagentes de pesquisa.
+- **Prioridade:** a definir (o responsável quer fazer em breve).
+
+### O problema
+O app está na Play (1.3.0, ficha e vídeos atualizados em 2026-12-21) com poucos downloads. Quem instala vê só 5 hinos de domínio público de exemplo e uma oferta de baixar o hinário completo. Falta saber **onde divulgar de leve, sem spam e sem risco de direitos**, e se vale divulgar já ou produzir antes mais conteúdo de domínio público (I-72).
+
+### Resposta curta (recomendação)
+**Divulgar de leve agora, só o que é seguro, e produzir em paralelo um pequeno pacote de domínio público.** Esperar o conteúdo ficar pronto custa meses sem dados de retenção e nota, e hoje não há nenhuma obra de domínio público pronta (relatório 14 da I-72). Ângulo seguro: as **ferramentas** (afinador, metrônomo, gravador, contagem e clique), o **karaokê/Só a minha voz com os 5 hinos de domínio público**, o **código aberto** e o **sem anúncios nem rastreadores**. Ser honesto: poucos downloads, 5 hinos de exemplo, hinário completo opcional, projeto independente de uma pessoa, desenvolvido com ajuda de IA (Claude).
+
+### Pré-requisitos e riscos (ler antes de divulgar)
+1. **Direitos do hinário completo.** `licencas-de-terceiros.md` registra a autorização do transcritor (2026-11-26) para o hinário e as partituras gerados das transcrições dele; a declaração de 2026-12-02 (direitos "resolvidos", 7 tons) **não está registrada** no documento, e a autorização do transcritor não cobre letras, músicas e edição, que têm titulares próprios (I-72, pergunta 7, advogado, ainda aberta). Risco prático: reclamação de titular ao Google (a conta toda pode sofrer), mais que ação judicial. O aviso "não oficial" não corrige infração. Sugestão: registrar a declaração e a confirmação dos 7 tons em `licencas-de-terceiros.md` antes de divulgação ampla do hinário.
+2. **Não citar a CCB nem "Hinário 5"** em post, título, vídeo ou palavra-chave; o nome só aparece no aviso de que o app não é oficial. Não postar em canais oficiais da instituição.
+3. **Tela de primeiro uso oferece "Baixar tudo".** Mesmo divulgando só as ferramentas, o usuário chega ao hinário completo em um toque. Decisão de produto do responsável: se a divulgação for ampla, considerar tirar a oferta da tela de primeiro uso e deixar o download em Ajustes até a prova de direitos fechar.
+4. **Transparência sobre IA.** Há commits com `Co-Authored-By: Claude` e o workflow de revisão com IA é público. Se alguém perguntar, responder com franqueza. Escrever os posts com voz própria, sem texto gerado em comunidades que proíbem.
+5. **Capturas e vídeos** usam só o pacote de exemplo (5 hinos de domínio público): manter assim.
+
+### Reddit (regras via guias de terceiros recentes; reddit.com bloqueado para leitura automática, confiança MÉDIA; o dono deve ler `/about/rules` antes de postar)
+- **r/opensource: NÃO.** Desde 2026-10-24 os moderadores proíbem projetos feitos ou usados com IA e exigem 1 ano de projeto, 3 ou mais contribuidores, licença OSI, conta com mais de 1 ano e posts em inglês (3 fontes independentes: ppc.land, Neoteo, Yahoo Tech; mais Tom's Hardware, Help Net Security, Winbuzzer).
+- **PODE (a confirmar nas regras):** r/alphaandbetausers (~54 mil, recruta testadores), r/SideProject (~920 mil, mostrar projeto próprio é o uso previsto), r/foss (~67 mil, promoção só de FOSS; o app é MIT).
+- **CUIDADO:** r/choir (~10,8 mil, autopromoção restrita, relevante e de boa fé: post de valor, em tom de colega), r/brasil (só fins de semana, assunto fraco), r/musictheory, r/musiceducation, r/organists, r/WorshipLeaders, r/worshipmusic, r/Hymns, r/ChristianMusic, r/fossdroid (regras não lidas).
+- **NÃO:** r/WeAreTheMusicMakers, r/musicians, r/androiddev (e texto com cara de LLM é removido), r/brdev (nem open source gratuito), r/androidapps como post próprio (fontes conflitam: conteúdo de desenvolvedor banido ou só na thread semanal).
+- Regras gerais: autopromoção de 10% ou menos da atividade; conta nova costuma ser removida (comentar antes); declarar que é o desenvolvedor; responder aos comentários nas primeiras horas; um texto diferente por comunidade, nunca o mesmo texto no mesmo dia; não pedir votos nem usar contas secundárias.
+- Calendário sugerido: qua 23/12 r/alphaandbetausers; seg 28/12 r/SideProject; qua 30/12 r/foss; sáb 02/01 r/brasil; seg 04/01 r/choir. O que o dono precisa colar para fechar vereditos: o texto de `/about/rules` de cada alvo, flair e thread semanal fixada.
+
+### Mastodon, Bluesky, YouTube e outras redes (confiança ALTA nos fatos do Mastodon, lidos pela API pública das instâncias)
+- **Mastodon:** sem proibição de propaganda em mastodon.social, mastodon.online, floss.social (pede texto alternativo nas imagens) e mastodon.com.br (única em pt confirmada; proíbe repostar de outra rede). **Evitar:** fosstodon.org (proíbe promoção comercial; cadastro só por convite), androiddev.social (sem marcas), mstdn.social, social.tchncs.de. Tags ativas (mastodon.social, 15 a 21/12/2026): #opensource 445-575 usos/dia, #android 157-210, #foss 75-99, #music 130-190; **#hymns, #choir, #hinario quase vazias**: o alcance vem do público FOSS/Android, não de hinos.
+- **Bluesky:** diretrizes sem regra de autopromoção (só spam, manipulação e conteúdo comercial sem aviso). Starter packs reais: "Choral Music" (87 membros), "Grupos Corais" (11 contas, pt), Android Dev, Open Source. Entrar em pack alheio exige o criador adicionar.
+- **YouTube:** o vídeo de ~59 s serve como Short, nos 3 idiomas. Não se achou canal que resenhe apps para regentes em pt/es (tamanho e contato NÃO verificados).
+- **Instagram/TikTok/Threads/LinkedIn/X:** reaproveitar o vídeo vertical em Reels e TikTok; Threads e LinkedIn só se sobrar tempo; X baixa prioridade (efeito de links disputado). Maior parte das fontes são blogs de marketing (confiança MÉDIA).
+- **Links com UTM** (o app não lê referrer, para manter "sem rastreadores"): `https://play.google.com/store/apps/details?id=app.bibliotecamusical&utm_source=<rede>&utm_medium=social&utm_campaign=lancamento-dez26` e o site com `?utm_source=...`. O Play Console mostra por `utm_source`/`utm_campaign` com o filtro "Ads and referrals". Conferir a métrica atual de aquisição (a "Store listing acquisitions" tem aviso de descontinuação).
+- **Calendário de 3 semanas (máx. 3 posts por semana):** semana 1: vídeo de 59 s (Mastodon pt e Short), post de bastidor/código aberto (Mastodon en, #opensource #FOSS); semana 2: "Só a minha voz" (Instagram/Shorts), "Repetir e Acelerar" (Mastodon pt), bastidores técnicos (#androiddev); semana 3: afinador, dica para regentes, pergunta de feedback. Reservas: metrônomo, gravador, convite final com UTM.
+- **12 ideias de post** (reutilizam o vídeo e as capturas; sempre dizer "5 hinos de exemplo, domínio público"): apresentação (vídeo), Só a minha voz, afinador, metrônomo com contagem e clique, gravador (confirmar no app que as gravações ficam locais), Repetir e Acelerar, código aberto (MIT, sem anúncios nem rastreadores), bastidores da letra no ritmo, dica para regentes, Natal com os 5 hinos de exemplo, pedido de feedback, convite final com link UTM. Textos em pt/en/es estão nos relatórios da sessão (resumo no PR/chat de 2026-12-21).
+- **Rascunho de post (pt):** "Sou o desenvolvedor do Biblioteca Musical, um app Android gratuito e de código aberto (MIT), sem anúncios nem rastreadores, que ajuda músicos a estudar hinos: letra no ritmo, partitura, tocar cada voz (soprano, contralto, tenor, baixo) com "Só a minha voz", repetir trecho e acelerar, contagem de entrada, afinador, metrônomo e gravador. Hoje traz 5 hinos de domínio público de exemplo; o hinário completo é um download opcional. É um projeto independente. Gostaria de saber o que falta e o que atrapalha." (en equivalente, com o link do site e da Play.)
+
+### Comunidades da CCB (público e não oficial)
+- **Nada público e ativo** foi achado em Facebook, Telegram, Discord, Reddit ou fóruns: os grupos existentes são fechados (não indexados). O blog de músicos da CCB está abandonado desde 2009. Os canais oficiais organizam a parte musical (GEM, exames): **não contatar nem postar**.
+- **Alvos verificáveis:** criadores de YouTube de hinos (existe uma lista pública de ~50 canais): contato por mensagem/e-mail da aba "Sobre", oferecendo o app como ferramenta e **pedindo feedback**, sem pedir divulgação e sem comentário promocional em vídeo alheio; páginas públicas de Facebook de instrumentistas: só mensagem ao administrador.
+- **Melhor caminho:** pedir indicação a músicos conhecidos e perguntar ao administrador de grupos fechados que o responsável já frequente.
+- **Mensagem para pedir permissão a um administrador:** "Olá! Sou o desenvolvedor do Biblioteca Musical, um app gratuito e de código aberto para estudo de música (afinador, metrônomo, gravador, letra no ritmo e partitura por tom), sem anúncios. É independente e não oficial. Posso apresentá-lo no grupo com um post curto, pedindo feedback dos músicos? Se preferir que eu não poste, tudo bem. Obrigado!"
+- **Concorrentes que mostram a demanda** (números de agregadores, ordem de grandeza): vários apps de Hinário CCB 5 (~100 mil a ~985 mil instalações), Harpa Cristã (1M a 5M+), apps de coral com faixas mixadas (Starify, PartPerfect). Não se achou app Android que junte karaokê por sílaba, partitura por voz, transposição por instrumento, gravador e ferramentas, em código aberto e sem anúncios (busca limitada).
+
+### Diretórios e lojas alternativas
+- **IzzyOnDroid: NÃO pedir.** A política oficial diz "We are strongly opposed to apps which are fully or in part created by generative AI tools" e "Vibe-coded apps will be rejected"; o código deve ser livre de saída de LLM (README e changelog gerados por LLM são permitidos); falta de transparência pode virar rejeição. O repositório tem commits com co-autoria de Claude. Só rever se a política mudar.
+- **F-Droid: a partir de ~2027-05-14.** A política não menciona IA (há propostas abertas #641 e #699 no GitLab do F-Droid que podem criar uma anti-feature), mas exige "actively developed for at least 6 months in public" (o primeiro commit é de 2026-11-14; há exceções, como "proven users"; consultar team@f-droid.org). Tecnicamente viável: sem dependências do Google/Firebase, androidx e Material apenas; Tauri 2 já tem receitas no fdroiddata; download de dados verificados por SHA-256 não é executável; possível anti-feature NonFreeAssets se as licenças de hinos/partituras baixados não forem livres. Assinatura: quem instalou pela Play (Play App Signing, chave do Google) não atualiza pelo F-Droid; quem instalou o APK do GitHub atualiza (builds reproduzíveis permitem publicar com a assinatura própria; Tauri/Vite podem não ser determinísticos). Esforço estimado (chute): 16 a 35 h.
+- **Pasta `fastlane/metadata/android/<pt-BR|en-US|es-419>/`** (título, `short_description.txt` até 80, `full_description.txt`, ícone, capturas, `changelogs/<versionCode>.txt` até 500): não existe; os textos estão em `docs/ficha-da-loja.md`. 2 a 3 h; serve ao F-Droid e a futuras vitrines. Tags `vX.Y.Z`, versionCode legível, remap de caminhos no build.
+- **Play Console (1 a 2 h, de graça):** fichas personalizadas (`&listing=<parâmetro>`, até 50) e links com UTM; experimentos de ficha só com volume (resultado inconclusivo com poucos usuários).
+- **awesome-tauri** (tauri-apps/awesome-tauri; tem seção de apps; não exige F-Droid): melhor lista para o app (regras de contribuição não lidas). Listas de apps FOSS Android (ex.: offa/android-foss) pedem 6 meses e link do F-Droid/Izzy: depois.
+- **AlternativeTo:** conta verificada e "Suggest new application"; fila longa; recusa apps de nicho em zona cinzenta; listar como alternativa a apps de hinário, afinador e metrônomo; não pagar a revisão prioritária antes de saber se aceita.
+- **Hymnary.org:** mensagem curta e neutra ao contato, sem pedir promoção. **ChoralNet:** exige conta; só se houver categoria de ferramentas.
+- **Baixa prioridade / evitar:** Show HN (precisa ser testável sem baixar pacotes), Product Hunt (público de startups), APKPure/Uptodown (perda de controle da distribuição), SourceForge, fóruns de piano, servidores genéricos de Discord.
+
+### ASO (ficha da Play), a partir do autocompletar do Google (sem volumes)
+- O título "Biblioteca Musical" não tem palavra-chave. Variações a decidir: pt "Biblioteca Musical: hinos, partitura e coral", en "Biblioteca Musical: Hymns & Choir", es "Biblioteca Musical: himnos y coro" (conferir o limite de 30 caracteres: pt tem 38; precisaria ficar curto, por exemplo "Biblioteca Musical: hinos" = 25).
+- Faltam na descrição completa: "soprano, contralto, tenor e baixo", "transpor para Sib, Mib, Fá" / partitura "para órgão, violino, sax e trompete", "afinador de violão", "estudar coral".
+- Buscas vistas (pt): "hinario ccb organista", "hinario ccb sib", "hinario ccb mi bemol", "partitura hinos", "hinos para coral 4 vozes", "afinador de violão", "metronomo online"; a demanda mais forte é de hinário CCB (é onde está o risco de direitos: não usar a sigla como palavra-chave).
+
+### Conteúdo de domínio público para ampliar o público (I-72), do mais barato ao mais caro
+1. **Hinos cívicos do Brasil** (Nacional, Bandeira, República, Independência; classe A; só 4 hinos; falta a prova: edição datada no IMSLP, segunda fonte para Silva e Miguez, anexos da Lei 5.700; Nacional só em uníssono; Independência só com edição anterior a 1956).
+2. **Noite Feliz e Natal** (classe B; sazonal, o próximo pico é nov/2027; letra em português precisa de edição datada de Sinzig).
+3. **Corais de Bach** (DCML, CC0; 361 arquivos; começar com 10 a 20).
+4. **Hinos clássicos em inglês** (Open Hymnal, Gospel Hymns; 4 de 25 caíram em E na amostra).
+5. **Hinos clássicos em português** (Wright, Kalley, Rocha; piloto de 5 a 11 hinos; maior valor, mais caro e lento; sem usar "Harpa Cristã" nem "CCB" no nome).
+- Sugestão: um primeiro pacote "Hinos e canções de ocasião" (cívicos + Noite Feliz).
+
+### Roteiro de 30 dias sugerido (2026-12-22 a 2027-01-20)
+- **Semana 1:** conferir a ficha pública (as imagens e o vídeo ainda apareciam antigos em 2026-12-21), registrar a declaração de direitos, decidir sobre o primeiro uso, criar links com UTM, decidir título/descrição com palavras-chave.
+- **Semana 2:** divulgação leve em 3 a 5 lugares (Reddit do calendário acima, Mastodon, Shorts), pedindo feedback e avaliações; começar a ficha de prova dos hinos cívicos.
+- **Semana 3:** olhar retenção D1/D7 e as primeiras avaliações; responder todas; montar o pacote cívico; começar a edição datada de Noite Feliz.
+- **Semana 4:** publicar o pacote cívico e divulgar como novidade; reavaliar com números; decidir o próximo pacote; consultar advogado (I-72, pergunta 7) antes de divulgar o hinário completo.
+
+### Métricas
+Play Console: instalações por origem/UTM, visitas à ficha, retenção D1/D7/D30, desinstalações, nota e texto das avaliações, falhas e ANRs. Site: visitas por `utm_source`, cliques no botão da Play. Redes: respostas, salvamentos, retenção do vídeo. Critério: parar nas plataformas sem instalação em 2 semanas. Meta mínima realista (chute): 20 a 50 visitas por semana por canal e 5 a 15 instalações atribuídas em 3 semanas. Não adicionar biblioteca de referrer ao app.
+
+### Perguntas em aberto
+1. Tirar o "Baixar tudo" da tela de primeiro uso antes de divulgar amplamente?
+2. Registrar em `licencas-de-terceiros.md` a declaração de 2026-12-02 e a confirmação por escrito dos 7 tons? Consultar advogado antes de divulgar o hinário completo?
+3. Mudar o título da Play (e para quê, dentro de 30 caracteres)?
+4. Criar `fastlane/metadata` agora (barato) e deixar o F-Droid para 2027-05?
+5. Declarar o uso de IA no README (transparência)?
+6. Qual conta usar para postar (pessoal ou do projeto), considerando o histórico exigido em Reddit e Mastodon?
+
+### Não verificado
+Regras primárias de todos os subreddits (Reddit bloqueado), cadastro aberto de várias instâncias do Mastodon, tamanho e contato de canais do YouTube, hashtags em português no Instagram/TikTok, atividade atual dos starter packs do Bluesky, regras de contribuição do awesome-tauri, estado atual das propostas de IA do F-Droid, tamanho do APK frente ao limite do Izzy, e a chave que a Play usa. Os números de downloads de concorrentes vêm de agregadores e divergem. Nada é parecer jurídico.
+
+---
+
 ## Modelo para novas ideias
 
 ```markdown
