@@ -29,6 +29,7 @@
         <li>{t("sobre.fazer_4")}</li>
         <li>{t("sobre.fazer_5")}</li>
         <li>{t("sobre.fazer_6")}</li>
+        <li>{t("sobre.fazer_7")}</li>
       </ul>
 
       <h3>{t("sobre.como_titulo")}</h3>
