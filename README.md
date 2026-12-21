@@ -27,10 +27,10 @@ O código foi escrito do zero: nenhum código ou arquivo de outros aplicativos f
 
 ## Recursos
 
-- **Ouvir:** o hino todo ou só uma parte, com volume, instrumento e andamento por voz, e transposição de tom.
+- **Ouvir:** o hino todo ou só uma parte, com volume, instrumento e andamento por voz, e transposição de tom. "Só a minha voz" destaca uma voz ou omite a sua; dá para repetir um trecho (com "Acelerar") e ouvir a contagem de entrada e o clique durante o hino.
 - **Ler:** letra com karaokê e partitura com o compasso que está soando em destaque (a partitura é opcional, baixada em Ajustes).
 - **Buscar:** por número, título, autoria, verso ou tom, com o atalho **Continuar de onde parou**.
-- **Praticar:** afinador (dá o tom e diz a nota que você toca), metrônomo e gravador, que seguem com a tela bloqueada.
+- **Praticar:** afinador (dá o tom e diz a nota que você toca, com o tom do seu instrumento), metrônomo e gravador, que seguem com a tela bloqueada.
 - **Som:** sintetizado no aparelho por padrão, com um pacote opcional de instrumentos gravados e controle da saída de áudio ([`docs/pacote-de-sons.md`](docs/pacote-de-sons.md), [`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
 - **Para todos:** claro, escuro e alto contraste, em português, espanhol e inglês, com alvos de toque de 44 px ([`docs/design-tokens.md`](docs/design-tokens.md), [`docs/TRADUCOES.md`](docs/TRADUCOES.md)).
 
