@@ -64,6 +64,8 @@ Instalar: [Android](docs/android.md) · [iPhone](docs/ios.md).
 
 APK de teste fechado: [`docs/apk-de-teste.md`](docs/apk-de-teste.md) (como é gerado, assinado e entregue; o zip leva o commit no nome).
 
+Ficha da Play (textos, notas da versão, capturas e vídeo): [`docs/ficha-da-loja.md`](docs/ficha-da-loja.md).
+
 Para contribuir (o que a PR precisa ter e o que o CI exige): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licença
