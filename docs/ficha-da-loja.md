@@ -172,6 +172,16 @@ O método está documentado na landing (`docs/midia.md` do repositório do site)
 - Um vídeo de cerca de 59 s por idioma (pt, en, es), mudo, tema escuro. **Horizontal 1920x1080** para a Play (campo Vídeo da ficha, via URL do YouTube); a versão **vertical 1080x1920** é a da landing. Miniatura de 1280x720 por idioma.
 - Configuração no YouTube Studio, nos três: visibilidade **Não listado**; monetização e anúncios **desligados**; restrição de idade **nenhuma**; **permitir incorporação** ligado.
 - Não alterar os vídeos de declaração de permissões (seção 5).
+
+Publicados no YouTube (não listados) em 2026-12-21, com os links conferidos pelo oEmbed. Cada URL vai no campo Vídeo da ficha do idioma correspondente:
+
+| Idioma | URL | Campo Vídeo da ficha |
+|---|---|---|
+| pt-BR | https://youtu.be/yKzonZAxCYc | ficha pt-BR |
+| en-US | https://youtu.be/5gf-RfCY9JE | ficha en-US |
+| es-419 | https://youtu.be/POScnrKv1AI | ficha es-419 |
+
+O dono informou em 2026-12-21 que aplicou os textos, as capturas e os vídeos na Play Console: **aplicado pelo dono em 2026-12-21; conferência pública da ficha pendente** (a Play leva horas para publicar as mudanças).
 - **Ressalva dos capítulos:** os marcadores 0:12 ("Tocar com contagem e clique") e 0:40 ("Gravador") são **aproximados**; conferir no vídeo final antes de publicar e ajustar se o corte mudar.
 
 Títulos, descrições e capítulos (texto público) por idioma:
@@ -322,7 +332,9 @@ Há no canal **dois vídeos** que são a declaração de permissões de **servi�
 ## 6. Pendências (dependem do responsável)
 
 - [ ] Subir o AAB 1.3.0 no Play Console (com as notas da seção 2).
-- [ ] Subir as capturas (`play/<locale>/01..08.png`) e o gráfico de recursos de cada idioma, na ordem da seção 3.
-- [ ] Subir os três vídeos ao YouTube e pôr a URL do vídeo no campo Vídeo da ficha (por idioma, se a Play permitir).
-- [ ] Mandar as URLs dos vídeos para o item P4 da landing, para ela incorporar.
+- [x] Subir as capturas (`play/<locale>/01..08.png`) e o gráfico de recursos de cada idioma, na ordem da seção 3: aplicado pelo dono em 2026-12-21; conferência pública da ficha pendente.
+- [x] Subir os três vídeos ao YouTube: feito em 2026-12-21 (links na seção 4).
+- [x] Pôr a URL do vídeo no campo Vídeo da ficha de cada idioma: aplicado pelo dono em 2026-12-21; conferência pública da ficha pendente.
+- [ ] Conferir a ficha pública na Play (textos, capturas, gráfico e vídeos), depois que a Play publicar as mudanças.
+- [ ] Mandar as URLs dos vídeos (seção 4) para o item P4 da landing, para ela incorporar.
 - [ ] Depois que a próxima versão embutir o hinário `0b228d0e`, rever a regra dos compassos compostos (seção 1) e as notas da versão.
