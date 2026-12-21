@@ -1,5 +1,42 @@
 # Changelog
 
+## [1.3.1] (2026-12-21)
+
+### Mudanças
+
+#### Novidades
+
+* sugere o download por escolha e remove o "Baixar tudo" (#741)
+* hinário 0b228d0e com a fórmula de compasso (I-68) (#735)
+
+#### Código
+
+* zera os últimos WARN e a duplicação do strict (#731)
+
+#### Documentação
+
+* registra a pendência de publicar no F-Droid (#740)
+* registra a ideia I-74, divulgação e distribuição do app (#739)
+* registra os links dos vídeos de divulgação no YouTube (#738)
+* registra os textos da ficha da Play, o vídeo e a ordem das capturas (#737)
+* registra a publicação do índice remoto (#736)
+* registra a ideia I-73, partitura no tom transposto (#733)
+* alinha README.en e README.es ao README em português (#734)
+* alinha a tela Sobre e as docs ao texto da ficha da Play (#732)
+
+<!-- tezcat: bibliotecamusical v1.3.1 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 910/910 classe(s) aprovada(s).
+
 ## [1.3.0] (2026-12-20)
 
 ### Mudanças
