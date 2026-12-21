@@ -172,6 +172,7 @@ O método está documentado na landing (`docs/midia.md` do repositório do site)
 - Um vídeo de cerca de 59 s por idioma (pt, en, es), mudo, tema escuro. **Horizontal 1920x1080** para a Play (campo Vídeo da ficha, via URL do YouTube); a versão **vertical 1080x1920** é a da landing. Miniatura de 1280x720 por idioma.
 - Configuração no YouTube Studio, nos três: visibilidade **Não listado**; monetização e anúncios **desligados**; restrição de idade **nenhuma**; **permitir incorporação** ligado.
 - Não alterar os vídeos de declaração de permissões (seção 5).
+- **Ressalva dos capítulos:** os marcadores 0:12 ("Tocar com contagem e clique") e 0:40 ("Gravador") são **aproximados**. Os vídeos já estão publicados e a conferência desses marcadores não está registrada aqui: conferir no vídeo publicado e ajustar a descrição no YouTube se o corte não bater.
 
 Publicados no YouTube (não listados) em 2026-12-21, com os links conferidos pelo oEmbed. Cada URL vai no campo Vídeo da ficha do idioma correspondente:
 
@@ -182,7 +183,6 @@ Publicados no YouTube (não listados) em 2026-12-21, com os links conferidos pel
 | es-419 | https://youtu.be/POScnrKv1AI | ficha es-419 |
 
 O dono informou em 2026-12-21 que aplicou os textos, as capturas e os vídeos na Play Console: **aplicado pelo dono em 2026-12-21; conferência pública da ficha pendente** (a Play leva horas para publicar as mudanças).
-- **Ressalva dos capítulos:** os marcadores 0:12 ("Tocar com contagem e clique") e 0:40 ("Gravador") são **aproximados**; conferir no vídeo final antes de publicar e ajustar se o corte mudar.
 
 Títulos, descrições e capítulos (texto público) por idioma:
 
