@@ -981,6 +981,82 @@ Fontes por **tema:** hino de igreja (clássicos em inglês, avivamento, Bach e l
 
 ---
 
+## I-73 — Partitura no tom transposto (a partitura acompanha a transposição do Ouvir)
+
+- **Status:** **anotada**, com prova de conceito **fora do app** (2026-12-21: Verovio em Python, nos 5 hinos do exemplo; nada medido em aparelho).
+- **Origem:** pergunta do responsável em 2026-12-20 ("por que não fazemos também a transposição da partitura?"); análise de Claude lendo o código e testando o Verovio.
+- **Prioridade:** a definir
+
+### O problema
+A transposição do Ouvir (±6 semitons, `TRANSPOSICAO_MAX` em `reproducaoPlano.ts`) só muda o som: `agendamento.ts` soma os semitons à nota MIDI (`midi + cena.opcoes.transposicao`). A partitura é um SVG pronto, desenhado no computador (`tools/gerar-partituras.py`: `.mscx` → MusicXML no MuseScore → SVG no Verovio), e o app só o lê (`ler_partitura`). Quem transpõe o hino +2 continua vendo a partitura no tom original, e **a aba Partitura não avisa** que som e desenho estão em tons diferentes. Quem lê enquanto ouve toca a nota errada.
+
+### O que se deseja
+1. Com transposição diferente de 0, a aba Partitura mostrar o hino **no tom que está soando** (somado ao tom do instrumento escolhido), com o mesmo destaque do karaokê.
+2. O cabeçalho da partitura dizer a tonalidade **desenhada** (hoje `tonalidadeNoTom` em `partituras/tonalidade.ts` só conhece os 7 tons dos pacotes).
+3. Enquanto isso não existir, **pelo menos avisar** na aba Partitura que o som está transposto.
+
+### O que já existe (conferido no código, 2026-12-21)
+- **Os 7 pacotes por instrumento (I-53):** Dó, Ré, Mi♭ (2ª clave de sol), Fá, Sol, Lá e Si♭, cada um com ~19 MiB para baixar e ~130 MB no aparelho. Os timemaps de todos conferem com os do Dó, por isso o karaokê funciona em qualquer tom.
+- **A conta já existe em parte:** `CLASSE_DO_TOM` (`meuTom.ts`) dá a classe de cada tom (`do` 0, `re` 2, `mib-2s` 3, `fa` 5, `sol` 7, `la` 9, `sib` 10). Quem lê no tom de classe `k` e transpõe `t` semitons precisa da partitura escrita para a classe `(k − t) mod 12`.
+- **O gerador já usa o Verovio**, que transpõe (opção `transpose`) e devolve o timemap (`renderToTimemap`). O tempo de cada nota (`data-t`/`data-f`) é posto depois, em Python (`marcar_notas` e `tempos_do_desenho`, em `tools/partituras/`).
+- **O SVG é limpo no Rust na instalação** (`src-tauri/src/svg.rs`, `limpar`: lista de permitidos). Um SVG desenhado no aparelho não passaria por ali sem um caminho novo.
+- **Retrato e paisagem:** larguras 700 e 1200 do Verovio, e a escolha pela tela (`varianteDaTela`).
+- **O app não tem nenhum desenhista de partitura** (nada de Verovio, VexFlow ou OSMD no `package.json`).
+
+### Prova de conceito (2026-12-21, fora do app)
+Verovio 6.5.0 (Python), com as opções do gerador (`opcoes_verovio`) mais `transpose`, sobre o MusicXML limpo (`_musicxml_limpo`) dos 5 hinos do exemplo:
+- **130 desenhos** (5 hinos × 13 valores de −6 a +6 × retrato e paisagem): todos em **1 página**, com o **mesmo número de compassos** e o **timemap idêntico** ao do tom original.
+- **`marcar_notas` marcou o mesmo número de elementos com `data-t`** em 0, ±1 e ±6 (270, 179, 207, 134 e 245 nos hinos 1 a 5).
+- **Tempo:** 34 ms em média e 69 ms no pior caso por desenho, **no servidor e em código nativo**. No celular, em WASM, vai ser bem mais lento: **a medir no Redmi 12C**.
+- **Enarmonia:** com o **número de semitons** (`"transpose": "2"`), o Verovio nunca passou de 6 acidentes nos 65 casos (Dó −1 virou Si maior, e não Dó♭; Ré +6 virou Lá♭ maior). Com **nome de intervalo** (`"+A4"`), Ré virou Sol♯ maior, com **8 sustenidos**. Usar o número (ou a tônica, `"Ab"`, que também funcionou). Nos empates (6♯ ou 6♭) o Verovio escolhe sozinho: Ré +4 saiu Sol♭ maior.
+- **Peso do Verovio no app:** o pacote npm `verovio` 6.5.0 traz o `verovio-module.mjs` com **8,2 MB** (~3,5 MB compactado), com o WASM embutido. Para comparar: o frontend inteiro tem ~1,5 MB.
+
+### Caminhos possíveis (do mais barato ao mais caro)
+**A. Só avisar (sem desenhar nada).** Na aba Partitura, com transposição diferente de 0: "A partitura está em Ré maior; o som está +2 semitons (Mi maior)". Custo baixo e útil já, sozinho ou antes de B/C.
+
+**B. Reaproveitar os pacotes já instalados.** Para quem lê em Dó: +2 usa o Si♭, −2 o Ré, +3 o Lá, −3 o Mi♭, +5 o Sol e −5 o Fá. **±1, ±4 e ±6 ficam sem partitura**, e justamente ±1 deve ser o mais usado. O Mi♭, o Fá e o Sol têm a pauta de baixo em clave de sol oitava abaixo, e a oitava escrita pode não bater (a conferir). A pessoa ainda precisaria baixar vários pacotes de ~130 MB. **Não recomendado como solução**: no máximo um atalho para quem já tem os pacotes.
+
+**C. Desenhar no aparelho com o Verovio (WASM).** Recomendado:
+1. **Pacote de fontes:** o gerador grava, além dos SVG, o MusicXML limpo de cada hino (ou o MEI que o Verovio exporta, que ele lê sem converter: medir os dois). É um pacote novo e pequeno, com o mesmo fluxo de manifesto, SHA-256 e Release dos outros. O tamanho real dos hinos do Enéias ainda não foi medido (os do exemplo têm 24 a 45 KB por hino).
+2. **Verovio sob demanda, num Worker:** carregado com `import()` só quando a transposição for diferente de 0 e a aba Partitura estiver aberta (como o smplr na LEVE-05b). No Worker, o desenho não trava a tela, e **encerrar o Worker solta a memória do WASM**, o gargalo do Redmi 12C (I-62).
+3. **Desenho:** `transpose` = semitons da transposição (e, para instrumento transpositor, `t − classe`; ver as perguntas). As mesmas opções de `opcoes_verovio` e a mesma largura da variante.
+4. **Tempos do karaokê:** portar `marcar_notas` e `tempos_do_desenho` de Python para TypeScript, com teste de paridade: o desenho em 0 semitom no app tem de sair igual ao SVG publicado. Para isso, fixar **a mesma versão do Verovio** no Python do gerador e no npm.
+5. **Limpeza:** passar o SVG desenhado pelo mesmo `svg::limpar` (um comando novo, por exemplo `limpar_svg`), para manter uma lista de permitidos só.
+6. **Cabeçalho:** ler a armadura do próprio desenho (o `keySig` do Verovio) em vez de calcular, para o nome nunca divergir do que está na pauta; depois, o nome sai pelas tabelas `MAIOR`/`MENOR` de `tonalidade.ts`.
+7. **Cache:** guardar o último desenho por (hino, tom, transposição, variante) em memória; em disco só se a medição pedir.
+
+**D. Gerar os 12 tons prontos.** Sem código novo no app, mas são 12 pacotes de ~19 MiB (~130 MB cada no aparelho), e eles não combinam com o tom do instrumento sem a conta de B. **Não recomendado.**
+
+**E. Verovio nativo no Rust (C++ compilado para as 4 ABIs).** Mais rápido e fora da memória da WebView, mas com build pesado e APK maior por ABI. Só se o WASM do caminho C não couber no Redmi 12C.
+
+**Bônus de C, para depois:** com a fonte de cada hino no aparelho, os 7 pacotes de SVG (~130 MB cada) poderiam ser trocados pelo pacote de fontes mais o desenho na hora. Fica para outra ideia, depois de medir.
+
+### Perguntas em aberto
+1. **A partitura acompanha a transposição sempre, ou há um interruptor** ("partitura no tom do som" × "no tom original")? Um organista que acompanha um coro em outro tom pode querer a transposta; quem estuda a leitura do hinário pode querer a original.
+2. **Instrumento transpositor:** desenhar da **fonte do próprio tom** (os 7 livros do Enéias, que mantêm claves e oitavas, como a clave de sol oitava abaixo do Mi♭, Fá e Sol), ou só da fonte em **Dó** com `transpose = t − classe` (um pacote de fontes só, mas perde as claves e as escolhas de oitava do transcritor)?
+3. **Direitos:** o Enéias autorizou distribuir as partituras. A autorização cobre o **MusicXML/MEI**, que é o arquivo editável, e não só o desenho? Registrar a resposta em `licencas-de-terceiros.md`.
+4. **Enarmonia nos empates** (6♯ × 6♭; Fá♯ × Sol♭): aceitar a escolha do Verovio ou fixar uma regra (por exemplo, a grafia mais comum no hinário)? Precisa de um músico.
+5. **Formato da fonte:** MusicXML limpo ou MEI? Medir tamanho, tempo de leitura no Verovio e se o MEI preserva tudo o que `marcar_notas` usa (ligaduras de prolongamento e de expressão, anacruse numerada).
+6. **Mantém ±6?** Com a partitura acompanhando, ±6 cobre as 12 tonalidades; não há motivo para mudar.
+
+### Impacto técnico (conferido no código, com a prova de conceito)
+- **Karaokê:** não muda. Os `compassos` vêm do hinário e o timemap transposto é idêntico; só o SVG muda.
+- **Memória (I-62):** o maior risco. O módulo de 8,2 MB é compilado na WebView do aparelho. Medir no Redmi 12C o tempo da primeira carga, o tempo por desenho e a queda da RAM livre (o LEVE-13 já mede), e acrescentar um cenário em `medicoes-redmi-12c.md`. Com o modo leve (LEVE-08) ligado, pode ser preciso desligar o desenho na hora e cair no aviso do caminho A.
+- **Segurança:** o MusicXML vem de um pacote baixado (conferido por SHA-256). Mesmo assim, o SVG desenhado passa pelo `svg::limpar`. Quando a CSP for ligada (SEG-001), o `'wasm-unsafe-eval'` já previsto para os filtros de ruído cobre o Verovio.
+- **APK:** o Verovio vai num chunk à parte, carregado sob demanda: não pesa na abertura, mas aumenta o APK em ~3,5 MB compactado.
+- **Gerador:** uma opção nova em `gerar-partituras.py` (por exemplo `--fontes`) e um `montar-pacote`/manifesto para o pacote de fontes, no molde dos de partituras.
+- **Testes:** Vitest da conta tom × transposição (incluindo a tabela do caminho B), da paridade dos tempos (TypeScript × Python no exemplo) e do nome da tonalidade lida do desenho; o e2e abre a aba Partitura com +1 e confere a armadura.
+- **Sem duplicação:** complementa a I-71 (o tom em que a pessoa lê) e a I-53 (os pacotes por instrumento); não mexe no sintetizador.
+
+### Critérios de aceitação (propostos)
+- Com transposição 0, a partitura é a de hoje (o SVG do pacote), sem carregar o Verovio.
+- Com transposição diferente de 0, a aba Partitura mostra o hino no tom que soa (somado ao tom do instrumento), com no máximo 6 acidentes na armadura, e o cabeçalho diz a tonalidade desenhada.
+- O destaque do compasso e da nota acompanha o som, como no tom original, inclusive no laço e depois de buscar na barra.
+- Trocar a transposição com a aba aberta redesenha sem travar a tela, e o tempo no Redmi 12C fica dentro de um limite a definir depois da medição.
+- Sem pacote de fontes (ou se o desenho falhar), a aba mostra a partitura original **com o aviso** do caminho A, nunca a partitura errada sem dizer nada.
+
+---
+
 ## Modelo para novas ideias
 
 ```markdown
