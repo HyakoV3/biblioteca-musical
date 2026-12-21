@@ -65,6 +65,16 @@ describe("PrimeiroUsoBaixar", () => {
     expect(raiz.querySelector("#hinario-agora-nao")!.textContent).toBe("Fechar");
   });
 
+  it('a frase "depois, em Ajustes" some quando não há mais o que baixar, e o foco vai para o "Instalado"', () => {
+    expect(montarPasso({ tom: "sib" }).textContent).toContain("depois, em Ajustes");
+    desmontarTudo();
+    m.pacote = { exemplo: false };
+    m.loja.instalado = true;
+    const raiz = montarPasso({ tom: "sib" });
+    expect(raiz.textContent).not.toContain("depois, em Ajustes");
+    expect(raiz.querySelectorAll(".instalado")).toHaveLength(2);
+  });
+
   it('sem tom ("Ainda não sei"): só o hinário e a frase de que o tom se escolhe depois em Ajustes', () => {
     const raiz = montarPasso({ tom: null });
     expect(raiz.querySelector("#primeiro-uso-baixar-partituras")).toBeNull();

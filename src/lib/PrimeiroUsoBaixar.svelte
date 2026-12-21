@@ -20,8 +20,16 @@
   const tamanho = (bytes: number) => formatarMB(bytes, i18n.idioma);
   const FASES = ["baixando", "conferindo", "instalando"];
 
+  /** O botão que tinha o foco some quando o item vira "Instalado": a frase de status o recebe, para o foco não cair no <body> do diálogo modal. */
+  function receberFoco(el: HTMLElement) {
+    const atual = document.activeElement;
+    if (!atual || atual === document.body || atual.tagName === "DIALOG") el.focus();
+  }
+
   const hinarioInstalado = $derived(biblioteca.pacote?.exemplo === false);
   const loja = $derived(tom ? partituras.de(tom) : undefined);
+  /** Ainda há algo a sugerir (o hinário ou as partituras do tom): só então a frase "depois, em Ajustes" faz sentido. */
+  const faltaBaixar = $derived(!hinarioInstalado || (!!loja && !loja.instalado));
   const tomNome = $derived(tom ? t(`partituras.tom.${tom}`) : "");
 
   /** Marca e baixa as partituras do tom escolhido (o mesmo caminho de Ajustes); o erro, se houver, fica no andamento da loja do tom. */
@@ -62,7 +70,7 @@
     <h3>{i.nome}</h3>
     <p>{i.texto}</p>
     {#if i.instalado}
-      <p class="meta" role="status">{t("primeirouso.instalado")}</p>
+      <p class="meta instalado" role="status" tabindex="-1" use:receberFoco>{t("primeirouso.instalado")}</p>
     {:else}
       {#if i.nota}<p class="meta" id={`primeiro-uso-nota-${i.id}`}>{i.nota}</p>{/if}
       <button class="botao primario" id={`primeiro-uso-baixar-${i.id}`} disabled={!i.liberado} aria-describedby={i.nota ? `primeiro-uso-nota-${i.id}` : undefined} onclick={i.baixar}>{i.botao}</button>
@@ -81,7 +89,7 @@
     <li class="item" data-item="sem-tom"><p class="meta">{t("primeirouso.sem_tom")}</p></li>
   {/if}
 </ul>
-<p class="meta">{t("hinario.aviso_depois")}</p>
+{#if faltaBaixar}<p class="meta">{t("primeirouso.depois")}</p>{/if}
 
 <div class="acoes">
   <button class="botao" id="hinario-agora-nao" disabled={ocupado} onclick={aoFechar}>{hinarioInstalado ? t("primeirouso.fechar") : t("primeirouso.agora_nao")}</button>
@@ -90,6 +98,7 @@
 <style>
   h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
   h2:focus { outline: none; }
+  .instalado:focus { outline: none; }
   h3 { margin: 0 0 0.25rem; font-size: 1rem; }
   p { margin: 0 0 0.75rem; }
   .itens { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; max-height: 50vh; overflow-y: auto; }
