@@ -1,0 +1,101 @@
+<script lang="ts">
+  import Aviso from "./Aviso.svelte";
+  import { biblioteca } from "./biblioteca.svelte";
+  import { hinario } from "./hinario/hinario.svelte";
+  import { i18n } from "./i18n/index.svelte";
+  import { traduzirErroDoDownload } from "./erros";
+  import { porcentagemTotal, progressoTotal } from "./pacote";
+  import { partituras } from "./partituras/partituras.svelte";
+  import type { Tom } from "./partituras/tipos";
+  import { formatarMB } from "./sons/formato";
+
+  // O 3º passo do primeiro uso (I-71, I-74): uma SUGESTÃO de download baseada no que a pessoa escolheu antes. Cada item tem o seu botão, o tamanho e uma frase do que é;
+  // nenhum vem marcado e não há botão que baixe tudo (os direitos do hinário completo estão em análise: nada de download num toque só). Sons gravados ficam só em Ajustes.
+  // As partituras só entram em um hinário já instalado (o Rust recusa sem ele): o botão delas fica desabilitado, com o motivo escrito, até o hinário estar no aparelho.
+  let { tom, ocupado, aoFechar, titulo = $bindable(null) }: { tom: Tom | null; ocupado: boolean; aoFechar: () => void; titulo?: HTMLElement | null } = $props();
+
+  type Andamento = typeof hinario.andamento;
+  type Item = { id: string; nome: string; texto: string; instalado: boolean; andamento: Andamento; nota?: string; botao: string; liberado: boolean; baixar: () => void };
+  const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
+  const tamanho = (bytes: number) => formatarMB(bytes, i18n.idioma);
+  const FASES = ["baixando", "conferindo", "instalando"];
+
+  const hinarioInstalado = $derived(biblioteca.pacote?.exemplo === false);
+  const loja = $derived(tom ? partituras.de(tom) : undefined);
+  const tomNome = $derived(tom ? t(`partituras.tom.${tom}`) : "");
+
+  /** Marca e baixa as partituras do tom escolhido (o mesmo caminho de Ajustes); o erro, se houver, fica no andamento da loja do tom. */
+  async function baixarPartiturasDoTom() {
+    if (!tom || ocupado) return;
+    partituras.marcar(tom, true);
+    await partituras.baixarPendentes();
+  }
+  const baixarHinario = () => void (!ocupado && hinario.baixar());
+
+  const itemHinario = $derived<Item>({
+    id: "hinario", nome: t("primeirouso.hinario_nome"), texto: t("primeirouso.hinario_texto"), instalado: hinarioInstalado, andamento: hinario.andamento,
+    botao: t("primeirouso.baixar_hinario", { tamanho: tamanho(hinario.bytes) }), liberado: !ocupado, baixar: baixarHinario,
+  });
+  const itemPartituras = $derived<Item | null>(
+    tom && loja
+      ? {
+          id: "partituras", nome: t("primeirouso.partituras_nome", { tom: tomNome }), texto: t("primeirouso.partituras_texto"), instalado: loja.instalado, andamento: loja.andamento,
+          nota: hinarioInstalado ? undefined : t("primeirouso.partituras_precisa_hinario"),
+          botao: t("primeirouso.baixar_partituras", { tom: tomNome, tamanho: tamanho(loja.bytes) }), liberado: hinarioInstalado && !ocupado, baixar: () => void baixarPartiturasDoTom(),
+        }
+      : null,
+  );
+</script>
+
+{#snippet progresso(andamento: Andamento)}
+  {#if FASES.includes(andamento.fase)}
+    {@const texto = andamento.fase === "baixando" ? t("hinario.baixando", { n: porcentagemTotal(andamento.fase, andamento.progresso) }) : andamento.fase === "conferindo" ? t("hinario.conferindo") : t("hinario.instalando")}
+    <progress value={progressoTotal(andamento.fase, andamento.progresso)} max="1" aria-label={texto}></progress>
+    <p class="meta" role="status">{texto}</p>
+  {:else if andamento.fase === "erro"}
+    <Aviso tipo="erro">{traduzirErroDoDownload(andamento.erro, t)}</Aviso>
+  {/if}
+{/snippet}
+
+{#snippet item(i: Item)}
+  <li class="item" data-item={i.id}>
+    <h3>{i.nome}</h3>
+    <p>{i.texto}</p>
+    {#if i.instalado}
+      <p class="meta" role="status">{t("primeirouso.instalado")}</p>
+    {:else}
+      {#if i.nota}<p class="meta" id={`primeiro-uso-nota-${i.id}`}>{i.nota}</p>{/if}
+      <button class="botao primario" id={`primeiro-uso-baixar-${i.id}`} disabled={!i.liberado} aria-describedby={i.nota ? `primeiro-uso-nota-${i.id}` : undefined} onclick={i.baixar}>{i.botao}</button>
+    {/if}
+    {@render progresso(i.andamento)}
+  </li>
+{/snippet}
+
+<h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t("primeirouso.baixar_titulo")}</h2>
+<p>{t("primeirouso.baixar_ajuda")}</p>
+<ul class="itens">
+  {@render item(itemHinario)}
+  {#if itemPartituras}
+    {@render item(itemPartituras)}
+  {:else}
+    <li class="item" data-item="sem-tom"><p class="meta">{t("primeirouso.sem_tom")}</p></li>
+  {/if}
+</ul>
+<p class="meta">{t("hinario.aviso_depois")}</p>
+
+<div class="acoes">
+  <button class="botao" id="hinario-agora-nao" disabled={ocupado} onclick={aoFechar}>{hinarioInstalado ? t("primeirouso.fechar") : t("primeirouso.agora_nao")}</button>
+</div>
+
+<style>
+  h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
+  h2:focus { outline: none; }
+  h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+  p { margin: 0 0 0.75rem; }
+  .itens { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; max-height: 50vh; overflow-y: auto; }
+  .item { padding: 0.5rem 0.75rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); }
+  .item .botao { min-height: var(--toque); }
+  progress { width: 100%; height: 0.625rem; accent-color: var(--acento); margin: 0.5rem 0; }
+  .acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--espaco); margin-top: 0.5rem; }
+  .acoes .botao { min-height: var(--toque); }
+</style>
