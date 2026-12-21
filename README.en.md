@@ -25,10 +25,10 @@ The code was written from scratch: no code or file from other apps was copied.
 
 ## Features
 
-- **Listen:** the whole hymn or just one part, with volume, instrument and tempo per voice, and key transposition.
+- **Listen:** the whole hymn or just one part, with volume, instrument and tempo per voice, and key transposition. "Only my voice" highlights one voice or mutes yours; you can repeat a passage (with "Speed up") and hear the count-in and the click during the hymn.
 - **Read:** lyrics with karaoke and the score with the measure that is sounding highlighted (the score is optional, downloaded in Settings).
 - **Search:** by number, title, authorship, verse or key, with the **Continue where you left off** shortcut.
-- **Practice:** tuner (gives the pitch and tells you the note you play), metronome and recorder, all of which keep going with the screen locked.
+- **Practice:** tuner (gives the pitch and tells you the note you play, in your instrument's key), metronome and recorder, all of which keep going with the screen locked.
 - **Sound:** synthesized on the device by default, with an optional pack of recorded instruments and audio output control ([`docs/pacote-de-sons.md`](docs/pacote-de-sons.md), [`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
 - **For everyone:** light, dark and high-contrast modes, in Portuguese, Spanish and English, with 44 px touch targets ([`docs/design-tokens.md`](docs/design-tokens.md), [`docs/TRADUCOES.md`](docs/TRADUCOES.md)).
 
@@ -50,16 +50,13 @@ Requirements: Rust, Node.js and the [Tauri dependencies](https://tauri.app/start
 npm install
 npm run tauri dev            # desktop
 npm run tauri android dev    # Android
-npm run check                # types (svelte-check, includes tests/)
-npm test                     # logic tests (Vitest), fictional or public-domain data only
-npm run test:e2e             # karaoke in a real Chrome (needs Chrome or Chromium)
 ```
 
-The converter and reader tests in Rust: `cargo test` in `tools/mscx2json` and `cargo test --lib` in `src-tauri`.
+Tests and checks (types, Vitest, e2e, Python and Rust): the full list, the one CI runs, is in [`CONTRIBUTING.en.md`](CONTRIBUTING.en.md#before-opening-the-pr).
 
 Install: [Android](docs/android.en.md) · [iPhone](docs/ios.en.md).
 
-Closed-test APK: [`docs/apk-de-teste.en.md`](docs/apk-de-teste.en.md) (how to install it; how it is built, signed and delivered is in the Portuguese [`docs/apk-de-teste.md`](docs/apk-de-teste.md)).
+Closed-test APK: [`docs/apk-de-teste.en.md`](docs/apk-de-teste.en.md) (how to install it; how it is built, signed and delivered is in the Portuguese [`docs/apk-de-teste.md`](docs/apk-de-teste.md); the zip carries the commit in its name).
 
 To contribute (what a PR needs and what CI demands): [`CONTRIBUTING.en.md`](CONTRIBUTING.en.md).
 
