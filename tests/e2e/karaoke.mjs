@@ -2742,7 +2742,7 @@ async function principal() {
     for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!!document.getElementById('aba-afinador')`)); ) await dormir(250);
     await dormir(700);
   };
-  const estadoAviso = () => av(`({ aberto: !!document.querySelector('dialog.aviso-hinario[open]'), titulo: document.querySelector('dialog.aviso-hinario h2')?.textContent ?? null, baixar: document.getElementById('hinario-baixar')?.textContent.replace(/\\s+/g, ' ').trim() ?? null, agoraNao: !!document.getElementById('hinario-agora-nao'), lembrado: localStorage.getItem('prefs.hinario_aviso') })`);
+  const estadoAviso = () => av(`({ aberto: !!document.querySelector('dialog.aviso-hinario[open]'), titulo: document.querySelector('dialog.aviso-hinario h2')?.textContent ?? null, baixar: document.getElementById('primeiro-uso-baixar-hinario')?.textContent.replace(/\\s+/g, ' ').trim() ?? null, partituras: document.getElementById('primeiro-uso-baixar-partituras')?.disabled ?? null, agoraNaoTexto: document.getElementById('hinario-agora-nao')?.textContent.trim() ?? null, baixaTudo: [...document.querySelectorAll('dialog.aviso-hinario[open] button')].some((b) => /tudo/i.test(b.textContent)), agoraNao: !!document.getElementById('hinario-agora-nao'), lembrado: localStorage.getItem('prefs.hinario_aviso') })`);
   await av(`localStorage.removeItem('prefs.hinario_aviso'); sessionStorage.setItem('e2e-exemplo', '1'); 1`);
   await irParaInicio();
   const av0p = await estadoAviso();
@@ -2755,7 +2755,7 @@ async function principal() {
   const escolhas = await av(`({ tom: localStorage.getItem('partituras.tom'), instrumento: localStorage.getItem('prefs.afinador.instrumento'), padrao: localStorage.getItem('prefs.solo-padrao') })`);
   confere(escolhas.tom === 'sib' && escolhas.instrumento === '2' && escolhas.padrao === '{"voz":"tenor","modo":"desligado"}', `Primeiro uso: Si♭ grava o tom das partituras e o do Afinador, e Tenor vira o padrão do Só a minha voz: ${JSON.stringify(escolhas)}`);
   const av0 = await estadoAviso();
-  confere(av0.aberto && av0.agoraNao && /\d/.test(av0.baixar ?? "") && av0.lembrado === null, `Primeiro acesso: no último passo, o aviso para baixar o hinário tem Baixar (e o tamanho) e Agora não: ${JSON.stringify(av0)}`);
+  confere(av0.aberto && /\d/.test(av0.baixar ?? "") && av0.partituras === true && /^(Agora não, explorar|Not now, explore|Ahora no, explorar)/.test(av0.agoraNaoTexto ?? "") && !av0.baixaTudo && av0.lembrado === null, `Primeiro acesso (I-74): no último passo, o hinário tem o seu botão (com o tamanho), as partituras ficam desabilitadas sem o hinário, não há botão que baixe tudo e há "Agora não, explorar...": ${JSON.stringify(av0)}`);
   // A janela tem margem nas laterais (em retrato, numa tela estreita): sobra pelo menos 1 rem de margem de cada lado.
   const folga = await av(`(() => { const r = document.querySelector('dialog.aviso-hinario[open]').getBoundingClientRect(); return { esq: Math.round(r.left), dir: Math.round(innerWidth - r.right), largura: innerWidth }; })()`);
   confere(folga.esq >= 16 && folga.dir >= 16, `o aviso do hinário tem margem nas laterais: ${JSON.stringify(folga)}`);
