@@ -26,7 +26,7 @@ dados **fictícios**, só para mostrar a estrutura (o pacote de exemplo embutido
 ```
 
 O app **lê**: `numero`, `titulo`, `tonalidade`, `andamento`, `letra`, `partitura`, `vozes` e os opcionais `final`, `introducao`, `sincronia`, `compassos` e `formula`
-(descritos abaixo). O conversor `mscx2json` também **gera** `armadura` e `modo`, que o app **não lê**: não precisam estar num pacote escrito à mão.
+(descritos abaixo), e os de procedência `creditos` (hino), `hinario.faixa` e `hinario.licenca` (ver "Pacotes extras de hinos"). O conversor `mscx2json` também **gera** `armadura` e `modo`, que o app **não lê**: não precisam estar num pacote escrito à mão.
 
 ## Passadas e final
 
