@@ -1,5 +1,45 @@
 # Changelog
 
+## [1.3.2] (2026-12-21)
+
+### Mudanças
+
+#### Correções
+
+* frase curta da etapa da voz cabe em uma linha (#755)
+* botão Voltar na etapa 3 do assistente (#754)
+* troca rápida e notas com texto curto e ícone de informação; dicas de gesto em uma linha (#753)
+* texto curto em uma linha com ícone de informação (#750)
+* texto curto em uma linha com ícone de informação (#752)
+* texto curto em uma linha com ícone de informação nas etapas do assistente (#751)
+* ajudas de Gravação e Minha música em uma linha com ícone de informação (#749)
+* etapa da voz com texto curto e explicação no ícone de informação (#747)
+* botões da etapa do tom em duas colunas (#746)
+* texto curto com ícone de informação na seção Conteúdo (#745)
+* etapa 3 com uma linha por item e explicação no ícone de informação (#744)
+* título em uma linha com reticências (#743)
+
+#### Código
+
+* LinhaComInfo, frase curta em uma linha com ícone de informação (#748)
+
+#### Documentação
+
+* registra a pendência de automatizar o envio do AAB à Play Store (#756)
+
+<!-- tezcat: bibliotecamusical v1.3.2 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 916/916 classe(s) aprovada(s).
+
 ## [1.3.1] (2026-12-21)
 
 ### Mudanças
