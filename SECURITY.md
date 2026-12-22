@@ -16,8 +16,8 @@ sem descrever a falha.
 - Cada pacote baixado é conferido por **tamanho e SHA-256** contra o manifesto que vai dentro do app
   (`src/lib/hinario/manifesto.json`, `src/lib/partituras/manifesto.json` e `src/lib/sons/manifesto.json`) antes de ser guardado. Pacote
   adulterado, incompleto ou com tamanho absurdo (zip "bomba": o download tem teto de 100 MiB) é recusado inteiro; no Rust, cada partitura
-  ainda passa por uma limpeza do SVG (lista de elementos permitidos). Detalhes em [`docs/pacote-do-hinario.md`](docs/pacote-do-hinario.md),
-  [`docs/pacote-de-partituras.md`](docs/pacote-de-partituras.md) e [`docs/pacote-de-sons.md`](docs/pacote-de-sons.md).
+  ainda passa por uma limpeza do SVG (lista de elementos permitidos). Detalhes em [`docs/pacotes.md`](docs/pacotes.md),
+  [`docs/pacotes.md`](docs/pacotes.md) e [`docs/pacotes.md`](docs/pacotes.md).
 - **Microfone:** só o Gravador e o "Qual nota é essa?" do Afinador o usam, com a permissão pedida só ao gravar ou ao tocar em Ouvir (o Afinador não grava nada: lê o som e o descarta); a gravação fica no aparelho e só sai
   quando a pessoa toca em **Enviar** (folha de compartilhamento do sistema). O `FileProvider` que entrega a gravação ao outro app expõe só a
   subpasta `compartilhar/` do cache do próprio app, e não o armazenamento todo.

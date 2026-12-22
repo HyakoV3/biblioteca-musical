@@ -21,7 +21,7 @@ Lista completa do que o app faz. O [`README.md`](../README.md) traz só um resum
 - **Andamento** de 1 em 1 e de 5 em 5 bpm, e **transposição** em semitons.
 - **Sons gravados (opcional):** por padrão o som é sintetizado no aparelho. Em Ajustes dá para baixar um pacote de
   instrumentos gravados (GeneralUser GS, de S. Christian Collins, com licença própria que permite redistribuir; ver [`docs/licencas-de-terceiros.md`](licencas-de-terceiros.md)), conferido por SHA-256 e usado offline depois. O pacote não está no
-  repositório nem no app. Detalhes em [`docs/pacote-de-sons.md`](pacote-de-sons.md).
+  repositório nem no app. Detalhes em [`docs/pacotes.md`](pacotes.md).
 - **Lista de hinos** com busca por número, título, autoria, verso ou tom; o **último hino aberto** fica marcado e há o atalho **Continuar de onde parou**.
 - **Letra** com as estrofes (o coro e o final em negrito), em abas na parte de baixo da tela (ao lado, com o celular deitado), com o **karaokê** acendendo cada sílaba.
 - **Partitura** de cada hino (opcional, baixada em Ajustes), com o compasso e a nota que está soando em destaque.

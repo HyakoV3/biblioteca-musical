@@ -7,7 +7,7 @@ O hinário traz, por hino, em que instante cada compasso começa (`compassos`, c
 Verovio em que cada compasso é um `<g class="measure">`. O app acende o compasso `g.measure[índice]` (src/lib/Partitura.svelte); se o índice passa do que o
 SVG desenhou, o destaque some em silêncio. Nada mais confere os dois pacotes entre si: rode isto ANTES de publicar o hinário ou as partituras.
 
-PASTA_OU_ZIP_DAS_PARTITURAS: a pasta com hino-N.svg e hino-N-paisagem.svg (a mesma que o montar-pacote.py lê), ou o zip montado por ele.
+PASTA_OU_ZIP_DAS_PARTITURAS: a pasta com hino-N.svg e hino-N-paisagem.svg (a mesma que o montar-pacote.py, do repositório de pacotes, lê), ou o zip montado por ele.
 Saída 1: problema nos compassos; saída 2: uso incorreto ou entrada que não abre. Falha (saída 1) se, em qualquer hino com `compassos`: o maior índice + 1 for maior que o número de `g.measure` do SVG (retrato ou paisagem), ou se o
 retrato e a paisagem tiverem números diferentes de compassos (o `compassos` vale para as duas versões). Hino sem SVG ou sem `compassos` só é contado.
 """

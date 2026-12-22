@@ -17,7 +17,7 @@ Este repositorio contiene **solo código**.
 - **Excepción:** los **5 himnos de dominio público** del paquete de ejemplo (`src-tauri/exemplo/`), con la procedencia de cada uno en [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md) y la [guía del paquete, en portugués](docs/pacote-de-exemplo.md).
 - **Fuera del repositorio:** ningún otro himno real está aquí. Letras, partituras y audios quedan fuera de Git (en la carpeta `content/`, que se ignora) y solo deben distribuirse con autorización de quien tiene los derechos. La del transcriptor, Enéias Ramos, está registrada en [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md); la de los autores de las letras y de la música, y la de la edición, no.
 - **Fuera de la app:** el himnario y las partituras no vienen dentro de ella. La persona los descarga una vez en Ajustes (el primer acceso ofrece la descarga del himnario) y quedan en el aparato.
-- **Verificación:** la descarga se verifica por tamaño y SHA-256, con una barra de avance (90% la descarga, el resto la verificación y la instalación). Los paquetes llevan el SHA-256 en el nombre (`hinario-<sha8>.json`, `partituras-<sha8>.zip`); vea [`docs/pacote-do-hinario.md`](docs/pacote-do-hinario.md) y [`docs/pacote-de-partituras.md`](docs/pacote-de-partituras.md).
+- **Verificación:** la descarga se verifica por tamaño y SHA-256, con una barra de avance (90% la descarga, el resto la verificación y la instalación). Los paquetes llevan el SHA-256 en el nombre (`hinario-<sha8>.json`, `partituras-<sha8>.zip`); vea [`docs/pacotes.md`](docs/pacotes.md) y [`docs/pacotes.md`](docs/pacotes.md).
 - **Pruebas:** los archivos de `tools/mscx2json/tests/fixtures/` son **ficticios**.
 - **Formato de los datos:** [`docs/FORMATO.md`](docs/FORMATO.md).
 
@@ -29,14 +29,14 @@ El código se escribió desde cero: no se copió código ni archivos de otras ap
 - **Leer:** letra con karaoke y partitura con el compás que está sonando resaltado (la partitura es opcional, descargada en Ajustes).
 - **Buscar:** por número, título, autoría, verso o tono, con el atajo **Continuar donde lo dejaste**.
 - **Practicar:** afinador (da el tono y dice la nota que usted toca, con el tono de su instrumento), metrónomo y grabador, que siguen con la pantalla bloqueada.
-- **Sonido:** sintetizado en el aparato por defecto, con un paquete opcional de instrumentos grabados y control de la salida de audio ([`docs/pacote-de-sons.md`](docs/pacote-de-sons.md), [`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
+- **Sonido:** sintetizado en el aparato por defecto, con un paquete opcional de instrumentos grabados y control de la salida de audio ([`docs/pacotes.md`](docs/pacotes.md), [`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
 - **Para todos:** claro, oscuro y alto contraste, en portugués, español e inglés, con áreas táctiles de 44 px ([`docs/design-tokens.md`](docs/design-tokens.md), [`docs/TRADUCOES.md`](docs/TRADUCOES.md)).
 
 Todos los detalles están en [`docs/funcionalidades.md`](docs/funcionalidades.md) (en portugués).
 
 ## Conversor de partituras
 
-`tools/mscx2json` (Rust) convierte archivos de MuseScore (`.mscx`) al formato de la app (`hinario.json`). Quien use contenido propio hace la conversión en su máquina y publica el archivo para que la app lo descargue (vea [`docs/pacote-do-hinario.md`](docs/pacote-do-hinario.md)).
+`tools/mscx2json` (Rust) convierte archivos de MuseScore (`.mscx`) al formato de la app (`hinario.json`). Quien use contenido propio hace la conversión en su máquina y publica el archivo para que la app lo descargue (vea [`docs/pacotes.md`](docs/pacotes.md)).
 
 ## Hoja de ruta
 

@@ -251,18 +251,18 @@ qualquer). Todos os campos além de `numero` e `titulo` são opcionais.
 
 **Hinário.** Não há importação manual: o hinário é um **pacote baixado** (`hinario-<sha8>.json`), como as partituras e os sons. Em **Ajustes → Conteúdo → Hinário completo**
 há **Baixar (tamanho)**, progresso e **Remover** (o primeiro acesso, com só o pacote de exemplo, oferece o mesmo download). O app confere o **tamanho e o SHA-256 contra o manifesto**
-(`src/lib/hinario/manifesto.json`, gerado por `tools/montar-manifesto-hinario.py`) e o UTF-8, e só então o Rust valida (versão, ao menos um hino, números de hino sem repetição,
+(`src/lib/hinario/manifesto.json`, gerado por `tools/montar-manifesto-hinario.py` do repositório de pacotes) e o UTF-8, e só então o Rust valida (versão, ao menos um hino, números de hino sem repetição,
 limite de 20 MB) e grava em `content/hinario.json`, de forma atômica: um arquivo inválido nunca substitui o conteúdo atual. As partituras já instaladas só ficam se o novo JSON
 for do mesmo hinário (mesmo `hinario.id`); com outro `id`, são apagadas, porque os números não combinariam. **Remover** apaga o `hinario.json` **e as partituras** e volta ao pacote de
-exemplo (as gravações do Gravador ficam). O processo de publicar está em [`pacote-do-hinario.md`](pacote-do-hinario.md).
+exemplo (as gravações do Gravador ficam). O processo de publicar está em [`pacotes.md`](pacotes.md).
 
 **Partituras (I-08, I-53).** Têm o **card próprio "Partituras"** em Ajustes, no molde dos sons gravados, com **uma linha por instrumento (tom)**: estado
 ("Instalada" ou "Não instalada"), **Baixar (tamanho)**, progresso, **Remover** (só as partituras daquele tom; o hinário e os outros tons ficam). Pode-se baixar vários
 tons; com mais de um instalado, "Mostrar partitura em" escolhe o da aba Partitura. Não há importação manual. O app baixa o pacote do tom
 do servidor, confere o **tamanho e o SHA-256 contra o manifesto** (`src/lib/partituras/manifesto.json`, versão 2, `pacotes: [{tom, url, arquivo, bytes, sha256}]`, gerado por
-`tools/montar-manifesto-partituras.py --tom <tom>`; um tom fora do manifesto não aparece) e só então o entrega ao Rust. Os tons são `do`, `re`, `mib-2s`, `fa`, `sol`, `la` e `sib`;
+`tools/montar-manifesto-partituras.py --tom <tom>`, do repositório de pacotes; um tom fora do manifesto não aparece) e só então o entrega ao Rust. Os tons são `do`, `re`, `mib-2s`, `fa`, `sol`, `la` e `sib`;
 o Rust guarda cada um em `partituras/<tom>/` e devolve `Pacote.partituras` como um mapa `tom → números dos hinos`.
-O processo de publicar está em [`pacote-de-partituras.md`](pacote-de-partituras.md).
+O processo de publicar está em [`pacotes.md`](pacotes.md).
 
 O pacote é um `.zip` com **só** estes nomes (nada de `hinario.json`: as partituras valem para o hinário já instalado, de onde vêm os números
 de hino aceitos):
@@ -281,7 +281,7 @@ largura. **A paisagem só vale com o retrato do mesmo hino** (sem ele é recusad
 
 O app manda o zip ao Rust como **texto base64** (`invoke("importar_partituras", { zip, tom })`; o `tom` é um dos acima, senão o erro `tom_invalido`), e não como corpo binário: **no Android o Tauri
 não entrega corpo binário** (só o `postMessage`, que é texto). O tamanho do texto é conferido antes de decodificar. Num pacote de 15 MB
-isso são ~20 MB de texto na chamada. `tools/montar-pacote.py pasta-dos-svg pacote.zip --aplicar` monta o zip; os SVG vêm de `tools/gerar-partituras.py`.
+isso são ~20 MB de texto na chamada. `tools/montar-pacote.py pasta-dos-svg pacote.zip --aplicar` (do repositório de pacotes) monta o zip; os SVG vêm de `tools/gerar-partituras.py`.
 O Rust confere tudo antes de gravar:
 
 - **Hinário instalado.** Sem hinário importado, a instalação é recusada (`partituras_sem_hinario`); um zip sem nenhum SVG também

@@ -189,7 +189,7 @@ Detalhe do hino                ├─ Leitura: tamanho da letra
 
 - [x] Ajustar níveis de volume entre instrumentos: `ganho` de cada gravado no mesmo nível médio no ouvido (`src/lib/realista.ts`,
       `tools/analisar-timbres.py --calibrar`).
-- [x] SoundFont opcional para timbres mais realistas: pacote de sons gravados opcional, fora do app (I-07; `docs/pacote-de-sons.md`).
+- [x] SoundFont opcional para timbres mais realistas: pacote de sons gravados opcional, fora do app (I-07; `docs/pacotes.md`).
 - [ ] Editar notas dentro do app (hoje: editar o `hinario.json` e importar de novo).
 
 ## 6. Registro de decisões

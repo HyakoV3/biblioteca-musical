@@ -75,7 +75,7 @@ O zip tem uns 19 MiB, mas instalado cada tom ocupa **cerca de 130 MB em disco** 
 - `tests/hinario-baixar.test.ts` e os testes de `partituras`; `tests/e2e/karaoke.mjs` (o trecho do cartão de partituras em Ajustes, o "Baixar partituras só depois do hinário completo" e o que lê `manifesto.json`).
 
 **Documentação**
-- `docs/pacote-de-partituras.md` (um pacote por tom e a tabela de pacotes), `docs/licencas-de-terceiros.md` (a autorização do Enéias para os tons novos), `docs/apk-de-teste.md` (o que o APK baixa) e `docs/roadmap-ideas.md` (I-53).
+- `docs/pacotes.md` (um pacote por tom e a tabela de pacotes), `docs/licencas-de-terceiros.md` (a autorização do Enéias para os tons novos), `docs/apk-de-teste.md` (o que o APK baixa) e `docs/roadmap-ideas.md` (I-53).
 
 ## Passos sugeridos (PRs pequenas)
 
