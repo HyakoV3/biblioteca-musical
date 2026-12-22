@@ -127,7 +127,7 @@
     const n = partituras.aAtualizar.length;
     return n > 0 ? `${texto} · ● ${i18n.tn("plural.atualizacoes", n)}` : texto;
   });
-  // A explicação de cada seção aparece enquanto o conteúdo NÃO está instalado (é a hora em que ela serve) e some depois; o ⓘ a traz de volta.
+  // A explicação de cada seção (texto longo) fica atrás do ⓘ, sempre fechada ao abrir a tela: a linha de estado de cada bloco já diz o essencial.
   let explicacoes = $state({ hinario: false, partituras: false, sons: false, atualizacao: false });
   const algumSomInstalado = $derived(sons.pacotes.some((p) => sons.pacoteInstalado(p)));
   // O erro do download: código do pacote (rede, integridade...) ou texto do Rust (JSON de códigos), traduzido.
@@ -158,14 +158,12 @@
   {/each}
 {/snippet}
 
-<!-- O título de uma seção do Conteúdo. Instalada a seção, a explicação some e o ⓘ ao lado a mostra ou esconde (aria-controls só enquanto o texto existe). -->
-{#snippet cabecalho(chave: "hinario" | "partituras" | "sons", titulo: string, instalado: boolean, id?: string)}
+<!-- O título de uma seção do Conteúdo. A explicação fica escondida e o ⓘ ao lado a mostra ou esconde (aria-controls só enquanto o texto existe). -->
+{#snippet cabecalho(chave: "hinario" | "partituras" | "sons", titulo: string, id?: string)}
   <div class="cab-secao linha-entre">
     <h3 class="sub" class:primeiro={chave === "hinario"} {id}>{titulo}</h3>
     <span class="botoes-cab">
-    {#if instalado}
-      <BotaoInfo bind:aberto={explicacoes[chave]} controla={`explica-${chave}`} rotulo={t("ajustes.explicacao", { secao: titulo })} />
-    {/if}
+    <BotaoInfo bind:aberto={explicacoes[chave]} controla={`explica-${chave}`} rotulo={t("ajustes.explicacao", { secao: titulo })} />
     {#if chave === "partituras" && partituras.aAtualizar.length > 0}
       <!-- Segundo ⓘ: o que é a atualização e quais instrumentos têm pacote novo (o resumo só leva o ponto e a contagem). -->
       <BotaoInfo bind:aberto={explicacoes.atualizacao} controla="explica-atualizacao" rotulo={t("partituras.atualizacao_aria")} />
@@ -243,14 +241,14 @@
   <section>
     <Cartao name="ajustes" id="conteudo" titulo={t("ajustes.conteudo")} bind:aberto={conteudoAberto} aoAlternar={lembrar("conteudo")}>
       {#snippet resumo()}{#if resumoConteudo.alerta}<Icone nome="alerta" tamanho={16} /> {/if}{resumoConteudo.texto}{/snippet}
-      {@render cabecalho("hinario", t("ajustes.hinario"), hinarioInstalado, "hinario")}
+      {@render cabecalho("hinario", t("ajustes.hinario"), "hinario")}
       {#if !hinarioInstalado}
         <p class="hinario-info">
           <strong>{!biblioteca.pacote ? "…" : t("ajustes.hinario_exemplo")}</strong>
           <span class="meta">{!biblioteca.pacote ? "" : t("biblioteca.aviso_exemplo")}</span>
         </p>
       {/if}
-      {#if !hinarioInstalado || explicacoes.hinario}<p class="meta" id="explica-hinario">{t("hinario.explica")}</p>{/if}
+      {#if explicacoes.hinario}<p class="meta" id="explica-hinario">{t("hinario.explica")}</p>{/if}
       <LinhaPacote
         titulo={hinarioInstalado && biblioteca.pacote ? biblioteca.pacote.hinario.hinario.nome : t("hinario.pacote")}
         detalhe={estadoHinario}
@@ -276,8 +274,8 @@
       {#if resultado}<Aviso tipo={resultado.tipo}>{resultado.texto}</Aviso>{/if}
 
       <div id="partituras">
-        {@render cabecalho("partituras", t("partituras.titulo"), partituras.instalados.length > 0)}
-        {#if partituras.instalados.length === 0 || explicacoes.partituras}<p class="meta" id="explica-partituras">{t("partituras.explica")}</p>{/if}
+        {@render cabecalho("partituras", t("partituras.titulo"))}
+        {#if explicacoes.partituras}<p class="meta" id="explica-partituras">{t("partituras.explica")}</p>{/if}
         {#if !hinarioInstalado}
           <!-- Sem o hinário completo as partituras não têm onde entrar: os botões Baixar ficam desabilitados até o hinário ser baixado. -->
           <p class="meta" id="partituras-precisa-hinario">{t("partituras.precisa_hinario")}</p>
@@ -301,8 +299,8 @@
       </div>
 
       <div>
-        {@render cabecalho("sons", t("sons.titulo"), algumSomInstalado)}
-        {#if !algumSomInstalado || explicacoes.sons}<p class="meta" id="explica-sons">{t("sons.explica")}</p>{/if}
+        {@render cabecalho("sons", t("sons.titulo"))}
+        {#if explicacoes.sons}<p class="meta" id="explica-sons">{t("sons.explica")}</p>{/if}
         {#each sons.pacotes as p (p.id)}
           {@const and = sons.andamento(p.id)}
           {@const instalado = sons.pacoteInstalado(p)}

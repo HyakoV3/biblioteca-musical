@@ -1725,8 +1725,8 @@ async function principal() {
   const semArquivo = await av(`document.querySelectorAll('input[type="file"]').length`);
   confere(semArquivo === 0, `Ajustes não tem mais o botão de importar hinário de arquivo: ${semArquivo} seletores`);
 
-  // Conteúdo: o resumo traz só as QUANTIDADES (sem o nome do hinário) e cada bloco diz quantos itens tem, o tamanho e o estado; com o conteúdo instalado a explicação
-  // de cada seção some (não ocupa espaço) e o ⓘ ao lado a mostra de volta; sem ele (os sons, aqui) a explicação aparece sozinha.
+  // Conteúdo: o resumo traz só as QUANTIDADES (sem o nome do hinário) e cada bloco diz quantos itens tem, o tamanho e o estado; a explicação
+  // de cada seção (texto longo) fica escondida e o ⓘ ao lado a mostra, instalada ou não a seção.
   const blocoB = await av(`(() => {
     const resumo = document.querySelector('#conteudo summary .resumo').innerText.replace(/\\s+/g, ' ').trim();
     const linhas = [...document.querySelectorAll('#conteudo .pacote')].map((l) => l.innerText.replace(/\\s+/g, ' ').trim());
@@ -1736,7 +1736,7 @@ async function principal() {
   })()`);
   confere(/^\d+\s+(hymns?|hinos?|himnos?)\b/i.test(blocoB.resumo) && !/Hin[áa]rio\s+\d|Hymnal\s+\d/i.test(blocoB.resumo), `Conteúdo: o resumo do cartão traz só as quantidades, sem o nome do hinário: ${JSON.stringify(blocoB.resumo)}`);
   confere(/\d+\s+(hymns?|hinos?|himnos?)\s·.*\s·\s(Installed|Instalado)/i.test(blocoB.linhas[0] ?? "") && blocoB.linhas.length === 2 && /\d+\s+(instruments?|instrumentos?)\s·.*\s·\s/i.test(blocoB.linhas.at(-1) ?? ""), `Conteúdo: o hinário e os sons dizem a quantidade, o tamanho e o estado numa linha (as partituras são um resumo, sem linhas até abrir a lista): ${JSON.stringify(blocoB.linhas)}`);
-  confere(!blocoB.explicaHinario && !blocoB.explicaPartituras && blocoB.explicaSons && blocoB.nInfo === 3 && blocoB.expandidos.every((e) => e === "false") && blocoB.controles.every((c) => c === null), `Conteúdo: instalados, a explicação do hinário e das partituras some e os três ⓘ (hinário, partituras e atualizações, que só existe com pacote novo) aparecem fechados (sem aria-controls); os sons, não instalados, mantêm a explicação: ${JSON.stringify(blocoB)}`);
+  confere(!blocoB.explicaHinario && !blocoB.explicaPartituras && !blocoB.explicaSons && blocoB.nInfo === 4 && blocoB.expandidos.every((e) => e === "false") && blocoB.controles.every((c) => c === null), `Conteúdo: a explicação das três seções fica escondida e os quatro ⓘ (hinário, partituras, atualizações, que só existe com pacote novo, e sons) aparecem fechados (sem aria-controls): ${JSON.stringify(blocoB)}`);
   await av(`document.querySelector('#conteudo button.info').click(); 1`);
   await dormir(200);
   const infoAberto = await av(`(() => { const b = document.querySelector('#conteudo button.info'); const p = document.getElementById('explica-hinario'); return { expandido: b.getAttribute('aria-expanded'), controla: b.getAttribute('aria-controls'), texto: !!p && p.innerText.length > 20 }; })()`);
