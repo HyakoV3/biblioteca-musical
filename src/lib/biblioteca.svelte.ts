@@ -5,6 +5,7 @@ import type { Sincronia } from "./karaoke";
 import type { PartiturasInstaladas, Tom } from "./partituras/tipos";
 import { LIMITE_ZIP_BYTES, bytesParaBase64 } from "./pacote";
 import type { Voz } from "./sintetizador";
+import { extrasInstalados } from "./hinario/extras-instalados.svelte";
 import type { Titulos } from "./titulo";
 
 /** A avaliação de direitos de uma obra (campo `risco` de `creditos`). */
@@ -129,8 +130,9 @@ export const biblioteca = {
 
   /** O SVG (já conferido no Rust) da partitura do hino no tom escolhido, na versão da tela (`paisagem` pede a larga; sem ela no pacote vale o retrato).
    *  Lança erro se o hino não tiver partitura. */
-  lerPartitura(numero: number, { paisagem, tom, pacote: idDoPacote }: { paisagem: boolean; tom: Tom; pacote?: string }) {
-    return invoke<string>("ler_partitura", { pedido: { numero, paisagem, tom, pacote: idDoPacote } });
+  lerPartitura(numero: number, { paisagem, tom }: { paisagem: boolean; tom: Tom }) {
+    const pacote = extrasInstalados.achar(numero)?.id; // a partitura de um hino de pacote extra fica na pasta dele
+    return invoke<string>("ler_partitura", { pedido: { numero, paisagem, tom, pacote } });
   },
 
   async remover() {
@@ -140,6 +142,6 @@ export const biblioteca = {
   },
 
   hino(numero: number): Hino | null {
-    return pacote?.hinario.hinos.find((h) => h.numero === numero) ?? null;
+    return pacote?.hinario.hinos.find((h) => h.numero === numero) ?? extrasInstalados.achar(numero)?.hino ?? null; // os números não colidem: cada pacote extra tem a faixa dele
   },
 };

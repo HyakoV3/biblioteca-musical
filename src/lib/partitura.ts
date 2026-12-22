@@ -40,6 +40,12 @@ export function partituraDoHino(instaladas: PartiturasInstaladas, { escolhido, n
   return outro ? { estado: "tem", tom: outro } : { estado: "nao_tem", tom: null };
 }
 
+/** Como `partituraDoHino`; num hino de pacote extra, sem nenhuma partitura do pacote instalada a aba não aparece (`nao_tem`), em vez do aviso que leva a baixar o hinário. */
+export function partituraDeUmHino(instaladas: PartiturasInstaladas, { escolhido, numero, extra }: { escolhido: Tom | null; numero: number; extra: boolean }): { estado: EstadoPartitura; tom: Tom | null } {
+  const r = partituraDoHino(instaladas, { escolhido, numero });
+  return extra && r.estado === "sem_pacote" ? { estado: "nao_tem", tom: null } : r;
+}
+
 /** A aba Partitura existe neste hino? Sim quando tem partitura e quando nenhum pacote foi importado (aí é o aviso). */
 export const temAbaPartitura = (estado: EstadoPartitura): boolean => estado !== "nao_tem";
 

@@ -1,5 +1,5 @@
 // O que a gravação em curso lê do app para guardar com a gravação: o que toca no fone (metrônomo ou hino) e por que partes do hino ela passou. Separado de `gravacaoEmCursoDeps.ts`.
-import { biblioteca } from "./biblioteca.svelte";
+import { todosOsHinos } from "./hinario/todos";
 import { montarContexto, type ContextoGravacao, type Entrada, type ParteTocada } from "./contexto";
 import { metronomo } from "./metronomo.svelte";
 import { reproducao } from "./reproducao.svelte";
@@ -10,7 +10,7 @@ import { foneConectado } from "./servico";
 function hinoTocandoParaContexto(): Entrada["hino"] {
   const atual = reproducao.atual;
   if (!atual || reproducao.estado !== "tocando") return null;
-  const hino = biblioteca.pacote?.hinario.hinos.find((h) => h.numero === atual.numero);
+  const hino = todosOsHinos().find((h) => h.numero === atual.numero);
   const c = hino ? reproducao.config(hino) : null;
   if (!hino || !c) return null;
   return {

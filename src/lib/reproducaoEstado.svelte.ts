@@ -1,6 +1,7 @@
 // O estado da reprodução global (o que a tela vê e o que só o motor sabe), o relógio, os ajustes de cada hino e o `parar`.
 // Separado de `reproducao.svelte.ts` para que o tocar/pausar e o reagendar/irPara dividam o mesmo estado sem se importarem em círculo.
 import { biblioteca, type Hino } from "./biblioteca.svelte";
+import { idDoHinarioDe } from "./hinario/todos";
 import { lerVoz } from "./preferencias";
 import { chaveDoSolo } from "./soloPorHino";
 import { soloInicial } from "./soloPadrao";
@@ -114,7 +115,7 @@ export function esquecerLaco() {
 }
 
 /** Onde o atalho "Só a minha voz" (I-67) deste hino fica lembrado: o hinário instalado e o número. */
-export const chaveDoSoloDe = (hino: Hino) => chaveDoSolo(biblioteca.pacote?.hinario.hinario.id, hino.numero);
+export const chaveDoSoloDe = (hino: Hino) => chaveDoSolo(idDoHinarioDe(hino.numero), hino.numero);
 
 /** Ajustes do hino; criados na primeira vez a partir das preferências salvas de cada voz e do atalho lembrado para ele. */
 export function config(hino: Hino): Config {
