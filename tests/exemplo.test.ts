@@ -69,6 +69,16 @@ describe("pacote de exemplo embutido", () => {
     });
   });
 
+  // Contrato do exemplo gerado (no lugar do antigo `gerar-exemplo.py --conferir`, que mora no repositório de pacotes): o conjunto de arquivos
+  // embutido tem de ser exatamente o que o gerador escreve (retrato e paisagem de cada hino do hinario.json, e nada além).
+  it("a pasta de partituras tem exatamente um retrato e uma paisagem por hino do hinario.json, cada um um SVG completo", () => {
+    const arquivos = import.meta.glob("../src-tauri/exemplo/partituras/*.svg", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+    const nomes = Object.keys(arquivos).map((c) => c.split("/").pop()!).sort();
+    const esperados = pacote.hinos.flatMap((h) => [`hino-${h.numero}-paisagem.svg`, `hino-${h.numero}.svg`]).sort();
+    expect(nomes).toEqual(esperados);
+    for (const svg of Object.values(arquivos)) expect(svg).toMatch(/^<svg [^>]*viewBox="0 0 \d+ \d+"[\s\S]*<\/svg>\s*$/);
+  });
+
   it("cada hino mostra o nome consagrado no idioma da interface, e o título original na língua original", () => {
     const nome = (n: number, idioma: string) => tituloDoHino(pacote.hinos[n - 1]!, idioma);
     expect(["pt", "en", "es"].map((i) => nome(1, i))).toEqual(["Castelo Forte é Nosso Deus", "A Mighty Fortress Is Our God", "Castillo fuerte es nuestro Dios"]);

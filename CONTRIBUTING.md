@@ -37,8 +37,8 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --l
 O teste de ponta a ponta do Gravador já falhou de vez em quando no CI sem erro na tela (ver [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md));
 se o job "Karaokê num Chrome de verdade" cair numa PR que não mexe nisso, rode-o de novo antes de procurar o defeito.
 
-O CI (`.github/workflows/ci.yml`) tem **4 verificações obrigatórias** para entrar na `main`: **App** (tipos, testes e verificadores),
-**Conversor de partituras (Rust)**, **Leitor do hinário (Rust, src-tauri)** e **Karaokê num Chrome de verdade**. A `main` é protegida: toda
+O CI (`.github/workflows/ci.yml`) tem **3 verificações obrigatórias** para entrar na `main`: **App** (tipos, testes e verificadores),
+**Leitor do hinário (Rust, src-tauri)** e **Karaokê num Chrome de verdade**. (O conversor de partituras e os geradores de pacotes moram no [repositório de pacotes](https://github.com/HyakoV3/biblioteca-musical-pacotes), com o CI deles.) A `main` é protegida: toda
 mudança entra por PR, sem *push* direto.
 
 Os jobs de **iOS** (`ios-pr`, `ios-sonda` e `ios-aparelho`) rodam num runner macOS **hospedado** pelo GitHub (consome minutos) e **não são obrigatórios**. Por isso ficam **desligados**

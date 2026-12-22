@@ -47,27 +47,10 @@ jobs:
           python3 tools/contraste.py
           python3 tools/verificar-versoes.py   # Android e iOS na mesma versão (package.json, Cargo.toml, tauri.conf.json, Info.plist e project.yml)
           python3 tools/verificar-manifestos.py   # forma dos manifestos dos pacotes (a conferência na rede é manual: --rede)
-          # as ferramentas em Python rodam todas pelo pytest; o gerador de ícone usa o Pillow e o analisador de timbres, o numpy. Ambiente virtual, porque o Python do sistema recusa `pip install` direto (PEP 668)
+          # as ferramentas em Python rodam todas pelo pytest; o gerador de ícone usa o Pillow. Ambiente virtual, porque o Python do sistema recusa `pip install` direto (PEP 668)
           python3 -m venv "$RUNNER_TEMP/venv-tools"
-          "$RUNNER_TEMP/venv-tools/bin/pip" install --quiet pillow pytest numpy
+          "$RUNNER_TEMP/venv-tools/bin/pip" install --quiet pillow pytest
           "$RUNNER_TEMP/venv-tools/bin/python" -m pytest tools
-
-  conversor:
-    name: Conversor de partituras (Rust)
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false   # nenhum passo seguinte precisa do token do checkout
-      - run: rustup toolchain install   # a versão exata de rust-toolchain.toml
-      - uses: Swatinem/rust-cache@v2
-        with:
-          cache-bin: false   # runner local: sem isso a action apaga o rustup de ~/.cargo/bin
-          workspaces: tools/mscx2json
-      - run: cargo fmt --manifest-path tools/mscx2json/Cargo.toml --check
-      - run: cargo clippy --manifest-path tools/mscx2json/Cargo.toml --all-targets -- -D warnings
-      - run: cargo test --manifest-path tools/mscx2json/Cargo.toml
 
   leitor:
     name: Leitor do hinário (Rust, src-tauri)

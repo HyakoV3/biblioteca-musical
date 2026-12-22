@@ -64,7 +64,7 @@ jobs:
             || { echo "::error::o commit da tag $GITHUB_REF_NAME não está na main: só se lança o que passou pela revisão"; exit 1; }
           # --paginate: um commit com mais de 100 check-runs tem o resto na página 2
           runs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" --jq '.check_runs[] | [.conclusion, .name] | @tsv')
-          for nome in "App (tipos, testes e verificadores)" "Karaokê num Chrome de verdade" "Leitor do hinário (Rust, src-tauri)" "Conversor de partituras (Rust)"; do
+          for nome in "App (tipos, testes e verificadores)" "Karaokê num Chrome de verdade" "Leitor do hinário (Rust, src-tauri)"; do
             printf '%s\n' "$runs" | grep -Fxq "success"$'\t'"$nome" || { echo "::error::o check \"$nome\" não passou neste commit (ou ainda roda): espere o CI da main terminar e reexecute"; exit 1; }
           done
 

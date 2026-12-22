@@ -31,7 +31,7 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --l
 
 The Recorder's end-to-end test has failed now and then in CI with no error on screen (see [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md)); if the "Karaokê num Chrome de verdade" job fails on a PR that does not touch that, run it again before hunting for the defect.
 
-CI (`.github/workflows/ci.yml`) has **4 required checks** to get into `main`: **App** (types, tests and verifiers), **Conversor de partituras (Rust)**, **Leitor do hinário (Rust, src-tauri)** and **Karaokê num Chrome de verdade**. `main` is protected: every change goes in through a PR, with no direct *push*.
+CI (`.github/workflows/ci.yml`) has **3 required checks** to get into `main`: **App** (types, tests and verifiers), **Leitor do hinário (Rust, src-tauri)** and **Karaokê num Chrome de verdade**. (The score converter and the package generators live in the [packages repository](https://github.com/HyakoV3/biblioteca-musical-pacotes), with their own CI.) `main` is protected: every change goes in through a PR, with no direct *push*.
 
 The **iOS** jobs (`ios-pr`, `ios-sonda` and `ios-aparelho`) use a GitHub-**hosted** macOS runner (it spends minutes) and are **not required**. So they are **off**: the check shows `skipped` (neutral) and the PR does not become `UNSTABLE`, unless the repository variable `IOS_HOSPEDADO` is `true` (or the run is manual, via `workflow_dispatch`). Whoever can administer the repository turns it on with `gh variable set IOS_HOSPEDADO --body true` and off with `gh variable delete IOS_HOSPEDADO`. This only applies to the iOS jobs **on PRs**: on a tag, the release's unsigned `.ipa` always ships, with or without the variable.
 

@@ -9,8 +9,8 @@ from pathlib import Path
 import bump
 import mudancas
 
-# As mesmas 4 verificações que o release.yml exige no commit da tag.
-CHECKS = ["App (tipos, testes e verificadores)", "Karaokê num Chrome de verdade", "Leitor do hinário (Rust, src-tauri)", "Conversor de partituras (Rust)"]
+# As mesmas 3 verificações que o release.yml exige no commit da tag.
+CHECKS = ["App (tipos, testes e verificadores)", "Karaokê num Chrome de verdade", "Leitor do hinário (Rust, src-tauri)"]
 TAG_RC = re.compile(r"^v\d+\.\d+\.\d+-rc(\d+)$")
 TIPOS_DE_PATCH = {"feat", "fix", "perf"}  # no 0.x o feat também sobe só o patch, como se faz hoje
 Commit = tuple[str, str]  # (assunto, corpo)

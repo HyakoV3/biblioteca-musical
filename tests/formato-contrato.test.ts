@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import exemplo from "../src-tauri/exemplo/hinario.json";
 import conversor from "../src-tauri/tests/fixtures/hinario-conversor.json";
-import conversorDoFonte from "../tools/mscx2json/tests/fixtures/hinario.json";
 
 // Contrato do formato (docs/FORMATO.md, seção "Contrato"): o que o app lê de um hinário. Vale para o pacote de exemplo embutido e para a fixture
-// congelada da saída do conversor mscx2json (a mesma que o teste Rust `saida_do_conversor_mscx2json_e_aceita` lê).
+// congelada da saída do conversor mscx2json (a mesma que o teste Rust `saida_do_conversor_mscx2json_e_aceita` lê). O conversor mora no repositório de pacotes (https://github.com/HyakoV3/biblioteca-musical-pacotes); se o formato mudar, a fixture é atualizada nos dois lados.
 type Par = [number, number];
 type Nota = [number, number, number];
 type Estrofe = { estrofe: number; linhas: [number, number, number][][] };
@@ -89,11 +88,3 @@ function confere(nome: string, p: Pacote) {
 
 confere("pacote de exemplo embutido (src-tauri/exemplo/hinario.json)", exemplo as unknown as Pacote);
 confere("saída congelada do conversor mscx2json", conversor as unknown as Pacote);
-
-// Enquanto o conversor mora neste repositório (tools/mscx2json), a cópia congelada que o leitor Rust testa tem de ser igual à que o teste do conversor regenera.
-// Ao mover o conversor, remover este teste e o import acima.
-describe("fixture do conversor", () => {
-  it("a cópia em src-tauri/tests/fixtures é igual à de tools/mscx2json", () => {
-    expect(conversor).toEqual(conversorDoFonte);
-  });
-});
