@@ -10,6 +10,7 @@
   import { TONS, type Tom } from "./partituras/tipos";
   import { TIPOS_DE_VOZ, gravarPadrao, lerPadrao, type SoloPadrao } from "./soloPadrao";
   import { reproducao } from "./reproducao.svelte";
+  import BotaoInfo from "./BotaoInfo.svelte";
   import PrimeiroUsoBaixar from "./PrimeiroUsoBaixar.svelte";
   import { tick, type Snippet } from "svelte";
   import type { TipoVoz } from "./instrumentos";
@@ -50,10 +51,13 @@
     passo = "tom";
   }
 
+  /** A explicação completa do passo (o ⓘ), fechada a cada passo. */
+  let ajudaAberta = $state(false);
   /** O título do passo de agora: recebe o foco a cada troca de passo (o botão que tinha o foco some com o passo, e o leitor de tela precisa ouvir a pergunta nova). */
   let titulo = $state<HTMLElement | null>(null);
   async function irPara(novo: Passo) {
     passo = novo;
+    ajudaAberta = false;
     await tick();
     titulo?.focus();
   }
@@ -87,11 +91,15 @@
 {/snippet}
 
 <!-- Título, ajuda e grupo de opções de um passo de escolha. -->
-{#snippet escolha(chaveTitulo: ChaveI18n, ajuda: ChaveI18n, opcoes: Snippet)}
-  <h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t(chaveTitulo)}</h2>
-  <p>{t(ajuda)}</p>
+{#snippet escolha(c: { titulo: ChaveI18n; curto: ChaveI18n; ajuda: ChaveI18n }, opcoes: Snippet)}
+  <h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t(c.titulo)}</h2>
+  <div class="cab">
+    <p>{t(c.curto)}</p>
+    <BotaoInfo bind:aberto={ajudaAberta} controla="primeiro-uso-ajuda" rotulo={t("ajustes.explicacao", { secao: t(c.titulo) })} />
+  </div>
+  {#if ajudaAberta}<p class="meta" id="primeiro-uso-ajuda">{t(c.ajuda)}</p>{/if}
   <fieldset class="opcoes">
-    <legend class="so-leitor">{t(chaveTitulo)}</legend>
+    <legend class="so-leitor">{t(c.titulo)}</legend>
     {@render opcoes()}
   </fieldset>
 {/snippet}
@@ -114,13 +122,13 @@
   <p class="meta passo">{t("primeirouso.passo", { n: passoNumero, total: 3 })}</p>
 
   {#if passo === "tom"}
-    {@render escolha("primeirouso.tom_titulo", "primeirouso.tom_ajuda", opcoesDoTom)}
+    {@render escolha({ titulo: "primeirouso.tom_titulo", curto: "primeirouso.tom_curto", ajuda: "primeirouso.tom_ajuda" }, opcoesDoTom)}
     <div class="acoes">
       <button class="botao" id="hinario-agora-nao" onclick={fechar}>{t("hinario.aviso_agora_nao")}</button>
       <button class="botao primario" id="primeiro-uso-continuar" onclick={irParaVoz}>{t("primeirouso.continuar")}</button>
     </div>
   {:else if passo === "voz"}
-    {@render escolha("primeirouso.voz_titulo", "primeirouso.voz_ajuda", opcoesDaVoz)}
+    {@render escolha({ titulo: "primeirouso.voz_titulo", curto: "primeirouso.voz_curto", ajuda: "primeirouso.voz_ajuda" }, opcoesDaVoz)}
     <div class="acoes">
       <button class="botao" onclick={() => void irPara("tom")}>{t("primeirouso.voltar")}</button>
       <button class="botao primario" id="primeiro-uso-continuar" onclick={irParaBaixar}>{t("primeirouso.continuar")}</button>
@@ -135,6 +143,8 @@
   h2:focus { outline: none; }
   p { margin: 0 0 0.75rem; }
   .passo { margin-bottom: 0.25rem; }
+  .cab { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .cab p { margin: 0 0 0.75rem; }
   .opcoes { border: 0; margin: 0 0 0.75rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 0.5rem; max-height: 50vh; overflow-y: auto; }
   /* Duas colunas para a lista ficar mais baixa; com número ímpar de opções, a última ocupa a linha inteira (a legenda escondida não conta: por isso of-type). */
   .opcoes > :global(label.opcao:last-of-type:nth-of-type(odd)) { grid-column: 1 / -1; }
