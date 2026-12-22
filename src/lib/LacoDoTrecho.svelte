@@ -9,6 +9,7 @@
   import { i18n } from "#lib/i18n/index.svelte";
   import Icone from "./Icone.svelte";
   import Interruptor from "./Interruptor.svelte";
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import { abrirModal } from "./itemGravacaoEnvio.svelte";
   import Passo from "./Passo.svelte";
   import Segmentado from "./Segmentado.svelte";
@@ -198,7 +199,7 @@
               />
             </div>
             </div>
-            <p class="ajuda-subida">{t("audio.subida_ajuda")}</p>
+            <div class="ajuda-subida"><LinhaComInfo curto={t("audio.subida_ajuda_curto")} completo={t("audio.subida_ajuda")} id="{ids}-ajuda" /></div>
             <button type="button" class="botao fechar" onclick={() => dialogo?.close()}>{t("audio.subida_fechar")}</button>
           </dialog>
         {/if}

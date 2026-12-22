@@ -3,6 +3,7 @@
   import { salvarInstrumento } from "./afinadorInstrumento";
   import { DESLOCAMENTO_ESCRITO, deslocamentoDaTonalidade, notaEscrita, tonalidadeDoDeslocamento, type Transposicao } from "./afinadorTransposicao";
   import { i18n } from "./i18n/index.svelte";
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import { nomeDaNota, nomeDaNotaPorExtenso } from "./notacao";
   import { notacao } from "./notacao.svelte";
   import { nomeDaMidi } from "./rotulosDaNota";
@@ -21,7 +22,7 @@
   const nomeDaLista = $derived(Object.entries(DESLOCAMENTO_ESCRITO).find(([, d]) => d === instrumento)?.[0]);
   const instrumentosDoTom = $derived(nomeDaLista ? t(`afinador.lista_${nomeDaLista}` as "afinador.lista_fa").split("|") : []);
   /** Uma nota de exemplo (o Dó central, que soa) e a que o instrumento lê no lugar dela, com a oitava. */
-  const exemplo = $derived(t("afinador.le", { tom: nomeDoTom(tom), soa: nomeDaMidi(60), le: nomeDaMidi(notaEscrita(60, instrumento)) }));
+  const exemplo = (chave: "afinador.le" | "afinador.le_curto") => t(chave, { tom: nomeDoTom(tom), soa: nomeDaMidi(60), le: nomeDaMidi(notaEscrita(60, instrumento)) });
 
   function escolher(deslocamento: Transposicao) {
     instrumento = deslocamento;
@@ -47,7 +48,7 @@
       </label>
     {/each}
   </div>
-  <p class="meta le" aria-live="polite">{exemplo}</p>
+  <div class="le" aria-live="polite"><LinhaComInfo curto={exemplo("afinador.le_curto")} completo={exemplo("afinador.le")} id="afinador-le-ajuda" /></div>
   {#if instrumentosDoTom.length > 0}
   <ul class="lista-instrumentos" aria-label={t("afinador.neste_tom")}>
     {#each instrumentosDoTom as item (item)}
