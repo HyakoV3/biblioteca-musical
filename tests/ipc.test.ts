@@ -19,11 +19,12 @@ const camel = (s: string) => s.replace(/_([a-z])/g, (_, c: string) => c.toUpperC
 // Do lado do Rust: nome do comando → parâmetros (sem os que o Tauri injeta: AppHandle, Window, State...).
 function comandosDoRust(): Map<string, string[]> {
   const lib = ler("src-tauri/src/lib.rs");
-  const registrados = (/generate_handler!\[([^\]]*)\]/.exec(lib)?.[1] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const fontes = `${lib}\n${ler("src-tauri/src/extras.rs")}`; // os comandos dos pacotes extras moram em extras.rs (`extras::nome` no generate_handler!)
+  const registrados = (/generate_handler!\[([^\]]*)\]/.exec(lib)?.[1] ?? "").split(",").map((s) => s.trim().split("::").pop()!).filter(Boolean);
   const mapa = new Map<string, string[]>();
   for (const nome of registrados) {
-    const m = new RegExp(`#\\[tauri::command\\]\\s*(?:pub\\s+)?(?:async\\s+)?fn\\s+${nome}\\s*\\(([^)]*)\\)`).exec(lib);
-    expect(m, `o comando ${nome} está no generate_handler! mas não tem #[tauri::command] em lib.rs`).not.toBeNull();
+    const m = new RegExp(`#\\[tauri::command\\]\\s*(?:pub\\s+)?(?:async\\s+)?fn\\s+${nome}\\s*\\(([^)]*)\\)`).exec(fontes);
+    expect(m, `o comando ${nome} está no generate_handler! mas não tem #[tauri::command] em lib.rs nem em extras.rs`).not.toBeNull();
     const params = (m?.[1] ?? "")
       .split(",")
       .map((p) => p.trim())

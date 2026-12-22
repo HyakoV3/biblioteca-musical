@@ -6,11 +6,11 @@ mod extras;
 mod incluso;
 mod leitura;
 mod limpeza;
+pub mod pacotes_extras;
+pub mod pacotes_instalados;
 mod tipos;
 mod tranca;
 
-#[cfg(test)]
-pub use creditos::Risco;
 #[cfg(test)]
 pub use extras::*;
 use incluso::dir_instalado;
@@ -142,5 +142,7 @@ mod testes_disco;
 mod testes_extras;
 #[cfg(test)]
 mod testes_leitura;
+#[cfg(test)]
+mod testes_pacotes_extras;
 #[cfg(test)]
 mod testes_vozes;

@@ -1,4 +1,5 @@
 mod exemplo;
+mod extras;
 mod hinario;
 mod pacote;
 mod svg;
@@ -6,7 +7,7 @@ mod svg;
 use std::path::PathBuf;
 use tauri::Manager;
 
-fn pasta_conteudo(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+pub(crate) fn pasta_conteudo(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     app.path()
         .app_data_dir()
         .map(|d| d.join("content"))
@@ -22,7 +23,7 @@ async fn carregar_hinario(app: tauri::AppHandle) -> Result<hinario::Pacote, Stri
 /// Valida e importa o conteúdo de um `hinario.json` escolhido pelo usuário.
 #[tauri::command]
 async fn importar_hinario(app: tauri::AppHandle, json: String) -> Result<hinario::Pacote, String> {
-    hinario::importar(&pasta_conteudo(&app)?, &json)
+    hinario::pacotes_extras::importar_principal(&pasta_conteudo(&app)?, &json)
 }
 
 /// O andamento da instalação das partituras, que o Rust manda à interface por um canal: `feito` de `total` partituras tratadas.
@@ -38,6 +39,8 @@ struct ProgressoInstalacao {
 struct PedidoImportacao {
     zip: String,
     tom: String,
+    #[serde(default)]
+    pacote: Option<String>, // o pacote extra a que as partituras pertencem (pasta dele, tom Dó); sem ele, o hinário principal
     ao_progresso: tauri::ipc::JavaScriptChannelId,
 }
 
@@ -52,9 +55,11 @@ async fn importar_partituras(
     let dir = pasta_conteudo(janela.app_handle())?;
     let ao_progresso: tauri::ipc::Channel<ProgressoInstalacao> =
         pedido.ao_progresso.channel_on(janela.clone());
+    let (pasta, tom) =
+        extras::destino_das_partituras(&dir, (pedido.pacote.as_deref(), &pedido.tom))?;
     let destino = pacote::Destino {
-        dir: &dir,
-        tom: &pedido.tom,
+        dir: &pasta,
+        tom: &tom,
     };
     pacote::importar_base64_progresso((destino, &pedido.zip), &mut |feito, total| {
         // Se a interface já não escuta, o aviso se perde sem problema: a importação segue.
@@ -74,17 +79,25 @@ struct PedidoLeitura {
     numero: u32,
     paisagem: bool,
     tom: String,
+    #[serde(default)]
+    pacote: Option<String>, // o pacote extra de onde ler (pasta dele, tom Dó); sem ele, o hinário principal ou o exemplo
 }
 
 /// O SVG da partitura do hino `numero` (já conferido pela limpeza de `svg.rs`), na versão para a tela: `paisagem` pede a larga.
 #[tauri::command]
 async fn ler_partitura(app: tauri::AppHandle, pedido: PedidoLeitura) -> Result<String, String> {
     let dir = pasta_conteudo(&app)?;
+    let (pasta, tom) =
+        extras::destino_das_partituras(&dir, (pedido.pacote.as_deref(), &pedido.tom))?;
     let destino = pacote::Destino {
-        dir: &dir,
-        tom: &pedido.tom,
+        dir: &pasta,
+        tom: &tom,
     };
-    exemplo::ler_partitura_do_app(destino, (pedido.numero, pedido.paisagem))
+    let hino = (pedido.numero, pedido.paisagem);
+    match pedido.pacote {
+        Some(_) => pacote::ler_partitura(destino, hino),
+        None => exemplo::ler_partitura_do_app(destino, hino),
+    }
 }
 
 /// Apaga o conteúdo importado e volta ao pacote de exemplo.
@@ -122,6 +135,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             carregar_hinario,
             importar_hinario,
+            extras::listar_pacotes_extras,
+            extras::importar_pacote_extra,
+            extras::remover_pacote_extra,
             importar_partituras,
             remover_partituras,
             ler_partitura,
