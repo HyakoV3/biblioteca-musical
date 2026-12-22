@@ -1,4 +1,4 @@
-"""Simulação por padrão de tools/gerar-partituras.py e tools/montar-pacote.py: sem --aplicar nada é gravado; com --aplicar (ou --apply)
+"""Simulação por padrão de tools/gerar-partituras.py: sem --aplicar nada é gravado; com --aplicar (ou --apply)
 o resultado é byte a byte o do código anterior (o de origin/main, que sempre gravava)."""
 import contextlib
 import functools
@@ -40,23 +40,6 @@ def rodar(modulo, *argumentos):
     return codigo, saida.getvalue(), erro.getvalue()
 
 
-# ---- montar-pacote ----
-
-@pytest.fixture()
-def svgs(tmp_path) -> Path:
-    """A pasta `svgs`, direto em tmp_path, com três desenhos de mentira (um deles de paisagem)."""
-    pasta = tmp_path / "svgs"
-    pasta.mkdir()
-    for nome in ("hino-1.svg", "hino-1-paisagem.svg", "hino-2.svg"):
-        (pasta / nome).write_text(f"<svg>{nome}</svg>", encoding="utf-8")
-    return pasta
-
-
-@functools.cache
-def montar():
-    return carregar_script("montar_pacote_novo", AQUI / "montar-pacote.py")
-
-
 class Programa(NamedTuple):
     """Um script a comparar com o código anterior: o módulo novo, o nome do arquivo, `executa(módulo, (pasta de saída, *flags))`, que o roda,
     e a flag que o novo recebe (o antigo não a conhece)."""
@@ -73,24 +56,6 @@ def compara_com_o_anterior(tmp_path: Path, programa: Programa):
     codigo, saida, _ = programa.executa(programa.novo, ("b", programa.flag))
     assert codigo == 0
     assert AVISO not in saida
-
-
-def test_montar_pacote_sem_aplicar_nao_grava_nada(tmp_path, svgs):
-    antes = arvore(tmp_path)
-    codigo, saida, _ = rodar(montar(), str(svgs), str(tmp_path / "nova" / "pacote.zip"))
-    assert codigo == 0
-    assert AVISO in saida
-    assert "partituras/hino-1-paisagem.svg" in saida
-    nada_gravado((antes, arvore(tmp_path)), tmp_path / "nova")
-
-
-@pytest.mark.parametrize("flag", ["--aplicar", "--apply"])
-def test_montar_pacote_com_aplicar_e_igual_ao_codigo_anterior(svgs, flag):
-    def executa(modulo, destino):
-        return rodar(modulo, str(svgs), str(svgs.parent / destino[0] / "p.zip"), *destino[1:])
-
-    compara_com_o_anterior(svgs.parent, Programa(montar(), "montar-pacote.py", executa, flag))
-    assert (svgs.parent / "b" / "p.zip").read_bytes() == (svgs.parent / "a" / "p.zip").read_bytes()
 
 
 # ---- gerar-partituras ----

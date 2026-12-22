@@ -25,7 +25,7 @@ Um build pode, se preciso, levar um `hinario.json` **dentro do binário** (o his
   Sem a variável, o app não leva conteúdo nenhum além do pacote de exemplo (5 hinos de domínio público, com partituras).
 - Na primeira abertura, o app grava esse conteúdo como se a pessoa o tivesse instalado (`hinario::semear`).
   Ela pode removê-lo em **Ajustes**. **Desde o 060 os APKs de teste saem SEM o hinário embutido** (sem `BM_PACOTE`): o hinário é
-  baixado pelo app, de uma pasta própria do servidor ([`pacote-do-hinario.md`](pacote-do-hinario.md)).
+  baixado pelo app, de uma pasta própria do servidor ([`pacotes.md`](pacotes.md)).
 - Uma versão nova do APK com **conteúdo diferente** o substitui. Quem importou um hinário próprio **antes** de existir
   conteúdo embutido não perde o seu (só é sobrescrito por uma atualização posterior com conteúdo novo).
 
@@ -119,7 +119,7 @@ unzip -p BibliotecaMusical-teste-$C.zip BibliotecaMusical-teste.apk | sha256sum 
 rm BibliotecaMusical-teste.apk BibliotecaMusical-teste.apk.idsig     # o apksigner deixa um .idsig ao lado
 ```
 
-Os zips (e os pacotes de sons, `docs/pacote-de-sons.md`) vão **direto para a pasta de entrega**, a pedido do
+Os zips (e os pacotes de sons, `docs/pacotes.md`) vão **direto para a pasta de entrega**, a pedido do
 responsável (antes iam para `~/Downloads`, e ele os movia para lá).
 
 > **Nextcloud (2026-11-24):** ficou fora do ar em 2026-11-23, e os zips daquele dia foram entregues numa pasta local; ele voltou e os zips estão de novo em `~/Nextcloud/08.4#Compartilha/BibliotecaMusical/` (os 5 mais recentes na pasta, o resto em `archive/`).

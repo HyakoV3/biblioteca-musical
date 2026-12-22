@@ -17,7 +17,7 @@ This repository contains **code only**.
 - **Exception:** the **5 public-domain hymns** of the example package (`src-tauri/exemplo/`), with the provenance of each one in [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md) and the [package guide, in Portuguese](docs/pacote-de-exemplo.md).
 - **Outside the repository:** no other real hymn is here. Lyrics, scores and audio stay outside Git (in the ignored `content/` folder) and may only be distributed with permission from whoever holds the rights. The transcriber's, Enéias Ramos, is recorded in [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md); the permission of the authors of the lyrics and music, and of the edition, is not.
 - **Outside the app:** the hymnal and the scores are not inside it. The user downloads them once in Settings (the first launch offers the hymnal download) and they stay on the device.
-- **Verification:** the download is checked by size and SHA-256, with a progress bar (90% for the download, the rest for the check and the installation). The packages carry the SHA-256 in their name (`hinario-<sha8>.json`, `partituras-<sha8>.zip`); see [`docs/pacote-do-hinario.md`](docs/pacote-do-hinario.md) and [`docs/pacote-de-partituras.md`](docs/pacote-de-partituras.md).
+- **Verification:** the download is checked by size and SHA-256, with a progress bar (90% for the download, the rest for the check and the installation). The packages carry the SHA-256 in their name (`hinario-<sha8>.json`, `partituras-<sha8>.zip`); see [`docs/pacotes.md`](docs/pacotes.md) and [`docs/pacotes.md`](docs/pacotes.md).
 - **Tests:** the files in `tools/mscx2json/tests/fixtures/` are **fictional**.
 - **Data format:** [`docs/FORMATO.md`](docs/FORMATO.md).
 
@@ -29,14 +29,14 @@ The code was written from scratch: no code or file from other apps was copied.
 - **Read:** lyrics with karaoke and the score with the measure that is sounding highlighted (the score is optional, downloaded in Settings).
 - **Search:** by number, title, authorship, verse or key, with the **Continue where you left off** shortcut.
 - **Practice:** tuner (gives the pitch and tells you the note you play, in your instrument's key), metronome and recorder, all of which keep going with the screen locked.
-- **Sound:** synthesized on the device by default, with an optional pack of recorded instruments and audio output control ([`docs/pacote-de-sons.md`](docs/pacote-de-sons.md), [`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
+- **Sound:** synthesized on the device by default, with an optional pack of recorded instruments and audio output control ([`docs/pacotes.md`](docs/pacotes.md), [`docs/saida-de-audio.md`](docs/saida-de-audio.md)).
 - **For everyone:** light, dark and high-contrast modes, in Portuguese, Spanish and English, with 44 px touch targets ([`docs/design-tokens.md`](docs/design-tokens.md), [`docs/TRADUCOES.md`](docs/TRADUCOES.md)).
 
 All the details are in [`docs/funcionalidades.md`](docs/funcionalidades.md) (in Portuguese).
 
 ## Score converter
 
-`tools/mscx2json` (Rust) converts MuseScore files (`.mscx`) into the app's format (`hinario.json`). Whoever uses their own content does the conversion on their machine and publishes the file for the app to download (see [`docs/pacote-do-hinario.md`](docs/pacote-do-hinario.md)).
+`tools/mscx2json` (Rust) converts MuseScore files (`.mscx`) into the app's format (`hinario.json`). Whoever uses their own content does the conversion on their machine and publishes the file for the app to download (see [`docs/pacotes.md`](docs/pacotes.md)).
 
 ## Roadmap
 

@@ -77,7 +77,7 @@ Fica para depois: fixar por SHA as actions dos workflows do Claude e dar o escop
 
 ## Conteúdo
 
-Os APKs do GitHub saem **só com o pacote de exemplo embutido** (5 hinos de domínio público, ver [`pacote-de-exemplo.md`](pacote-de-exemplo.md)), nunca com o hinário real (o `BM_PACOTE` nunca entra no CI): o repositório é público e o conteúdo é de terceiros. Depois de instalar, o hinário e as partituras são **baixados pelo app** (ver `docs/pacote-do-hinario.md`). O AAB da Play Store tem teto de 200 MB (a `v0.3.42-rc42` tem o APK, arm64 e armv7, com 18.261.111 bytes e o AAB com 11.303.745; na `v0.3.9-rc10`, só arm64, eram 11.958.353 e 7.074.619).
+Os APKs do GitHub saem **só com o pacote de exemplo embutido** (5 hinos de domínio público, ver [`pacote-de-exemplo.md`](pacote-de-exemplo.md)), nunca com o hinário real (o `BM_PACOTE` nunca entra no CI): o repositório é público e o conteúdo é de terceiros. Depois de instalar, o hinário e as partituras são **baixados pelo app** (ver `docs/pacotes.md`). O AAB da Play Store tem teto de 200 MB (a `v0.3.42-rc42` tem o APK, arm64 e armv7, com 18.261.111 bytes e o AAB com 11.303.745; na `v0.3.9-rc10`, só arm64, eram 11.958.353 e 7.074.619).
 
 ## O que a assinatura muda para quem testa
 

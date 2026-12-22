@@ -67,10 +67,10 @@ sai sempre, com ou sem a variável (ver [`docs/release-e-apk-no-github.md`](docs
   O que é feito em `roadmap-pendencias.md` (itens `[x]`) sai de lá e vai para o arquivo certo de `docs/implementadas/` (`operacao.md`, `releases.md` ou `hinario.md`): em `roadmap-pendencias.md` ficam só os itens abertos.
   **Limpeza periódica de `docs/`:** documento de ideia, fase ou roadmap já concluído (ex.: `ideia-*.md` totalmente implementado) é movido para
   `docs/archive/`, sem alterar o texto, e entra no sumário `docs/implementadas/ideias.md` com o link novo (e os links que apontavam para ele são corrigidos).
-- **Pacotes baixáveis:** se mexer no formato do hinário, nas partituras ou nos sons, siga [`docs/pacote-do-hinario.md`](docs/pacote-do-hinario.md),
-  [`docs/pacote-de-partituras.md`](docs/pacote-de-partituras.md) e [`docs/pacote-de-sons.md`](docs/pacote-de-sons.md). No hinário e nas partituras, um pacote **publicado
+- **Pacotes baixáveis:** se mexer no formato do hinário, nas partituras ou nos sons, siga [`docs/pacotes.md`](docs/pacotes.md),
+  [`docs/pacotes.md`](docs/pacotes.md) e [`docs/pacotes.md`](docs/pacotes.md). No hinário e nas partituras, um pacote **publicado
   nunca muda de conteúdo**: sobe-se um arquivo com nome novo (o nome leva o início do SHA-256) e refaz-se o manifesto. Os sons gravados seguem a
-  regra de [`docs/pacote-de-sons.md`](docs/pacote-de-sons.md) (nomes fixos por instrumento). Antes de colocar um arquivo numa pasta de link do
+  regra de [`docs/pacotes.md`](docs/pacotes.md) (nomes fixos por instrumento). Antes de colocar um arquivo numa pasta de link do
   servidor, confira que o zip da pasta fica abaixo do teto de download do app (ver [`docs/roadmap-pendencias.md`](docs/roadmap-pendencias.md), seção 8).
 
 ## Revisão

@@ -20,7 +20,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-04** | Tamanho e alinhamento da letra | feita, a ver no celular | `src/lib/leitura.ts`, aba Letra, PR #18 |
 | **I-05** | Arquivo de correções para a letra | feita, a usar nos hinos reais | [`../correcoes-da-letra.md`](../correcoes-da-letra.md), `tools/mscx2json/src/correcoes.rs`, `tools/mscx2json/README.md` |
 | **I-06** | Modo de baixa visão (preto sobre amarelo bem claro) | feita, a ver no celular e com quem tem baixa visão | [`../design-tokens.md`](../design-tokens.md), `src/lib/tema.css`, `tools/contraste.py`, `tests/estilos.test.ts` |
-| **I-07** | Sons de instrumentos mais realistas | feita (pacote opcional) | [`../pacote-de-sons.md`](../pacote-de-sons.md), [`../licencas-de-terceiros.md`](../licencas-de-terceiros.md), PRs #10, #11, #16 |
+| **I-07** | Sons de instrumentos mais realistas | feita (pacote opcional) | [`../pacotes.md`](../pacotes.md), [`../licencas-de-terceiros.md`](../licencas-de-terceiros.md), PRs #10, #11, #16 |
 | **I-09** | Mostrar em que parte do hino se está | feita, a ver no aparelho | `src/lib/Player.svelte`, `src/lib/vezes.ts` |
 | **I-10** | Trocar instrumento, andamento e tom na pausa | feita, a ver no aparelho | `src/lib/reproducao.svelte.ts`, `src/lib/sintetizador.ts` |
 | **I-11** | Ícones em SVG local | feita | `src/lib/Icone.svelte`, `src/lib/icones.json`, `tools/gerar-icones.mjs` |
@@ -28,7 +28,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-14** | Estilo de cor Marinho e ouro | feita, a ver no celular | [`../design-tokens.md`](../design-tokens.md), `src/lib/tema.css`, PR #4 |
 | **I-15** | Timbres sintetizados mais parecidos | feita, aprovada de ouvido em parte | `src/lib/timbres.ts`, `tools/analisar-timbres.py`, PRs #2, #6, #7 |
 | **I-21** | Slider do miniplayer em cima (embaixo, confundia com as abas) | feita, a ver no celular | `src/lib/Miniplayer.svelte`, `tests/e2e/karaoke.mjs`, PR #27 |
-| **I-08** | Partitura no hino (aba Partitura, pacotes de partituras) | feita e testada no celular (pacotes 003 a 005) | [`../pacote-de-partituras.md`](../pacote-de-partituras.md), [`../FORMATO.md`](../FORMATO.md), `tools/gerar-partituras.py`, `tools/montar-pacote.py`, `src-tauri/src/svg.rs`, `src/lib/Partitura.svelte` |
+| **I-08** | Partitura no hino (aba Partitura, pacotes de partituras) | feita e testada no celular (pacotes 003 a 005) | [`../pacotes.md`](../pacotes.md), [`../FORMATO.md`](../FORMATO.md), `tools/gerar-partituras.py`, `tools/montar-pacote.py`, `src-tauri/src/svg.rs`, `src/lib/Partitura.svelte` |
 | **I-12 (fase B)** | Karaokê na partitura: o compasso que toca | feita e testada no celular | [`../FORMATO.md`](../FORMATO.md) (`compassos`), `src/lib/compassos.ts`, `src/lib/Partitura.svelte`, PRs #52 e #54 |
 | **I-13** | Afinador, etapa 1 (dar o tom) | feita; **a etapa 2 (ouvir e medir) segue aberta na I-32** | `src/lib/Afinador.svelte`, `src/lib/afinador.ts`, `src/lib/contagem.ts`, [`../FORMATO.md`](../FORMATO.md) (tonalidade), PRs #66 e #67 |
 | **I-19** | Organizar como os hinos aparecem na letra | feita; faltam o negrito (I-33) e 4 hinos | [`../FORMATO.md`](../FORMATO.md), `tools/mscx2json/README.md`, `src/lib/letra.ts`, PRs #92 e #96 |
@@ -37,7 +37,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-26** | Karaokê na partitura por nota | feita e testada no celular (APK 044 e 045) | [`../FORMATO.md`](../FORMATO.md) ("Notas na partitura"), `src/lib/notas.ts`, `src/lib/Partitura.svelte`, `tools/gerar-partituras.py`, `tests/e2e/karaoke.mjs`, PRs #82, #86, #88 a #95 |
 | **I-28** | Abas na tela inicial (Hinos, Afinador, Gravador) | feita | `src/lib/Abas.svelte`, `src/routes/+page.svelte` |
 | **I-29** | Filtro de ruído no Gravador | feita e testada no aparelho; a intensidade foi feita na I-51 | `src/lib/RuidoGravador.svelte`, `src/lib/filtroDeRuido.ts`, `src/lib/filtroNeuralNoGravador.ts`, PRs #189 e #193 |
-| **I-31** | Servir hinário e partituras pelo GitHub | feita dentro da I-34; o nginx de reserva não foi feito | [`../pacote-do-hinario.md`](../pacote-do-hinario.md), `src-tauri/capabilities/default.json`, PRs #156, #158 e #163 |
+| **I-31** | Servir hinário e partituras pelo GitHub | feita dentro da I-34; o nginx de reserva não foi feito | [`../pacotes.md`](../pacotes.md), `src-tauri/capabilities/default.json`, PRs #156, #158 e #163 |
 | **I-32 e I-35** | Afinador que ouve e diz a nota | feita; calibrar no aparelho | [`archive/ideia-detectar-nota-tocada.md`](../archive/ideia-detectar-nota-tocada.md), `src/lib/QualNota.svelte`, `src/lib/detector.ts`, PRs #172, #180 e #188 |
 | **I-37** | Busca inteligente | feita, a testar no aparelho | [`archive/ideia-busca-inteligente.md`](../archive/ideia-busca-inteligente.md), `src/lib/busca-*.ts`, PR #177 |
 | **I-38** | Gravar com contexto | feita | [`archive/ideia-gravacao-com-contexto.md`](../archive/ideia-gravacao-com-contexto.md), `src/lib/contexto.ts`, PRs #180 e #233 |
@@ -48,9 +48,9 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 | **I-47** | Controles de mídia na notificação (miniplayer fora do app) | feita (anterior/seguinte, metrônomo e fone na PR desta etapa); a ver no aparelho | [`archive/ideias-implementadas.md`](../archive/ideias-implementadas.md), `src/lib/midiaVizinhos.ts`, `src/lib/alternarMidia.ts`, `src-tauri/gen/android/.../NotificacaoServico.kt`, `SessaoDeMidia.kt`, `EstadoDaMidia.kt` |
 | **I-48** | Registrar o filtro de ruído que valeu na gravação | feita (PR #465) | `src/lib/gravacoes-registros.ts` (`MetaGravacao.filtro`, `SessaoAberta.filtro`), `src/lib/gravacaoEmCurso.svelte.ts`, `src/lib/contexto-texto.ts` (`linhaDoFiltro`, `textoDoEnvio`), `src/lib/ItemGravacao.svelte`, `tests/contexto.test.ts`, `tests/gravacaoEmCurso.test.ts` |
 | **I-49** | Troca rápida entre o hino e o Gravador | feita (fases B e D, botão flutuante arrastável) | `src/lib/BotaoTroca.svelte`, `src/lib/lugarDoHino.svelte.ts`, `src/lib/GravarComHino.svelte`, PRs #304, #305, #307 e #308 |
-| **I-53 e I-54** | Partituras por instrumento, escolha múltipla e aviso de atualização | feita (rc19 a rc23) | [`archive/ideia-partituras-por-instrumento.md`](../archive/ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](../pacote-de-partituras.md), `src/lib/partituras/`, PRs #341 e #344 |
+| **I-53 e I-54** | Partituras por instrumento, escolha múltipla e aviso de atualização | feita (rc19 a rc23) | [`archive/ideia-partituras-por-instrumento.md`](../archive/ideia-partituras-por-instrumento.md), [`../pacotes.md`](../pacotes.md), `src/lib/partituras/`, PRs #341 e #344 |
 | **I-55** | Site em bibliotecamusical.app | feita e no ar | repositório `HyakoV3/biblioteca-musical-landingpage`, PR #366 (Sobre) |
-| **I-34** | Distribuição pelo GitHub: release do app por tag e pacotes em Releases | feita (o responsável deu por implementada em 2026-12-02); o que sobrou está em Pendente | [`release-e-apk-no-github.md`](../release-e-apk-no-github.md), [`pacote-do-hinario.md`](../pacote-do-hinario.md), [`pacote-de-partituras.md`](../pacote-de-partituras.md), [`pacote-de-sons.md`](../pacote-de-sons.md), `.github/workflows/release.yml`, `src-tauri/capabilities/default.json`, PRs #135, #156, #158, #163 |
+| **I-34** | Distribuição pelo GitHub: release do app por tag e pacotes em Releases | feita (o responsável deu por implementada em 2026-12-02); o que sobrou está em Pendente | [`release-e-apk-no-github.md`](../release-e-apk-no-github.md), [`pacotes.md`](../pacotes.md), [`pacotes.md`](../pacotes.md), [`pacotes.md`](../pacotes.md), `.github/workflows/release.yml`, `src-tauri/capabilities/default.json`, PRs #135, #156, #158, #163 |
 | **I-56** | Rolagem proativa da partitura no karaokê (linha tocada no topo) | feita (PR #426); a ver no aparelho | `src/lib/rolagemPartitura.ts`, `src/lib/rolagemManual.ts`, `src/lib/Partitura.svelte`, `src/lib/partituraDestaque.ts`, `tests/rolagemPartitura.test.ts`, PRs #401 e #426 |
 | **I-57** | Diagnóstico de som: segunda etapa com um trecho do soprano captado pelo microfone | feita (PR #406); a calibrar e ver no aparelho | `src/lib/diagnosticoSom.ts`, `src/lib/diagnosticoSomTeste.ts`, `src/lib/diagnosticoRelatorio.ts`, `src/lib/DiagnosticoSom.svelte`, `src/lib/sintetizador.ts` (`fechar()` e `origens()`), PR #406 |
 | **I-58** | Diagnóstico de som, fase 2: o app grava a si mesmo e confere se o detector do Afinador reconhece a nota | feita (PR #460; várias notas: Lá3, Lá4, Lá5 e Lá6); a calibrar e ver no aparelho | `src/lib/diagnosticoLaco*.ts`, `src/lib/diagnosticoSomLaco.ts`, `src/lib/diagnosticoRelatorioLaco.ts`, `src/lib/sessaoDeAudio.ts`, `src/lib/DiagnosticoSom.svelte`, `tests/diagnosticoLaco.test.ts`, PR #460 |
@@ -102,11 +102,11 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
   conferência de SHA-256, armazenamento no aparelho (uso offline) e alternador Sintetizado | Gravado por voz. **O banco foi
   trocado depois do texto original:** de FluidR3_GM para **GeneralUser GS** (PR #11), com o ganho de cada instrumento
   recalculado para o mesmo nível médio no ouvido.
-- **Onde:** [`../pacote-de-sons.md`](../pacote-de-sons.md) (divisão, hospedagem, troca do banco, como gerar),
+- **Onde:** [`../pacotes.md`](../pacotes.md) (divisão, hospedagem, troca do banco, como gerar),
   [`../licencas-de-terceiros.md`](../licencas-de-terceiros.md), `src/lib/sons/`, `src/lib/realista.ts` (`ganho`),
   `tools/preparar-sons.py`, `tools/renderizar-banco.mjs`, `tools/montar-manifesto-sons.py`, `tools/analisar-timbres.py`
   (`--calibrar`), `tests/realista.test.ts`, `tests/sons-extrair.test.ts`. **PRs #9, #10, #11, #16.**
-- **Depois (2026-11-24, PR #156):** os sons gravados passaram a ser hospedados num GitHub Release (ver [`../pacote-de-sons.md`](../pacote-de-sons.md)). **Pendente:** flugelhorn e bombardino gravados (nenhum banco livre os tem); registrar o teste de
+- **Depois (2026-11-24, PR #156):** os sons gravados passaram a ser hospedados num GitHub Release (ver [`../pacotes.md`](../pacotes.md)). **Pendente:** flugelhorn e bombardino gravados (nenhum banco livre os tem); registrar o teste de
   baixar, instalar e remover.
 
 ## I-09 — Mostrar em que parte do hino se está
@@ -153,7 +153,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 - **O que virou:** uma aba **Partitura** nos hinos que têm partitura, com zoom, nos três temas, em duas versões do mesmo desenho (retrato e paisagem, que segue a tela). As partituras
   vêm num **pacote `.zip` à parte** (`partituras-NNN.zip`), baixado em Ajustes; o Rust confere e **limpa cada SVG** antes de mostrar. O gerador usa o MuseScore (`.mscx` para MusicXML) e o
   Verovio (MusicXML para SVG). Pacotes: 003 (5 hinos), 004 e 005 (os 480).
-- **Onde:** [`../pacote-de-partituras.md`](../pacote-de-partituras.md), [`../FORMATO.md`](../FORMATO.md), `tools/gerar-partituras.py`, `tools/montar-pacote.py`, `tools/montar-manifesto-partituras.py`, `src-tauri/src/svg.rs`,
+- **Onde:** [`../pacotes.md`](../pacotes.md), [`../FORMATO.md`](../FORMATO.md), `tools/gerar-partituras.py`, `tools/montar-pacote.py`, `tools/montar-manifesto-partituras.py`, `src-tauri/src/svg.rs`,
   `src/lib/Partitura.svelte`, `src/lib/partitura.ts`.
 - **Pendente:** o que falta está em [`../roadmap-pendencias.md`](../roadmap-pendencias.md), seção 7 (I-08).
 
@@ -209,7 +209,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 
 ## Pacotes: nome por SHA-256 e barra única
 - **O que virou:** os pacotes baixáveis levam os 8 primeiros caracteres do **SHA-256** no nome (`hinario-eca41c3f.json`, `partituras-fcb6ca0f.zip`) e os zips de APK, o **commit**; a barra de hinário, partituras e sons é uma só (90% o download, o resto conferir e instalar). Os pacotes antigos ficam em pastas `*-archive/` do servidor, fora do link (o link entrega a pasta inteira em zip e o app recusa acima de 100 MiB).
-- **Onde:** [`../pacote-do-hinario.md`](../pacote-do-hinario.md), [`../pacote-de-partituras.md`](../pacote-de-partituras.md), [`../apk-de-teste.md`](../apk-de-teste.md), `src/lib/pacote.ts`, `src/lib/LinhaPacote.svelte`. **PRs #135 e #137.**
+- **Onde:** [`../pacotes.md`](../pacotes.md), [`../pacotes.md`](../pacotes.md), [`../apk-de-teste.md`](../apk-de-teste.md), `src/lib/pacote.ts`, `src/lib/LinhaPacote.svelte`. **PRs #135 e #137.**
 - **Pendente:** progresso real da instalação (hoje são marcos fixos de 93% e 96%).
 
 ## Tela ligada no hino e aviso "Concordo"
@@ -248,8 +248,8 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 ## I-31 — Servir hinário e partituras pelo GitHub
 - **O que virou:** consolidada na I-34. Hinário, partituras e sons saem de Releases do repositório público
   `HyakoV3/biblioteca-musical-pacotes`, com URL por arquivo; o app só libera esse caminho e deixou de usar o File Browser.
-- **Onde:** [`../pacote-do-hinario.md`](../pacote-do-hinario.md), [`../pacote-de-partituras.md`](../pacote-de-partituras.md),
-  [`../pacote-de-sons.md`](../pacote-de-sons.md), `src-tauri/capabilities/default.json`, `src/lib/*/manifesto.json`. **PRs #156, #158 e #163.**
+- **Onde:** [`../pacotes.md`](../pacotes.md), [`../pacotes.md`](../pacotes.md),
+  [`../pacotes.md`](../pacotes.md), `src-tauri/capabilities/default.json`, `src/lib/*/manifesto.json`. **PRs #156, #158 e #163.**
 - **Pendente:** o nginx no Vidar (`bm.driit.co`) como reserva não foi feito (opcional); a cópia dos pacotes fora do GitHub.
 
 ## I-32 e I-35 — Afinador: ouvir e dizer a nota
@@ -316,7 +316,7 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
   `biblioteca-musical-pacotes`. Em Ajustes, um resumo com chevron abre a lista com interruptores e um botão único que baixa e atualiza.
   Na aba Partitura, botões trocam o instrumento sem sair do hino. O app guarda o SHA-256 instalado de cada tom e avisa "Atualização
   disponível" quando o manifesto embutido traz outro.
-- **Onde:** [`archive/ideia-partituras-por-instrumento.md`](../archive/ideia-partituras-por-instrumento.md), [`../pacote-de-partituras.md`](../pacote-de-partituras.md),
+- **Onde:** [`archive/ideia-partituras-por-instrumento.md`](../archive/ideia-partituras-por-instrumento.md), [`../pacotes.md`](../pacotes.md),
   `src/lib/partituras/` (`manifesto.json`, `versoes.svelte.ts`, `escolha.svelte.ts`, `armaduras.json`), `tests/partituras-atualizacao.test.ts`,
   `tests/escolha-do-tom.test.ts`. **PRs #341, #344, #347, #355, #358 e #362.**
 - **Depois (PR #583, rc40):** a pasta de preparo órfã de um tom (`partituras/<tom>.novo`, sobra de uma instalação interrompida) é varrida ao carregar o hinário (`varrer_preparos` em `src-tauri/src/pacote/instalacao.rs`, só com a tranca do conteúdo livre).
@@ -330,13 +330,13 @@ descrito** (documentos, código, testes e PRs). Ele não repete esses detalhes.
 
 ## I-34 — Distribuição pelo GitHub: APK e pacotes
 - **O que virou:** o app sai por **tag** `v*` (`release.yml`: APK e AAB assinados com a chave própria, `SHA256SUMS`, conferência de certificado, permissões, 16 KB, arm64 e armv7, pré-lançamento automático para `-rcN`; 29 pré-lançamentos, de `v0.3.0-rc1` a `v0.3.29-rc29`). Sons, hinário e as partituras dos 7 tons saem de Releases do repositório público `HyakoV3/biblioteca-musical-pacotes`, com URL por arquivo e nome pelo SHA-256; o app só libera esse caminho e deixou de usar o File Browser. O envio à Play Store está escrito no workflow (só em tag final). O iOS compila para o simulador no CI (fase A, #385).
-- **Onde:** [`release-e-apk-no-github.md`](../release-e-apk-no-github.md), [`pacote-do-hinario.md`](../pacote-do-hinario.md), [`pacote-de-partituras.md`](../pacote-de-partituras.md), [`pacote-de-sons.md`](../pacote-de-sons.md), `.github/workflows/release.yml`, `.github/workflows/ios-pr.yml`, `src-tauri/capabilities/default.json`. **PRs #135, #156, #158, #163 e #385.**
+- **Onde:** [`release-e-apk-no-github.md`](../release-e-apk-no-github.md), [`pacotes.md`](../pacotes.md), [`pacotes.md`](../pacotes.md), [`pacotes.md`](../pacotes.md), `.github/workflows/release.yml`, `.github/workflows/ios-pr.yml`, `src-tauri/capabilities/default.json`. **PRs #135, #156, #158, #163 e #385.**
 - **Pendente:** o que falta está em [`../roadmap-pendencias.md`](../roadmap-pendencias.md), seção 7 (I-31 e I-34).
 
 
 ## I-25 — Verificar atualização dos pacotes ao abrir o app
 - **O que virou:** o app lê, ao abrir (no máximo uma vez por dia, com 8 s de limite e em silêncio se falhar), o `indice.json` do release `indice` do repositório de pacotes. Ele traz o mesmo desenho dos três manifestos (hinário, partituras por tom, sons) e **vale no lugar do manifesto embutido**: um pacote novo chega **sem APK novo**. O embutido é o plano B (sem internet, sem índice ou índice inválido); o último índice bom fica guardado no aparelho. Cada parte é validada (endereço só do release de pacotes, tamanho, SHA-256, tom conhecido, sons só com os mesmos instrumentos; `appMinimo` faz um app antigo ignorar o índice) e a parte ruim é descartada sozinha. O hinário ganhou o aviso "Atualização disponível" e o botão **Atualizar** (também nos sons; nas partituras já havia, da I-54). Nada baixa sozinho; a consulta não leva identificador nem a versão do app; o texto de privacidade do Sobre diz isso.
-- **Onde:** [`pacote-do-hinario.md`](../pacote-do-hinario.md) (seção "Índice remoto"), `src/lib/indice/` (`indice.ts`, `indice.svelte.ts`), `src/lib/hinario/versao.svelte.ts`, `src/lib/hinario/hinario.svelte.ts`, `src/lib/partituras/loja.svelte.ts`, `src/lib/sons/pacotes.svelte.ts`, `src/lib/LinhaPacote.svelte`, `tools/montar-indice.py`, `tests/indice.test.ts`, `tools/test_montar_indice.py`.
+- **Onde:** [`pacotes.md`](../pacotes.md) (seção "Índice remoto"), `src/lib/indice/` (`indice.ts`, `indice.svelte.ts`), `src/lib/hinario/versao.svelte.ts`, `src/lib/hinario/hinario.svelte.ts`, `src/lib/partituras/loja.svelte.ts`, `src/lib/sons/pacotes.svelte.ts`, `src/lib/LinhaPacote.svelte`, `tools/montar-indice.py`, `tests/indice.test.ts`, `tools/test_montar_indice.py`.
 - **Decisões:** só HTTPS e SHA-256 (sem assinar o índice: ele mora no mesmo repositório dos pacotes e o app só aceita endereços desse repositório); sem aviso de dados móveis (o app mostra o tamanho no botão); sem interruptor para desligar a consulta (uma por dia, sem dado do usuário); o mesmo endereço do escopo de rede (`releases/download/*`), então `capabilities/default.json` não mudou.
 - **Pendente:** ver a seção 7 de [`roadmap-pendencias.md`](../roadmap-pendencias.md) (publicar o release `indice`).
 

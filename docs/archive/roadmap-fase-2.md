@@ -57,10 +57,10 @@ Objetivo: tirar os atritos que já apareceram e os que os músicos apontarem.
       smplr já lê (sem carregador novo), mais `manifesto.json` com o SHA-256 de cada um. Medido: **órgão de tirantes
       1,64 MB** (era 2,55); os outros 1,93 a 1,95 MB; os cinco juntos 9,4 MB. Saída em `dist-sons/` (fora do Git).
 - [x] Ajustes, "Sons gravados": lista com tamanhos, baixar, remover; armazenamento no app, uso offline; alternador
-      Sintetizado | Gravado por voz (`docs/pacote-de-sons.md`). **Testado em aparelho pelo responsável** (zips 004 a 012).
+      Sintetizado | Gravado por voz (`docs/pacotes.md`). **Testado em aparelho pelo responsável** (zips 004 a 012).
 - [ ] Hospedar os arquivos nós mesmos (depende de o repositório ser público) e carregar do armazenamento do app.
 - [x] **Troca do banco dos gravados: FluidR3 → GeneralUser GS** (decisão do responsável após comparar os 16 de ouvido), com
-      os ganhos recalculados para o mesmo nível médio. Ver `docs/pacote-de-sons.md`. O pacote novo está no servidor desde 2026-11-15
+      os ganhos recalculados para o mesmo nível médio. Ver `docs/pacotes.md`. O pacote novo está no servidor desde 2026-11-15
       (pasta `BibliotecaMusicalSons/` do File Browser, que se chamava `BibliotecaMusical/` até 2026-11-16) e vale do APK 010 em diante (`docs/apk-de-teste.md`).
 - [x] Créditos e licenças: card fechado em Ajustes (GeneralUser GS com a licença do autor na íntegra, smplr, ícones, fflate,
       Svelte e Tauri), com o texto de cada licença. O FluidR3 saiu do card em 2026-11-15 (nenhuma amostra dele está no app);
@@ -84,7 +84,7 @@ sem estalos; a licença de cada som está registrada; e o app base não cresceu.
       [`roadmap-implementadas.md`](../roadmap-implementadas.md), I-08. **A aba está na PR 3.**
 - [x] Pacote de **vários arquivos** (`.zip`) na importação, no lugar do JSON único (limite atual de 20 MB). **Feito (PR 2):
       `hinario.json` + `partituras/hino-N.svg`, com limpeza do SVG, nomes exatos e limites. Depois (2026-11-16) o zip passou a ser só de
-      partituras e a importação manual saiu: o card Partituras em Ajustes baixa o pacote (ver `pacote-de-partituras.md`).**
+      partituras e a importação manual saiu: o card Partituras em Ajustes baixa o pacote (ver `pacotes.md`).**
 - [x] Aba **Partitura** com zoom e rolagem, nos temas claro, escuro e alto contraste; só nos hinos que têm partitura, e, sem
       pacote importado, com um aviso e um botão para Ajustes. **Feito (PR 3), falta ver no celular (APK, PR 4).**
 - [x] **Karaokê (I-12), fase A:** a **letra** acompanhando a música, com botão ligar/desligar na aba Letra (campo

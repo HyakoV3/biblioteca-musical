@@ -1,6 +1,6 @@
 // Tipos do manifesto dos pacotes de partituras (I-08, I-53). O manifesto (manifesto.json) é gerado por tools/montar-manifesto-partituras.py e vai
 // DENTRO do app: é ele que diz o que cada endereço deve entregar, então o app recusa um arquivo que não bata com o tamanho e o SHA-256
-// daqui (docs/pacote-de-partituras.md). Há um pacote por TOM (instrumento): o desenho muda para a tonalidade escrita do instrumento; o áudio e o
+// daqui (docs/pacotes.md). Há um pacote por TOM (instrumento): o desenho muda para a tonalidade escrita do instrumento; o áudio e o
 // karaokê são os do hinário em Dó. Um tom sem pacote no manifesto não aparece em Ajustes.
 
 /** Os tons (instrumentos) de que há partitura, na ordem em que a tela os lista. O texto é o mesmo nome de pasta que o Rust aceita (`TONS`, em pacote/tipos.rs). */
@@ -15,7 +15,7 @@ export type PacotePartituras = {
   /** Endereço de download (link público do File Browser ou de um Release do GitHub). Para uma PASTA compartilhada, o servidor devolve a pasta inteira em zip, com o
    *  zip das partituras dentro; se o link for do próprio arquivo, devolve o zip das partituras direto. O app aceita os dois. */
   url: string;
-  /** Nome do zip das partituras (o que `tools/montar-pacote.py` gera), por exemplo "partituras-sib-b31cec3e.zip" (o nome leva os 8 primeiros caracteres do SHA-256). */
+  /** Nome do zip das partituras (o que `montar-pacote.py` (repositório de pacotes) gera), por exemplo "partituras-sib-b31cec3e.zip" (o nome leva os 8 primeiros caracteres do SHA-256). */
   arquivo: string;
   /** Tamanho exato desse zip, em bytes. */
   bytes: number;

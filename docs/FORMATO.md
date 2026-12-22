@@ -254,7 +254,7 @@ há **Baixar (tamanho)**, progresso e **Remover** (o primeiro acesso, com só o 
 (`src/lib/hinario/manifesto.json`, gerado por `tools/montar-manifesto-hinario.py`) e o UTF-8, e só então o Rust valida (versão, ao menos um hino, números de hino sem repetição,
 limite de 20 MB) e grava em `content/hinario.json`, de forma atômica: um arquivo inválido nunca substitui o conteúdo atual. As partituras já instaladas só ficam se o novo JSON
 for do mesmo hinário (mesmo `hinario.id`); com outro `id`, são apagadas, porque os números não combinariam. **Remover** apaga o `hinario.json` **e as partituras** e volta ao pacote de
-exemplo (as gravações do Gravador ficam). O processo de publicar está em [`pacote-do-hinario.md`](pacote-do-hinario.md).
+exemplo (as gravações do Gravador ficam). O processo de publicar está em [`pacotes.md`](pacotes.md).
 
 **Partituras (I-08, I-53).** Têm o **card próprio "Partituras"** em Ajustes, no molde dos sons gravados, com **uma linha por instrumento (tom)**: estado
 ("Instalada" ou "Não instalada"), **Baixar (tamanho)**, progresso, **Remover** (só as partituras daquele tom; o hinário e os outros tons ficam). Pode-se baixar vários
@@ -262,7 +262,7 @@ tons; com mais de um instalado, "Mostrar partitura em" escolhe o da aba Partitur
 do servidor, confere o **tamanho e o SHA-256 contra o manifesto** (`src/lib/partituras/manifesto.json`, versão 2, `pacotes: [{tom, url, arquivo, bytes, sha256}]`, gerado por
 `tools/montar-manifesto-partituras.py --tom <tom>`; um tom fora do manifesto não aparece) e só então o entrega ao Rust. Os tons são `do`, `re`, `mib-2s`, `fa`, `sol`, `la` e `sib`;
 o Rust guarda cada um em `partituras/<tom>/` e devolve `Pacote.partituras` como um mapa `tom → números dos hinos`.
-O processo de publicar está em [`pacote-de-partituras.md`](pacote-de-partituras.md).
+O processo de publicar está em [`pacotes.md`](pacotes.md).
 
 O pacote é um `.zip` com **só** estes nomes (nada de `hinario.json`: as partituras valem para o hinário já instalado, de onde vêm os números
 de hino aceitos):

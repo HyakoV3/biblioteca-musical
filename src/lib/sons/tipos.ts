@@ -1,6 +1,6 @@
 // Tipos do manifesto dos pacotes de sons gravados. O manifesto (manifesto.json) é gerado por
 // tools/montar-manifesto-sons.py e vai DENTRO do app: é ele que diz o que cada link deve conter, então o app
-// recusa qualquer arquivo que não bata com o tamanho e o SHA-256 daqui (docs/pacote-de-sons.md).
+// recusa qualquer arquivo que não bata com o tamanho e o SHA-256 daqui (docs/pacotes.md).
 
 export type ArquivoSom = {
   instrumento: string;
