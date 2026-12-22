@@ -3,7 +3,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clicar, desmontarTudo, montar } from "./apoio";
 
-vi.mock("../../src/lib/biblioteca.svelte", () => ({ biblioteca: { pacote: { exemplo: true } } }));
+const bib = vi.hoisted(() => ({ pacote: { exemplo: true } }));
+vi.mock("../../src/lib/biblioteca.svelte", () => ({ biblioteca: bib }));
 vi.mock("../../src/lib/hinario/hinario.svelte", () => ({ hinario: { disponivel: true, andamento: { fase: "ocioso" } } }));
 vi.mock("../../src/lib/partituras/partituras.svelte", () => ({ partituras: { ocupado: false, de: () => undefined } }));
 vi.mock("../../src/lib/instalando.svelte", () => ({ instalando: { ocupado: false } }));
@@ -13,6 +14,7 @@ import PrimeiroUso from "../../src/lib/PrimeiroUso.svelte";
 import { i18n } from "../../src/lib/i18n/index.svelte";
 
 beforeEach(() => {
+  bib.pacote.exemplo = true;
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.setAttribute("open", ""); };
   HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute("open"); };
   localStorage.clear();
@@ -67,5 +69,17 @@ describe("PrimeiroUso: texto curto e ⓘ", () => {
     clicar(Array.from(c.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent === i18n.t("primeirouso.voltar"))!);
     await Promise.resolve();
     expect(radio("tom", 1).checked).toBe(true);
+  });
+
+  it("com o hinário já instalado na etapa 3, Voltar leva à voz e a janela continua aberta", async () => {
+    const c = montar(PrimeiroUso);
+    const seguir = async (id: string) => { clicar(c.querySelector<HTMLButtonElement>(id)!); await Promise.resolve(); await Promise.resolve(); };
+    await seguir("#primeiro-uso-continuar");
+    await seguir("#primeiro-uso-continuar");
+    bib.pacote.exemplo = false;
+    await Promise.resolve();
+    await seguir("#primeiro-uso-voltar");
+    expect(c.querySelector("dialog")!.hasAttribute("open")).toBe(true);
+    expect(c.textContent).toContain(i18n.t("primeirouso.voz_curto"));
   });
 });
