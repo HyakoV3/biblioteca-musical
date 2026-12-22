@@ -21,9 +21,9 @@ fn hinario_das_fixtures() -> serde_json::Value {
 
 #[test]
 fn a_saida_do_conversor_bate_com_a_fixture_que_o_leitor_do_app_testa() {
-    // `src-tauri` lê `tests/fixtures/hinario.json` num teste: se o conversor passa a gerar outra coisa (campo novo, final, introdução,
+    // `src-tauri` lê uma cópia desta fixture (`src-tauri/tests/fixtures/hinario-conversor.json`) num teste, e `tests/formato-contrato.test.ts` exige as duas cópias iguais: se o conversor passa a gerar outra coisa (campo novo, final, introdução,
     // letra, compassos) e a fixture fica velha, o leitor continua "passando" com um JSON que o conversor não gera mais.
-    // Para regenerar de propósito: BM_REGERAR_FIXTURE=1 cargo test a_saida_do_conversor
+    // Para regenerar de propósito: BM_REGERAR_FIXTURE=1 cargo test a_saida_do_conversor (e copiar o arquivo para src-tauri/tests/fixtures/hinario-conversor.json)
     let caminho = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/hinario.json");
     let atual = hinario_das_fixtures();
     if std::env::var("BM_REGERAR_FIXTURE").is_ok_and(|v| v == "1") {
