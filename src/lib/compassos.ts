@@ -1,4 +1,4 @@
-// I-12, fase B: qual compasso da partitura está tocando. O conversor (`tools/mscx2json`) emite, por fluxo de notas, a lista
+// I-12, fase B: qual compasso da partitura está tocando. O conversor (`tools/mscx2json` do repositório de pacotes) emite, por fluxo de notas, a lista
 // `[batida local, índice do compasso escrito]` (docs/FORMATO.md, "Compassos"); o índice é o do N-ésimo `g.measure` do SVG da partitura.
 // A batida é a de `reproducao.ponto()`: local à parte que toca (introdução, vez normal ou final), na mesma régua das notas, a mesma que
 // a sincronia da letra usa.

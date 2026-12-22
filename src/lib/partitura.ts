@@ -46,7 +46,7 @@ export const temAbaPartitura = (estado: EstadoPartitura): boolean => estado !== 
 /**
  * Duas versões de cada partitura, desenhadas para larguras de tela diferentes: o SVG é pré-desenhado, então as quebras de linha são
  * FIXAS (virar o celular ou diminuir o zoom só redimensiona, não reorganiza os compassos). `retrato` tem ~1,6 compasso por linha e
- * `paisagem` ~3 (tools/gerar-partituras.py); a paisagem é opcional no pacote, e sem ela o Rust devolve o retrato.
+ * `paisagem` ~3 (tools/gerar-partituras.py do repositório de pacotes); a paisagem é opcional no pacote, e sem ela o Rust devolve o retrato.
  */
 export type Variante = "retrato" | "paisagem";
 

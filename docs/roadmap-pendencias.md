@@ -75,7 +75,7 @@ Quase tudo é **ver no celular** ou depende de uma resposta do responsável.
       à direita para idiomas da direita para a esquerda (hoje não tratado). Ver também a I-19 (organização da letra), em
       [`roadmap-ideas.md`](roadmap-ideas.md).
 - [ ] **I-05 (correções da letra):** escrever o `correcoes.json` dos hinos reais conforme os defeitos aparecem (o documento
-      [`correcoes-da-letra.md`](correcoes-da-letra.md) explica); o **hino 283** (versos colados) precisa da **foto do impresso**
+      [`correcoes-da-letra.md`](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/correcoes-da-letra.md) explica); o **hino 283** (versos colados) precisa da **foto do impresso**
       para saber onde quebrar; decidir se vale uma ferramenta que liste os suspeitos (hoje: `aspell -l pt_BR list` e a comparação
       com o impresso). **(depende do responsável)**
 - [ ] **I-06 (alto contraste):** ver no celular (Ajustes → Aparência → Alto contraste, com a fonte do sistema grande); **revisão por
@@ -228,7 +228,7 @@ Os roadmaps das fases 1 e 2 foram arquivados ([`archive/roadmap-uxui-inicial.md`
 **Conteúdo e direitos**
 - [ ] **Coros 1 a 6:** o conversor os ignora; o responsável decidiu em 2026-12-02 que serão convertidos. Hinários 1 a 4: nenhuma fonte encontrada. (Os 480 hinos do Dó já estão convertidos e publicados: ver [`implementadas/hinario.md`](implementadas/hinario.md).)
 - [ ] Revisar com arquivo real o que o conversor ainda não viu: quiálteras, outras estruturas de repetição (três casas, D.C., coda), ligadura que atravessa o corte e finais diferentes do hino 457. (Os 480 hinos reais já passaram pelo conversor, e as ligaduras de prolongamento ganharam tempo no pacote 005 e as de expressão no 007, e o 008 corrigiu as curvas duplicadas; ver [`pacotes.md`](pacotes.md).)
-- [ ] Letras com erros da partitura: o arquivo de correções existe (I-05, [`correcoes-da-letra.md`](correcoes-da-letra.md)); falta escrevê-lo para os hinos reais, conforme os defeitos aparecem.
+- [ ] Letras com erros da partitura: o arquivo de correções existe (I-05, [`correcoes-da-letra.md`](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/correcoes-da-letra.md)); falta escrevê-lo para os hinos reais, conforme os defeitos aparecem.
 - [ ] **Direitos das letras, das músicas e da edição do hinário:** a autorização do transcritor está registrada, mas faltam os dos titulares das letras e músicas e da edição, antes de uma distribuição aberta. O pacote de exemplo (domínio público) não tem esse problema. O responsável declarou em 2026-12-02 que os direitos estão resolvidos (ver a I-30 em [`roadmap-ideas.md`](roadmap-ideas.md)), mas isso ainda **não está registrado** em `licencas-de-terceiros.md`, que segue dizendo que esses direitos continuam sem registro. **(depende do responsável)** Também pesa na decisão do iOS (ver abaixo).
 
 **Plataformas**

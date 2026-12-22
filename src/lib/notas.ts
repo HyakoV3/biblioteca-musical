@@ -1,4 +1,4 @@
-// I-26: quais notas da partitura estão soando. O gerador (`tools/gerar-partituras.py`) grava em cada nota e pausa do SVG o instante em que
+// I-26: quais notas da partitura estão soando. O gerador (`tools/gerar-partituras.py` do repositório de pacotes) grava em cada nota e pausa do SVG o instante em que
 // soa DENTRO do compasso, em batidas (semínimas): `data-t` é o começo e `data-f` o fim. Somado ao início do compasso que toca (a lista
 // `compassos` do hinário, a mesma do destaque do compasso), dá o instante na régua de `reproducao.ponto()`.
 //

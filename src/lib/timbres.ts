@@ -2,7 +2,7 @@
 //
 // Um instrumento real não tem UM espectro: o mesmo trompete tem o som cheio de harmônicos no grave e quase uma senoide
 // no agudo. A tabela fixa de `INSTRUMENTOS` não reproduz isso. Aqui a tabela de harmônicos vem de `timbres.json`
-// (medida por tools/analisar-timbres.py nas amostras do FluidR3_GM, MIT): uma tabela a cada 3 semitons, e a de uma
+// (medida por tools/analisar-timbres.py do repositório de pacotes nas amostras do FluidR3_GM, MIT): uma tabela a cada 3 semitons, e a de uma
 // nota qualquer é a interpolação das duas âncoras vizinhas. Sem medida (outros instrumentos), vale a tabela fixa.
 //
 // Funções puras e sem Web Audio: servem ao sintetizador do app e às prévias geradas offline.

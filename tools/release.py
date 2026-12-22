@@ -7,7 +7,7 @@
 
 TUDO é simulação por padrão: grava, abre PR, cria tag só com `--aplicar` (ou `--apply`). Usa o `gh` já autenticado e o `tools/bump.py`
 (que sobe a versão nos arquivos). Sem co-autoria nos commits e nas PRs deste repositório. A tag só nasce na `main`, no commit do bump, com
-o CI da `main` verde nas 4 verificações (a mesma regra do release.yml): o comando avisa antes, para a tag não nascer para falhar.
+o CI da `main` verde nas 3 verificações (a mesma regra do release.yml): o comando avisa antes, para a tag não nascer para falhar.
 Ver docs/release-e-apk-no-github.md.
 """
 
