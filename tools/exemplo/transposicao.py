@@ -10,8 +10,8 @@ from .lilypond_texto import _bloco
 LETRAS = "cdefgab"
 Nota = tuple  # (letra, alteração, oitava científica)
 Par = tuple  # (de, para): nomes de nota simples, como `ees` e `d`
-_NOME_NOTA = re.compile(r"\\[A-Za-z]+|\"[^\"]*\"|(?<![A-Za-z\\])([a-g])(isis|eses|is|es|s|as)?(?![A-Za-z])([',]*)")
-_PAR = re.compile(r"([a-g])(isis|eses|is|es|s|as)?([',]*)")
+_NOME_NOTA = re.compile(r"(\\key\s+)([a-g])(isis|eses|ses|is|es|s|as)?\b|\\[A-Za-z]+|\"[^\"]*\"|(?<![A-Za-z\\])([a-g])(isis|eses|ses|is|es|s|as)?(?![A-Za-z])([',]*)")
+_PAR = re.compile(r"([a-g])(isis|eses|ses|is|es|s|as)?([',]*)")
 _TRANSPOSE = re.compile(r"\\transpose\s+(\S+)\s+(\S+)\s*\{")
 _SUFIXO = {0: "", 1: "is", 2: "isis", -1: "es", -2: "eses"}
 
@@ -39,11 +39,20 @@ def _mover(nota: Nota, desvio: Desvio) -> Nota:
     return nova, 12 * (oitava + 1) + PASSO[letra] + alter + desvio.semitons - natural, nova_oitava
 
 
+def _sufixo(alter: int) -> str:
+    if alter not in _SUFIXO:
+        raise ErroFonte(f"\\transpose leva a nota a {alter:+d} semitons de alteração, que este leitor não escreve")
+    return _SUFIXO[alter]
+
+
 def _reescrever(m: re.Match, desvio: Desvio) -> str:
-    if not m[1]:
+    if m[2]:  # a tônica depois de `\key`: sem marca de oitava
+        nova, alter, _ = _mover(altura(m[2] + (m[3] or ""), ""), desvio)
+        return m[1] + nova + _sufixo(alter)
+    if not m[4]:
         return m[0]  # comando ou texto entre aspas
-    nova, alter, oitava = _mover(altura(m[1] + (m[2] or ""), m[3]), desvio)
-    return nova + _SUFIXO[alter] + ("'" * (oitava - 3) or "," * (3 - oitava))
+    nova, alter, oitava = _mover(altura(m[4] + (m[5] or ""), m[6]), desvio)
+    return nova + _sufixo(alter) + ("'" * (oitava - 3) or "," * (3 - oitava))
 
 
 def transpor_texto(corpo: str, par: Par) -> str:
@@ -53,7 +62,7 @@ def transpor_texto(corpo: str, par: Par) -> str:
 
 
 def transposicoes_internas(definicao: str) -> str:
-    """Resolve os `\\transpose de para { ... }` que sobraram no texto da voz (o que a abre é tratado por `_oitavas_da_transposicao`)."""
+    """Resolve os `\\transpose de para { ... }` que sobraram no texto da voz (o que abre a voz só é aceito por `_oitavas_da_transposicao` se mover oitavas inteiras)."""
     achou = _TRANSPOSE.search(definicao)
     while achou:
         corpo, fim = _bloco(definicao, achou.end() - 1)

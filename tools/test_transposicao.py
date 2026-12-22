@@ -17,3 +17,18 @@ def test_transpose_dentro_da_voz_move_notas_e_armadura():
 def test_transpose_interno_recusa_o_que_nao_entende():
     with pytest.raises(ErroFonte):
         ler_voz(r"{ \transpose \foo d { c4 } }")
+
+
+def test_tonica_do_key_nao_ganha_marca_de_oitava():
+    assert ler_voz(r"{ \transpose ees d { \key c \minor c4 } }").armadura == ("b", "minor")
+
+
+def test_alteracao_fora_do_que_o_leitor_escreve_e_recusada_sem_traceback():
+    with pytest.raises(ErroFonte):
+        ler_voz(r"{ \transpose c cis { fisis4 } }")
+
+
+@pytest.mark.parametrize("nota", ["eses4", "ases4"])
+def test_dobrado_bemol_curto_nao_passa_em_silencio(nota):
+    with pytest.raises(ErroFonte):
+        ler_voz(r"{ \transpose c d { " + nota + " } }")
