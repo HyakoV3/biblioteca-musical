@@ -4,6 +4,7 @@
 // `indice.svelte.ts`. O que o app aceita é o que passa por `validar`: o resto é descartado, nunca consertado.
 import type { ManifestoDeUmPacote, PacoteDoTom, PacotePartituras } from "../partituras/tipos";
 import type { PacoteSom } from "../sons/tipos";
+import { pacotesExtras, type PacoteExtraDoIndice } from "./indice-extras";
 import { PREFIXO_DOS_PACOTES, ehObjeto, pacoteDeSom, pacoteDoTom, pacoteSimples, validos } from "./indice-pacotes";
 
 export { PREFIXO_DOS_PACOTES, urlPermitida } from "./indice-pacotes";
@@ -20,6 +21,8 @@ export type Indice = {
   /** Por tom (só tons que o app conhece). */
   partituras?: PacoteDoTom[];
   sons?: PacoteSom[];
+  /** Pacotes extras de hinos (campo opcional `pacotes`; ausente em índice antigo). */
+  pacotes?: PacoteExtraDoIndice[];
 };
 
 /** Compara "0.3.36" com "0.3.37-rc1": só os três primeiros números contam (o sufixo de candidata é ignorado). Texto que não é versão conta como "não aceita". */
@@ -42,6 +45,8 @@ export function validar(bruto: unknown, appVersao: string): Indice | null {
   if (partituras.length > 0) indice.partituras = partituras;
   const sons = validos(ehObjeto(bruto.sons) ? bruto.sons.pacotes : undefined, pacoteDeSom);
   if (sons.length > 0) indice.sons = sons;
+  const extras = pacotesExtras(bruto.pacotes, (minimo) => appAceita(minimo, appVersao));
+  if (extras.length > 0) indice.pacotes = extras;
   return indice;
 }
 
