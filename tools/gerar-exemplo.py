@@ -11,94 +11,82 @@ Saída:
   hinario.json                     o resultado de `tools/mscx2json` sobre os .mscx (qualquer aviso do conversor interrompe)
   partituras/hino-N.svg e hino-N-paisagem.svg   com --partituras (precisa do pacote Python `verovio`; usa tools/gerar-partituras.py)
 
+Outro pacote (hinos de domínio público novos): --fontes <pasta com .ly e letras.json> --saida <pasta> [--id ID] [--nome NOME].
+  Com --fontes a --saida é obrigatória; os .mscx/.musicxml intermediários vão para <saida>/fontes/ e --id/--nome trocam o hinario do letras.json.
+
 Uso:  python3 tools/gerar-exemplo.py                  # SIMULA: diz o que gravaria, sem gravar nada (é o padrão)
       python3 tools/gerar-exemplo.py --aplicar        # regrava .mscx, .musicxml e hinario.json (também vale --apply)
       python3 tools/gerar-exemplo.py --aplicar --partituras   # e também os SVG
+      python3 tools/gerar-exemplo.py --fontes pd/ocasiao --saida /tmp/ocasiao --id ocasiao --nome "Hinos de ocasião" --aplicar
       python3 tools/gerar-exemplo.py --conferir       # não grava: acusa o que está fora de dia
 """
-from __future__ import annotations
-
 import argparse
 import importlib.util
 import json
+import re
 import shutil
 import sys
-import tempfile
 from itertools import compress
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "tools"))
 from aplicar import aplicar_ou_simular, flag_aplicar  # noqa: E402
+from exemplo.alvo import Alvo, fora_de_dia, gravar, gravar_hinario, hinario_em_dia, svg  # noqa: E402,F401
 from exemplo.conversor import converter  # noqa: E402
 from exemplo.lilypond import ErroFonte  # noqa: E402
-from exemplo.montagem import preparar  # noqa: E402
-from exemplo.saida import argumentos_do_gerador, desenhar, entrada_mscx, esvaziar, formatar, regravar_svg, relatar  # noqa: E402,F401
+from exemplo.saida import argumentos_do_gerador, formatar, relatar  # noqa: E402,F401
 
 EXEMPLO = RAIZ / "src-tauri" / "exemplo"
 FONTES = EXEMPLO / "fontes"
+ID_VALIDO = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
-def textos_dos_hinos(dados: dict) -> dict[str, str]:
-    """Caminho (relativo a fontes/) -> texto de cada .mscx e .musicxml."""
-    saida = {}
-    for hino in dados["hinos"]:
-        mscx, xml = preparar(hino, FONTES)
-        saida[f"mscx/hino-{hino['numero']}.mscx"] = mscx
-        saida[f"musicxml/hino-{hino['numero']}.musicxml"] = xml
-    return saida
+def alvo_padrao() -> Alvo:
+    """O pacote de exemplo embutido (lido na hora da chamada: os testes trocam EXEMPLO e FONTES)."""
+    return Alvo(FONTES, EXEMPLO)
 
 
-def fora_de_dia(textos: dict[str, str]) -> list[str]:
-    """Os arquivos de fontes/ que faltam ou diferem do que o gerador escreveria."""
-    return [n for n, t in textos.items() if not (FONTES / n).is_file() or (FONTES / n).read_text(encoding="utf-8") != t]
-
-
-def gravar(textos: dict[str, str]) -> None:
-    """Regrava as pastas de saída (apaga o que havia nelas) com os textos."""
-    for pasta in {Path(n).parent for n in textos}:
-        esvaziar(FONTES / pasta)
-    for n, t in textos.items():
-        (FONTES / n).write_text(t, encoding="utf-8")
-
-
-def gerar_svg(conferir: bool) -> bool:
-    """Põe os SVG em exemplo/partituras/ (ou confere que são os mesmos)."""
-    with tempfile.TemporaryDirectory() as t:
-        novos = desenhar(entrada_mscx(Path(t), FONTES), Path(t) / "svg")
-    pasta = EXEMPLO / "partituras"
-    if novos is None:
-        return False
-    if conferir:
-        return novos == {p.name: p.read_bytes() for p in pasta.glob("*.svg")}
-    regravar_svg(pasta, novos)
-    return True
-
-
-def conferir_ou_gravar_hinario(novo: str, conferir: bool) -> bool:
-    alvo = EXEMPLO / "hinario.json"
-    if conferir:
-        return alvo.is_file() and alvo.read_text(encoding="utf-8") == novo
-    alvo.write_text(novo, encoding="utf-8")
-    return True
+def validar(ap: argparse.ArgumentParser, a: argparse.Namespace) -> None:
+    """Recusa (com `ap.error`) as combinações de opções que gravariam no lugar errado ou que não fazem sentido."""
+    erros = {
+        "--conferir só confere e não grava: não combina com --aplicar": a.conferir and a.aplicar,
+        "--fontes exige --saida (sem ela o gerador sobrescreveria o pacote de exemplo)": a.fontes and not a.saida,
+        "--id deve ter só minúsculas, dígitos e hífens (ex.: ocasiao)": a.id is not None and not ID_VALIDO.fullmatch(a.id),
+        "--nome não pode ser vazio": a.nome is not None and not a.nome.strip(),
+    }
+    for mensagem in compress(erros, erros.values()):
+        ap.error(mensagem)
 
 
 def argumentos(argv: list[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--conferir", action="store_true", help="não grava: só confere se os arquivos estão em dia")
     ap.add_argument("--partituras", action="store_true", help="gera também os SVG (precisa do pacote verovio)")
+    ap.add_argument("--fontes", type=Path, help="pasta com os .ly e o letras.json (padrão: src-tauri/exemplo/fontes); exige --saida")
+    ap.add_argument("--saida", type=Path, help="pasta do pacote gerado: hinario.json, partituras/ e fontes/ (padrão: src-tauri/exemplo)")
+    ap.add_argument("--id", help="o hinario.id do pacote (padrão: o do letras.json; minúsculas, dígitos e hífens)")
+    ap.add_argument("--nome", help="o hinario.nome do pacote (padrão: o do letras.json)")
     flag_aplicar(ap)
     a = ap.parse_args(argv)
-    if a.conferir and a.aplicar:
-        ap.error("--conferir só confere e não grava: não combina com --aplicar")
+    validar(ap, a)
     return a
+
+
+def alvo_dos_argumentos(a: argparse.Namespace) -> Alvo:
+    base = alvo_padrao()
+    return Alvo(a.fontes or base.fontes, a.saida or base.saida, a.id, a.nome)
 
 
 def principal(argv: list[str]) -> int:
     a = argumentos(argv)
+    alvo = alvo_dos_argumentos(a)
+    if not (alvo.fontes / "letras.json").is_file():
+        print(f"erro: não há letras.json em {alvo.fontes}", file=sys.stderr)
+        return 2
     if not a.conferir and not a.aplicar:
-        return simular(a.partituras)
-    ok = executar(a.conferir, a.partituras)
+        return simular(alvo, a)
+    ok = executar(alvo, a)
     relatar(a.conferir, ok)
     return 0 if ok else 1
 
@@ -107,35 +95,40 @@ def relativo(p: Path) -> str:
     return str(p.relative_to(RAIZ)) if p.is_relative_to(RAIZ) else str(p)
 
 
-def simular(com_partituras: bool) -> int:
+def simular(alvo: Alvo, a: argparse.Namespace) -> int:
     """O modo padrão: diz o que `--aplicar` gravaria, sem gravar nada (não roda o conversor nem o Verovio, que são o trabalho pesado)."""
-    ausentes = (shutil.which("cargo") is None, com_partituras and importlib.util.find_spec("verovio") is None)
+    ausentes = (shutil.which("cargo") is None, a.partituras and importlib.util.find_spec("verovio") is None)
     faltando = list(compress(("cargo", "verovio"), ausentes))
     if faltando:  # a simulação falha onde a execução real falharia
         print(f"erro: falta {', '.join(faltando)}", file=sys.stderr)
         return 2
-    dados = json.loads((FONTES / "letras.json").read_text(encoding="utf-8"))
-    textos = textos_dos_hinos(dados)
-    diferem = fora_de_dia(textos)
-    o_que = (f"gravaria {len(textos)} arquivos em {relativo(FONTES)}/mscx e /musicxml ({len(diferem)} diferem do que há hoje; "
-             f"as pastas são esvaziadas antes) e {relativo(EXEMPLO)}/hinario.json")
-    if com_partituras:
-        o_que += f", e os SVG em {relativo(EXEMPLO)}/partituras (esvaziada antes)"
+    textos = alvo.textos(alvo.dados())
+    o_que = (f"gravaria {len(textos)} arquivos em {relativo(alvo.trabalho)}/mscx e /musicxml ({len(fora_de_dia(alvo, textos))} diferem do que há hoje; "
+             f"as pastas são esvaziadas antes) e {relativo(alvo.hinario)}")
+    if a.partituras:
+        o_que += f", e os SVG em {relativo(alvo.partituras)} (esvaziada antes)"
     aplicar_ou_simular(False, o_que)
     return 0
 
 
-def executar(conferir: bool, com_partituras: bool) -> bool:
-    dados = json.loads((FONTES / "letras.json").read_text(encoding="utf-8"))
-    textos = textos_dos_hinos(dados)
-    fora = fora_de_dia(textos) if conferir else []
+def trabalhar(alvo: Alvo, a: argparse.Namespace) -> list[str]:
+    """Confere (devolve e imprime o que está fora de dia) ou regrava os .mscx e .musicxml."""
+    textos = alvo.textos(alvo.dados())
+    fora = fora_de_dia(alvo, textos) if a.conferir else []
     for n in fora:
         print(f"fora de dia: {n}", file=sys.stderr)
-    if not conferir:
-        gravar(textos)
-    novo = converter(dados, FONTES)
-    ok = novo is not None and not fora and conferir_ou_gravar_hinario(novo, conferir)
-    return ok and (not com_partituras or gerar_svg(conferir))
+    if not a.conferir:
+        gravar(alvo, textos)
+    return fora
+
+
+def executar(alvo: Alvo, a: argparse.Namespace) -> bool:
+    dados = alvo.dados()
+    fora = trabalhar(alvo, a)
+    novo = converter(dados, alvo.trabalho)
+    destino = hinario_em_dia if a.conferir else gravar_hinario
+    ok = novo is not None and not fora and destino(alvo, novo)
+    return ok and (not a.partituras or svg(alvo, a.conferir))
 
 
 if __name__ == "__main__":

@@ -13,13 +13,13 @@ Svgs = dict[str, bytes]  # nome do SVG -> conteúdo
 
 def esvaziar(pasta: Path) -> None:
     """Cria a pasta (se faltar) e apaga o que havia nela."""
-    pasta.mkdir(exist_ok=True)
+    pasta.mkdir(parents=True, exist_ok=True)
     for velho in pasta.glob("*"):
         velho.unlink()
 
 
 def regravar_svg(pasta: Path, novos: Svgs) -> None:
-    """Esvazia exemplo/partituras/ e grava os SVG novos."""
+    """Esvazia a pasta de partituras e grava os SVG novos."""
     esvaziar(pasta)
     for nome, dados in novos.items():
         (pasta / nome).write_bytes(dados)

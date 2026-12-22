@@ -39,6 +39,27 @@ python3 -m venv /tmp/venv-verovio && /tmp/venv-verovio/bin/pip install verovio  
 python3 -m pytest tools/test_gerar_exemplo.py
 ```
 
+### Gerar outro pacote (hinos de domínio público novos)
+
+O mesmo gerador serve para outros pacotes, sem tocar no exemplo: `--fontes` aponta a pasta com os `.ly` e o `letras.json`, e `--saida` a pasta onde o pacote sai.
+
+```sh
+python3 tools/gerar-exemplo.py --fontes <pasta com .ly e letras.json> --saida <pasta do pacote> --id ocasiao --nome "Hinos de ocasião"            # simula
+python3 tools/gerar-exemplo.py --fontes ... --saida ... --id ocasiao --nome "Hinos de ocasião" --partituras --aplicar                       # grava
+```
+
+| Opção | O que faz | Padrão |
+|---|---|---|
+| `--fontes` | pasta com os `.ly` (lidos sem alteração) e o `letras.json` | `src-tauri/exemplo/fontes` |
+| `--saida` | pasta do pacote: `hinario.json`, `partituras/` e `fontes/mscx` e `fontes/musicxml` (intermediários) | `src-tauri/exemplo` |
+| `--id` | troca o `hinario.id` do `letras.json` (minúsculas, dígitos e hífens) | o do `letras.json` |
+| `--nome` | troca o `hinario.nome` do `letras.json` | o do `letras.json` |
+
+- Sem nenhuma dessas opções o comportamento é o de sempre (o pacote de exemplo; os bytes gerados são idênticos).
+- `--fontes` **exige** `--saida`: sem ela o gerador sobrescreveria o exemplo. As fontes nunca são alteradas; os `.mscx` e o MusicXML vão para `<saida>/fontes/`.
+- Como em todo script de `tools/` que grava, o padrão é **simular**; só `--aplicar` (ou `--apply`) grava. `--conferir` vale também para o pacote novo.
+- `--id` e `--nome` só trocam o cabeçalho do hinário: o `id` é a marca das partituras instaladas (`pacote::alinhar` apaga as de outro `id`), então um pacote baixável precisa de um `id` próprio.
+
 Sem `--partituras` o gerador não precisa do `verovio`. O teste `tools/test_gerar_exemplo.py` confere, sem o Verovio, que os `.mscx` e o MusicXML gravados estão em dia, que o `hinario.json` tem os 5 hinos em 4 vozes e que cada SVG tem um `g.measure` por compasso do hinário e `data-t`/`data-f` em todas as notas.
 
 ## Trocar ou somar um hino
