@@ -1,0 +1,59 @@
+{
+  "_leia": "FRAGMENTO de letras.json (formato de tools/gerar-exemplo.py): uma etapa final junta os fragmentos de fontes/tradicionais/*/ no letras.json único. Cada marca é uma nota do soprano com sílaba ('sil-' continua a palavra). Procedência e riscos: ficha.md desta pasta.",
+  "hinario": {
+    "id": "tradicionais",
+    "nome": "Hinos tradicionais"
+  },
+  "hinos": [
+    {
+      "numero": 2,
+      "titulo": "Abide With Me",
+      "titulos": {
+        "pt": "Fica comigo",
+        "es": "Quédate conmigo"
+      },
+      "letrista": "Henry Francis Lyte (1847)",
+      "compositor": "William Henry Monk (1861)",
+      "ly": "eventide.ly",
+      "vozes_ly": [
+        "Soprano",
+        "Alto",
+        "Tenor",
+        "Bass"
+      ],
+      "andamento": 56,
+      "estrofes": [
+        [
+          "A- bide with me; fast falls the ev- en- tide;",
+          "The dark- ness deep- ens; Lord, with me a- bide;",
+          "When o- ther help- ers fail, and com- forts flee,",
+          "Help of the help- less, O a- bide with me."
+        ],
+        [
+          "Swift to its close ebbs out life's lit- tle day;",
+          "Earth's joys grow dim, its glor- ies pass a- way;",
+          "Change and de- cay in all a- round I see;",
+          "O Thou Who chan- gest not, a- bide with me."
+        ],
+        [
+          "I need Thy pres- ence ev- ery pass- ing hour;",
+          "What but Thy grace can foil the tempt- er's power?",
+          "Who, like Thy- self, my guide and stay can be?",
+          "Through cloud and sun- shine, Lord, a- bide with me."
+        ],
+        [
+          "I fear no foe, with Thee at hand to bless;",
+          "Ills have no weight, and tears no bit- ter- ness;",
+          "Where is death's sting? Where, grave, thy vic- to- ry?",
+          "I tri- umph still, if Thou a- bide with me."
+        ],
+        [
+          "Hold Thou Thy cross be- fore my clos- ing eyes;",
+          "Shine through the gloom and point me to the skies;",
+          "Heaven's morn- ing breaks, and earth's vain shad- ows flee;",
+          "In life, in death, O Lord, a- bide with me."
+        ]
+      ]
+    }
+  ]
+}
