@@ -574,6 +574,7 @@ export const pt = {
   "primeirouso.voz_nenhuma": "Prefiro não dizer",
   "primeirouso.baixar_titulo": "Quer baixar conteúdo?",
   "primeirouso.baixar_ajuda": "É opcional e nada vem marcado: o app já traz 5 hinos de exemplo (domínio público) e funciona sem baixar.",
+  "primeirouso.baixar_curto": "Opcional: nada vem marcado.",
   "primeirouso.hinario_nome": "Hinário (486 hinos)",
   "primeirouso.hinario_texto": "Texto e música dos 486 hinos, com as 4 vozes. Baixado do repositório de pacotes no GitHub e conferido por SHA-256. Depois de baixado, funciona sem internet.",
   "primeirouso.baixar_hinario": "Baixar o hinário ({tamanho})",

@@ -27,12 +27,12 @@ const abrirTexto = (c: HTMLElement, chave: "tom_ajuda" | "voz_ajuda") => {
 };
 
 describe("PrimeiroUso: texto curto e ⓘ", () => {
-  it("no passo do tom, só o texto curto aparece e o ⓘ nomeia o passo", () => {
+  it("no passo do tom, só o texto curto aparece e o ⓘ nomeia o texto curto", () => {
     const c = montar(PrimeiroUso);
     expect(c.textContent).toContain(i18n.t("primeirouso.tom_curto"));
     expect(c.textContent).not.toContain(i18n.t("primeirouso.tom_ajuda"));
     expect(info(c).getAttribute("aria-expanded")).toBe("false");
-    expect(info(c).getAttribute("aria-label")).toContain(i18n.t("primeirouso.tom_titulo"));
+    expect(info(c).getAttribute("aria-label")).toContain(i18n.t("primeirouso.tom_curto"));
   });
 
   it("o ⓘ mostra e esconde o texto completo", () => {

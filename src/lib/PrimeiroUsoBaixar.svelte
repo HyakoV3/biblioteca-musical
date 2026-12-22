@@ -1,6 +1,7 @@
 <script lang="ts">
   import Aviso from "./Aviso.svelte";
   import BotaoInfo from "./BotaoInfo.svelte";
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import { biblioteca } from "./biblioteca.svelte";
   import { hinario } from "./hinario/hinario.svelte";
   import { i18n } from "./i18n/index.svelte";
@@ -86,7 +87,7 @@
 {/snippet}
 
 <h2 id="primeiro-uso-titulo" bind:this={titulo} tabindex="-1">{t("primeirouso.baixar_titulo")}</h2>
-<p>{t("primeirouso.baixar_ajuda")}</p>
+<LinhaComInfo curto={t("primeirouso.baixar_curto")} completo={t("primeirouso.baixar_ajuda")} id="primeiro-uso-baixar-ajuda" />
 <ul class="itens">
   {@render item(itemHinario)}
   {#if itemPartituras}
