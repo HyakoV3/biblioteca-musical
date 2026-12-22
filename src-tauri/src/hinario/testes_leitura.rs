@@ -88,8 +88,7 @@ fn rejeita_versao_desconhecida() {
 #[test]
 fn saida_do_conversor_mscx2json_e_aceita() {
     // Contrato congelado: cópia da saída do conversor mscx2json (repositório de pacotes) a partir de partituras fictícias. Ao mudar o formato, atualizar nos dois lados.
-    let h = ler(include_str!("../../tests/fixtures/hinario-conversor.json"))
-    .unwrap();
+    let h = ler(include_str!("../../tests/fixtures/hinario-conversor.json")).unwrap();
     assert_eq!(h.hinos.len(), 3);
     assert_eq!(h.hinos[0].andamento, Some(80));
     assert_eq!(h.hinos[0].vozes[0].notas[0], Nota(0.0, 1.0, 72));
