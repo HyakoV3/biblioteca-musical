@@ -42,7 +42,7 @@ describe("PrimeiroUsoBaixar", () => {
     expect(part.textContent).toContain("Si♭");
     expect(raiz.querySelector(`#${part.getAttribute("aria-describedby")}`)!.textContent).toContain("Baixe primeiro o hinário");
     expect(botoes(raiz).some((b) => /tudo/i.test(b.textContent ?? ""))).toBe(false);
-    expect(botoes(raiz)).toHaveLength(3);
+    expect(botoes(raiz)).toHaveLength(5);
     expect(raiz.querySelector("#hinario-agora-nao")!.textContent).toBe("Agora não, explorar com os hinos de exemplo");
   });
 
@@ -79,18 +79,32 @@ describe("PrimeiroUsoBaixar", () => {
     const raiz = montarPasso({ tom: null });
     expect(raiz.querySelector("#primeiro-uso-baixar-partituras")).toBeNull();
     expect(raiz.querySelector('[data-item="sem-tom"]')!.textContent).toContain("Ajustes");
-    expect(botoes(raiz)).toHaveLength(2);
+    expect(botoes(raiz)).toHaveLength(3);
   });
 
   it("durante um download os botões ficam desabilitados e o progresso aparece; o erro é mostrado", () => {
     m.hinario.andamento = { fase: "baixando", progresso: 0.5 };
     const raiz = montarPasso({ tom: "sib", ocupado: true });
-    expect(botoes(raiz).every((b) => b.disabled)).toBe(true);
+    expect(botoes(raiz).filter((b) => !b.hasAttribute("aria-expanded")).every((b) => b.disabled)).toBe(true);
     expect(raiz.querySelector("progress")).not.toBeNull();
     expect(raiz.querySelector('[role="status"]')!.textContent).toContain("Baixando");
     desmontarTudo();
     m.hinario.andamento = { fase: "erro", erro: { codigo: "rede" } };
     expect(montarPasso({ tom: null }).querySelector('[data-item="hinario"]')!.textContent).toContain("Não foi possível baixar");
+  });
+
+  it("o ⓘ de cada item abre e recolhe a explicação abaixo do item, com aria-expanded e rótulo traduzido", () => {
+    const raiz = montarPasso({ tom: "sib" });
+    const info = raiz.querySelector<HTMLButtonElement>('[data-item="hinario"] button[aria-expanded]')!;
+    expect(info.getAttribute("aria-label")).toContain("explicação");
+    expect(info.getAttribute("aria-expanded")).toBe("false");
+    expect(raiz.querySelector('[data-item="hinario"]')!.textContent).not.toContain("SHA-256");
+    clicar(info);
+    expect(info.getAttribute("aria-expanded")).toBe("true");
+    expect(raiz.querySelector(`#${info.getAttribute("aria-controls")}`)!.textContent).toContain("SHA-256");
+    expect(raiz.querySelector('[data-item="partituras"]')!.textContent).not.toContain("SHA-256");
+    clicar(info);
+    expect(raiz.querySelector('[data-item="hinario"]')!.textContent).not.toContain("SHA-256");
   });
 
   it('"Agora não" chama aoFechar', () => {
