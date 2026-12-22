@@ -16,3 +16,9 @@ A geração, a montagem e a publicação dos pacotes moram no repositório **<ht
 1. No repositório de pacotes, publique o release novo e rode `tools/montar-manifesto-*.py` (grava em `saida/`; sem `--aplicar` só simula).
 2. Copie o conteúdo para `src/lib/<pacote>/manifesto.json` deste repositório.
 3. Rode `python3 tools/verificar-manifestos.py` (forma) e, com o release já publicado, `python3 tools/verificar-manifestos.py --rede` (baixa e compara tamanho e SHA-256). Só lê; nunca grava.
+
+## Pacotes extras de hinos
+
+Além do hinário principal, o índice remoto pode trazer o campo opcional `pacotes[]` (a `versao` do índice continua 1: o app antigo o ignora). Cada pacote extra tem `id`, `nome`, uma `faixa` de números reservada (o primeiro, `tradicionais`, usa `[1001, 1999]`; o hinário principal fica de 1 a 999), o `hinario` (JSON) e, se houver, `partituras` (zip). Ficam em `content/pacotes/<id>/` e são instalados, atualizados e removidos um a um, sem tocar no hinário principal, nas partituras por tom nem nos outros pacotes. O desenho completo, o contrato e a justificativa da faixa estão em [`FORMATO.md`](FORMATO.md) (capítulo "Pacotes extras de hinos").
+
+Para quem publica (no repositório de pacotes): a faixa de cada `id` é registrada lá e nunca reaproveitada; o release do pacote se chama `<id>-<sha8>`; o `id` do item do índice, o `hinario.id` e o nome da pasta são o mesmo texto.

@@ -336,6 +336,75 @@ mostra o pacote de exemplo embutido (`src-tauri/exemplo/hinario.json`: 5 hinos d
 Se o arquivo existir mas estiver inválido, o app mostra o erro em vez de esconder com o exemplo.
 Apenas `versao: 1` é suportada.
 
+## Pacotes extras de hinos (I-72, opção B)
+
+Além do hinário principal e dos 5 hinos de exemplo, o app aceita **pacotes extras de hinos** baixáveis (o primeiro previsto: `tradicionais`, "Hinos tradicionais", de domínio público). Eles **somam** ao conteúdo: instalar, atualizar ou remover um deles nunca toca o hinário principal, as partituras por tom dele, as gravações nem os outros pacotes extras. Este capítulo é o desenho e o contrato; a implementação vem em etapas (ver o fim).
+
+### Identidade do pacote
+
+- `id` do pacote: texto `^[a-z0-9][a-z0-9-]{1,31}$` (`tradicionais`, `ocasiao`). Os valores `exemplo` e `principal` são reservados. O `id` é o **mesmo** em três lugares, e a instalação recusa se divergirem: o item do índice remoto (`pacotes[].id`), o `hinario.id` do `hinario.json` do pacote e a pasta no disco (`content/pacotes/<id>/`).
+- Um pacote extra é um `hinario.json` **igual ao do hinário principal** (mesmo `versao: 1`, mesmos campos de hino), com um campo a mais no cabeçalho: `hinario.faixa: [inicio, fim]`, **obrigatório** num pacote extra e ignorado no hinário principal (veja a chave do hino).
+- No disco, cada pacote extra é uma **pasta autônoma**, com a mesma estrutura do conteúdo principal: `content/pacotes/<id>/hinario.json` e `content/pacotes/<id>/partituras/` (com a marca `.hinario` = `id`). O conteúdo principal (`content/hinario.json`, `content/partituras/`) não muda de lugar nem de formato: quem já tem o hinário `0b228d0e` instalado mantém dados, partituras e gravações.
+
+### Chave do hino: faixa de números reservada (escolha e motivo)
+
+Duas opções: (a) chave composta `(idDoPacote, numero)` em tudo; (b) **faixa de números reservada por pacote**. O desenho adota a **(b)**.
+
+- O hinário principal usa os números de 1 a 999 (o atual vai até 486). Cada pacote extra recebe um **bloco de 999 números**: `[k*1000 + 1, k*1000 + 999]` com `k ≥ 1`; o primeiro, `tradicionais`, é `[1001, 1999]`. O bloco de cada `id` é registrado no repositório de pacotes e **nunca é reaproveitado** por outro `id`.
+- O `numero` de cada hino do pacote cai **dentro** da faixa do próprio pacote (o Rust recusa o pacote se algum hino ficar fora: erro `fora_da_faixa`). Ao instalar, o Rust recusa também uma faixa que se sobreponha à de outro pacote já instalado (`faixa_ocupada`).
+- **Por que a faixa e não a chave composta:** `numero` já é a chave de tudo o que existe (gravações, posição do hino, recentes, favoritos, busca, nome do arquivo `hino-<n>.svg`, memória do "Só a minha voz" `idDoHinario#numero`). Com a faixa, **nada disso muda de formato nem precisa de migração**: o que o app antigo e o novo gravaram continua valendo, e nenhum número de pacote extra colide com um do hinário. A chave composta exigiria migrar cada um desses armazenamentos (risco de perder dados de quem já usa) e mudaria o nome das partituras. O custo da faixa é só que o número exibido de um hino extra é grande (1001...); a interface mostra o **rótulo do pacote** junto, e pode mostrar o número dentro do bloco (`numero - inicio + 1`) como número "no pacote".
+- Consequência: o hinário principal **não pode** ter hino com número ≥ 1000 (reservado). Hoje nenhum tem.
+
+### Índice remoto: `pacotes[]` (opcional, `versao` continua 1)
+
+O `indice.json` ganha o campo **opcional** `pacotes`. A `versao` do índice **nunca** sobe por isso: um app antigo que visse outra versão descartaria o índice inteiro (inclusive as atualizações do hinário principal). Um app antigo simplesmente **ignora** o campo desconhecido, e um índice sem `pacotes` continua válido.
+
+```json
+{
+  "versao": 1,
+  "hinario": { "pacote": { "url": "...", "arquivo": "hinario-0b228d0e.json", "bytes": 1234, "sha256": "..." } },
+  "partituras": { "pacotes": [] },
+  "sons": { "pacotes": [] },
+  "pacotes": [
+    {
+      "id": "tradicionais",
+      "nome": "Hinos tradicionais",
+      "faixa": [1001, 1999],
+      "hinos": 4,
+      "licenca": "Domínio público (ver os créditos de cada obra)",
+      "appMinimo": "1.4.0",
+      "hinario": { "url": "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/tradicionais-1a2b3c4d/hinario-tradicionais-1a2b3c4d.json", "arquivo": "hinario-tradicionais-1a2b3c4d.json", "bytes": 12345, "sha256": "..." },
+      "partituras": { "url": "...", "arquivo": "partituras-tradicionais-1a2b3c4d.zip", "bytes": 456789, "sha256": "..." }
+    }
+  ]
+}
+```
+
+- `id`, `nome` (texto não vazio, até 60 caracteres), `faixa` (`[inicio, fim]` inteiros, `inicio ≥ 1000`, `fim ≥ inicio`, até 999 números) e `hinario` (o mesmo objeto `{url, arquivo, bytes, sha256}` do hinário principal, com as mesmas regras de URL, nome e teto de 100 MiB) são obrigatórios; `partituras` (mesmo objeto, um `.zip` com `partituras/hino-<n>.svg` dos números do pacote, instalado como o tom `do`), `hinos` (quantidade, só para mostrar na lista antes de baixar), `licenca` (texto de até 300 caracteres) e `appMinimo` são opcionais.
+- **Item ruim é descartado sozinho** (como as partes do índice): um pacote com `id` repetido, faixa inválida, faixa sobreposta à de outro item ou `appMinimo` acima do app não aparece; os outros e o resto do índice valem.
+- **Não há manifesto embutido para pacotes extras**: sem o índice (sem internet ou índice inválido), nenhum pacote extra é oferecido; os já instalados continuam funcionando.
+- O `licenca` do índice é só uma prévia. O que vale e é mostrado depois de instalado é o `hinario.licenca` do próprio `hinario.json` (e os créditos por hino).
+
+### Instalar, atualizar e remover (sem efeito colateral)
+
+- **Instalar/atualizar** um pacote: baixar o `hinario` (e as `partituras`, se houver), conferir tamanho e SHA-256 do item do índice, e só então gravar em `content/pacotes/<id>/` com a mesma gravação atômica do hinário principal. **Atualizar** = o SHA-256 do índice difere do instalado (guardado no aparelho **por id**); as partituras do pacote só ficam se o `hinario.id` for o mesmo (a marca é do próprio pacote). O `alinhar` roda **por pacote**, dentro da pasta dele: nunca olha o hinário principal nem outro pacote.
+- **Remover** um pacote apaga só `content/pacotes/<id>/`. Gravações, posição e favoritos de hinos dele **ficam** (a faixa é estável): se o pacote voltar, tudo reaparece; enquanto isso, a gravação mostra o número sem título.
+- Remover o hinário principal (Ajustes > Conteúdo) **não** remove os pacotes extras, e instalar outro hinário principal não apaga as partituras de pacote extra.
+
+### Compatibilidade com o app antigo
+
+O app antigo ignora `pacotes[]` no índice e nunca lê `content/pacotes/`; se a pessoa voltar a um app antigo, os pacotes extras instalados ficam no disco sem uso, e o hinário principal continua como estava. Os campos novos do `hinario.json` (`hinario.faixa`, `hinario.licenca`, `creditos` do hino) são opcionais e descartados por quem não os conhece.
+
+### Crédito, licença e risco por obra (opcionais)
+
+- `hinario.licenca` (texto de até 300 caracteres): a licença do pacote em uma ou duas frases, mostrada na tela de créditos.
+- Em cada hino, `creditos` (objeto, tudo opcional): `letra`, `musica`, `traducao` e `edicao` (textos curtos de até 200 caracteres, a atribuição como deve aparecer, por exemplo `"Letra: Fulano (1800-1870), tradução de 1908"`), `licenca` (até 80 caracteres, por exemplo `"Domínio público"`) e `risco` (`"baixo"`, `"medio"` ou `"alto"`: a avaliação de direitos da obra). Diferente de `autoria` (o crédito como na partitura), `creditos` é o registro de procedência. Um campo malformado (tipo errado, texto vazio ou longo demais, `risco` desconhecido) é **descartado** sem recusar o hino; um `creditos` que não é objeto também.
+- A ficha do hino e a tela de Créditos mostram esses textos e o risco/licença, sem esconder: um hino com risco `alto` leva um aviso visível.
+
+### Etapas da implementação
+
+1. este desenho (docs); 2. campos de crédito/licença e leitor; 3. `pacotes[]` no índice (leitor Rust... e TS); 4. Rust: instalar, atualizar e remover vários pacotes; 5. estado e Ajustes > Conteúdo; 6. lista de hinos, gravações e posição com o rótulo do pacote; 7. créditos e aviso em pt, en e es.
+
 ## Contrato: o que o app lê (e como é conferido)
 
 Este arquivo é o contrato entre o app e quem gera pacotes (o repositório de pacotes, <https://github.com/HyakoV3/biblioteca-musical-pacotes>). O app **só lê** o que está descrito aqui; o gerador pode escrever campos a mais (`armadura`, `modo`), que são ignorados.
