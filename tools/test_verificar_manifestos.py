@@ -62,3 +62,15 @@ def test_rede_compara_tamanho_e_sha(lib):
     ok = {h["url"]: b"x"}
     _mudar(lib, ("hinario", lambda j: j["pacote"].update(bytes=1, sha256=hashlib.sha256(b"x").hexdigest())))
     assert not any("hinário" in e for e in V.conferir_rede(lib, lambda u: ok.get(u, corpos[u])))
+
+
+def test_hinario_sem_pacote_vira_erro_e_nao_traceback():
+    assert V._erros_do_hinario({"versao": 1}) == ["hinário: falta `pacote`"]
+
+
+def test_falha_de_rede_vira_erro_do_pacote(lib):
+    def sem_rede(url):
+        raise OSError("sem rede")
+
+    erros = V.conferir_rede(lib, sem_rede)
+    assert erros and all("não foi possível baixar" in e for e in erros)

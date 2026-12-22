@@ -76,7 +76,7 @@ def _erros_dos_tons(par: dict) -> list[str]:
 
 def _erros_do_hinario(hin: dict) -> list[str]:
     versao = [] if hin.get("versao") == 1 else ["hinário: versao inesperada"]
-    return versao + _erros_do_pacote("hinário", hin["pacote"]) * ("pacote" in hin)
+    return versao + (_erros_do_pacote("hinário", hin["pacote"]) if "pacote" in hin else ["hinário: falta `pacote`"])
 
 
 def conferir_forma(lib: Path) -> list[str]:
@@ -90,9 +90,12 @@ def main(argv=None) -> int:
     ap.add_argument("--rede", action="store_true", help="baixa os pacotes e confere tamanho e SHA-256")
     ap.add_argument("--lib", type=Path, default=LIB, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
-    erros = conferir_forma(a.lib) + conferir_rede(a.lib) * a.rede
+    erros = conferir_forma(a.lib)
+    if a.rede and not erros:  # só baixa o que a forma já aceitou (endereço do release)
+        erros = conferir_rede(a.lib)
     print("\n".join(f"erro: {e}" for e in erros), file=sys.stderr, end="\n" * bool(erros))
-    print("manifestos em ordem" * (not erros))
+    if not erros:
+        print("manifestos em ordem")
     return int(bool(erros))
 
 

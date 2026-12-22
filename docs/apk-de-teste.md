@@ -47,7 +47,7 @@ emulador pode ficar velho mesmo sem PR (foi o que aconteceu com os `compassos`).
    | `src/`, `static/`, `package.json` (o front) | **APK** novo |
    | `src-tauri/` (o Rust, o manifesto do Android, os ícones) | **APK** novo |
    | `tools/mscx2json/` ou o formato do hinário (`docs/FORMATO.md`, `src-tauri/src/hinario.rs`) | o **hinário** `.json`: o embutido no APK e o do emulador (passo 4) |
-   | `tools/gerar-partituras.py`, `tools/montar-pacote.py`, a limpeza do SVG ou o formato do pacote | **pacote de partituras** novo (`partituras-<sha8>.zip`): subir ao servidor e atualizar `src/lib/partituras/manifesto.json` (o que muda o front, então também o **APK**) |
+   | `tools/gerar-partituras.py`, `tools/montar-pacote.py` (repositório de pacotes), a limpeza do SVG ou o formato do pacote | **pacote de partituras** novo (`partituras-<sha8>.zip`): subir ao servidor e atualizar `src/lib/partituras/manifesto.json` (o que muda o front, então também o **APK**) |
    | `src/lib/sons/manifesto.json` ou o pacote de sons | o **zip dos sons** |
    | só `docs/`, `tests/`, `.github/` | **nada**: nenhum pacote |
 

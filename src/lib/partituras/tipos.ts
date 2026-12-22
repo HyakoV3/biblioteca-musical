@@ -1,4 +1,4 @@
-// Tipos do manifesto dos pacotes de partituras (I-08, I-53). O manifesto (manifesto.json) é gerado por tools/montar-manifesto-partituras.py e vai
+// Tipos do manifesto dos pacotes de partituras (I-08, I-53). O manifesto (manifesto.json) é gerado por tools/montar-manifesto-partituras.py (repositório de pacotes) e vai
 // DENTRO do app: é ele que diz o que cada endereço deve entregar, então o app recusa um arquivo que não bata com o tamanho e o SHA-256
 // daqui (docs/pacotes.md). Há um pacote por TOM (instrumento): o desenho muda para a tonalidade escrita do instrumento; o áudio e o
 // karaokê são os do hinário em Dó. Um tom sem pacote no manifesto não aparece em Ajustes.

@@ -1,5 +1,5 @@
 // Tipos do manifesto dos pacotes de sons gravados. O manifesto (manifesto.json) é gerado por
-// tools/montar-manifesto-sons.py e vai DENTRO do app: é ele que diz o que cada link deve conter, então o app
+// tools/montar-manifesto-sons.py (repositório de pacotes) e vai DENTRO do app: é ele que diz o que cada link deve conter, então o app
 // recusa qualquer arquivo que não bata com o tamanho e o SHA-256 daqui (docs/pacotes.md).
 
 export type ArquivoSom = {
@@ -15,7 +15,7 @@ export type PacoteSom = {
   id: string;
   /** Endereço de download do zip (link público do File Browser). */
   url: string;
-  /** Tamanho do zip a baixar, em bytes (gerado por tools/montar-manifesto-sons.py quando recebe o zip). Sem ele, vale a soma dos arquivos. */
+  /** Tamanho do zip a baixar, em bytes (gerado por tools/montar-manifesto-sons.py (repositório de pacotes) quando recebe o zip). Sem ele, vale a soma dos arquivos. */
   bytesZip?: number;
   arquivos: ArquivoSom[];
 };
