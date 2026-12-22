@@ -13,6 +13,7 @@ vi.mock("../../src/lib/biblioteca.svelte", () => ({ biblioteca: { get pacote() {
 vi.mock("../../src/lib/hinario/hinario.svelte", () => ({ hinario: m.hinario }));
 vi.mock("../../src/lib/partituras/partituras.svelte", () => ({ partituras: m.partituras }));
 
+import { i18n } from "../../src/lib/i18n/index.svelte";
 import PrimeiroUsoBaixar from "../../src/lib/PrimeiroUsoBaixar.svelte";
 
 beforeEach(() => {
@@ -42,7 +43,7 @@ describe("PrimeiroUsoBaixar", () => {
     expect(part.textContent).toContain("Si♭");
     expect(raiz.querySelector(`#${part.getAttribute("aria-describedby")}`)!.textContent).toContain("Baixe primeiro o hinário");
     expect(botoes(raiz).some((b) => /tudo/i.test(b.textContent ?? ""))).toBe(false);
-    expect(botoes(raiz)).toHaveLength(5);
+    expect(botoes(raiz)).toHaveLength(6);
     expect(raiz.querySelector("#hinario-agora-nao")!.textContent).toBe("Agora não, explorar com os hinos de exemplo");
   });
 
@@ -79,7 +80,7 @@ describe("PrimeiroUsoBaixar", () => {
     const raiz = montarPasso({ tom: null });
     expect(raiz.querySelector("#primeiro-uso-baixar-partituras")).toBeNull();
     expect(raiz.querySelector('[data-item="sem-tom"]')!.textContent).toContain("Ajustes");
-    expect(botoes(raiz)).toHaveLength(3);
+    expect(botoes(raiz)).toHaveLength(4);
   });
 
   it("durante um download os botões ficam desabilitados e o progresso aparece; o erro é mostrado", () => {
@@ -105,6 +106,18 @@ describe("PrimeiroUsoBaixar", () => {
     expect(raiz.querySelector('[data-item="partituras"]')!.textContent).not.toContain("SHA-256");
     clicar(info);
     expect(raiz.querySelector('[data-item="hinario"]')!.textContent).not.toContain("SHA-256");
+  });
+
+  it("a frase do topo é curta (uma linha) e o ⓘ abre o texto completo", () => {
+    const raiz = montarPasso({ tom: "sib" });
+    const curto = i18n.t("primeirouso.baixar_curto");
+    const completo = i18n.t("primeirouso.baixar_ajuda");
+    expect(raiz.textContent).toContain(curto);
+    expect(raiz.textContent).not.toContain(completo);
+    const info = raiz.querySelector<HTMLButtonElement>(".linha-info button[aria-expanded]")!;
+    expect(info.getAttribute("aria-label")).toContain(curto);
+    clicar(info);
+    expect(raiz.querySelector(`#${info.getAttribute("aria-controls")}`)!.textContent).toBe(completo);
   });
 
   it('"Agora não" chama aoFechar', () => {

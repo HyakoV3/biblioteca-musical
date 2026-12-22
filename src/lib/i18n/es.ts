@@ -576,6 +576,7 @@ export const es: Dicionario = {
   "primeirouso.voz_nenhuma": "Prefiero no decirlo",
   "primeirouso.baixar_titulo": "¿Quiere descargar contenido?",
   "primeirouso.baixar_ajuda": "Es opcional y nada viene marcado: la aplicación ya trae 5 himnos de ejemplo (dominio público) y funciona sin descargar.",
+  "primeirouso.baixar_curto": "Opcional: nada viene marcado.",
   "primeirouso.hinario_nome": "Himnario (486 himnos)",
   "primeirouso.hinario_texto": "Texto y música de los 486 himnos, con las 4 voces. Descargado del repositorio de paquetes en GitHub y verificado con SHA-256. Una vez descargado, funciona sin internet.",
   "primeirouso.baixar_hinario": "Descargar el himnario ({tamanho})",

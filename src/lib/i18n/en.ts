@@ -576,6 +576,7 @@ export const en: Dicionario = {
   "primeirouso.voz_nenhuma": "I'd rather not say",
   "primeirouso.baixar_titulo": "Want to download content?",
   "primeirouso.baixar_ajuda": "It is optional and nothing is selected: the app already includes 5 sample hymns (public domain) and works without downloading.",
+  "primeirouso.baixar_curto": "Optional: nothing is selected.",
   "primeirouso.hinario_nome": "Hymnal (486 hymns)",
   "primeirouso.hinario_texto": "Text and music of the 486 hymns, with the 4 voices. Downloaded from the package repository on GitHub and checked with SHA-256. Once downloaded, it works offline.",
   "primeirouso.baixar_hinario": "Download the hymnal ({tamanho})",
