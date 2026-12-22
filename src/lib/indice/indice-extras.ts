@@ -46,17 +46,16 @@ export function pacoteExtra(v: unknown): PacoteExtraDoIndice | null {
   return extras && { id: v.id, nome: v.nome.trim(), faixa: [v.faixa[0], v.faixa[1]], hinario, ...extras };
 }
 
+const hinosOk = (v: unknown) => v === undefined || (inteiro(v) && v > 0 && v < TAMANHO_DO_BLOCO);
+const licencaOk = (v: unknown) => v === undefined || textoAte(v, MAX_LICENCA_DO_PACOTE);
+
 /** `hinos`, `licenca` e `partituras`: ausentes valem, malformados descartam o pacote (devolve `null`). */
 function opcionais(v: Record<string, unknown>): Pick<PacoteExtraDoIndice, "hinos" | "licenca" | "partituras"> | null {
   const partituras = v.partituras === undefined ? undefined : pacoteSimples(v.partituras);
-  const hinosOk = v.hinos === undefined || (inteiro(v.hinos) && v.hinos > 0 && v.hinos < TAMANHO_DO_BLOCO);
-  const licencaOk = v.licenca === undefined || textoAte(v.licenca, MAX_LICENCA_DO_PACOTE);
-  if (partituras === null || !hinosOk || !licencaOk) return null;
-  return {
-    ...(partituras && { partituras }),
-    ...(v.hinos !== undefined && { hinos: v.hinos as number }),
-    ...(v.licenca !== undefined && { licenca: (v.licenca as string).trim() }),
-  };
+  if (partituras === null || !hinosOk(v.hinos) || !licencaOk(v.licenca)) return null;
+  const licenca = typeof v.licenca === "string" ? v.licenca.trim() : undefined;
+  const pares = Object.entries({ partituras, hinos: v.hinos, licenca }).filter(([, valor]) => valor !== undefined);
+  return Object.fromEntries(pares);
 }
 
 /** Os pacotes extras válidos da lista: item ruim ou com `appMinimo` acima do app é descartado sozinho; de `id` repetido ou de faixa já ocupada, vale o primeiro. */
