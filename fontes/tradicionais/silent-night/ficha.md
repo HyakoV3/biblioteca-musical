@@ -42,7 +42,7 @@ Letra e melodia: 1818 (a página credita "Joseph Mohr, 1818" e "Franz Gruber, 18
 
 | Arquivo | O que é | SHA-256 |
 |---|---|---|
-| `silent-night.ly` | transcrição própria (Soprano, Alto, Tenor, Bass), só o subconjunto de LilyPond que o gerador lê | `0378c219291f851e2ef218edec1c349c9e5b41646e474b0d12341de27af71efe` |
+| `silent-night.ly` | transcrição própria (Soprano, Alto, Tenor, Bass), só o subconjunto de LilyPond que o gerador lê | `687f7a25283d4c4f96b4aa706c59dad6e919b2c81d838e28188f522b31a4b30b` |
 | `letras.json` | fragmento do pacote: hino número 1, id provisório `tradicionais`, nome "Hinos tradicionais" | (muda quando os outros hinos entrarem; não registrado) |
 
 ## Letra
@@ -68,7 +68,7 @@ Letra e melodia: 1818 (a página credita "Joseph Mohr, 1818" e "Franz Gruber, 18
 ## Conferências
 
 - **Melodia (soprano):** as 47 notas do soprano da transcrição, comparadas por programa com o `stille_nacht.ly` do Mutopia (transposto de si bemol para dó) coincidem em altura e posição; a única diferença é a nota final, que o Mutopia escreve como mínima pontuada e a página como semínima pontuada ligada a semínima mais pausa (o conteúdo musical é o mesmo). Comparada **a olho** com a voz 1 do ABC do Open Hymnal (V:1, em si bemol), a melodia também coincide nos 12 compassos.
-- **Outras vozes:** a transcrição **difere** da harmonização do Mutopia em 6 notas do contralto, 10 do tenor e 6 do baixo (comparação por programa, depois da transposição). Por isso o Mutopia não serve de base e não foi usado. Com o ABC do Open Hymnal (comparado a olho) o contralto e o tenor concordam com a página nos compassos 1 a 5 (os que foram comparados) e discordam no compasso 9; essa divergência é mais um motivo para não usá-lo.
+- **Outras vozes:** a transcrição **difere** da harmonização do Mutopia em 6 notas do contralto, 10 do tenor e 6 do baixo (comparação por programa, depois da transposição). Por isso o Mutopia não serve de base e não foi usado. Com o ABC do Open Hymnal, comparado a olho **só em alguns compassos** (contralto: 1 a 5, 7 e 9; tenor: 3 a 5 e 9; os demais não foram comparados), as vozes concordam com a página nos compassos 1 a 5 e 7 (contralto: no 7 o Open Hymnal repete fá, como o Mutopia, e a página tem dó, ver dúvida 1) e discordam no compasso 9; essa divergência é mais um motivo para não usá-lo.
 - **Gerador:** `python3 tools/gerar-exemplo.py --fontes fontes/tradicionais/silent-night --saida <temporária> --id tradicionais --nome "Hinos tradicionais"` simula e, com `--aplicar` na pasta temporária, gera `hinario.json` com 12 compassos e a sincronia da letra das 3 estrofes. Os SVG (Verovio) não foram gerados nesta etapa.
 
 ## Dúvidas de leitura da imagem (PENDÊNCIA de revisão musical, risco B)

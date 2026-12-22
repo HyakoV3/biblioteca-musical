@@ -14,7 +14,7 @@
 	title = "Stille Nacht, heilige Nacht"
 	composer = "Franz Xaver Gruber (1787-1863)"
 	poet = "Joseph Mohr (1792-1848)"
-	copyright = "Transcrição do projeto (domínio público) de uma edição de 1908; ver ficha.md"
+	copyright = "Transcrição do projeto, a partir de uma edição de 1908 (harmonização tratada como anônima, risco B); ver ficha.md"
 }
 
 global = { \time 6/8 \key c \major }
