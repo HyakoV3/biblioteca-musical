@@ -1,5 +1,6 @@
 <script lang="ts">
   import Cartao from "./Cartao.svelte";
+  import CreditosDosPacotes from "./CreditosDosPacotes.svelte";
   import { i18n } from "./i18n/index.svelte";
   import type { Chave } from "./i18n/pt";
   import { CREDITOS, dominioPublico, semLicenca, textoDaLicenca } from "./licencas";
@@ -67,6 +68,7 @@
           </li>
         {/each}
       </ul>
+      <CreditosDosPacotes />
     </div>
   </Cartao>
 </section>

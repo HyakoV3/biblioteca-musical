@@ -27,6 +27,7 @@
   import Player from "#lib/Player.svelte";
   import PainelDaLetra from "#lib/PainelDaLetra.svelte";
   import TonsDaPartitura from "#lib/TonsDaPartitura.svelte";
+  import CreditosDoHino from "#lib/CreditosDoHino.svelte";
   import { telaLigada } from "#lib/telaLigada.svelte";
   import { lerKaraoke, salvarKaraoke } from "#lib/preferencias";
   import { reproducao } from "#lib/reproducao.svelte";
@@ -231,6 +232,8 @@
         {/key}
       </div>
     {/if}
+    <!-- A atribuição e o risco de direitos da obra (hinos de pacotes extras) ficam à vista em qualquer aba. -->
+    <CreditosDoHino {hino} />
   </main>
 
   <!-- As abas ficam embaixo (ao alcance do polegar); com o celular deitado, numa barra lateral à esquerda. -->
