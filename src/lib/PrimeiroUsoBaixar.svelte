@@ -1,5 +1,6 @@
 <script lang="ts">
   import Aviso from "./Aviso.svelte";
+  import BotaoInfo from "./BotaoInfo.svelte";
   import { biblioteca } from "./biblioteca.svelte";
   import { hinario } from "./hinario/hinario.svelte";
   import { i18n } from "./i18n/index.svelte";
@@ -9,7 +10,7 @@
   import type { Tom } from "./partituras/tipos";
   import { formatarMB } from "./sons/formato";
 
-  // O 3º passo do primeiro uso (I-71, I-74): uma SUGESTÃO de download baseada no que a pessoa escolheu antes. Cada item tem o seu botão, o tamanho e uma frase do que é;
+  // O 3º passo do primeiro uso (I-71, I-74): uma SUGESTÃO de download baseada no que a pessoa escolheu antes. Cada item tem uma linha curta, o botão com o tamanho e um ⓘ que abre a explicação (o que é, por que baixar) abaixo do item;
   // nenhum vem marcado e não há botão que baixe tudo (os direitos do hinário completo estão em análise: nada de download num toque só). Sons gravados ficam só em Ajustes.
   // As partituras só entram em um hinário já instalado (o Rust recusa sem ele): o botão delas fica desabilitado, com o motivo escrito, até o hinário estar no aparelho.
   let { tom, ocupado, aoFechar, titulo = $bindable(null) }: { tom: Tom | null; ocupado: boolean; aoFechar: () => void; titulo?: HTMLElement | null } = $props();
@@ -19,6 +20,8 @@
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const tamanho = (bytes: number) => formatarMB(bytes, i18n.idioma);
   const FASES = ["baixando", "conferindo", "instalando"];
+  /** Qual explicação (ⓘ) está aberta, por item: abre e recolhe abaixo do item, sem diálogo dentro do diálogo. */
+  let abertos = $state<Record<string, boolean>>({ hinario: false, partituras: false });
 
   /** O botão que tinha o foco some quando o item vira "Instalado": a frase de status o recebe, para o foco não cair no <body> do diálogo modal. */
   function receberFoco(el: HTMLElement) {
@@ -67,8 +70,11 @@
 
 {#snippet item(i: Item)}
   <li class="item" data-item={i.id}>
-    <h3>{i.nome}</h3>
-    <p>{i.texto}</p>
+    <div class="cab">
+      <h3>{i.nome}</h3>
+      <BotaoInfo bind:aberto={abertos[i.id]} controla={`primeiro-uso-info-${i.id}`} rotulo={t("ajustes.explicacao", { secao: i.nome })} />
+    </div>
+    {#if abertos[i.id]}<p class="meta" id={`primeiro-uso-info-${i.id}`}>{i.texto}</p>{/if}
     {#if i.instalado}
       <p class="meta instalado" role="status" tabindex="-1" use:receberFoco>{t("primeirouso.instalado")}</p>
     {:else}
@@ -99,7 +105,8 @@
   h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
   h2:focus { outline: none; }
   .instalado:focus { outline: none; }
-  h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+  .cab { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.25rem; }
+  h3 { margin: 0; font-size: 1rem; }
   p { margin: 0 0 0.75rem; }
   .itens { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; max-height: 50vh; overflow-y: auto; }
   .item { padding: 0.5rem 0.75rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); }
