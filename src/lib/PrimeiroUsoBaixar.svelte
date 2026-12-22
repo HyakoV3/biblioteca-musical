@@ -14,7 +14,7 @@
   // O 3º passo do primeiro uso (I-71, I-74): uma SUGESTÃO de download baseada no que a pessoa escolheu antes. Cada item tem uma linha curta, o botão com o tamanho e um ⓘ que abre a explicação (o que é, por que baixar) abaixo do item;
   // nenhum vem marcado e não há botão que baixe tudo (os direitos do hinário completo estão em análise: nada de download num toque só). Sons gravados ficam só em Ajustes.
   // As partituras só entram em um hinário já instalado (o Rust recusa sem ele): o botão delas fica desabilitado, com o motivo escrito, até o hinário estar no aparelho.
-  let { tom, ocupado, aoFechar, titulo = $bindable(null) }: { tom: Tom | null; ocupado: boolean; aoFechar: () => void; titulo?: HTMLElement | null } = $props();
+  let { tom, ocupado, aoFechar, aoVoltar, titulo = $bindable(null) }: { tom: Tom | null; ocupado: boolean; aoFechar: () => void; aoVoltar: () => void; titulo?: HTMLElement | null } = $props();
 
   type Andamento = typeof hinario.andamento;
   type Item = { id: string; nome: string; texto: string; instalado: boolean; andamento: Andamento; nota?: string; botao: string; liberado: boolean; baixar: () => void };
@@ -99,6 +99,7 @@
 {#if faltaBaixar}<p class="meta">{t("primeirouso.depois")}</p>{/if}
 
 <div class="acoes">
+  <button class="botao" id="primeiro-uso-voltar" disabled={ocupado} onclick={aoVoltar}>{t("primeirouso.voltar")}</button>
   <button class="botao" id="hinario-agora-nao" disabled={ocupado} onclick={aoFechar}>{hinarioInstalado ? t("primeirouso.fechar") : t("primeirouso.agora_nao")}</button>
 </div>
 

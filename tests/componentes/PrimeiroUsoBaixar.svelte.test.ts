@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 afterEach(desmontarTudo);
 
-const montarPasso = (props: { tom: string | null; ocupado?: boolean; aoFechar?: () => void }) => montar(PrimeiroUsoBaixar, { ocupado: false, aoFechar: () => {}, ...props });
+const montarPasso = (props: { tom: string | null; ocupado?: boolean; aoFechar?: () => void; aoVoltar?: () => void }) => montar(PrimeiroUsoBaixar, { ocupado: false, aoFechar: () => {}, aoVoltar: () => {}, ...props });
 const botoes = (raiz: HTMLElement) => [...raiz.querySelectorAll("button")];
 
 describe("PrimeiroUsoBaixar", () => {
@@ -43,7 +43,7 @@ describe("PrimeiroUsoBaixar", () => {
     expect(part.textContent).toContain("Si♭");
     expect(raiz.querySelector(`#${part.getAttribute("aria-describedby")}`)!.textContent).toContain("Baixe primeiro o hinário");
     expect(botoes(raiz).some((b) => /tudo/i.test(b.textContent ?? ""))).toBe(false);
-    expect(botoes(raiz)).toHaveLength(6);
+    expect(botoes(raiz)).toHaveLength(7);
     expect(raiz.querySelector("#hinario-agora-nao")!.textContent).toBe("Agora não, explorar com os hinos de exemplo");
   });
 
@@ -80,7 +80,7 @@ describe("PrimeiroUsoBaixar", () => {
     const raiz = montarPasso({ tom: null });
     expect(raiz.querySelector("#primeiro-uso-baixar-partituras")).toBeNull();
     expect(raiz.querySelector('[data-item="sem-tom"]')!.textContent).toContain("Ajustes");
-    expect(botoes(raiz)).toHaveLength(4);
+    expect(botoes(raiz)).toHaveLength(5);
   });
 
   it("durante um download os botões ficam desabilitados e o progresso aparece; o erro é mostrado", () => {
@@ -118,6 +118,14 @@ describe("PrimeiroUsoBaixar", () => {
     expect(info.getAttribute("aria-label")).toContain(curto);
     clicar(info);
     expect(raiz.querySelector(`#${info.getAttribute("aria-controls")}`)!.textContent).toBe(completo);
+  });
+
+  it('"Voltar" chama aoVoltar e fica desabilitado durante um download', () => {
+    const aoVoltar = vi.fn();
+    clicar(montarPasso({ tom: "sib", aoVoltar }).querySelector("#primeiro-uso-voltar")!);
+    expect(aoVoltar).toHaveBeenCalledOnce();
+    desmontarTudo();
+    expect(montarPasso({ tom: "sib", ocupado: true }).querySelector<HTMLButtonElement>("#primeiro-uso-voltar")!.disabled).toBe(true);
   });
 
   it('"Agora não" chama aoFechar', () => {

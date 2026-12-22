@@ -31,8 +31,10 @@
   const baixandoHinario = $derived(["baixando", "conferindo", "instalando"].includes(hinario.andamento.fase));
   /** Algum download em curso (hinário, partituras ou outro): a janela não fecha sozinha nem se deixa dispensar. */
   const ocupado = $derived(baixandoHinario || partituras.ocupado || instalando.ocupado);
-  // No 3º passo a janela fica aberta mesmo com o hinário já instalado (o exemplo acabou), para a pessoa ver o resultado e escolher as partituras.
-  const aberto = $derived((passo === "baixar" && !dispensado) || deveAvisar(biblioteca.pacote, hinario.disponivel, dispensado));
+  /** Já chegou ao 3º passo: dali em diante a janela fica aberta mesmo voltando à voz ou ao tom, até "Agora não"/"Fechar". */
+  let chegouAoFim = $state(false);
+  // Depois do 3º passo a janela fica aberta mesmo com o hinário já instalado (o exemplo acabou), para a pessoa ver o resultado, escolher as partituras ou voltar.
+  const aberto = $derived((chegouAoFim && !dispensado) || deveAvisar(biblioteca.pacote, hinario.disponivel, dispensado));
 
   $effect(() => {
     if (!janela) return;
@@ -48,6 +50,7 @@
     if (ocupado) return;
     dispensarAviso();
     dispensado = true;
+    chegouAoFim = false;
     passo = "tom";
   }
 
@@ -55,6 +58,7 @@
   let titulo = $state<HTMLElement | null>(null);
   async function irPara(novo: Passo) {
     passo = novo;
+    if (novo === "baixar") chegouAoFim = true;
     await tick();
     titulo?.focus();
   }
@@ -127,7 +131,7 @@
       <button class="botao primario" id="primeiro-uso-continuar" onclick={irParaBaixar}>{t("primeirouso.continuar")}</button>
     </div>
   {:else}
-    <PrimeiroUsoBaixar tom={tomEscolhido} {ocupado} aoFechar={fechar} bind:titulo />
+    <PrimeiroUsoBaixar tom={tomEscolhido} {ocupado} aoFechar={fechar} aoVoltar={() => void irPara("voz")} bind:titulo />
   {/if}
 </dialog>
 
