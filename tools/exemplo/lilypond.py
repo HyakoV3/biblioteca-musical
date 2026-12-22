@@ -9,6 +9,7 @@ from fractions import Fraction
 
 from .ligaduras import resolver_ligaduras
 from .lilypond_texto import _bloco, _limpar, _oitavas_da_transposicao, _par_de_alturas, _tirar_markup, variaveis  # noqa: F401
+from .transposicao import transposicoes_internas
 from .lilypond_tipos import PASSO, ErroFonte, Evento, Voz, altura, armadura_em_numero, duracao  # noqa: F401
 
 
@@ -104,6 +105,7 @@ class _Leitor:
 def ler_voz(definicao: str) -> Voz:
     """Lê uma voz: eventos, compasso, armadura e anacruse (quando a própria voz os traz)."""
     oitavas, definicao = _oitavas_da_transposicao(definicao)
+    definicao = transposicoes_internas(definicao)
     corpo = COMANDOS_IGNORADOS.sub(" ", _tirar_markup(definicao)).replace("{", " ").replace("}", " ").replace("|", " ")
     leitor = _Leitor(corpo, oitavas)
     while leitor.pos < len(corpo):
