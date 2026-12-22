@@ -6,6 +6,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from .lilypond import ErroFonte
 from .montagem import preparar
 from .saida import desenhar, entrada_mscx, esvaziar, regravar_svg
 
@@ -33,8 +34,8 @@ class Alvo:
         return self.saida / "partituras"
 
     def dados(self) -> dict:
-        """O letras.json das fontes, com `--id` e `--nome` no lugar do cabeçalho do hinário."""
-        d = json.loads((self.fontes / "letras.json").read_text(encoding="utf-8"))
+        """O letras.json das fontes, validado, com `--id` e `--nome` no lugar do cabeçalho do hinário."""
+        d = _ler_letras(self.fontes / "letras.json")
         trocas = {k: v for k, v in (("id", self.id), ("nome", self.nome)) if v is not None}
         return {**d, "hinario": {**d["hinario"], **trocas}}
 
@@ -48,6 +49,27 @@ class Alvo:
         return saida
 
 
+def _ler_letras(caminho: Path) -> dict:
+    """Lê e confere o letras.json (pode vir de fora do repositório): ErroFonte, e não traceback, se não serve."""
+    try:
+        d = json.loads(caminho.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise ErroFonte(f"{caminho}: não é um JSON válido ({e})") from e
+    if not isinstance(d, dict) or not isinstance(d.get("hinario"), dict) or not isinstance(d.get("hinos"), list):
+        raise ErroFonte(f'{caminho}: precisa de "hinario" (objeto) e "hinos" (lista)')
+    for hino in d["hinos"]:
+        _numero(hino)
+    return d
+
+
+def _numero(hino: object) -> int:
+    """O número do hino vira parte do nome de arquivo: só inteiro positivo."""
+    n = hino.get("numero") if isinstance(hino, dict) else None
+    if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+        raise ErroFonte(f"numero de hino inválido: {n!r} (deve ser inteiro positivo)")
+    return n
+
+
 def fora_de_dia(alvo: Alvo, textos: Textos) -> list[str]:
     """Os arquivos de trabalho que faltam ou diferem do que o gerador escreveria."""
     return [n for n, t in textos.items() if not (alvo.trabalho / n).is_file() or (alvo.trabalho / n).read_text(encoding="utf-8") != t]
@@ -55,8 +77,8 @@ def fora_de_dia(alvo: Alvo, textos: Textos) -> list[str]:
 
 def gravar(alvo: Alvo, textos: Textos) -> None:
     """Regrava as pastas de trabalho (apaga o que havia nelas) com os textos."""
-    for pasta in {Path(n).parent for n in textos}:
-        esvaziar(alvo.trabalho / pasta)
+    for pasta, sufixo in {(Path(n).parent, Path(n).suffix) for n in textos}:
+        esvaziar(alvo.trabalho / pasta, f"hino-*{sufixo}")
     for n, t in textos.items():
         (alvo.trabalho / n).write_text(t, encoding="utf-8")
 

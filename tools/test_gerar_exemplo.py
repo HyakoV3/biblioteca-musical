@@ -234,7 +234,7 @@ def test_parametros_novos_chegam_ao_alvo(tmp_path):
     assert a.trabalho == tmp_path / "s" / "fontes"
 
 
-@pytest.mark.parametrize("argv", [["--fontes", "x"], ["--id", "Maiúscula"], ["--id", "a_b"], ["--id", "-a"], ["--id", ""], ["--nome", "  "]])
+@pytest.mark.parametrize("argv", [["--fontes", "x"], ["--id", "x"], ["--nome", "X"], ["--id", "Maiúscula", "--saida", "s"], ["--id", "a_b", "--saida", "s"], ["--id", "-a", "--saida", "s"], ["--id", "", "--saida", "s"], ["--nome", "  ", "--saida", "s"]])
 def test_parametros_invalidos_sao_recusados(argv):
     with pytest.raises(SystemExit):
         cli.argumentos(argv)
@@ -274,3 +274,24 @@ def test_pacote_novo_grava_na_saida_com_id_e_nome_e_o_exemplo_fica_intacto(copia
     assert {p.name for p in (saida / "fontes" / "mscx").glob("*")} == {f"hino-{n}.mscx" for n in range(1, 6)}
     assert cli.principal(argv + ["--conferir"]) == 0
     assert cli.principal(["--conferir"]) == 0  # e o exemplo continua em dia
+
+
+@pytest.mark.parametrize("letras", ["não é json", "[]", "{}", '{"hinario": {}, "hinos": {}}', '{"hinario": {}, "hinos": [{"numero": "1/../../x"}]}', '{"hinario": {}, "hinos": [{"numero": 0}]}'])
+def test_letras_json_invalido_e_erro_claro_e_nao_traceback(tmp_path, letras):
+    fontes = tmp_path / "f"
+    fontes.mkdir()
+    (fontes / "letras.json").write_text(letras, encoding="utf-8")
+    with pytest.raises(ErroFonte):
+        cli.principal(["--fontes", str(fontes), "--saida", str(tmp_path / "s")])
+    assert not (tmp_path / "s").exists()
+
+
+def test_so_apaga_o_que_o_gerador_cria(tmp_path):
+    from exemplo.saida import esvaziar
+    pasta = tmp_path / "partituras"
+    (pasta / "sub").mkdir(parents=True)
+    for nome in ("hino-1.svg", "hino-1-paisagem.svg", "meu.svg", "nota.txt"):
+        (pasta / nome).write_text("x", encoding="utf-8")
+    (pasta / "hino-2.svg").mkdir()  # uma pasta com nome de hino não é apagada nem derruba o gerador
+    esvaziar(pasta, "hino-*.svg")
+    assert sorted(p.name for p in pasta.iterdir()) == ["hino-2.svg", "meu.svg", "nota.txt", "sub"]

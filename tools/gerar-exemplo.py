@@ -12,7 +12,7 @@ Saída:
   partituras/hino-N.svg e hino-N-paisagem.svg   com --partituras (precisa do pacote Python `verovio`; usa tools/gerar-partituras.py)
 
 Outro pacote (hinos de domínio público novos): --fontes <pasta com .ly e letras.json> --saida <pasta> [--id ID] [--nome NOME].
-  Com --fontes a --saida é obrigatória; os .mscx/.musicxml intermediários vão para <saida>/fontes/ e --id/--nome trocam o hinario do letras.json.
+  Com --fontes, --id ou --nome a --saida é obrigatória; os .mscx/.musicxml intermediários vão para <saida>/fontes/ e --id/--nome trocam o hinario do letras.json.
 
 Uso:  python3 tools/gerar-exemplo.py                  # SIMULA: diz o que gravaria, sem gravar nada (é o padrão)
       python3 tools/gerar-exemplo.py --aplicar        # regrava .mscx, .musicxml e hinario.json (também vale --apply)
@@ -51,7 +51,7 @@ def validar(ap: argparse.ArgumentParser, a: argparse.Namespace) -> None:
     """Recusa (com `ap.error`) as combinações de opções que gravariam no lugar errado ou que não fazem sentido."""
     erros = {
         "--conferir só confere e não grava: não combina com --aplicar": a.conferir and a.aplicar,
-        "--fontes exige --saida (sem ela o gerador sobrescreveria o pacote de exemplo)": a.fontes and not a.saida,
+        "--fontes, --id e --nome exigem --saida (sem ela o gerador sobrescreveria o pacote de exemplo)": (a.fontes or a.id or a.nome) and not a.saida,
         "--id deve ter só minúsculas, dígitos e hífens (ex.: ocasiao)": a.id is not None and not ID_VALIDO.fullmatch(a.id),
         "--nome não pode ser vazio": a.nome is not None and not a.nome.strip(),
     }
@@ -65,8 +65,8 @@ def argumentos(argv: list[str]) -> argparse.Namespace:
     ap.add_argument("--partituras", action="store_true", help="gera também os SVG (precisa do pacote verovio)")
     ap.add_argument("--fontes", type=Path, help="pasta com os .ly e o letras.json (padrão: src-tauri/exemplo/fontes); exige --saida")
     ap.add_argument("--saida", type=Path, help="pasta do pacote gerado: hinario.json, partituras/ e fontes/ (padrão: src-tauri/exemplo)")
-    ap.add_argument("--id", help="o hinario.id do pacote (padrão: o do letras.json; minúsculas, dígitos e hífens)")
-    ap.add_argument("--nome", help="o hinario.nome do pacote (padrão: o do letras.json)")
+    ap.add_argument("--id", help="o hinario.id do pacote (padrão: o do letras.json; minúsculas, dígitos e hífens); exige --saida")
+    ap.add_argument("--nome", help="o hinario.nome do pacote (padrão: o do letras.json); exige --saida")
     flag_aplicar(ap)
     a = ap.parse_args(argv)
     validar(ap, a)
