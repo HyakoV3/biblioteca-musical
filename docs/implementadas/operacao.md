@@ -53,7 +53,7 @@ Voltar ao índice: [`../roadmap-implementadas.md`](../roadmap-implementadas.md).
 ## Testes automatizados
 
 - [x] **Testes do app no repositório** (`tests/`, executor Vitest): `npm test`. **690 testes em 53 arquivos** (2026-11-27; em 2026-12-08, 1393 testes em 132 arquivos, contados por `npx vitest run` com a I-67 (#637) já na `main`), só com dados
-      **fictícios** (`tests/amostras.ts`) ou o pacote de exemplo de domínio público (`tests/exemplo.test.ts`, `tests/titulo.test.ts`; nenhum outro hino real entra nos testes; as fontes de `fontes/tradicionais/` ficam fora deles): partes e vezes do hino (introdução, final,
+      **fictícios** (`tests/amostras.ts`) ou o pacote de exemplo de domínio público (`tests/exemplo.test.ts`, `tests/titulo.test.ts`; nenhum outro hino real entra nos testes; as fontes de domínio público dos outros pacotes moram no repositório de pacotes): partes e vezes do hino (introdução, final,
       pausas), sintetizador (reagendar na pausa, tempo audível, filtro de abertura dos metais, uma onda por altura),
       timbres por altura (interpolação das medidas, volume preservado; `tests/timbres.test.ts`), karaokê (validação e escolha da sílaba), pacote de
       sons (zips sintéticos adulterados, truncados e "bomba"), catálogo de sons gravados x manifesto, número do hino e
