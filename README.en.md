@@ -14,7 +14,7 @@ A free, open-source app for musicians in training: study hymns by listening to e
 
 This repository contains **code only**.
 
-- **Exception:** the **5 public-domain hymns** of the example package (`src-tauri/exemplo/`), with the provenance of each one in [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md) and the [package guide, in Portuguese](docs/pacote-de-exemplo.md).
+- **Exception:** the **5 public-domain hymns** of the example package (`src-tauri/exemplo/`), with the provenance of each one in [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md) and the [package guide, in Portuguese](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/pacote-de-exemplo.md).
 - **Outside the repository:** no other real hymn is here. Lyrics, scores and audio stay outside Git (in the ignored `content/` folder) and may only be distributed with permission from whoever holds the rights. The transcriber's, Enéias Ramos, is recorded in [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md); the permission of the authors of the lyrics and music, and of the edition, is not.
 - **Outside the app:** the hymnal and the scores are not inside it. The user downloads them once in Settings (the first launch offers the hymnal download) and they stay on the device.
 - **Verification:** the download is checked by size and SHA-256, with a progress bar (90% for the download, the rest for the check and the installation). The packages carry the SHA-256 in their name (`hinario-<sha8>.json`, `partituras-<sha8>.zip`); see [`docs/pacotes.md`](docs/pacotes.md) and [`docs/pacotes.md`](docs/pacotes.md).

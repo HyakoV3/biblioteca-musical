@@ -6,7 +6,7 @@ Thank you for wanting to help. The project is small, in Portuguese, and in **clo
 
 ## Golden rule: no hymnal content in Git
 
-This repository has **code only** and **fictional** test data (`tools/mscx2json/tests/fixtures/`, `tests/amostras.ts`), with **one exception**: the example package (`src-tauri/exemplo/`) carries 5 **public-domain** hymns whose provenance is in `docs/licencas-de-terceiros.md` (to replace or add a hymn there, follow [`docs/pacote-de-exemplo.md`](docs/pacote-de-exemplo.md) (in Portuguese): record the source and the edition's license there and regenerate with `python3 tools/gerar-exemplo.py`). **Never** include lyrics, scores, audio or `.mscx` files of real hymns, nor screenshots showing them: the content belongs to third parties and only circulates with permission. Local content stays in `content/` and `docs/privado/`, which `.gitignore` already ignores. Do not put keys, passwords, keystores or internal addresses in Git (`docs/apk-de-teste.md` explains how the test APK is signed, without keeping the key).
+This repository has **code only** and **fictional** test data (`src-tauri/tests/fixtures/`, `tests/amostras.ts`), with **one exception**: the example package (`src-tauri/exemplo/`) carries 5 **public-domain** hymns whose provenance is in `docs/licencas-de-terceiros.md` (to replace or add a hymn there, follow [`docs/pacote-de-exemplo.md`](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/pacote-de-exemplo.md) (in Portuguese): record the source and the edition's license there ; the generator and the sources live in the [packages repository](https://github.com/HyakoV3/biblioteca-musical-pacotes) and the result is copied to `src-tauri/exemplo/`). **Never** include lyrics, scores, audio or `.mscx` files of real hymns, nor screenshots showing them: the content belongs to third parties and only circulates with permission. Local content stays in `content/` and `docs/privado/`, which `.gitignore` already ignores. Do not put keys, passwords, keystores or internal addresses in Git (`docs/apk-de-teste.md` explains how the test APK is signed, without keeping the key).
 
 ## Before opening the PR
 
@@ -22,7 +22,6 @@ python3 tools/contraste.py
 python3 -m pytest tools             # the Python tools' tests (the icon generator uses Pillow; use a virtual env)
 npm run test:e2e                    # karaoke in a real Chrome (needs Chrome or Chromium); it picks free ports, so it can run next to another e2e
 npm run tezcat                      # Tezcat with the strict profile: fails only if the PR makes the code's shape worse (needs `tzt` installed)
-cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test    # in tools/mscx2json
 npm run build                       # Tauri requires the build/ folder to compile src-tauri
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --lib   # in src-tauri (on Linux, with the Tauri libraries)
 ```

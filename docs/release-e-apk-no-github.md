@@ -77,7 +77,7 @@ Fica para depois: fixar por SHA as actions dos workflows do Claude e dar o escop
 
 ## Conteúdo
 
-Os APKs do GitHub saem **só com o pacote de exemplo embutido** (5 hinos de domínio público, ver [`pacote-de-exemplo.md`](pacote-de-exemplo.md)), nunca com o hinário real (o `BM_PACOTE` nunca entra no CI): o repositório é público e o conteúdo é de terceiros. Depois de instalar, o hinário e as partituras são **baixados pelo app** (ver `docs/pacotes.md`). O AAB da Play Store tem teto de 200 MB (a `v0.3.42-rc42` tem o APK, arm64 e armv7, com 18.261.111 bytes e o AAB com 11.303.745; na `v0.3.9-rc10`, só arm64, eram 11.958.353 e 7.074.619).
+Os APKs do GitHub saem **só com o pacote de exemplo embutido** (5 hinos de domínio público, ver [`pacote-de-exemplo.md`](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/pacote-de-exemplo.md)), nunca com o hinário real (o `BM_PACOTE` nunca entra no CI): o repositório é público e o conteúdo é de terceiros. Depois de instalar, o hinário e as partituras são **baixados pelo app** (ver `docs/pacotes.md`). O AAB da Play Store tem teto de 200 MB (a `v0.3.42-rc42` tem o APK, arm64 e armv7, com 18.261.111 bytes e o AAB com 11.303.745; na `v0.3.9-rc10`, só arm64, eram 11.958.353 e 7.074.619).
 
 ## O que a assinatura muda para quem testa
 
@@ -90,7 +90,7 @@ Os APKs do GitHub saem **só com o pacote de exemplo embutido** (5 hinos de dom�
 
 ## Dependabot
 
-`.github/dependabot.yml` agrupa as atualizações menores e patches em **um PR por ecossistema** (npm, cargo no `src-tauri` e no `tools/mscx2json`, GitHub Actions e Gradle) e **ignora as majors problemáticas**: SvelteKit e adapter-static (andam juntos) e TypeScript (conflita com o `svelte-check`). As dependências do Android (Gradle, Kotlin, androidx) **não são compiladas pelo CI normal**: antes de mesclar um PR delas, rode o release sob demanda na branch.
+`.github/dependabot.yml` agrupa as atualizações menores e patches em **um PR por ecossistema** (npm, cargo no `src-tauri`, GitHub Actions e Gradle) e **ignora as majors problemáticas**: SvelteKit e adapter-static (andam juntos) e TypeScript (conflita com o `svelte-check`). As dependências do Android (Gradle, Kotlin, androidx) **não são compiladas pelo CI normal**: antes de mesclar um PR delas, rode o release sob demanda na branch.
 
 A frequência é **mensal** (`interval: monthly`, desde 2026-12-22). Os PRs de **segurança** do Dependabot não seguem esse agendamento: chegam assim que há aviso.
 

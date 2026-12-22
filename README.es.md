@@ -14,7 +14,7 @@ Aplicación gratuita y de código abierto para músicos en entrenamiento: estudi
 
 Este repositorio contiene **solo código**.
 
-- **Excepción:** los **5 himnos de dominio público** del paquete de ejemplo (`src-tauri/exemplo/`), con la procedencia de cada uno en [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md) y la [guía del paquete, en portugués](docs/pacote-de-exemplo.md).
+- **Excepción:** los **5 himnos de dominio público** del paquete de ejemplo (`src-tauri/exemplo/`), con la procedencia de cada uno en [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md) y la [guía del paquete, en portugués](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/pacote-de-exemplo.md).
 - **Fuera del repositorio:** ningún otro himno real está aquí. Letras, partituras y audios quedan fuera de Git (en la carpeta `content/`, que se ignora) y solo deben distribuirse con autorización de quien tiene los derechos. La del transcriptor, Enéias Ramos, está registrada en [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md); la de los autores de las letras y de la música, y la de la edición, no.
 - **Fuera de la app:** el himnario y las partituras no vienen dentro de ella. La persona los descarga una vez en Ajustes (el primer acceso ofrece la descarga del himnario) y quedan en el aparato.
 - **Verificación:** la descarga se verifica por tamaño y SHA-256, con una barra de avance (90% la descarga, el resto la verificación y la instalación). Los paquetes llevan el SHA-256 en el nombre (`hinario-<sha8>.json`, `partituras-<sha8>.zip`); vea [`docs/pacotes.md`](docs/pacotes.md) y [`docs/pacotes.md`](docs/pacotes.md).
