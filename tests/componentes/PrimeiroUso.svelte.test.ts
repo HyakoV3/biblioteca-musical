@@ -51,4 +51,21 @@ describe("PrimeiroUso: texto curto e ⓘ", () => {
     expect(info(c).getAttribute("aria-expanded")).toBe("false");
     expect(abrirTexto(c, "voz_ajuda")).toBe(true);
   });
+
+  it("na etapa 3, Voltar leva à voz e depois ao tom, mantendo o que já foi escolhido", async () => {
+    const c = montar(PrimeiroUso);
+    const radio = (grupo: string, n: number) => c.querySelectorAll<HTMLInputElement>(`input[name="primeiro-uso-${grupo}"]`)[n];
+    const seguir = async (id: string) => { clicar(c.querySelector<HTMLButtonElement>(id)!); await Promise.resolve(); await Promise.resolve(); };
+    clicar(radio("tom", 1));
+    await seguir("#primeiro-uso-continuar");
+    clicar(radio("voz", 1));
+    await seguir("#primeiro-uso-continuar");
+    expect(c.querySelector("#primeiro-uso-voltar")).not.toBeNull();
+    await seguir("#primeiro-uso-voltar");
+    expect(radio("voz", 1).checked).toBe(true);
+    expect(c.textContent).toContain(i18n.t("primeirouso.voz_curto"));
+    clicar(Array.from(c.querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent === i18n.t("primeirouso.voltar"))!);
+    await Promise.resolve();
+    expect(radio("tom", 1).checked).toBe(true);
+  });
 });

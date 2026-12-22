@@ -127,7 +127,7 @@
       <button class="botao primario" id="primeiro-uso-continuar" onclick={irParaBaixar}>{t("primeirouso.continuar")}</button>
     </div>
   {:else}
-    <PrimeiroUsoBaixar tom={tomEscolhido} {ocupado} aoFechar={fechar} bind:titulo />
+    <PrimeiroUsoBaixar tom={tomEscolhido} {ocupado} aoFechar={fechar} aoVoltar={() => void irPara("voz")} bind:titulo />
   {/if}
 </dialog>
 
