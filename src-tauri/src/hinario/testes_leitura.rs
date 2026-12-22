@@ -1,5 +1,6 @@
 //! Testes de `hinario.rs`: a leitura do `hinario.json`: o exemplo, os campos opcionais, a autoria, o idioma, a versão e a saída do conversor.
 
+use super::creditos::Risco;
 use super::testes_apoio::{args, dir_teste};
 use super::*;
 
