@@ -335,3 +335,11 @@ O app procura `hinario.json` em `<pasta de dados do app>/content/` (no Linux:
 mostra o pacote de exemplo embutido (`src-tauri/exemplo/hinario.json`: 5 hinos de domínio público, SATB, com letra e sincronia). As partituras SVG desses 5 hinos (`src-tauri/exemplo/partituras/`, retrato e paisagem) também vão **embutidas no binário** (`src-tauri/src/exemplo.rs`) e só valem enquanto não há hinário instalado: o Rust as lista em `partituras` do pacote de exemplo e as entrega por `ler_partitura`, com a mesma limpeza de SVG das instaladas. Com um hinário instalado, só as partituras do disco valem.
 Se o arquivo existir mas estiver inválido, o app mostra o erro em vez de esconder com o exemplo.
 Apenas `versao: 1` é suportada.
+
+## Contrato: o que o app lê (e como é conferido)
+
+Este arquivo é o contrato entre o app e quem gera pacotes (o repositório de pacotes, <https://github.com/HyakoV3/biblioteca-musical-pacotes>). O app **só lê** o que está descrito aqui; o gerador pode escrever campos a mais (`armadura`, `modo`), que são ignorados.
+O contrato fica congelado em dois testes, que têm de continuar verdes quando o formato mudar (e a mudança tem de ser feita nos dois repositórios):
+
+- `tests/formato-contrato.test.ts` (vitest) confere o pacote de exemplo embutido (`src-tauri/exemplo/hinario.json`) e a saída congelada do conversor contra as regras deste arquivo: versão, números de hino sem repetição, notas `[início, duração, midi]`, vozes iguais na introdução e no final, compassos estritamente crescentes, `formula` e `sincronia`.
+- `saida_do_conversor_mscx2json_e_aceita` (Rust, `src-tauri/src/hinario/testes_leitura.rs`) faz o leitor real aceitar `src-tauri/tests/fixtures/hinario-conversor.json`, uma cópia da saída do conversor `mscx2json` para partituras fictícias.
