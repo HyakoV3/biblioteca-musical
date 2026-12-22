@@ -16,6 +16,10 @@ O responsável decidiu que o primeiro pacote de domínio público leva também o
 
 **Não usado de propósito:** a harmonização do Open Hymnal (`Silent_Night-Stille_Nacht.abc`, que cita o hinário *Lutheran Worship* de 1982, protegido, e está em si bemol, 3/4) e a do Mutopia (`stille_nacht.ly`, arranjador desconhecido, "crosschecked against other sources"). Elas foram usadas **só para conferir a melodia** (ver "Conferências").
 
+## Relação com o hino de exemplo do app
+
+O app já traz, como hino 2 do pacote de exemplo, "Stille Nacht" do Mutopia (`src-tauri/exemplo/fontes/stille_nacht.ly`, Steve Dunlop, 2008, **si bemol**, harmonização sem autoria provada, letra alemã do autógrafo de Gruber na Wikisource). Esta versão é **outra**: dó maior, transcrita da edição de 1908 (harmonizador não creditado), com **outra harmonização** (contralto, tenor e baixo diferem em 6, 10 e 6 notas; a melodia é a mesma) e o texto alemão da própria edição de 1908. Decisão do responsável (2026-12-22): seguir com ela; o conteúdo vai depois para o repositório de pacotes, e no app entram só fontes, ficha e docs (nada embutido).
+
 ## Obra
 
 | | Autor | Nascimento / óbito | Fonte 1 | Fonte 2 |
@@ -67,7 +71,9 @@ Letra e melodia: 1818 (a página credita "Joseph Mohr, 1818" e "Franz Gruber, 18
 - **Outras vozes:** a transcrição **difere** da harmonização do Mutopia em 6 notas do contralto, 10 do tenor e 6 do baixo (comparação por programa, depois da transposição). Por isso o Mutopia não serve de base e não foi usado. Com o ABC do Open Hymnal (comparado a olho) o contralto e o tenor concordam com a página nos compassos 1 a 5 (os que foram comparados) e discordam no compasso 9; essa divergência é mais um motivo para não usá-lo.
 - **Gerador:** `python3 tools/gerar-exemplo.py --fontes fontes/tradicionais/silent-night --saida <temporária> --id tradicionais --nome "Hinos tradicionais"` simula e, com `--aplicar` na pasta temporária, gera `hinario.json` com 12 compassos e a sincronia da letra das 3 estrofes. Os SVG (Verovio) não foram gerados nesta etapa.
 
-## Dúvidas de leitura da imagem (documentadas)
+## Dúvidas de leitura da imagem (PENDÊNCIA de revisão musical, risco B)
+
+**Pendência:** revisão **por ouvido ou por músico que leia a página de 1908** dos compassos 7, 9 e 11 e das ligaduras dos compassos 6, 10 e 12, antes de publicar o pacote.
 
 A imagem é um scan de baixa nitidez; a leitura foi feita com réguas de pauta calculadas por programa sobre cada compasso. Os pontos com menos certeza:
 
