@@ -4,24 +4,24 @@
 
 ### Mudanças
 
-#### Correções
+#### Novidades
 
-* frase curta da etapa da voz cabe em uma linha (#755)
-* botão Voltar na etapa 3 do assistente (#754)
-* troca rápida e notas com texto curto e ícone de informação; dicas de gesto em uma linha (#753)
-* texto curto em uma linha com ícone de informação (#750)
-* texto curto em uma linha com ícone de informação (#752)
-* texto curto em uma linha com ícone de informação nas etapas do assistente (#751)
-* ajudas de Gravação e Minha música em uma linha com ícone de informação (#749)
-* etapa da voz com texto curto e explicação no ícone de informação (#747)
-* botões da etapa do tom em duas colunas (#746)
-* texto curto com ícone de informação na seção Conteúdo (#745)
-* etapa 3 com uma linha por item e explicação no ícone de informação (#744)
-* título em uma linha com reticências (#743)
+* primeiro uso: frase curta da etapa da voz cabe em uma linha (#755)
+* primeiro uso: botão Voltar na etapa 3 do assistente (#754)
+* Ajustes: troca rápida e notas com texto curto e ícone de informação; dicas de gesto em uma linha (#753)
+* Gravador: texto curto em uma linha com ícone de informação (#752)
+* primeiro uso: texto curto em uma linha com ícone de informação nas etapas do assistente (#751)
+* player e Afinador: laço e textos curtos em uma linha com ícone de informação (#750)
+* Ajustes: ajudas de Gravação e Minha música em uma linha com ícone de informação (#749)
+* primeiro uso: etapa da voz com texto curto e explicação no ícone de informação (#747)
+* primeiro uso: botões da etapa do tom em duas colunas (#746)
+* Ajustes: texto curto com ícone de informação na seção Conteúdo (#745)
+* primeiro uso: etapa 3 com uma linha por item e explicação no ícone de informação (#744)
+* miniplayer: título em uma linha com reticências (#743)
 
 #### Código
 
-* LinhaComInfo, frase curta em uma linha com ícone de informação (#748)
+* componente LinhaComInfo, frase curta em uma linha com ícone de informação (#748)
 
 #### Documentação
 
