@@ -979,6 +979,107 @@ Fontes por **tema:** hino de igreja (clássicos em inglês, avivamento, Bach e l
 - Os itens "a conferir" desta ideia (Kalley/Rocha, ABC do Open Hymnal, DCML, Public Domain Song Anthology, IMSLP) são abertos e confirmados antes de qualquer pacote.
 - O responsável decide as perguntas 1 a 5.
 
+### Adendo de 2026-12-22: achados da rodada de conferência (cívicos, tradicionais, fontes abertas e suporte técnico)
+
+Três pesquisas só de leitura (nada baixado nem alterado no repositório; páginas lidas por resumo automático, **nenhum PDF de partitura aberto**): hinos cívicos brasileiros, hinos e canções tradicionais, e o que o app precisa para ter mais de um pacote de hinos. Não é parecer jurídico. Convenção: Brasil = vida + 70 anos contados de 1º de janeiro do ano seguinte ao óbito (Lei 9.610/98, art. 41); EUA = obra publicada até 1930 está livre (1931 entra em 2027-01-01). O que veio de memória do agente, e não de fonte aberta, **não conta como fonte**.
+
+#### 1. Correção: a Lei 5.700/1971 trata só do Hino Nacional
+- O texto da lei (planalto.gov.br, lido por resumo) trata **apenas do Hino Nacional** (arts. 6, 24, 25, 30, 34, 39 a 42 e anexos 3 a 7). Não menciona Independência, Bandeira nem República.
+- **O uníssono (art. 24, III) e a vedação de arranjo vocal diferente do de Nepomuceno (arts. 6 e 34) valem só para o Hino Nacional.** Isso **corrige** a síntese 6 (que citava os arts. 35 e 36), a frase "seguem a Lei 5.700" do tema militar e a frase "os outros símbolos seguem a mesma lei" do tema hinos nacionais: **não se sustentam** pelo texto lido.
+- Para Independência, Bandeira e República não há, até agora, regra legal de uníssono; a harmonização própria segue a decisão 4. **Confirmar no texto integral da lei** (a leitura foi por resumo) e, se possível, no ato que adotou cada hino.
+
+#### 2. Vereditos A/B/C
+Legenda: A = pode entrar (prova completa); B = falta fechar item pequeno e nomeado; C = sem prova (não é prova de proteção, só falta evidência). Todos os "livres" abaixo dependem do rótulo "Public Domain" do IMSLP para a **edição**, que é afirmação do enviador.
+
+**Cívicos brasileiros**
+
+| Obra | Letra (óbito) | Música (óbito) | Edição livre achada (só PDF/scan) | Falta | Veredito |
+|---|---|---|---|---|---|
+| Hino Nacional | Osório Duque-Estrada, 1927 (2 fontes) | Francisco Manuel da Silva, 1865 (2 fontes); adaptação vocal de Nepomuceno, 1920 (1 fonte + anos no IMSLP) | IMSLP: Almanack do Correio da Manhã 1913; edição de 1922 com a letra oficial; Porto 1893 | Abrir os PDFs de 1913 e 1922 e conferir a melodia e a letra; transcrição própria **em uníssono** | **A** |
+| Hino da Independência | Evaristo da Veiga, 1837 (1 fonte + anos no IMSLP) | D. Pedro I, 1834 (1 fonte; autoria discutida, há quem dê Marcos Portugal) | IMSLP: Westley 1830; A. Napoleão s.d.; Flores c. 1919; La Rosa 1922 | 2ª fonte do óbito de D. Pedro I; qual letra e quantas estrofes; abrir a edição de 1830 ou a de Napoleão; crédito "música atribuída a" | **B** |
+| Hino à Bandeira | Olavo Bilac, 1918 (2 fontes) | Francisco Braga, 1945 (2 fontes no ano; o dia diverge: 04 ou 14/03). Livre no Brasil só desde 2016-01-01 | IMSLP: *O Malho* nº 183, 1906 | Abrir o scan (melodia completa? letra de 1906 é a atual?) | **B** (quase A) |
+| Hino da Proclamação da República | Medeiros e Albuquerque, 1934 (2 fontes) | Leopoldo Miguez, 1902 (1 fonte; a 2ª é fraca) | IMSLP: arranjo de Rousseau, Paris, 1899 | 2ª fonte de Miguez; ver se a letra do scan francês é a original; uma página da Funarte credita a letra a Osório Duque-Estrada (provável erro, não resolvido) | **B** |
+| Canção do Exército, Cisne Branco (Canção da Marinha), Hino dos Aviadores, Hino do Soldado | autores citados por sites, sem óbito | idem | não procurada | Óbito de cada autor com 2 fontes (Biblioteca Nacional, Cravo Albin, arquivos militares); há disputa de autoria da Canção do Exército noticiada em 1949 | **C** (provisório) |
+
+**Tradicionais (hinos e canções de Natal e de culto)**
+
+| Obra | Original (letra/música) | Português | Espanhol | Veredito por idioma |
+|---|---|---|---|---|
+| Noite Feliz / Silent Night / Noche de paz | Mohr 1848 (3 fontes), Gruber 1863 (2 fontes) | Sinzig, m. 1952 (livre desde 2023; 1 fonte, falta a edição datada; a versão do hinário luterano é "com adaptações", **não serve**); Entzminger m. 1930 (1 fonte) | Fliedner, 1845-1901 (só Hymnary; um registro diz 1910) | de/en **A** (após conferir a harmonização, ver item 4); pt **B**; es **B** |
+| Amazing Grace | Newton 1807 (W), Excell 1921; melodia New Britain, 1831 | Borges e Soares: sem datas, presumir protegidos | Morales, m. 1981: livre só em 2052 | en **A**; pt **C**; es **C** |
+| Santo, Santo, Santo | Heber 1826 (2ª fonte a fechar), Dykes 1876 | nada achado | Cabrera, 1837-1916 (H + LSB via H) | en **A**; es **B**; pt **C** |
+| Castelo Forte | Lutero 1546, Hedge 1890 | von Hafe, 1886: **sem datas de vida** | Cabrera | en **A**; es **B**; pt **C** |
+| Hark! The Herald | Wesley 1788, Mendelssohn 1847, Cummings 1915 | Moreton (óbito só do relatório interno do app) | Fliedner (1901 ou 1910: conflito) | en **A** (após conferir a harmonização); pt **B**; es **B** |
+| Joy to the World | Watts 1748, Handel 1759, Mason 1872 | J. H. Nelson (óbito só do relatório interno) | Athans, m. 1969: livre só em 2040 | en **A** (após conferir a harmonização); pt **B**; es **C** |
+| Adeste Fideles | latim anônimo; Wade 1786 (atribuição debatida); Oakeley (óbito não verificado) | nenhum tradutor achado | Cabrera | latim/en **A** (falta 2ª fonte de Oakeley); es **B**; pt **C** |
+| Abide With Me | Lyte (óbito não verificado), Monk 1889 | J. G. da Rocha, 1888 (óbito só do relatório interno) | Westrup, 1837-1909 (1 fonte) | en **A** (fechar o óbito de Lyte); pt **B**; es **B** |
+| Rock of Ages | Toplady, Hastings (óbitos não verificados) | não pesquisado | não pesquisado | en **B** |
+| Outros no Open Hymnal / Mutopia (First Noel, It Came Upon, O Little Town, Away in a Manger, Once in Royal, Blessed Assurance, It Is Well etc.) | óbitos de letristas não verificados | não avaliado | não avaliado | en **B**; pt/es não avaliados |
+
+O gargalo continua sendo a **tradução em português e em espanhol**: as traduções antigas existem, mas falta a **edição datada** do texto, e as modernas (Morales, Athans, Planas-Belfort, Borges, Soares) estão protegidas. Óbitos ainda sem 2ª fonte: Heber, Lyte, Toplady, Hastings, Oakeley, J. F. Young, Moreton, Nelson, J. G. da Rocha, Westrup, Fliedner, Entzminger, Sinzig, von Hafe, Athans, Cabrera, Brooke.
+
+#### 3. "Parabéns pra você" / Happy Birthday / Cumpleaños feliz
+- **Melodia livre** em todos os territórios: "Good Morning to All", de **Mildred J. Hill** (música, m. 1916-06-05) e **Patty Smith Hill** (letra original, m. 1946-05-25), publicada em 1893. No Brasil, 1946 + 70 = livre desde 2017-01-01.
+- **Letra em inglês livre nos EUA:** a decisão de 2015 (*Good Morning to You Productions v. Warner/Chappell*) concluiu que a editora não tinha direito sobre a letra, e o acordo de 2016 com a ordem final a declarou em domínio público (a sentença não foi lida).
+- **Letra brasileira "Parabéns a você":** de **Bertha Celeste Homem de Mello** (1902-1999), vencedora do concurso de 1942 sob o pseudônimo "Léa Guimarães". **Protegida no Brasil até 2069-12-31 (livre em 2070-01-01).** **NÃO usar** a letra dela **nem os quatro versos acrescentados por Jorge Gambier em 1978** (a herdeira recebe direitos segundo o ECAD; o acréscimo de Gambier tem 1 fonte só). Sites que falam em "domínio público" se referem aos EUA.
+- **Letra em espanhol:** **sem autor identificado** nem país de origem; óbito não confirmado; a afirmação de que seria livre desde 1985 vem de uma coluna, sem prova. "Ay, qué noche tan preciosa" (Luis Cruz, m. 2012) é protegida.
+- **Edição para o app:** não há SATB no Open Hymnal nem no Mutopia. Caminho: melodia de 1893 (IMSLP, scan) + harmonização própria (decisão 4). O livro CC0 *Public Domain Song Anthology* pode trazer a canção em MusicXML (**não confirmado**; links de download não testados).
+- **Vereditos:** inglês **B** (falta só a edição SATB); português **C**, e só entra com letra nova do projeto, sem nada da letra de Bertha ou de Gambier; espanhol **C** (só com letra própria).
+
+#### 4. Fontes abertas confirmadas
+- **Open Hymnal** (espelho https://github.com/mzealey/openhymnal, 305 arquivos `.abc`, commit de 2017): **4 vozes (`V:1..4`) com a letra no ritmo (`w:`)**, em ABC editável; cada arquivo diz `copyright: public domain` e cita a edição-fonte datada. Ressalvas: o repositório **não tem arquivo de licença** (o PD é declaração por arquivo; 18 dos 305 não trazem a linha); e em **Silent Night, Hark! e Joy to the World** o campo `S:` cita o hinário *Lutheran Worship* **1982 (protegido)**, embora o campo `C:` cite o arranjo antigo: **comparar a harmonização com a edição antiga antes de entrar**. O site openhymnal.org não foi consultado.
+- **Mutopia:** **70 *hymntunes* SATB em LilyPond**, rodapé "placed in the public domain by the typesetter" (Steve Dunlop, 2008/2014, fonte cyberhymnal.org). **Sem letra** (só `Soprano/Alto/Tenor/Bass`) e com harmonizador original desconhecido. Servem para a música; a letra vem do Open Hymnal (`w:`) ou é alinhada à mão. Cinco já estão no app (Ein' Feste Burg, Stille Nacht, Nicaea, New Britain, Ode); úteis e livres do exemplo: Antioch, Adeste Fideles, Eventide, Mendelssohn, The First Noel, Carol, St. Louis, Mueller, Irby, Veni Emmanuel, Greensleeves, Ellacombe, St. Anne, Melita, Blessed Assurance, Ville de Havre, entre outros.
+- Nenhuma fonte com MusicXML, LilyPond, MIDI ou MuseScore livre foi achada para os hinos cívicos: só PDF/scan, o que exige transcrição própria (40 a 90 min por hino).
+- O Hymnary.org passou a devolver desafio anti-robô ao `curl` (403); só o WebFetch o lê.
+
+#### 5. Edições a evitar
+- **Musica Brasilis:** CC BY-SA 4.0 (Hino Nacional 2026, Independência, Bandeira): **SA fica fora** (decisão 1).
+- **Funarte 2008** ("Série Hinos do Brasil"): os PDFs trazem "© FUNARTE, 2008", mas o IMSLP marca CC BY 4.0 para o Hino Nacional; o conflito não foi resolvido, então **não usar**.
+- Cópia de 1920 na UNESP: licença do item não conferida.
+
+#### 6. Análise técnica: mais de um pacote de hinos
+**O app hoje NÃO suporta mais de um pacote de hinos:**
+- Há um só `hinario.json` (`hinario.rs`: `carregar`, `importar`, `remover`); importar **substitui** o anterior e o exemplo some.
+- `pacote::alinhar` **apaga** as partituras de outro `id` ao importar um hinário diferente.
+- O índice remoto (`indice.json`) lê **um só** `hinario.pacote`; as partituras são uma lista **por tom** de um só hinário.
+- O hino é identificado só por `numero`; um segundo pacote com "1, 2, 3" colidiria com o hinário (a memória do solo já usa `idDoHinario#numero`, mas gravações, posição e recentes precisam ser conferidas).
+- Se alguém apontasse o manifesto atual para um 2º JSON, ele substituiria o hinário e apagaria as partituras de quem já o tem.
+
+**Opções de desenho:**
+- **A. Embutir no exemplo** (5 para 15-20 hinos): sem UI nova nem mudança de arquitetura, mas cada hino novo custa ~30 KB comprimidos no APK (~0,65 MiB por arquitetura para 10 SVG) e qualquer correção exige APK novo. Atalho: só os PRs 1, 2 e 8 abaixo.
+- **B. Pacotes extras baixáveis (recomendada):** arquivo `hinario-extra-<id>.json` ao lado do principal, com os `numero` numa faixa reservada (ex.: 1001 a 1999) para não colidir; o índice ganha o campo **opcional** `pacotes[]` (`versao` continua 1; app antigo ignora o campo, mas também não mostra o pacote; `appMinimo` serve para forçar); a marca das partituras passa a ser por pacote, para o `alinhar` não apagar o de outro.
+- **C. Multi-hinário de verdade:** `hinarios/<id>/hinario.json` + `partituras/<id>/<tom>/`, chave composta `(id, numero)` em tudo e seletor de hinário. É a correta a longo prazo (I-63), mas grande: fica para depois.
+
+**Lacunas de ferramenta:**
+- `tools/gerar-exemplo.py` é fixo no exemplo (4 vozes SATB, pasta `src-tauri/exemplo/`, id "exemplo"): falta `--fontes`, `--id`, `--nome`, `--saida`, `--idioma`. O parser de LilyPond só entende o subconjunto dos 5 hinos (polifonia, `\repeat`, `\alternative` e quiálteras podem falhar).
+- **Não há importador MusicXML** -> `hinario.json` (o caminho possível é MusicXML -> MuseScore 4 CLI -> `mscx2json`, com a letra na 1ª pauta); `.mscz` não é descompactado por nenhum script; ABC depende do `abc2xml` externo; MIDI e OMR só como rascunho.
+- **Não há transposição** para os 7 tons (só Dó, como o exemplo, ocultando "Partituras de outros instrumentos"; ou music21/MuseScore CLI; ver I-73).
+- **Não há campo de crédito/licença** no formato: o Rust descarta campo desconhecido. Proposta: `creditos` opcional por hino e `licenca`/`fonte` no cabeçalho do hinário, mostrados no hino e na tela de créditos (hoje `licencas-creditos*.ts` só tem o item "Pacote de exemplo").
+- Faltam também o hifenizador de sílabas, o relatório por hino (âmbito, saltos, armadura x nota final) e um script único "pacote PD".
+
+**Ordem sugerida (7 a 9 PRs, 3 a 5 dias de código sem contar a pesquisa de direitos):**
+1. Parametrizar `gerar-exemplo.py` (`--fontes --id --nome --saida --idioma`) e testes.
+2. Fixar o conjunto de obras (8 a 15), fontes, `letras.json` e fichas em `licencas-de-terceiros.md`.
+3. Campo opcional de crédito/licença no formato (FORMATO.md, `tipos.rs`, `leitura.rs`, tipos TS).
+4. Índice com `pacotes[]` (`indice.ts`, `indice-pacotes.ts`, `montar-indice.py`, testes), sem UI.
+5. Rust com vários hinários instalados, faixa de números e marca por pacote; `alinhar` não apaga o de outro.
+6. `biblioteca.svelte.ts` e `hinario.svelte.ts` por id; lista em Ajustes > Conteúdo (Baixar/Atualizar/Remover).
+7. Primeiro uso (I-71) e `AvisoHinario` com o item dos pacotes de domínio público, desligado por padrão; e2e.
+8. Tela de créditos por pacote e textos pt/en/es.
+9. Publicação (fora do Git): release `<id>-<sha8>` e atualização do release `indice`.
+
+Riscos: colisão de numeração e chaves por número (gravação errada ligada a hino de outro pacote); Remover um pacote não pode afetar outro (testes); `id` do pacote não pode ser "exemplo" nem o do hinário real; não usar "hinos" sozinho no nome (já é a palavra do hinário principal); o aviso não pode sugerir que o app inteiro é domínio público.
+
+#### 7. Próximos passos e decisões em aberto
+1. **Decidir o desenho** (A, B ou C; a recomendação é B, com A como degrau opcional) e se as fontes `.ly` e `letras.json` ficam no Git (`content-pd/<id>/fontes/`) ou fora.
+2. **Fechar o que falta dos itens B**, na ordem de menor esforço: Hino Nacional (abrir os PDFs de 1913 e 1922), Bandeira (abrir *O Malho*), Independência (2ª fonte de D. Pedro I), República (2ª fonte de Miguez); e os inglês "A com ressalva" (comparar a harmonização do Open Hymnal com a edição antiga; fechar óbitos de Lyte, Oakeley, Heber).
+3. **Ler o texto integral da Lei 5.700** e os atos que adotaram Independência, Bandeira e República (correção do item 1).
+4. **Achar as edições datadas das traduções** (Sinzig, Fliedner, Cabrera, Moreton, Westrup, Rocha) e os óbitos de von Hafe e Entzminger; sem isso, pt e es ficam em B ou C.
+5. Para "Parabéns pra você": decidir se o projeto escreve **letra própria** em português e em espanhol (obra derivada do projeto, ligada à pergunta 7) e confirmar se o *Public Domain Song Anthology* traz a canção.
+6. Resolver o conflito de licença da Funarte 2008 (ou descartá-la de vez).
+7. **Não** entrar nenhum item do acervo antes de a ficha de prova estar preenchida (critério de aceitação); a rodada de conferência continua sendo o gargalo (2 a 5 h por pacote de 10 hinos).
+8. Perguntas 4, 5 e 7 acima ganham novo peso: a 5 (Hino Nacional só em uníssono) fica **restrita ao Hino Nacional**; a 4 (harmonização própria) passa a valer, sem a vedação legal, para os outros três cívicos.
+
 ---
 
 ## I-73 — Partitura no tom transposto (a partitura acompanha a transposição do Ouvir)
