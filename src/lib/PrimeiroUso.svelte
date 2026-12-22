@@ -135,7 +135,9 @@
   h2:focus { outline: none; }
   p { margin: 0 0 0.75rem; }
   .passo { margin-bottom: 0.25rem; }
-  .opcoes { border: 0; margin: 0 0 0.75rem; padding: 0; display: grid; grid-auto-rows: max-content; align-content: start; gap: 0.5rem; max-height: 50vh; overflow-y: auto; }
+  .opcoes { border: 0; margin: 0 0 0.75rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 0.5rem; max-height: 50vh; overflow-y: auto; }
+  /* Duas colunas para a lista ficar mais baixa; com número ímpar de opções, a última ocupa a linha inteira (a legenda escondida não conta: por isso of-type). */
+  .opcoes > :global(label.opcao:last-of-type:nth-of-type(odd)) { grid-column: 1 / -1; }
   .opcao {
     position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0.1rem 0.6rem; min-height: var(--toque); padding: 0.5rem 0.75rem; box-sizing: border-box;
     border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); cursor: pointer;
@@ -143,8 +145,8 @@
   .opcao.marcada { background: color-mix(in srgb, var(--acento) 18%, var(--superficie)); border-color: var(--acento); box-shadow: inset 0 0 0 0.125rem var(--acento); }
   .opcao:has(:focus-visible) { outline: var(--anel-foco); outline-offset: var(--anel-foco-recuo); }
   .radio-oculto { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-  .nome { font-weight: 700; }
-  .dica { font-size: 0.85rem; color: var(--suave); flex-basis: 100%; }
+  .nome { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+  .dica { min-width: 0; overflow-wrap: anywhere; font-size: 0.85rem; color: var(--suave); flex-basis: 100%; }
   .acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--espaco); margin-top: 0.5rem; }
   .acoes .botao { min-height: var(--toque); }
 </style>
