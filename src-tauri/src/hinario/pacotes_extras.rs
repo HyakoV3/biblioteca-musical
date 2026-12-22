@@ -2,6 +2,7 @@
 //! conteúdo principal (`hinario.json` e `partituras/`). Por isso instalar, atualizar e remover um pacote nunca toca o hinário principal, as partituras por
 //! tom dele nem os outros pacotes: as funções do conteúdo principal (`importar`, `alinhar`, `instaladas`) rodam aqui com a pasta do pacote como `dir`.
 
+use super::gravacao::importar_com_tranca;
 use super::pacotes_instalados::listar;
 use super::{Hinario, Pacote, erro, importar, trancar, validar};
 use std::path::{Path, PathBuf};
@@ -31,11 +32,16 @@ pub fn pasta_do_pacote(dir: &Path, id: &str) -> Result<PathBuf, String> {
 /// A faixa de números do pacote (`hinario.faixa`) é obrigatória e cai num bloco: `inicio = k*1000+1` (k >= 1) e `inicio <= fim <= inicio+998`.
 fn faixa_do_pacote(h: &Hinario) -> Result<[u32; 2], String> {
     match h.hinario.faixa {
-        Some([a, b]) if a > BLOCO && (a - 1) % BLOCO == 0 && b >= a && b <= a + BLOCO - 2 => {
+        Some([a, b]) if a > BLOCO && (a - 1) % BLOCO == 0 && b >= a && cabe_no_bloco(a, b) => {
             Ok([a, b])
         }
         _ => Err(erro("faixa_invalida", std::slice::from_ref(&h.hinario.id))),
     }
+}
+
+/// `fim` não passa do fim do bloco que começa em `inicio` (`inicio + 998`, sem estourar o `u32`: o valor vem de dado externo).
+fn cabe_no_bloco(inicio: u32, fim: u32) -> bool {
+    inicio.checked_add(BLOCO - 2).is_some_and(|max| fim <= max)
 }
 
 /// Todo hino do pacote tem número dentro da faixa dele (`fora_da_faixa` com o número).
@@ -69,8 +75,9 @@ pub fn importar_extra(dir: &Path, (id, json): (&str, &str)) -> Result<Pacote, St
     }
     let faixa = faixa_do_pacote(&h)?;
     conferir_hinos(faixa, &h)?;
+    let _tranca = trancar(); // a conferência da faixa e a gravação são um passo só: dois pacotes ao mesmo tempo não disputam a mesma faixa
     conferir_ocupacao(dir, (id, faixa))?;
-    importar(&pasta, json)
+    importar_com_tranca(&pasta, json)
 }
 
 /// Os números a partir daqui são reservados aos pacotes extras: o hinário principal só usa de 1 a 999.

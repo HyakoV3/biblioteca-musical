@@ -84,7 +84,13 @@ fn recusa_faixa_ausente_ou_fora_de_um_bloco() {
     let sem =
         r#"{"versao":1,"hinario":{"id":"sf","nome":"S"},"hinos":[{"numero":1001,"titulo":"T"}]}"#;
     assert_eq!(erro_de(&d, ("sf", sem))[0], "faixa_invalida");
-    for faixa in [[1000, 1999], [1002, 1500], [1001, 2000], [1, 999]] {
+    for faixa in [
+        [1000, 1999],
+        [1002, 1500],
+        [1001, 2000],
+        [1, 999],
+        [4_294_967_001, 4_294_967_295],
+    ] {
         let j = extra(("ff", faixa), &[faixa[0].max(1)]);
         assert_eq!(erro_de(&d, ("ff", &j))[0], "faixa_invalida", "{faixa:?}");
     }
@@ -191,5 +197,25 @@ fn pacote_ilegivel_nao_esconde_os_outros() {
     assert_eq!(ids(&d), ["quebrado", "sintetico"]);
     assert!(lista[0].pacote.is_none() && lista[0].erro.is_some());
     assert!(lista[1].pacote.is_some());
+    std::fs::remove_dir_all(&d).ok();
+}
+
+#[test]
+fn duas_instalacoes_ao_mesmo_tempo_nao_disputam_a_mesma_faixa() {
+    let d = dir_teste("extra_corrida");
+    let (a, b) = (
+        extra(("aa", [1001, 1500]), &[1001]),
+        extra(("bb", [1001, 1999]), &[1001]),
+    );
+    let ids = [("aa", a), ("bb", b)];
+    let resultados: Vec<bool> = std::thread::scope(|s| {
+        let fios: Vec<_> = ids
+            .iter()
+            .map(|(id, json)| s.spawn(|| importar_extra(&d, (id, json)).is_ok()))
+            .collect();
+        fios.into_iter().map(|f| f.join().unwrap()).collect()
+    });
+    assert_eq!(resultados.iter().filter(|ok| **ok).count(), 1); // só uma passa; a outra vê a faixa ocupada
+    assert_eq!(listar_extras(&d).len(), 1);
     std::fs::remove_dir_all(&d).ok();
 }

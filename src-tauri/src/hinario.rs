@@ -3,6 +3,7 @@
 
 mod creditos;
 mod extras;
+mod gravacao;
 mod incluso;
 mod leitura;
 mod limpeza;
@@ -13,6 +14,7 @@ mod tranca;
 
 #[cfg(test)]
 pub use extras::*;
+pub use gravacao::importar;
 use incluso::dir_instalado;
 #[cfg(test)]
 use incluso::semear;
@@ -72,28 +74,6 @@ fn carregar_instalado(dir: &Path) -> Result<Pacote, String> {
         exemplo: false,
         partituras,
         partituras_erro,
-    })
-}
-
-/// Valida e grava o JSON como `<dir>/hinario.json`. A gravação é atômica
-/// (arquivo temporário + rename): um arquivo inválido nunca substitui o atual.
-/// As partituras já importadas só ficam se forem do mesmo hinário (mesmo `id`): senão os números de hino não combinariam.
-pub fn importar(dir: &Path, json: &str) -> Result<Pacote, String> {
-    let _tranca = trancar();
-    let h = validar(json)?;
-    std::fs::create_dir_all(dir)
-        .map_err(|e| erro("gravar", &[format!("{}: {e}", nome_de(dir))]))?;
-    let tmp = dir.join("hinario.json.tmp");
-    std::fs::write(&tmp, json).map_err(|e| erro("gravar", &[e.to_string()]))?;
-    std::fs::rename(&tmp, dir.join("hinario.json"))
-        .map_err(|e| erro("gravar", &[e.to_string()]))?;
-    crate::pacote::alinhar(dir, &h.hinario.id)?;
-    let partituras = crate::pacote::instaladas(dir, &h.hinario.id)?;
-    Ok(Pacote {
-        hinario: h,
-        exemplo: false,
-        partituras,
-        partituras_erro: None,
     })
 }
 
