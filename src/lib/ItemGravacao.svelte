@@ -5,6 +5,7 @@
   import { Confirmacao } from "./confirmacao.svelte";
   import { podeCompartilhar, tipoSemCodec } from "./compartilhar";
   import Icone from "./Icone.svelte";
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import { contextoValido, linhaDoFiltro, linhasDoContexto, resumoDoContexto, textoDoEnvio as montarTextoDoEnvio } from "./contexto";
   import { formatarTamanho, formatarTempo, nomeDoFormato } from "./gravador";
   import { type MetaGravacao, type Mudancas } from "./gravacoes";
@@ -215,7 +216,7 @@
   {#if envio.dialogoAberto}
   <dialog bind:this={envio.dialogo} use:abrirModal onclose={() => (envio.dialogoAberto = false)} class="envio-contexto caixa-modal" aria-labelledby={`envio-${meta.id}`}>
     <h2 id={`envio-${meta.id}`}>{t("gravador.contexto_titulo")}</h2>
-    <p>{t("gravador.contexto_explica")}</p>
+    <LinhaComInfo curto={t("gravador.contexto_curto")} completo={t("gravador.contexto_explica")} id={`contexto-${meta.id}`} />
     <pre class="previa">{textoDoEnvio}</pre>
     <div class="botoes">
       <button class="botao primario" onclick={() => envio.enviar(true)}>{t("gravador.enviar_com")}</button>
