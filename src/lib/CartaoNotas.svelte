@@ -1,6 +1,7 @@
 <script lang="ts">
   import BotaoInfo from "./BotaoInfo.svelte";
   import Cartao from "./Cartao.svelte";
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import Segmentado from "./Segmentado.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { NOTACOES, NUMERACOES, nomeDaNota, numeroDaOitava } from "./notacao";
@@ -23,10 +24,10 @@
 <Cartao name="ajustes" id="cartao-notas" titulo={t("ajustes.notas_oitavas")} {resumo} bind:aberto {aoAlternar}>
   <!-- Os nomes das notas (Afinador e tonalidade dos hinos): em sílabas (Dó, Ré, Mi… e Si♭), em letras (C, D, E… e B♭) ou automático (segue o idioma; a linha de baixo diz isso). -->
   <p class="rotulo-grupo" id="rotulo-notas">{t("ajustes.notas")}</p>
-  <fieldset class="grupo-segmentado" aria-labelledby="rotulo-notas" aria-describedby="nota-notas-auto">
+  <fieldset class="grupo-segmentado" aria-labelledby="rotulo-notas" aria-describedby="nota-notas-auto-curto">
     <Segmentado nome="notacao" valor={notacao.atual} opcoes={opcoesComAutomatico(NOTACOES, (id) => t(`notacao.${id}`), "auto")} aoEscolher={(id) => (notacao.atual = id)} />
   </fieldset>
-  <p class="meta" id="nota-notas-auto">{t("ajustes.notas_auto")}</p>
+  <LinhaComInfo curto={t("ajustes.notas_auto_curto")} completo={t("ajustes.notas_auto")} id="nota-notas-auto" />
   <!-- A numeração das oitavas (Afinador): na científica o Dó central é o Dó4 e os 440 Hz são o Lá4; nos teclados Yamaha o Dó central é o Dó3 e os 440 Hz são o Lá3. A nota é a mesma. -->
   <div class="linha-info">
     <p class="rotulo-grupo" id="rotulo-oitavas">{t("ajustes.oitavas")}</p>

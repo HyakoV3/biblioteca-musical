@@ -13,6 +13,7 @@ describe("LinhaComInfo", () => {
     const alvo = montar(LinhaComInfo, props);
     const b = alvo.querySelector("button")!;
     expect(alvo.querySelector(".curto")!.textContent).toBe("Frase curta");
+    expect(alvo.querySelector(".curto")!.id).toBe("ajuda-x-curto");
     expect(alvo.querySelector("#ajuda-x")).toBeNull();
     expect(b.getAttribute("aria-expanded")).toBe("false");
     expect(b.hasAttribute("aria-controls")).toBe(false);
