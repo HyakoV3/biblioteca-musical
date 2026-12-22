@@ -338,7 +338,7 @@ Apenas `versao: 1` é suportada.
 
 ## Pacotes extras de hinos (I-72, opção B)
 
-Além do hinário principal e dos 5 hinos de exemplo, o app aceita **pacotes extras de hinos** baixáveis (o primeiro previsto: `tradicionais`, "Hinos tradicionais", de domínio público). Eles **somam** ao conteúdo: instalar, atualizar ou remover um deles nunca toca o hinário principal, as partituras por tom dele, as gravações nem os outros pacotes extras. Este capítulo é o desenho e o contrato; a implementação vem em etapas (ver o fim).
+Além do hinário principal e dos 5 hinos de exemplo, o app aceita **pacotes extras de hinos** baixáveis (o primeiro previsto: `tradicionais`, "Hinos tradicionais", de domínio público). Eles **somam** ao conteúdo: instalar, atualizar ou remover um deles nunca toca o hinário principal, as partituras por tom dele, as gravações nem os outros pacotes extras. Este capítulo é o desenho e o contrato, e o fim dele diz onde o app o implementa.
 
 ### Identidade do pacote
 
@@ -401,9 +401,14 @@ O app antigo ignora `pacotes[]` no índice e nunca lê `content/pacotes/`; se a 
 - Em cada hino, `creditos` (objeto, tudo opcional): `letra`, `musica`, `traducao` e `edicao` (textos curtos de até 200 caracteres, a atribuição como deve aparecer, por exemplo `"Letra: Fulano (1800-1870), tradução de 1908"`), `licenca` (até 80 caracteres, por exemplo `"Domínio público"`) e `risco` (`"baixo"`, `"medio"` ou `"alto"`: a avaliação de direitos da obra). Diferente de `autoria` (o crédito como na partitura), `creditos` é o registro de procedência. Um campo malformado (tipo errado, texto vazio ou longo demais, `risco` desconhecido) é **descartado** sem recusar o hino; um `creditos` que não é objeto também.
 - A ficha do hino e a tela de Créditos mostram esses textos e o risco/licença, sem esconder: um hino com risco `alto` leva um aviso visível.
 
-### Etapas da implementação
+### Como o app implementa
 
-1. este desenho (docs); 2. campos de crédito/licença e leitor; 3. `pacotes[]` no índice (leitor Rust... e TS); 4. Rust: instalar, atualizar e remover vários pacotes; 5. estado e Ajustes > Conteúdo; 6. lista de hinos, gravações e posição com o rótulo do pacote; 7. créditos e aviso em pt, en e es.
+- **Disco e Rust:** `src-tauri/src/hinario/pacotes_extras.rs` (instalar, atualizar e remover por `id`) e `pacotes_instalados.rs` (ler e listar); os comandos (`listar_pacotes_extras`, `importar_pacote_extra`, `remover_pacote_extra`) ficam em `src-tauri/src/extras.rs`. As partituras de um pacote usam os pedidos `importar_partituras` e `ler_partitura` com o campo opcional `pacote` (vão para a pasta do pacote, tom Dó).
+- **Índice:** `src/lib/indice/indice-extras.ts` valida `pacotes[]`; `Indice.pacotes` só existe se algum item for íntegro.
+- **Estado:** `src/lib/hinario/extras.svelte.ts` (baixar, atualizar e remover um pacote por vez, com a versão instalada por `id` em `extras-versao.svelte.ts`) e `extras-instalados.svelte.ts` (o que está instalado e a busca de um hino por número).
+- **Telas:** Ajustes > Conteúdo > "Pacotes extras de hinos" (um cartão por pacote); a lista de hinos mostra o rótulo do pacote; a ficha do hino e Ajustes > Créditos mostram `creditos` e o risco (`CreditosDoHino.svelte`).
+- **O que usa o número como chave** (gravações, posição, recentes, favoritos, busca) segue como estava: o número é da faixa do pacote. A memória do "Só a minha voz" usa `idDoPacote#numero` nos hinos de pacote extra e `idDoHinário#numero` nos demais.
+- **Fora do app (repositório de pacotes):** gerar o `hinario.json` do pacote com `hinario.id`, `hinario.faixa`, `hinario.licenca` e `creditos` por hino; publicar o release `<id>-<sha8>`; e acrescentar o item em `pacotes[]` do `indice.json`, com `appMinimo` igual à primeira versão do app que traz esta função.
 
 ## Contrato: o que o app lê (e como é conferido)
 
