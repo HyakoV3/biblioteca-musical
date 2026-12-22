@@ -158,7 +158,7 @@
     <Aviso tipo="erro">{t("partitura.erro", { erro: carga.erro })}</Aviso>
     <button class="botao tentar" onclick={() => carregar(variante)}>{t("erro.tentar")}</button>
   {:else}
-    {#if escala > 1}<p class="dica">{t("partitura.dica")}</p>{/if}
+    {#if escala > 1}<p class="dica">{t("partitura.dica_curto")}</p>{/if}
     <!-- Uma região que rola para os lados precisa receber o foco do teclado (quem não usa toque não alcançaria o resto). -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="rolagem" role="region" aria-label={t("partitura.rolagem", { numero })} tabindex="0">
@@ -178,7 +178,7 @@
   /* Barra de zoom: o mesmo controle de tamanho da barra da letra (ControleDeTamanho), à esquerda como lá. */
   .barra-zoom { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin: 0 0 1rem; }
   .tentar { display: block; margin: 0 auto; }
-  .dica { margin: 0 0 0.6rem; font-size: 0.9rem; color: var(--suave); }
+  .dica { margin: 0 0 0.6rem; font-size: 0.9rem; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 
   /* A folha é a partitura do tamanho escolhido; passando da largura da tela, rola para os lados. O que o SVG desenha fica dentro
      dela: o <svg> raiz sai do Rust com overflow hidden, e este contêiner também recorta. */
