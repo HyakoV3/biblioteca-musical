@@ -1,6 +1,6 @@
 //! A leitura do `hinario.json` (ver `hinario.rs` e docs/FORMATO.md): confere a versão, as notas, o andamento e as vozes, e descarta os extras malformados.
 
-use super::limpeza::limpar_extras;
+use super::limpeza::{limpar_cabecalho, limpar_extras};
 use super::{Hinario, Hino, Voz, erro};
 
 const VERSAO_SUPORTADA: u32 = 1;
@@ -32,6 +32,7 @@ pub fn ler(json: &str) -> Result<Hinario, String> {
         serde_json::from_str(json).map_err(|e| erro("json_invalido", &[e.to_string()]))?;
     conferir_versao(&h)?;
     conferir_faixas(&h)?;
+    limpar_cabecalho(&mut h);
     // O karaokê e o destaque do compasso na partitura são extras: sincronia e compassos malformados são descartados, sem recusar o hino.
     for hino in &mut h.hinos {
         limpar_extras(hino);

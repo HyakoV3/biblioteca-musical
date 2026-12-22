@@ -1,0 +1,112 @@
+{
+  "versao": 1,
+  "hinario": {
+    "id": "sintetico",
+    "nome": "Pacote sintético de teste",
+    "idioma": "pt-BR",
+    "faixa": [
+      1001,
+      1999
+    ],
+    "licenca": "Conteúdo fictício de teste, sem direitos a conferir."
+  },
+  "hinos": [
+    {
+      "numero": 1001,
+      "titulo": "Hino sintético um",
+      "titulos": {
+        "en": "Synthetic hymn one"
+      },
+      "autoria": "Autor fictício",
+      "tonalidade": "Dó maior",
+      "andamento": 90,
+      "letra": [
+        "1. Linha um fictícia",
+        "Linha dois fictícia"
+      ],
+      "partitura": "partituras/hino-1001.svg",
+      "creditos": {
+        "letra": "Letra: Autor Fictício (1800-1870)",
+        "musica": "Música: Autor Fictício",
+        "edicao": "Edição fictícia de 1900",
+        "licenca": "Domínio público",
+        "risco": "baixo"
+      },
+      "vozes": [
+        {
+          "nome": "Soprano",
+          "notas": [
+            [
+              0,
+              1,
+              72
+            ],
+            [
+              1,
+              1,
+              74
+            ]
+          ]
+        },
+        {
+          "nome": "Baixo",
+          "notas": [
+            [
+              0,
+              2,
+              48
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "numero": 1002,
+      "titulo": "Hino sintético dois",
+      "titulos": {
+        "en": "Synthetic hymn two"
+      },
+      "autoria": "Autor fictício",
+      "tonalidade": "Dó maior",
+      "andamento": 90,
+      "letra": [
+        "1. Linha um fictícia",
+        "Linha dois fictícia"
+      ],
+      "partitura": "partituras/hino-1002.svg",
+      "creditos": {
+        "letra": "Letra: Outro Fictício",
+        "traducao": "Tradução fictícia de 1908",
+        "licenca": "Licença fictícia",
+        "risco": "alto"
+      },
+      "vozes": [
+        {
+          "nome": "Soprano",
+          "notas": [
+            [
+              0,
+              1,
+              72
+            ],
+            [
+              1,
+              1,
+              74
+            ]
+          ]
+        },
+        {
+          "nome": "Baixo",
+          "notas": [
+            [
+              0,
+              2,
+              48
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

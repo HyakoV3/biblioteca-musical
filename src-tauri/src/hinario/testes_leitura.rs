@@ -125,3 +125,81 @@ fn arquivo_real_de_amostra_e_aceito() {
     assert!(p.hinario.hinos.iter().all(|h| !h.vozes.is_empty()));
     std::fs::remove_dir_all(&d).ok();
 }
+
+#[test]
+fn creditos_do_hino_sao_lidos_aparados_e_opcionais() {
+    let json = r#"{"versao":1,"hinario":{"id":"a","nome":"A","licenca":"  Domínio público  "},"hinos":[
+        {"numero":1,"titulo":"T","creditos":{"letra":" Fulano (1800-1870) ","musica":"Beltrano","licenca":"Domínio público","risco":"baixo"}},
+        {"numero":2,"titulo":"U","creditos":{"letra":3,"musica":"  ","edicao":"Edição de 1908","risco":"perigoso"}},
+        {"numero":3,"titulo":"V","creditos":"texto"},
+        {"numero":4,"titulo":"W","creditos":{}},
+        {"numero":5,"titulo":"X"}]}"#;
+    let h = ler(json).unwrap();
+    assert_eq!(h.hinario.licenca.as_deref(), Some("Domínio público"));
+    let c1 = h.hinos[0].creditos.as_ref().unwrap();
+    assert_eq!(c1.letra.as_deref(), Some("Fulano (1800-1870)"));
+    assert_eq!(c1.risco, Some(Risco::Baixo));
+    // tipo errado, texto vazio e risco desconhecido saem; o que sobra fica e o hino NÃO é recusado
+    let c2 = h.hinos[1].creditos.as_ref().unwrap();
+    assert!(c2.letra.is_none() && c2.musica.is_none() && c2.risco.is_none());
+    assert_eq!(c2.edicao.as_deref(), Some("Edição de 1908"));
+    // `creditos` que não é objeto, vazio ou ausente: nenhum
+    assert!(
+        h.hinos[2].creditos.is_none()
+            && h.hinos[3].creditos.is_none()
+            && h.hinos[4].creditos.is_none()
+    );
+    assert!(
+        !serde_json::to_string(&h.hinos[4])
+            .unwrap()
+            .contains("creditos")
+    );
+}
+
+#[test]
+fn creditos_longos_demais_sao_descartados() {
+    let longo = "x".repeat(201);
+    let json = format!(
+        r#"{{"versao":1,"hinario":{{"id":"a","nome":"A","licenca":"{}"}},"hinos":[{{"numero":1,"titulo":"T","creditos":{{"letra":"{longo}","licenca":"{}"}}}}]}}"#,
+        "y".repeat(301),
+        "z".repeat(81)
+    );
+    let h = ler(&json).unwrap();
+    assert!(h.hinario.licenca.is_none() && h.hinos[0].creditos.is_none());
+}
+
+#[test]
+fn faixa_do_cabecalho_e_lida_e_a_malformada_some() {
+    let h = |f: &str| {
+        format!(r#"{{"versao":1,"hinario":{{"id":"a","nome":"A","faixa":{f}}},"hinos":[]}}"#)
+    };
+    assert_eq!(
+        ler(&h("[1001,1999]")).unwrap().hinario.faixa,
+        Some([1001, 1999])
+    );
+    for ruim in ["[2000,1001]", "[0,5]", "\"x\"", "[1,2,3]", "[-1,2]"] {
+        assert!(ler(&h(ruim)).unwrap().hinario.faixa.is_none(), "{ruim}");
+    }
+    let sem = ler(r#"{"versao":1,"hinario":{"id":"a","nome":"A"},"hinos":[]}"#).unwrap();
+    let json = serde_json::to_string(&sem.hinario).unwrap();
+    assert!(!json.contains("faixa") && !json.contains("licenca"));
+}
+
+#[test]
+fn pacote_extra_sintetico_e_aceito_com_creditos() {
+    let h = validar(include_str!(
+        "../../tests/fixtures/pacote-extra-sintetico.json"
+    ))
+    .unwrap();
+    assert_eq!(h.hinario.id, "sintetico");
+    assert_eq!(h.hinario.faixa, Some([1001, 1999]));
+    assert!(h.hinario.licenca.is_some());
+    assert_eq!(
+        h.hinos[0].creditos.as_ref().unwrap().risco,
+        Some(Risco::Baixo)
+    );
+    assert_eq!(
+        h.hinos[1].creditos.as_ref().unwrap().risco,
+        Some(Risco::Alto)
+    );
+}

@@ -7,12 +7,20 @@ import { LIMITE_ZIP_BYTES, bytesParaBase64 } from "./pacote";
 import type { Voz } from "./sintetizador";
 import type { Titulos } from "./titulo";
 
+/** A avaliação de direitos de uma obra (campo `risco` de `creditos`). */
+export type Risco = "baixo" | "medio" | "alto";
+
+/** Procedência de uma obra (hinos de pacotes extras): quem fez a letra, a música e a tradução, a edição, a licença e o risco avaliado. Tudo opcional. */
+export type Creditos = { letra?: string | null; musica?: string | null; traducao?: string | null; edicao?: string | null; licenca?: string | null; risco?: Risco | null };
+
 export type Hino = {
   numero: number;
   titulo: string;
   /** O nome do hino em outros idiomas da interface (opcional; `titulo` é o padrão e a reserva). */
   titulos?: Titulos | null;
   autoria?: string | null;
+  /** Procedência da obra (opcional; docs/FORMATO.md, "Pacotes extras de hinos"). */
+  creditos?: Creditos | null;
   tonalidade?: string | null;
   letra: string[];
   partitura?: string | null;
@@ -37,7 +45,7 @@ export type InicioDeCompasso = [number, number];
 export type Compassos = { normal: InicioDeCompasso[]; final?: InicioDeCompasso[] | null; introducao?: InicioDeCompasso[] | null };
 
 export type Pacote = {
-  hinario: { versao: number; hinario: { id: string; nome: string; idioma?: string | null }; hinos: Hino[] };
+  hinario: { versao: number; hinario: { id: string; nome: string; idioma?: string | null; faixa?: [number, number] | null; licenca?: string | null }; hinos: Hino[] };
   exemplo: boolean;
   /** Por tom (instrumento), os números dos hinos com partitura (SVG) importada, em ordem. Vazio sem nenhum pacote .zip importado. */
   partituras: PartiturasInstaladas;

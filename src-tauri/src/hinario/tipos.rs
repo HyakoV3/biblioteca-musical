@@ -1,5 +1,6 @@
 //! Os tipos do pacote de conteúdo (ver `hinario.rs` e docs/FORMATO.md): o que o `hinario.json` tem e o que a interface recebe.
 
+use super::creditos::{Creditos, tolerante};
 use super::extras::{Compassos, Sincronia};
 use serde::{Deserialize, Serialize};
 
@@ -11,6 +12,21 @@ pub struct InfoHinario {
     /// Opcional: sem ele, a interface não marca o idioma do texto dos hinos.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub idioma: Option<String>,
+    /// Só num pacote extra de hinos: `[inicio, fim]`, a faixa de números reservada ao pacote (docs/FORMATO.md). Ignorado no hinário principal.
+    /// Opcional na leitura (um valor malformado é descartado); quem instala um pacote extra a exige.
+    #[serde(
+        default,
+        deserialize_with = "tolerante",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub faixa: Option<[u32; 2]>,
+    /// A licença do pacote, em uma ou duas frases (até 300 caracteres), mostrada nos créditos. Opcional.
+    #[serde(
+        default,
+        deserialize_with = "tolerante",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub licenca: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -23,6 +39,13 @@ pub struct Hino {
     /// Crédito como aparece na partitura (letrista e/ou compositor), ex.: "Fulana de Tal".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub autoria: Option<String>,
+    /// Procedência da obra (letra, música, tradução, edição, licença e risco), opcional; o que vem malformado é descartado na leitura.
+    #[serde(
+        default,
+        deserialize_with = "tolerante",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub creditos: Option<Creditos>,
     #[serde(default)]
     pub tonalidade: Option<String>,
     #[serde(default)]
