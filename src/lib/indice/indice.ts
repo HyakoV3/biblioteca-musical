@@ -4,6 +4,7 @@
 // `indice.svelte.ts`. O que o app aceita é o que passa por `validar`: o resto é descartado, nunca consertado.
 import type { ManifestoDeUmPacote, PacoteDoTom, PacotePartituras } from "../partituras/tipos";
 import type { PacoteSom } from "../sons/tipos";
+import { pacotesExtras, type PacoteExtraDoIndice } from "./indice-extras";
 import { PREFIXO_DOS_PACOTES, ehObjeto, pacoteDeSom, pacoteDoTom, pacoteSimples, validos } from "./indice-pacotes";
 
 export { PREFIXO_DOS_PACOTES, urlPermitida } from "./indice-pacotes";
@@ -20,6 +21,8 @@ export type Indice = {
   /** Por tom (só tons que o app conhece). */
   partituras?: PacoteDoTom[];
   sons?: PacoteSom[];
+  /** Pacotes extras de hinos (campo opcional `pacotes`; ausente em índice antigo). */
+  pacotes?: PacoteExtraDoIndice[];
 };
 
 /** Compara "0.3.36" com "0.3.37-rc1": só os três primeiros números contam (o sufixo de candidata é ignorado). Texto que não é versão conta como "não aceita". */
@@ -33,16 +36,18 @@ export function appAceita(appMinimo: unknown, appVersao: string): boolean {
   return true;
 }
 
+/** Só as partes que trouxeram algo (uma lista vazia não conta). */
+const comAlgo = (partes: Indice): Indice => Object.fromEntries(Object.entries(partes).filter(([, v]) => v !== undefined && !(Array.isArray(v) && v.length === 0)));
+
 /** Valida o JSON já lido. `null` se o índice não serve (não é objeto, formato de outra versão ou exige um app mais novo); senão, só as partes íntegras. */
 export function validar(bruto: unknown, appVersao: string): Indice | null {
   if (!ehObjeto(bruto) || bruto.versao !== VERSAO_DO_INDICE || !appAceita(bruto.appMinimo, appVersao)) return null;
-  const hinario = ehObjeto(bruto.hinario) ? pacoteSimples(bruto.hinario.pacote) : null;
-  const indice: Indice = hinario ? { hinario } : {};
-  const partituras = validos(ehObjeto(bruto.partituras) ? bruto.partituras.pacotes : undefined, pacoteDoTom);
-  if (partituras.length > 0) indice.partituras = partituras;
-  const sons = validos(ehObjeto(bruto.sons) ? bruto.sons.pacotes : undefined, pacoteDeSom);
-  if (sons.length > 0) indice.sons = sons;
-  return indice;
+  return comAlgo({
+    hinario: (ehObjeto(bruto.hinario) ? pacoteSimples(bruto.hinario.pacote) : null) ?? undefined,
+    partituras: validos(ehObjeto(bruto.partituras) ? bruto.partituras.pacotes : undefined, pacoteDoTom),
+    sons: validos(ehObjeto(bruto.sons) ? bruto.sons.pacotes : undefined, pacoteDeSom),
+    pacotes: pacotesExtras(bruto.pacotes, (minimo) => appAceita(minimo, appVersao)),
+  });
 }
 
 /** Decodifica UTF-8 e falha (em vez de trocar por "?") se o arquivo não for UTF-8. */
