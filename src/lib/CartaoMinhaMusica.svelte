@@ -1,5 +1,6 @@
 <script lang="ts">
   import Cartao from "./Cartao.svelte";
+  import LinhaComInfo from "./LinhaComInfo.svelte";
   import Segmentado from "./Segmentado.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { escolherMeuTom, limparMeuTom } from "./meuTom";
@@ -41,7 +42,7 @@
 </script>
 
 <Cartao name="ajustes" id="cartao-minha-musica" titulo={t("ajustes.minha_musica")} {resumo} bind:aberto {aoAlternar}>
-  <p class="meta ajuda">{t("ajustes.mm_ajuda")}</p>
+  <div class="ajuda"><LinhaComInfo curto={t("ajustes.mm_ajuda_curto")} completo={t("ajustes.mm_ajuda")} id="mm-ajuda" /></div>
 
   <label class="rotulo-grupo" for="mm-tom">{t("ajustes.mm_tom")}</label>
   <select id="mm-tom" value={tom ?? SEM} onchange={(e) => mudarTom(e.currentTarget.value)}>
