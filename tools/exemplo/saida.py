@@ -11,16 +11,16 @@ RAIZ = Path(__file__).resolve().parent.parent.parent
 Svgs = dict[str, bytes]  # nome do SVG -> conteúdo
 
 
-def esvaziar(pasta: Path) -> None:
-    """Cria a pasta (se faltar) e apaga o que havia nela."""
-    pasta.mkdir(exist_ok=True)
-    for velho in pasta.glob("*"):
+def esvaziar(pasta: Path, padrao: str) -> None:
+    """Cria a pasta (se faltar) e apaga só os arquivos que o gerador cria nela (`padrao`, ex.: hino-*.svg); o resto fica."""
+    pasta.mkdir(parents=True, exist_ok=True)
+    for velho in [p for p in pasta.glob(padrao) if p.is_file()]:
         velho.unlink()
 
 
 def regravar_svg(pasta: Path, novos: Svgs) -> None:
-    """Esvazia exemplo/partituras/ e grava os SVG novos."""
-    esvaziar(pasta)
+    """Apaga os hino-*.svg da pasta de partituras e grava os SVG novos."""
+    esvaziar(pasta, "hino-*.svg")
     for nome, dados in novos.items():
         (pasta / nome).write_bytes(dados)
 

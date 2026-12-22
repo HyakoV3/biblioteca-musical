@@ -217,3 +217,81 @@ def test_com_aplicar_grava_os_mesmos_bytes_de_antes(copia, flag):
     (copia / "hinario.json").unlink()
     assert cli.principal([flag]) == 0
     assert _arvore(copia) == {k: v for k, v in original.items() if not k.startswith("partituras")}
+
+
+# --- parâmetros --fontes, --id, --nome e --saida ---
+
+
+def test_sem_parametros_o_alvo_e_o_pacote_de_exemplo(copia):
+    a = cli.alvo_dos_argumentos(cli.argumentos([]))
+    assert (a.fontes, a.saida, a.id, a.nome) == (copia / "fontes", copia, None, None)
+    assert (a.trabalho, a.hinario, a.partituras) == (copia / "fontes", copia / "hinario.json", copia / "partituras")
+
+
+def test_parametros_novos_chegam_ao_alvo(tmp_path):
+    a = cli.alvo_dos_argumentos(cli.argumentos(["--fontes", str(tmp_path / "f"), "--saida", str(tmp_path / "s"), "--id", "ocasiao", "--nome", "Ocasião"]))
+    assert (a.fontes, a.saida, a.id, a.nome) == (tmp_path / "f", tmp_path / "s", "ocasiao", "Ocasião")
+    assert a.trabalho == tmp_path / "s" / "fontes"
+
+
+@pytest.mark.parametrize("argv", [["--fontes", "x"], ["--id", "x"], ["--nome", "X"], ["--id", "Maiúscula", "--saida", "s"], ["--id", "a_b", "--saida", "s"], ["--id", "-a", "--saida", "s"], ["--id", "", "--saida", "s"], ["--nome", "  ", "--saida", "s"]])
+def test_parametros_invalidos_sao_recusados(argv):
+    with pytest.raises(SystemExit):
+        cli.argumentos(argv)
+
+
+def test_id_e_nome_trocam_so_o_cabecalho_do_hinario(copia):
+    dados = cli.alvo_padrao().dados()
+    novo = cli.Alvo(copia / "fontes", copia, "ocasiao", "Hinos de ocasião").dados()
+    assert dados["hinario"] == {"id": "exemplo", "nome": "Hinário de exemplo (domínio público)"}
+    assert novo["hinario"] == {"id": "ocasiao", "nome": "Hinos de ocasião"} and novo["hinos"] == dados["hinos"]
+
+
+def test_fontes_sem_letras_json_e_recusada(tmp_path, capsys):
+    assert cli.principal(["--fontes", str(tmp_path), "--saida", str(tmp_path / "s")]) == 2
+    assert "letras.json" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(shutil.which("cargo") is None, reason="precisa do cargo")
+def test_pacote_novo_simula_sem_gravar_e_sem_tocar_no_exemplo(copia, capsys):
+    saida = copia.parent / "novo"
+    antes = _arvore(copia.parent)
+    assert cli.principal(["--fontes", str(copia / "fontes"), "--saida", str(saida), "--id", "novo"]) == 0
+    assert "Nada foi gravado (simulação)" in capsys.readouterr().out
+    assert not saida.exists() and _arvore(copia.parent) == antes
+
+
+@pytest.mark.skipif(shutil.which("cargo") is None, reason="precisa do cargo (tools/mscx2json)")
+def test_pacote_novo_grava_na_saida_com_id_e_nome_e_o_exemplo_fica_intacto(copia, tmp_path):
+    saida = tmp_path / "novo"
+    antes = _arvore(copia)
+    argv = ["--fontes", str(copia / "fontes"), "--saida", str(saida), "--id", "novo", "--nome", "Pacote novo"]
+    assert cli.principal(argv + ["--aplicar"]) == 0
+    assert _arvore(copia) == antes
+    gerado = json.loads((saida / "hinario.json").read_text(encoding="utf-8"))
+    original = json.loads((copia / "hinario.json").read_text(encoding="utf-8"))
+    assert gerado["hinario"] == {"id": "novo", "nome": "Pacote novo"} and gerado["hinos"] == original["hinos"]
+    assert {p.name for p in (saida / "fontes" / "mscx").glob("*")} == {f"hino-{n}.mscx" for n in range(1, 6)}
+    assert cli.principal(argv + ["--conferir"]) == 0
+    assert cli.principal(["--conferir"]) == 0  # e o exemplo continua em dia
+
+
+@pytest.mark.parametrize("letras", ["não é json", "[]", "{}", '{"hinario": {}, "hinos": {}}', '{"hinario": {}, "hinos": [{"numero": "1/../../x"}]}', '{"hinario": {}, "hinos": [{"numero": 0}]}'])
+def test_letras_json_invalido_e_erro_claro_e_nao_traceback(tmp_path, letras):
+    fontes = tmp_path / "f"
+    fontes.mkdir()
+    (fontes / "letras.json").write_text(letras, encoding="utf-8")
+    with pytest.raises(ErroFonte):
+        cli.principal(["--fontes", str(fontes), "--saida", str(tmp_path / "s")])
+    assert not (tmp_path / "s").exists()
+
+
+def test_so_apaga_o_que_o_gerador_cria(tmp_path):
+    from exemplo.saida import esvaziar
+    pasta = tmp_path / "partituras"
+    (pasta / "sub").mkdir(parents=True)
+    for nome in ("hino-1.svg", "hino-1-paisagem.svg", "meu.svg", "nota.txt"):
+        (pasta / nome).write_text("x", encoding="utf-8")
+    (pasta / "hino-2.svg").mkdir()  # uma pasta com nome de hino não é apagada nem derruba o gerador
+    esvaziar(pasta, "hino-*.svg")
+    assert sorted(p.name for p in pasta.iterdir()) == ["hino-2.svg", "meu.svg", "nota.txt", "sub"]
