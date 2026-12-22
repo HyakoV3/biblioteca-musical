@@ -1,0 +1,79 @@
+{
+ "_leia": "FRAGMENTO de letras.json (formato de tools/gerar-exemplo.py): uma etapa final monta o letras.json único do pacote 'tradicionais'. Cada marca da letra é uma nota do soprano que leva sílaba: 'sil-' abre/continua a palavra, '_' é uma nota sem sílaba (a sílaba anterior segue nela; no início da estrofe, a anacruse sem sílaba), '+' junta duas palavras numa nota. O alinhamento letra x nota é decisão editorial (a partitura do Mutopia não traz letra). Procedência e risco: ficha.md desta pasta e docs/licencas-de-terceiros.md. RISCO B (aceito pelo responsável em 2026-12-22).",
+ "hinario": {
+  "id": "tradicionais",
+  "nome": "Hinos tradicionais"
+ },
+ "hinos": [
+  {
+   "numero": 3,
+   "titulo": "O Come, All Ye Faithful",
+   "titulos": {
+    "pt": "Adeste Fideles",
+    "es": "Venid, fieles todos"
+   },
+   "letrista": "Frederick Oakeley (tradução de 1841, revista; do latim anônimo)",
+   "compositor": "John Francis Wade (música atribuída, c. 1743)",
+   "ly": "adeste_fideles.ly",
+   "vozes_ly": [
+    "Soprano",
+    "Alto",
+    "Tenor",
+    "Bass"
+   ],
+   "andamento": 55,
+   "estrofes": [
+    [
+     "O come, all ye faith- ful,",
+     "Joy- ful and tri- umph- ant,",
+     "O come ye, O come ye to Beth- le- hem; _ _",
+     "Come and be- hold Him, Born the King of an- gels; _",
+     "O come, let us a- dore Him,",
+     "O come, let us a- dore Him,",
+     "O come, let us a- dore Him,",
+     "Christ the Lord. _ _"
+    ],
+    [
+     "_ God of _ God, _",
+     "Light _ of _ Light, _",
+     "_ Lo! He ab- hors not the Vir- gin’s womb; _ _",
+     "Ve- ry _ God, Be- got- ten, not cre- a- ted; _",
+     "O come, let us a- dore Him,",
+     "O come, let us a- dore Him,",
+     "O come, let us a- dore Him,",
+     "Christ the Lord. _ _"
+    ],
+    [
+     "_ Sing, choirs of an- gels,",
+     "Sing in ex- ul- ta- tion,",
+     "_ Sing, all ye ci- ti- zens of heav’n a- bove; _",
+     "Glo- ry to God, _ In _ the _ high- est; _",
+     "O come, let us a- dore Him,",
+     "O come, let us a- dore Him,",
+     "O come, let us a- dore Him,",
+     "Christ the Lord. _ _"
+    ],
+    [
+     "_ Yea, Lord, we greet Thee,",
+     "Born this hap- py morn- ing;",
+     "_ Je- sus, to Thee be _ glo- ry giv’n; _ _",
+     "Word of the Fa- ther, Now in flesh ap- pear- ing; _",
+     "O come, let us a- dore Him,",
+     "O come, let us a- dore Him,",
+     "O come, let us a- dore Him,",
+     "Christ the Lord. _ _"
+    ],
+    [
+     "A- de- ste fi- de- les,",
+     "Lae- ti tri- um- phan- tes,",
+     "Ve- ni- te, ve- ni- te in Beth- le- hem; _ _",
+     "Na- tum vi- de- te Re- gem an- ge- lo- rum; _",
+     "Ve- ni- te a- do- re- mus,",
+     "Ve- ni- te a- do- re- mus,",
+     "Ve- ni- te a- do- re- mus,",
+     "Do- mi- num. _ _"
+    ]
+   ]
+  }
+ ]
+}

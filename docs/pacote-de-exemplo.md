@@ -1,6 +1,6 @@
 # Pacote de exemplo embutido (5 hinos de domínio público)
 
-O app traz dentro do binário um pacote de exemplo: **5 hinos reais de domínio público**, em quatro vozes, com letra, sincronia do karaokê e **partitura em SVG** (retrato e paisagem). Ele aparece quando **nenhum hinário foi baixado** (primeiro acesso, ou depois de Ajustes → Conteúdo → Remover) e some quando o hinário completo é instalado. É a **única exceção** à regra de que hinos reais não entram no Git; a procedência e a licença de cada música e letra estão em [`licencas-de-terceiros.md`](licencas-de-terceiros.md).
+O app traz dentro do binário um pacote de exemplo: **5 hinos reais de domínio público**, em quatro vozes, com letra, sincronia do karaokê e **partitura em SVG** (retrato e paisagem). Ele aparece quando **nenhum hinário foi baixado** (primeiro acesso, ou depois de Ajustes → Conteúdo → Remover) e some quando o hinário completo é instalado. É uma **exceção** à regra de que hinos reais não entram no Git (a outra: `fontes/tradicionais/<hino>/`, do pacote "Hinos tradicionais" em preparação, só com ficha de prova e risco marcado; ver `licencas-de-terceiros.md`); a procedência e a licença de cada música e letra estão em [`licencas-de-terceiros.md`](licencas-de-terceiros.md).
 
 | N | Hino | Título original | Letra |
 |---|---|---|---|
