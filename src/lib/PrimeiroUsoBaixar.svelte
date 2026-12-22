@@ -114,6 +114,9 @@
   .item { padding: 0.5rem 0.75rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); }
   .item .botao { min-height: var(--toque); }
   progress { width: 100%; height: 0.625rem; accent-color: var(--acento); margin: 0.5rem 0; }
-  .acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--espaco); margin-top: 0.5rem; }
-  .acoes .botao { min-height: var(--toque); }
+  /* Voltar pequeno (largura do texto) e "Agora não" com o resto da linha; o texto longo quebra em linhas. Com fonte muito grande, o Voltar passa para cima (flex-wrap). */
+  .acoes { display: flex; flex-wrap: wrap; gap: var(--espaco); margin-top: 0.5rem; }
+  .acoes .botao { min-height: var(--toque); padding-block: 0.25rem; text-align: center; }
+  .acoes #primeiro-uso-voltar { flex: none; }
+  .acoes #hinario-agora-nao { flex: 1 1 10rem; min-width: 0; }
 </style>
