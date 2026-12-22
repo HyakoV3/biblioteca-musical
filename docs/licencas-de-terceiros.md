@@ -54,6 +54,21 @@ Arquivos baixados de `https://www.mutopiaproject.org/ftp/` (LutherM/ein_feste_bu
 
 **Não conferido:** quem fez a harmonização em quatro vozes de cada edição (item acima); se o `.ly` de cada peça é idêntico ao que o Mutopia serve hoje (foram baixados em 2026-11-26 e conferidos por SHA-256 acima).
 
+## Pacote de hinos tradicionais (em preparação, não publicado): A Mighty Fortress (`fontes/tradicionais/mighty-fortress/`)
+
+Hino 4 do primeiro pacote novo de domínio público, que leva também obras com **risco B** aceito pelo responsável (2026-12-22): cada hino fica numa pasta própria com uma `ficha.md` que marca o risco, para poder remover ou separar depois. **Nada está embutido no app nem publicado**; a pasta traz o `.ly`, um fragmento de `letras.json` e a ficha (procedência completa, SHA-256 e escolhas editoriais). Gerado com `python3 tools/gerar-exemplo.py --fontes fontes/tradicionais/mighty-fortress --saida <pasta> --id tradicionais --nome "Hinos tradicionais"`.
+
+| Item | Dado |
+|---|---|
+| Música | "Ein feste Burg", Martin Luther (1483-11-10 a 1546-02-18; Wikipédia <https://en.wikipedia.org/wiki/Martin_Luther> e Wikidata Q9554), melodia atribuída, c. 1529 |
+| Edição | Mutopia Project, "Ein' Feste Burg (hymntune)", Steve Dunlop, 2008, <https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1237>; `.ly` idêntico ao do hino 1 do exemplo, SHA-256 `db6a3526fb4b3114adb5f97884bf486d81d4be656391260b17bb54a8ec2b2263` |
+| Licença da edição | Public Domain (declaração do digitador, `copyright = "Public Domain"`) |
+| Letra | tradução inglesa de Frederic Henry Hedge (1805-12-12 a 1890-08-21; Wikipédia <https://en.wikipedia.org/wiki/Frederic_Henry_Hedge> e Wikidata Q5497046), *Hymns for the Church of Christ*, Boston, 1853, hino 852, <https://archive.org/details/hymnsforchurchof1853hedg>; conferida no *Army and Navy Hymnal* (1920), hino 121 (Wikisource) |
+| Licença da letra | Domínio público (tradutor morto em 1890; edição de 1853) |
+| Escolhas | 4 estrofes de Hedge; Dó maior; versão isorrítmica; andamento 112; título original em inglês, com `titulos` em pt e es |
+
+**Aviso (risco B):** a **harmonização** em quatro vozes do `.ly` não tem arranjador nem edição datada provados (o Mutopia cita o cyberhymnal.org). A melodia confere com a do *Army and Navy Hymnal* de 1920, mas a harmonização daquela edição parece diferir. As harmonizações do *Open Hymnal* **não foram usadas**: a rítmica cita o *Evangelical Lutheran Hymn-Book* (1931), **ainda protegido nos EUA em 2026**, e a isorrítmica o *Common Service Book* (1917/1918) com ajustes sem autoria. Para fechar: achar a edição de origem da harmonização ou trocá-la por uma de edição anterior a 1931.
+
 ## Ícones: Google Material Icons (conjunto `ic`) e Material Symbols (conjunto `material-symbols`)
 
 - **Onde:** `src/lib/icones.json` (35 ícones em SVG, contados em 2026-12-08), gerado por `tools/gerar-icones.mjs` a partir do Iconify. A maioria vem do
