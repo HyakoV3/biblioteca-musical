@@ -137,12 +137,9 @@
   /* Play e pular parte num grupo só, sem espaço entre eles; os de pular medem 2.75rem (44 px), o mínimo de toque. */
   .controles { flex: none; display: flex; align-items: center; --pular-tamanho: var(--toque-minimo); }
   .info { flex: 1; min-width: 0; display: flex; flex-direction: column; text-decoration: none; color: var(--texto); }
-  /* No máximo duas linhas (com reticências): com os botões de pular, sobram ~8rem (128 px) num celular de 22.5rem (360 px), e um título
-     longo ocuparia 3 ou 4 linhas. O nome inteiro continua no link (o leitor de tela lê tudo). */
-  .titulo {
-    overflow-wrap: anywhere; font-weight: 600;
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
-  }
+  /* Uma linha só, com reticências: com os botões de pular, sobram ~8rem (128 px) num celular de 22.5rem (360 px), e um título longo
+     ocuparia várias linhas. O nome inteiro continua no link (o leitor de tela lê tudo). */
+  .titulo { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .inteiro { white-space: nowrap; }
   /* O ícone de repetir (I-16) vai na cor do texto do tempo, antes dele. */
   .repetindo { display: inline-flex; vertical-align: middle; }
