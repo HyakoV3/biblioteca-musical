@@ -92,6 +92,8 @@ Os APKs do GitHub saem **só com o pacote de exemplo embutido** (5 hinos de dom�
 
 `.github/dependabot.yml` agrupa as atualizações menores e patches em **um PR por ecossistema** (npm, cargo no `src-tauri` e no `tools/mscx2json`, GitHub Actions e Gradle) e **ignora as majors problemáticas**: SvelteKit e adapter-static (andam juntos) e TypeScript (conflita com o `svelte-check`). As dependências do Android (Gradle, Kotlin, androidx) **não são compiladas pelo CI normal**: antes de mesclar um PR delas, rode o release sob demanda na branch.
 
+A frequência é **mensal** (`interval: monthly`, desde 2026-12-22). Os PRs de **segurança** do Dependabot não seguem esse agendamento: chegam assim que há aviso.
+
 ## Armadilhas já vividas (no Nicska, o app irmão)
 
 - **`cargo install cargo-audit` passa de 30 minutos** no CI (compila do zero): use `taiki-e/install-action`.
