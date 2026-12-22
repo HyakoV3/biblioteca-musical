@@ -50,10 +50,10 @@
     dispensado = true;
     passo = "tom";
   }
-  /** O título do passo de agora: recebe o foco a cada troca de passo (o botão que tinha o foco some com o passo, e o leitor de tela precisa ouvir a pergunta nova). */
-  /** A explicação completa do passo (o ⓘ), fechada a cada passo. */
 
+  /** A explicação completa do passo (o ⓘ), fechada a cada passo. */
   let ajudaAberta = $state(false);
+  /** O título do passo de agora: recebe o foco a cada troca de passo (o botão que tinha o foco some com o passo, e o leitor de tela precisa ouvir a pergunta nova). */
   let titulo = $state<HTMLElement | null>(null);
   async function irPara(novo: Passo) {
     passo = novo;
