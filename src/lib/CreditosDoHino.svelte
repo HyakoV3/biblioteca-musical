@@ -1,37 +1,49 @@
 <script lang="ts">
-  // A atribuição e o risco de direitos de UMA obra (`hino.creditos`, docs/FORMATO.md, "Pacotes extras de hinos"): quem fez a letra, a música e a tradução, a edição, a licença e o
-  // risco avaliado. Risco "alto" leva um aviso sempre visível (nada de esconder o que importa); o risco é dito em palavras, e não só em cor. Usado na ficha do hino e na tela de Créditos.
-  import Aviso from "./Aviso.svelte";
+  // A atribuição de UMA obra (`hino.creditos`, docs/FORMATO.md, "Pacotes extras de hinos"): quem fez a letra, a música e a tradução, a edição e a licença. O risco avaliado
+  // NÃO aparece aqui (fica nas docs e nas fichas do pacote), salvo o "alto", que leva um aviso sempre visível (nada de esconder o que importa).
+  // Na aba Ouvir da ficha é um Cartao FECHADO (o estado não é lembrado) do mesmo grupo `cartoes-ouvir` do Player: abrir um fecha os outros. O título e a licença curta ficam numa
+  // linha. O aviso de risco alto (`AvisoDeRisco`) fica FORA do cartão; na ficha quem o usa passa `semAviso` e o põe fora das abas. Só aparece com ao menos um campo preenchido. `compacto` (Ajustes > Créditos) mostra só os campos: quem o usa põe o
+  // item recolhível em volta.
+  import AvisoDeRisco from "./AvisoDeRisco.svelte";
   import type { Hino } from "./biblioteca.svelte";
+  import Cartao from "./Cartao.svelte";
   import { camposDaObra } from "./creditosDaObra";
   import { i18n } from "./i18n/index.svelte";
   import type { Chave } from "./i18n/pt";
 
-  let { hino, compacto = false }: { hino: Hino; compacto?: boolean } = $props();
+  let { hino, compacto = false, semAviso = false }: { hino: Hino; compacto?: boolean; semAviso?: boolean } = $props();
   const t = (c: Chave, p?: Record<string, string | number>) => i18n.t(c, p);
-  const uid = $props.id();
+  let aberto = $state(false);
 
   const c = $derived(hino.creditos);
   const campos = $derived(camposDaObra(c));
 </script>
 
-{#if c}
-  <section class="obra" class:compacto aria-labelledby={compacto ? undefined : `${uid}-titulo`}>
-    {#if !compacto}<h2 id={`${uid}-titulo`}>{t("creditos.obra_titulo")}</h2>{/if}
+{#snippet corpo()}
+  <section class="obra" class:compacto>
     <dl>
       {#each campos as campo (campo.rotulo)}
         <div><dt>{t(campo.rotulo)}</dt><dd>{campo.texto}</dd></div>
       {/each}
-      {#if c.risco}<div><dt>{t("creditos.obra_risco")}</dt><dd>{t(`creditos.risco_${c.risco}` as Chave)}</dd></div>{/if}
     </dl>
-    {#if c.risco === "alto"}<Aviso tipo="erro">{t("creditos.risco_alto_aviso")}</Aviso>{/if}
   </section>
+{/snippet}
+
+{#if c && campos.length > 0}
+  {#if compacto}
+    {@render corpo()}
+  {:else}
+    <div class="ficha">
+      <Cartao titulo={t("creditos.obra_titulo")} resumo={c.licenca?.trim() || undefined} bind:aberto name="cartoes-ouvir">
+        {@render corpo()}
+      </Cartao>
+    </div>
+  {/if}
 {/if}
+{#if !semAviso}<AvisoDeRisco {hino} />{/if}
 
 <style>
-  .obra { margin: 1rem 0; padding: 0.8rem 0.9rem; border: var(--borda-padrao); border-radius: var(--raio); background: var(--superficie); }
-  .obra.compacto { margin: 0.3rem 0 0.6rem; padding: 0.5rem 0.7rem; }
-  h2 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+  .ficha { margin-top: var(--espaco-g); }
   dl { margin: 0; display: grid; gap: 0.3rem; }
   dl > div { display: grid; gap: 0.1rem; }
   dt { font-size: 0.8rem; color: var(--suave); }
