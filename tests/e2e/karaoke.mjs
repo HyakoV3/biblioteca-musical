@@ -2490,8 +2490,28 @@ async function principal() {
   await av(`document.querySelector('#filtro-gravacoes input[value="todas"]').click(); 1`);
   await dormir(300);
   // O contexto no card: o resumo de uma linha e, ao abrir, as linhas completas (as mesmas do texto enviado).
-  const ctx = await av(`(() => { const d = document.querySelector('.gravacao-item[data-id="semente-03"] details.contexto'); if (!d) return null; const antes = d.open; d.open = true; return { antes, resumo: d.querySelector('summary').textContent.replace(/\\s+/g, ' ').trim(), linhas: d.querySelectorAll('li').length, primeira: d.querySelector('li').textContent.trim() }; })()`);
-  confere(ctx !== null && ctx.antes === false && /10/.test(ctx.resumo) && ctx.linhas >= 3 && /10/.test(ctx.primeira), `Gravador: o card com contexto mostra o resumo e, aberto, as linhas do que se ouvia: ${JSON.stringify(ctx)}`);
+  const ctx = await av(`(() => { const it = document.querySelector('.gravacao-item[data-id="semente-03"]'); const b = it?.querySelector('button.resumo-contexto'); if (!b) return null; const antes = b.getAttribute('aria-expanded'); b.click(); return { antes, resumo: b.textContent.replace(/\\s+/g, ' ').trim() }; })()`);
+  await dormir(200);
+  const caixaCtx = await av(`(() => { const it = document.querySelector('.gravacao-item[data-id="semente-03"]'); const pre = it.querySelector('.caixa-contexto pre'); const cp = it.querySelector('.caixa-contexto .copiar'); return { texto: pre?.textContent ?? '', linhas: (pre?.textContent ?? '').split('\\n').length, botao: cp ? Math.round(cp.getBoundingClientRect().height) : 0, rotulo: cp?.getAttribute('aria-label') ?? '' }; })()`);
+  confere(ctx !== null && ctx.antes === "false" && /10/.test(ctx.resumo) && caixaCtx.linhas >= 4 && /^\*.+\*\n- [^:]+: .*10/.test(caixaCtx.texto) && caixaCtx.botao >= 44 && caixaCtx.rotulo !== "", `Gravador: o card com contexto mostra o resumo e, aberto, a caixa com o Markdown do envio e o botão de copiar: ${JSON.stringify({ ctx, caixaCtx })}`);
+  // Aberto, o resumo fica na MESMA linha dos dados (e só a caixaCtx desce), a 22,5 rem (360 px) com a fonte normal e a 1,3x.
+  for (const [rotuloFonte, fonte] of [["normal", "100%"], ["1,3x", "130%"]]) {
+    await enviar("Emulation.setDeviceMetricsOverride", { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
+    await av(`document.documentElement.style.fontSize = '${fonte}'; 1`);
+    await dormir(300);
+    const medir = `(() => { const it = document.querySelector('.gravacao-item[data-id="semente-03"]'); const r = (q) => it.querySelector(q).getBoundingClientRect(); const s = r('button.resumo-contexto'); const i = r('.info'); const c = it.querySelector('.caixa-contexto')?.getBoundingClientRect(); return { dy: Math.round(s.top - i.top), sDireita: Math.round(s.right), cBaixo: c ? c.top >= s.bottom - 1 : null, cLargura: c ? Math.round(c.width) : 0, itLargura: Math.round(it.getBoundingClientRect().width), estoura: document.documentElement.scrollWidth > document.documentElement.clientWidth }; })()`;
+    const alternar = () => av(`document.querySelector('.gravacao-item[data-id="semente-03"] button.resumo-contexto').click(); 1`);
+    const aberto = await av(medir);
+    await alternar();
+    await dormir(200);
+    const fechado = await av(medir);
+    await alternar();
+    await dormir(200);
+    // Mesmo deslocamento do resumo em relação aos dados com o painel aberto e fechado (se os dados cabem lado a lado fechado, cabem aberto), e a caixa embaixo, em largura total.
+    confere(aberto.dy === fechado.dy && aberto.sDireita === fechado.sDireita && aberto.cBaixo === true && aberto.cLargura > aberto.itLargura * 0.8 && !aberto.estoura, `Gravador: com o contexto aberto o resumo fica onde estava fechado, na linha dos dados, e só a caixa desce (22,5 rem, fonte ${rotuloFonte}): ${JSON.stringify({ aberto, fechado })}`);
+  }
+  await av(`document.documentElement.style.fontSize = ''; 1`);
+  await enviar("Emulation.setDeviceMetricsOverride", { width: 412, height: 915, deviceScaleFactor: 1, mobile: true });
   const nomeCtx = await av(`document.querySelector('.gravacao-item[data-id="semente-03"] .nome').textContent.trim()`);
   confere(/10/.test(nomeCtx) && /^(Hymn|Himno|Hino)/.test(nomeCtx), `Gravador: o nome padrão de uma gravação com hino diz o hino: "${nomeCtx}"`);
   // Favoritar, filtrar por favoritas e tirar a estrela.

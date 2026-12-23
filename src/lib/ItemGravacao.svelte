@@ -1,12 +1,13 @@
 <script lang="ts">
   import { onDestroy, tick, untrack } from "svelte";
   import Busca from "./Busca.svelte";
+  import CaixaDoContexto from "./CaixaDoContexto.svelte";
   import { gravacaoTocando } from "./gravacaoTocando.svelte";
   import { Confirmacao } from "./confirmacao.svelte";
   import { podeCompartilhar, tipoSemCodec } from "./compartilhar";
   import Icone from "./Icone.svelte";
   import LinhaComInfo from "./LinhaComInfo.svelte";
-  import { contextoValido, linhaDoFiltro, linhasDoContexto, resumoDoContexto, textoDoEnvio as montarTextoDoEnvio } from "./contexto";
+  import { contextoValido, resumoDoContexto, textoDoEnvio as montarTextoDoEnvio } from "./contexto";
   import { formatarTamanho, formatarTempo, nomeDoFormato } from "./gravador";
   import { type MetaGravacao, type Mudancas } from "./gravacoes";
   import { EnvioDaGravacao, abrirModal } from "./itemGravacaoEnvio.svelte";
@@ -112,9 +113,10 @@
   const sePodeEnviar = podeCompartilhar();
   const contexto = $derived(contextoValido(meta.contexto));
   const textoDoEnvio = $derived(contexto ? montarTextoDoEnvio(contexto, tr, i18n.idioma, { notacao: notacao.atual, filtro: meta.filtro }) : "");
-  /** O resumo de uma linha no card e as linhas completas ao abrir (as mesmas do texto enviado, sem a formatação). */
+  /** O resumo de uma linha no card; aberto, a caixa mostra o mesmo texto Markdown do envio, sem a nota "os valores são do início", que fica fora da caixa. */
   const resumo = $derived(contexto ? resumoDoContexto(contexto, tr) : "");
-  const linhasContexto = $derived(contexto ? [...linhasDoContexto(contexto, tr, i18n.idioma, { notacao: notacao.atual }), ...linhaDoFiltro(meta.filtro, tr)] : []);
+  const textoDaCaixa = $derived(contexto ? montarTextoDoEnvio({ ...contexto, mudouDurante: false }, tr, i18n.idioma, { notacao: notacao.atual, filtro: meta.filtro }) : "");
+  let contextoAberto = $state(false);
   /** O envio (o diálogo de contexto e a folha de compartilhamento do sistema) mora em `itemGravacaoEnvio.svelte.ts`. */
   const envio = new EnvioDaGravacao({ meta: () => meta, texto: () => textoDoEnvio, temContexto: () => !!contexto, titulo: () => t("gravador.enviar_titulo"), destruido: () => destruido });
 
@@ -175,13 +177,13 @@
     <div class="linha-info">
       <span class="info meta">{formatarTempo(meta.segundos)} · {formatarTamanho(meta.bytes, i18n.idioma)} · {nomeDoFormato(meta.tipo)}</span>
       {#if resumo}
-      <details class="contexto">
-        <summary class="meta" aria-label={`${t("ctx.titulo")}: ${resumo}`}>{resumo}</summary>
-        <ul class="linhas-contexto">
-          {#each linhasContexto as l, i (i)}<li>{l.texto}{#if l.nota} ({l.nota}){/if}</li>{/each}
-        </ul>
-        {#if contexto?.mudouDurante}<p class="meta">{t("ctx.mudou")}</p>{/if}
-      </details>
+      <button type="button" class="resumo-contexto meta" aria-expanded={contextoAberto} aria-controls={`painel-${meta.id}`} aria-label={`${t("ctx.titulo")}: ${resumo}`} onclick={() => (contextoAberto = !contextoAberto)}>{resumo}</button>
+      {#if contextoAberto}
+        <div class="painel-contexto" id={`painel-${meta.id}`}>
+          <CaixaDoContexto texto={textoDaCaixa} aoCopiar={() => void envio.copiarContexto()} rotuloCopiar={t("gravador.copiar_contexto")} />
+          {#if contexto?.mudouDurante}<p class="meta nota-contexto">{t("ctx.mudou")}</p>{/if}
+        </div>
+      {/if}
       {/if}
     </div>
   </div>
@@ -199,7 +201,9 @@
   {/if}
   {#if falhou}<p class="meta erro-item" role="alert">{t("gravador.erro_abrir")}</p>{/if}
   {#if envio.falhou}<p class="meta erro-item" role="alert">{t("gravador.erro_enviar")}</p>{/if}
+  {#if envio.copiaFalhou}<p class="meta erro-item" role="alert">{t("estado.erro_copiar")}</p>{/if}
   {#if envio.contextoCopiado}<p class="meta" role="status">{t("gravador.contexto_copiado")}</p>{/if}
+  {#if envio.copiou}<p class="meta" role="status">{t("gravador.contexto_copiado_curto")}</p>{/if}
   {#if erroAtualizar}<p class="meta erro-item" role="alert">{t("gravador.erro_atualizar")}</p>{/if}
   <div class="acoes" hidden={selecionando}>
     <button class="botao acao ouvir" onclick={ouvir} disabled={carregando} aria-label={`${t(tocando ? "audio.pausar" : "gravador.ouvir")}: ${nome}`} title={t(tocando ? "audio.pausar" : "gravador.ouvir")}><Icone nome={tocando ? "pause" : "play"} tamanho={24} /></button>
@@ -217,7 +221,7 @@
   <dialog bind:this={envio.dialogo} use:abrirModal onclose={() => (envio.dialogoAberto = false)} class="envio-contexto caixa-modal" aria-labelledby={`envio-${meta.id}`}>
     <h2 id={`envio-${meta.id}`}>{t("gravador.contexto_titulo")}</h2>
     <LinhaComInfo curto={t("gravador.contexto_curto")} completo={t("gravador.contexto_explica")} id={`contexto-${meta.id}`} />
-    <pre class="previa">{textoDoEnvio}</pre>
+    <CaixaDoContexto texto={textoDoEnvio} />
     <div class="botoes">
       <button class="botao primario" onclick={() => envio.enviar(true)}>{t("gravador.enviar_com")}</button>
       <button class="botao" onclick={() => envio.enviar(false)}>{t("gravador.enviar_sem")}</button>
@@ -251,13 +255,11 @@
   .botoes-nome { display: flex; flex-wrap: wrap; gap: var(--espaco); }
   .botoes-nome .botao { flex: 1 1 5.5rem; min-height: var(--toque-minimo); }
   .linha-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--espaco); }
-  .contexto { flex: 0 1 auto; margin-left: auto; text-align: right; }
-  .contexto[open] { flex-basis: 100%; }
-  .contexto[open] .linhas-contexto { text-align: left; }
-  .contexto summary { cursor: pointer; min-height: var(--toque-minimo); display: flex; align-items: center; justify-content: flex-end; }
-  .linhas-contexto { margin: 0 0 0.25rem; padding-left: 1.25rem; }
+  /* O resumo fica sempre na linha dos dados, à direita; aberto, só o painel desce, em linha própria de largura total. */
+  .resumo-contexto { flex: 0 1 auto; margin-left: auto; min-height: var(--toque-minimo); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: right; cursor: pointer; text-decoration: underline dotted; }
+  .painel-contexto { flex: 0 0 100%; }
+  .nota-contexto { margin: 0 0 0.25rem; text-align: right; }
   .envio-contexto h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
-  .previa { margin: 0.5rem 0 0.8rem; padding: 0.6rem 0.7rem; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 0.95rem; border: var(--borda-padrao); border-radius: 0.5rem; }
   .botoes { display: grid; gap: var(--espaco); }
   .botoes .botao { min-height: var(--toque-minimo); }
   .perigo { border-width: 0.125rem; border-color: var(--perigo); font-weight: 700; }

@@ -123,6 +123,14 @@ describe("textoDoContexto", () => {
     const chaves = Object.keys(pt).filter((k) => k.startsWith("ctx.") || k.startsWith("gravador."));
     for (const d of [en, es]) for (const k of chaves) expect(d, k).toHaveProperty([k]);
   });
+  it("a nota das vozes fica separada do texto por um espaço, nos 3 idiomas (sem 'soprano(sem')", () => {
+    const c = montarContexto({ ...base, hino: hino({ vozes: [{ nome: "Soprano", muda: false }, { nome: "Contralto", muda: true }] }) })!;
+    for (const [d, id] of [[pt, "pt"], [en, "en"], [es, "es"]] as const) {
+      const texto = textoDoContexto(c, { t: tr(d), idioma: id });
+      expect(texto, id).toMatch(/[^\s]+ _\((sem|without|sin) /);
+      expect(texto, id).not.toMatch(/[^\s_]_?\((sem|without|sin) /);
+    }
+  });
   it("en: texto do hino", () => {
     const c = montarContexto({ ...base, hino: hino() })!;
     // o nome da voz vem do hino em português; o texto enviado o diz no idioma da tela (I18N-001)
