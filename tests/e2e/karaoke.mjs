@@ -1669,6 +1669,12 @@ async function principal() {
   await dormir(400);
   const avisoExemplo = await av(`(() => { const a = document.querySelector('#painel-partitura .sem-pacote a'); const p = document.querySelector('#painel-partitura .sem-pacote p'); return { href: a?.getAttribute('href') ?? null, texto: p?.textContent ?? '' }; })()`);
   confere(avisoExemplo.href === "/ajustes?abrir=hinario" && /hymnal first|primeiro o hinário|primero el himnario/i.test(avisoExemplo.texto), `só com o pacote de exemplo: o aviso da aba Partitura manda baixar o hinário antes e leva a ?abrir=hinario: ${JSON.stringify(avisoExemplo)}`);
+  // Só os hinos de exemplo (nenhum pacote importado): a lista é simples (sem cabeçalho de coleção) e os hinos de exemplo não mostram número.
+  await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/` });
+  for (let fim = Date.now() + 20000; Date.now() < fim && !(await av(`!!document.getElementById('aba-afinador')`)); ) await dormir(250);
+  for (let fim = Date.now() + 15000; Date.now() < fim && !(await av(`!!document.querySelector('li > a')`)); ) await dormir(250);
+  const soExemplos = await av(`({ colecoes: document.querySelectorAll('.colecao').length, linhas: document.querySelectorAll('#painel-hinos li > a').length, numeros: document.querySelectorAll('#painel-hinos li > a .num').length })`);
+  confere(soExemplos.colecoes === 0 && soExemplos.linhas > 0 && soExemplos.numeros === 0, `só com o pacote de exemplo: a lista é simples e os hinos de exemplo não mostram número: ${JSON.stringify(soExemplos)}`);
   await enviar("Page.navigate", { url: `http://127.0.0.1:${PORTA_VITE}/ajustes?abrir=hinario` });
   // A primeira visita a /ajustes compila a rota a frio no Vite (aquecida junto das outras no começo); espera o hinário existir e o Conteúdo abrir, até 40 s.
   const hinarioPronto = () => av(`!!document.getElementById('hinario') && document.getElementById('conteudo')?.open === true`);
