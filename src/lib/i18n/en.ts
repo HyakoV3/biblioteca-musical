@@ -242,6 +242,7 @@ export const en: Dicionario = {
   "biblioteca.limpar_busca": "Clear search",
   "biblioteca.fonte": "Source: {nome} · {total}",
   "biblioteca.aviso_exemplo": "You are seeing a sample package. Download the hymnal in Settings.",
+  "biblioteca.aviso_exemplo_extras": "You are seeing a sample package. Download the hymnal, or extra hymn packages, in Settings.",
   "biblioteca.tocando": "Playing",
   "biblioteca.continuar": "Continue where you left off",
   "biblioteca.ultimo": "Last hymn opened",
