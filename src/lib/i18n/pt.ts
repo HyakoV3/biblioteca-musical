@@ -242,6 +242,7 @@ export const pt = {
   "biblioteca.limpar_busca": "Limpar busca",
   "biblioteca.fonte": "Fonte: {nome} · {total}",
   "biblioteca.aviso_exemplo": "Você está vendo um pacote de exemplo. Baixe o hinário em Ajustes.",
+  "biblioteca.aviso_exemplo_extras": "Você está vendo um pacote de exemplo. Baixe o hinário, ou pacotes extras de hinos, em Ajustes.",
   "biblioteca.tocando": "Tocando",
   "biblioteca.continuar": "Continuar de onde parou",
   "biblioteca.ultimo": "Último hino aberto",

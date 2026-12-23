@@ -18,6 +18,7 @@
   import { i18n } from "#lib/i18n/index.svelte"; import { tituloDoHino } from "#lib/titulo";
   import { zerosAEsquerda } from "#lib/numero";
   import { pacoteDoHino, todosOsHinos } from "#lib/hinario/todos";
+  import { pacotesExtras } from "#lib/hinario/extras.svelte";
   import { buscar, indiceDe } from "#lib/busca-hinos";
   import { afterNavigate, goto } from "$app/navigation";
   import { emCurso } from "#lib/gravacaoEmCurso.svelte";
@@ -26,6 +27,8 @@
   import { ultimoHino } from "#lib/ultimoHino.svelte";
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
+  /** O índice oferece algum pacote extra ainda não instalado: o aviso do pacote de exemplo cita também os extras (sem índice ou sem `pacotes[]`, fica o aviso de sempre). */
+  const ofereceExtras = $derived(pacotesExtras.lista.some((p) => p.oferecido && !p.instalado));
 
   // As abas da tela inicial (I-28): a lista de hinos e as ferramentas. A rolagem é da página (não de um contêiner): ao trocar de aba, ela guarda a
   // posição da que sai e restaura a da que entra, senão a aba curta cortaria a rolagem da lista longa.
@@ -229,7 +232,7 @@
 
     <p class="fonte meta">
       {#if biblioteca.pacote.exemplo}
-        {t("biblioteca.aviso_exemplo")} <a href="/ajustes">{t("nav.ajustes")}</a>
+        {t(ofereceExtras ? "biblioteca.aviso_exemplo_extras" : "biblioteca.aviso_exemplo")} <a href="/ajustes">{t("nav.ajustes")}</a>
       {:else}
         {t("biblioteca.fonte", {
           nome: biblioteca.pacote.hinario.hinario.nome,

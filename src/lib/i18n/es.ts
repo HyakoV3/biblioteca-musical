@@ -242,6 +242,7 @@ export const es: Dicionario = {
   "biblioteca.limpar_busca": "Borrar búsqueda",
   "biblioteca.fonte": "Fuente: {nome} · {total}",
   "biblioteca.aviso_exemplo": "Está viendo un paquete de ejemplo. Descargue el himnario en Ajustes.",
+  "biblioteca.aviso_exemplo_extras": "Está viendo un paquete de ejemplo. Descargue el himnario, o paquetes extra de himnos, en Ajustes.",
   "biblioteca.tocando": "Sonando",
   "biblioteca.continuar": "Continuar donde lo dejaste",
   "biblioteca.ultimo": "Último himno abierto",
