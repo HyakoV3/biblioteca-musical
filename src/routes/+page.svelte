@@ -19,7 +19,12 @@
   import { zerosAEsquerda } from "#lib/numero";
   import { pacoteDoHino, todosOsHinos } from "#lib/hinario/todos";
   import { pacotesExtras } from "#lib/hinario/extras.svelte";
-  import { buscar, indiceDe } from "#lib/busca-hinos";
+  import { buscar, indiceDe, type Destaque } from "#lib/busca-hinos";
+  import type { Hino } from "#lib/biblioteca.svelte";
+  import ColecaoDaLista from "#lib/ColecaoDaLista.svelte";
+  import { colecoesAbertas } from "#lib/colecoesAbertas.svelte";
+  import { colecoesDe, numeroVisivel } from "#lib/hinario/colecoes";
+  import { comAcordeao } from "#lib/hinario/colecoes-modelo";
   import { afterNavigate, goto } from "$app/navigation";
   import { emCurso } from "#lib/gravacaoEmCurso.svelte";
   import { inicio, type AbaInicio } from "#lib/inicio.svelte";
@@ -49,7 +54,14 @@
   /** A consulta para a qual "e mais N" foi tocado: mostra todos os hinos que começam pelos dígitos digitados. Mudou a consulta, deixa de valer (voltar a ela reexpande). Derivado, e não resetado num `$effect`, para não calcular a lista inteira uma vez à toa a cada tecla. */
   let expandidoPara = $state<string | null>(null);
   const expandir = $derived(expandidoPara === biblioteca.busca);
-  let listaEl = $state<HTMLUListElement>();
+  let listaEl = $state<HTMLElement>();
+  // As coleções (accordion) valem sem busca; com busca a lista é uma só, com os resultados (a busca olha todas as coleções).
+  const colecoes = $derived(biblioteca.pacote ? colecoesDe(i18n.idioma) : []);
+  /** Quais coleções estão abertas: abrir ou fechar muda as linhas à vista e, com isso, se o atalho "Continuar" ainda faz falta. */
+  const abertas = $derived(colecoes.map((c) => colecoesAbertas.esta(c.id, c.abertaPorPadrao)).join());
+  const acordeao = $derived(comAcordeao(colecoes));
+  const emBusca = $derived(biblioteca.busca.trim() !== "");
+  const nomeDaColecao = (c: { tipo: string; nome: string }) => (c.tipo === "exemplos" ? t("colecao.exemplos") : c.nome || t("colecao.principal"));
   const busca = $derived(indice ? buscar(indice, biblioteca.busca, { expandirPrefixo: expandir }) : null);
   const resultados = $derived(busca?.resultados ?? []);
 
@@ -126,6 +138,7 @@
     void ultimo;
     void inicio.aba;
     void biblioteca.busca;
+    void abertas;
     void tick().then(medirContinuar);
   });
   // Ao voltar de um hino, o SvelteKit restaura a rolagem DEPOIS de montar a página: só então a posição da linha vale.
@@ -134,6 +147,30 @@
   });
 
 </script>
+
+{#snippet item(h: Hino, d: Destaque | null)}
+          {@const pacote = pacoteDoHino(h.numero)}
+  {@const estado = reproducao.atual?.numero === h.numero ? reproducao.estado : "parado"}
+  <li>
+    <a href={`/hino/${h.numero}`} class:tocando={estado === "tocando"} class:pausado={estado === "pausado"} class:ultimo={ultimo?.numero === h.numero} aria-current={ultimo?.numero === h.numero ? "true" : undefined}>
+      {#if numeroVisivel(h.numero)}<span class="num"><span aria-hidden="true" class="zeros">{zerosAEsquerda(h.numero)}</span>{h.numero}</span>{/if}
+      <span class="titulo">
+        <span>{tituloDoHino(h, i18n.idioma)}</span>
+        {#if h.autoria}
+          <span class="autoria">{#if d?.onde === "autoria"}{d.antes}<mark>{d.achado}</mark>{d.depois}{:else}{h.autoria}{/if}</span>
+        {/if}
+        {#if pacote && emBusca}<span class="pacote-rotulo">{pacote.nome}</span>{/if}
+        {#if d?.onde === "letra"}<span class="trecho-letra">{d.antes}<mark>{d.achado}</mark>{d.depois}</span>{/if}
+      </span>
+      {#if estado !== "parado"}
+        <!-- O hino que está tocando (ou pausado) leva a borda de destaque E um ícone (não só a cor); o leitor de tela ouve o estado. -->
+        <span class="estado"><Icone nome={estado === "tocando" ? "som" : "pause"} tamanho={18} /><span class="so-leitor">{t(estado === "tocando" ? "biblioteca.tocando" : "biblioteca.pausado")}</span></span>
+      {/if}
+      {#if ultimo?.numero === h.numero && estado === "parado"}<span class="so-leitor">{t("biblioteca.ultimo")}</span>{/if}
+      {#if h.tonalidade}<small>{nomeDaTonalidade(h.tonalidade, { idioma: i18n.idioma, notacao: notacao.atual })}</small>{/if}
+    </a>
+  </li>
+{/snippet}
 
 <!-- O título do documento é o que leitores de tela anunciam a cada troca de tela. -->
 <svelte:head><title>{t("biblioteca.titulo")} · Biblioteca Musical</title></svelte:head>
@@ -191,34 +228,39 @@
     <!-- Só para o leitor de tela: quantos hinos casaram, depois de uma pausa na digitação. -->
     <p class="so-leitor" role="status" aria-live="polite">{anuncio}</p>
 
-    {#if resultados.length}
-      <ul bind:this={listaEl}>
-        {#each resultados as r (r.item.numero)}
-          {@const h = r.item}
-          {@const d = r.destaque}
-          {@const pacote = pacoteDoHino(h.numero)}
-          {@const estado = reproducao.atual?.numero === h.numero ? reproducao.estado : "parado"}
-          <li>
-            <a href={`/hino/${h.numero}`} class:tocando={estado === "tocando"} class:pausado={estado === "pausado"} class:ultimo={ultimo?.numero === h.numero} aria-current={ultimo?.numero === h.numero ? "true" : undefined}>
-              <span class="num"><span aria-hidden="true" class="zeros">{zerosAEsquerda(h.numero)}</span>{h.numero}</span>
-              <span class="titulo">
-                <span>{tituloDoHino(h, i18n.idioma)}</span>
-                {#if h.autoria}
-                  <span class="autoria">{#if d?.onde === "autoria"}{d.antes}<mark>{d.achado}</mark>{d.depois}{:else}{h.autoria}{/if}</span>
-                {/if}
-                {#if pacote}<span class="pacote-rotulo">{pacote.nome}</span>{/if}
-                {#if d?.onde === "letra"}<span class="trecho-letra">{d.antes}<mark>{d.achado}</mark>{d.depois}</span>{/if}
-              </span>
-              {#if estado !== "parado"}
-                <!-- O hino que está tocando (ou pausado) leva a borda de destaque E um ícone (não só a cor); o leitor de tela ouve o estado. -->
-                <span class="estado"><Icone nome={estado === "tocando" ? "som" : "pause"} tamanho={18} /><span class="so-leitor">{t(estado === "tocando" ? "biblioteca.tocando" : "biblioteca.pausado")}</span></span>
-              {/if}
-              {#if ultimo?.numero === h.numero && estado === "parado"}<span class="so-leitor">{t("biblioteca.ultimo")}</span>{/if}
-              {#if h.tonalidade}<small>{nomeDaTonalidade(h.tonalidade, { idioma: i18n.idioma, notacao: notacao.atual })}</small>{/if}
-            </a>
-          </li>
-        {/each}
-      </ul>
+    {#if emBusca ? resultados.length : colecoes.length}
+      <div class="lista" bind:this={listaEl}>
+        {#if emBusca}
+          <ul>
+            {#each resultados as r (r.item.numero)}
+              {@render item(r.item, r.destaque)}
+            {/each}
+          </ul>
+        {:else if !acordeao}
+          <!-- Uma coleção só: a lista direta, sem cabeçalho (o accordion só aparece com duas ou mais). -->
+          <ul>
+            {#each colecoes[0].hinos as h (h.numero)}
+              {@render item(h, null)}
+            {/each}
+          </ul>
+        {:else}
+          {#each colecoes as c (c.id)}
+            <ColecaoDaLista
+              id={c.id}
+              nome={nomeDaColecao(c)}
+              contagem={i18n.tn("plural.hinos", c.hinos.length)}
+              aberta={colecoesAbertas.esta(c.id, c.abertaPorPadrao)}
+              aoAlternar={(aberta) => colecoesAbertas.definir(c.id, aberta)}
+            >
+              <ul>
+                {#each c.hinos as h (h.numero)}
+                  {@render item(h, null)}
+                {/each}
+              </ul>
+            </ColecaoDaLista>
+          {/each}
+        {/if}
+      </div>
       {#if busca && busca.maisNumeros > 0}
         <button class="botao mais" onclick={mostrarTodos}>{t("busca.mais", { n: busca.maisNumeros })}</button>
       {/if}

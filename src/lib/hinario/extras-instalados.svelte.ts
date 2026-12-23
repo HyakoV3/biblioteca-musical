@@ -5,10 +5,11 @@ import type { PartiturasInstaladas } from "../partituras/tipos";
 import type { PacoteExtraInstalado } from "./extras-api";
 
 /** Um hino de pacote extra com o pacote a que pertence. */
-export type HinoDeExtra = { hino: Hino; id: string; nome: string; idioma: string | null; partituras: PartiturasInstaladas };
+export type HinoDeExtra = { hino: Hino; id: string; nome: string; idioma: string | null; partituras: PartiturasInstaladas;
+  /** Os hinos do pacote têm número na tela? (`hinario.numerado`; ausente = sim.) */ numerado: boolean };
 
 const dePacote = (e: PacoteExtraInstalado): HinoDeExtra[] =>
-  e.pacote ? e.pacote.hinario.hinos.map((hino) => ({ hino, id: e.id, nome: e.pacote!.hinario.hinario.nome, idioma: e.pacote!.hinario.hinario.idioma ?? null, partituras: e.pacote!.partituras })) : [];
+  e.pacote ? e.pacote.hinario.hinos.map((hino) => ({ hino, id: e.id, nome: e.pacote!.hinario.hinario.nome, idioma: e.pacote!.hinario.hinario.idioma ?? null, partituras: e.pacote!.partituras, numerado: e.pacote!.hinario.hinario.numerado !== false })) : [];
 
 /** O que se consulta o tempo todo (a lista de hinos roda isto por linha): montado UMA vez, quando os pacotes mudam, e não a cada consulta. */
 type Montado = { lista: readonly PacoteExtraInstalado[]; hinos: HinoDeExtra[]; porNumero: Map<number, HinoDeExtra> };

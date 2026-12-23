@@ -21,3 +21,14 @@ export function colecoesDe(idioma: string): Colecao[] {
   const extras = extrasInstalados.lista.flatMap(doExtra);
   return montarColecoes({ idioma, principal, extras, ordemDoIndice: (indice.atual?.pacotes ?? []).map(idDoIndice) });
 }
+
+/**
+ * O número deste hino aparece na tela? Só nos hinos de coleção numerada: os de um pacote extra com `numerado: false` e os de exemplo não mostram número (ele segue
+ * como chave técnica de gravações, posição, recentes e favoritos). O número que não é de nenhum hino instalado também vale como numerado.
+ */
+export function numeroVisivel(numero: number): boolean {
+  const extra = extrasInstalados.achar(numero);
+  if (extra) return extra.numerado;
+  const p = biblioteca.pacote;
+  return !(p?.exemplo ?? false) && p?.hinario.hinario.numerado !== false;
+}

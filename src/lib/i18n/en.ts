@@ -240,6 +240,8 @@ export const en: Dicionario = {
   "busca.mais": "and {n} more",
   "busca.nenhum": "No hymns found",
   "biblioteca.limpar_busca": "Clear search",
+  "colecao.principal": "Hymnal 5",
+  "colecao.exemplos": "Examples",
   "biblioteca.fonte": "Source: {nome} · {total}",
   "biblioteca.aviso_exemplo": "You are seeing a sample package. Download the hymnal in Settings.",
   "biblioteca.aviso_exemplo_extras": "You are seeing a sample package. Download the hymnal, or extra hymn packages, in Settings.",
