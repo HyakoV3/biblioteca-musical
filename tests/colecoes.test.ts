@@ -10,10 +10,10 @@ const monta = (e: Partial<EntradaDeColecoes>) => montarColecoes({ principal: nul
 const ids = (e: Partial<EntradaDeColecoes>) => monta(e).map((c) => c.id);
 
 describe("coleções da lista", () => {
-  it("o hinário vem primeiro, é numerado, fica em ordem de número e começa aberto", () => {
+  it("o hinário vem primeiro, é numerado, mantém a ordem do pacote e começa aberto", () => {
     const [c] = monta({ principal: principal([hino(3, "C"), hino(1, "A"), hino(2, "B")]), extras: [extra("natal", [hino(2001, "N")])] });
     expect(c).toMatchObject({ id: "principal", tipo: "principal", nome: "Hinário 5", numerado: true, abertaPorPadrao: true });
-    expect(c.hinos.map((h) => h.numero)).toEqual([1, 2, 3]);
+    expect(c.hinos.map((h) => h.numero)).toEqual([3, 1, 2]); // a ordem do pacote (o conteúdo real já vem por número)
   });
 
   it("o id da coleção principal é fixo (`principal`): o id do hinário pode ter espaço ou repetir o de um extra sem quebrar chave nem DOM", () => {

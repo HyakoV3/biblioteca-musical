@@ -221,7 +221,7 @@
     {#if ultimo && mostrarContinuar && !biblioteca.busca}
       <a class="continuar" href={`/hino/${ultimo.numero}`}>
         <span class="continuar-rotulo">{t("biblioteca.continuar")}</span>
-        <span class="continuar-hino">{ultimo.numero} · {tituloDoHino(ultimo, i18n.idioma)}</span>
+        <span class="continuar-hino">{#if numeroVisivel(ultimo.numero)}{ultimo.numero} · {/if}{tituloDoHino(ultimo, i18n.idioma)}</span>
       </a>
     {/if}
 
