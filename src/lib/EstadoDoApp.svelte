@@ -4,6 +4,8 @@
   import { biblioteca } from "./biblioteca.svelte";
   import { traduzirErro } from "./erros";
   import { linhasDoEstado, textoDoEstado, type DadosDoEstado } from "./estadoDoApp";
+  import { pacotesExtras } from "./hinario/extras.svelte";
+  import { versoesDosExtras } from "./hinario/extras-versao.svelte";
   import { MANIFESTO_HINARIO } from "./hinario/manifesto";
   import { i18n } from "./i18n/index.svelte";
   import { partituras } from "./partituras/partituras.svelte";
@@ -33,6 +35,9 @@
     return { id: pacote.hinario.hinario.id, nome: pacote.hinario.hinario.nome, hinos: pacote.hinario.hinos.length };
   };
 
+  const extrasInstalados = (): DadosDoEstado["extras"] =>
+    pacotesExtras.lista.filter((p) => p.instalado).map((p) => ({ id: p.id, hinos: p.hinos ?? 0, faixa: p.faixa, versao: versoesDosExtras.de(p.id)?.h ?? null, desatualizado: p.desatualizado }));
+
   const dados = $derived<DadosDoEstado>({
     versao: __APP_VERSAO__,
     commit: __APP_COMMIT__,
@@ -40,6 +45,7 @@
     hinarioDoApk: MANIFESTO_HINARIO.pacote?.sha256 ?? null,
     tons: tonsInstalados(),
     embutidas: biblioteca.pacote?.exemplo === true,
+    extras: extrasInstalados(),
     sons: { instalados: sons.pacotes.filter((p) => sons.pacoteInstalado(p)).length, total: sons.pacotes.length },
     nivel: qualidadeSom.nivel,
     idioma: i18n.idioma,

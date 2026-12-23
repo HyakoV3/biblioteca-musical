@@ -7,6 +7,8 @@ type Tr = (chave: Chave, params?: Record<string, string | number>) => string;
 type Plural = (base: "plural.hinos" | "plural.partituras", n: number) => string;
 
 export type TomDoEstado = { nome: string; partituras: number; versao: string | null; desatualizado: boolean };
+/** Um pacote extra de hinos instalado: sem dados pessoais (só o id, a versão, quantos hinos e a faixa). */
+export type ExtraDoEstado = { id: string; hinos: number; faixa: [number, number] | null; versao: string | null; desatualizado: boolean };
 export type DadosDoEstado = {
   versao: string;
   commit: string;
@@ -17,6 +19,8 @@ export type DadosDoEstado = {
   /** Os tons com partitura. `embutidas`: são as do exemplo, que vêm dentro do app. */
   tons: TomDoEstado[];
   embutidas: boolean;
+  /** Os pacotes extras de hinos instalados (lista vazia: nenhum). */
+  extras: ExtraDoEstado[];
   /** Quantos pacotes de sons gravados estão instalados, de quantos. */
   sons: { instalados: number; total: number };
   /** O nível de qualidade do som do hino que vale agora (a escolha da pessoa ou o padrão). */
@@ -51,6 +55,17 @@ function textoDosTons(i: Textos, d: DadosDoEstado): string {
   return d.tons.map((x) => textoDoTom({ ...i, embutidas: d.embutidas }, x)).join("; ");
 }
 
+/** "tradicionais: 4 hinos · faixa 1001-1999 · pacote 1234abcd · atualização disponível". */
+function textoDoExtra(i: Textos, x: ExtraDoEstado): string {
+  const { t, plural } = i;
+  const faixa = x.faixa ? [t("estado.faixa", { a: x.faixa[0], b: x.faixa[1] })] : [];
+  const atualizacao = x.desatualizado ? [t("estado.atualizacao")] : [];
+  const v = oito(x.versao);
+  return [`${x.id}: ${plural("plural.hinos", x.hinos)}`, ...faixa, v ? t("estado.pacote", { v }) : t("estado.pacote_sem_registro"), ...atualizacao].join(" · ");
+}
+
+const textoDosExtras = (i: Textos, extras: ExtraDoEstado[]): string => (extras.length === 0 ? i.t("estado.nenhum") : extras.map((x) => textoDoExtra(i, x)).join("; "));
+
 function textoDoHinario({ t, plural }: Textos, h: DadosDoEstado["hinario"]): string {
   return h ? `${h.nome} (${h.id}) · ${plural("plural.hinos", h.hinos)}` : t("ajustes.hinario_exemplo");
 }
@@ -67,6 +82,7 @@ export function linhasDoEstado(i: Textos, d: DadosDoEstado): LinhaDoEstado[] {
     linha(t("estado.hinario"), textoDoHinario(i, d.hinario)),
     linha(t("estado.hinario_apk"), oito(d.hinarioDoApk) ?? t("estado.nenhum")),
     linha(t("estado.partituras"), textoDosTons(i, d)),
+    linha(t("estado.extras"), textoDosExtras(i, d.extras)),
     linha(t("estado.sons"), t("estado.sons_de", { n: d.sons.instalados, total: d.sons.total })),
     linha(t("estado.qualidade_som"), t(`leve.nivel.${d.nivel}`)),
     linha(t("estado.idioma"), d.idioma),

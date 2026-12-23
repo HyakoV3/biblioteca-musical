@@ -12,6 +12,7 @@ const base: DadosDoEstado = {
   hinarioDoApk: "24d768fadcf7b2618a25844ed1e20eee01ef23a1627bd06bc1be1f7e17d73322",
   tons: [{ nome: "Dó", partituras: 480, versao: "1234567890abcdef", desatualizado: true }],
   embutidas: false,
+  extras: [],
   sons: { instalados: 1, total: 2 },
   nivel: "leve",
   idioma: "pt",
@@ -48,5 +49,14 @@ describe("estado do app (I-27)", () => {
     expect(texto[0]).toBe("estado.titulo_relato");
     expect(texto).toHaveLength(linhas.length + 1);
     expect(texto[1]).toBe("estado.versao: 0.3.36 (abc1234)");
+  });
+  it("pacotes extras: id, hinos, faixa, versão e atualização; sem nenhum, diz \"nenhum\"", () => {
+    expect(valor(base, "estado.extras")).toBe("estado.nenhum");
+    const um = { id: "tradicionais", hinos: 4, faixa: [1001, 1999] as [number, number], versao: "abcdef0123456789", desatualizado: false };
+    expect(valor({ ...base, extras: [um] }, "estado.extras")).toBe('tradicionais: plural.hinos#4 · estado.faixa{"a":1001,"b":1999} · estado.pacote{"v":"abcdef01"}');
+    const dois = [{ ...um, desatualizado: true }, { id: "outro", hinos: 1, faixa: null, versao: null, desatualizado: false }];
+    expect(valor({ ...base, extras: dois }, "estado.extras")).toBe(
+      'tradicionais: plural.hinos#4 · estado.faixa{"a":1001,"b":1999} · estado.pacote{"v":"abcdef01"} · estado.atualizacao; outro: plural.hinos#1 · estado.pacote_sem_registro',
+    );
   });
 });

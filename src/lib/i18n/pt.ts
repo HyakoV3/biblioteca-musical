@@ -643,6 +643,8 @@ export const pt = {
   "estado.pacote_sem_registro": "pacote sem registro",
   "estado.atualizacao": "atualização disponível",
   "estado.embutidas": "embutidas no app",
+  "estado.extras": "Pacotes extras",
+  "estado.faixa": "faixa {a}-{b}",
   "estado.sons": "Sons gravados",
   "estado.sons_de": "{n} de {total} pacotes",
   "estado.qualidade_som": "Qualidade do som",

@@ -16,7 +16,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const t = (c: string) => c;
 const dados = (nivel: DadosDoEstado["nivel"]): DadosDoEstado => ({
-  versao: "0.0.0", commit: "abc", hinario: null, hinarioDoApk: null, tons: [], embutidas: false, sons: { instalados: 0, total: 0 }, nivel, idioma: "pt", erro: null,
+  versao: "0.0.0", commit: "abc", hinario: null, hinarioDoApk: null, tons: [], extras: [], embutidas: false, sons: { instalados: 0, total: 0 }, nivel, idioma: "pt", erro: null,
 });
 // As linhas e o texto de "Copiar", montados do espelho reativo como o EstadoDoApp faz.
 const ctx = { t: t as never, plural: (b: string) => b };
