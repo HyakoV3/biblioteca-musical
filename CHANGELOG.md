@@ -1,5 +1,63 @@
 # Changelog
 
+## [1.3.3] (2026-12-23)
+
+### Mudanças
+
+#### Novidades
+
+* pacotes extras de hinos baixáveis: um cartão por pacote em Ajustes > Conteúdo (baixar, atualizar e remover) (#779)
+* oferta dos pacotes extras de hinos na etapa "Quer baixar conteúdo?" do primeiro uso (#782)
+* aviso do pacote de exemplo cita os pacotes extras de hinos quando o índice os oferece (#785)
+* hinos dos pacotes extras na lista, no hino, nas gravações e no Só a minha voz (#780)
+* atribuição e risco de direitos por obra na ficha do hino e em Créditos (#781)
+* linha de pacotes extras em Versão e estado (id, hinos, faixa, versão e atualização) (#783)
+* primeiro uso: Voltar pequeno e Agora não ocupando o resto da linha na etapa 3 (#769)
+
+#### Código
+
+* instalar, atualizar e remover vários pacotes extras de hinos sem tocar nos outros (Rust) (#778)
+* pacotes[] opcional no índice remoto (#777)
+* crédito, licença e risco por hino e licença/faixa do pacote, opcionais e retrocompatíveis (#776)
+* congela o contrato do formato (fixture do conversor no app e teste do exemplo) (#770)
+* teste do invariante da faixa dos pacotes extras (#783)
+* o leitor real aceita o hinario.json gerado de um pacote extra (#784)
+* pacotes extras de hinos num Chrome de verdade, teste e2e (#786)
+* gerador de pacotes aceita --fontes, --id, --nome e --saida (#764)
+
+#### Conteúdo
+
+* Abide With Me (Eventide), Silent Night em alemão (transcrição própria da edição de 1908), Adeste Fideles e A Mighty Fortress para o pacote de hinos tradicionais (#766, #768, #767, #765)
+
+#### Dependências
+
+* svelte 5.61.1 para 5.62.0 (#762)
+* grupo tudo: 5 atualizações (#760) e 3 em src-tauri, incluindo o Tauri (#758)
+* taiki-e/install-action (#759)
+* dependabot passa a rodar uma vez por mês (#761)
+
+#### Documentação
+
+* desenho e contrato dos pacotes extras de hinos (#775)
+* adendo da I-72 com os achados de direitos e do suporte técnico (2026-12-22) (#763)
+
+#### Migração
+
+* a geração dos pacotes migra para o repositório de pacotes: fontes (#771), scripts de montagem e docs (#772), geradores, conversor mscx2json e pipeline de sons (#773), links, créditos e pesquisa de domínio público (#774)
+
+<!-- tezcat: bibliotecamusical v1.3.3 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 762/762 classe(s) aprovada(s).
+
 ## [1.3.2] (2026-12-21)
 
 ### Mudanças
