@@ -2,6 +2,7 @@
   import Aviso from "./Aviso.svelte";
   import BotaoInfo from "./BotaoInfo.svelte";
   import LinhaComInfo from "./LinhaComInfo.svelte";
+  import PrimeiroUsoExtras from "./PrimeiroUsoExtras.svelte";
   import { biblioteca } from "./biblioteca.svelte";
   import { hinario } from "./hinario/hinario.svelte";
   import { i18n } from "./i18n/index.svelte";
@@ -95,6 +96,7 @@
   {:else}
     <li class="item" data-item="sem-tom"><p class="meta">{t("primeirouso.sem_tom")}</p></li>
   {/if}
+  <PrimeiroUsoExtras {ocupado} />
 </ul>
 {#if faltaBaixar}<p class="meta">{t("primeirouso.depois")}</p>{/if}
 
