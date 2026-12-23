@@ -23,7 +23,7 @@ O que já foi **entregue** fica dividido em quatro arquivos em [`implementadas/`
 | Data | O que foi feito | Onde |
 |---|---|---|
 | 2026-11-14 | I-01: tocar o hino com a passada do final | commit `380f5dc` (`src/lib/vezes.ts`) |
-| 2026-11-14 | I-05: arquivo de correções para a letra | commit `012553d` e [`correcoes-da-letra.md`](correcoes-da-letra.md) |
+| 2026-11-14 | I-05: arquivo de correções para a letra | commit `012553d` e [`correcoes-da-letra.md`](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/correcoes-da-letra.md) |
 | 2026-11-14 | I-06: modo de baixa visão (preto sobre amarelo bem claro) | commit `aed267d` (`tools/contraste.py`) |
 | 2026-11-14 | I-09: mostrar em que parte do hino se está | commit `4ac549c` (`src/lib/Player.svelte`) |
 | 2026-11-14 | I-10: trocar instrumento, andamento e tom na pausa | commit `f4aaf89` (`src/lib/reproducao.svelte.ts`) |

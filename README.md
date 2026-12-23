@@ -20,7 +20,7 @@ Este repositório contém **somente código**.
 - **Fora do repositório:** nenhum outro hino real está aqui. Letras, partituras e áudios ficam fora do Git (na pasta `content/`, que é ignorada) e só devem ser distribuídos com autorização de quem detém os direitos. A do transcritor, Enéias Ramos, está registrada em [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md); a dos autores das letras e músicas e da edição, não.
 - **Fora do app:** o hinário e as partituras não vêm dentro dele. A pessoa os baixa uma vez em Ajustes (o primeiro acesso oferece o download do hinário) e eles ficam no aparelho.
 - **Conferência:** o download é conferido por tamanho e SHA-256, com uma barra de andamento (90% o download, o resto a conferência e a instalação). Os pacotes levam o SHA-256 no nome (`hinario-<sha8>.json`, `partituras-<sha8>.zip`); ver [`docs/pacotes.md`](docs/pacotes.md) e [`docs/pacotes.md`](docs/pacotes.md).
-- **Testes:** os arquivos de `tools/mscx2json/tests/fixtures/` são **fictícios**.
+- **Testes:** os arquivos de `src-tauri/tests/fixtures/` são **fictícios**.
 - **Formato dos dados:** [`docs/FORMATO.md`](docs/FORMATO.md).
 
 O código foi escrito do zero: nenhum código ou arquivo de outros aplicativos foi copiado.
@@ -36,10 +36,9 @@ O código foi escrito do zero: nenhum código ou arquivo de outros aplicativos f
 
 Todos os detalhes estão em [`docs/funcionalidades.md`](docs/funcionalidades.md).
 
-## Conversor de partituras
+## Pacotes e conversor de partituras
 
-`tools/mscx2json` (Rust) converte arquivos do MuseScore (`.mscx`) para o formato do app (`hinario.json`). Quem for usar conteúdo
-próprio faz a conversão na sua máquina e publica o arquivo para o app baixar (ver [`docs/pacotes.md`](docs/pacotes.md)).
+A geração dos pacotes mora no [repositório de pacotes](https://github.com/HyakoV3/biblioteca-musical-pacotes): o conversor `mscx2json` (Rust, de arquivos do MuseScore `.mscx` para o `hinario.json` do app), os geradores de partituras e de sons, as fontes de domínio público e o passo a passo para publicar. Aqui ficam só o formato ([`docs/FORMATO.md`](docs/FORMATO.md)), o pacote de exemplo embutido e o que o app confere ao baixar (ver [`docs/pacotes.md`](docs/pacotes.md)).
 
 ## Roadmap
 

@@ -11,7 +11,7 @@ type Entrada = {
   arquivo: string;
   /**
    * Multiplicador de volume que leva TODOS os gravados ao mesmo nível médio no ouvido (curva A, notas na faixa das vozes do
-   * instrumento). Calculado por `tools/analisar-timbres.py --fonte <pasta das amostras> --calibrar --escrever` (alvo -24,6 dB, o
+   * instrumento). Calculado por `tools/analisar-timbres.py --fonte <pasta das amostras> --calibrar --escrever` (do repositório de pacotes; alvo -24,6 dB, o
    * nível mediano de antes da troca do banco, então o volume geral do app não mudou). Refazer sempre que as amostras mudarem.
    */
   ganho: number;

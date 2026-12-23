@@ -4,7 +4,7 @@ use super::limpeza::{limpar_cabecalho, limpar_extras};
 use super::{Hinario, Hino, Voz, erro};
 
 const VERSAO_SUPORTADA: u32 = 1;
-/// Faixa de andamento aceita (batidas por minuto): o conversor (`tools/mscx2json`) confere a mesma.
+/// Faixa de andamento aceita (batidas por minuto): o conversor (`tools/mscx2json` do repositório de pacotes) confere a mesma.
 const ANDAMENTO_MIN: u32 = 20;
 const ANDAMENTO_MAX: u32 = 300;
 

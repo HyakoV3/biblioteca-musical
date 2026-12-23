@@ -1,7 +1,7 @@
 # Formato de dados
 
 O app lê um pacote de conteúdo local (pasta `content/`, não versionada). Exemplo com
-dados **fictícios**, só para mostrar a estrutura (o pacote de exemplo embutido no app, `src-tauri/exemplo/hinario.json`, é outra coisa: 5 hinos reais de domínio público, gerados por `tools/gerar-exemplo.py`):
+dados **fictícios**, só para mostrar a estrutura (o pacote de exemplo embutido no app, `src-tauri/exemplo/hinario.json`, é outra coisa: 5 hinos reais de domínio público, gerados por `tools/gerar-exemplo.py` do [repositório de pacotes](https://github.com/HyakoV3/biblioteca-musical-pacotes), onde moram o gerador, as fontes e o conversor `mscx2json`):
 
 ```json
 {
@@ -116,7 +116,7 @@ partitura marca a respiração também **no meio do verso** (entre duas frases m
 em toda respiração: quebra só naquelas em que a **próxima palavra começa em maiúscula**, que é como o autor escreve o começo
 de um verso (a continuação vem em minúscula). Duas ressalvas:
 - Nome reverencial ("Jesus", "Senhor", "Te"...) é maiúsculo em qualquer lugar; ele só começa verso se o trecho anterior
-  terminou em pontuação (`. ; ! ? : ,`). A lista fica em `REVERENCIAIS`, em `tools/mscx2json/src/main.rs`.
+  terminou em pontuação (`. ; ! ? : ,`). A lista fica em `REVERENCIAIS`, em `tools/mscx2json/src/main.rs` do repositório de pacotes.
 - A regra só vale numa estrofe com **pelo menos duas respirações seguidas de maiúscula**. Se o autor escreveu tudo em
   minúscula, não há pista, e vale a quebra a cada respiração (o comportamento antigo).
 
@@ -133,7 +133,7 @@ ou "i"). Esses casos são decisão do responsável, no arquivo de correções.
 O que a regra não resolve: verso que o autor escreveu **sem respiração** na partitura (dois versos colados na mesma linha) e
 **erros de digitação** que não seguem um padrão seguro. Esses casos se conseguem com o **arquivo de correções** da letra (opção
 `--correcoes` do conversor): trocas explícitas, escritas pelo responsável e mantidas fora do Git; ver
-[`correcoes-da-letra.md`](correcoes-da-letra.md).
+[`correcoes-da-letra.md`](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/correcoes-da-letra.md) (repositório de pacotes).
 
 ### Sincronia da letra (karaokê)
 
@@ -218,7 +218,7 @@ potência de 2 ou maior que 16, numerador maior que 32) descartam só o campo, *
 ### Notas na partitura (karaokê por nota)
 
 Cada nota e cada pausa do SVG da partitura (`<g class="note">` e `<g class="rest">`) pode trazer o instante em que soa **dentro do compasso**, em
-batidas (semínimas, as mesmas do hinário), em dois atributos: `data-t` (começo) e `data-f` (fim). O gerador (`tools/gerar-partituras.py`) os escreve a
+batidas (semínimas, as mesmas do hinário), em dois atributos: `data-t` (começo) e `data-f` (fim). O gerador (`tools/gerar-partituras.py`, no repositório de pacotes) os escreve a
 partir do `timemap` do Verovio; o app os soma ao início do compasso que toca (a lista `compassos` acima) e acende a nota que soa (I-26).
 
 ```xml
@@ -316,7 +316,7 @@ O Rust confere tudo antes de gravar:
   embute o SVG também deve recortá-lo (`overflow: hidden` no contêiner).
 - **Tudo ou nada.** Os SVG são gravados numa pasta de preparo, e só quando tudo está pronto ela troca a `partituras/` anterior; o
   `hinario.json` nunca é tocado. Se **nenhuma** partitura do zip for aceita (todas recusadas), as que já estavam instaladas ficam.
-- **Fonte.** O SVG sai **sem** a fonte Leipzig (o `tools/gerar-partituras.py` desliga a que o Verovio embute, 58 KB por hino, em
+- **Fonte.** O SVG sai **sem** a fonte Leipzig (o `tools/gerar-partituras.py` do repositório de pacotes desliga a que o Verovio embute, 58 KB por hino, em
   `url(data:...)`, que a limpeza recusaria). O texto do SVG usa `font-family="Leipzig"`, então o **app a traz uma vez só**
   (`src/lib/fonts/Leipzig.woff2`, carregada por `src/lib/partitura.css`; licença OFL 1.1, nos créditos de Ajustes).
 - **Na tela (aba Partitura).** O SVG é embutido na página (`{@html}`, já limpo) dentro de `.folha`, com o CSS acima e `color` do
@@ -416,4 +416,4 @@ Este arquivo é o contrato entre o app e quem gera pacotes (o repositório de pa
 O contrato fica congelado em dois testes, que têm de continuar verdes quando o formato mudar (e a mudança tem de ser feita nos dois repositórios):
 
 - `tests/formato-contrato.test.ts` (vitest) confere o pacote de exemplo embutido (`src-tauri/exemplo/hinario.json`) e a saída congelada do conversor contra as regras deste arquivo: versão, números de hino sem repetição, `andamento` (opcional, de 20 a 300), notas `[início, duração, midi]`, vozes iguais na introdução e no final, compassos estritamente crescentes, `formula` e `sincronia` (passadas normal e final; estrofe 0 é o coro; cada trecho com `início < fim`).
-- `saida_do_conversor_mscx2json_e_aceita` (Rust, `src-tauri/src/hinario/testes_leitura.rs`) faz o leitor real aceitar `src-tauri/tests/fixtures/hinario-conversor.json`, uma cópia da saída do conversor `mscx2json` para partituras fictícias; enquanto o conversor mora neste repositório, o vitest exige que seja igual a `tools/mscx2json/tests/fixtures/hinario.json` (o teste do conversor a regenera com `BM_REGERAR_FIXTURE=1`).
+- `saida_do_conversor_mscx2json_e_aceita` (Rust, `src-tauri/src/hinario/testes_leitura.rs`) faz o leitor real aceitar `src-tauri/tests/fixtures/hinario-conversor.json`, uma cópia da saída do conversor `mscx2json` para partituras fictícias. O conversor mora no repositório de pacotes, cujo CI exige que `tools/mscx2json/tests/fixtures/hinario.json` seja igual a essa cópia (o teste do conversor a regenera com `BM_REGERAR_FIXTURE=1`): ao mudar o formato, atualize a fixture nos dois lados.

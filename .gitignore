@@ -14,7 +14,7 @@ vite.config.ts.timestamp-*
 !/content/.gitkeep
 /src-tauri/target
 
-# Amostras de som originais (I-07, ~3 MB por instrumento): baixar com tools/baixar-sons-gm.py. Ficam FORA de static/ para não irem no APK
+# Amostras de som originais (I-07, ~3 MB por instrumento): baixar com tools/baixar-sons-gm.py do repositório de pacotes (a pasta é local). Ficam FORA de static/ para não irem no APK
 /sons-fonte/
 /dist-sons*/
 

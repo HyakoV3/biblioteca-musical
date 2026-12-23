@@ -1,6 +1,6 @@
 //! As partituras (SVG) do pacote de exemplo, embutidas no binário junto do `exemplo/hinario.json`.
 //!
-//! São as de `exemplo/partituras/` (geradas por `tools/gerar-exemplo.py` das edições de domínio público do Mutopia; ver
+//! São as de `exemplo/partituras/` (geradas das edições de domínio público do Mutopia por `tools/gerar-exemplo.py` do repositório de pacotes; ver
 //! docs/licencas-de-terceiros.md). Servem só enquanto o app mostra o exemplo (nenhum hinário instalado): com um hinário instalado, as
 //! partituras vêm do disco (`pacote.rs`). Cada uma passa pela MESMA limpeza (`svg::limpar`) das partituras instaladas, a cada leitura.
 

@@ -77,7 +77,7 @@ sai sempre, com ou sem a variável (ver [`docs/release-e-apk-no-github.md`](docs
 Cada PR do próprio repositório recebe uma **revisão automática** (o job `review`, que comenta no código quando a PR é aberta) e, a cada novo
 *push*, um job que ajuda a resolver as conversas (`resolve`). Comentários válidos são corrigidos na mesma branch; os que não procedem recebem uma resposta explicando. Esses dois jobs
 dependem de uma chave externa: em PRs vindas de *fork* eles não rodam ou falham por falta dela, e podem falhar também sem relação com o seu
-código. Eles **não bloqueiam o *merge***: só as 4 verificações do CI bloqueiam.
+código. Eles **não bloqueiam o *merge***: só as 3 verificações do CI bloqueiam.
 
 ## Commits
 

@@ -112,7 +112,7 @@ sem ir para o Git.
 - [ ] Converter os 480 hinos (e decidir sobre os coros 1 a 6, hoje ignorados pelo conversor).
 - [ ] Revisar com arquivo real o que só foi testado com partituras fictícias: ligaduras, repetições, quiálteras,
       estruturas de final diferentes da do 457.
-- [ ] Letras com erros da partitura: o **arquivo de correções** existe (I-05, [`correcoes-da-letra.md`](../correcoes-da-letra.md)); falta
+- [ ] Letras com erros da partitura: o **arquivo de correções** existe (I-05, [`correcoes-da-letra.md`](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/correcoes-da-letra.md)); falta
       escrevê-lo para os hinos reais, conforme aparecem os defeitos.
 - [ ] Direitos: a autorização do transcritor está registrada (`licencas-de-terceiros.md`); faltam os das letras e músicas e os da edição, com a CCB ou os titulares, antes de uma distribuição aberta.
 

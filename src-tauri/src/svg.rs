@@ -6,7 +6,7 @@
 //! quem decide cada byte do que a página vai receber (assim, diferenças entre o parser XML e o do navegador não ajudam quem
 //! ataca). O que não está na lista faz o arquivo ser **recusado**, com o motivo, e não "consertado".
 //!
-//! A lista cobre o que o Verovio gera (ver `tools/gerar-partituras.py`): formas e texto. Fica de fora tudo o que executa ou
+//! A lista cobre o que o Verovio gera (ver `tools/gerar-partituras.py` do repositório de pacotes): formas e texto. Fica de fora tudo o que executa ou
 //! busca algo: `script`, `foreignObject`, `image`, `a`, animações, `iframe`, `use` com endereço de fora, `url(...)` em
 //! qualquer valor, `@import`, atributos `on*`, `xlink:href`, DOCTYPE, comentários e instruções.
 //!

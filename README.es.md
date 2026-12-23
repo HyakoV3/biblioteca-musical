@@ -18,7 +18,7 @@ Este repositorio contiene **solo código**.
 - **Fuera del repositorio:** ningún otro himno real está aquí. Letras, partituras y audios quedan fuera de Git (en la carpeta `content/`, que se ignora) y solo deben distribuirse con autorización de quien tiene los derechos. La del transcriptor, Enéias Ramos, está registrada en [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md); la de los autores de las letras y de la música, y la de la edición, no.
 - **Fuera de la app:** el himnario y las partituras no vienen dentro de ella. La persona los descarga una vez en Ajustes (el primer acceso ofrece la descarga del himnario) y quedan en el aparato.
 - **Verificación:** la descarga se verifica por tamaño y SHA-256, con una barra de avance (90% la descarga, el resto la verificación y la instalación). Los paquetes llevan el SHA-256 en el nombre (`hinario-<sha8>.json`, `partituras-<sha8>.zip`); vea [`docs/pacotes.md`](docs/pacotes.md) y [`docs/pacotes.md`](docs/pacotes.md).
-- **Pruebas:** los archivos de `tools/mscx2json/tests/fixtures/` son **ficticios**.
+- **Pruebas:** los archivos de `src-tauri/tests/fixtures/` son **ficticios**.
 - **Formato de los datos:** [`docs/FORMATO.md`](docs/FORMATO.md).
 
 El código se escribió desde cero: no se copió código ni archivos de otras aplicaciones.
@@ -34,9 +34,9 @@ El código se escribió desde cero: no se copió código ni archivos de otras ap
 
 Todos los detalles están en [`docs/funcionalidades.md`](docs/funcionalidades.md) (en portugués).
 
-## Conversor de partituras
+## Paquetes y conversor de partituras
 
-`tools/mscx2json` (Rust) convierte archivos de MuseScore (`.mscx`) al formato de la app (`hinario.json`). Quien use contenido propio hace la conversión en su máquina y publica el archivo para que la app lo descargue (vea [`docs/pacotes.md`](docs/pacotes.md)).
+La generación de paquetes vive en el [repositorio de paquetes](https://github.com/HyakoV3/biblioteca-musical-pacotes): el conversor `mscx2json` (Rust, de archivos de MuseScore `.mscx` al `hinario.json` de la app), los generadores de partituras y de sonidos, las fuentes de dominio público y la guía paso a paso para publicar. Aquí quedan solo el formato ([`docs/FORMATO.md`](docs/FORMATO.md)), el paquete de ejemplo embebido y lo que la app verifica al descargar (vea [`docs/pacotes.md`](docs/pacotes.md)).
 
 ## Hoja de ruta
 

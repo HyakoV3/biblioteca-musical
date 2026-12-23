@@ -18,7 +18,7 @@ This repository contains **code only**.
 - **Outside the repository:** no other real hymn is here. Lyrics, scores and audio stay outside Git (in the ignored `content/` folder) and may only be distributed with permission from whoever holds the rights. The transcriber's, Enéias Ramos, is recorded in [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md); the permission of the authors of the lyrics and music, and of the edition, is not.
 - **Outside the app:** the hymnal and the scores are not inside it. The user downloads them once in Settings (the first launch offers the hymnal download) and they stay on the device.
 - **Verification:** the download is checked by size and SHA-256, with a progress bar (90% for the download, the rest for the check and the installation). The packages carry the SHA-256 in their name (`hinario-<sha8>.json`, `partituras-<sha8>.zip`); see [`docs/pacotes.md`](docs/pacotes.md) and [`docs/pacotes.md`](docs/pacotes.md).
-- **Tests:** the files in `tools/mscx2json/tests/fixtures/` are **fictional**.
+- **Tests:** the files in `src-tauri/tests/fixtures/` are **fictional**.
 - **Data format:** [`docs/FORMATO.md`](docs/FORMATO.md).
 
 The code was written from scratch: no code or file from other apps was copied.
@@ -34,9 +34,9 @@ The code was written from scratch: no code or file from other apps was copied.
 
 All the details are in [`docs/funcionalidades.md`](docs/funcionalidades.md) (in Portuguese).
 
-## Score converter
+## Packages and score converter
 
-`tools/mscx2json` (Rust) converts MuseScore files (`.mscx`) into the app's format (`hinario.json`). Whoever uses their own content does the conversion on their machine and publishes the file for the app to download (see [`docs/pacotes.md`](docs/pacotes.md)).
+Package generation lives in the [packages repository](https://github.com/HyakoV3/biblioteca-musical-pacotes): the `mscx2json` converter (Rust, from MuseScore `.mscx` files to the app's `hinario.json`), the score and sound generators, the public-domain sources and the step-by-step publishing guide. This repository only keeps the format ([`docs/FORMATO.md`](docs/FORMATO.md)), the embedded example package and what the app checks on download (see [`docs/pacotes.md`](docs/pacotes.md)).
 
 ## Roadmap
 
