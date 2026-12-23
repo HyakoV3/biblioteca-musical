@@ -23,4 +23,6 @@ Além do hinário principal, o índice remoto pode trazer o campo opcional `paco
 
 No app, o que dá para conferir de um pacote instalado está em Ajustes > Versão e estado, na linha "Pacotes extras": `id`, quantos hinos, a faixa, a versão (8 primeiros caracteres do SHA-256 do `hinario.json` instalado) e "atualização disponível" se o índice trouxe outra versão. O invariante da faixa é testado dos dois lados: o Rust recusa `numero >= 1000` no hinário principal (`numero_reservado`) e hino fora da faixa do pacote (`fora_da_faixa`), e o índice descarta a faixa que invade o principal ou cruza blocos (`tests/formato-pacote-extra.test.ts`, `tests/indice-extras.test.ts`).
 
+O fluxo inteiro (índice com `pacotes[]`, cartão em Ajustes > Conteúdo, instalar, hinos na lista com o rótulo do pacote, créditos e aviso de risco alto, remover, índice sem `pacotes[]`, frase curta em uma linha a 22,5 rem) é conferido num Chrome de verdade por `npm run test:e2e:extras` (`tests/e2e/extras.mjs`, só dados sintéticos e plugin HTTP simulado; roda no job "Karaokê" do CI).
+
 Para quem publica (no repositório de pacotes): a faixa de cada `id` é registrada lá e nunca reaproveitada; o release do pacote se chama `<id>-<sha8>`; o `id` do item do índice, o `hinario.id` e o nome da pasta são o mesmo texto.
