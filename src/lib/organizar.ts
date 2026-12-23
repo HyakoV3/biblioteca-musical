@@ -2,6 +2,7 @@
 // testar no Vitest com milhares de registros. A lista inteira de `meta` fica na memória (o áudio fica fora, em outra loja); só o que se desenha é paginado.
 import { numeroDaConsulta, normalizar } from "./busca-hinos";
 import { contextoValido } from "./contexto";
+import { numeroNaTela } from "./numeroNaTela";
 import { formatarData, type MetaGravacao, type Resumo } from "./gravacoes";
 
 /** Quantas gravações aparecem por vez (e quantas mais cada "Mostrar mais" traz). */
@@ -90,7 +91,7 @@ export function nomeDaGravacao(m: MetaGravacao, { t, idioma, agora = Date.now() 
   if (m.titulo) return m.titulo;
   const data = formatarData(m.criadaEm, { idioma, comAno: new Date(m.criadaEm).getFullYear() !== new Date(agora).getFullYear() });
   const c = contextoValido(m.contexto);
-  if (c?.origem === "hino" && c.hino) return t("gravador.nome_hino", { numero: c.hino.numero, data });
+  if (c?.origem === "hino" && c.hino) return numeroNaTela(c.hino.numero) ? t("gravador.nome_hino", { numero: c.hino.numero, data }) : t("gravador.nome_hino_sem_numero", { titulo: c.hino.titulo, data });
   if (c?.origem === "metronomo" && c.metronomo) return t("gravador.nome_metronomo", { bpm: c.metronomo.bpm, data });
   return t("gravador.nome", { data });
 }

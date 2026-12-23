@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import "./partitura.css";
+  import { numeroNaTela } from "./numeroNaTela";
   import { tick, untrack } from "svelte";
   import Aviso from "./Aviso.svelte";
   import { biblioteca, type Compassos } from "./biblioteca.svelte";
@@ -24,6 +25,7 @@
   let { numero, tom = null, descricao = "", estado, ativa, compassos = null, karaoke = false, aoCarregar, acoes }: { numero: number; tom?: Tom | null; descricao?: string; estado: EstadoPartitura; ativa: boolean; compassos?: Compassos | null; karaoke?: boolean; aoCarregar?: () => void; acoes?: Snippet } = $props();
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
+  const rotuloDaFolha = $derived(t(numeroNaTela(numero) ? "partitura.aria" : "partitura.aria_sem_numero", { numero }));
   /** Só o pacote de exemplo está instalado (nenhum hinário baixado). */
   const exemplo = $derived(biblioteca.pacote?.exemplo ?? false);
 
@@ -161,8 +163,8 @@
     {#if escala > 1}<p class="dica">{t("partitura.dica_curto")}</p>{/if}
     <!-- Uma região que rola para os lados precisa receber o foco do teclado (quem não usa toque não alcançaria o resto). -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div class="rolagem" role="region" aria-label={t("partitura.rolagem", { numero })} tabindex="0">
-      <div class="folha" role="img" aria-label={descricao ? `${t("partitura.aria", { numero })}. ${descricao}` : t("partitura.aria", { numero })} data-variante={variante} style:--zoom={escala} bind:this={folha}>
+    <div class="rolagem" role="region" aria-label={t(numeroNaTela(numero) ? "partitura.rolagem" : "partitura.rolagem_sem_numero", { numero })} tabindex="0">
+      <div class="folha" role="img" aria-label={descricao ? `${rotuloDaFolha}. ${descricao}` : rotuloDaFolha} data-variante={variante} style:--zoom={escala} bind:this={folha}>
         <!-- O SVG vem do Rust já limpo (src-tauri/src/svg.rs: lista de permitidos, sem CSS nem script, ids com prefixo). -->
         {@html carga.svg}
       </div>

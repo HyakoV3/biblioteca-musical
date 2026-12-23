@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import { tituloComNumero } from "#lib/numeroNaTela";
   import { nomeDaTonalidade } from "#lib/notacao";
   import { notacao } from "#lib/notacao.svelte";
   import { descreverPartitura } from "#lib/nomeAcessivel";
@@ -71,7 +72,7 @@
   $effect(() => {
     if (hino) ultimoHino.definir(hino.numero);
   });
-  const tituloPagina = $derived(hino ? `${hino.numero} · ${hino.titulo}` : t("biblioteca.titulo"));
+  const tituloPagina = $derived(hino ? tituloComNumero(hino.numero, hino.titulo) : t("biblioteca.titulo"));
 
   // --- Karaokê da letra: acende a estrofe da vez, a linha e o trecho (sílaba) que está soando. ---
   // Só existe se o hino traz a sincronia e ela combina com a letra (se a letra foi editada, fica desligado).
@@ -194,7 +195,7 @@
   </main>
 {:else}
   <Barra
-    titulo={`${hino.numero} · ${tituloDoHino(hino, i18n.idioma)}`}
+    titulo={tituloComNumero(hino.numero, tituloDoHino(hino, i18n.idioma))}
     subtitulo={subtitulo}
     lang={idiomaConteudo}
     {voltar}

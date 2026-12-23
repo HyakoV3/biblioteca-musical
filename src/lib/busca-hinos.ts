@@ -62,12 +62,14 @@ export function numeroDaConsulta(consulta: string): number | null {
 }
 
 function buscarNumero<T extends ItemBusca>(ind: Indice<T>, { n, op }: { n: number; op: OpcoesBusca }): Busca<T> {
-  const exato = ind.entradas.find((e) => e.item.numero === n)?.item ?? null;
+  const itens = ind.entradas.map((e) => e.item).filter((i) => op.numerado?.(i.numero) ?? true);
+  const maior = op.numerado ? itens.reduce((m, i) => Math.max(m, i.numero), 0) : ind.maiorNumero;
+  const exato = itens.find((i) => i.numero === n) ?? null;
   // O prefixo só ajuda enquanto faltam dígitos: com tantos dígitos quanto o maior número do acervo, o exato é o único que cabe.
   const digitos = n === 0 ? 0 : String(n).length;
   const prefixos =
-    digitos > 0 && digitos < String(ind.maiorNumero).length
-      ? ind.entradas.map((e) => e.item).filter((i) => i.numero !== n && String(i.numero).startsWith(String(n))).sort((a, b) => a.numero - b.numero)
+    digitos > 0 && digitos < String(maior).length
+      ? itens.filter((i) => i.numero !== n && String(i.numero).startsWith(String(n))).sort((a, b) => a.numero - b.numero)
       : [];
   const limite = op.expandirPrefixo ? prefixos.length : (op.limitePrefixo ?? LIMITE_PREFIXO);
   const mostrados = prefixos.slice(0, limite);

@@ -3,6 +3,7 @@
 import { ehFiltroDeRuido, type FiltroDeRuido } from "./filtroDeRuido";
 import { descreverTransposicao, linhaSo, linhasDoHino, linhasDoMetronomo, type Ambiente, type LinhaDoContexto, type Tradutor } from "./contexto-linhas";
 import type { Notacao } from "./notacao";
+import { numeroNaTela } from "./numeroNaTela";
 import type { ContextoGravacao, ContextoHino } from "./contexto";
 
 export type { LinhaDoContexto, Tradutor } from "./contexto-linhas";
@@ -51,7 +52,7 @@ function textoDaTransposicao(transposicao: number, t: Tradutor): string {
 }
 
 function resumoDoHino(h: ContextoHino, t: Tradutor): string {
-  const partes = [t("gravador.resumo_hino", { numero: h.numero }), `${h.andamento} bpm`];
+  const partes = [numeroNaTela(h.numero) ? t("gravador.resumo_hino", { numero: h.numero }) : h.titulo, `${h.andamento} bpm`];
   if (h.transposicao !== 0) partes.push(textoDaTransposicao(h.transposicao, t));
   return partes.join(" · ");
 }

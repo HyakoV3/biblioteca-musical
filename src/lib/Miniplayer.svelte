@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import { tituloComNumero } from "./numeroNaTela";
   import { i18n } from "#lib/i18n/index.svelte";
   import Busca from "./Busca.svelte";
   import Icone from "./Icone.svelte";
@@ -102,7 +103,7 @@
         </a>
       {:else if atual}
         <a class="info" href={`/hino/${atual.numero}`}>
-          <span class="titulo">{atual.numero} · {atual.titulo}</span>
+          <span class="titulo">{tituloComNumero(atual.numero, atual.titulo)}</span>
           <!-- A parte e o tempo não se partem no meio: com a linha estreita (os botões de pular ao lado), o tempo desce inteiro. -->
           <span class="tempo"
             >{#if parte}<span class="inteiro">{parte} ·</span>{" "}{/if}<span class="inteiro"

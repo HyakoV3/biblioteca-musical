@@ -4,6 +4,7 @@ import { biblioteca, type Pacote } from "../biblioteca.svelte";
 import type { PacoteExtraInstalado } from "./extras-api";
 import { indice } from "../indice/indice.svelte";
 import { extrasInstalados } from "./extras-instalados.svelte";
+import { registrarRegraDoNumero } from "../numeroNaTela";
 import { montarColecoes, type Colecao } from "./colecoes-modelo";
 
 export type { Colecao, TipoDeColecao } from "./colecoes-modelo";
@@ -32,3 +33,8 @@ export function numeroVisivel(numero: number): boolean {
   const p = biblioteca.pacote;
   return !(p?.exemplo ?? false) && p?.hinario.hinario.numerado !== false;
 }
+
+registrarRegraDoNumero(numeroVisivel); // quem só precisa perguntar (nome da gravação, contexto) usa `numeroNaTela`, sem importar o estado do app
+
+/** O nome mostrado da coleção: o do pacote ("Hinário 5", "Natal"), e o dos Exemplos (ou do hinário sem nome) vem da tradução. */
+export const nomeDaColecao = (c: Pick<Colecao, "tipo" | "nome">, t: (chave: "colecao.exemplos" | "colecao.principal") => string): string => (c.tipo === "exemplos" ? t("colecao.exemplos") : c.nome || t("colecao.principal"));

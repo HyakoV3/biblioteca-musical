@@ -20,6 +20,7 @@
   import { sons } from "#lib/sons/pacotes.svelte";
   import { indice } from "#lib/indice/indice.svelte";
   import { pacotesExtras } from "#lib/hinario/extras.svelte";
+  import "#lib/hinario/colecoes"; // registra a regra do número na tela (os hinos de coleção sem número não o mostram)
   import { acompanharBarras } from "#lib/barrasDoSistema";
   import { aplicarEstilo, aplicarTema, estilo, tema } from "#lib/tema.svelte";
 

@@ -2,6 +2,7 @@
 
 import type { Idioma } from "./i18n/index.svelte";
 import { tipoDaVoz } from "./instrumentos";
+import { numeroNaTela } from "./numeroNaTela";
 import { nomeDaTonalidade, type Notacao } from "./notacao";
 import type { ContextoHino, ContextoMetronomo, ParteTocada } from "./contexto";
 
@@ -78,7 +79,7 @@ export const linhaSo = (texto: string): LinhaDoContexto => ({ texto });
 export function linhasDoHino(h: ContextoHino, amb: Ambiente): LinhaDoContexto[] {
   const { t, idioma, notacao, limpo } = amb;
   // Abaixo do andamento e acima do tom do hino.
-  const abertura = t("ctx.com_hino", { numero: h.numero, titulo: limpo(h.titulo) });
+  const abertura = numeroNaTela(h.numero) ? t("ctx.com_hino", { numero: h.numero, titulo: limpo(h.titulo) }) : t("ctx.com_hino_sem_numero", { titulo: limpo(h.titulo) });
   const linhas: LinhaDoContexto[] = [{ texto: abertura }, linhaDasVozes(h, amb), linhaDoAndamento(h, amb), ...linhaDasPartesTocadas(h, amb)];
   const escrita = { idioma: idioma as Idioma, notacao };
   if (h.tonalidade) linhas.push(linhaSo(t("ctx.tom", { tom: limpo(nomeDaTonalidade(h.tonalidade, escrita)) })));
