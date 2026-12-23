@@ -472,14 +472,14 @@ async function principal() {
   // Cada sílaba dura 1 s (2 batidas a 120 bpm), então o segundo inteiro escolhido cai no começo de uma sílaba, e o teste confere a
   // sílaba e a estrofe 0,7 s depois de continuar, no meio dela.
   const buscar = (seletor, s) =>
-    av(`(() => {
-      const i = document.querySelector(${JSON.stringify(seletor)});
+    av(`((seletor, s) => {
+      const i = document.querySelector(seletor);
       if (!i || i.disabled) return false;
-      i.value = ${s};
+      i.value = s;
       i.dispatchEvent(new Event("input", { bubbles: true }));
       i.dispatchEvent(new Event("change", { bubbles: true }));
       return true;
-    })()`);
+    })(...JSON.parse(atob("${Buffer.from(JSON.stringify([seletor, s])).toString("base64")}")))`);
   const lido = () =>
     av(`({
       tr: document.querySelector('.trecho')?.textContent ?? null,

@@ -183,7 +183,9 @@ async function conectar(portaChrome) {
     if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 300));
     return r.result?.result?.value;
   };
-  return { enviar, av, excecoes };
+  /** Chama uma função FIXA no navegador com os valores como argumentos (em base64, via `incluir`): nenhum valor vira código. */
+  const avCom = (funcao, ...args) => av(`(${funcao.toString()})(...${incluir(args)})`);
+  return { enviar, av, avCom, excecoes };
 }
 
 async function iniciarNavegador() {
@@ -224,20 +226,22 @@ async function comecar(c, cenario, config) {
 
 async function ir(c, caminho) {
   await c.enviar("Page.navigate", { url: `${c.base}${caminho}` });
-  await esperar(c, `document.readyState === "complete" && location.pathname === ${JSON.stringify(caminho.split("?")[0])}`, 30000);
+  await esperar(c, `document.readyState === "complete" && location.pathname === ${incluir(caminho.split("?")[0])}`, 30000);
 }
 
 /** Abre um cartão de Ajustes (um <details>) e espera ele aparecer. */
 async function abrirCartao(c, id) {
-  const ok = await esperar(c, `document.getElementById(${JSON.stringify(id)})`);
-  await c.av(`document.getElementById(${JSON.stringify(id)}).open = true`);
+  const ok = await esperar(c, `document.getElementById(${incluir(id)})`);
+  await c.avCom((i) => { document.getElementById(i).open = true; }, id);
   return ok;
 }
 
-const clicarBotao = (c, seletor, padrao) => c.av(`(() => { const b = [...document.querySelectorAll(${JSON.stringify(seletor)})].find((x) => ${padrao}.test(x.textContent)); b?.click(); return !!b; })()`);
+const clicarBotao = (c, seletor, padrao) =>
+  c.avCom((sel, fonte) => { const b = [...document.querySelectorAll(sel)].find((x) => new RegExp(fonte).test(x.textContent)); b?.click(); return !!b; }, seletor, padrao.source);
 const cartaoDoPacote = `document.querySelector("#pacotes-extras .pacote")`;
 const detalheDoCartao = `${cartaoDoPacote}?.querySelector(".meta")?.textContent ?? ""`;
-const linhaDoEstado = (c, rotulo) => c.av(`[...document.querySelectorAll("#estado dt")].find((d) => d.textContent === ${JSON.stringify(rotulo)})?.nextElementSibling?.textContent ?? null`);
+const linhaDoEstado = (c, rotulo) =>
+  c.avCom((r) => [...document.querySelectorAll("#estado dt")].find((d) => d.textContent === r)?.nextElementSibling?.textContent ?? null, rotulo);
 
 // --- Os cenários ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 async function indiceSemPacotes(c) {
