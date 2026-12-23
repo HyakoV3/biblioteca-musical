@@ -393,7 +393,14 @@ O `indice.json` ganha o campo **opcional** `pacotes`. A `versao` do índice **nu
 
 ### Compatibilidade com o app antigo
 
-O app antigo ignora `pacotes[]` no índice e nunca lê `content/pacotes/`; se a pessoa voltar a um app antigo, os pacotes extras instalados ficam no disco sem uso, e o hinário principal continua como estava. Os campos novos do `hinario.json` (`hinario.faixa`, `hinario.licenca`, `creditos` do hino) são opcionais e descartados por quem não os conhece.
+O app antigo ignora `pacotes[]` no índice e nunca lê `content/pacotes/`; se a pessoa voltar a um app antigo, os pacotes extras instalados ficam no disco sem uso, e o hinário principal continua como estava. Os campos novos do `hinario.json` (`hinario.faixa`, `hinario.licenca`, `hinario.numerado`, `creditos` do hino) são opcionais e descartados por quem não os conhece.
+
+### Número na tela: `hinario.numerado` (opcional)
+
+- `hinario.numerado` (boolean; **ausente = `true`**): diz se os hinos do pacote têm número **na tela**. Num pacote com `numerado: false` (os extras de hinos tradicionais e de Natal) a lista, a busca, o cabeçalho do hino, o miniplayer, os recentes, os favoritos, os nomes de gravação, o "Só a minha voz" e os créditos mostram só o título, e a lista os ordena pelo título. O hinário principal é numerado.
+- O `numero` de cada hino **continua obrigatório** e é a chave técnica de sempre (faixa reservada, gravações, posição, recentes, favoritos): `numerado` só decide o que se **mostra**, e nada é migrado.
+- Leitura tolerante, como `faixa` e `licenca`: um valor que não é boolean (texto, número, `null`, lista) é descartado e vale o padrão (`true`); o hinário nunca é recusado por isso. O app antigo ignora o campo e continua mostrando o número.
+- Os 5 hinos de exemplo embutidos são tratados **em código** como não numerados (o `exemplo.json` não muda).
 
 ### Crédito, licença e risco por obra (opcionais)
 

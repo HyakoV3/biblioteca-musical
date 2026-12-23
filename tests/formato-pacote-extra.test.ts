@@ -4,7 +4,7 @@ import sintetico from "../src-tauri/tests/fixtures/pacote-extra-sintetico.json";
 
 // Contrato dos pacotes extras de hinos (docs/FORMATO.md, "Pacotes extras de hinos"), sobre a fixture SINTÉTICA (o mesmo arquivo que o leitor Rust testa).
 type Cred = { letra?: string; musica?: string; traducao?: string; edicao?: string; licenca?: string; risco?: string };
-type Pacote = { versao: number; hinario: { id: string; nome: string; faixa?: [number, number]; licenca?: string }; hinos: { numero: number; creditos?: Cred }[] };
+type Pacote = { versao: number; hinario: { id: string; nome: string; faixa?: [number, number]; licenca?: string; numerado?: boolean }; hinos: { numero: number; creditos?: Cred }[] };
 const p = sintetico as unknown as Pacote;
 
 describe("contrato do pacote extra (fixture sintética)", () => {
@@ -19,6 +19,9 @@ describe("contrato do pacote extra (fixture sintética)", () => {
     expect(fim).toBeGreaterThanOrEqual(ini);
     expect(fim).toBeLessThanOrEqual(ini + 998);
     expect(p.hinos.every((h) => h.numero >= ini && h.numero <= fim)).toBe(true);
+  });
+  it("numerado é opcional e, quando vem, é boolean (a fixture esconde o número na tela)", () => {
+    expect(p.hinario.numerado).toBe(false);
   });
   it("licença do pacote e créditos respeitam os limites (300, 200 e 80 caracteres) e o risco é baixo, medio ou alto", () => {
     expect(p.hinario.licenca!.length).toBeLessThanOrEqual(300);
