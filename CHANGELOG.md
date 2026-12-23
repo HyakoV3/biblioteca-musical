@@ -1,5 +1,66 @@
 # Changelog
 
+## [1.3.3] (2026-12-23)
+
+### Mudanças
+
+#### Novidades
+
+* linha de pacotes extras em Versão e estado (id, hinos, faixa, versão e atualização), mais teste do invariante da faixa (#783)
+* aviso do pacote de exemplo cita os pacotes extras de hinos quando o índice os oferece (#785)
+* oferta dos pacotes extras de hinos na etapa "Quer baixar conteúdo?" (#782)
+* atribuição e risco de direitos por obra na ficha do hino e em Créditos (#781)
+* hinos dos pacotes extras na lista, no hino, nas gravações e no Só a minha voz (#780)
+* pacotes extras de hinos em Ajustes > Conteúdo (um cartão por pacote: baixar, atualizar e remover) (#779)
+* instalar, atualizar e remover vários pacotes extras de hinos sem tocar nos outros (Rust) (#778)
+* pacotes[] opcional no índice remoto (pacotes extras de hinos) (#777)
+* crédito, licença e risco por hino e licença/faixa do pacote (opcionais, retrocompatíveis) (#776)
+* Abide With Me (Eventide) para o pacote de hinos tradicionais (#766)
+* Silent Night em alemão (transcrição própria da edição de 1908) para o pacote de hinos tradicionais (#768)
+* Adeste Fideles para o pacote de hinos tradicionais (#767)
+* A Mighty Fortress para o pacote de hinos tradicionais (#765)
+
+#### Correções
+
+* Voltar pequeno e Agora não ocupando o resto da linha na etapa 3 (#769)
+
+#### Documentação
+
+* desenho e contrato dos pacotes extras de hinos (#775)
+* adendo da I-72 com os achados de direitos e do suporte técnico (2026-12-22) (#763)
+
+#### Testes
+
+* pacotes extras de hinos num Chrome de verdade (#786)
+* o leitor real aceita o hinario.json gerado de um pacote extra (#784)
+
+#### Manutenção
+
+* links, créditos e docs apontam para o repositório de pacotes; pesquisa de domínio público migra (fase F5) (#774)
+* geradores, conversor mscx2json e pipeline de sons migram para o repositório de pacotes (fase F3) (#773)
+* scripts de montagem e docs de pacotes migram para o repositório de pacotes (verificador dos manifestos fica) (#772)
+* remove fontes/tradicionais do app (migrado para o repositório de pacotes) (#771)
+* congela o contrato do formato (fixture do conversor no app e teste do exemplo) (#770)
+* gerador de pacotes aceita --fontes, --id, --nome e --saida (#764)
+* bump svelte from 5.61.1 to 5.62.0 in the tudo group (#762)
+* dependabot passa a rodar uma vez por mês (#761)
+* bump the tudo group with 5 updates (#760)
+* bump the tudo group in /src-tauri with 3 updates (#758)
+* bump taiki-e/install-action (#759)
+
+<!-- tezcat: bibliotecamusical v1.3.3 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 762/762 classe(s) aprovada(s).
+
 ## [1.3.2] (2026-12-21)
 
 ### Mudanças
