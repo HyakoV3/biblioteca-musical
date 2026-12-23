@@ -175,7 +175,7 @@ Itens de rotina que não são ideias de produto e que só a conversa tinha (conf
 
 ## 9. Pacote de exemplo (5 hinos de domínio público) e a rodada de 2026-11-27
 
-O que ficou em aberto depois da #225 e do `v0.3.9-rc10`. O guia do pacote é [`pacote-de-exemplo.md`](pacote-de-exemplo.md); a procedência, [`licencas-de-terceiros.md`](licencas-de-terceiros.md).
+O que ficou em aberto depois da #225 e do `v0.3.9-rc10`. O guia do pacote é [`pacote-de-exemplo.md`](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/pacote-de-exemplo.md); a procedência, [`licencas-de-terceiros.md`](licencas-de-terceiros.md).
 
 - [ ] **Ver e ouvir os 5 hinos no celular** (aba Partitura em retrato e paisagem, o compasso e as notas acendendo com o karaokê, as ligaduras, a letra no idioma original). Só o hino 2 e a lista foram vistos, no emulador. **(depende do responsável)**
 - [ ] **Comparar a partitura desenhada com o PDF do Mutopia.** As notas foram conferidas contra o `.mid`; o desenho, só a olho em dois hinos.

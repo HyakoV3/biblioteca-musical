@@ -16,7 +16,7 @@ O alvo principal é o **Android**; o desktop funciona para desenvolver.
 
 Este repositório contém **somente código**.
 
-- **Exceção:** os **5 hinos de domínio público** do pacote de exemplo (`src-tauri/exemplo/`), com a procedência de cada um em [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md) e o [guia do pacote](docs/pacote-de-exemplo.md).
+- **Exceção:** os **5 hinos de domínio público** do pacote de exemplo (`src-tauri/exemplo/`), com a procedência de cada um em [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md) e o [guia do pacote](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/pacote-de-exemplo.md).
 - **Fora do repositório:** nenhum outro hino real está aqui. Letras, partituras e áudios ficam fora do Git (na pasta `content/`, que é ignorada) e só devem ser distribuídos com autorização de quem detém os direitos. A do transcritor, Enéias Ramos, está registrada em [`docs/licencas-de-terceiros.md`](docs/licencas-de-terceiros.md); a dos autores das letras e músicas e da edição, não.
 - **Fora do app:** o hinário e as partituras não vêm dentro dele. A pessoa os baixa uma vez em Ajustes (o primeiro acesso oferece o download do hinário) e eles ficam no aparelho.
 - **Conferência:** o download é conferido por tamanho e SHA-256, com uma barra de andamento (90% o download, o resto a conferência e a instalação). Os pacotes levam o SHA-256 no nome (`hinario-<sha8>.json`, `partituras-<sha8>.zip`); ver [`docs/pacotes.md`](docs/pacotes.md) e [`docs/pacotes.md`](docs/pacotes.md).

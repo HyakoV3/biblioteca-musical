@@ -7,8 +7,8 @@ Obrigado por querer ajudar. O projeto é pequeno, em português, e está em **te
 
 ## Regra de ouro: nada de hinário no Git
 
-Este repositório tem **só código** e dados de teste **fictícios** (`tools/mscx2json/tests/fixtures/`, `tests/amostras.ts`), com **uma exceção**: o pacote de exemplo
-(`src-tauri/exemplo/`) traz 5 hinos de **domínio público**, cuja procedência está em `docs/licencas-de-terceiros.md` (para trocar ou somar um hino ali, siga [`docs/pacote-de-exemplo.md`](docs/pacote-de-exemplo.md): registre a fonte e a licença da edição lá e regere com `python3 tools/gerar-exemplo.py`).
+Este repositório tem **só código** e dados de teste **fictícios** (`src-tauri/tests/fixtures/`, `tests/amostras.ts`), com **uma exceção**: o pacote de exemplo
+(`src-tauri/exemplo/`) traz 5 hinos de **domínio público**, cuja procedência está em `docs/licencas-de-terceiros.md` (para trocar ou somar um hino ali, siga [`docs/pacote-de-exemplo.md`](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/pacote-de-exemplo.md): registre a fonte e a licença da edição lá; o gerador e as fontes moram no [repositório de pacotes](https://github.com/HyakoV3/biblioteca-musical-pacotes) e o resultado é copiado para `src-tauri/exemplo/`).
 **Nunca** inclua letras, partituras, áudios ou arquivos `.mscx` de hinos reais, nem capturas de tela com eles: o conteúdo é de terceiros e só
 circula com autorização. Conteúdo local fica em `content/` e `docs/privado/`, que o `.gitignore` já ignora. Não coloque no Git chaves, senhas,
 keystores nem endereços internos (`docs/apk-de-teste.md` explica como o APK de teste é assinado, sem guardar a chave).
@@ -27,7 +27,6 @@ python3 tools/contraste.py
 python3 -m pytest tools             # os testes das ferramentas em Python (o gerador de ícone usa o Pillow; use um ambiente virtual)
 npm run test:e2e                    # karaokê num Chrome de verdade (precisa de Chrome ou Chromium); usa portas livres, então roda junto de outro e2e
 npm run tezcat                      # Tezcat no perfil strict: falha só se a PR piorar a forma do código (precisa do `tzt` instalado)
-cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test    # em tools/mscx2json
 npm run build                       # o Tauri exige a pasta build/ para compilar o src-tauri
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --lib   # em src-tauri (no Linux, com as bibliotecas do Tauri)
 ```
@@ -37,8 +36,8 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --l
 O teste de ponta a ponta do Gravador já falhou de vez em quando no CI sem erro na tela (ver [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md));
 se o job "Karaokê num Chrome de verdade" cair numa PR que não mexe nisso, rode-o de novo antes de procurar o defeito.
 
-O CI (`.github/workflows/ci.yml`) tem **4 verificações obrigatórias** para entrar na `main`: **App** (tipos, testes e verificadores),
-**Conversor de partituras (Rust)**, **Leitor do hinário (Rust, src-tauri)** e **Karaokê num Chrome de verdade**. A `main` é protegida: toda
+O CI (`.github/workflows/ci.yml`) tem **3 verificações obrigatórias** para entrar na `main`: **App** (tipos, testes e verificadores),
+**Leitor do hinário (Rust, src-tauri)** e **Karaokê num Chrome de verdade**. (O conversor de partituras e os geradores de pacotes moram no [repositório de pacotes](https://github.com/HyakoV3/biblioteca-musical-pacotes), com o CI deles.) A `main` é protegida: toda
 mudança entra por PR, sem *push* direto.
 
 Os jobs de **iOS** (`ios-pr`, `ios-sonda` e `ios-aparelho`) rodam num runner macOS **hospedado** pelo GitHub (consome minutos) e **não são obrigatórios**. Por isso ficam **desligados**

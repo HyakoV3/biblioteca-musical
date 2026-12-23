@@ -13,7 +13,6 @@ vite.config.ts.timestamp-*
 /content/*
 !/content/.gitkeep
 /src-tauri/target
-/tools/mscx2json/target
 
 # Amostras de som originais (I-07, ~3 MB por instrumento): baixar com tools/baixar-sons-gm.py. Ficam FORA de static/ para não irem no APK
 /sons-fonte/

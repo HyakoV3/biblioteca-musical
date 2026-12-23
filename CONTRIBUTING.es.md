@@ -6,7 +6,7 @@ Gracias por querer ayudar. El proyecto es pequeño, en portugués, y está en **
 
 ## Regla de oro: nada de himnario en Git
 
-Este repositorio tiene **solo código** y datos de prueba **ficticios** (`tools/mscx2json/tests/fixtures/`, `tests/amostras.ts`), con **una excepción**: el paquete de ejemplo (`src-tauri/exemplo/`) trae 5 himnos de **dominio público**, cuya procedencia está en `docs/licencas-de-terceiros.md` (para cambiar o sumar un himno allí, siga [`docs/pacote-de-exemplo.md`](docs/pacote-de-exemplo.md) (en portugués): registre la fuente y la licencia de la edición allí y regenere con `python3 tools/gerar-exemplo.py`). **Nunca** incluya letras, partituras, audios ni archivos `.mscx` de himnos reales, ni capturas de pantalla con ellos: el contenido es de terceros y solo circula con autorización. El contenido local queda en `content/` y `docs/privado/`, que el `.gitignore` ya ignora. No ponga en Git claves, contraseñas, keystores ni direcciones internas (`docs/apk-de-teste.md` explica cómo se firma el APK de prueba, sin guardar la clave).
+Este repositorio tiene **solo código** y datos de prueba **ficticios** (`src-tauri/tests/fixtures/`, `tests/amostras.ts`), con **una excepción**: el paquete de ejemplo (`src-tauri/exemplo/`) trae 5 himnos de **dominio público**, cuya procedencia está en `docs/licencas-de-terceiros.md` (para cambiar o sumar un himno allí, siga [`docs/pacote-de-exemplo.md`](https://github.com/HyakoV3/biblioteca-musical-pacotes/blob/main/docs/pacote-de-exemplo.md) (en portugués): registre la fuente y la licencia de la edición allí ; el generador y las fuentes viven en el [repositorio de paquetes](https://github.com/HyakoV3/biblioteca-musical-pacotes) y el resultado se copia a `src-tauri/exemplo/`). **Nunca** incluya letras, partituras, audios ni archivos `.mscx` de himnos reales, ni capturas de pantalla con ellos: el contenido es de terceros y solo circula con autorización. El contenido local queda en `content/` y `docs/privado/`, que el `.gitignore` ya ignora. No ponga en Git claves, contraseñas, keystores ni direcciones internas (`docs/apk-de-teste.md` explica cómo se firma el APK de prueba, sin guardar la clave).
 
 ## Antes de abrir la PR
 
@@ -22,7 +22,6 @@ python3 tools/contraste.py
 python3 -m pytest tools             # pruebas de las herramientas en Python (el generador de ícono usa Pillow; use un entorno virtual)
 npm run test:e2e                    # karaoke en un Chrome de verdad (necesita Chrome o Chromium); usa puertos libres, así que puede correr junto a otro e2e
 npm run tezcat                      # Tezcat con el perfil strict: falla solo si la PR empeora la forma del código (necesita `tzt` instalado)
-cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test    # en tools/mscx2json
 npm run build                       # Tauri exige la carpeta build/ para compilar src-tauri
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --lib   # en src-tauri (en Linux, con las bibliotecas de Tauri)
 ```
@@ -31,7 +30,7 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --l
 
 La prueba de extremo a extremo del Grabador falló de vez en cuando en el CI sin error en pantalla (vea [`docs/roadmap-implementadas.md`](docs/roadmap-implementadas.md)); si el job "Karaokê num Chrome de verdade" cae en una PR que no toca eso, ejecútelo de nuevo antes de buscar el defecto.
 
-El CI (`.github/workflows/ci.yml`) tiene **4 verificaciones obligatorias** para entrar en `main`: **App** (tipos, pruebas y verificadores), **Conversor de partituras (Rust)**, **Leitor do hinário (Rust, src-tauri)** y **Karaokê num Chrome de verdade**. `main` está protegida: todo cambio entra por PR, sin *push* directo.
+El CI (`.github/workflows/ci.yml`) tiene **3 verificaciones obligatorias** para entrar en `main`: **App** (tipos, pruebas y verificadores), **Leitor do hinário (Rust, src-tauri)** y **Karaokê num Chrome de verdade**. (El conversor de partituras y los generadores de paquetes viven en el [repositorio de paquetes](https://github.com/HyakoV3/biblioteca-musical-pacotes), con su propio CI.) `main` está protegida: todo cambio entra por PR, sin *push* directo.
 
 Los jobs de **iOS** (`ios-pr`, `ios-sonda` e `ios-aparelho`) usan un runner macOS **alojado** por GitHub (consume minutos) y **no son obligatorios**. Por eso están **apagados** (la verificación aparece `skipped`, neutra, y la PR no queda `UNSTABLE`), salvo que la variable del repositorio `IOS_HOSPEDADO` valga `true` (o la ejecución sea manual, por `workflow_dispatch`). Quien administre el repositorio lo enciende con `gh variable set IOS_HOSPEDADO --body true` y se apaga con `gh variable delete IOS_HOSPEDADO`. Esto vale solo para el iOS **de las PR**: en una etiqueta, el `.ipa` sin firma del release sale siempre, con o sin la variable.
 
