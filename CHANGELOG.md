@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.3.4] (2026-12-23)
+
+### Mudanças
+
+#### Novidades
+
+* hinos de coleção sem número não mostram o número (busca, ficha, miniplayer, gravações, créditos) (#791)
+* a lista de hinos em coleções num accordion (só com mais de um pacote importado) (#790)
+* modelo de coleções (Hinário, extras, Exemplos) com número na tela e ordem (#789)
+* hinario.numerado opcional no pacote (ausente = true), lido pelo leitor Rust e tolerante a valor malformado (#788)
+
+#### Testes
+
+* lista simples só com os exemplos; docs: lista em coleções em funcionalidades.md (#792)
+
+<!-- tezcat: bibliotecamusical v1.3.4 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 773/773 classe(s) aprovada(s).
+
 ## [1.3.3] (2026-12-23)
 
 ### Mudanças
