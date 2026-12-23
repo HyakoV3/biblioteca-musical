@@ -33,10 +33,10 @@ describe("coleções da lista", () => {
     expect(monta({ idioma: "en", extras: [extra("natal", hinos, false)] })[0].hinos.map((h) => h.numero)).toEqual([2002, 2001]);
   });
 
-  it("a ordem é Hinário, tradicionais, Natal, desconhecidos (ordem do índice) e, por fim, os Exemplos", () => {
+  it("a ordem é Hinário, tradicionais, Natal e os desconhecidos (ordem do índice); os Exemplos não entram quando há pacote", () => {
     const e = ["natal", "zeta", "tradicionais", "alfa"].map((id) => extra(id, [hino(1, id)]));
     expect(ids({ principal: principal([hino(1, "A")]), extras: e, ordemDoIndice: ["natal", "zeta", "alfa", "tradicionais"] })).toEqual(["p1", "tradicionais", "natal", "zeta", "alfa"]);
-    expect(ids({ principal: principal([hino(1, "A")], { exemplo: true }), extras: e, ordemDoIndice: ["natal", "zeta", "alfa", "tradicionais"] })).toEqual(["tradicionais", "natal", "zeta", "alfa", "exemplo"]);
+    expect(ids({ principal: principal([hino(1, "A")], { exemplo: true }), extras: e, ordemDoIndice: ["natal", "zeta", "alfa", "tradicionais"] })).toEqual(["tradicionais", "natal", "zeta", "alfa"]); // com pacote importado, sem Exemplos
   });
 
   it("o desconhecido que o índice não traz fica depois dos do índice, por id", () => {
@@ -44,12 +44,17 @@ describe("coleções da lista", () => {
     expect(ids({ extras: e, ordemDoIndice: ["a"] })).toEqual(["a", "b", "c"]);
   });
 
-  it("sem o hinário, os hinos de exemplo viram a coleção Exemplos: sem número, em ordem de título e aberta por padrão", () => {
-    const c = monta({ principal: principal([hino(1, "Zeta"), hino(2, "Alfa")], { exemplo: true, id: "exemplo", nome: "Hinário de exemplo" }), extras: [extra("natal", [hino(2001, "N")], false)] });
-    const ex = c.find((x) => x.tipo === "exemplos")!;
-    expect(ex).toMatchObject({ id: "exemplo", nome: "", numerado: false, abertaPorPadrao: true });
-    expect(ex.hinos.map((h) => h.titulo)).toEqual(["Alfa", "Zeta"]);
-    expect(c.filter((x) => x.abertaPorPadrao).map((x) => x.id)).toEqual(["exemplo"]);
+  it("sem nenhum pacote importado, os hinos de exemplo viram a coleção Exemplos: sem número, em ordem de título e aberta por padrão", () => {
+    const c = monta({ principal: principal([hino(1, "Zeta"), hino(2, "Alfa")], { exemplo: true, id: "exemplo", nome: "Hinário de exemplo" }) });
+    expect(c).toHaveLength(1);
+    expect(c[0]).toMatchObject({ id: "exemplo", tipo: "exemplos", nome: "", numerado: false, abertaPorPadrao: true });
+    expect(c[0].hinos.map((h) => h.titulo)).toEqual(["Alfa", "Zeta"]);
+  });
+
+  it("com só um pacote EXTRA instalado e sem o hinário, os Exemplos somem e fica a lista simples desse pacote", () => {
+    const c = monta({ principal: principal([hino(1, "Z")], { exemplo: true, id: "exemplo" }), extras: [extra("natal", [hino(2001, "N")], false)] });
+    expect(c.map((x) => x.id)).toEqual(["natal"]);
+    expect(comAcordeao(c)).toBe(false);
   });
 
   it("com o hinário instalado não há Exemplos e só ele começa aberto", () => {
@@ -79,7 +84,8 @@ describe("coleções da lista", () => {
     expect(quantas({ principal: principal([hino(1, "A")], { exemplo: true }) })).toBe(false); // só Exemplos
     expect(quantas({ principal: hin, extras: [natal] })).toBe(true); // 2
     expect(quantas({ principal: hin, extras: [natal, trad] })).toBe(true); // 3
-    expect(quantas({ principal: principal([hino(1, "A")], { exemplo: true }), extras: [trad] })).toBe(true);
+    expect(quantas({ principal: principal([hino(1, "A")], { exemplo: true }), extras: [trad] })).toBe(false); // os Exemplos não contam como pacote
+    expect(quantas({ principal: principal([hino(1, "A")], { exemplo: true }), extras: [trad, natal] })).toBe(true);
     expect(quantas({ principal: hin, extras: [extra("natal", [])] })).toBe(false); // o pacote ficou vazio: some
   });
 });

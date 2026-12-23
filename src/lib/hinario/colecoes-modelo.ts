@@ -68,16 +68,20 @@ function doExtra(e: EntradaDeColecoes["extras"][number], idioma: string): Coleca
  *
  * A ordem dos extras é fixa para os conhecidos (`tradicionais`, `natal`) e, para um pacote que o app não conhece, a do índice (o que o catálogo remoto publica
  * primeiro aparece primeiro, e um pacote novo não precisa de uma versão nova do app); o instalado que o índice não traz fecha o grupo, por `id`. Os Exemplos ficam no
- * fim, mesmo quando são a única coleção aberta por padrão: a posição não muda quando o hinário é instalado e a coleção some. Coleção sem hinos não aparece.
- * Os exemplos só existem enquanto o hinário NÃO está instalado (`exemplo: true` no pacote principal): é a decisão que a lista já tomava.
+ * fim. Coleção sem hinos não aparece.
+ * Os exemplos só existem enquanto NENHUM pacote está importado (`exemplo: true` no pacote principal e nenhum extra com hinos): com só um pacote EXTRA instalado e sem o
+ * hinário, a lista é simples com os hinos dele e os Exemplos somem (antes da coleção, a lista misturava os exemplos com os extras).
  */
 export function montarColecoes(e: EntradaDeColecoes): Colecao[] {
   const indice = e.ordemDoIndice ?? [];
   const extras = [...e.extras].sort((a, b) => posicao(a.id, indice) - posicao(b.id, indice) || porId(a, b)).map((x) => doExtra(x, e.idioma));
   const principal = e.principal ? doPrincipal(e.principal, e.idioma) : null;
-  const lista = principal?.tipo === "exemplos" ? [...extras, principal] : [...(principal ? [principal] : []), ...extras];
-  return lista.filter((c) => c.hinos.length > 0);
+  const comHinos = extras.filter((c) => c.hinos.length > 0);
+  // Os Exemplos não são um pacote importado: são o conteúdo de quem ainda não importou nada, e somem assim que há um pacote (hinário ou extra).
+  const exemplos = principal?.tipo === "exemplos" && comHinos.length === 0 ? [principal] : [];
+  const hinario = principal && principal.tipo !== "exemplos" ? [principal] : [];
+  return [...hinario, ...comHinos, ...exemplos].filter((c) => c.hinos.length > 0);
 }
 
-/** O accordion só existe com DUAS ou mais coleções: com uma só (ou nenhuma) a lista é direta, sem cabeçalho de coleção. Também decide se a busca rotula o resultado com a coleção. */
+/** O accordion só existe com DUAS ou mais coleções (como os Exemplos nunca convivem com um pacote, isso é "mais de um pacote importado"): com uma só (ou nenhuma) a lista é direta, sem cabeçalho de coleção. Também decide se a busca rotula o resultado com a coleção. */
 export const comAcordeao = (colecoes: readonly Colecao[]): boolean => colecoes.length >= 2;
