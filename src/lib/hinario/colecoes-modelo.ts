@@ -78,3 +78,6 @@ export function montarColecoes(e: EntradaDeColecoes): Colecao[] {
   const lista = principal?.tipo === "exemplos" ? [...extras, principal] : [...(principal ? [principal] : []), ...extras];
   return lista.filter((c) => c.hinos.length > 0);
 }
+
+/** O accordion só existe com DUAS ou mais coleções: com uma só (ou nenhuma) a lista é direta, sem cabeçalho de coleção. Também decide se a busca rotula o resultado com a coleção. */
+export const comAcordeao = (colecoes: readonly Colecao[]): boolean => colecoes.length >= 2;

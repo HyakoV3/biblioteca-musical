@@ -1,7 +1,7 @@
 // O modelo das coleções da lista de hinos (docs/FORMATO.md, "Número na tela"): nome, contagem, `numerado`, ordem e o que começa aberto. Só dados FICTÍCIOS.
 import { describe, expect, it } from "vitest";
 import type { Hino } from "../src/lib/biblioteca.svelte";
-import { montarColecoes, type EntradaDeColecoes } from "../src/lib/hinario/colecoes-modelo";
+import { comAcordeao, montarColecoes, type EntradaDeColecoes } from "../src/lib/hinario/colecoes-modelo";
 
 const hino = (numero: number, titulo: string, titulos?: Hino["titulos"]): Hino => ({ numero, titulo, titulos, letra: [], vozes: [] });
 const principal = (hinos: Hino[], extra: Partial<NonNullable<EntradaDeColecoes["principal"]>> = {}) => ({ id: "p1", nome: "Hinário 5", hinos, exemplo: false, ...extra });
@@ -65,5 +65,21 @@ describe("coleções da lista", () => {
 
   it("um hinário principal com `numerado: false` respeita o campo", () => {
     expect(monta({ principal: principal([hino(2, "B"), hino(1, "A")], { numerado: false }) })[0]).toMatchObject({ numerado: false });
+  });
+
+  it("o accordion só existe com duas ou mais coleções, e volta à lista simples quando sobra uma (pacote removido) ou nenhuma", () => {
+    const hin = principal([hino(1, "A")]);
+    const natal = extra("natal", [hino(2001, "N")], false);
+    const trad = extra("tradicionais", [hino(1001, "T")], false);
+    const quantas = (e: Partial<EntradaDeColecoes>) => comAcordeao(monta(e));
+    expect(quantas({})).toBe(false); // nenhuma
+    expect(quantas({ principal: hin })).toBe(false); // só o Hinário
+    expect(quantas({ extras: [natal] })).toBe(false); // só Natal
+    expect(quantas({ extras: [trad] })).toBe(false); // só tradicionais
+    expect(quantas({ principal: principal([hino(1, "A")], { exemplo: true }) })).toBe(false); // só Exemplos
+    expect(quantas({ principal: hin, extras: [natal] })).toBe(true); // 2
+    expect(quantas({ principal: hin, extras: [natal, trad] })).toBe(true); // 3
+    expect(quantas({ principal: principal([hino(1, "A")], { exemplo: true }), extras: [trad] })).toBe(true);
+    expect(quantas({ principal: hin, extras: [extra("natal", [])] })).toBe(false); // o pacote ficou vazio: some
   });
 });
