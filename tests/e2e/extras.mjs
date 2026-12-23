@@ -34,30 +34,33 @@ const INDICE_COM = {
 };
 const HINARIO_PRINCIPAL = { versao: 1, hinario: { id: "e2e-principal", nome: "Principal e2e", idioma: "pt-BR" }, hinos: [{ numero: 5, titulo: "Hino principal fictício", letra: ["1. la la"], vozes: [] }] };
 
+/** Uma expressão JS que reconstrói o valor no navegador: o JSON vai em base64, então nenhum texto de dado vira código (sem escape a errar). */
+const incluir = (valor) => `JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("${Buffer.from(JSON.stringify(valor), "utf8").toString("base64")}"), (c) => c.charCodeAt(0))))`;
+
 // O que o Tauri faria. `window.__E2E` (por cenário) diz se o índice traz pacotes e em que idioma o app abre; o 1º carregamento de cada cenário zera o armazenamento.
 function montarStub(config, cenario) {
   return `(() => {
-  window.__E2E = ${JSON.stringify(config)};
-  const marca = "e2e-ini-${cenario}";
+  window.__E2E = ${incluir(config)};
+  const marca = "e2e-ini-" + ${incluir(cenario)};
   if (!sessionStorage.getItem(marca)) {
     localStorage.clear(); sessionStorage.clear(); sessionStorage.setItem(marca, "1");
     localStorage.setItem("idioma", window.__E2E.idioma);
   }
   const instalados = () => JSON.parse(sessionStorage.getItem("e2e-extras") ?? "[]");
   const guardar = (l) => sessionStorage.setItem("e2e-extras", JSON.stringify(l));
-  const pacote = { hinario: ${TEXTO_DO_PACOTE}, exemplo: false, partituras: {} };
+  const pacote = { hinario: ${incluir(PACOTE)}, exemplo: false, partituras: {} };
   const lista = () => instalados().map((id) => ({ id, pacote, erro: null }));
-  const indice = ${JSON.stringify(JSON.stringify(INDICE_COM))};
-  const corpos = ${JSON.stringify(JSON.stringify(BYTES_DO_PACOTE))};
+  const indice = ${incluir(JSON.stringify(INDICE_COM))};
+  const corpos = ${incluir(BYTES_DO_PACOTE)};
   const pedidos = new Map(); const respostas = new Map(); let rid = 0;
-  const corpoDe = (url) => (url.endsWith("indice.json") ? Array.from(new TextEncoder().encode(window.__E2E.indice ? indice : '{"versao":1}')) : JSON.parse(corpos));
+  const corpoDe = (url) => (url.endsWith("indice.json") ? Array.from(new TextEncoder().encode(window.__E2E.indice ? indice : '{"versao":1}')) : corpos);
   const http = {
     fetch: (_a, o) => { const url = JSON.parse(decodeURIComponent(o.headers["client-config"])).url; pedidos.set(++rid, url); return rid; },
     fetch_send: ({ rid: r }) => { const url = pedidos.get(r); const corpo = corpoDe(url); respostas.set(r + 100000, { corpo, lido: false }); return { status: 200, statusText: "OK", url, headers: [["content-length", String(corpo.length)]], rid: r + 100000 }; },
     fetch_read_body: ({ rid: r }) => { const x = respostas.get(r); if (x.lido) return [1]; x.lido = true; return [...x.corpo, 0]; },
   };
   const comandos = {
-    carregar_hinario: () => ({ hinario: ${JSON.stringify(HINARIO_PRINCIPAL)}, exemplo: false, partituras: {} }),
+    carregar_hinario: () => ({ hinario: ${incluir(HINARIO_PRINCIPAL)}, exemplo: false, partituras: {} }),
     listar_pacotes_extras: () => lista(),
     importar_pacote_extra: ({ pedido }) => { guardar([...new Set([...instalados(), pedido.id])]); return pacote; },
     remover_pacote_extra: ({ id }) => { guardar(instalados().filter((x) => x !== id)); return lista(); },
@@ -101,10 +104,26 @@ function encerrar(p, sinal) {
   }
 }
 
+/** O grupo de processos ainda tem alguém vivo? `kill(-pid, 0)` não envia nada: só falha quando o grupo esvaziou. */
+function grupoVivo(p) {
+  try {
+    process.kill(-p.pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function aguardarGrupo(p, ms) {
+  for (const fim = Date.now() + ms; grupoVivo(p) && Date.now() < fim; ) await dormir(100);
+}
+
+/** Encerra Vite e Chrome (o Chrome ainda escreve no perfil ao sair): espera o grupo sumir e só força quem sobrou; depois apaga o perfil. */
 async function limpar() {
   for (const p of filhos) encerrar(p, "SIGTERM");
-  await dormir(1500); // o Chrome ainda escreve no perfil ao sair
-  for (const p of filhos) encerrar(p, "SIGKILL");
+  await Promise.all(filhos.map((p) => aguardarGrupo(p, 4000)));
+  for (const p of filhos) if (grupoVivo(p)) encerrar(p, "SIGKILL");
+  await Promise.all(filhos.map((p) => aguardarGrupo(p, 2000)));
   if (perfil) rmSync(perfil, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
 }
 
@@ -146,10 +165,19 @@ async function conectar(portaChrome) {
   let n = 0;
   ws.onmessage = (ev) => {
     const m = JSON.parse(ev.data);
-    if (m.id && espera.has(m.id)) espera.get(m.id)(m);
+    if (m.id && espera.has(m.id)) espera.get(m.id).resolve(m);
     if (m.method === "Runtime.exceptionThrown") excecoes.push(JSON.stringify(m.params.exceptionDetails).slice(0, 300));
   };
-  const enviar = (method, params = {}) => new Promise((r) => { espera.set(++n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+  const enviar = (method, params = {}) =>
+    new Promise((resolve, rejeitar) => {
+      const id = ++n;
+      const limite = setTimeout(() => rejeitar(new Error(`sem resposta do Chrome a ${method} em 30 s`)), 30000);
+      espera.set(id, { resolve: (m) => (clearTimeout(limite), resolve(m)), rejeitar: (e) => (clearTimeout(limite), rejeitar(e)) });
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  const fechou = () => [...espera.values()].forEach((x) => x.rejeitar(new Error("a conexão com o Chrome fechou")));
+  ws.onclose = fechou;
+  ws.onerror = fechou;
   const av = async (expressao) => {
     const r = await enviar("Runtime.evaluate", { expression: expressao, returnByValue: true, awaitPromise: true });
     if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 300));
@@ -178,12 +206,12 @@ const confere = (ok, msg) => {
   console.log(`${ok ? "ok    " : "FALHOU"} ${msg}`);
 };
 
-/** Espera a expressão ficar verdadeira (sondando a cada 100 ms); devolve se ficou dentro do prazo. A compilação a frio das rotas pelo Vite pode levar dezenas de segundos. */
+/** Espera a expressão ficar verdadeira (sondando a cada 100 ms); passado o prazo LANÇA, com a condição na mensagem (o cenário falha com um texto claro). A compilação a frio das rotas pelo Vite pode levar dezenas de segundos. */
 async function esperar(c, expressao, ms = 90000) {
   for (const fim = Date.now() + ms; Date.now() < fim; await dormir(100)) {
     if (await c.av(`Boolean(${expressao})`).catch(() => false)) return true;
   }
-  return false;
+  throw new Error(`a condição não veio a tempo: ${expressao}`);
 }
 
 /** Começa um cenário: o stub novo (com a configuração dele) vale para todo documento novo; o 1º carregamento zera o armazenamento. */
@@ -292,15 +320,24 @@ async function fraseEmUmaLinha(c, idioma) {
   confere(achou && m !== null && m.sw <= m.cw, `a frase curta cabe em uma linha a 22,5 rem (${idioma}): ${JSON.stringify(m)}`);
 }
 
+/** Roda um cenário; se lançar (uma condição que não veio, o Chrome que caiu), registra a falha com a mensagem e segue para o próximo. */
+async function rodar(nome, cenario) {
+  try {
+    await cenario();
+  } catch (e) {
+    confere(false, `${nome}: ${e.message}`);
+  }
+}
+
 async function principal() {
   const c = await iniciarNavegador();
-  await indiceSemPacotes(c);
-  await cartaoEInstalacao(c);
-  await estadoDoApp(c);
-  await hinosNaLista(c);
-  await creditosDosHinos(c);
-  await remover(c);
-  for (const idioma of ["pt", "en", "es"]) await fraseEmUmaLinha(c, idioma);
+  await rodar("índice sem pacotes[]", () => indiceSemPacotes(c));
+  await rodar("cartão e instalação", () => cartaoEInstalacao(c));
+  await rodar("estado do app", () => estadoDoApp(c));
+  await rodar("lista de hinos", () => hinosNaLista(c));
+  await rodar("créditos", () => creditosDosHinos(c));
+  await rodar("remover", () => remover(c));
+  for (const idioma of ["pt", "en", "es"]) await rodar(`frase curta (${idioma})`, () => fraseEmUmaLinha(c, idioma));
 }
 
 principal()
