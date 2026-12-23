@@ -19,8 +19,8 @@ describe("camposDaObra", () => {
     expect(camposDaObra(undefined)).toEqual([]);
     expect(camposDaObra({})).toEqual([]);
   });
-  it("todo rótulo e todo risco têm texto em pt, en e es", () => {
-    const chaves = ["creditos.obra_titulo", "creditos.obra_letra", "creditos.obra_musica", "creditos.obra_traducao", "creditos.obra_edicao", "creditos.obra_licenca", "creditos.obra_risco", "creditos.risco_baixo", "creditos.risco_medio", "creditos.risco_alto", "creditos.risco_alto_aviso"];
+  it("todo rótulo e o aviso de risco alto têm texto em pt, en e es", () => {
+    const chaves = ["creditos.obra_titulo", "creditos.obra_letra", "creditos.obra_musica", "creditos.obra_traducao", "creditos.obra_edicao", "creditos.obra_licenca", "creditos.risco_alto_aviso"];
     for (const d of [pt, en, es]) for (const c of chaves) expect((d as Record<string, string>)[c], c).toMatch(/\S/);
   });
 });

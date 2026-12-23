@@ -221,6 +221,8 @@
           <Player {hino}>
             {#snippet extra()}<GravarComHino {hino} />{/snippet}
           </Player>
+          <!-- Os créditos da obra: o quarto cartão do acordeão da aba Ouvir (fechado; só nesta aba). -->
+          <CreditosDoHino {hino} />
         {/key}
       </div>
     {/if}
@@ -233,8 +235,6 @@
         {/key}
       </div>
     {/if}
-    <!-- A atribuição e o risco de direitos da obra (hinos de pacotes extras) ficam à vista em qualquer aba. -->
-    <CreditosDoHino {hino} />
   </main>
 
   <!-- As abas ficam embaixo (ao alcance do polegar); com o celular deitado, numa barra lateral à esquerda. -->

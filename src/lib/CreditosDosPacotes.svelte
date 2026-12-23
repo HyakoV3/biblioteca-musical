@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Em Ajustes > Créditos e licenças: os pacotes extras de hinos instalados, com a licença do pacote e, obra por obra, a atribuição e o risco de direitos (vêm do próprio
-  // pacote: `hinario.licenca` e `hino.creditos`), sem precisar editar o app a cada obra.
+  // Em Ajustes > Créditos e licenças: os pacotes extras de hinos instalados, com a licença do pacote e, obra por obra, a atribuição (vêm do próprio
+  // pacote: `hinario.licenca` e `hino.creditos`), sem precisar editar o app a cada obra. Cada obra é um cartão recolhido, e só um fica aberto por vez (grupo `name` próprio).
+  import Cartao from "./Cartao.svelte";
   import CreditosDoHino from "./CreditosDoHino.svelte";
   import { tituloComNumero } from "./numeroNaTela";
   import { extrasInstalados } from "./hinario/extras-instalados.svelte";
@@ -19,10 +20,9 @@
         <strong>{p.h.hinario.nome}</strong>
         <span class="meta">{t("creditos.licenca", { licenca: p.h.hinario.licenca ?? t("creditos.extras_sem_licenca") })}</span>
         {#each p.h.hinos as hino (hino.numero)}
-          <details class="obra-detalhe">
-            <summary>{tituloComNumero(hino.numero, hino.titulo)}</summary>
+          <Cartao titulo={tituloComNumero(hino.numero, hino.titulo)} name="creditos-obras">
             {#if hino.creditos}<CreditosDoHino {hino} compacto />{:else}<p class="meta">{t("creditos.extras_sem_creditos")}</p>{/if}
-          </details>
+          </Cartao>
         {/each}
       </li>
     {/each}
@@ -33,8 +33,6 @@
   h3 { margin: 1.1rem 0 0.3rem; font-size: 0.95rem; }
   .pacotes { padding-left: 0; list-style: none; margin: 0; }
   .pacotes li { display: grid; gap: 0.15rem; padding: 0.7rem 0; border-top: 0.0625rem solid var(--borda-controle); }
-  .obra-detalhe summary {
-    display: flex; align-items: center; cursor: pointer; min-height: var(--toque-minimo); font-weight: 500; color: var(--acento);
-  }
-  .obra-detalhe p { margin: 0.3rem 0 0.6rem; }
+  .pacotes :global(.cartao) { margin-top: 0.4rem; }
+  p { margin: 0.3rem 0 0.6rem; }
 </style>

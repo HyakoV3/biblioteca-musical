@@ -332,12 +332,21 @@ async function buscaESemNumero(c) {
 }
 
 async function creditosDosHinos(c) {
+  const cartaoDosCreditos = `[...document.querySelectorAll("#painel-ouvir details.cartao")].find((d) => d.querySelector(".titulo").textContent.trim() === ${JSON.stringify("Créditos desta obra")} || d.querySelector(".titulo").textContent.trim() === "Credits for this work" || d.querySelector(".titulo").textContent.trim() === "Créditos de esta obra")`;
   await ir(c, "/hino/1002");
-  confere(await esperar(c, `document.querySelector(".obra dl")`), "ficha do hino extra: os créditos aparecem");
-  confere(await c.av(`!!document.querySelector(".obra .aviso.erro")`), "ficha de um hino de risco alto: o aviso de risco alto aparece");
+  confere(await esperar(c, `${cartaoDosCreditos}`), "ficha do hino extra: o cartão de créditos está na aba Ouvir");
+  confere(await c.av(`!${cartaoDosCreditos}.open && ${cartaoDosCreditos}.getAttribute("name") === "cartoes-ouvir"`), "créditos: fechado por padrão e no grupo dos cartões da aba Ouvir");
+  confere(await c.av(`!!document.querySelector(".aviso.erro") && !document.querySelector(".aviso.erro").closest("details")`), "ficha de um hino de risco alto: o aviso aparece com o cartão fechado");
+  await c.av(`${cartaoDosCreditos}.querySelector("summary").click()`);
+  confere(await esperar(c, `${cartaoDosCreditos}.open && ${cartaoDosCreditos}.querySelector("dd")`), "créditos: abre ao tocar e mostra os campos");
+  confere(await c.av(`[...document.querySelectorAll("#painel-ouvir details.cartao")].filter((d) => d.open).length === 1`), "créditos aberto: os outros cartões da aba Ouvir ficam fechados");
+  await c.av(`document.querySelector("#painel-ouvir details.cartao:not([open]) summary").click()`);
+  confere(await esperar(c, `!${cartaoDosCreditos}.open`), "abrir outro cartão da aba Ouvir fecha o de créditos");
   await ir(c, "/hino/1001");
-  await esperar(c, `document.querySelector(".obra dl")`);
-  confere(await c.av(`!!document.querySelector(".obra") && !document.querySelector(".obra .aviso")`), "ficha de um hino de risco baixo: créditos sem o aviso de risco alto");
+  await esperar(c, `${cartaoDosCreditos}`);
+  await c.av(`${cartaoDosCreditos}.querySelector("summary").click()`);
+  await esperar(c, `${cartaoDosCreditos}.open`);
+  confere(await c.av(`!document.querySelector(".aviso.erro") && !/Risco|Direitos|Risk|Rights|Riesgo|Derechos/.test(${cartaoDosCreditos}.textContent)`), "ficha de um hino de risco baixo: sem linha de risco e sem o aviso");
 }
 
 async function remover(c) {
