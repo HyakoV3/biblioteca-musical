@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.3.5] (2026-12-23)
+
+### Mudanças
+
+#### Correções
+
+* contexto em caixa de código com botão de copiar; resumo fica na mesma linha (#794)
+* créditos em accordion fechado, um aberto por vez, sem a linha de risco (#795)
+
+<!-- tezcat: bibliotecamusical v1.3.5 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 776/776 classe(s) aprovada(s).
+
 ## [1.3.4] (2026-12-23)
 
 Inclui as mudanças da 1.3.3 (versão de teste, não publicada na Play).
