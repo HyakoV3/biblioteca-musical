@@ -4,7 +4,7 @@ import type { Hino } from "../src/lib/biblioteca.svelte";
 import { comAcordeao, montarColecoes, type EntradaDeColecoes } from "../src/lib/hinario/colecoes-modelo";
 
 const hino = (numero: number, titulo: string, titulos?: Hino["titulos"]): Hino => ({ numero, titulo, titulos, letra: [], vozes: [] });
-const principal = (hinos: Hino[], extra: Partial<NonNullable<EntradaDeColecoes["principal"]>> = {}) => ({ id: "p1", nome: "Hinário 5", hinos, exemplo: false, ...extra });
+const principal = (hinos: Hino[], extra: Partial<NonNullable<EntradaDeColecoes["principal"]>> = {}) => ({ id: "Hinário 5 (com espaço)", nome: "Hinário 5", hinos, exemplo: false, ...extra });
 const extra = (id: string, hinos: Hino[], numerado?: boolean) => ({ id, nome: `Nome ${id}`, hinos, numerado });
 const monta = (e: Partial<EntradaDeColecoes>) => montarColecoes({ principal: null, extras: [], idioma: "pt", ...e });
 const ids = (e: Partial<EntradaDeColecoes>) => monta(e).map((c) => c.id);
@@ -12,8 +12,13 @@ const ids = (e: Partial<EntradaDeColecoes>) => monta(e).map((c) => c.id);
 describe("coleções da lista", () => {
   it("o hinário vem primeiro, é numerado, fica em ordem de número e começa aberto", () => {
     const [c] = monta({ principal: principal([hino(3, "C"), hino(1, "A"), hino(2, "B")]), extras: [extra("natal", [hino(2001, "N")])] });
-    expect(c).toMatchObject({ id: "p1", tipo: "principal", nome: "Hinário 5", numerado: true, abertaPorPadrao: true });
+    expect(c).toMatchObject({ id: "principal", tipo: "principal", nome: "Hinário 5", numerado: true, abertaPorPadrao: true });
     expect(c.hinos.map((h) => h.numero)).toEqual([1, 2, 3]);
+  });
+
+  it("o id da coleção principal é fixo (`principal`): o id do hinário pode ter espaço ou repetir o de um extra sem quebrar chave nem DOM", () => {
+    const c = monta({ principal: principal([hino(1, "A")], { id: "natal" }), extras: [extra("natal", [hino(2001, "N")])] });
+    expect(c.map((x) => x.id)).toEqual(["principal", "natal"]);
   });
 
   it("os extras vêm fechados e, sem `numerado`, são numerados (o padrão do formato)", () => {
@@ -35,7 +40,7 @@ describe("coleções da lista", () => {
 
   it("a ordem é Hinário, tradicionais, Natal e os desconhecidos (ordem do índice); os Exemplos não entram quando há pacote", () => {
     const e = ["natal", "zeta", "tradicionais", "alfa"].map((id) => extra(id, [hino(1, id)]));
-    expect(ids({ principal: principal([hino(1, "A")]), extras: e, ordemDoIndice: ["natal", "zeta", "alfa", "tradicionais"] })).toEqual(["p1", "tradicionais", "natal", "zeta", "alfa"]);
+    expect(ids({ principal: principal([hino(1, "A")]), extras: e, ordemDoIndice: ["natal", "zeta", "alfa", "tradicionais"] })).toEqual(["principal", "tradicionais", "natal", "zeta", "alfa"]);
     expect(ids({ principal: principal([hino(1, "A")], { exemplo: true }), extras: e, ordemDoIndice: ["natal", "zeta", "alfa", "tradicionais"] })).toEqual(["tradicionais", "natal", "zeta", "alfa"]); // com pacote importado, sem Exemplos
   });
 
@@ -60,7 +65,7 @@ describe("coleções da lista", () => {
   it("com o hinário instalado não há Exemplos e só ele começa aberto", () => {
     const c = monta({ principal: principal([hino(1, "A")]), extras: [extra("natal", [hino(2001, "N")], false)] });
     expect(c.map((x) => x.tipo)).toEqual(["principal", "extra"]);
-    expect(c.filter((x) => x.abertaPorPadrao).map((x) => x.id)).toEqual(["p1"]);
+    expect(c.filter((x) => x.abertaPorPadrao).map((x) => x.id)).toEqual(["principal"]);
   });
 
   it("coleção sem hinos não aparece, e sem nada instalado a lista é vazia", () => {

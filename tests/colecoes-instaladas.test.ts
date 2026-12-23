@@ -26,7 +26,7 @@ describe("coleções instaladas", () => {
   it("com o hinário: Hinário numerado e, depois, os extras na ordem; só o número dos numerados aparece", async () => {
     await instalar(pacote("hin", [hino(2, "B"), hino(1, "A")]), [pacote("natal", [hino(2001, "Z"), hino(2002, "A")], { numerado: false }), pacote("tradicionais", [hino(1001, "T")], { numerado: false })]);
     const c = colecoesDe("pt");
-    expect(c.map((x) => [x.id, x.numerado, x.hinos.length])).toEqual([["hin", true, 2], ["tradicionais", false, 1], ["natal", false, 2]]);
+    expect(c.map((x) => [x.id, x.numerado, x.hinos.length])).toEqual([["principal", true, 2], ["tradicionais", false, 1], ["natal", false, 2]]);
     expect(c[2].hinos.map((h) => h.numero)).toEqual([2002, 2001]);
     expect([1, 2, 1001, 2002].map(numeroVisivel)).toEqual([true, true, false, false]);
   });

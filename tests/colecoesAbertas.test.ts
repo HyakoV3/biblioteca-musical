@@ -19,7 +19,9 @@ describe("normalizarColecoes", () => {
   it("descarta id vazio ou grande demais e limita a quantidade", () => {
     expect(normalizarColecoes({ "": true, ["x".repeat(65)]: true, ok: true })).toEqual({ ok: true });
     const muitas = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`c${i}`, true]));
-    expect(Object.keys(normalizarColecoes(muitas))).toHaveLength(64);
+    const lidas = Object.keys(normalizarColecoes(muitas));
+    expect(lidas).toHaveLength(64);
+    expect(lidas.at(-1)).toBe("c199"); // ficam as mais novas
   });
 });
 
@@ -33,6 +35,21 @@ describe("colecoesAbertas", () => {
     expect(colecoesAbertas.esta("natal", false)).toBe(true);
     expect(colecoesAbertas.esta("p1", true)).toBe(false);
     expect(JSON.parse(dados.get(CHAVE_COLECOES)!)).toEqual({ natal: true, p1: false });
+  });
+  it("um id como `constructor` não lê o do objeto: vale o padrão", async () => {
+    const { colecoesAbertas } = await import("../src/lib/colecoesAbertas.svelte");
+    expect(colecoesAbertas.esta("constructor", false)).toBe(false);
+    expect(colecoesAbertas.esta("toString", true)).toBe(true);
+  });
+  it("ao gravar, passando de 64 coleções saem as mais antigas, e a escolha nova fica", async () => {
+    const { colecoesAbertas } = await import("../src/lib/colecoesAbertas.svelte");
+    for (let i = 0; i < 70; i++) colecoesAbertas.definir(`c${i}`, true);
+    const guardado = JSON.parse(dados.get(CHAVE_COLECOES)!);
+    expect(Object.keys(guardado)).toHaveLength(64);
+    expect(guardado.c69).toBe(true);
+    expect(guardado.c0).toBeUndefined();
+    colecoesAbertas.definir("c10", false); // mexer de novo numa antiga a traz para o fim
+    expect(Object.keys(JSON.parse(dados.get(CHAVE_COLECOES)!)).at(-1)).toBe("c10");
   });
   it("na abertura seguinte lê o que foi guardado, e um valor inválido volta ao padrão", async () => {
     dados.set(CHAVE_COLECOES, JSON.stringify({ natal: true, p1: "x" }));
