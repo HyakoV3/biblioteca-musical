@@ -48,7 +48,7 @@ export function resumir(lista: readonly MetaGravacao[]): Resumo {
 export function chaveDeBusca(m: MetaGravacao, nomeDe: (m: MetaGravacao) => string, dataDe: (m: MetaGravacao) => string): string {
   const c = contextoValido(m.contexto);
   // A palavra da origem entra nas três línguas da tela (pt, en e es): quem usa o app em inglês busca "metronome" ou "hymn 10".
-  const contexto = c?.origem === "hino" && c.hino ? `hino hymn himno ${c.hino.numero} ${c.hino.titulo}` : c?.origem === "metronomo" && c.metronomo ? `metronomo metronome ${c.metronomo.bpm} bpm` : "";
+  const contexto = c?.origem === "hino" && c.hino ? `hino hymn himno ${numeroNaTela(c.hino.numero) ? c.hino.numero : ""} ${c.hino.titulo}` : c?.origem === "metronomo" && c.metronomo ? `metronomo metronome ${c.metronomo.bpm} bpm` : "";
   return normalizar(`${nomeDe(m)} ${contexto} ${dataDe(m)}`);
 }
 
@@ -70,7 +70,7 @@ export function filtrar(lista: readonly MetaGravacao[], { consulta: c, chaveDe }
   return lista.filter((m) => {
     if (!passaNoFiltro(m, c.filtro)) return false;
     const x = numero === null ? null : contextoValido(m.contexto);
-    if (numero !== null) return x?.origem === "hino" && x.hino?.numero === numero;
+    if (numero !== null) return x?.origem === "hino" && x.hino?.numero === numero && numeroNaTela(numero); // o número escondido não acha a gravação
     const chave = palavras.length === 0 ? "" : chaveDe(m); // sem palavras, `every` já dá `true`
     return palavras.every((p) => chave.includes(p));
   });

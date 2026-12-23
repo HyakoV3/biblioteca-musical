@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { buscar, indexar, type ItemBusca } from "../src/lib/busca-hinos";
 import { linhasDoHino } from "../src/lib/contexto-linhas";
 import type { ContextoGravacao } from "../src/lib/contexto";
-import { nomeDaGravacao } from "../src/lib/organizar";
+import { chaveDeBusca, filtrar, nomeDaGravacao } from "../src/lib/organizar";
 import { numeroNaTela, registrarRegraDoNumero, tituloComNumero } from "../src/lib/numeroNaTela";
 
 const h = (numero: number, titulo: string): ItemBusca => ({ numero, titulo, letra: [] });
@@ -52,5 +52,19 @@ describe("títulos e nomes sem o número", () => {
     const linha = (n: number) => linhasDoHino(ctx(n).hino!, { t, idioma: "pt", notacao: "latina", limpo: (x: string) => x } as never)[0].texto;
     expect(linha(1001)).toBe('Com: hino "Anjos cantam"');
     expect(linha(5)).toBe('Com: hino 5, "Anjos cantam"');
+  });
+
+  it("a busca de gravações também esconde o número: nem a chave de busca nem a consulta por número acham o hino sem número", () => {
+    const m = meta(1001);
+    const chave = () => chaveDeBusca(m, (x) => nome(x.contexto!.hino!.numero), () => "");
+    registrarRegraDoNumero((n) => !semNumero(n));
+    expect(chave()).not.toContain("1001");
+    expect(chave()).toContain("anjos cantam");
+    const achou = (busca: string) => filtrar([m], { consulta: { filtro: "todas", busca }, chaveDe: chave }).length;
+    expect(achou("1001")).toBe(0);
+    expect(achou("hino 1001")).toBe(0);
+    expect(achou("anjos")).toBe(1);
+    registrarRegraDoNumero(() => true);
+    expect(achou("1001")).toBe(1);
   });
 });

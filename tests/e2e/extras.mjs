@@ -300,8 +300,11 @@ async function hinosNaLista(c) {
   await c.av(`${cabecalhoDe(0)}.click()`);
 }
 
-/** Digita na busca da lista (o `bind:value` do Svelte escuta o evento `input`). */
-const digitar = (c, texto) => c.av(`(() => { const i = document.querySelector('input[type="search"]'); i.value = ${incluir(texto)}; i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+/** Digita na busca da lista com o teclado do Chrome (`Input.insertText` dispara o evento `input` que o `bind:value` do Svelte escuta); sem texto, esvazia. Nenhum texto vira código. */
+async function digitar(c, texto) {
+  await c.av(`(() => { const i = document.querySelector('input[type="search"]'); i.focus(); i.select(); if (!i.value) return true; i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+  if (texto) await c.enviar("Input.insertText", { text: texto });
+}
 
 async function buscaESemNumero(c) {
   await ir(c, "/");
@@ -309,7 +312,8 @@ async function buscaESemNumero(c) {
   // O texto procura em TODAS as coleções (a do pacote está fechada) e o resultado leva o nome da coleção, sem número.
   await digitar(c, "sint");
   await esperar(c, `document.querySelectorAll("a[href^='/hino/100']").length > 0`);
-  confere(await c.av(`[...document.querySelectorAll("a[href^='/hino/100']")].every((a) => a.querySelector(".pacote-rotulo")?.textContent === ${incluir(NOME)} && !a.querySelector(".num"))`), "busca por texto: acha o hino do pacote fechado, com o nome da coleção e sem número");
+  const achados = await c.av(`[...document.querySelectorAll("a[href^='/hino/100']")].map((a) => ({ rotulo: a.querySelector(".pacote-rotulo")?.textContent ?? null, num: !!a.querySelector(".num") }))`);
+  confere(achados.length > 0 && achados.every((a) => a.rotulo === NOME && !a.num), "busca por texto: acha o hino do pacote fechado, com o nome da coleção e sem número");
   // O número só vale para o hinário: o do pacote (1001) é a chave técnica escondida, e o do hinário (5) segue achando.
   await digitar(c, "1001");
   await esperar(c, `!document.querySelector("a[href='/hino/1001']")`);
@@ -320,7 +324,7 @@ async function buscaESemNumero(c) {
   await digitar(c, "");
   // A ficha do hino sem número: nenhum número no cabeçalho nem no título da página.
   await ir(c, "/hino/1001");
-  await esperar(c, `document.querySelector("header.barra")?.textContent.includes(${incluir(PACOTE.hinos[0].titulo)})`);
+  await esperar(c, `document.querySelector("header.barra")?.textContent.includes("sint")`);
   confere(await c.av(`!document.querySelector("header.barra").textContent.includes("1001") && !document.title.includes("1001")`), "ficha do hino sem número: o cabeçalho e o título da página não mostram o número");
   await ir(c, "/hino/5");
   await esperar(c, `document.querySelector("header.barra")?.textContent.includes("5 ·")`);
