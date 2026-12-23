@@ -26,6 +26,7 @@ python3 tools/verificar-movimento.py
 python3 tools/contraste.py
 python3 -m pytest tools             # os testes das ferramentas em Python (o gerador de ícone usa o Pillow; use um ambiente virtual)
 npm run test:e2e                    # karaokê num Chrome de verdade (precisa de Chrome ou Chromium); usa portas livres, então roda junto de outro e2e
+npm run test:e2e:extras             # pacotes extras de hinos num Chrome de verdade (fixture sintética, sem rede); também usa portas livres
 npm run tezcat                      # Tezcat no perfil strict: falha só se a PR piorar a forma do código (precisa do `tzt` instalado)
 npm run build                       # o Tauri exige a pasta build/ para compilar o src-tauri
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test --lib   # em src-tauri (no Linux, com as bibliotecas do Tauri)

@@ -119,3 +119,5 @@ jobs:
       - run: npm ci
       - name: Teste de ponta a ponta (Chrome mudo, hino fictício)
         run: npm run test:e2e
+      - name: Teste de ponta a ponta dos pacotes extras (Chrome mudo, pacote sintético)
+        run: npm run test:e2e:extras
