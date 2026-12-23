@@ -2,6 +2,7 @@
   // Em Ajustes > Créditos e licenças: os pacotes extras de hinos instalados, com a licença do pacote e, obra por obra, a atribuição e o risco de direitos (vêm do próprio
   // pacote: `hinario.licenca` e `hino.creditos`), sem precisar editar o app a cada obra.
   import CreditosDoHino from "./CreditosDoHino.svelte";
+  import { tituloComNumero } from "./numeroNaTela";
   import { extrasInstalados } from "./hinario/extras-instalados.svelte";
   import { i18n } from "./i18n/index.svelte";
 
@@ -19,7 +20,7 @@
         <span class="meta">{t("creditos.licenca", { licenca: p.h.hinario.licenca ?? t("creditos.extras_sem_licenca") })}</span>
         {#each p.h.hinos as hino (hino.numero)}
           <details class="obra-detalhe">
-            <summary>{hino.numero} · {hino.titulo}</summary>
+            <summary>{tituloComNumero(hino.numero, hino.titulo)}</summary>
             {#if hino.creditos}<CreditosDoHino {hino} compacto />{:else}<p class="meta">{t("creditos.extras_sem_creditos")}</p>{/if}
           </details>
         {/each}

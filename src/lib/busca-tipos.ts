@@ -39,6 +39,8 @@ export type OpcoesBusca = {
   limitePrefixo?: number;
   /** Mostrar todos os de prefixo (o toque em "e mais N"). */
   expandirPrefixo?: boolean;
+  /** A busca por NÚMERO só olha os hinos para os quais isto devolve verdadeiro (os de coleção sem número não têm número na tela, então "12" não os acha). Sem isto, todos. */
+  numerado?: (numero: number) => boolean;
 };
 
 

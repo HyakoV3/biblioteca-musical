@@ -10,6 +10,7 @@
   import Icone from "./Icone.svelte";
   import { inicio } from "./inicio.svelte";
   import { irAoGravador } from "./irAoGravador";
+  import { numeroNaTela } from "./numeroNaTela";
   import { lugarDoHino } from "./lugarDoHino.svelte";
   import { observarEspaco, observarFaixaGravando } from "./espacoLivre";
   import { maisProxima, pontoDa, posicoes, type EspacoLivre, type Ponto } from "./posicaoTroca";
@@ -112,7 +113,7 @@
     avisando = false;
     reabrirHino(hino.numero);
   }
-  const rotulo = $derived(destino === "gravador" ? t("hino.ir_gravador_aria") : hino ? t("gravador.voltar_ao_hino_aria", { n: hino.numero, titulo: tituloDoHino(hino, i18n.idioma) }) : "");
+  const rotulo = $derived(destino === "gravador" ? t("hino.ir_gravador_aria") : hino ? t(numeroNaTela(hino.numero) ? "gravador.voltar_ao_hino_aria" : "gravador.voltar_ao_hino_sem_numero_aria", { n: hino.numero, titulo: tituloDoHino(hino, i18n.idioma) }) : "");
 </script>
 
 {#if destino && ponto}

@@ -2,6 +2,7 @@
 // testar no Vitest com milhares de registros. A lista inteira de `meta` fica na memória (o áudio fica fora, em outra loja); só o que se desenha é paginado.
 import { numeroDaConsulta, normalizar } from "./busca-hinos";
 import { contextoValido } from "./contexto";
+import { numeroNaTela } from "./numeroNaTela";
 import { formatarData, type MetaGravacao, type Resumo } from "./gravacoes";
 
 /** Quantas gravações aparecem por vez (e quantas mais cada "Mostrar mais" traz). */
@@ -47,7 +48,7 @@ export function resumir(lista: readonly MetaGravacao[]): Resumo {
 export function chaveDeBusca(m: MetaGravacao, nomeDe: (m: MetaGravacao) => string, dataDe: (m: MetaGravacao) => string): string {
   const c = contextoValido(m.contexto);
   // A palavra da origem entra nas três línguas da tela (pt, en e es): quem usa o app em inglês busca "metronome" ou "hymn 10".
-  const contexto = c?.origem === "hino" && c.hino ? `hino hymn himno ${c.hino.numero} ${c.hino.titulo}` : c?.origem === "metronomo" && c.metronomo ? `metronomo metronome ${c.metronomo.bpm} bpm` : "";
+  const contexto = c?.origem === "hino" && c.hino ? `hino hymn himno ${numeroNaTela(c.hino.numero) ? c.hino.numero : ""} ${c.hino.titulo}` : c?.origem === "metronomo" && c.metronomo ? `metronomo metronome ${c.metronomo.bpm} bpm` : "";
   return normalizar(`${nomeDe(m)} ${contexto} ${dataDe(m)}`);
 }
 
@@ -69,7 +70,7 @@ export function filtrar(lista: readonly MetaGravacao[], { consulta: c, chaveDe }
   return lista.filter((m) => {
     if (!passaNoFiltro(m, c.filtro)) return false;
     const x = numero === null ? null : contextoValido(m.contexto);
-    if (numero !== null) return x?.origem === "hino" && x.hino?.numero === numero;
+    if (numero !== null) return x?.origem === "hino" && x.hino?.numero === numero && numeroNaTela(numero); // o número escondido não acha a gravação
     const chave = palavras.length === 0 ? "" : chaveDe(m); // sem palavras, `every` já dá `true`
     return palavras.every((p) => chave.includes(p));
   });
@@ -90,7 +91,7 @@ export function nomeDaGravacao(m: MetaGravacao, { t, idioma, agora = Date.now() 
   if (m.titulo) return m.titulo;
   const data = formatarData(m.criadaEm, { idioma, comAno: new Date(m.criadaEm).getFullYear() !== new Date(agora).getFullYear() });
   const c = contextoValido(m.contexto);
-  if (c?.origem === "hino" && c.hino) return t("gravador.nome_hino", { numero: c.hino.numero, data });
+  if (c?.origem === "hino" && c.hino) return numeroNaTela(c.hino.numero) ? t("gravador.nome_hino", { numero: c.hino.numero, data }) : t("gravador.nome_hino_sem_numero", { titulo: c.hino.titulo, data });
   if (c?.origem === "metronomo" && c.metronomo) return t("gravador.nome_metronomo", { bpm: c.metronomo.bpm, data });
   return t("gravador.nome", { data });
 }

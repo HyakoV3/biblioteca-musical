@@ -17,13 +17,13 @@
   import { traduzirErro } from "#lib/erros";
   import { i18n } from "#lib/i18n/index.svelte"; import { tituloDoHino } from "#lib/titulo";
   import { zerosAEsquerda } from "#lib/numero";
-  import { pacoteDoHino, todosOsHinos } from "#lib/hinario/todos";
-  import { pacotesExtras } from "#lib/hinario/extras.svelte";
+  import { tituloComNumero } from "#lib/numeroNaTela";
+    import { pacotesExtras } from "#lib/hinario/extras.svelte";
   import { buscar, indiceDe, type Destaque } from "#lib/busca-hinos";
   import type { Hino } from "#lib/biblioteca.svelte";
   import ColecaoDaLista from "#lib/ColecaoDaLista.svelte";
   import { colecoesAbertas } from "#lib/colecoesAbertas.svelte";
-  import { colecoesDe, numeroVisivel } from "#lib/hinario/colecoes";
+  import { colecoesDe, nomeDaColecao, numeroVisivel } from "#lib/hinario/colecoes";
   import { comAcordeao } from "#lib/hinario/colecoes-modelo";
   import { afterNavigate, goto } from "$app/navigation";
   import { emCurso } from "#lib/gravacaoEmCurso.svelte";
@@ -49,20 +49,20 @@
     medirContinuar(); // a rolagem da aba que entra já foi restaurada
   }
 
+  // As coleções (accordion) valem sem busca; com busca a lista é uma só, com os resultados (a busca olha todas as coleções).
+  const colecoes = $derived(biblioteca.pacote ? colecoesDe(i18n.idioma) : []);
+  const abertas = $derived(colecoes.map((c) => colecoesAbertas.esta(c.id, c.abertaPorPadrao)).join());
+  const acordeao = $derived(comAcordeao(colecoes));
+  const emBusca = $derived(biblioteca.busca.trim() !== "");
   // A busca (I-37, motor em `busca-hinos.ts`): número (o exato primeiro e fixo, depois os que começam pelos mesmos dígitos), tom, e texto em título, autoria e letra.
-  const indice = $derived(biblioteca.pacote ? indiceDe(todosOsHinos()) : null);
+  // O que se busca é o que a lista mostra: os hinos das coleções (os Exemplos somem quando há um pacote importado). O texto procura em todas; o número, só nas numeradas.
+  const indice = $derived(biblioteca.pacote ? indiceDe(colecoes.flatMap((c) => c.hinos)) : null);
+  const colecaoDe = $derived(/* o nome da coleção de cada hino, para rotular o resultado da busca */ new Map(colecoes.flatMap((c) => c.hinos.map((h) => [h.numero, nomeDaColecao(c, t)] as const))));
   /** A consulta para a qual "e mais N" foi tocado: mostra todos os hinos que começam pelos dígitos digitados. Mudou a consulta, deixa de valer (voltar a ela reexpande). Derivado, e não resetado num `$effect`, para não calcular a lista inteira uma vez à toa a cada tecla. */
   let expandidoPara = $state<string | null>(null);
   const expandir = $derived(expandidoPara === biblioteca.busca);
   let listaEl = $state<HTMLElement>();
-  // As coleções (accordion) valem sem busca; com busca a lista é uma só, com os resultados (a busca olha todas as coleções).
-  const colecoes = $derived(biblioteca.pacote ? colecoesDe(i18n.idioma) : []);
-  /** Quais coleções estão abertas: abrir ou fechar muda as linhas à vista e, com isso, se o atalho "Continuar" ainda faz falta. */
-  const abertas = $derived(colecoes.map((c) => colecoesAbertas.esta(c.id, c.abertaPorPadrao)).join());
-  const acordeao = $derived(comAcordeao(colecoes));
-  const emBusca = $derived(biblioteca.busca.trim() !== "");
-  const nomeDaColecao = (c: { tipo: string; nome: string }) => (c.tipo === "exemplos" ? t("colecao.exemplos") : c.nome || t("colecao.principal"));
-  const busca = $derived(indice ? buscar(indice, biblioteca.busca, { expandirPrefixo: expandir }) : null);
+  const busca = $derived(indice ? buscar(indice, biblioteca.busca, { expandirPrefixo: expandir, numerado: numeroVisivel }) : null);
   const resultados = $derived(busca?.resultados ?? []);
 
   /** Enter num número abre o hino exato (o caminho rápido de quem já sabe o número); se o número não existe, não faz nada. */
@@ -149,7 +149,7 @@
 </script>
 
 {#snippet item(h: Hino, d: Destaque | null)}
-          {@const pacote = pacoteDoHino(h.numero)}
+          {@const colecao = emBusca && acordeao ? colecaoDe.get(h.numero) : undefined}
   {@const estado = reproducao.atual?.numero === h.numero ? reproducao.estado : "parado"}
   <li>
     <a href={`/hino/${h.numero}`} class:tocando={estado === "tocando"} class:pausado={estado === "pausado"} class:ultimo={ultimo?.numero === h.numero} aria-current={ultimo?.numero === h.numero ? "true" : undefined}>
@@ -159,7 +159,7 @@
         {#if h.autoria}
           <span class="autoria">{#if d?.onde === "autoria"}{d.antes}<mark>{d.achado}</mark>{d.depois}{:else}{h.autoria}{/if}</span>
         {/if}
-        {#if pacote && emBusca}<span class="pacote-rotulo">{pacote.nome}</span>{/if}
+        {#if colecao}<span class="pacote-rotulo">{colecao}</span>{/if}
         {#if d?.onde === "letra"}<span class="trecho-letra">{d.antes}<mark>{d.achado}</mark>{d.depois}</span>{/if}
       </span>
       {#if estado !== "parado"}
@@ -221,7 +221,7 @@
     {#if ultimo && mostrarContinuar && !biblioteca.busca}
       <a class="continuar" href={`/hino/${ultimo.numero}`}>
         <span class="continuar-rotulo">{t("biblioteca.continuar")}</span>
-        <span class="continuar-hino">{#if numeroVisivel(ultimo.numero)}{ultimo.numero} · {/if}{tituloDoHino(ultimo, i18n.idioma)}</span>
+        <span class="continuar-hino">{tituloComNumero(ultimo.numero, tituloDoHino(ultimo, i18n.idioma))}</span>
       </a>
     {/if}
 
@@ -247,7 +247,7 @@
           {#each colecoes as c (c.id)}
             <ColecaoDaLista
               id={c.id}
-              nome={nomeDaColecao(c)}
+              nome={nomeDaColecao(c, t)}
               contagem={i18n.tn("plural.hinos", c.hinos.length)}
               aberta={colecoesAbertas.esta(c.id, c.abertaPorPadrao)}
               aoAlternar={(aberta) => colecoesAbertas.definir(c.id, aberta)}
@@ -347,7 +347,7 @@
   .zeros { color: var(--suave); font-weight: 400; }
   .titulo { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; }
   .autoria { font-size: 0.85rem; color: var(--suave); }
-  /* O pacote extra de onde o hino vem: o hino não se confunde com o do hinário principal (o número é da faixa do pacote). */
+  /* A coleção de onde o resultado da busca vem (só com mais de uma coleção): sem número, o nome é o que distingue um hino de outro com o mesmo título. */
   .pacote-rotulo { font-size: 0.75rem; font-weight: 600; color: var(--suave); }
   /* O trecho do verso em que a busca achou o termo, e o que casou em negrito e sublinhado (o texto da linha é o mesmo para o leitor de tela). */
   .trecho-letra { font-size: 0.85rem; color: var(--suave); font-style: italic; }
