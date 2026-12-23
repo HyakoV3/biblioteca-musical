@@ -1,0 +1,23 @@
+// As coleções da lista de hinos, a partir do que está instalado (ver `colecoes-modelo.ts`, que tem as regras). Os extras são lidos a cada chamada de um `$derived`,
+// então a lista acompanha instalar e remover um pacote.
+import { biblioteca, type Pacote } from "../biblioteca.svelte";
+import type { PacoteExtraInstalado } from "./extras-api";
+import { indice } from "../indice/indice.svelte";
+import { extrasInstalados } from "./extras-instalados.svelte";
+import { montarColecoes, type Colecao } from "./colecoes-modelo";
+
+export type { Colecao, TipoDeColecao } from "./colecoes-modelo";
+
+type Hinario = Pacote["hinario"];
+const daqui = (id: string, h: Hinario) => ({ id, nome: h.hinario.nome, hinos: h.hinos, numerado: h.hinario.numerado });
+const doExtra = (e: PacoteExtraInstalado) => (e.pacote ? [daqui(e.id, e.pacote.hinario)] : []);
+
+const idDoIndice = (x: { id: string }) => x.id;
+
+/** As coleções de hoje, no idioma `idioma` da interface (a ordem alfabética dos sem número depende dele). */
+export function colecoesDe(idioma: string): Colecao[] {
+  const p = biblioteca.pacote;
+  const principal = p && { ...daqui(p.hinario.hinario.id, p.hinario), exemplo: p.exemplo };
+  const extras = extrasInstalados.lista.flatMap(doExtra);
+  return montarColecoes({ idioma, principal, extras, ordemDoIndice: (indice.atual?.pacotes ?? []).map(idDoIndice) });
+}
