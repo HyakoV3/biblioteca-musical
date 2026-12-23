@@ -332,7 +332,7 @@ async function buscaESemNumero(c) {
 }
 
 async function creditosDosHinos(c) {
-  const cartaoDosCreditos = `[...document.querySelectorAll("#painel-ouvir details.cartao")].find((d) => d.querySelector(".titulo").textContent.trim() === ${JSON.stringify("Créditos desta obra")} || d.querySelector(".titulo").textContent.trim() === "Credits for this work" || d.querySelector(".titulo").textContent.trim() === "Créditos de esta obra")`;
+  const cartaoDosCreditos = `[...document.querySelectorAll("#painel-ouvir details.cartao")].find((d) => /^(Créditos desta obra|Credits for this work|Créditos de esta obra)$/.test(d.querySelector(".titulo").textContent.trim()))`;
   await ir(c, "/hino/1002");
   confere(await esperar(c, `${cartaoDosCreditos}`), "ficha do hino extra: o cartão de créditos está na aba Ouvir");
   confere(await c.av(`!${cartaoDosCreditos}.open && ${cartaoDosCreditos}.getAttribute("name") === "cartoes-ouvir"`), "créditos: fechado por padrão e no grupo dos cartões da aba Ouvir");

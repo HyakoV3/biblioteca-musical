@@ -28,6 +28,7 @@
   import Player from "#lib/Player.svelte";
   import PainelDaLetra from "#lib/PainelDaLetra.svelte";
   import TonsDaPartitura from "#lib/TonsDaPartitura.svelte";
+  import AvisoDeRisco from "#lib/AvisoDeRisco.svelte";
   import CreditosDoHino from "#lib/CreditosDoHino.svelte";
   import { telaLigada } from "#lib/telaLigada.svelte";
   import { lerKaraoke, salvarKaraoke } from "#lib/preferencias";
@@ -222,7 +223,7 @@
             {#snippet extra()}<GravarComHino {hino} />{/snippet}
           </Player>
           <!-- Os créditos da obra: o quarto cartão do acordeão da aba Ouvir (fechado; só nesta aba). -->
-          <CreditosDoHino {hino} />
+          <CreditosDoHino {hino} semAviso />
         {/key}
       </div>
     {/if}
@@ -235,6 +236,9 @@
         {/key}
       </div>
     {/if}
+    <!-- Sem áudio não há aba Ouvir: os créditos ficam sob as abas. O aviso de risco alto vale para qualquer aba, com ou sem áudio. -->
+    {#if !temAudio}<CreditosDoHino {hino} semAviso />{/if}
+    <AvisoDeRisco {hino} />
   </main>
 
   <!-- As abas ficam embaixo (ao alcance do polegar); com o celular deitado, numa barra lateral à esquerda. -->

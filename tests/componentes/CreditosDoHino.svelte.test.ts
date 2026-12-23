@@ -43,6 +43,17 @@ describe("CreditosDoHino (ficha)", () => {
   });
 });
 
+describe("CreditosDoHino (casos de borda)", () => {
+  it("só com risco (sem nenhum campo de texto): nenhum cartão vazio", () => {
+    expect(montar(CreditosDoHino, { hino: hino({ risco: "baixo" }) }).querySelector("details")).toBeNull();
+  });
+  it("semAviso: o cartão não leva o aviso (quem o usa o põe fora das abas)", () => {
+    const r = montar(CreditosDoHino, { hino: hino(cred("alto")), semAviso: true });
+    expect(r.querySelector("details")).not.toBeNull();
+    expect(r.querySelector(".aviso")).toBeNull();
+  });
+});
+
 describe("CreditosDosPacotes (Ajustes > Créditos)", () => {
   it("cada obra é um item fechado, todos do mesmo grupo (só um aberto por vez)", () => {
     const hinos = [hino(cred("baixo"), 1), hino(cred("alto"), 2)];

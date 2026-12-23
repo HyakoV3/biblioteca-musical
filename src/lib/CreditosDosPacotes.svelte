@@ -2,6 +2,8 @@
   // Em Ajustes > Créditos e licenças: os pacotes extras de hinos instalados, com a licença do pacote e, obra por obra, a atribuição (vêm do próprio
   // pacote: `hinario.licenca` e `hino.creditos`), sem precisar editar o app a cada obra. Cada obra é um cartão recolhido, e só um fica aberto por vez (grupo `name` próprio).
   import Cartao from "./Cartao.svelte";
+  import { camposDaObra } from "./creditosDaObra";
+  import AvisoDeRisco from "./AvisoDeRisco.svelte";
   import CreditosDoHino from "./CreditosDoHino.svelte";
   import { tituloComNumero } from "./numeroNaTela";
   import { extrasInstalados } from "./hinario/extras-instalados.svelte";
@@ -21,7 +23,8 @@
         <span class="meta">{t("creditos.licenca", { licenca: p.h.hinario.licenca ?? t("creditos.extras_sem_licenca") })}</span>
         {#each p.h.hinos as hino (hino.numero)}
           <Cartao titulo={tituloComNumero(hino.numero, hino.titulo)} name="creditos-obras">
-            {#if hino.creditos}<CreditosDoHino {hino} compacto />{:else}<p class="meta">{t("creditos.extras_sem_creditos")}</p>{/if}
+            {#if camposDaObra(hino.creditos).length > 0}<CreditosDoHino {hino} compacto semAviso />{:else}<p class="meta">{t("creditos.extras_sem_creditos")}</p>{/if}
+            <AvisoDeRisco {hino} />
           </Cartao>
         {/each}
       </li>

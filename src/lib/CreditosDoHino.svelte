@@ -2,16 +2,16 @@
   // A atribuição de UMA obra (`hino.creditos`, docs/FORMATO.md, "Pacotes extras de hinos"): quem fez a letra, a música e a tradução, a edição e a licença. O risco avaliado
   // NÃO aparece aqui (fica nas docs e nas fichas do pacote), salvo o "alto", que leva um aviso sempre visível (nada de esconder o que importa).
   // Na aba Ouvir da ficha é um Cartao FECHADO (o estado não é lembrado) do mesmo grupo `cartoes-ouvir` do Player: abrir um fecha os outros. O título e a licença curta ficam numa
-  // linha. O aviso de risco alto fica FORA do cartão, logo abaixo, para continuar visível com ele fechado. `compacto` (Ajustes > Créditos) mostra só os campos: quem o usa põe o
+  // linha. O aviso de risco alto (`AvisoDeRisco`) fica FORA do cartão; na ficha quem o usa passa `semAviso` e o põe fora das abas. Só aparece com ao menos um campo preenchido. `compacto` (Ajustes > Créditos) mostra só os campos: quem o usa põe o
   // item recolhível em volta.
-  import Aviso from "./Aviso.svelte";
+  import AvisoDeRisco from "./AvisoDeRisco.svelte";
   import type { Hino } from "./biblioteca.svelte";
   import Cartao from "./Cartao.svelte";
   import { camposDaObra } from "./creditosDaObra";
   import { i18n } from "./i18n/index.svelte";
   import type { Chave } from "./i18n/pt";
 
-  let { hino, compacto = false }: { hino: Hino; compacto?: boolean } = $props();
+  let { hino, compacto = false, semAviso = false }: { hino: Hino; compacto?: boolean; semAviso?: boolean } = $props();
   const t = (c: Chave, p?: Record<string, string | number>) => i18n.t(c, p);
   let aberto = $state(false);
 
@@ -29,7 +29,7 @@
   </section>
 {/snippet}
 
-{#if c}
+{#if c && campos.length > 0}
   {#if compacto}
     {@render corpo()}
   {:else}
@@ -39,8 +39,8 @@
       </Cartao>
     </div>
   {/if}
-  {#if c.risco === "alto"}<Aviso tipo="erro">{t("creditos.risco_alto_aviso")}</Aviso>{/if}
 {/if}
+{#if !semAviso}<AvisoDeRisco {hino} />{/if}
 
 <style>
   .ficha { margin-top: var(--espaco-g); }
