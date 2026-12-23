@@ -187,6 +187,25 @@ fn faixa_do_cabecalho_e_lida_e_a_malformada_some() {
 }
 
 #[test]
+fn numerado_do_cabecalho_e_lido_e_o_malformado_some() {
+    let h = |n: &str| {
+        format!(r#"{{"versao":1,"hinario":{{"id":"a","nome":"A","numerado":{n}}},"hinos":[]}}"#)
+    };
+    assert_eq!(ler(&h("false")).unwrap().hinario.numerado, Some(false));
+    assert_eq!(ler(&h("true")).unwrap().hinario.numerado, Some(true));
+    for ruim in ["\"nao\"", "0", "null", "[false]", "{}"] {
+        assert!(ler(&h(ruim)).unwrap().hinario.numerado.is_none(), "{ruim}");
+    }
+    let sem = ler(r#"{"versao":1,"hinario":{"id":"a","nome":"A"},"hinos":[]}"#).unwrap();
+    assert!(sem.hinario.numerado.is_none());
+    assert!(
+        !serde_json::to_string(&sem.hinario)
+            .unwrap()
+            .contains("numerado")
+    );
+}
+
+#[test]
 fn pacote_extra_sintetico_e_aceito_com_creditos() {
     let h = validar(include_str!(
         "../../tests/fixtures/pacote-extra-sintetico.json"
@@ -194,6 +213,7 @@ fn pacote_extra_sintetico_e_aceito_com_creditos() {
     .unwrap();
     assert_eq!(h.hinario.id, "sintetico");
     assert_eq!(h.hinario.faixa, Some([1001, 1999]));
+    assert_eq!(h.hinario.numerado, Some(false));
     assert!(h.hinario.licenca.is_some());
     assert_eq!(
         h.hinos[0].creditos.as_ref().unwrap().risco,

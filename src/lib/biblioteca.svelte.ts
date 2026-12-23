@@ -46,7 +46,7 @@ export type InicioDeCompasso = [number, number];
 export type Compassos = { normal: InicioDeCompasso[]; final?: InicioDeCompasso[] | null; introducao?: InicioDeCompasso[] | null };
 
 export type Pacote = {
-  hinario: { versao: number; hinario: { id: string; nome: string; idioma?: string | null; faixa?: [number, number] | null; licenca?: string | null }; hinos: Hino[] };
+  hinario: { versao: number; hinario: { id: string; nome: string; idioma?: string | null; faixa?: [number, number] | null; licenca?: string | null; numerado?: boolean | null }; hinos: Hino[] };
   exemplo: boolean;
   /** Por tom (instrumento), os números dos hinos com partitura (SVG) importada, em ordem. Vazio sem nenhum pacote .zip importado. */
   partituras: PartiturasInstaladas;

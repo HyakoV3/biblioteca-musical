@@ -25,4 +25,4 @@ No app, o que dá para conferir de um pacote instalado está em Ajustes > Versã
 
 O fluxo inteiro (índice com `pacotes[]`, cartão em Ajustes > Conteúdo, instalar, hinos na lista com o rótulo do pacote, créditos e aviso de risco alto, remover, índice sem `pacotes[]`, frase curta em uma linha a 22,5 rem) é conferido num Chrome de verdade por `npm run test:e2e:extras` (`tests/e2e/extras.mjs`, só dados sintéticos e plugin HTTP simulado; roda no job "Karaokê" do CI).
 
-Para quem publica (no repositório de pacotes): a faixa de cada `id` é registrada lá e nunca reaproveitada; o release do pacote se chama `<id>-<sha8>`; o `id` do item do índice, o `hinario.id` e o nome da pasta são o mesmo texto.
+Para quem publica (no repositório de pacotes): o `hinario.json` de um pacote extra pode trazer `hinario.numerado: false` (opcional; ausente = `true`) para o app não mostrar o número dos hinos dele; os pacotes de hinos tradicionais e de Natal devem marcá-lo (ver `FORMATO.md`, "Número na tela"); a faixa de cada `id` é registrada lá e nunca reaproveitada; o release do pacote se chama `<id>-<sha8>`; o `id` do item do índice, o `hinario.id` e o nome da pasta são o mesmo texto.

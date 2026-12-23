@@ -27,6 +27,14 @@ pub struct InfoHinario {
         skip_serializing_if = "Option::is_none"
     )]
     pub licenca: Option<String>,
+    /// Se os hinos do pacote têm número na tela. Ausente (ou malformado) = `true`: o padrão é o do hinário principal. `false` esconde o número
+    /// (continua sendo a chave técnica); o app antigo ignora o campo e mostra o número.
+    #[serde(
+        default,
+        deserialize_with = "tolerante",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub numerado: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
