@@ -24,6 +24,8 @@ export class EnvioDaGravacao {
   falhou = $state(false);
   contextoCopiado = $state(false);
   copiaFalhou = $state(false);
+  /** Copiou pelo botão do card (nada foi enviado: o aviso é curto, sem o "cole na conversa" do envio). */
+  copiou = $state(false);
   /** O diálogo de envio só existe no DOM enquanto está aberto (com muitas gravações, um `<dialog>` por item pesaria à toa). */
   dialogoAberto = $state(false);
   dialogo = $state<HTMLDialogElement | null>(null);
@@ -48,10 +50,10 @@ export class EnvioDaGravacao {
 
   /** Copia o texto do contexto para a área de transferência e mostra o aviso "copiado" (ou o de falha). */
   async copiarContexto(): Promise<void> {
-    this.falhou = this.contextoCopiado = this.copiaFalhou = false;
+    this.falhou = this.contextoCopiado = this.copiaFalhou = this.copiou = false;
     try {
       await navigator.clipboard.writeText(this.#fonte.texto());
-      if (!this.#fonte.destruido()) this.contextoCopiado = true;
+      if (!this.#fonte.destruido()) this.copiou = true;
     } catch (e) {
       console.warn("gravador: não foi possível copiar o contexto", e);
       this.copiaFalhou = !this.#fonte.destruido();
@@ -63,7 +65,7 @@ export class EnvioDaGravacao {
     this.fecharDialogo();
     if (this.enviando) return;
     this.enviando = true;
-    this.falhou = this.contextoCopiado = false;
+    this.falhou = this.contextoCopiado = this.copiaFalhou = this.copiou = false;
     const meta = this.#fonte.meta();
     const envio = { nome: nomeDoArquivo(meta.criadaEm, meta.tipo), titulo: this.#fonte.titulo(), texto: comContexto ? this.#fonte.texto() : undefined };
     try {

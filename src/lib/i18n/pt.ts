@@ -390,6 +390,7 @@ export const pt = {
   "gravador.contexto_explica": "Esta gravação foi feita ouvindo algo no fone. O texto abaixo vai junto do áudio, para quem recebe saber como você tocou. Alguns apps, como o WhatsApp, não mostram esse texto: por isso ele também é copiado, e você cola na conversa.",
   "gravador.contexto_curto": "O texto vai junto do áudio.",
   "gravador.copiar_contexto": "Copiar contexto",
+  "gravador.contexto_copiado_curto": "Contexto copiado.",
   "gravador.contexto_copiado": "Contexto copiado. Se ele não aparecer com o áudio (o WhatsApp não mostra), cole na conversa.",
   "gravador.enviar_com": "Enviar com contexto",
   "gravador.enviar_sem": "Enviar sem contexto",

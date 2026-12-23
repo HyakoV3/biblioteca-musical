@@ -11,7 +11,10 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.removeAttribute("open"); };
   Object.assign(navigator, { canShare: () => true, share: async () => {} });
 });
-afterEach(desmontarTudo);
+afterEach(() => {
+  desmontarTudo();
+  vi.unstubAllGlobals();
+});
 
 const meta = { id: "g1", criadaEm: 1_700_000_000_000, segundos: 5, tipo: "audio/webm", bytes: 1000, contexto: { v: 1, fone: true, origem: "metronomo", metronomo: { bpm: 80, cliques: 4, familia: "simples", tempos: 4 } } };
 
@@ -71,7 +74,7 @@ describe("ItemGravacao: contexto aberto em caixa de código", () => {
 
   it("o botão copiar tem aria-label, fica fora do <pre> e copia o texto Markdown do envio", async () => {
     const escrever = vi.fn(async () => {});
-    Object.assign(navigator, { clipboard: { writeText: escrever } });
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { writeText: escrever } }));
     const c = abrir();
     const botao = c.querySelector<HTMLButtonElement>(".caixa-contexto button.copiar")!;
     expect(botao.getAttribute("aria-label")).toBe(i18n.t("gravador.copiar_contexto"));
@@ -84,7 +87,7 @@ describe("ItemGravacao: contexto aberto em caixa de código", () => {
     expect(copiado).toContain(`_${i18n.t("ctx.mudou")}_`);
     await vi.waitFor(() => {
       flushSync();
-      expect(c.querySelector('[role="status"]:not(.so-leitor)')!.textContent).toBe(i18n.t("gravador.contexto_copiado"));
+      expect(c.querySelector('[role="status"]:not(.so-leitor)')!.textContent).toBe(i18n.t("gravador.contexto_copiado_curto"));
     });
   });
 });

@@ -390,6 +390,7 @@ export const en: Dicionario = {
   "gravador.contexto_explica": "This recording was made while listening to something in the headphones. The text below goes with the audio, so the listener knows how you played. Some apps, like WhatsApp, do not show it, so it is also copied and you can paste it into the chat.",
   "gravador.contexto_curto": "The text goes with the audio.",
   "gravador.copiar_contexto": "Copy context",
+  "gravador.contexto_copiado_curto": "Context copied.",
   "gravador.contexto_copiado": "Context copied. If it does not show with the audio (WhatsApp does not show it), paste it into the chat.",
   "gravador.enviar_com": "Send with context",
   "gravador.enviar_sem": "Send without context",

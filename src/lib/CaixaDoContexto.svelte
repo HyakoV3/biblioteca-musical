@@ -3,7 +3,7 @@
   // flutua no canto de cima, à direita (fora do `<pre>`, então o leitor de tela lê o texto sem ele).
   import Icone from "./Icone.svelte";
 
-  let { texto, aoCopiar, rotuloCopiar = "" }: { texto: string; aoCopiar?: () => void; rotuloCopiar?: string } = $props();
+  let { texto, aoCopiar, rotuloCopiar }: { texto: string } & ({ aoCopiar?: undefined; rotuloCopiar?: string } | { aoCopiar: () => void; rotuloCopiar: string }) = $props();
 </script>
 
 <div class="caixa-contexto">

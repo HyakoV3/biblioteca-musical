@@ -203,6 +203,7 @@
   {#if envio.falhou}<p class="meta erro-item" role="alert">{t("gravador.erro_enviar")}</p>{/if}
   {#if envio.copiaFalhou}<p class="meta erro-item" role="alert">{t("estado.erro_copiar")}</p>{/if}
   {#if envio.contextoCopiado}<p class="meta" role="status">{t("gravador.contexto_copiado")}</p>{/if}
+  {#if envio.copiou}<p class="meta" role="status">{t("gravador.contexto_copiado_curto")}</p>{/if}
   {#if erroAtualizar}<p class="meta erro-item" role="alert">{t("gravador.erro_atualizar")}</p>{/if}
   <div class="acoes" hidden={selecionando}>
     <button class="botao acao ouvir" onclick={ouvir} disabled={carregando} aria-label={`${t(tocando ? "audio.pausar" : "gravador.ouvir")}: ${nome}`} title={t(tocando ? "audio.pausar" : "gravador.ouvir")}><Icone nome={tocando ? "pause" : "play"} tamanho={24} /></button>
