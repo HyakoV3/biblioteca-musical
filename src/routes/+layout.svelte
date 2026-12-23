@@ -19,6 +19,7 @@
   import { metronomo } from "#lib/metronomo.svelte";
   import { sons } from "#lib/sons/pacotes.svelte";
   import { indice } from "#lib/indice/indice.svelte";
+  import { pacotesExtras } from "#lib/hinario/extras.svelte";
   import { acompanharBarras } from "#lib/barrasDoSistema";
   import { aplicarEstilo, aplicarTema, estilo, tema } from "#lib/tema.svelte";
 
@@ -27,6 +28,7 @@
   // O conteúdo é carregado uma vez, para todas as telas.
   onMount(() => {
     biblioteca.carregar();
+    void pacotesExtras.carregar(); // os pacotes extras de hinos instalados (cada um à parte do hinário principal)
     limparEscolhaAntigaDoFormato(); // o interruptor .webm | .weba saiu
     sons.atualizar(); // quais sons gravados já estão instalados
     void indice.verificar().then((novo) => {

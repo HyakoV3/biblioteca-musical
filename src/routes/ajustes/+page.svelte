@@ -10,6 +10,7 @@
   import Aviso from "#lib/Aviso.svelte";
   import Cartao from "#lib/Cartao.svelte";
   import LinhaPacote from "#lib/LinhaPacote.svelte";
+  import PacotesExtras from "#lib/PacotesExtras.svelte";
   import CartaoIdioma from "#lib/CartaoIdioma.svelte";
   import CartaoMinhaMusica from "#lib/CartaoMinhaMusica.svelte";
   import CartaoNotas from "#lib/CartaoNotas.svelte";
@@ -297,6 +298,8 @@
           <Aviso tipo="erro">{traduzirErro(biblioteca.pacote.partituras_erro, t)}</Aviso>
         {/if}
       </div>
+
+      <PacotesExtras />
 
       <div>
         {@render cabecalho("sons", t("sons.titulo"))}
