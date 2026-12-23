@@ -17,7 +17,9 @@ fn aceito(json: &str, nome_da_pasta: &str) -> Pacote {
         .unwrap()
         .to_string();
     let d = dir_teste(nome_da_pasta);
-    let p = importar_extra(&d, (&id, json)).unwrap();
+    let instalado = importar_extra(&d, (&id, json));
+    std::fs::remove_dir_all(&d).ok(); // antes das conferências: um assert que falha não deixa a pasta em temp_dir()
+    let p = instalado.unwrap();
     let [inicio, fim] = p.hinario.hinario.faixa.expect("pacote extra tem faixa");
     assert_eq!((inicio - 1) % 1000, 0);
     assert!(fim <= inicio + 998);
@@ -31,7 +33,6 @@ fn aceito(json: &str, nome_da_pasta: &str) -> Pacote {
             .unwrap_or_else(|| panic!("hino {} sem créditos", h.numero));
         assert!(c.risco.is_some() && c.letra.is_some() && c.musica.is_some());
     }
-    std::fs::remove_dir_all(&d).ok();
     p
 }
 
