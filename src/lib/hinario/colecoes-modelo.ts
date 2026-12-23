@@ -9,14 +9,14 @@ import { tituloDoHino } from "../titulo";
 export type TipoDeColecao = "principal" | "extra" | "exemplos";
 
 export type Colecao = {
-  /** O `id` do hinário ou do pacote extra; `exemplo` para os hinos de exemplo. É a chave do estado aberto/fechado. */
+  /** `principal` para o hinário (o `id` dele é de qualquer texto, e `principal` o Rust já reserva para os extras, então nunca colide), o `id` do pacote extra (validado) ou `exemplo`. É a chave do estado aberto/fechado e parte dos ids do DOM. */
   id: string;
   tipo: TipoDeColecao;
   /** O nome que vem do hinário ou do pacote ("Hinário 5", "Natal"); vazio nos exemplos (a tela traduz). */
   nome: string;
   /** Os hinos têm número na tela? Só o hinário (salvo `numerado: false`) e os extras sem `numerado: false`; os exemplos nunca. */
   numerado: boolean;
-  /** Em ordem: pelo número nas coleções numeradas e pelo título (no idioma da interface) nas outras. */
+  /** Em ordem: a do pacote nas coleções numeradas (por número, no conteúdo real) e pelo título (no idioma da interface) nas outras. */
   hinos: Hino[];
   /** Aberta quando a pessoa ainda não escolheu: a principal; na falta dela (só os exemplos), a dos exemplos. */
   abertaPorPadrao: boolean;
@@ -50,17 +50,18 @@ function porTitulo(hinos: readonly Hino[], idioma: string): Hino[] {
   return [...hinos].sort((a, b) => tit(a).localeCompare(tit(b), idioma, { sensitivity: "base", numeric: true }) || a.numero - b.numero);
 }
 
-const porNumero = (hinos: readonly Hino[]): Hino[] => [...hinos].sort((a, b) => a.numero - b.numero);
+/** Numerada: a ordem do pacote, como a lista sempre mostrou (o conversor já a entrega por número; reordenar aqui mudaria o que a pessoa vê). */
+const doPacote = (hinos: readonly Hino[]): Hino[] => [...hinos];
 
 function doPrincipal(p: NonNullable<EntradaDeColecoes["principal"]>, idioma: string): Colecao {
   if (p.exemplo) return { id: "exemplo", tipo: "exemplos", nome: "", numerado: false, hinos: porTitulo(p.hinos, idioma), abertaPorPadrao: true };
   const numerado = p.numerado !== false;
-  return { id: p.id, tipo: "principal", nome: p.nome, numerado, hinos: numerado ? porNumero(p.hinos) : porTitulo(p.hinos, idioma), abertaPorPadrao: true };
+  return { id: "principal", tipo: "principal", nome: p.nome, numerado, hinos: numerado ? doPacote(p.hinos) : porTitulo(p.hinos, idioma), abertaPorPadrao: true };
 }
 
 function doExtra(e: EntradaDeColecoes["extras"][number], idioma: string): Colecao {
   const numerado = e.numerado !== false;
-  return { id: e.id, tipo: "extra", nome: e.nome, numerado, hinos: numerado ? porNumero(e.hinos) : porTitulo(e.hinos, idioma), abertaPorPadrao: false };
+  return { id: e.id, tipo: "extra", nome: e.nome, numerado, hinos: numerado ? doPacote(e.hinos) : porTitulo(e.hinos, idioma), abertaPorPadrao: false };
 }
 
 /**

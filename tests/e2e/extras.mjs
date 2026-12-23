@@ -251,7 +251,7 @@ async function indiceSemPacotes(c) {
   confere((await linhaDoEstado(c, "Pacotes extras")) === "nenhum", "índice sem pacotes[]: o Estado do app diz \"nenhum\" nos pacotes extras");
   await ir(c, "/");
   await esperar(c, `document.querySelector("ul a[href='/hino/5']")`);
-  confere(await c.av(`!document.querySelector(".pacote-rotulo")`), "índice sem pacotes[]: a lista tem só o hinário principal, sem rótulo de pacote");
+  confere(await c.av(`!document.querySelector(".pacote-rotulo") && !document.querySelector(".colecao")`), "índice sem pacotes[]: um pacote só (o hinário): lista simples, sem cabeçalho de coleção");
   confere(c.excecoes.length === 0, `índice sem pacotes[]: nenhuma exceção na página ${JSON.stringify(c.excecoes)}`);
 }
 
@@ -275,12 +275,29 @@ async function estadoDoApp(c) {
   confere(valor === esperado, `instalar: o Estado do app traz id, hinos, faixa e versão do pacote (${JSON.stringify(valor)})`);
 }
 
+const cabecalhos = `document.querySelectorAll(".colecao h2 > button")`;
+/** O cabeçalho da coleção pela POSIÇÃO (0 = o hinário, 1 = o pacote): nenhum texto da página vira código. */
+const cabecalhoDe = (posicao) => `${cabecalhos}[${Number(posicao)}]`;
+
 async function hinosNaLista(c) {
   await ir(c, "/");
-  const chegaram = await esperar(c, `document.querySelectorAll(".pacote-rotulo").length === ${PACOTE.hinos.length}`);
-  confere(chegaram, "instalar: os hinos do pacote aparecem na lista");
-  confere(await c.av(`[...document.querySelectorAll(".pacote-rotulo")].every((x) => x.textContent === ${JSON.stringify(NOME)})`), "instalar: cada hino do pacote leva o rótulo do pacote");
-  confere(await c.av(`!!document.querySelector("a[href='/hino/5']") && !document.querySelector("a[href='/hino/5'] .pacote-rotulo")`), "instalar: o hino do hinário principal segue na lista, sem rótulo");
+  // Dois pacotes importados (o hinário e o extra): a lista vira um accordion, com um grupo por pacote. O hinário abre por padrão; o extra, fechado.
+  await esperar(c, `${cabecalhos}.length === 2`);
+  confere(await c.av(`[...${cabecalhos}].map((b) => b.querySelector(".nome").textContent).join("|")`) === `Principal e2e|${NOME}`, "instalar: a lista vira accordion, com o hinário primeiro e o pacote depois");
+  confere(await c.av(`${cabecalhoDe(0)}.getAttribute("aria-expanded") === "true" && ${cabecalhoDe(1)}.getAttribute("aria-expanded") === "false"`), "accordion: o hinário começa aberto e o pacote extra, fechado");
+  confere(await c.av(`${cabecalhoDe(1)}.querySelector(".contagem").textContent === "${PACOTE.hinos.length} hinos"`), "accordion: o cabeçalho mostra a contagem de hinos");
+  confere(await c.av(`!!document.querySelector("a[href='/hino/5'] .num") && !document.querySelector("a[href='/hino/1001']")`), "accordion: o hinário mostra os números e o pacote fechado não monta as linhas");
+  confere(await c.av(`document.getElementById(${cabecalhoDe(1)}.getAttribute("aria-controls")) !== null`), "accordion: o aria-controls aponta para um painel que existe");
+  await c.av(`${cabecalhoDe(1)}.click()`);
+  await esperar(c, `document.querySelectorAll(".pacote-rotulo, .num").length === 1`); // só o número do hino 5: o pacote não tem número na tela
+  confere(await c.av(`document.querySelectorAll("a[href^='/hino/100']").length === ${PACOTE.hinos.length} && !document.querySelector("a[href^='/hino/100'] .num")`), "accordion: aberto o pacote, os hinos aparecem SEM número na tela");
+  await ir(c, "/");
+  await esperar(c, `${cabecalhos}.length === 2`);
+  confere(await c.av(`${cabecalhoDe(1)}.getAttribute("aria-expanded") === "true" && !!document.querySelector("a[href='/hino/1001']")`), "accordion: o estado aberto do pacote é lembrado ao voltar à lista");
+  await c.av(`${cabecalhoDe(0)}.click()`);
+  await esperar(c, `!document.querySelector("a[href='/hino/5']")`);
+  confere(await c.av(`${cabecalhoDe(0)}.getAttribute("aria-expanded") === "false"`), "accordion: fechar o hinário esconde os hinos dele");
+  await c.av(`${cabecalhoDe(0)}.click()`);
 }
 
 async function creditosDosHinos(c) {
@@ -306,6 +323,7 @@ async function remover(c) {
   await ir(c, "/");
   await esperar(c, `document.querySelector("a[href='/hino/5']")`);
   confere(await c.av(`!document.querySelector(".pacote-rotulo") && !document.querySelector("a[href='/hino/1001']")`), "remover: os hinos do pacote saem da lista");
+  confere(await c.av(`${cabecalhos}.length === 0 && !!document.querySelector("a[href='/hino/5']")`), "remover: sobrando um pacote só, a lista volta a ser simples, sem cabeçalho de coleção");
   confere(c.excecoes.length === 0, `com pacotes[]: nenhuma exceção na página ${JSON.stringify(c.excecoes)}`);
 }
 

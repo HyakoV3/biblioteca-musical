@@ -240,6 +240,8 @@ export const pt = {
   "busca.mais": "e mais {n}",
   "busca.nenhum": "Nenhum hino encontrado",
   "biblioteca.limpar_busca": "Limpar busca",
+  "colecao.principal": "Hinário 5",
+  "colecao.exemplos": "Exemplos",
   "biblioteca.fonte": "Fonte: {nome} · {total}",
   "biblioteca.aviso_exemplo": "Você está vendo um pacote de exemplo. Baixe o hinário em Ajustes.",
   "biblioteca.aviso_exemplo_extras": "Você está vendo um pacote de exemplo. Baixe o hinário, ou pacotes extras de hinos, em Ajustes.",
