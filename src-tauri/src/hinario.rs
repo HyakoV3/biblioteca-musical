@@ -123,6 +123,8 @@ mod testes_extras;
 #[cfg(test)]
 mod testes_leitura;
 #[cfg(test)]
+mod testes_pacote_extra_gerado;
+#[cfg(test)]
 mod testes_pacotes_extras;
 #[cfg(test)]
 mod testes_vozes;

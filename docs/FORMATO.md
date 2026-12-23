@@ -404,6 +404,7 @@ O app antigo ignora `pacotes[]` no índice e nunca lê `content/pacotes/`; se a 
 ### Como o app implementa
 
 - **Disco e Rust:** `src-tauri/src/hinario/pacotes_extras.rs` (instalar, atualizar e remover por `id`) e `pacotes_instalados.rs` (ler e listar); os comandos (`listar_pacotes_extras`, `importar_pacote_extra`, `remover_pacote_extra`) ficam em `src-tauri/src/extras.rs`. As partituras de um pacote usam os pedidos `importar_partituras` e `ler_partitura` com o campo opcional `pacote` (vão para a pasta do pacote, tom Dó).
+- **Teste do pacote gerado:** `src-tauri/src/hinario/testes_pacote_extra_gerado.rs` instala, com o leitor real, a fixture `src-tauri/tests/fixtures/pacote-extra-gerado.json` (saída de `tools/gerar-pacote-extra.py` do repositório de pacotes) e confere faixa, licença e créditos; para conferir um pacote antes de publicar: `BM_AMOSTRA_EXTRA=<hinario.json> cargo test --manifest-path src-tauri/Cargo.toml -- --ignored pacote_extra_real_e_aceito`.
 - **Índice:** `src/lib/indice/indice-extras.ts` valida `pacotes[]`; `Indice.pacotes` só existe se algum item for íntegro.
 - **Estado:** `src/lib/hinario/extras.svelte.ts` (baixar, atualizar e remover um pacote por vez, com a versão instalada por `id` em `extras-versao.svelte.ts`) e `extras-instalados.svelte.ts` (o que está instalado e a busca de um hino por número).
 - **Telas:** Ajustes > Conteúdo > "Pacotes extras de hinos" (um cartão por pacote); a lista de hinos mostra o rótulo do pacote; a ficha do hino e Ajustes > Créditos mostram `creditos` e o risco (`CreditosDoHino.svelte`).
