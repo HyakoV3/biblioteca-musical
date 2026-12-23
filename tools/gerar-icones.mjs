@@ -56,6 +56,7 @@ const NOMES = {
   // Ações de uma gravação guardada (Gravador): só o ícone na linha, com o nome em aria-label e title. Apagar tem dois estados: a lixeira e, pedindo confirmação, a lixeira com X (apagar de vez), em vermelho.
   editar: "outline-edit", // lápis: Renomear
   compartilhar: "outline-share", // três pontos ligados: Enviar
+  copiar: "outline-content-copy", // duas folhas: Copiar o contexto de uma gravação
   apagar: "outline-delete", // lixeira
   apagar_mesmo: "outline-delete-forever", // lixeira com X: confirmação de apagar
   repetir: "outline-repeat", // duas setas em laço: repetir um trecho (I-16); no player o botão de marcar e desligar, no miniplayer o sinal de que o laço está ligado

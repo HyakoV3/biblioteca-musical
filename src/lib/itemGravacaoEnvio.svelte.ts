@@ -23,6 +23,7 @@ export class EnvioDaGravacao {
   enviando = $state(false);
   falhou = $state(false);
   contextoCopiado = $state(false);
+  copiaFalhou = $state(false);
   /** O diálogo de envio só existe no DOM enquanto está aberto (com muitas gravações, um `<dialog>` por item pesaria à toa). */
   dialogoAberto = $state(false);
   dialogo = $state<HTMLDialogElement | null>(null);
@@ -43,6 +44,18 @@ export class EnvioDaGravacao {
     if (this.enviando) return;
     if (this.#fonte.temContexto()) this.dialogoAberto = true;
     else void this.enviar(false);
+  }
+
+  /** Copia o texto do contexto para a área de transferência e mostra o aviso "copiado" (ou o de falha). */
+  async copiarContexto(): Promise<void> {
+    this.falhou = this.contextoCopiado = this.copiaFalhou = false;
+    try {
+      await navigator.clipboard.writeText(this.#fonte.texto());
+      if (!this.#fonte.destruido()) this.contextoCopiado = true;
+    } catch (e) {
+      console.warn("gravador: não foi possível copiar o contexto", e);
+      this.copiaFalhou = !this.#fonte.destruido();
+    }
   }
 
   /** Abre a folha de compartilhamento do sistema com o arquivo desta gravação (lido do armazenamento só agora). */

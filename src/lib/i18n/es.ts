@@ -389,6 +389,7 @@ export const es: Dicionario = {
   "gravador.contexto_titulo": "¿Enviar con lo que escuchabas?",
   "gravador.contexto_explica": "Esta grabación se hizo escuchando algo en los auriculares. El texto de abajo va junto al audio, para que quien lo reciba sepa cómo tocaste. Algunas apps, como WhatsApp, no lo muestran: por eso también se copia, y lo pegas en la conversación.",
   "gravador.contexto_curto": "El texto va junto al audio.",
+  "gravador.copiar_contexto": "Copiar contexto",
   "gravador.contexto_copiado": "Contexto copiado. Si no aparece con el audio (WhatsApp no lo muestra), pégalo en la conversación.",
   "gravador.enviar_com": "Enviar con contexto",
   "gravador.enviar_sem": "Enviar sin contexto",
