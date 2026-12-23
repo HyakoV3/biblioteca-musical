@@ -7,7 +7,8 @@ import type { PacoteExtraDoIndice } from "../indice/indice-extras";
 import { instalando } from "../instalando.svelte";
 import { desatualizado } from "../partituras/versoes.svelte";
 import { reproducao } from "../reproducao.svelte";
-import { importarPacoteExtra, listarPacotesExtras, removerPacoteExtra, type PacoteExtraInstalado } from "./extras-api";
+import { importarPacoteExtra, listarPacotesExtras, removerPacoteExtra } from "./extras-api";
+import { extrasInstalados } from "./extras-instalados.svelte";
 import { versaoDoItem, versoesDosExtras } from "./extras-versao.svelte";
 import { textoDoHinario } from "./texto";
 
@@ -15,7 +16,6 @@ type Importacao = ReturnType<typeof criarImportacao>;
 /** As duas importações de um pacote: o `hinario.json` e o zip de partituras (cada uma com o seu andamento). */
 type Lojas = { hinario: Importacao; partituras: Importacao };
 
-let instalados = $state.raw<PacoteExtraInstalado[]>([]);
 const lojas = new Map<string, Lojas>();
 
 const oferecido = (id: string): PacoteExtraDoIndice | undefined => indice.atual?.pacotes?.find((p) => p.id === id);
@@ -25,13 +25,13 @@ const lojaDe = (id: string): Lojas => {
   return l;
 };
 
-const instaladoDe = (id: string) => instalados.find((e) => e.id === id);
+const instaladoDe = (id: string) => extrasInstalados.lista.find((e) => e.id === id);
 
 async function recarregar() {
   try {
-    instalados = await listarPacotesExtras();
+    extrasInstalados.definir(await listarPacotesExtras());
   } catch {
-    instalados = []; // sem o Rust (navegador) ou pasta ilegível: nada instalado
+    extrasInstalados.definir([]); // sem o Rust (navegador) ou pasta ilegível: nada instalado
   }
 }
 
@@ -64,7 +64,7 @@ async function baixar(id: string) {
 
 async function remover(id: string) {
   await lojaDe(id).hinario.remover(async () => {
-    instalados = await removerPacoteExtra(id);
+    extrasInstalados.definir(await removerPacoteExtra(id));
     reproducao.limpar(); // um hino do pacote pode estar tocando
   });
   if (lojaDe(id).hinario.andamento.fase !== "erro") versoesDosExtras.limpar(id);
@@ -93,12 +93,9 @@ function vista(id: string): VistaDoExtra {
 export const pacotesExtras = {
   /** Carrega os pacotes instalados (uma vez ao abrir o app e depois de cada instalação ou remoção). */
   carregar: recarregar,
-  get instalados(): readonly PacoteExtraInstalado[] {
-    return instalados;
-  },
   /** Os pacotes que a tela lista: os do índice mais os instalados que o índice não traz (ordem de `id`). */
   get lista(): VistaDoExtra[] {
-    const ids = new Set([...(indice.atual?.pacotes ?? []).map((p) => p.id), ...instalados.map((e) => e.id)]);
+    const ids = new Set([...(indice.atual?.pacotes ?? []).map((p) => p.id), ...extrasInstalados.lista.map((e) => e.id)]);
     return [...ids].sort().map(vista);
   },
   andamento: (id: string) => {

@@ -17,6 +17,7 @@
   import { traduzirErro } from "#lib/erros";
   import { i18n } from "#lib/i18n/index.svelte"; import { tituloDoHino } from "#lib/titulo";
   import { zerosAEsquerda } from "#lib/numero";
+  import { pacoteDoHino, todosOsHinos } from "#lib/hinario/todos";
   import { buscar, indiceDe } from "#lib/busca-hinos";
   import { afterNavigate, goto } from "$app/navigation";
   import { emCurso } from "#lib/gravacaoEmCurso.svelte";
@@ -41,7 +42,7 @@
   }
 
   // A busca (I-37, motor em `busca-hinos.ts`): número (o exato primeiro e fixo, depois os que começam pelos mesmos dígitos), tom, e texto em título, autoria e letra.
-  const indice = $derived(biblioteca.pacote ? indiceDe(biblioteca.pacote.hinario.hinos) : null);
+  const indice = $derived(biblioteca.pacote ? indiceDe(todosOsHinos()) : null);
   /** A consulta para a qual "e mais N" foi tocado: mostra todos os hinos que começam pelos dígitos digitados. Mudou a consulta, deixa de valer (voltar a ela reexpande). Derivado, e não resetado num `$effect`, para não calcular a lista inteira uma vez à toa a cada tecla. */
   let expandidoPara = $state<string | null>(null);
   const expandir = $derived(expandidoPara === biblioteca.busca);
@@ -192,6 +193,7 @@
         {#each resultados as r (r.item.numero)}
           {@const h = r.item}
           {@const d = r.destaque}
+          {@const pacote = pacoteDoHino(h.numero)}
           {@const estado = reproducao.atual?.numero === h.numero ? reproducao.estado : "parado"}
           <li>
             <a href={`/hino/${h.numero}`} class:tocando={estado === "tocando"} class:pausado={estado === "pausado"} class:ultimo={ultimo?.numero === h.numero} aria-current={ultimo?.numero === h.numero ? "true" : undefined}>
@@ -201,6 +203,7 @@
                 {#if h.autoria}
                   <span class="autoria">{#if d?.onde === "autoria"}{d.antes}<mark>{d.achado}</mark>{d.depois}{:else}{h.autoria}{/if}</span>
                 {/if}
+                {#if pacote}<span class="pacote-rotulo">{pacote.nome}</span>{/if}
                 {#if d?.onde === "letra"}<span class="trecho-letra">{d.antes}<mark>{d.achado}</mark>{d.depois}</span>{/if}
               </span>
               {#if estado !== "parado"}
@@ -299,6 +302,8 @@
   .zeros { color: var(--suave); font-weight: 400; }
   .titulo { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; }
   .autoria { font-size: 0.85rem; color: var(--suave); }
+  /* O pacote extra de onde o hino vem: o hino não se confunde com o do hinário principal (o número é da faixa do pacote). */
+  .pacote-rotulo { font-size: 0.75rem; font-weight: 600; color: var(--suave); }
   /* O trecho do verso em que a busca achou o termo, e o que casou em negrito e sublinhado (o texto da linha é o mesmo para o leitor de tela). */
   .trecho-letra { font-size: 0.85rem; color: var(--suave); font-style: italic; }
   mark { background: transparent; color: var(--texto); font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; }

@@ -1,8 +1,8 @@
 // I-67, "Só a minha voz", no motor da reprodução global (separado de `reproducao.svelte.ts`, que só junta a API pública).
 import type { Hino } from "./biblioteca.svelte";
+import { idDoHinarioDe, todosOsHinos } from "./hinario/todos";
 import { chaveDoSoloDe, config, configs, est, sint } from "./reproducaoEstado.svelte";
 import { efetivo } from "./reproducaoPlano";
-import { biblioteca } from "./biblioteca.svelte";
 import { lerPadrao, soloDoPadrao } from "./soloPadrao";
 import { chaveDoSolo, gravarSolo, temMemoria, type Solo } from "./soloPorHino";
 
@@ -24,12 +24,11 @@ export function definirSolo(hino: Hino, solo: Solo | null): void {
  */
 export function reaplicarPadraoDeVoz(): void {
   const padrao = lerPadrao();
-  const idDoHinario = biblioteca.pacote?.hinario.hinario.id;
   for (const [numero, c] of configs) {
-    const hino = biblioteca.pacote?.hinario.hinos.find((h) => h.numero === numero);
+    const hino = todosOsHinos().find((h) => h.numero === numero);
     if (!hino) continue;
     const nomes = hino.vozes.map((v) => v.nome);
-    if (temMemoria(chaveDoSolo(idDoHinario, numero), nomes)) continue;
+    if (temMemoria(chaveDoSolo(idDoHinarioDe(numero), numero), nomes)) continue;
     c.solo = soloDoPadrao(padrao, nomes);
     if (est.atual?.numero === numero) hino.vozes.forEach((_, i) => sint.volume(i, efetivo(c, i)));
   }
