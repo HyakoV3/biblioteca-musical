@@ -643,6 +643,8 @@ export const es: Dicionario = {
   "estado.pacote_sem_registro": "paquete sin registro",
   "estado.atualizacao": "actualización disponible",
   "estado.embutidas": "incluidas en la app",
+  "estado.extras": "Paquetes extra",
+  "estado.faixa": "rango {a}-{b}",
   "estado.sons": "Sonidos grabados",
   "estado.sons_de": "{n} de {total} paquetes",
   "estado.qualidade_som": "Calidad del sonido",

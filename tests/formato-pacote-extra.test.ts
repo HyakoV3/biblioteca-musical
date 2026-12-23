@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { faixaValida } from "../src/lib/indice/indice-extras";
 import sintetico from "../src-tauri/tests/fixtures/pacote-extra-sintetico.json";
 
 // Contrato dos pacotes extras de hinos (docs/FORMATO.md, "Pacotes extras de hinos"), sobre a fixture SINTÉTICA (o mesmo arquivo que o leitor Rust testa).
@@ -26,5 +27,12 @@ describe("contrato do pacote extra (fixture sintética)", () => {
       expect((c?.licenca ?? "").length).toBeLessThanOrEqual(80);
       if (c?.risco !== undefined) expect(["baixo", "medio", "alto"]).toContain(c.risco);
     }
+  });
+  // O invariante da faixa: 1 a 999 é do hinário principal (o Rust recusa `numero >= 1000` nele: `principal_nao_aceita_numero_reservado`) e cada pacote extra fica
+  // num bloco k*1000+1 ... k*1000+999 com k >= 1 (o Rust recusa hino fora da faixa: `fora_da_faixa`). O lado do app (índice) recusa a faixa que invade o principal.
+  it("o hinário principal fica abaixo de 1000 e a faixa de um pacote extra nunca invade o principal nem cruza blocos", () => {
+    expect(p.hinos.every((h) => h.numero >= 1000)).toBe(true);
+    for (const f of [[1, 999], [900, 1100], [1000, 1999], [1001, 2000], [1500, 1999], [1001, 1000]]) expect(faixaValida(f), JSON.stringify(f)).toBe(false);
+    for (const f of [[1001, 1999], [1001, 1100], [2001, 2999]]) expect(faixaValida(f), JSON.stringify(f)).toBe(true);
   });
 });
