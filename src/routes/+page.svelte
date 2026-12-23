@@ -193,6 +193,7 @@
         {#each resultados as r (r.item.numero)}
           {@const h = r.item}
           {@const d = r.destaque}
+          {@const pacote = pacoteDoHino(h.numero)}
           {@const estado = reproducao.atual?.numero === h.numero ? reproducao.estado : "parado"}
           <li>
             <a href={`/hino/${h.numero}`} class:tocando={estado === "tocando"} class:pausado={estado === "pausado"} class:ultimo={ultimo?.numero === h.numero} aria-current={ultimo?.numero === h.numero ? "true" : undefined}>
@@ -202,7 +203,7 @@
                 {#if h.autoria}
                   <span class="autoria">{#if d?.onde === "autoria"}{d.antes}<mark>{d.achado}</mark>{d.depois}{:else}{h.autoria}{/if}</span>
                 {/if}
-                {#if pacoteDoHino(h.numero)}<span class="pacote-rotulo">{pacoteDoHino(h.numero)?.nome}</span>{/if}
+                {#if pacote}<span class="pacote-rotulo">{pacote.nome}</span>{/if}
                 {#if d?.onde === "letra"}<span class="trecho-letra">{d.antes}<mark>{d.achado}</mark>{d.depois}</span>{/if}
               </span>
               {#if estado !== "parado"}
