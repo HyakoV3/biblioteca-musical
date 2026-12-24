@@ -22,6 +22,7 @@
 
   async function verificar() {
     consultando = true;
+    agora = Date.now(); // o clique já abre o intervalo: o botão não volta a habilitar antes de 15 min
     const r = await indice.verificarAgora();
     consultando = false;
     agora = Date.now();

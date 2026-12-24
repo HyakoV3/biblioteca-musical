@@ -98,14 +98,14 @@ export const indice = {
     return r === "novos";
   },
   /**
-   * O botão "Verificar agora": consulta na hora, sem a regra de 48 h, mas no máximo uma vez a cada 15 min (o uso conta mesmo se falhar). Devolve `null` se
-   * ainda está no intervalo (nada é feito). Se já há uma consulta em curso (a automática ao abrir), espera por ela e devolve o resultado dela, sem gastar o intervalo.
+   * O botão "Verificar agora": consulta na hora, sem a regra de 48 h, mas no máximo uma vez a cada 15 min (todo clique conta, qualquer que seja o resultado). Devolve
+   * `null` se ainda está no intervalo (nada é feito). Se já há uma consulta em curso (a automática ao abrir), espera por ela e devolve o resultado dela, com o intervalo já aberto.
    */
   async verificarAgora(baixar: (url: string) => Promise<Uint8Array> = baixarIndice, agora: number = Date.now()): Promise<Resultado | null> {
-    if (emCurso) return emCurso;
     if (esperaManual(agora) > 0) return null;
-    manualEm = agora;
+    manualEm = agora; // todo clique abre o intervalo de 15 min na hora, qualquer que seja o resultado
     gravarData(CHAVE_MANUAL, agora);
+    if (emCurso) return emCurso; // a automática ainda roda: o resultado dela vale
     emCurso = consultar(baixar, agora);
     const r = await emCurso;
     emCurso = null;

@@ -174,7 +174,7 @@ describe("verificar ao abrir", () => {
     setItem.mockRestore();
   });
 
-  it("verificarAgora durante a consulta automática espera por ela e não gasta o intervalo", async () => {
+  it("verificarAgora durante a consulta automática espera por ela e já abre o intervalo de 15 min", async () => {
     let fim!: (b: Uint8Array) => void;
     const lenta = vi.fn().mockReturnValue(new Promise<Uint8Array>((r) => (fim = r)));
     const auto = indice.verificar(lenta, t0);
@@ -183,7 +183,8 @@ describe("verificar ao abrir", () => {
     expect(await manual).toBe("em-dia");
     expect(await auto).toBe(false);
     expect(lenta).toHaveBeenCalledTimes(1);
-    expect(localStorage.getItem(CHAVE_MANUAL)).toBeNull();
+    expect(localStorage.getItem(CHAVE_MANUAL)).toBe(String(t0 + 1));
+    expect(esperaManual(t0 + 2)).toBeGreaterThan(0);
   });
 
   it("verificarAgora sem rede: 'sem-conexao', o uso conta, a consulta automática não é gasta e nada muda", async () => {
