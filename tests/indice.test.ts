@@ -1,4 +1,4 @@
-// O índice remoto dos pacotes (I-25): a validação (só o que o app aceitaria), o plano B embutido e a verificação ao abrir (uma vez por dia, em silêncio).
+// O índice remoto dos pacotes (I-25): a validação (só o que o app aceitaria), o plano B embutido e a verificação ao abrir (a cada 48 h, em silêncio; o botão manual a cada 15 min).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => {
@@ -13,7 +13,7 @@ import { MANIFESTO_HINARIO } from "../src/lib/hinario/manifesto";
 import { hinario } from "../src/lib/hinario/hinario.svelte";
 import { versaoDoHinario } from "../src/lib/hinario/versao.svelte";
 import { appAceita, hinarioQueVale, lerIndice, somQueVale, tomQueVale, urlPermitida, validar, URL_DO_INDICE } from "../src/lib/indice/indice";
-import { CHAVE_INDICE, CHAVE_TENTATIVA, UM_DIA_MS, devePerguntar, indice } from "../src/lib/indice/indice.svelte";
+import { CHAVE_CONSULTA, CHAVE_FALHA, CHAVE_INDICE, CHAVE_MANUAL, INTERVALO_MS, PAUSA_MS, devePerguntar, esperaManual, indice } from "../src/lib/indice/indice.svelte";
 import { MANIFESTO } from "../src/lib/partituras/manifesto";
 import { MANIFESTO as SONS } from "../src/lib/sons/manifesto";
 
@@ -91,25 +91,35 @@ describe("lerIndice e o plano B", () => {
 });
 
 describe("verificar ao abrir", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    indice.reiniciarParaTeste();
+  });
   const t0 = 1_800_000_000_000;
 
-  it("devePerguntar: nunca perguntou, passou um dia ou o relógio voltou", () => {
+  it("devePerguntar: nunca perguntou, passaram 48 h, relógio voltou, pausa de 15 min após falha", () => {
     expect(devePerguntar(t0, undefined)).toBe(true);
     expect(devePerguntar(t0, t0 - 1000)).toBe(false);
-    expect(devePerguntar(t0, t0 - UM_DIA_MS)).toBe(true);
+    expect(devePerguntar(t0, t0 - INTERVALO_MS + 1)).toBe(false);
+    expect(devePerguntar(t0, t0 - INTERVALO_MS)).toBe(true);
     expect(devePerguntar(t0, t0 + 5)).toBe(true);
+    expect(devePerguntar(t0, undefined, t0 - PAUSA_MS + 1)).toBe(false);
+    expect(devePerguntar(t0, undefined, t0 - PAUSA_MS)).toBe(true);
   });
 
-  it("sem internet: nada muda, nada é gravado e não lança", async () => {
+  it("sem internet: nada muda, a consulta de 48 h não é gasta e só há a pausa de 15 min", async () => {
     const baixar = vi.fn().mockRejectedValue(new Error("rede"));
     expect(await indice.verificar(baixar, t0)).toBe(false);
     expect(indice.atual).toBeNull();
     expect(localStorage.getItem(CHAVE_INDICE)).toBeNull();
-    // a falha também conta como a consulta do dia: sem nova tentativa antes de 24 h
-    expect(localStorage.getItem(CHAVE_TENTATIVA)).toBe(String(t0));
-    expect(await indice.verificar(baixar, t0 + 1000)).toBe(false);
+    expect(localStorage.getItem(CHAVE_CONSULTA)).toBeNull();
+    expect(localStorage.getItem(CHAVE_FALHA)).toBe(String(t0));
+    expect(await indice.verificar(baixar, t0 + 1000)).toBe(false); // dentro da pausa
     expect(baixar).toHaveBeenCalledTimes(1);
+    expect(await indice.verificar(baixar, t0 + PAUSA_MS)).toBe(false); // passou a pausa: tenta de novo
+    expect(baixar).toHaveBeenCalledTimes(2);
+    const bom1 = vi.fn().mockResolvedValue(bytes(bom()));
+    expect(await indice.verificar(bom1, t0 + 2 * PAUSA_MS)).toBe(true); // a falha não gastou a consulta
   });
 
   it("índice inválido é ignorado e a consulta pede só o endereço do índice", async () => {
@@ -119,25 +129,85 @@ describe("verificar ao abrir", () => {
     expect(indice.atual).toBeNull();
   });
 
-  it("índice bom é guardado e a consulta só se repete depois de um dia", async () => {
+  it("índice bom é guardado e a consulta só se repete depois de 48 h", async () => {
     const baixar = vi.fn().mockResolvedValue(bytes(bom()));
     expect(await indice.verificar(baixar, t0)).toBe(true);
     expect(indice.atual?.hinario?.sha256).toBe(sha("b"));
     expect(JSON.parse(localStorage.getItem(CHAVE_INDICE)!)).toMatchObject({ em: t0, app: "0.0.0", bruto: bom() });
     expect(await indice.verificar(baixar, t0 + 1000)).toBe(false);
+    expect(await indice.verificar(baixar, t0 + INTERVALO_MS - 1)).toBe(false);
     expect(baixar).toHaveBeenCalledTimes(1);
-    expect(await indice.verificar(baixar, t0 + UM_DIA_MS)).toBe(true);
+    expect(await indice.verificar(baixar, t0 + INTERVALO_MS)).toBe(false); // consultou, mas é o mesmo índice
     expect(baixar).toHaveBeenCalledTimes(2);
   });
 
+  it("verificarAgora: ignora as 48 h, devolve o resultado e impõe 15 min entre usos", async () => {
+    const baixar = vi.fn().mockResolvedValue(bytes(bom()));
+    expect(await indice.verificar(baixar, t0)).toBe(true); // a automática acabou de rodar
+    expect(await indice.verificarAgora(baixar, t0 + 1000)).toBe("em-dia"); // mesmo índice
+    expect(localStorage.getItem(CHAVE_MANUAL)).toBe(String(t0 + 1000));
+    expect(esperaManual(t0 + 1000 + 60_000)).toBe(PAUSA_MS - 60_000);
+    expect(await indice.verificarAgora(baixar, t0 + 2000)).toBeNull(); // dentro dos 15 min: nada é feito
+    expect(baixar).toHaveBeenCalledTimes(2);
+    const outro = { ...bom(), hinario: { versao: 1, pacote: pacote("hinario-outro", "d") } };
+    expect(await indice.verificarAgora(vi.fn().mockResolvedValue(bytes(outro)), t0 + 1000 + PAUSA_MS)).toBe("novos");
+    expect(indice.atual?.hinario?.sha256).toBe(sha("d"));
+    expect(esperaManual(t0 + 1000 + PAUSA_MS)).toBe(PAUSA_MS);
+    expect(esperaManual(t0 + 1000 + 2 * PAUSA_MS)).toBe(0);
+  });
+
+  it("índice igual ao guardado renova o prazo de 30 dias do guardado, sem 'novos'", async () => {
+    const baixar = vi.fn().mockResolvedValue(bytes(bom()));
+    await indice.verificarAgora(baixar, t0);
+    expect(await indice.verificarAgora(baixar, t0 + 2 * PAUSA_MS)).toBe("em-dia");
+    expect(JSON.parse(localStorage.getItem(CHAVE_INDICE)!).em).toBe(t0 + 2 * PAUSA_MS);
+  });
+
+  it("sem armazenamento que grave, o mesmo índice não vira 'novos' de novo e o intervalo de 15 min vale", async () => {
+    const baixar = vi.fn().mockResolvedValue(bytes(bom()));
+    await indice.verificarAgora(baixar, t0);
+    const setItem = vi.spyOn(localStorage, "setItem").mockImplementation(() => { throw new Error("cota"); });
+    localStorage.clear();
+    expect(await indice.verificarAgora(baixar, t0 + PAUSA_MS)).toBe("em-dia");
+    expect(esperaManual(t0 + PAUSA_MS + 1000)).toBeGreaterThan(0);
+    expect(await indice.verificarAgora(baixar, t0 + PAUSA_MS + 1000)).toBeNull();
+    setItem.mockRestore();
+  });
+
+  it("verificarAgora durante a consulta automática espera por ela e já abre o intervalo de 15 min", async () => {
+    let fim!: (b: Uint8Array) => void;
+    const lenta = vi.fn().mockReturnValue(new Promise<Uint8Array>((r) => (fim = r)));
+    const auto = indice.verificar(lenta, t0);
+    const manual = indice.verificarAgora(lenta, t0 + 1);
+    fim(bytes({ versao: 99 }));
+    expect(await manual).toBe("em-dia");
+    expect(await auto).toBe(false);
+    expect(lenta).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(CHAVE_MANUAL)).toBe(String(t0 + 1));
+    expect(esperaManual(t0 + 2)).toBeGreaterThan(0);
+  });
+
+  it("verificarAgora sem rede: 'sem-conexao', o uso conta, a consulta automática não é gasta e nada muda", async () => {
+    const r = await indice.verificarAgora(vi.fn().mockRejectedValue(new Error("rede")), t0);
+    expect(r).toBe("sem-conexao");
+    expect(localStorage.getItem(CHAVE_MANUAL)).toBe(String(t0));
+    expect(localStorage.getItem(CHAVE_CONSULTA)).toBeNull();
+    expect(esperaManual(t0 + 1)).toBeGreaterThan(0);
+  });
+
+  it("verificarAgora com índice inválido: 'em-dia' e nada é guardado", async () => {
+    expect(await indice.verificarAgora(vi.fn().mockResolvedValue(bytes({ versao: 99 })), t0)).toBe("em-dia");
+    expect(localStorage.getItem(CHAVE_INDICE)).toBeNull();
+  });
+
   it("o que fica guardado é o JSON bruto, que `validar` lê de volta igual", async () => {
-    await indice.verificar(vi.fn().mockResolvedValue(bytes(bom())), t0 + 5 * UM_DIA_MS);
+    await indice.verificar(vi.fn().mockResolvedValue(bytes(bom())), t0 + 5 * INTERVALO_MS);
     expect(validar(JSON.parse(localStorage.getItem(CHAVE_INDICE)!).bruto, "0.0.0")).toEqual(indice.atual);
   });
 
   it("depois de uma falha, o último índice bom segue valendo", async () => {
-    await indice.verificar(vi.fn().mockResolvedValue(bytes(bom())), t0 + 10 * UM_DIA_MS);
-    await indice.verificar(vi.fn().mockRejectedValue(new Error("rede")), t0 + 12 * UM_DIA_MS);
+    await indice.verificar(vi.fn().mockResolvedValue(bytes(bom())), t0 + 10 * INTERVALO_MS);
+    await indice.verificar(vi.fn().mockRejectedValue(new Error("rede")), t0 + 12 * INTERVALO_MS);
     expect(indice.atual?.hinario?.sha256).toBe(sha("b"));
   });
 });

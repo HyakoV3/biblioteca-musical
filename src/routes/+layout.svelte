@@ -34,7 +34,7 @@
     sons.atualizar(); // quais sons gravados já estão instalados
     void indice.verificar().then((novo) => {
       if (novo) void sons.atualizar();
-    }); // I-25: há pacote novo publicado? (uma vez por dia; falha em silêncio)
+    }); // I-25: há pacote novo publicado? (a cada 48 h; falha em silêncio)
     aoPararPelaNotificacao(() => {
       reproducao.parar();
       gravacaoTocando.parar();

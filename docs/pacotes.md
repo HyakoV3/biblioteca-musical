@@ -7,7 +7,7 @@ A geração, a montagem e a publicação dos pacotes moram no repositório **<ht
 ## O que o app confere (o contrato de download)
 
 - Só baixa de `https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/*` (`src-tauri/capabilities/default.json`).
-- Cada arquivo só é instalado com **exatamente** o tamanho e o SHA-256 do manifesto embutido (`src/lib/hinario/manifesto.json`, `src/lib/partituras/manifesto.json`, `src/lib/sons/manifesto.json`) ou do índice remoto (`indice.json`, que o app lê uma vez por dia).
+- Cada arquivo só é instalado com **exatamente** o tamanho e o SHA-256 do manifesto embutido (`src/lib/hinario/manifesto.json`, `src/lib/partituras/manifesto.json`, `src/lib/sons/manifesto.json`) ou do índice remoto (`indice.json`, que o app lê sozinho a cada 48 h; só a consulta que deu certo gasta o prazo, e uma que falhou espera 15 min para tentar de novo). Em Ajustes > Conteúdo, **"Verificar agora"** consulta na hora, no máximo uma vez a cada 15 min, e diz numa linha se há pacotes novos, se está tudo em dia ou se não há conexão.
 - O nome de um arquivo publicado nunca é reaproveitado (o início do SHA-256 vai no nome).
 - Limites: hinário até 20 MiB; zip até 100 MiB (`LIMITE_ZIP`); o SVG passa por limpeza (lista de elementos permitidos) e os caminhos do zip são validados.
 

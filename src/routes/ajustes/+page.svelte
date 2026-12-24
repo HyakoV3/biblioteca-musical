@@ -11,6 +11,7 @@
   import Cartao from "#lib/Cartao.svelte";
   import LinhaPacote from "#lib/LinhaPacote.svelte";
   import PacotesExtras from "#lib/PacotesExtras.svelte";
+  import VerificarPacotes from "#lib/VerificarPacotes.svelte";
   import CartaoIdioma from "#lib/CartaoIdioma.svelte";
   import CartaoMinhaMusica from "#lib/CartaoMinhaMusica.svelte";
   import CartaoNotas from "#lib/CartaoNotas.svelte";
@@ -299,6 +300,7 @@
         {/if}
       </div>
 
+      <VerificarPacotes />
       <PacotesExtras />
 
       <div>
