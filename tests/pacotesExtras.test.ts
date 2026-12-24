@@ -9,7 +9,7 @@ vi.mock("../src/lib/importacao.svelte", async () => ({ criarImportacao: (await i
 
 import { versoesDosExtras } from "../src/lib/hinario/extras-versao.svelte";
 import { pacotesExtras } from "../src/lib/hinario/extras.svelte";
-import { UM_DIA_MS, indice } from "../src/lib/indice/indice.svelte";
+import { INTERVALO_MS, indice } from "../src/lib/indice/indice.svelte";
 
 const G = "https://github.com/HyakoV3/biblioteca-musical-pacotes/releases/download/";
 const sha = (c: string) => c.repeat(64);
@@ -19,7 +19,7 @@ const item = (id: string, faixa: [number, number], c: string, partituras = false
 let relogio = Date.now();
 /** Entrega ao estado um índice com estes pacotes (cada chamada vale como a consulta de um dia novo). */
 async function oferecer(...pacotes: unknown[]) {
-  relogio += 2 * UM_DIA_MS;
+  relogio += 2 * INTERVALO_MS;
   const bytes = new TextEncoder().encode(JSON.stringify({ versao: 1, pacotes }));
   await indice.verificar(async () => bytes, relogio);
 }

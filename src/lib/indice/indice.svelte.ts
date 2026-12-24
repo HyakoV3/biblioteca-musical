@@ -1,30 +1,32 @@
-// O estado do índice remoto (I-25): o último índice válido (guardado no aparelho) e a verificação ao abrir o app, no máximo uma tentativa por dia.
+// O estado do índice remoto (I-25): o último índice válido (guardado no aparelho) e a verificação ao abrir o app, uma consulta a cada 48 h.
 // Sem internet, sem índice publicado ou com índice inválido, nada muda e o app segue com o manifesto embutido (ou com o último índice bom). A consulta é um GET
 // simples, sem cabeçalho próprio, sem identificador e sem a versão do app: só o que qualquer download revela (o IP). Nada baixa sozinho além do índice.
 import { baixarZip } from "../sons/baixar";
+import { armazenamento, gravarData, lerData } from "./armazenamento";
 import { LIMITE_DO_INDICE_BYTES, lerJson, URL_DO_INDICE, validar, type Indice } from "./indice";
 
 export const CHAVE_INDICE = "indice.guardado";
-/** Quando foi a última TENTATIVA de consulta (deu certo ou não): é ela que limita a uma por dia, para um release `indice` ausente ou com defeito não ser consultado a cada abertura. */
-export const CHAVE_TENTATIVA = "indice.tentativa";
+/** Quando foi a última consulta AUTOMÁTICA que deu certo (resposta com índice lido). Só o sucesso é gravado: falha de rede não gasta a consulta. */
+export const CHAVE_CONSULTA = "indice.consulta";
+/** Quando foi a última consulta automática que FALHOU: segura as tentativas por 15 min, para não insistir a cada abertura. */
+export const CHAVE_FALHA = "indice.falha";
+/** Quando o botão "Verificar agora" foi usado pela última vez (guardado à parte: é o que impõe o intervalo de 15 min). */
+export const CHAVE_MANUAL = "indice.manual";
 /** Um índice guardado há mais que isto não vale mais (o app volta ao manifesto embutido). */
 export const VALIDADE_DO_GUARDADO_MS = 30 * 24 * 60 * 60 * 1000;
-export const UM_DIA_MS = 24 * 60 * 60 * 1000;
+/** Intervalo da consulta automática. */
+export const INTERVALO_MS = 48 * 60 * 60 * 1000;
+/** Pausa entre tentativas automáticas que falharam, e intervalo mínimo entre dois usos do botão manual. */
+export const PAUSA_MS = 15 * 60 * 1000;
 /** A consulta é curta: sem resposta em 8 s, desiste em silêncio. */
 export const TEMPO_DO_INDICE_MS = 8_000;
+
+export type Resultado = "novos" | "em-dia" | "sem-conexao";
 
 /** O que fica no aparelho: o JSON bruto do índice (o mesmo que `validar` lê), quando foi baixado e com qual versão do app (um app novo traz manifesto embutido mais novo e não herda o índice de antes). */
 type Guardado = { em: number; app: string; bruto: unknown };
 
 const versaoDoApp = (): string => (typeof __APP_VERSAO__ === "string" ? __APP_VERSAO__ : "0.0.0");
-
-function armazenamento(): Storage | null {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage;
-  } catch {
-    return null;
-  }
-}
 
 function lerGuardado(): Guardado | null {
   try {
@@ -41,14 +43,32 @@ function lerGuardado(): Guardado | null {
 // O guardado é revalidado ao ler (inclusive contra o app de agora: um app que subiu de versão pode aceitar o que antes não aceitava).
 let atual = $state.raw<Indice | null>(validar(lerGuardado()?.bruto, versaoDoApp()));
 let emCurso = false;
+let manualEm: number | undefined; // reserva em memória, usada só se não há armazenamento
 
-/** Dá para consultar de novo? Passou um dia desde a última consulta que deu certo (ou nunca houve). */
-export const devePerguntar = (agora: number, ultima: number | undefined): boolean => ultima === undefined || ultima > agora || agora - ultima >= UM_DIA_MS;
+const passou = (agora: number, desde: number | undefined, minimo: number): boolean => desde === undefined || desde > agora || agora - desde >= minimo;
 
-const ultimaTentativa = (): number | undefined => {
-  const n = Number(armazenamento()?.getItem(CHAVE_TENTATIVA));
-  return Number.isFinite(n) && n > 0 ? n : undefined;
-};
+/** Dá para consultar sozinho? Passaram 48 h da última consulta que deu certo (ou nunca houve) e 15 min da última que falhou. */
+export const devePerguntar = (agora: number, ultima: number | undefined, falha?: number): boolean => passou(agora, ultima, INTERVALO_MS) && passou(agora, falha, PAUSA_MS);
+
+/** Quanto falta (ms) para o botão "Verificar agora" voltar; 0 se já pode. */
+export function esperaManual(agora: number = Date.now()): number {
+  const ultima = armazenamento() ? lerData(CHAVE_MANUAL) : manualEm;
+  return ultima === undefined || ultima > agora ? 0 : Math.max(0, PAUSA_MS - (agora - ultima));
+}
+
+const baixarIndice = (u: string): Promise<Uint8Array> => baixarZip({ url: u, estimativa: 4096 }, { semDadosMs: TEMPO_DO_INDICE_MS, limite: LIMITE_DO_INDICE_BYTES, totalMs: TEMPO_DO_INDICE_MS });
+
+/** Baixa e confere o índice. `sem-conexao` = não chegou resposta; `em-dia` = chegou mas nada mudou (ou não serve a este app); `novos` = índice válido e diferente do que havia. Nunca lança. */
+async function consultar(baixar: (url: string) => Promise<Uint8Array>, agora: number): Promise<Resultado> {
+  const bytes = await baixar(URL_DO_INDICE).catch(() => null);
+  if (!bytes) return "sem-conexao";
+  const bruto = lerJson(bytes); // JSON ruim ou grande demais vira undefined, e `validar` recusa
+  const novo = validar(bruto, versaoDoApp());
+  if (!novo || JSON.stringify(bruto) === JSON.stringify(lerGuardado()?.bruto)) return "em-dia";
+  atual = novo;
+  gravarData(CHAVE_INDICE, JSON.stringify({ em: agora, app: versaoDoApp(), bruto })); // sem armazenamento, vale só nesta abertura
+  return "novos";
+}
 
 export const indice = {
   /** O último índice válido, ou `null` (vale então o manifesto embutido). */
@@ -56,32 +76,29 @@ export const indice = {
     return atual;
   },
   /**
-   * Consulta o índice, se ainda não consultou hoje. Devolve `true` se trouxe um índice novo. Nunca lança: qualquer falha (rede, tamanho, JSON,
-   * formato) é silenciosa e deixa tudo como estava. `baixar` e `agora` existem para o teste.
+   * Consulta automática (ao abrir o app): só se passaram 48 h da última que deu certo e 15 min da última que falhou. Só o sucesso gasta a consulta; a falha
+   * grava só a pausa curta. Devolve `true` se trouxe um índice novo. Nunca lança e é silenciosa. `baixar` e `agora` existem para o teste.
    */
-  async verificar(baixar: (url: string) => Promise<Uint8Array> = (u) => baixarZip({ url: u, estimativa: 4096 }, { semDadosMs: TEMPO_DO_INDICE_MS, limite: LIMITE_DO_INDICE_BYTES, totalMs: TEMPO_DO_INDICE_MS }), agora: number = Date.now()): Promise<boolean> {
-    if (emCurso || !devePerguntar(agora, ultimaTentativa())) return false;
+  async verificar(baixar: (url: string) => Promise<Uint8Array> = baixarIndice, agora: number = Date.now()): Promise<boolean> {
+    if (emCurso || !devePerguntar(agora, lerData(CHAVE_CONSULTA), lerData(CHAVE_FALHA))) return false;
     emCurso = true;
-    try {
-      try {
-        armazenamento()?.setItem(CHAVE_TENTATIVA, String(agora)); // antes de baixar: falha também conta como a consulta do dia
-      } catch {
-        // sem armazenamento: tenta de novo na próxima abertura
-      }
-      const bruto = lerJson(await baixar(URL_DO_INDICE));
-      const novo = validar(bruto, versaoDoApp());
-      if (!novo) return false;
-      atual = novo;
-      try {
-        armazenamento()?.setItem(CHAVE_INDICE, JSON.stringify({ em: agora, app: versaoDoApp(), bruto }));
-      } catch {
-        // sem armazenamento: vale só nesta abertura
-      }
-      return true;
-    } catch {
-      return false;
-    } finally {
-      emCurso = false;
-    }
+    const r = await consultar(baixar, agora);
+    emCurso = false;
+    gravarData(r === "sem-conexao" ? CHAVE_FALHA : CHAVE_CONSULTA, agora);
+    return r === "novos";
+  },
+  /**
+   * O botão "Verificar agora": consulta na hora, sem a regra de 48 h, mas no máximo uma vez a cada 15 min (o uso conta mesmo se falhar). Devolve `null` se
+   * ainda está no intervalo ou se já há uma consulta em curso (nada é feito).
+   */
+  async verificarAgora(baixar: (url: string) => Promise<Uint8Array> = baixarIndice, agora: number = Date.now()): Promise<Resultado | null> {
+    if (emCurso || esperaManual(agora) > 0) return null;
+    emCurso = true;
+    manualEm = agora;
+    gravarData(CHAVE_MANUAL, agora);
+    const r = await consultar(baixar, agora);
+    emCurso = false;
+    if (r !== "sem-conexao") gravarData(CHAVE_CONSULTA, agora); // a resposta também vale como a consulta automática
+    return r;
   },
 };
