@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.3.6] (não publicado)
+## [1.3.6] (2026-12-24)
 
 ### Mudanças
 
@@ -8,6 +8,19 @@
 
 * botão "Verificar agora" em Ajustes > Conteúdo: consulta o índice de pacotes na hora, no máximo de 15 em 15 minutos, e mostra numa linha se há pacotes novos, se está tudo em dia ou se não há conexão
 * a consulta automática do índice passa de 24 h para 48 h, e uma consulta que falhou (sem rede) não gasta mais o prazo: o app tenta de novo na próxima abertura, com pausa de 15 minutos entre tentativas
+
+<!-- tezcat: bibliotecamusical v1.3.6 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 779/779 classe(s) aprovada(s).
 
 ## [1.3.5] (2026-12-23)
 
