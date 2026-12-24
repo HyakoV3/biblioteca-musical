@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.3.6] (não publicado)
+## [1.3.6] (2026-12-24)
 
 ### Mudanças
 
