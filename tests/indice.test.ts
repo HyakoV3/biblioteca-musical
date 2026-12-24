@@ -91,7 +91,10 @@ describe("lerIndice e o plano B", () => {
 });
 
 describe("verificar ao abrir", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    indice.reiniciarParaTeste();
+  });
   const t0 = 1_800_000_000_000;
 
   it("devePerguntar: nunca perguntou, passaram 48 h, relógio voltou, pausa de 15 min após falha", () => {
@@ -121,10 +124,9 @@ describe("verificar ao abrir", () => {
 
   it("índice inválido é ignorado e a consulta pede só o endereço do índice", async () => {
     const baixar = vi.fn().mockResolvedValue(bytes({ versao: 99 }));
-    const antes = indice.atual;
     expect(await indice.verificar(baixar, t0)).toBe(false);
     expect(baixar).toHaveBeenCalledWith(URL_DO_INDICE);
-    expect(indice.atual).toBe(antes);
+    expect(indice.atual).toBeNull();
   });
 
   it("índice bom é guardado e a consulta só se repete depois de 48 h", async () => {
@@ -152,6 +154,36 @@ describe("verificar ao abrir", () => {
     expect(indice.atual?.hinario?.sha256).toBe(sha("d"));
     expect(esperaManual(t0 + 1000 + PAUSA_MS)).toBe(PAUSA_MS);
     expect(esperaManual(t0 + 1000 + 2 * PAUSA_MS)).toBe(0);
+  });
+
+  it("índice igual ao guardado renova o prazo de 30 dias do guardado, sem 'novos'", async () => {
+    const baixar = vi.fn().mockResolvedValue(bytes(bom()));
+    await indice.verificarAgora(baixar, t0);
+    expect(await indice.verificarAgora(baixar, t0 + 2 * PAUSA_MS)).toBe("em-dia");
+    expect(JSON.parse(localStorage.getItem(CHAVE_INDICE)!).em).toBe(t0 + 2 * PAUSA_MS);
+  });
+
+  it("sem armazenamento que grave, o mesmo índice não vira 'novos' de novo e o intervalo de 15 min vale", async () => {
+    const baixar = vi.fn().mockResolvedValue(bytes(bom()));
+    await indice.verificarAgora(baixar, t0);
+    const setItem = vi.spyOn(localStorage, "setItem").mockImplementation(() => { throw new Error("cota"); });
+    localStorage.clear();
+    expect(await indice.verificarAgora(baixar, t0 + PAUSA_MS)).toBe("em-dia");
+    expect(esperaManual(t0 + PAUSA_MS + 1000)).toBeGreaterThan(0);
+    expect(await indice.verificarAgora(baixar, t0 + PAUSA_MS + 1000)).toBeNull();
+    setItem.mockRestore();
+  });
+
+  it("verificarAgora durante a consulta automática espera por ela e não gasta o intervalo", async () => {
+    let fim!: (b: Uint8Array) => void;
+    const lenta = vi.fn().mockReturnValue(new Promise<Uint8Array>((r) => (fim = r)));
+    const auto = indice.verificar(lenta, t0);
+    const manual = indice.verificarAgora(lenta, t0 + 1);
+    fim(bytes({ versao: 99 }));
+    expect(await manual).toBe("em-dia");
+    expect(await auto).toBe(false);
+    expect(lenta).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(CHAVE_MANUAL)).toBeNull();
   });
 
   it("verificarAgora sem rede: 'sem-conexao', o uso conta, a consulta automática não é gasta e nada muda", async () => {

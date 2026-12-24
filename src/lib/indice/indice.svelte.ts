@@ -41,9 +41,10 @@ function lerGuardado(): Guardado | null {
 
 
 // O guardado é revalidado ao ler (inclusive contra o app de agora: um app que subiu de versão pode aceitar o que antes não aceitava).
-let atual = $state.raw<Indice | null>(validar(lerGuardado()?.bruto, versaoDoApp()));
-let emCurso = false;
-let manualEm: number | undefined; // reserva em memória, usada só se não há armazenamento
+let brutoAtual: unknown = lerGuardado()?.bruto; // o JSON de `atual`, em memória: a comparação com o índice novo não depende do armazenamento
+let atual = $state.raw<Indice | null>(validar(brutoAtual, versaoDoApp()));
+let emCurso: Promise<Resultado> | null = null; // a consulta em andamento (automática ou manual): quem chega durante ela espera por ela
+let manualEm: number | undefined; // o último uso do botão, também em memória: vale se o armazenamento falta ou recusa gravar
 
 const passou = (agora: number, desde: number | undefined, minimo: number): boolean => desde === undefined || desde > agora || agora - desde >= minimo;
 
@@ -52,7 +53,7 @@ export const devePerguntar = (agora: number, ultima: number | undefined, falha?:
 
 /** Quanto falta (ms) para o botão "Verificar agora" voltar; 0 se já pode. */
 export function esperaManual(agora: number = Date.now()): number {
-  const ultima = armazenamento() ? lerData(CHAVE_MANUAL) : manualEm;
+  const ultima = Math.max(lerData(CHAVE_MANUAL) ?? 0, manualEm ?? 0) || undefined;
   return ultima === undefined || ultima > agora ? 0 : Math.max(0, PAUSA_MS - (agora - ultima));
 }
 
@@ -64,13 +65,22 @@ async function consultar(baixar: (url: string) => Promise<Uint8Array>, agora: nu
   if (!bytes) return "sem-conexao";
   const bruto = lerJson(bytes); // JSON ruim ou grande demais vira undefined, e `validar` recusa
   const novo = validar(bruto, versaoDoApp());
-  if (!novo || JSON.stringify(bruto) === JSON.stringify(lerGuardado()?.bruto)) return "em-dia";
+  if (!novo) return "em-dia";
+  gravarData(CHAVE_INDICE, JSON.stringify({ em: agora, app: versaoDoApp(), bruto })); // também renova o prazo de 30 dias do guardado; sem armazenamento, vale só nesta abertura
+  if (JSON.stringify(bruto) === JSON.stringify(brutoAtual)) return "em-dia";
   atual = novo;
-  gravarData(CHAVE_INDICE, JSON.stringify({ em: agora, app: versaoDoApp(), bruto })); // sem armazenamento, vale só nesta abertura
+  brutoAtual = bruto;
   return "novos";
 }
 
 export const indice = {
+  /** Só para os testes: esquece o que está em memória (o armazenamento o teste limpa por conta própria). */
+  reiniciarParaTeste(): void {
+    brutoAtual = undefined;
+    atual = null;
+    emCurso = null;
+    manualEm = undefined;
+  },
   /** O último índice válido, ou `null` (vale então o manifesto embutido). */
   get atual(): Indice | null {
     return atual;
@@ -81,23 +91,24 @@ export const indice = {
    */
   async verificar(baixar: (url: string) => Promise<Uint8Array> = baixarIndice, agora: number = Date.now()): Promise<boolean> {
     if (emCurso || !devePerguntar(agora, lerData(CHAVE_CONSULTA), lerData(CHAVE_FALHA))) return false;
-    emCurso = true;
-    const r = await consultar(baixar, agora);
-    emCurso = false;
+    emCurso = consultar(baixar, agora);
+    const r = await emCurso;
+    emCurso = null;
     gravarData(r === "sem-conexao" ? CHAVE_FALHA : CHAVE_CONSULTA, agora);
     return r === "novos";
   },
   /**
    * O botão "Verificar agora": consulta na hora, sem a regra de 48 h, mas no máximo uma vez a cada 15 min (o uso conta mesmo se falhar). Devolve `null` se
-   * ainda está no intervalo ou se já há uma consulta em curso (nada é feito).
+   * ainda está no intervalo (nada é feito). Se já há uma consulta em curso (a automática ao abrir), espera por ela e devolve o resultado dela, sem gastar o intervalo.
    */
   async verificarAgora(baixar: (url: string) => Promise<Uint8Array> = baixarIndice, agora: number = Date.now()): Promise<Resultado | null> {
-    if (emCurso || esperaManual(agora) > 0) return null;
-    emCurso = true;
+    if (emCurso) return emCurso;
+    if (esperaManual(agora) > 0) return null;
     manualEm = agora;
     gravarData(CHAVE_MANUAL, agora);
-    const r = await consultar(baixar, agora);
-    emCurso = false;
+    emCurso = consultar(baixar, agora);
+    const r = await emCurso;
+    emCurso = null;
     if (r !== "sem-conexao") gravarData(CHAVE_CONSULTA, agora); // a resposta também vale como a consulta automática
     return r;
   },
