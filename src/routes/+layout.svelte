@@ -6,6 +6,8 @@
   import { biblioteca } from "#lib/biblioteca.svelte";
   import { i18n } from "#lib/i18n/index.svelte";
   import BotaoTroca from "#lib/BotaoTroca.svelte";
+  import AvisoDeSaida from "#lib/AvisoDeSaida.svelte";
+  import { avisoDeSaida } from "#lib/botaoVoltar.svelte";
   import Miniplayer from "#lib/Miniplayer.svelte";
   import { reproducao } from "#lib/reproducao.svelte";
   import { alternarPelaNotificacao, tocarVizinhoPelaNotificacao } from "#lib/alternarMidia";
@@ -43,7 +45,9 @@
     const soltarIrPara = aoIrParaPelaNotificacao((s) => (gravacaoTocando.atual ? gravacaoTocando.irPara(s) : void reproducao.irPara(s))); // arrastar a bolinha da barra da notificação
     const soltarAnterior = aoHinoAnteriorPelaNotificacao(() => tocarVizinhoPelaNotificacao("anterior")); // hino anterior da lista (I-47)
     const soltarProximo = aoHinoProximoPelaNotificacao(() => tocarVizinhoPelaNotificacao("proximo")); // hino seguinte; o duplo toque do fone chega aqui
+    const soltarVoltar = avisoDeSaida.ligar(); // o botão Voltar do Android: volta uma tela; na Biblioteca, dois toques para sair
     return () => {
+      void soltarVoltar.then((soltar) => soltar());
       soltarAlternar();
       soltarIrPara();
       soltarAnterior();
@@ -103,6 +107,7 @@
 {@render children()}
 <Miniplayer />
 <BotaoTroca />
+<AvisoDeSaida />
 
 <style>
   :global(:root) {

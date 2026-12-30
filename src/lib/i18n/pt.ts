@@ -977,6 +977,7 @@ export const pt = {
   "vez.tudo_pausar_nome": "Pausar o hino todo",
   "vez.tudo_continuar": "Continuar",
   "vez.tudo_continuar_nome": "Continuar o hino todo",
+  "voltar.sair_aviso": "Toque em voltar de novo para sair",
   "vez.grupo": "Tocar só uma parte",
 };
 
