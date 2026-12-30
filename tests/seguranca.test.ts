@@ -48,8 +48,9 @@ describe("permissões da janela", () => {
     expect(ler("package.json")).not.toContain("plugin-opener");
   });
 
-  it("só core e http (o http restrito ao repositório de pacotes)", () => {
-    expect(ids.sort()).toEqual(["core:default", "http:default"]);
+  it("só core, a saída do app e http (o http restrito ao repositório de pacotes)", () => {
+    // `core:app:allow-exit`: o segundo toque no Voltar, na Biblioteca, fecha o app (`src/lib/botaoVoltar.svelte.ts`). Não está em `core:default`.
+    expect(ids.sort()).toEqual(["core:app:allow-exit", "core:default", "http:default"]);
   });
 });
 

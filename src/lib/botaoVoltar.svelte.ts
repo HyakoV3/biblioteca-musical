@@ -37,7 +37,12 @@ class AvisoDeSaida {
   async ligar(): Promise<() => void> {
     try {
       const { onBackButtonPress, exit } = await import("@tauri-apps/api/app");
-      const ouvinte = await onBackButtonPress(({ canGoBack }) => this.aoVoltar(canGoBack, () => void exit(0)));
+      const ouvinte = await onBackButtonPress(({ canGoBack }) =>
+        this.aoVoltar(canGoBack, () => {
+          // Se o Tauri recusar a saída, solta o Voltar: o padrão do sistema fecha o app em vez de deixar a pessoa presa.
+          exit(0).catch(() => void ouvinte.unregister());
+        }),
+      );
       return () => {
         this.esconder();
         void ouvinte.unregister();
