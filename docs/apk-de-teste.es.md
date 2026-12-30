@@ -6,7 +6,7 @@
 
 ## Para quien va a probar
 
-La app es **independiente y no oficial** (no tiene vínculo con la Congregación Cristiana en Brasil) y está en **prueba cerrada**: todavía puede fallar. Para instalarla:
+La app es **independiente y no oficial** (no tiene vínculo con la Congregación Cristiana en Brasil) y ya está en Google Play; este APK es para probar fuera de la tienda, y todavía puede fallar. Para instalarla:
 
 1. **Instale el APK** como en [`android.es.md`](android.es.md) (descargue el `.apk` más nuevo de Releases, por ejemplo `bibliotecamusical-1.3.6.apk`, permita la instalación desde fuera de la tienda y **actualice encima, sin desinstalar**).
 2. **Antes de desinstalar, por cualquier motivo,** recuerde que eso borra las grabaciones guardadas y los paquetes descargados (la app no hace copia de seguridad de las grabaciones): comparta antes, con el botón **Compartir** del Grabador, las que quiera conservar.

@@ -2,7 +2,7 @@
 
 # How to contribute
 
-Thank you for wanting to help. The project is small, in Portuguese, and in **closed testing** with musicians (version 0.3.x). Before opening a *pull request*, read the [`README.en.md`](README.en.md) (what the app is) and its "Development" section (how to run it). The documents under `docs/` are in Portuguese.
+Thank you for wanting to help. The project is small, in Portuguese, and the app is already on **Google Play** (version 1.x). Before opening a *pull request*, read the [`README.en.md`](README.en.md) (what the app is) and its "Development" section (how to run it). The documents under `docs/` are in Portuguese.
 
 ## Golden rule: no hymnal content in Git
 

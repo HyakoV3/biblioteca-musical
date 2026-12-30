@@ -6,7 +6,7 @@
 
 ## For testers
 
-The app is **independent and unofficial** (it has no connection with the Christian Congregation in Brazil) and is in **closed testing**: it can still make mistakes. To install it:
+The app is **independent and unofficial** (it has no connection with the Christian Congregation in Brazil) and is already on Google Play; this APK is for testing outside the store, and it can still make mistakes. To install it:
 
 1. **Install the APK** as in [`android.en.md`](android.en.md) (download the newest `.apk` from Releases, for example `bibliotecamusical-1.3.6.apk`, allow installation from outside the store and **update over the top, without uninstalling**).
 2. **Before uninstalling for any reason,** remember that it deletes the saved recordings and the downloaded packages (the app does not back up recordings): first share, with the Recorder's **Share** button, the ones you want to keep.

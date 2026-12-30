@@ -17,4 +17,4 @@ Do not open a public *issue* with details of a security flaw. Use **Security, Re
 
 ## Versions
 
-The project is under development (0.x) and there is no store release. Security fixes go into `main`.
+The project is under development (1.x) and the app is on Google Play. Security fixes go into `main`.

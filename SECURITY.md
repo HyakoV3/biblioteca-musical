@@ -26,4 +26,4 @@ sem descrever a falha.
 
 ## Versões
 
-O projeto está em desenvolvimento (0.x) e não há versão publicada em loja. Correções de segurança entram na `main`.
+O projeto está em desenvolvimento (1.x) e o app está na Google Play. Correções de segurança entram na `main`.

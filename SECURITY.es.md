@@ -17,4 +17,4 @@ No abra una *issue* pública con detalles de una falla de seguridad. Use **Secur
 
 ## Versiones
 
-El proyecto está en desarrollo (0.x) y no hay versión publicada en una tienda. Las correcciones de seguridad entran en `main`.
+El proyecto está en desarrollo (1.x) y la app está en Google Play. Las correcciones de seguridad entran en `main`.
