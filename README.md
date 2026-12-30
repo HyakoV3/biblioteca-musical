@@ -10,7 +10,7 @@ O alvo principal é o **Android**; o desktop funciona para desenvolver.
 > **Aviso:** projeto **não oficial**, sem vínculo com a Congregação Cristã no Brasil. O app não é vendido e não pode
 > ser usado para vender conteúdo.
 
-**Estado:** em desenvolvimento ativo e disponível na [Google Play](https://play.google.com/store/apps/details?id=app.bibliotecamusical) (o site é [bibliotecamusical.app](https://bibliotecamusical.app)). A versão da loja pode ficar um passo atrás da mais recente aqui no GitHub (versão 1.3.6); veja as [versões](https://github.com/HyakoV3/biblioteca-musical/releases). Quer ajudar? Veja o [`CONTRIBUTING.md`](CONTRIBUTING.md); falhas de segurança, o [`SECURITY.md`](SECURITY.md).
+**Estado:** em desenvolvimento ativo e disponível na [Google Play](https://play.google.com/store/apps/details?id=app.bibliotecamusical) (o site é [bibliotecamusical.app](https://bibliotecamusical.app)). A versão da loja pode ficar um passo atrás da mais recente aqui no GitHub (versão 1.4.0); veja as [versões](https://github.com/HyakoV3/biblioteca-musical/releases). Quer ajudar? Veja o [`CONTRIBUTING.md`](CONTRIBUTING.md); falhas de segurança, o [`SECURITY.md`](SECURITY.md).
 
 ## Sobre o conteúdo
 
