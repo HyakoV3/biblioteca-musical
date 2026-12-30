@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.4.0] (2026-12-30)
+
+### Mudanças
+
+#### Novidades
+
+* voltar volta uma tela e, na Biblioteca, dois toques para sair (#802)
+
+#### Documentação
+
+* README, SECURITY e CONTRIBUTING dizem que o app está na Google Play (3 idiomas) (#801)
+
+<!-- tezcat: bibliotecamusical v1.4.0 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 783/783 classe(s) aprovada(s).
+
 ## [1.3.6] (2026-12-24)
 
 ### Mudanças
