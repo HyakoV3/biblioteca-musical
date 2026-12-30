@@ -2,13 +2,13 @@
 
 # Download and install on Android
 
-The app is **independent and unofficial** and is in **closed testing**. Android is the project's main target.
+The app is **independent and unofficial** and is on **Google Play**. Android is the project's main target.
 
 ## With a program (store)
 
-**Google Play.** The app is in closed testing on the Play Console, open only to invited testers; there is no public store page yet.
+**Google Play.** The app has a public store page and can be installed from there.
 
-Store link: will be added as soon as the app is released.
+Store link: <https://play.google.com/store/apps/details?id=app.bibliotecamusical>.
 
 ## Without a program (straight from GitHub)
 

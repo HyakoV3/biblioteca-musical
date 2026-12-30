@@ -2,13 +2,13 @@
 
 # Descargar e instalar en Android
 
-La app es **independiente y no oficial** y está en **prueba cerrada**. Android es el objetivo principal del proyecto.
+La app es **independiente y no oficial** y está en **Google Play**. Android es el objetivo principal del proyecto.
 
 ## Con un programa (tienda)
 
-**Google Play.** La app está en prueba cerrada en la Play Console, abierta solo a testers invitados; todavía no hay página pública en la tienda.
+**Google Play.** La app tiene página pública en la tienda y se puede instalar desde allí.
 
-Enlace de la tienda: se añadirá en cuanto se lance la app.
+Enlace de la tienda: <https://play.google.com/store/apps/details?id=app.bibliotecamusical>.
 
 ## Sin programa (directo desde GitHub)
 
