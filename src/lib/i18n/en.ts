@@ -977,5 +977,6 @@ export const en: Dicionario = {
   "vez.tudo_pausar_nome": "Pause the whole hymn",
   "vez.tudo_continuar": "Resume",
   "vez.tudo_continuar_nome": "Resume the whole hymn",
+  "voltar.sair_aviso": "Press back again to exit",
   "vez.grupo": "Play only one part",
 };

@@ -977,5 +977,6 @@ export const es: Dicionario = {
   "vez.tudo_pausar_nome": "Pausar el himno completo",
   "vez.tudo_continuar": "Continuar",
   "vez.tudo_continuar_nome": "Continuar el himno completo",
+  "voltar.sair_aviso": "Pulsa atrás otra vez para salir",
   "vez.grupo": "Reproducir solo una parte",
 };
