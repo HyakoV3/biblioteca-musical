@@ -2,7 +2,7 @@
 
 # Como contribuir
 
-Obrigado por querer ajudar. O projeto é pequeno, em português, e está em **teste fechado** com músicos (versão 0.3.x). Antes de abrir uma
+Obrigado por querer ajudar. O projeto é pequeno, em português, e o app já está na **Google Play** (versão 1.x). Antes de abrir uma
 *pull request*, leia o [`README.md`](README.md) (o que o app é) e a seção "Desenvolvimento" dele (como rodar).
 
 ## Regra de ouro: nada de hinário no Git
