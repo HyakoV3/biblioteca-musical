@@ -4,8 +4,8 @@
   import { i18n } from "./i18n/index.svelte";
   import { escolherSilencio, estadoDoSilencio, pedirAcessoAoSilencio } from "./silencio";
 
-  // "Silenciar o celular enquanto grava": só no Android, onde a ponte existe. O acesso é concedido fora do app, então o estado é relido na volta.
-  let { ocupado }: { ocupado: boolean } = $props();
+  // "Silenciar o celular enquanto grava" (em Ajustes → Gravação): só no Android, onde a ponte existe. O acesso é concedido fora do app, então o estado é relido na volta.
+  let { ocupado = false }: { ocupado?: boolean } = $props();
   let estado = $state(estadoDoSilencio());
   let semTela = $state(false);
   const reler = () => (estado = estadoDoSilencio());

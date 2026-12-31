@@ -16,6 +16,9 @@ class PonteSilencio(private val atividade: MainActivity) {
     fun ligado(): Boolean = Silencio.ligado(atividade)
 
     @JavascriptInterface
+    fun perguntado(): Boolean = Silencio.perguntado(atividade)
+
+    @JavascriptInterface
     fun definir(ligar: Boolean) = Silencio.definir(atividade, ligar)
 
     @JavascriptInterface

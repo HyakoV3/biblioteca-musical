@@ -4,7 +4,8 @@
   import Icone from "./Icone.svelte";
   import ItemGravacao from "./ItemGravacao.svelte";
   import RuidoGravador from "./RuidoGravador.svelte";
-  import SilencioOpcao from "./SilencioOpcao.svelte";
+  import PerguntaDoSilencio from "./PerguntaDoSilencio.svelte";
+  import { precisaPerguntarSobreOSilencio } from "./silencio";
   import FiltrosGravacoes from "./FiltrosGravacoes.svelte";
   import BarraDeLote from "./BarraDeLote.svelte";
   import GravacaoNaoGuardada from "./GravacaoNaoGuardada.svelte";
@@ -31,10 +32,8 @@
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   // O ciclo de vida da gravação mora em `gravacaoEmCurso.svelte.ts` (ele segue vivo mesmo sem esta tela); aqui só se mostra o estado dele.
   const gravando = $derived(emCurso.gravando);
-  const decorrido = $derived(emCurso.decorrido);
-  const nivel = $derived(emCurso.nivel);
-  const ouviu = $derived(emCurso.ouviu);
-  const semSom = $derived(emCurso.semSom);
+  const decorrido = $derived(emCurso.decorrido), nivel = $derived(emCurso.nivel);
+  const ouviu = $derived(emCurso.ouviu), semSom = $derived(emCurso.semSom);
   // "Reduzir ruído" (I-29): desligado, o filtro do Android ou uma rede neural (RNNoise, GTCRN); desligado por padrão e lembrado. Vale na PRÓXIMA gravação (o microfone é aberto com ele).
   let filtro = $state<FiltroDeRuido>(lerFiltroDeRuido());
   /** O filtro escolhido não pôde ser ligado na última gravação e ela foi feita sem filtro: a tela avisa. */
@@ -62,6 +61,9 @@
   const linhas = $derived(montarLinhas(fixadas, grupos));
   const consultaAtiva = $derived(consulta.filtro !== "todas" || consulta.busca.trim() !== "");
   const rotulo = (g: Grupo) => rotuloDoGrupo(g, { hoje: t("gravador.grupo_hoje"), ontem: t("gravador.grupo_ontem"), semana: t("gravador.grupo_semana"), idioma: i18n.idioma });
+
+  let perguntando = $state(false); // a pergunta da primeira gravação (silenciar o celular enquanto grava) está aberta
+  const tocarEmGravar = () => (!emCurso.gravando && precisaPerguntarSobreOSilencio() ? void (perguntando = true) : alternar()); // só a primeira vez pergunta; a resposta decide se começa já
 
   /** Começar ou parar: o ciclo de vida da gravação mora em `emCurso`; aqui se limpa a tela antes de começar e se mostra o que ele conta. */
   async function alternar() {
@@ -149,7 +151,7 @@
 <svelte:window onkeydown={lista.lote.aoTeclar} />
 
 <div class="gravador">
-  <button id="gravar" class="botao primario grande" data-ativo={gravando} data-nivel={nivel.toFixed(2)} onclick={alternar}>
+  <button id="gravar" class="botao primario grande" data-ativo={gravando} data-nivel={nivel.toFixed(2)} onclick={tocarEmGravar}>
     <!-- O medidor: uma barra atrás do texto que cresce da esquerda para a direita com o som que entra no microfone (só a largura muda, sem animação,
          então já respeita "reduzir movimento"). Decorativa: o leitor de tela é avisado só de que o som chegou ou de que não há som. -->
     {#if gravando}<span class="nivel" aria-hidden="true" style:width={`${nivel * 100}%`}></span>{/if}
@@ -163,7 +165,7 @@
   </button>
 
   <RuidoGravador {filtro} {gravando} aoEscolher={escolherRuido} />
-  <SilencioOpcao ocupado={gravando} />
+  {#if perguntando}<PerguntaDoSilencio aoResponder={(comecar) => { perguntando = false; if (comecar) void alternar(); }} />{/if}
   {#if filtroFalhou}<Aviso tipo="info">{t("gravador.erro_filtro", { filtro: t(`gravador.ruido_tec_${filtroFalhou}`) })}</Aviso>{/if}
 
   {#if erro}<Aviso tipo="erro">{t(textoDoErroDeGravar[erro])}</Aviso>{/if}
