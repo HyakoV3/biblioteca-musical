@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.5.0] (2026-12-30)
+
+### Mudanças
+
+#### Novidades
+
+* silencia o celular enquanto grava e restaura ao parar (#805)
+
+#### Correções
+
+* rodapé Fonte com várias coleções mostra o total (#804)
+
+<!-- tezcat: bibliotecamusical v1.5.0 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 789/789 classe(s) aprovada(s).
+
 ## [1.4.0] (2026-12-30)
 
 ### Mudanças
