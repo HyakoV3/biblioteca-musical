@@ -1278,6 +1278,33 @@ Regras primárias de todos os subreddits (Reddit bloqueado), cadastro aberto de 
 
 ---
 
+## I-75 — Contribuir com músicas (transcrições enviadas por issue, viram pacote)
+
+- **Status:** **anotada** (modelo de issue e regra no CONTRIBUTING criados junto).
+- **Origem:** pedido do responsável em 2026-12-31 ("na contribuição de código também possa ser criando as músicas [no LilyPond, MuseScore etc.] e enviado uma issue com o link para que seja importado e criado pacote").
+- **Prioridade:** a definir.
+
+### O problema
+Preparar música de domínio público, com fonte e prova, é trabalho manual do responsável e é o gargalo do acervo (hoje 5 hinos do Mutopia no exemplo). Quem sabe transcrever poderia ajudar, mas não há caminho combinado.
+
+### O que se deseja
+Qualquer pessoa transcreve (LilyPond, MuseScore, etc.) e abre uma issue pelo modelo **Sugerir uma música**, com o arquivo, a fonte e a licença. O responsável importa pelo gerador do repositório de pacotes e o crédito vai para Ajustes → Créditos e licenças, como o Mutopia hoje.
+
+### Perguntas em aberto
+- O gerador já lê `.ly`; falta confirmar `.mxl`/`.musicxml` e o `.mscz` (exportar do MuseScore para MusicXML basta?).
+- Onde guardar o arquivo enviado (fica só na issue; o repositório do app não recebe hinário) e como registrar a procedência no repositório de pacotes.
+- Quem revisa as notas (o `.mid` de comparação, como nas 5 peças) e com que prazo.
+- Rótulo `musica` ainda não existe no repositório.
+
+### Impacto técnico (hipóteses)
+Nenhum no app. Modelo de issue, texto no CONTRIBUTING e, no repositório de pacotes, um passo de importação a partir de MusicXML.
+
+### Critérios de aceitação (propostos)
+- Issue de música só com arquivo, fonte e licença declarada; sem arranjo de terceiros com copyright.
+- Cada música importada tem procedência e licença registradas e crédito no app.
+
+---
+
 ## Modelo para novas ideias
 
 ```markdown

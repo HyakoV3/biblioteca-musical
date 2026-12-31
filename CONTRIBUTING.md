@@ -87,6 +87,16 @@ mais que um grande. Sem atribuição automática de ferramentas nos commits e na
 
 **Responsável e etiqueta:** toda PR tem um *assignee* (quem a abriu) e uma etiqueta pelo tipo da mudança: `fix` é `bug`; funcionalidade nova é `feature`; melhoria de algo que já existe é `enhancement`; `chore`, `ci`, `build`, `refactor`, `test` e `perf` são `chore`; `docs` é `documentation` (e `accessibility` quando couber). O modelo da PR (`.github/PULL_REQUEST_TEMPLATE.md`) traz a lista de conferência.
 
+## Contribuir com músicas
+
+Além de código, dá para sugerir **música de domínio público** (ou transcrição sua, que você libera como domínio público ou CC0) para virar pacote. Transcreva no LilyPond, no MuseScore ou em outro editor e abra uma *issue* pelo modelo **Sugerir uma música**, com:
+
+- o **arquivo** anexado (`.ly`, `.mxl`/`.musicxml` ou `.mscz`): só o link não dá para importar;
+- o **link da fonte** e a **licença da edição**, como a página da fonte a declara;
+- o título e o compositor, com o ano de morte (e o do letrista, se houver letra).
+
+Não são aceitos arranjos de terceiros com copyright (o MuseScore.com tem muitos), capturas de tela nem PDFs escaneados. A revisão é voluntária: o responsável confere as notas e a licença, importa pelo gerador do [repositório de pacotes](https://github.com/HyakoV3/biblioteca-musical-pacotes) e credita a fonte em **Ajustes → Créditos e licenças**. O arquivo anexado fica só na *issue*: **não o coloque no Git** (veja a regra de ouro acima).
+
 ## Relatar problemas
 
 Bug ou ideia: abra uma *issue* descrevendo o que você esperava e o que aconteceu (versão e commit aparecem em **Ajustes**, no cartão **Versão e estado**, que também copia o estado do app para colar no relato). **Falha de
