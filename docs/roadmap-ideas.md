@@ -1315,7 +1315,9 @@ O texto de `/about/rules` de todos os subreddits; se o r/opensource mudou algo e
 
 Postado à mão pelo responsável (a extensão do Chrome bloqueia o reddit.com, então nada foi postado por Claude). Links com `utm_source` por destino.
 
-**Já postado (2026-12-31):** r/foss, r/fossdroid e r/SideProject, o mesmo texto-base em inglês (app gratuito, MIT, sem anúncios nem rastreadores, offline; 5 hinos de domínio público de exemplo; pede feedback). Respostas e resultados: ainda não anotados.
+**Já postado (2026-12-31):** r/foss, r/fossdroid e r/SideProject, o mesmo texto-base em inglês (app gratuito, MIT, sem anúncios nem rastreadores, offline; 5 hinos de domínio público de exemplo; pede feedback). O r/fossdroid pediu, por mensagem automática, uma explicação do porquê o post cabia (10 minutos para responder) e depois **removeu o post** e sugeriu r/droidappshowcase e r/flossdroid (motivo exato não visto). Outras respostas e resultados: ainda não anotados.
+
+**Também postado (2026-12-31):** r/flossdroid, com texto novo, **sem link da Play Store (regra 6 da comunidade)**: só GitHub (código e releases) e o site com `utm_source=reddit_flossdroid`; flair obrigatória, escolhida **sharing**. Falta o r/droidappshowcase (vitrine de apps; atrai menos o público FOSS), para outro dia.
 
 **r/alphaandbetausers:** a página não abriu para o responsável (não existe, foi banida ou é privada); saiu do plano.
 
