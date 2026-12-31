@@ -6,7 +6,7 @@ A free, open-source app for musicians in training: study hymns by listening to e
 
 > **Notice:** **unofficial** project, with no connection to the Christian Congregation in Brazil (Congregação Cristã no Brasil). The app is not sold and cannot be used to sell content.
 
-**Status:** under active development and available on [Google Play](https://play.google.com/store/apps/details?id=app.bibliotecamusical) (the website is [bibliotecamusical.app](https://bibliotecamusical.app)). The store version may be a step behind the latest one here on GitHub (version 1.4.0); see the [releases](https://github.com/HyakoV3/biblioteca-musical/releases). Want to help? See [`CONTRIBUTING.en.md`](CONTRIBUTING.en.md); for security flaws, [`SECURITY.en.md`](SECURITY.en.md).
+**Status:** under active development and available on [Google Play](https://play.google.com/store/apps/details?id=app.bibliotecamusical) (the website is [bibliotecamusical.app](https://bibliotecamusical.app)). The store version may be a step behind the latest one here on GitHub (version 1.5.0); see the [releases](https://github.com/HyakoV3/biblioteca-musical/releases). Want to help? See [`CONTRIBUTING.en.md`](CONTRIBUTING.en.md); for security flaws, [`SECURITY.en.md`](SECURITY.en.md).
 
 > The in-depth documents under `docs/` are written in Portuguese, the project's working language. The files linked below point to them.
 
