@@ -1,0 +1,46 @@
+name: Sugerir uma música
+description: Uma música de domínio público (ou sua, liberada por você) para virar pacote.
+title: "música: "
+labels: ["musica"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Só entra música de **domínio público** ou **transcrição sua, liberada por você como domínio público ou CC0**. Partitura de outra pessoa (inclusive no MuseScore.com) quase sempre tem copyright do arranjador: o link sozinho não basta. Quem revisa é voluntário e a fila pode demorar.
+  - type: input
+    id: titulo
+    attributes:
+      label: Título e compositor
+      description: Com o ano de morte do compositor (e do letrista, se houver letra), para conferir o domínio público.
+    validations:
+      required: true
+  - type: input
+    id: fonte
+    attributes:
+      label: Link da fonte
+      description: Onde a edição está (Mutopia, CPDL, IMSLP, MuseScore, sua página...). É a procedência, não o que será importado.
+    validations:
+      required: true
+  - type: input
+    id: licenca
+    attributes:
+      label: Licença da edição
+      description: O que a página da fonte diz (por exemplo "Public Domain", "CC0"). Se a edição é sua, escreva "minha, CC0".
+    validations:
+      required: true
+  - type: textarea
+    id: arquivo
+    attributes:
+      label: Arquivo
+      description: Anexe o arquivo (.ly do LilyPond, .mxl ou .musicxml, ou .mscz do MuseScore). Só o link não dá para importar.
+    validations:
+      required: true
+  - type: checkboxes
+    id: declaracao
+    attributes:
+      label: Declaração
+      options:
+        - label: A música e a edição são de domínio público, ou a transcrição é minha e eu a libero como domínio público ou CC0.
+          required: true
+        - label: Não é cópia de partitura com copyright (arranjo de terceiros, captura de tela ou PDF escaneado).
+          required: true
