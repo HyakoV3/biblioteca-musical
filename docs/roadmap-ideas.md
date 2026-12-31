@@ -1173,7 +1173,7 @@ O app está na Play (1.3.0, ficha e vídeos atualizados em 2026-12-21) com pouco
 ### Pré-requisitos e riscos (ler antes de divulgar)
 1. **Direitos do hinário completo.** `licencas-de-terceiros.md` registra a autorização do transcritor (2026-11-26) para o hinário e as partituras gerados das transcrições dele; a declaração de 2026-12-02 (direitos "resolvidos", 7 tons) **não está registrada** no documento, e a autorização do transcritor não cobre letras, músicas e edição, que têm titulares próprios (I-72, pergunta 7, advogado, ainda aberta). Risco prático: reclamação de titular ao Google (a conta toda pode sofrer), mais que ação judicial. O aviso "não oficial" não corrige infração. Sugestão: registrar a declaração e a confirmação dos 7 tons em `licencas-de-terceiros.md` antes de divulgação ampla do hinário.
 2. **Não citar a CCB nem "Hinário 5"** em post, título, vídeo ou palavra-chave; o nome só aparece no aviso de que o app não é oficial. Não postar em canais oficiais da instituição.
-3. **Tela de primeiro uso oferece "Baixar tudo".** Mesmo divulgando só as ferramentas, o usuário chega ao hinário completo em um toque. Decisão de produto do responsável: se a divulgação for ampla, considerar tirar a oferta da tela de primeiro uso e deixar o download em Ajustes até a prova de direitos fechar.
+3. **(Atualizado em 2026-12-31: o "Baixar tudo" já saiu, ver a revisão ao fim.) Tela de primeiro uso oferece "Baixar tudo".** Mesmo divulgando só as ferramentas, o usuário chega ao hinário completo em um toque. Decisão de produto do responsável: se a divulgação for ampla, considerar tirar a oferta da tela de primeiro uso e deixar o download em Ajustes até a prova de direitos fechar.
 4. **Transparência sobre IA.** Há commits com `Co-Authored-By: Claude` e o workflow de revisão com IA é público. Se alguém perguntar, responder com franqueza. Escrever os posts com voz própria, sem texto gerado em comunidades que proíbem.
 5. **Capturas e vídeos** usam só o pacote de exemplo (5 hinos de domínio público): manter assim.
 
@@ -1207,7 +1207,7 @@ O app está na Play (1.3.0, ficha e vídeos atualizados em 2026-12-21) com pouco
 - **F-Droid: a partir de ~2027-05-14.** A política não menciona IA (há propostas abertas #641 e #699 no GitLab do F-Droid que podem criar uma anti-feature), mas exige "actively developed for at least 6 months in public" (o primeiro commit é de 2026-11-14; há exceções, como "proven users"; consultar team@f-droid.org). Tecnicamente viável: sem dependências do Google/Firebase, androidx e Material apenas; Tauri 2 já tem receitas no fdroiddata; download de dados verificados por SHA-256 não é executável; possível anti-feature NonFreeAssets se as licenças de hinos/partituras baixados não forem livres. Assinatura: quem instalou pela Play (Play App Signing, chave do Google) não atualiza pelo F-Droid; quem instalou o APK do GitHub atualiza (builds reproduzíveis permitem publicar com a assinatura própria; Tauri/Vite podem não ser determinísticos). Esforço estimado (chute): 16 a 35 h.
 - **Pasta `fastlane/metadata/android/<pt-BR|en-US|es-419>/`** (título, `short_description.txt` até 80, `full_description.txt`, ícone, capturas, `changelogs/<versionCode>.txt` até 500): não existe; os textos estão em `docs/ficha-da-loja.md`. 2 a 3 h; serve ao F-Droid e a futuras vitrines. Tags `vX.Y.Z`, versionCode legível, remap de caminhos no build.
 - **Play Console (1 a 2 h, de graça):** fichas personalizadas (`&listing=<parâmetro>`, até 50) e links com UTM; experimentos de ficha só com volume (resultado inconclusivo com poucos usuários).
-- **awesome-tauri** (tauri-apps/awesome-tauri; tem seção de apps; não exige F-Droid): melhor lista para o app (regras de contribuição não lidas). Listas de apps FOSS Android (ex.: offa/android-foss) pedem 6 meses e link do F-Droid/Izzy: depois.
+- **awesome-tauri** (**ERRO corrigido em 2026-12-31: não serve; o `contributing.md` diz "Application submissions are not accepted anymore!" e o README não tem seção de apps**; texto antigo: "tem seção de apps; melhor lista para o app"). Listas de apps FOSS Android (ex.: offa/android-foss) pedem 6 meses e link do F-Droid/Izzy: depois.
 - **AlternativeTo:** conta verificada e "Suggest new application"; fila longa; recusa apps de nicho em zona cinzenta; listar como alternativa a apps de hinário, afinador e metrônomo; não pagar a revisão prioritária antes de saber se aceita.
 - **Hymnary.org:** mensagem curta e neutra ao contato, sem pedir promoção. **ChoralNet:** exige conta; só se houver categoria de ferramentas.
 - **Baixa prioridade / evitar:** Show HN (precisa ser testável sem baixar pacotes), Product Hunt (público de startups), APKPure/Uptodown (perda de controle da distribuição), SourceForge, fóruns de piano, servidores genéricos de Discord.
@@ -1275,6 +1275,57 @@ Regras primárias de todos os subreddits (Reddit bloqueado), cadastro aberto de 
 **Recomendação da 2ª rodada (terceira via):** divulgar já, em pequeno e para o público certo, enquanto o conteúdo de domínio público cresce, **sem divulgar o hinário completo** nem anunciar "hinário CCB". Com 5+ downloads, qualquer divulgação gera o sinal de retenção que falta. Cuidado com a nota: uma divulgação ampla com 5 hinos pode gerar avaliações ruins ("só 5 hinos"); começar por grupos pequenos (30 a 50 pessoas conhecidas: regentes, corais, professores) e pedir avaliação só de quem ficou. Roteiro: semana 1, mudar título e descrição e trocar o primeiro contato pelo roteiro de 60 segundos; semana 2, divulgação pequena com formulário de feedback (sem rastreadores); semanas 2 a 4 em paralelo, o primeiro pacote de domínio público (Natal e, depois, Hino Nacional em uníssono); semana 3, se a retenção do dia 7 for razoável, comunidades de coral e música e uma versão em en e es do texto da loja; semana 4, decidir com os números (se o uso gira em torno de afinador e metrônomo, investir nessa descrição; se em torno dos hinos, priorizar pacotes). Metas de partida (hipótese): 100 instalações no mês, retenção D7 acima de 20%, nota média de 4,0 ou mais com pelo menos 10 avaliações. Confirmar com o transcritor os 6 tons para liberar, depois, a divulgação do hinário.
 
 **Não verificado nesta rodada:** volumes de busca reais; o campo "descrição curta" separado dos concorrentes; o efeito real do título com "Hinos" no ranking (hipótese); abertura direta de openhymnal.org, CPDL, IMSLP, Mutopia e PDSA; OpenSong. Nada é parecer jurídico.
+
+---
+
+## Revisão da I-74 (2026-12-31, pesquisa na web por subagente Opus; só leitura, nada postado)
+
+**Limite:** o Reddit bloqueia a leitura automática (403 no site e na API `.json`; a extensão do Chrome também recusa o reddit.com). Nenhuma regra de subreddit foi lida na fonte; o que vem do Reddit sai de notícias, guias de terceiros e trechos de busca (confiança média ou baixa). **O dono deve ler `/about/rules` de cada alvo antes de postar.**
+
+### Correções
+- **awesome-tauri: não serve.** O `.github/contributing.md` diz "Application submissions are not accepted anymore!" e o README não tem seção de apps (https://github.com/tauri-apps/awesome-tauri). Confiança alta.
+- **"Baixar tudo" no primeiro uso: já saiu** (I-71, commits de 21/12; `PrimeiroUso.svelte` diz "nenhum marcado: não há 'Baixar tudo' (I-74)"). O passo 3 ainda sugere baixar o hinário, com um botão por item: a pergunta aberta 1 está em parte resolvida; resta decidir se o hinário deve aparecer nesse passo enquanto os direitos estiverem pendentes.
+- **Versão:** a I-74 fala em Play 1.3.0; hoje é a 1.5.1 (APK de ~17 MB). Downloads atuais não verificados.
+- **r/opensource: o NÃO continua.** A regra também exige "existing community" e 1 ano de conta "with significant Reddit contributions"; "3+ contribuidores" é subjetivo; houve discordância entre moderadores e alternativas (r/TrueOpenSource, r/OpenSourceAIAllowed); estado em dezembro não verificado (https://ppc.land/r-opensource-bans-ai-built-projects-for-its-98-000-weekly-visitors/, https://helpnetsecurity.com/2026/10/26/reddit-r-opensource-ai-ban).
+- **r/fossdroid: de "cuidado" para "pode, com o flair Application Release e a licença MIT no texto"** (só trechos de busca; confiança baixa).
+- **IzzyOnDroid: o NÃO se confirma** ("Vibe-coded apps will be rejected"; LLM em leitura, pesquisa e depuração é aceito, o código deve ser livre dele). O limite de APK é ~30 MB: o APK de 17 MB cabe (https://izzyondroid.org/docs/general/AppInclusionPolicy/).
+- **F-Droid: confirmado** (6 meses em público, exceções para "proven to have some users"; a política não fala de IA; a proposta #699 não proíbe nem rotula; status não verificado). Data ~2027-05-14 confere (https://f-droid.org/docs/Inclusion_Policy/).
+- **Mastodon:** mastodon.social e mastodon.online agora exigem **declarar o uso de IA**; **mastodon.online e floss.social estão com cadastro fechado** (conta nova: mastodon.social, aberto, ou mastodon.com.br, com aprovação); fosstodon segue proibindo promoção comercial (API pública das instâncias; confiança alta).
+- **Bluesky: confirmado** ("Do not post undisclosed commercial content, sponsored material, or advertising"; https://bsky.social/about/support/community-guidelines).
+- **r/SideProject, r/androidapps:** tamanho e regras divergem entre guias; sem fonte primária (confiança baixa). Em r/Android o dev pode postar o próprio app com conta de 3 meses ou mais; r/androiddev manda promoção para a thread semanal.
+- **AlternativeTo:** diretrizes de envio não achadas; desde set/2026 o usuário pode ocultar apps por tag (não afeta este app).
+
+### Subreddits de instrumento (nenhuma regra lida na fonte; nenhum com veredito "pode")
+- **Mais promissores, ainda "cuidado":** r/brass, r/concertband, r/banddirectors, r/trumpet (o tema transposição Sib/Mib/Fá combina).
+- **Mais restritos:** r/violinist (sem autopromoção de contas inativas sem aprovação prévia dos moderadores), r/Clarinet (thread semanal de autopromoção), r/MusicEd (remove quem só posta material próprio).
+- **Sem regra conhecida lida:** r/cello, r/flute, r/oboe, r/euphonium, r/tuba, r/Horn, r/Bassoon, r/Viola, r/saxophone, r/Trombone, r/band, r/marchingband, r/orchestra. Em pt e es não se achou subreddit ativo de instrumento.
+- **Prática:** comentar antes, perguntar aos moderadores se pode postar uma ferramenta gratuita, usar a thread semanal quando houver, focar em "partitura transposta para Sib/Mib/Fá e afinador". **Escolher 2 ou 3 subs, não todos:** o mesmo link em muitos subs pequenos em sequência pode derrubar a conta inteira (confiança baixa a média).
+
+### Riscos novos
+1. **Transparência sobre IA.** O README não declara o uso de IA. Há regras anti-IA em r/opensource, r/golang ("vibe-coded"), r/selfhosted e no Flathub (jun/2026, só envios novos); em comunidades FOSS, descobrirem depois pesa mais do que declarar antes. Fechar a pergunta 5 antes de postar em r/foss e r/fossdroid.
+2. **Verificação de desenvolvedor do Android.** Segundo o relatório (confiança média), vale no Brasil desde 2026-09-30; em aparelhos certificados, instalar o APK de um desenvolvedor não registrado (APK do GitHub ou build do F-Droid assinado com outra chave) exige o fluxo avançado ou adb. Conferir no Android Developer Console se `app.bibliotecamusical` está registrado com todas as chaves de assinatura antes de divulgar o APK fora da Play ao público brasileiro (https://developer.android.com/developer-verification/guides). Como funciona o registro de várias chaves: não verificado.
+3. **Direitos no passo 3 do primeiro uso:** sem "Baixar tudo", o hinário completo continua a um toque; o risco registrado nesta ideia continua igual.
+
+### Não verificado
+O texto de `/about/rules` de todos os subreddits; se o r/opensource mudou algo em dezembro; os tamanhos atuais dos subs; subs de instrumento em pt/es; status das issues #699 e #641 do F-Droid; diretrizes de envio do AlternativeTo; registro do app na verificação de desenvolvedor; contagem atual de downloads na Play.
+
+---
+
+## Registro das postagens (I-74)
+
+Postado à mão pelo responsável (a extensão do Chrome bloqueia o reddit.com, então nada foi postado por Claude). Links com `utm_source` por destino.
+
+**Já postado (2026-12-31):** r/foss, r/fossdroid e r/SideProject, o mesmo texto-base em inglês (app gratuito, MIT, sem anúncios nem rastreadores, offline; 5 hinos de domínio público de exemplo; pede feedback). Respostas e resultados: ainda não anotados.
+
+**r/alphaandbetausers:** a página não abriu para o responsável (não existe, foi banida ou é privada); saiu do plano.
+
+**Por postar, um por dia e com texto próprio (não usar o botão "Repostar"; o mesmo link em vários subs seguidos pode acionar o filtro de spam da conta):**
+1. r/betatests (testadores; texto de pedido de feedback, formato do título conforme as regras).
+2. r/ActuallyOpenSource (ângulo: projeto aberto, MIT, convite a contribuir com código e músicas; seguir a definição OSI).
+3. r/ShowYourApp e r/opensourcez (textos diferentes entre si).
+4. r/Choir por último: autopromoção restrita; só com post de valor, em tom de colega, depois de ler as regras (ou escrever antes aos moderadores).
+- Antes de cada um: ler `/about/rules` na sessão logada; responder aos comentários nas primeiras horas; se perguntarem sobre IA, responder com franqueza.
+- Subs de instrumento (r/brass, r/concertband, r/banddirectors, r/trumpet): só 2 ou 3, com o ângulo "partitura transposta para Sib/Mib/Fá e afinador", comentando antes e perguntando aos moderadores.
 
 ---
 
