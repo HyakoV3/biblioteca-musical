@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Gravar com a tela bloqueada: o mesmo serviço em primeiro plano ganha o tipo microfone (Android 14 em diante exige a permissão do tipo). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Opção "silenciar o celular enquanto grava": Não Perturbe. Só vale se a pessoa conceder o acesso nos ajustes do Android (Silencio.kt). -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <!-- AndroidTV support -->
     <uses-feature android:name="android.software.leanback" android:required="false" />

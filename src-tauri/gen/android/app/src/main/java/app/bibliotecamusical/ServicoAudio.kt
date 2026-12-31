@@ -68,6 +68,7 @@ class ServicoAudio : Service() {
         MidiaDoServico.esquecerProgresso()
         MidiaDoServico.ativo = false
         zerarEstadoDaMidia()
+        Silencio.restaurar(this) // rede de segurança: o serviço morreu (botão Parar, recusa, sistema) sem o JavaScript avisar o fim da gravação
         if (sessaoPreguicosa.isInitialized()) sessao.liberar()
         trava.soltar()
         try {
