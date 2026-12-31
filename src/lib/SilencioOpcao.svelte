@@ -9,14 +9,14 @@
   let estado = $state(estadoDoSilencio());
   let semTela = $state(false);
   const reler = () => (estado = estadoDoSilencio());
-  // A tela de acesso só "não abriu" se a escolha foi guardada (opção ligada); se a ponte falhou, a caixa volta ao que o aparelho tem, sem a mensagem errada.
+  // A tela de acesso só "não abriu" se a escolha foi guardada (opção ligada); se a ponte falhou, o interruptor volta ao que o aparelho tem, sem a mensagem errada.
   // `refeito` recria o interruptor: se a ponte falhou, ele volta ao que o aparelho tem (o Svelte não reescreve o DOM quando o valor guardado não mudou).
   let refeito = $state(0);
   function escolher(ligar: boolean) {
     const abriu = escolherSilencio(ligar);
     reler();
     semTela = !abriu && !!estado?.ligado;
-    refeito++;
+    if (estado?.ligado !== ligar) refeito++; // só recria quando o aparelho diverge da escolha: recriar a cada toque tiraria o foco do teclado e do leitor de tela
   }
 </script>
 
