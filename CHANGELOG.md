@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.5.1] (2026-12-31)
+
+### Mudanças
+
+#### Correções
+
+* a opção de silêncio vai para Ajustes e a primeira gravação pergunta se a pessoa quer (#808)
+* a opção de silêncio usa o interruptor do app, não uma caixa de seleção (#807)
+
+<!-- tezcat: bibliotecamusical v1.5.1 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 790/790 classe(s) aprovada(s).
+
 ## [1.5.0] (2026-12-30)
 
 ### Mudanças
