@@ -4,7 +4,8 @@
   import Icone from "./Icone.svelte";
   import ItemGravacao from "./ItemGravacao.svelte";
   import RuidoGravador from "./RuidoGravador.svelte";
-  import SilencioOpcao from "./SilencioOpcao.svelte";
+  import PerguntaDoSilencio from "./PerguntaDoSilencio.svelte";
+  import { precisaPerguntarSobreOSilencio } from "./silencio";
   import FiltrosGravacoes from "./FiltrosGravacoes.svelte";
   import BarraDeLote from "./BarraDeLote.svelte";
   import GravacaoNaoGuardada from "./GravacaoNaoGuardada.svelte";
@@ -37,6 +38,8 @@
   const semSom = $derived(emCurso.semSom);
   // "Reduzir ruído" (I-29): desligado, o filtro do Android ou uma rede neural (RNNoise, GTCRN); desligado por padrão e lembrado. Vale na PRÓXIMA gravação (o microfone é aberto com ele).
   let filtro = $state<FiltroDeRuido>(lerFiltroDeRuido());
+  /** A pergunta da primeira gravação (silenciar o celular enquanto grava) está aberta. */
+  let perguntando = $state(false);
   /** O filtro escolhido não pôde ser ligado na última gravação e ela foi feita sem filtro: a tela avisa. */
   let filtroFalhou = $state<FiltroDeRuido | null>(null);
   let erro = $state<MotivoDoErro | null>(null);
@@ -66,6 +69,10 @@
   /** Começar ou parar: o ciclo de vida da gravação mora em `emCurso`; aqui se limpa a tela antes de começar e se mostra o que ele conta. */
   async function alternar() {
     if (emCurso.ocupado) return;
+    if (!emCurso.gravando && precisaPerguntarSobreOSilencio()) {
+      perguntando = true; // a primeira vez: pergunta se quer o celular silenciado ao gravar; a resposta decide se a gravação começa já
+      return;
+    }
     if (!emCurso.gravando) {
       erro = null;
       filtroFalhou = null;
@@ -163,7 +170,7 @@
   </button>
 
   <RuidoGravador {filtro} {gravando} aoEscolher={escolherRuido} />
-  <SilencioOpcao ocupado={gravando} />
+  {#if perguntando}<PerguntaDoSilencio aoResponder={(comecar) => { perguntando = false; if (comecar) void alternar(); }} />{/if}
   {#if filtroFalhou}<Aviso tipo="info">{t("gravador.erro_filtro", { filtro: t(`gravador.ruido_tec_${filtroFalhou}`) })}</Aviso>{/if}
 
   {#if erro}<Aviso tipo="erro">{t(textoDoErroDeGravar[erro])}</Aviso>{/if}

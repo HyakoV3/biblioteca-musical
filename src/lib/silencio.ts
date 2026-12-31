@@ -1,13 +1,13 @@
 // Silenciar o celular enquanto o Gravador grava. Quem liga e desliga o Não Perturbe é o Android (`Silencio.kt`, ponte `window.BmSilencio`);
 // fora do Android a ponte não existe e a opção não aparece.
 
-type Ponte = { ligado(): boolean; definir(ligar: boolean): void; permitido(): boolean; pedirAcesso(): boolean };
+type Ponte = { ligado(): boolean; perguntado(): boolean; definir(ligar: boolean): void; permitido(): boolean; pedirAcesso(): boolean };
 
 const ponte = (): Ponte | null => (globalThis as { BmSilencio?: Ponte }).BmSilencio ?? null;
 
-export type EstadoDoSilencio = { ligado: boolean; permitido: boolean };
+export type EstadoDoSilencio = { ligado: boolean; permitido: boolean; perguntado: boolean };
 
-const doAparelho = (p: Ponte): EstadoDoSilencio => ({ ligado: p.ligado(), permitido: p.permitido() });
+const doAparelho = (p: Ponte): EstadoDoSilencio => ({ ligado: p.ligado(), permitido: p.permitido(), perguntado: p.perguntado() });
 
 function ler(p: Ponte): EstadoDoSilencio | null {
   try {
@@ -50,3 +50,6 @@ export function pedirAcessoAoSilencio(): boolean {
   const p = ponte();
   return p ? semFalhar(() => p.pedirAcesso()) : true;
 }
+
+/** Falta perguntar (no primeiro Gravar) se a pessoa quer o silêncio? Só onde a opção existe (Android) e enquanto ela não respondeu nem mexeu na opção. */
+export const precisaPerguntarSobreOSilencio = (): boolean => estadoDoSilencio()?.perguntado === false;

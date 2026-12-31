@@ -19,12 +19,17 @@ object Silencio {
     private const val ARQUIVO = "silencio"
     private const val LIGADO = "ligado"
     private const val APLICADO = "aplicado"
+    private const val PERGUNTADO = "perguntado"
 
     private fun guardado(contexto: Context) = contexto.getSharedPreferences(ARQUIVO, Context.MODE_PRIVATE)
 
     fun ligado(contexto: Context): Boolean = guardado(contexto).getBoolean(LIGADO, false)
 
-    fun definir(contexto: Context, ligar: Boolean) = guardado(contexto).edit().putBoolean(LIGADO, ligar).apply()
+    /** Qualquer escolha explícita (ligar ou desligar) vale como resposta: o app não pergunta de novo. */
+    fun definir(contexto: Context, ligar: Boolean) = guardado(contexto).edit().putBoolean(LIGADO, ligar).putBoolean(PERGUNTADO, true).apply()
+
+    /** A pessoa já respondeu à pergunta da primeira gravação (ou já tinha mexido na opção antes de a pergunta existir). */
+    fun perguntado(contexto: Context): Boolean = guardado(contexto).let { it.getBoolean(PERGUNTADO, false) || it.contains(LIGADO) }
 
     fun permitido(contexto: Context): Boolean = avisos(contexto).isNotificationPolicyAccessGranted
 

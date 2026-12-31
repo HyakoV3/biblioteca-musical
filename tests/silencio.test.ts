@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { escolherSilencio, estadoDoSilencio, pedirAcessoAoSilencio } from "../src/lib/silencio";
+import { escolherSilencio, estadoDoSilencio, pedirAcessoAoSilencio, precisaPerguntarSobreOSilencio } from "../src/lib/silencio";
 
-const ponte = (permitido: boolean) => ({ ligado: vi.fn(() => false), definir: vi.fn(), permitido: vi.fn(() => permitido), pedirAcesso: vi.fn(() => true) });
+const ponte = (permitido: boolean) => ({ ligado: vi.fn(() => false), perguntado: vi.fn(() => false), definir: vi.fn(), permitido: vi.fn(() => permitido), pedirAcesso: vi.fn(() => true) });
 
 describe("silêncio enquanto o Gravador grava", () => {
   afterEach(() => {
@@ -25,9 +25,16 @@ describe("silêncio enquanto o Gravador grava", () => {
     expect(escolherSilencio(true)).toBe(false);
     expect(pedirAcessoAoSilencio()).toBe(false);
   });
+  it("só pergunta no Android e enquanto a pessoa não respondeu", () => {
+    expect(precisaPerguntarSobreOSilencio()).toBe(false);
+    vi.stubGlobal("BmSilencio", ponte(true));
+    expect(precisaPerguntarSobreOSilencio()).toBe(true);
+    vi.stubGlobal("BmSilencio", { ...ponte(true), perguntado: () => true });
+    expect(precisaPerguntarSobreOSilencio()).toBe(false);
+  });
   it("lê o estado da ponte", () => {
     vi.stubGlobal("BmSilencio", ponte(true));
-    expect(estadoDoSilencio()).toEqual({ ligado: false, permitido: true });
+    expect(estadoDoSilencio()).toEqual({ ligado: false, permitido: true, perguntado: false });
   });
   it("avisa quando o aparelho não tem a tela de acesso", () => {
     vi.stubGlobal("BmSilencio", { ...ponte(false), pedirAcesso: () => false });

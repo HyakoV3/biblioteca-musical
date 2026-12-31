@@ -3,6 +3,7 @@
   import LinhaComInfo from "./LinhaComInfo.svelte";
   import { avisoGuardada } from "./avisoGuardada.svelte";
   import Interruptor from "./Interruptor.svelte";
+  import SilencioOpcao from "./SilencioOpcao.svelte";
   import { i18n } from "./i18n/index.svelte";
   import LiberarEspaco from "./LiberarEspaco.svelte";
   import { gravacaoTocando } from "./gravacaoTocando.svelte";
@@ -54,6 +55,7 @@
     <Interruptor ligado={avisoGuardada.ligado} aoMudar={(v) => avisoGuardada.definir(v)} />
   </label>
   <LinhaComInfo curto={t("ajustes.aviso_guardada_ajuda_curto")} completo={t("ajustes.aviso_guardada_ajuda")} id="aviso-guardada-ajuda" />
+  <SilencioOpcao />
   <button class="botao liberar" id="liberar-espaco" bind:this={botao} onclick={abrirLiberar}>{t("gravador.liberar")}</button>
   <LinhaComInfo curto={t("ajustes.liberar_ajuda_curto")} completo={t("ajustes.liberar_ajuda")} id="liberar-ajuda" />
   {#if erroLeitura}<p class="meta" id="liberar-erro" role="alert">{t("ajustes.liberar_erro_leitura")}</p>{/if}
