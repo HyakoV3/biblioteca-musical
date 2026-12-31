@@ -1317,11 +1317,13 @@ Postado à mão pelo responsável (a extensão do Chrome bloqueia o reddit.com, 
 
 **Já postado (2026-12-31):** r/foss, r/fossdroid e r/SideProject, o mesmo texto-base em inglês (app gratuito, MIT, sem anúncios nem rastreadores, offline; 5 hinos de domínio público de exemplo; pede feedback). O r/fossdroid pediu, por mensagem automática, uma explicação do porquê o post cabia (10 minutos para responder) e depois **removeu o post** e sugeriu r/droidappshowcase e r/flossdroid (motivo exato não visto). Outras respostas e resultados: ainda não anotados.
 
-**Também postado (2026-12-31):** r/flossdroid, com texto novo, **sem link da Play Store (regra 6 da comunidade)**: só GitHub (código e releases) e o site com `utm_source=reddit_flossdroid`; flair obrigatória, escolhida **sharing**. Falta o r/droidappshowcase (vitrine de apps; atrai menos o público FOSS), para outro dia.
+**Também postado (2026-12-31):** r/flossdroid, com texto novo, **sem link da Play Store (regra 6 da comunidade)**: só GitHub (código e releases) e o site com `utm_source=reddit_flossdroid`; flair obrigatória, escolhida **sharing**. **O responsável foi banido permanentemente do r/flossdroid** (aviso padrão, sem dizer a regra); em 2026-12-31 ele escreveu uma vez ao moderador perguntando qual regra o post quebrou, com educação, sem resposta até agora. **Não usar outra conta para postar lá** (burlar o ban pode custar a conta inteira). r/fossdroid e r/flossdroid, e o r/droidappshowcase, que veio da mesma lista, saem do plano. A conta do responsável é antiga e tem comentários, então a hipótese de "conta nova" não vale; o motivo é desconhecido.
 
 **r/alphaandbetausers:** a página não abriu para o responsável (não existe, foi banida ou é privada); saiu do plano.
 
-**Por postar, um por dia e com texto próprio (não usar o botão "Repostar"; o mesmo link em vários subs seguidos pode acionar o filtro de spam da conta):**
+**Pausa:** depois de 4 postagens no mesmo dia (2 removidas e 1 ban), parar por alguns dias; o que vier depois, 1 por vez e com ritmo mais lento. Alternativas que não dependem de moderador de Reddit: Mastodon (mastodon.social, declarando uso de IA se for o caso), Bluesky, YouTube Shorts com o vídeo de 59 s e pedir a músicos conhecidos.
+
+**Por postar (quando retomar), um por dia e com texto próprio (não usar o botão "Repostar"; o mesmo link em vários subs seguidos pode acionar o filtro de spam da conta):**
 1. r/betatests (testadores; texto de pedido de feedback, formato do título conforme as regras).
 2. r/ActuallyOpenSource (ângulo: projeto aberto, MIT, convite a contribuir com código e músicas; seguir a definição OSI).
 3. r/ShowYourApp e r/opensourcez (textos diferentes entre si).
