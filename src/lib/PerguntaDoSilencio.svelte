@@ -14,25 +14,30 @@
   function responder(ativar: boolean) {
     if (respondeu) return;
     respondeu = true;
-    escolherSilencio(ativar); // guarda a escolha (e vale como resposta); ao ativar sem acesso, abre a tela do Android
-    const comAcesso = ativar ? (estadoDoSilencio()?.permitido ?? false) : true;
+    const abriu = escolherSilencio(ativar); // guarda a escolha (e vale como resposta); ao ativar sem acesso, abre a tela do Android
+    // Começa a gravar, menos quando a pessoa foi mandada à tela do Android (aberta e sem acesso ainda): se essa tela não abriu, não há para onde voltar.
+    const comecar = !ativar || !abriu || (estadoDoSilencio()?.permitido ?? false);
     dialogo?.close();
-    aoResponder(comAcesso);
+    aoResponder(comecar);
   }
 </script>
 
-<dialog bind:this={dialogo} use:abrir oncancel={(e) => { e.preventDefault(); responder(false); }} class="pergunta-silencio caixa-modal" aria-labelledby="pergunta-silencio-titulo" aria-describedby="pergunta-silencio-texto">
-  <h2 id="pergunta-silencio-titulo">{t("gravador.silenciar_pergunta")}</h2>
-  <p id="pergunta-silencio-texto">{t("gravador.silenciar_ajuda")}</p>
-  <p class="meta">{t("gravador.silenciar_depois")}</p>
-  <div class="botoes">
-    <!-- svelte-ignore a11y_autofocus -->
-    <button class="botao primario" autofocus onclick={() => responder(true)}>{t("gravador.silenciar_ativar")}</button>
-    <button class="botao" onclick={() => responder(false)}>{t("gravador.silenciar_agora_nao")}</button>
+<dialog bind:this={dialogo} use:abrir oncancel={(e) => { e.preventDefault(); responder(false); }} onclick={(e) => { if (e.target === dialogo) responder(false); }} class="pergunta-silencio caixa-modal" aria-labelledby="pergunta-silencio-titulo" aria-describedby="pergunta-silencio-texto">
+  <div class="conteudo">
+    <h2 id="pergunta-silencio-titulo">{t("gravador.silenciar_pergunta")}</h2>
+    <p id="pergunta-silencio-texto">{t("gravador.silenciar_ajuda")}</p>
+    <p class="meta">{t("gravador.silenciar_depois")}</p>
+    <div class="botoes">
+      <!-- svelte-ignore a11y_autofocus -->
+      <button class="botao primario" autofocus onclick={() => responder(true)}>{t("gravador.silenciar_ativar")}</button>
+      <button class="botao" onclick={() => responder(false)}>{t("gravador.silenciar_agora_nao")}</button>
+    </div>
   </div>
 </dialog>
 
 <style>
+  .pergunta-silencio { padding: 0; } /* o respiro fica no `.conteudo`: um toque nele não é um toque no fundo */
+  .conteudo { padding: 1.25rem; }
   .pergunta-silencio h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
   .pergunta-silencio p { margin: 0 0 0.75rem; }
   .botoes { display: grid; gap: var(--espaco); }
