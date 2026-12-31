@@ -1294,7 +1294,6 @@ Qualquer pessoa transcreve (LilyPond, MuseScore, etc.) e abre uma issue pelo mod
 - O gerador já lê `.ly`; falta confirmar `.mxl`/`.musicxml` e o `.mscz` (exportar do MuseScore para MusicXML basta?).
 - Onde guardar o arquivo enviado (fica só na issue; o repositório do app não recebe hinário) e como registrar a procedência no repositório de pacotes.
 - Quem revisa as notas (o `.mid` de comparação, como nas 5 peças) e com que prazo.
-- Rótulo `musica` ainda não existe no repositório.
 
 ### Impacto técnico (hipóteses)
 Nenhum no app. Modelo de issue, texto no CONTRIBUTING e, no repositório de pacotes, um passo de importação a partir de MusicXML.
