@@ -4,6 +4,7 @@
   import Icone from "./Icone.svelte";
   import ItemGravacao from "./ItemGravacao.svelte";
   import RuidoGravador from "./RuidoGravador.svelte";
+  import SilencioOpcao from "./SilencioOpcao.svelte";
   import FiltrosGravacoes from "./FiltrosGravacoes.svelte";
   import BarraDeLote from "./BarraDeLote.svelte";
   import GravacaoNaoGuardada from "./GravacaoNaoGuardada.svelte";
@@ -162,6 +163,7 @@
   </button>
 
   <RuidoGravador {filtro} {gravando} aoEscolher={escolherRuido} />
+  <SilencioOpcao ocupado={gravando} />
   {#if filtroFalhou}<Aviso tipo="info">{t("gravador.erro_filtro", { filtro: t(`gravador.ruido_tec_${filtroFalhou}`) })}</Aviso>{/if}
 
   {#if erro}<Aviso tipo="erro">{t(textoDoErroDeGravar[erro])}</Aviso>{/if}

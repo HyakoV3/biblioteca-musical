@@ -27,6 +27,7 @@ open class PonteDeGravacaoEMetronomo(atividade: MainActivity) : PonteDaMemoria(a
         atividade.runOnUiThread {
             MidiaDoServico.gravando = true
             controle.ligar("")
+            if (MidiaDoServico.gravando) Silencio.aplicar(atividade) // o serviço pode ter recusado e zerado a gravação: aí não há o que silenciar
         }
     }
 
@@ -54,6 +55,7 @@ open class PonteDeGravacaoEMetronomo(atividade: MainActivity) : PonteDaMemoria(a
     fun pararGravacao() {
         atividade.runOnUiThread {
             MidiaDoServico.gravando = false
+            Silencio.restaurar(atividade) // o aparelho volta como estava, mesmo que o serviço fique de pé por um hino ou pelo metrônomo
             controle.desligarSeOcioso()
         }
     }

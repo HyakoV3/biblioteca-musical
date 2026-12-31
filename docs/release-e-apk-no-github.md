@@ -26,7 +26,7 @@ A cada PR ou push o `ci.yml` roda (tipos, testes, e2e, Rust). O release **não**
 3. `git tag -a v0.3.1-rc1 -m "..." && git push origin v0.3.1-rc1` (teste) ou `v0.3.1` (versão). O sufixo **não conta** na conferência: `v0.3.1-rc1` vale quando as versões dos arquivos são `0.3.1`.
 4. O workflow confere a tag × versões, o portão (tipos e testes), compila, roda `apksigner verify` e confere as **permissões** do APK, e publica o release com notas geradas dos commits.
 
-**Permissões:** este app **baixa** os pacotes, então `INTERNET` é esperada. O passo "Reunir, conferir e somar" falha se aparecer qualquer permissão **fora da lista** (`INTERNET`, serviço em primeiro plano de mídia e de microfone, notificações, `WAKE_LOCK`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`), porque um plugin novo pode trazer uma sem ninguém notar. Se uma permissão nova for **intencional**, acrescente-a na lista do workflow na mesma PR.
+**Permissões:** este app **baixa** os pacotes, então `INTERNET` é esperada. O passo "Reunir, conferir e somar" falha se aparecer qualquer permissão **fora da lista** (`INTERNET`, serviço em primeiro plano de mídia e de microfone, notificações, `WAKE_LOCK`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_NOTIFICATION_POLICY` do Não Perturbe do Gravador), porque um plugin novo pode trazer uma sem ninguém notar. Se uma permissão nova for **intencional**, acrescente-a na lista do workflow na mesma PR.
 
 ## Chave e segredos (uma vez, num terminal normal)
 

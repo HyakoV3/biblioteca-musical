@@ -52,6 +52,8 @@ class MainActivity : TauriActivity() {
     webView.addJavascriptInterface(outra, "BmCompartilhar")
     // A ponte do tema: `window.BmTema`, a cor dos ícones das barras do sistema e o fundo da janela.
     webView.addJavascriptInterface(PonteTema(this), "BmTema")
+    // A ponte do silêncio: `window.BmSilencio`, a opção de silenciar o celular enquanto o Gravador grava (Não Perturbe).
+    webView.addJavascriptInterface(PonteSilencio(this), "BmSilencio")
   }
 
   // O WryActivity pausa a WebView em `onPause` (ao ir para segundo plano ou bloquear a tela), e é assim que fica: o app NÃO a religa de imediato. Antes ele chamava `webView.onResume()` aqui

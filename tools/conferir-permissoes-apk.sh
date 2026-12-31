@@ -9,7 +9,7 @@ apk="${1:?uso: conferir-permissoes-apk.sh arquivo.apk}"
 permissoes=$(aapt dump permissions "$apk" | sed -n "s/^uses-permission[-a-z0-9]*: name='\([^']*\)'.*/\1/p") || permissoes=""
 [ -n "$permissoes" ] || { echo "::error::não consegui ler as permissões do APK (o aapt não está no PATH ou falhou)"; exit 1; }
 echo "$permissoes"
-permitidas='android.permission.INTERNET android.permission.FOREGROUND_SERVICE android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK android.permission.FOREGROUND_SERVICE_MICROPHONE android.permission.POST_NOTIFICATIONS android.permission.WAKE_LOCK android.permission.RECORD_AUDIO android.permission.MODIFY_AUDIO_SETTINGS'
+permitidas='android.permission.INTERNET android.permission.FOREGROUND_SERVICE android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK android.permission.FOREGROUND_SERVICE_MICROPHONE android.permission.POST_NOTIFICATIONS android.permission.WAKE_LOCK android.permission.RECORD_AUDIO android.permission.MODIFY_AUDIO_SETTINGS android.permission.ACCESS_NOTIFICATION_POLICY'
 for p in $permissoes; do
   # a permissão própria que o AndroidX acrescenta a todo app (app.bibliotecamusical.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION)
   case "$p" in *.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION) continue ;; esac
