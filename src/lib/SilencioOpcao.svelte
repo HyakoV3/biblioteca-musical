@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Interruptor from "./Interruptor.svelte";
   import LinhaComInfo from "./LinhaComInfo.svelte";
   import { i18n } from "./i18n/index.svelte";
   import { escolherSilencio, estadoDoSilencio, pedirAcessoAoSilencio } from "./silencio";
@@ -8,12 +9,14 @@
   let estado = $state(estadoDoSilencio());
   let semTela = $state(false);
   const reler = () => (estado = estadoDoSilencio());
-  // A tela de acesso só "não abriu" se a escolha foi guardada (opção ligada); se a ponte falhou, a caixa volta ao que o aparelho tem, sem a mensagem errada.
-  function escolher(ligar: boolean, caixa: HTMLInputElement) {
+  // A tela de acesso só "não abriu" se a escolha foi guardada (opção ligada); se a ponte falhou, o interruptor volta ao que o aparelho tem, sem a mensagem errada.
+  // `refeito` recria o interruptor: se a ponte falhou, ele volta ao que o aparelho tem (o Svelte não reescreve o DOM quando o valor guardado não mudou).
+  let refeito = $state(0);
+  function escolher(ligar: boolean) {
     const abriu = escolherSilencio(ligar);
     reler();
     semTela = !abriu && !!estado?.ligado;
-    caixa.checked = estado?.ligado ?? false;
+    if (estado?.ligado !== ligar) refeito++; // só recria quando o aparelho diverge da escolha: recriar a cada toque tiraria o foco do teclado e do leitor de tela
   }
 </script>
 
@@ -21,7 +24,9 @@
 <svelte:document onvisibilitychange={reler} />
 
 {#if estado}
-  <label><input type="checkbox" checked={estado.ligado} disabled={ocupado} aria-describedby="ajuda-gravador-silenciar-curto" onchange={(e) => escolher(e.currentTarget.checked, e.currentTarget)} /> <span>{i18n.t("gravador.silenciar")}</span></label>
+  {#key refeito}
+    <label class="linha"><span>{i18n.t("gravador.silenciar")}</span><Interruptor ligado={estado.ligado} desabilitado={ocupado} descritoPor="ajuda-gravador-silenciar-curto" aoMudar={escolher} /></label>
+  {/key}
   <LinhaComInfo curto={i18n.t("gravador.silenciar_ajuda_curto")} completo={i18n.t("gravador.silenciar_ajuda")} id="ajuda-gravador-silenciar" />
   {#if estado.ligado && !estado.permitido}
     <p class="meta">{i18n.t("gravador.silenciar_sem_acesso")}</p>
@@ -31,7 +36,6 @@
 {/if}
 
 <style>
-  label { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; }
-  input { width: 1.5rem; height: 1.5rem; flex: none; }
+  .linha { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; cursor: pointer; }
   button { justify-self: start; }
 </style>
