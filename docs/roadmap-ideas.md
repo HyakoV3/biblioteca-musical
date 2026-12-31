@@ -1311,6 +1311,24 @@ O texto de `/about/rules` de todos os subreddits; se o r/opensource mudou algo e
 
 ---
 
+## Registro das postagens (I-74)
+
+Postado à mão pelo responsável (a extensão do Chrome bloqueia o reddit.com, então nada foi postado por Claude). Links com `utm_source` por destino.
+
+**Já postado (2026-12-31):** r/foss, r/fossdroid e r/SideProject, o mesmo texto-base em inglês (app gratuito, MIT, sem anúncios nem rastreadores, offline; 5 hinos de domínio público de exemplo; pede feedback). Respostas e resultados: ainda não anotados.
+
+**r/alphaandbetausers:** a página não abriu para o responsável (não existe, foi banida ou é privada); saiu do plano.
+
+**Por postar, um por dia e com texto próprio (não usar o botão "Repostar"; o mesmo link em vários subs seguidos pode acionar o filtro de spam da conta):**
+1. r/betatests (testadores; texto de pedido de feedback, formato do título conforme as regras).
+2. r/ActuallyOpenSource (ângulo: projeto aberto, MIT, convite a contribuir com código e músicas; seguir a definição OSI).
+3. r/ShowYourApp e r/opensourcez (textos diferentes entre si).
+4. r/Choir por último: autopromoção restrita; só com post de valor, em tom de colega, depois de ler as regras (ou escrever antes aos moderadores).
+- Antes de cada um: ler `/about/rules` na sessão logada; responder aos comentários nas primeiras horas; se perguntarem sobre IA, responder com franqueza.
+- Subs de instrumento (r/brass, r/concertband, r/banddirectors, r/trumpet): só 2 ou 3, com o ângulo "partitura transposta para Sib/Mib/Fá e afinador", comentando antes e perguntando aos moderadores.
+
+---
+
 ## I-75 — Contribuir com músicas (transcrições enviadas por issue, viram pacote)
 
 - **Status:** **anotada** (modelo de issue e regra no CONTRIBUTING criados junto).
