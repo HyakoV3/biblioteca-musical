@@ -16,12 +16,9 @@ import android.util.Log
  * arriscar deixar o celular mudo.
  */
 object Silencio {
-    private const val ARQUIVO = "silencio"
     private const val LIGADO = "ligado"
     private const val APLICADO = "aplicado"
     private const val PERGUNTADO = "perguntado"
-
-    private fun guardado(contexto: Context) = contexto.getSharedPreferences(ARQUIVO, Context.MODE_PRIVATE)
 
     fun ligado(contexto: Context): Boolean = guardado(contexto).getBoolean(LIGADO, false)
 
@@ -62,6 +59,8 @@ object Silencio {
         if (!desfazer || filtrar(avisos, NotificationManager.INTERRUPTION_FILTER_ALL)) marcar(contexto, false)
     }
 }
+
+private fun guardado(contexto: Context) = contexto.getSharedPreferences("silencio", Context.MODE_PRIVATE)
 
 private fun avisos(contexto: Context) = contexto.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
