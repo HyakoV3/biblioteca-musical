@@ -275,6 +275,9 @@
     <p class="fonte meta">
       {#if biblioteca.pacote.exemplo}
         {t(ofereceExtras ? "biblioteca.aviso_exemplo_extras" : "biblioteca.aviso_exemplo")} <a href="/ajustes">{t("nav.ajustes")}</a>
+      {:else if acordeao}
+        <!-- O accordion só existe com duas ou mais coleções (pacotes extras instalados): a fonte são todas elas, então só o total (cada cartão já traz o nome e a contagem da sua). -->
+        {t("biblioteca.fontes", { n: colecoes.length, total: i18n.tn("plural.hinos", colecoes.reduce((soma, c) => soma + c.hinos.length, 0)) })}
       {:else}
         {t("biblioteca.fonte", {
           nome: biblioteca.pacote.hinario.hinario.nome,

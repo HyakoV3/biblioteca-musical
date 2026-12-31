@@ -245,6 +245,7 @@ export const es: Dicionario = {
   "colecao.principal": "Himnario 5",
   "colecao.exemplos": "Ejemplos",
   "biblioteca.fonte": "Fuente: {nome} · {total}",
+  "biblioteca.fontes": "Fuentes: {n} colecciones · {total}",
   "biblioteca.aviso_exemplo": "Está viendo un paquete de ejemplo. Descargue el himnario en Ajustes.",
   "biblioteca.aviso_exemplo_extras": "Está viendo un paquete de ejemplo. Descargue el himnario, o paquetes extra de himnos, en Ajustes.",
   "biblioteca.tocando": "Sonando",
