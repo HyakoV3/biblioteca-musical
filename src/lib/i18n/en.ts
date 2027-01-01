@@ -111,7 +111,7 @@ export const en: Dicionario = {
   "voz.desligada": "{voz}, off",
   "voz.frente": "{voz}, up front",
   "voz.baixa": "{voz}, lower",
-  "solo.titulo": "Just my voice",
+  "solo.titulo": "Only my voice",
   "solo.frente": "Highlight",
   "solo.desligado": "Off",
   "solo.sem": "Omit",
