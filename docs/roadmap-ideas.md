@@ -1325,11 +1325,16 @@ Postado à mão pelo responsável (a extensão do Chrome bloqueia o reddit.com, 
 
 **Pausa:** depois de 4 postagens no mesmo dia (2 removidas e 1 ban), parar por alguns dias; o que vier depois, 1 por vez e com ritmo mais lento. Alternativas que não dependem de moderador de Reddit: Mastodon (mastodon.social, declarando uso de IA se for o caso), Bluesky, YouTube Shorts com o vídeo de 59 s e pedir a músicos conhecidos.
 
+**Postado (2027-01-01), retomando depois da pausa, com links limpos (sem UTM):** r/betatests (pedido de feedback) e r/ActuallyOpenSource (projeto MIT aberto a código e a músicas; flair sugerida: Seeking Contributors, a flair é obrigatória no sub). Textos próprios em inglês, sem citar a CCB nem "Hinário 5".
+- **Comentário útil no r/betatests** (conferido em `src/lib/i18n/en.ts`): o player dizia "Just my voice" e o resto do app "Only my voice", e o nome sugere ouvir só a própria parte, quando os modos são "Destacar" (voz na frente) e "Omitir" (voz tirada para cantá-la). Virou a issue #818 (renomeação completa em aberto, nos três idiomas, Play, capturas e vídeos) e o PR #819 (correção mínima: o inglês passa a ser "Only my voice" nos quatro lugares; pt e es já eram consistentes). Teste sugerido pelo comentarista para o primeiro uso: perguntar a uma contralto o que espera ouvir ao tocar no botão, antes de tocar qualquer coisa, e ver se ela acha "Destacar" e "Omitir" sem ajuda.
+- **Mensagem privada de conta de outra rede** (Anoncracy, com link de indicação): propaganda, ignorada; não criar conta nem abrir o link.
+- **Sugestões de repostagem do Reddit descartadas:** r/AndroidAppTesters e r/20AndroidTesters (trocas de testadores para o teste fechado da Play; o app já está em produção, e o segundo oferece testadores pagos); r/foss e r/sideprojects (mesmo público dos posts de 2026-12-31, risco de filtro de spam). O r/alphaandbetausers aparece agora como ativo: tentar de novo só se a página abrir, com texto próprio e dias depois.
+- **Imagens:** capturas prontas em `~/Downloads/BibliotecaMusical-midia/capturas/en/` (1080x1920, só os 5 hinos de domínio público): escuro como principal (`02-letra-karaoke`, `22-ouvir-voz`, `04-afinador`, `01-lista`), no máximo 1 claro (`claro/02-letra-karaoke`) e, se couber, o alto contraste (`19-alto-contraste`). São da 1.3.0: conferir com o app atual (1.5.1). A `01-lista` em inglês tem sobras em português ("melodia atribuída"). O vídeo vertical de ~59 s (`video-vertical/demo-completo-en.mp4`) só onde o sub aceitar vídeo. Reddit não aceita imagem adicionada depois: anexar na hora de postar.
+
 **Por postar (quando retomar), um por dia e com texto próprio (não usar o botão "Repostar"; o mesmo link em vários subs seguidos pode acionar o filtro de spam da conta):**
-1. r/betatests (testadores; texto de pedido de feedback, formato do título conforme as regras).
-2. r/ActuallyOpenSource (ângulo: projeto aberto, MIT, convite a contribuir com código e músicas; seguir a definição OSI).
-3. r/ShowYourApp e r/opensourcez (textos diferentes entre si).
-4. r/Choir por último: autopromoção restrita; só com post de valor, em tom de colega, depois de ler as regras (ou escrever antes aos moderadores).
+1. r/betatests e r/ActuallyOpenSource: já postados em 2027-01-01.
+2. r/opensourcez (2027-01-02, texto curto e técnico) e r/ShowYourApp (2027-01-03, com galeria de capturas; dizer que dá para destacar a própria voz ou tirá-la e cantá-la, não só “tocar as outras”), textos diferentes entre si.
+3. r/Choir por último: autopromoção restrita; só com post de valor, em tom de colega, depois de ler as regras (ou escrever antes aos moderadores).
 - Antes de cada um: ler `/about/rules` na sessão logada; responder aos comentários nas primeiras horas; se perguntarem sobre IA, responder com franqueza.
 - Subs de instrumento (r/brass, r/concertband, r/banddirectors, r/trumpet): só 2 ou 3, com o ângulo "partitura transposta para Sib/Mib/Fá e afinador", comentando antes e perguntando aos moderadores.
 
