@@ -1350,7 +1350,7 @@ async function principal() {
     return {
       nome: g.getAttribute('aria-label'), radios: radios.map((r) => r.parentElement.textContent.trim()), marcado: radios.find((r) => r.checked)?.value,
       botao: b.textContent.trim(), botaoNome: b.getAttribute('aria-label'), realcado: b.classList.contains('primario'), noCartao: !!document.querySelector('#painel-ouvir details.cartao:has(fieldset.modo)'),
-      rotuloVisivel: /Só a minha voz|Just my voice|Solo mi voz/.test(linha.innerText), h2: !!linha.querySelector('h2'),
+      rotuloVisivel: /Só a minha voz|Only my voice|Solo mi voz/.test(linha.innerText), h2: !!linha.querySelector('h2'),
       mesmaLinha: Math.abs(gr.top - br.top) < 2 && Math.abs(gr.bottom - br.bottom) < 2, semSobreposicao: gr.right <= br.left + 1,
       dentro: gr.left >= 0 && br.right <= window.innerWidth + 1, alvoMin: Math.round(Math.min(...alvos.map((a) => a.height))), larguraBotao: Math.round(br.width),
       semRolagemLateral: document.documentElement.scrollWidth <= window.innerWidth,
