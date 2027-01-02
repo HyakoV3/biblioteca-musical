@@ -1,0 +1,8 @@
+<resources>
+    <!-- API 29 em diante: sem as películas de contraste do Android (o fundo do app aparece até a borda atrás da navegação de 3 botões e da barra de status). -->
+    <style name="TemaV29" parent="TemaV27">
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+    </style>
+    <style name="Theme.bibliotecamusical" parent="TemaV29" />
+</resources>

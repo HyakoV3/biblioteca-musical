@@ -1,0 +1,7 @@
+<resources>
+    <!-- API 27 a 29: a tela ocupa também a faixa do recorte da câmera (retrato e paisagem); a página cuida dos recuos com env(safe-area-inset-*). -->
+    <style name="TemaV27" parent="Base.Theme.bibliotecamusical">
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+    <style name="Theme.bibliotecamusical" parent="TemaV27" />
+</resources>

@@ -1,6 +1,16 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.bibliotecamusical" parent="Theme.Material3.DayNight.NoActionBar">
+<resources>
+    <!--
+      Tema do app. De ponta a ponta (barras do sistema transparentes, o app pinta por baixo) pelo TEMA e pela `MainActivity`, e não pelo `enableEdgeToEdge` do androidx.activity,
+      que chamava `Window.setStatusBarColor`, `setNavigationBarColor` e o modo de recorte `SHORT_EDGES`, descontinuados no Android 15 (recomendação da Play Console sobre a 1.5.1).
+      Os atributos `android:statusBarColor` e `android:navigationBarColor` daqui também constam como descontinuados no `R.attr`: valem até o Android 14 e o Android 15+ os ignora
+      (já exibe de ponta a ponta por padrão, targetSdk 35+); não são chamadas de API e não entram no bytecode que a Play analisa.
+      A cor da janela vem de `fundo_janela` (claro em `values`, escuro em `values-night`). O recorte da câmera e a película de contraste ficam em `values-v27`, `values-v29` e `values-v30`.
+      NÃO crie um `values-night*/themes.xml`: a pasta `night` vence a de versão na escolha do recurso e esconderia os temas de `-v27`, `-v29` e `-v30` (teria de repetir tudo).
+    -->
+    <style name="Base.Theme.bibliotecamusical" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/fundo_janela</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
+    <style name="Theme.bibliotecamusical" parent="Base.Theme.bibliotecamusical" />
 </resources>
