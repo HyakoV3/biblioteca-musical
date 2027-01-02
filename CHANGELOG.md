@@ -1,5 +1,49 @@
 # Changelog
 
+## [1.6.0] (2027-01-02)
+
+### Mudanças
+
+#### Novidades
+
+* 'Verificar agora' no topo do cartão Conteúdo, largura total e círculo de estado (#825)
+
+#### Correções
+
+* manifesto aponta para o hinário 247f6d6d (palavras do Final de volta ao verso nos hinos 63, 97 e 337; artefatos _- e lacuna do 251) (#823)
+* o inglês usa "Only my voice" também no player (antes "Just my voice"), ref. #818 (#819)
+
+#### Documentação
+
+* hinário 247f6d6d publicado e índice atualizado; outros tons conferidos (#824)
+* hinário, palavras do Final (63, 97, 337), lacuna do 251 e artefatos _- feitos no pacote local; faltam 159, 61, karaokê, publicação e os outros tons (#822)
+* pendência do hinário com palavras que foram parar no Final (63, 97, 337 e 251) (#821)
+* registro das postagens de 2027-01-01 na I-74 (r/betatests, r/ActuallyOpenSource, comentário sobre o nome da voz e repostagens descartadas) (#820)
+* lição da I-74 com o ban do r/flossdroid (sem UTM nos links, capturas de tela e fontes aprovadas) (#814)
+* registro da I-74 com o ban no r/flossdroid, a mensagem ao moderador e a pausa nas postagens (#813)
+* registro da I-74 com a remoção no r/fossdroid e a postagem no r/flossdroid (#812)
+* revisão da I-74 com pesquisa (awesome-tauri, Baixar tudo, Mastodon, subreddits de instrumento e riscos novos) (#811)
+* contribuir com músicas (modelo de issue, regra no CONTRIBUTING e ideia I-75) (#810)
+
+#### Manutenção
+
+* bump the tudo group with 6 updates (#817)
+* bump taiki-e/install-action (#816)
+* bump zip in /src-tauri in the tudo group (#815)
+
+<!-- tezcat: bibliotecamusical v1.6.0 | Svelte 5 · SvelteKit -->
+
+### 🔬 Code Quality
+
+* ✅ **SRP** (Single Responsibility Principle).
+* ✅ **OCP** (Open/Closed Principle).
+* ✅ **LSP** (Liskov Substitution Principle).
+* ✅ **ISP** (Interface Segregation Principle).
+* ✅ **DIP** (Dependency Inversion Principle).
+* ✅ **Clean Code** (tamanho, nesting, parâmetros).
+
+* 🟢 Score médio **99.8/100** — 790/790 classe(s) aprovada(s).
+
 ## [1.5.1] (2026-12-31)
 
 ### Mudanças
