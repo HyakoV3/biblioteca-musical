@@ -121,6 +121,15 @@ li > a,
   html {
     scroll-behavior: smooth;
   }
+  /* O anel do "Verificar agora" (Ajustes > Conteúdo) gira enquanto consulta o índice. */
+  @keyframes gira-verificacao {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .bolinha.consultando {
+    animation: gira-verificacao 0.9s linear infinite;
+  }
   /* Resposta ao toque. */
   .botao:active,
   li > a:active {

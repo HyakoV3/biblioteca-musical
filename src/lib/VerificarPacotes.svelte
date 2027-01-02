@@ -68,8 +68,6 @@
   .bolinha.em-dia { background: var(--sucesso); border-color: var(--sucesso); }
   .bolinha.novos { background: var(--aviso); border-color: var(--aviso); }
   .bolinha.sem-conexao { background: var(--suave); border-color: var(--suave); }
-  /* Consultando: o anel gira (com movimento reduzido, fica parado e só mais forte, e o texto "Verificando…" segue dizendo o que acontece). */
-  .bolinha.consultando { border-color: var(--borda-controle); border-top-color: var(--acento); animation: gira 0.9s linear infinite; }
-  @keyframes gira { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .bolinha.consultando { animation: none; border-color: var(--acento); } }
+  /* Consultando: um anel com o topo em destaque. O giro (animation) fica em movimento.css, só para quem não pediu menos movimento; sem ele o anel fica parado e o texto "Verificando…" diz o que acontece. */
+  .bolinha.consultando { border-color: var(--borda-controle); border-top-color: var(--acento); }
 </style>
