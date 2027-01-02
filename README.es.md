@@ -6,7 +6,7 @@ Aplicación gratuita y de código abierto para músicos en entrenamiento: estudi
 
 > **Aviso:** proyecto **no oficial**, sin vínculo con la Congregación Cristiana en Brasil (Congregação Cristã no Brasil). La app no se vende y no puede usarse para vender contenido.
 
-**Estado:** en desarrollo activo y disponible en [Google Play](https://play.google.com/store/apps/details?id=app.bibliotecamusical) (el sitio web es [bibliotecamusical.app](https://bibliotecamusical.app)). La versión de la tienda puede ir un paso por detrás de la más reciente aquí en GitHub (versión 1.5.1); vea las [versiones](https://github.com/HyakoV3/biblioteca-musical/releases). ¿Quiere ayudar? Vea [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md); para fallas de seguridad, [`SECURITY.es.md`](SECURITY.es.md).
+**Estado:** en desarrollo activo y disponible en [Google Play](https://play.google.com/store/apps/details?id=app.bibliotecamusical) (el sitio web es [bibliotecamusical.app](https://bibliotecamusical.app)). La versión de la tienda puede ir un paso por detrás de la más reciente aquí en GitHub (versión 1.6.0); vea las [versiones](https://github.com/HyakoV3/biblioteca-musical/releases). ¿Quiere ayudar? Vea [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md); para fallas de seguridad, [`SECURITY.es.md`](SECURITY.es.md).
 
 > Los documentos detallados de `docs/` están escritos en portugués, el idioma de trabajo del proyecto. Los archivos enlazados abajo apuntan a ellos.
 
