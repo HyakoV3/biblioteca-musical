@@ -1,13 +1,20 @@
 <script lang="ts">
-  // Ajustes > Conteúdo, antes dos pacotes extras: "Verificar agora" consulta o índice dos pacotes na hora (sem esperar as 48 h da consulta automática), no máximo
-  // uma vez a cada 15 min. O resultado vai numa linha curta (região aria-live); sem conexão ou com índice ruim, nunca há erro além dessa linha.
+  // Ajustes > Conteúdo, no topo do cartão: "Verificar agora" consulta o índice dos pacotes na hora (sem esperar as 48 h da consulta automática), no máximo
+  // uma vez a cada 15 min. É um botão de largura total com um círculo de estado à esquerda: a cor vem SEMPRE com um símbolo (vazio, girando, visto,
+  // alerta ou traço), então não depende só da cor, e o resultado também vai escrito na segunda linha do botão. A região aria-live (fora do botão, escondida
+  // da vista) é quem anuncia o resultado ao leitor de tela; sem conexão ou com índice ruim, nunca há erro além dessa linha. O resultado não é guardado:
+  // ao reabrir a tela o círculo volta a vazio.
   import { onMount } from "svelte";
   import { sons } from "./sons/pacotes.svelte";
   import { esperaManual, indice, type Resultado } from "./indice/indice.svelte";
   import { i18n } from "./i18n/index.svelte";
+  import Icone from "./Icone.svelte";
+  import type { IconeNome } from "./icones";
 
   const t = (c: Parameters<typeof i18n.t>[0], p?: Record<string, string | number>) => i18n.t(c, p);
   const TEXTOS = { novos: "verificar.novos", "em-dia": "verificar.em_dia", "sem-conexao": "verificar.sem_conexao" } as const;
+  // O símbolo de dentro do círculo de cada resultado (a cor fica no CSS, pela classe): visto = em dia, alerta = há novidade (o mesmo do resumo do cartão), traço = sem conexão.
+  const SIMBOLOS: Record<Resultado, IconeNome> = { "em-dia": "ok", novos: "alerta", "sem-conexao": "menos" };
 
   let agora = $state(Date.now());
   let consultando = $state(false);
@@ -33,12 +40,34 @@
 </script>
 
 <div id="verificar-pacotes" class="verificar">
-  <button class="botao" disabled={consultando || espera > 0} onclick={verificar}>
-    {consultando ? t("verificar.consultando") : espera > 0 ? t("verificar.espera", { n: minutos }) : t("verificar.botao")}
+  <button class="botao verificar-botao" disabled={consultando || espera > 0} onclick={verificar}>
+    <span class="bolinha {consultando ? 'consultando' : (resultado ?? '')}" aria-hidden="true">
+      {#if !consultando && resultado}<Icone nome={SIMBOLOS[resultado]} tamanho={16} />{/if}
+    </span>
+    <span class="textos">
+      <span class="rotulo">{consultando ? t("verificar.consultando") : espera > 0 ? t("verificar.espera", { n: minutos }) : t("verificar.botao")}</span>
+      {#if resultado && !consultando}<span class="meta linha-resultado" aria-hidden="true">{t(TEXTOS[resultado])}</span>{/if}
+    </span>
   </button>
-  <span class="meta" id="verificar-resultado" role="status" aria-live="polite">{resultado ? t(TEXTOS[resultado]) : ""}</span>
+  <!-- Fora do botão de propósito: o conteúdo de um botão não é anunciado como mudança; aqui o resultado é dito uma vez, sem aparecer em duplicata. -->
+  <span class="so-leitor" id="verificar-resultado" role="status" aria-live="polite">{resultado ? t(TEXTOS[resultado]) : ""}</span>
 </div>
 
 <style>
-  .verificar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.6rem 0; }
+  .verificar { margin: 0 0 0.8rem; }
+  /* Largura total do cartão; o texto fica à esquerda, ao lado do círculo. Altura mínima = a de toque do app. */
+  .verificar-botao { display: flex; justify-content: flex-start; gap: 0.75rem; width: 100%; padding: 0.4rem 0.9rem; text-align: start; }
+  .textos { display: flex; flex-direction: column; min-width: 0; }
+  .rotulo { font-weight: 600; }
+  .linha-resultado { font-size: 0.875rem; }
+  /* O círculo (1.5rem = 24 px): vazio = ainda não verificou; a cor e o símbolo dizem o resultado. */
+  .bolinha {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+    width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 0.125rem solid var(--borda-controle); color: var(--superficie);
+  }
+  .bolinha.em-dia { background: var(--sucesso); border-color: var(--sucesso); }
+  .bolinha.novos { background: var(--aviso); border-color: var(--aviso); }
+  .bolinha.sem-conexao { background: var(--suave); border-color: var(--suave); }
+  /* Consultando: um anel com o topo em destaque. O giro (animation) fica em movimento.css, só para quem não pediu menos movimento; sem ele o anel fica parado e o texto "Verificando…" diz o que acontece. */
+  .bolinha.consultando { border-color: var(--borda-controle); border-top-color: var(--acento); }
 </style>
