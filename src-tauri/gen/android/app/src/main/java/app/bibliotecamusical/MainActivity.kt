@@ -1,10 +1,12 @@
 package app.bibliotecamusical
 
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.webkit.WebView
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : TauriActivity() {
   private var compartilhar: PonteCompartilhar? = null
@@ -19,10 +21,16 @@ class MainActivity : TauriActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     // De ponta a ponta sem o `enableEdgeToEdge` do androidx.activity: ele chama `Window.setStatusBarColor`, `setNavigationBarColor` e o modo de recorte `SHORT_EDGES`, que o Android 15 descontinuou (aviso da Play Console).
-    // As barras transparentes, o recorte da câmera e a película da navegação vêm do TEMA (`res/values*/themes.xml`); a cor dos ícones vem do tema do app (`PonteTema`, `window.BmTema`), não do modo do aparelho.
-    // No Android 15+ (targetSdk 35+) a exibição de ponta a ponta já é o padrão; aqui vale para as versões anteriores.
-    WindowCompat.setDecorFitsSystemWindows(window, false)
-    // A película de contraste da navegação (API 29+) já é desligada pelo tema; a ponte do tema a desliga de novo ao pintar a janela.
+    // As barras transparentes, o recorte da câmera e as películas de contraste vêm do TEMA (`res/values*/themes.xml`). No Android 15+ (targetSdk 35+) a exibição de ponta a ponta já é o padrão e a chamada
+    // abaixo, também descontinuada lá, nem roda; ela vale para as versões anteriores.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) WindowCompat.setDecorFitsSystemWindows(window, false)
+    // A cor dos ícones das barras já na abertura, pelo modo do aparelho (o que o `enableEdgeToEdge` fazia); sem isto os ícones ficariam brancos sobre o fundo claro até a página carregar.
+    // Depois o JavaScript a troca pelo tema do app (`PonteTema`, `window.BmTema`).
+    val noturno = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    WindowInsetsControllerCompat(window, window.decorView).apply {
+      isAppearanceLightStatusBars = !noturno
+      isAppearanceLightNavigationBars = !noturno
+    }
     super.onCreate(savedInstanceState)
   }
 

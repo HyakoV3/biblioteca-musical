@@ -1,0 +1,6 @@
+<resources>
+    <!-- API 30 em diante: o recorte vale em todas as bordas (`always`), como o `enableEdgeToEdge` fazia nessas versões (o `shortEdges` só vale nas bordas curtas). -->
+    <style name="Theme.bibliotecamusical" parent="TemaV29">
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+</resources>
