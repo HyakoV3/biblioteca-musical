@@ -243,6 +243,7 @@
   <section>
     <Cartao name="ajustes" id="conteudo" titulo={t("ajustes.conteudo")} bind:aberto={conteudoAberto} aoAlternar={lembrar("conteudo")}>
       {#snippet resumo()}{#if resumoConteudo.alerta}<Icone nome="alerta" tamanho={16} /> {/if}{resumoConteudo.texto}{/snippet}
+      <VerificarPacotes />
       {@render cabecalho("hinario", t("ajustes.hinario"), "hinario")}
       {#if !hinarioInstalado}
         <p class="hinario-info">
@@ -300,7 +301,6 @@
         {/if}
       </div>
 
-      <VerificarPacotes />
       <PacotesExtras />
 
       <div>

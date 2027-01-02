@@ -31,6 +31,33 @@ describe("VerificarPacotes", () => {
     const r = alvo.querySelector("#verificar-resultado")!;
     expect(r.getAttribute("aria-live")).toBe("polite");
     expect(r.textContent).toBe("");
+    expect([...alvo.querySelector(".bolinha")!.classList].filter((c) => !c.startsWith("svelte-"))).toEqual(["bolinha"]); // círculo vazio: ainda não verificou
+  });
+
+  it.each([
+    ["novos", "novos", "Há pacotes novos."],
+    ["em-dia", "em-dia", "Tudo em dia."],
+    ["sem-conexao", "sem-conexao", "Sem conexão."],
+  ])("o resultado %s pinta o círculo, põe um símbolo dentro e escreve o texto no botão (a cor não vai sozinha)", async (res, classe, texto) => {
+    m.verificarAgora.mockResolvedValue(res);
+    const alvo = montar(VerificarPacotes);
+    clicar(alvo.querySelector("button")!);
+    await esperar();
+    const b = alvo.querySelector("button")!;
+    expect(alvo.querySelector(".bolinha")!.classList.contains(classe)).toBe(true);
+    expect(alvo.querySelector(".bolinha svg")).not.toBeNull();
+    expect(b.querySelector(".linha-resultado")!.textContent).toBe(texto);
+    expect(b.querySelector(".linha-resultado")!.getAttribute("aria-hidden")).toBe("true"); // quem anuncia é a região aria-live, fora do botão
+    expect(b.contains(alvo.querySelector("#verificar-resultado"))).toBe(false);
+  });
+
+  it("consultando: o círculo gira, sem símbolo nem linha de resultado", async () => {
+    m.verificarAgora.mockReturnValue(new Promise(() => {}));
+    const alvo = montar(VerificarPacotes);
+    clicar(alvo.querySelector("button")!);
+    expect(alvo.querySelector(".bolinha")!.classList.contains("consultando")).toBe(true);
+    expect(alvo.querySelector(".bolinha svg")).toBeNull();
+    expect(alvo.querySelector(".linha-resultado")).toBeNull();
   });
 
   it.each([
