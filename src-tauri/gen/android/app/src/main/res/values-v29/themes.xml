@@ -1,0 +1,7 @@
+<resources>
+    <!-- API 29+: sem a película que o Android põe atrás da navegação de 3 botões (o fundo do app aparece até a borda). -->
+    <style name="Theme.bibliotecamusical" parent="Base.Theme.bibliotecamusical">
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+</resources>

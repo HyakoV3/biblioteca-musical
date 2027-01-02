@@ -4,9 +4,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.webkit.WebView
-import android.graphics.Color
-import androidx.activity.SystemBarStyle
-import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 
 class MainActivity : TauriActivity() {
   private var compartilhar: PonteCompartilhar? = null
@@ -20,13 +18,11 @@ class MainActivity : TauriActivity() {
   private var emSegundoPlano = false
 
   override fun onCreate(savedInstanceState: Bundle?) {
-    // Barras transparentes, sem a película da navegação de 3 botões; a cor dos ícones vem do tema do app (`PonteTema`, `window.BmTema`), não do modo do aparelho.
-    enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
-      navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
-    )
-    // `auto` liga a película de contraste da navegação (API 29+): desligada já aqui, sem esperar a ponte do tema.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
+    // De ponta a ponta sem o `enableEdgeToEdge` do androidx.activity: ele chama `Window.setStatusBarColor`, `setNavigationBarColor` e o modo de recorte `SHORT_EDGES`, que o Android 15 descontinuou (aviso da Play Console).
+    // As barras transparentes, o recorte da câmera e a película da navegação vêm do TEMA (`res/values*/themes.xml`); a cor dos ícones vem do tema do app (`PonteTema`, `window.BmTema`), não do modo do aparelho.
+    // No Android 15+ (targetSdk 35+) a exibição de ponta a ponta já é o padrão; aqui vale para as versões anteriores.
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    // A película de contraste da navegação (API 29+) já é desligada pelo tema; a ponte do tema a desliga de novo ao pintar a janela.
     super.onCreate(savedInstanceState)
   }
 

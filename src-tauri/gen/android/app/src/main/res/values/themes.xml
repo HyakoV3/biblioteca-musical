@@ -1,6 +1,14 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.bibliotecamusical" parent="Theme.Material3.DayNight.NoActionBar">
+    <!--
+      Tema do app. De ponta a ponta (barras do sistema transparentes, o app pinta por baixo) pelo TEMA, e não por chamadas de `Window.setStatusBarColor`, `setNavigationBarColor` ou
+      `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES`, que o Android 15 descontinuou (recomendação da Play Console sobre a 1.5.1; eram as que o `enableEdgeToEdge` do androidx.activity chamava).
+      A cor da janela vem de `fundo_janela` (claro em `values`, escuro em `values-night`); o recorte da câmera (API 27+) e a película de contraste da navegação (API 29+)
+      ficam nos temas de `values-v27` e `values-v29`. O Android 15+ já exibe de ponta a ponta por padrão (targetSdk 35+).
+    -->
+    <style name="Base.Theme.bibliotecamusical" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/fundo_janela</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
+    <style name="Theme.bibliotecamusical" parent="Base.Theme.bibliotecamusical" />
 </resources>
